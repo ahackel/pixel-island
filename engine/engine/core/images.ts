@@ -63,14 +63,21 @@ export function splitName(name: string): { key: string; tone: Tone } {
 }
 const suffix = (tone: Tone) => (tone === 'shade' ? '-' : tone === 'light' ? '+' : '');
 
+/** The colours the face roles are shown in where no character gives them (the image editor, other tools): a stand-in face. */
+const ROLE_COLORS: Record<string, string> = {
+  'face.ink': PALETTE.ink.base, 'face.eye': PALETTE.blue.shade, 'face.white': PALETTE.tooth.base, 'face.mouth': PALETTE.mouth.base,
+  'face.skin-': PALETTE.skinB.shade, 'face.brow': PALETTE.hairBrown.shade,
+};
+
 const resolved = new Map<string, string | null>();
-/** The colour a name has in a palette today, or null when the palette has no fixed colour for it (a face role, an unknown name). */
+/** The colour a name has in a palette today (a face role: its stand-in colour), or null for a name the palette does not know. */
 export function colorOfName(palette: PaletteId, name: string): string | null {
   const id = palette + ':' + name;
   if (resolved.has(id)) return resolved.get(id)!;
   let out: string | null = null;
   if (palette === 'editor') out = editorColors[name] ?? null;
   else if (name in gameColors) out = gameColors[name];
+  else if (name in ROLE_COLORS) out = ROLE_COLORS[name];
   else {
     const { key, tone } = splitName(name);
     if (key in PALETTE) out = PALETTE[key as PaletteKey][tone];

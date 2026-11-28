@@ -73,6 +73,12 @@ let tool: Tool = 'draw';
 let pointName = 'foot';
 let zoom = prefs.zoom ?? 0;
 let filter = prefs.filter ?? 'all';
+// A link to a sheet (`#faces`, from the wardrobe) opens on it.
+const asked = decodeURIComponent(location.hash.slice(1));
+if (asked && edits[asked]) {
+  filter = sheetName = asked;
+  imageName = Object.keys(shownOf(asked)).sort()[0] ?? '';
+}
 
 /** A sheet as plain JSON, for undo and to see whether it changed since saving. */
 const snap = (e: Edit) => ({
@@ -118,7 +124,6 @@ function slotOf(e: Edit, c: SheetColor): number {
   e.colors.push({ ...c });
   return e.colors.length - 1;
 }
-const hexOf = (e: Edit, i: number) => (i ? hexOfColor(e.palette, e.colors[i] ?? { hex: '#ff00ff' }) : null);
 
 // ---- the page ----
 
@@ -274,10 +279,10 @@ function canvasOf(img: Img): HTMLElement {
   }
   const redraw = () => {
     ctx.clearRect(0, 0, stride, img.h);
-    if (under) { ctx.globalAlpha = 0.3; for (let f = 0; f < img.frames; f++) under(ctx, f * img.w, f); ctx.globalAlpha = 1; }
+    if (under) { ctx.globalAlpha = under.alpha ?? 0.3; for (let f = 0; f < img.frames; f++) under(ctx, f * img.w, f); ctx.globalAlpha = 1; }
     for (let y = 0; y < img.h; y++) for (let x = 0; x < stride; x++) {
-      const hex = hexOf(edit(), img.px[y * stride + x]);
-      if (hex) { ctx.fillStyle = hex; ctx.fillRect(x, y, 1, 1); }
+      const i = img.px[y * stride + x];
+      if (i) { ctx.fillStyle = hexOfColor(img.palette, img.colors[i] ?? { hex: '#ff00ff' }); ctx.fillRect(x, y, 1, 1); }
     }
   };
   redraw();
@@ -291,8 +296,11 @@ function canvasOf(img: Img): HTMLElement {
     const p = at(e);
     if (!inside(p)) return;
     if (tool === 'pick') { const v = img.px[p[1] * stride + p[0]]; if (v) ink = v; tool = 'draw'; return render(); }
+    // The chosen colour is one of the shown image's; painting an engine image makes the game's copy, in the sheet's colours.
+    const want = img.colors[ink];
     target = own() ?? null;
     if (!target) return;
+    if (target !== img && want) ink = slotOf(edit(), want);
     if (tool === 'point') { target.points[pointName] = { x: p[0] % img.w, y: p[1] }; return changed(); }
     if (tool === 'fill') {
       const t = target, was = t.px[p[1] * stride + p[0]], v = value();
@@ -377,14 +385,14 @@ const usedSlots = (e: Edit) => new Set(Object.values(e.images).flatMap((i) => [.
 
 function colorsSection(img: Img): HTMLElement {
   const e = edit();
-  const opts: Option[] = e.colors.map((c, i) => ({ id: String(i), color: hexOf(e, i) ?? undefined, words: c.name ?? c.hex })).slice(1);
+  const opts: Option[] = img.colors.map((c, i) => ({ id: String(i), color: hexOfColor(img.palette, c), words: c.name ?? c.hex })).slice(1);
   const rows: Node[] = [choice(L('Colours', 'Farben'), [{ id: '0', icon: 'eraser', words: L('Empty', 'Leer') }, ...opts], () => String(tool === 'erase' ? 0 : ink), (id) => {
     if (id === '0') tool = 'erase';
     else { ink = +id; if (tool === 'erase' || tool === 'pick' || tool === 'point') tool = 'draw'; }
     render();
   }, 'colors', 120)];
-  const chosen = e.colors[ink];
-  const own = img.from === 'game';
+  const mine = img.from === 'game';
+  const chosen = mine ? e.colors[ink] : undefined;
   if (chosen) {
     rows.push(field({ words: L('Name', 'Name') }, colorField(L('Name of this colour', 'Name dieser Farbe'),
       [{ id: '', words: L('Free colour', 'Freie Farbe'), icon: 'eraser' }, ...paletteNames(e.palette).map((n) => ({ id: n, words: n, color: colorOfName(e.palette, n) ?? undefined }))],
@@ -397,12 +405,13 @@ function colorsSection(img: Img): HTMLElement {
   }
   rows.push(field({ words: L('Add', 'Neu') }, colorField(L('Add a palette colour', 'Palettenfarbe hinzufügen'),
     paletteNames(e.palette).map((n) => ({ id: n, words: n, color: colorOfName(e.palette, n) ?? undefined })), () => null, (n) => {
+      own();
       const i = slotOf(e, { hex: colorOfName(e.palette, n) ?? '#ff00ff', name: n });
       if (i) ink = i;
       changed();
     })));
   if (e.palette === 'game' && sheetName !== 'wear') rows.push(field({ words: L('Free', 'Frei') }, colorPicker(L('Add a free colour', 'Freie Farbe hinzufügen'), () => '#888888', () => {}, {
-    done: (hex) => { const i = slotOf(e, { hex }); if (i) ink = i; changed(); },
+    done: (hex) => { own(); const i = slotOf(e, { hex }); if (i) ink = i; changed(); },
   })));
   const unused = e.colors.map((_, i) => i).filter((i) => i && !usedSlots(e).has(i));
   if (unused.length) rows.push(pixelButton(L(`Remove ${unused.length} unused`, `${unused.length} ungenutzte entfernen`), { icon: 'trash', words: L('Unused', 'Ungenutzte') }, () => {
@@ -413,7 +422,7 @@ function colorsSection(img: Img): HTMLElement {
     ink = Math.min(ink, e.colors.length - 1) || 1;
     changed();
   }));
-  if (!own) rows.push(words(L('Painting makes the game’s own copy of this engine image.', 'Malen legt eine eigene Kopie dieses Engine-Bildes im Spiel an.')));
+  if (!mine) rows.push(words(L('Painting makes the game’s own copy of this engine image.', 'Malen legt eine eigene Kopie dieses Engine-Bildes im Spiel an.')));
   return section({ words: L('Colours', 'Farben') }, rows);
 }
 

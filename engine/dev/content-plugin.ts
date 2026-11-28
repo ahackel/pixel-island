@@ -4,14 +4,7 @@ import type { Plugin } from 'vite';
 import { pngHeader, isPng } from '../shared/png.ts';
 
 /** Server-side checks for files whose shape matters, by file name. Others only have to be JSON. */
-const rows = (v: unknown) => Array.isArray(v) && v.length <= 8 && v.every((r) => typeof r === 'string' && r.length <= 12 && /^[.ICTM%e]*$/.test(r));
-export const VALIDATORS: Record<string, (data: any) => boolean> = {
-  'face-shapes.json': (data) =>
-    data && typeof data === 'object' && ['eyes', 'mouths', 'brows'].every((k) => data[k] && typeof data[k] === 'object') &&
-    Object.values(data.eyes).every((view: any) => Object.values(view).every((shape: any) => Object.values(shape).every(rows))) &&
-    Object.values(data.mouths).every((view: any) => Object.values(view).every(rows)) &&
-    Object.values(data.brows).every((view: any) => Object.values(view).every((style: any) => Object.values(style).every(rows))),
-};
+export const VALIDATORS: Record<string, (data: any) => boolean> = {};
 
 /** Only plain relative `a/b-c.json` names: no `..`, no absolute paths, no dot files. */
 const NAME = /^[a-z0-9][a-z0-9._-]*(\/[a-z0-9][a-z0-9._-]*)*\.json$/i;
