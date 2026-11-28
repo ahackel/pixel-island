@@ -22,8 +22,8 @@ import { underlayOf } from './underlay.ts';
 
 setEditorColors(EDITOR_COLORS);
 const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
-/** Words in the pixel font, as they are (names keep their case). */
-const words = (s: string) => label(s, C.ink, S, true);
+/** Words in the pixel font. */
+const words = (s: string) => label(s, C.ink, S);
 
 // ---- the sheets: the engine's (read only) and the game's (edited and saved) ----
 
