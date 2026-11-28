@@ -1,6 +1,6 @@
 // The saved game: written when the survivor falls asleep, read back on load. Storage may hold
 // anything, so everything read is checked and a bad save starts a new game.
-import { readStore, writeStore } from '@pixel/shared/files.ts';
+import { readLocal, writeLocal } from '@pixel/shared/files.ts';
 import { hashOf } from '@pixel/shared/random.ts';
 import type { PlacedItem } from '@pixel/engine/world/props.ts';
 import { CARRIED } from '@pixel/engine/world/props.ts';
@@ -72,7 +72,7 @@ const spots = (v: unknown, size: number) => (Array.isArray(v) ? v.filter((c) => 
  * (`islandId`): a save of another island is no use on this one. Saves from before the fingerprint count as this island's.
  */
 export function loadGame(size: number, palms: number, island: number): Game | null {
-  const g = readStore<any>(KEY, null);
+  const g = readLocal<any>(KEY, null);
   if (!g || (g.island !== undefined && g.island !== island)) return null;
   if (![4, 5, VERSION].includes(g.v) || !num(g.day, 1, 1e6) || !num(g.hunger, 0, 1) || !num(g.energy, 0, 1) || !spot(g.at, size)) return null;
   if (!Array.isArray(g.bag) || !Array.isArray(g.items)) return null;
@@ -118,7 +118,7 @@ export function loadGame(size: number, palms: number, island: number): Game | nu
 }
 
 /** Saves the game on island `island` (`islandId`). False when the browser refused it. */
-export const saveGame = (g: Game, island: number): boolean => writeStore(KEY, { v: VERSION, island, ...g });
+export const saveGame = (g: Game, island: number): boolean => writeLocal(KEY, { v: VERSION, island, ...g });
 
 /** A fingerprint of an island: its ground and where its palms stand, which is what the save's places and palm numbers depend on. */
 export const islandId = (levels: readonly number[], palms: readonly { plant: string; i: number; j: number }[]) =>

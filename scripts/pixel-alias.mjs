@@ -8,3 +8,5 @@ register('data:text/javascript,' + encodeURIComponent(`
     return next(spec.startsWith('@pixel/') ? ENGINE + spec.slice('@pixel/'.length) : spec, context);
   }
 `));
+// `?sheet` imports of image sheets (engine/dev/sheet-plugin.ts under Vite).
+register('../engine/scripts/sheet-hook.mjs', import.meta.url);

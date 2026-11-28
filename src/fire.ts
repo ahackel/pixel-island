@@ -1,22 +1,16 @@
 // Fire on the island: dry wood to pick up, a palm burnt down to a stump by lightning, flames that
-// flicker, a campfire. All small hand-drawn pictures; the stump is cut from the palm's own picture.
-import { PALETTE, SHADOW } from '@pixel/engine/core/palette.ts';
+// flicker, a campfire. The campfire is the items sheet's; the stump is cut from the palm's own picture.
+import { SHADOW } from '@pixel/engine/core/palette.ts';
 import { rgb } from '@pixel/engine/world/ocean.ts';
 import type { Picture } from '@pixel/engine/world/island.ts';
 import type { Attach } from '@pixel/engine/world/island.ts';
 import type { Thing } from '@pixel/engine/world/world.ts';
 import { compileSprite } from '@pixel/engine/character/items.ts';
-import { FLAME_COLORS, FLAME_GLOW, FLAMES, flameFrame, shaft, TORCH, torchRows } from '@pixel/engine/world/flame.ts';
-import { picture, type Rows } from './rows.ts';
+import { FLAME_COLORS, FLAME_GLOW, FLAMES, flameFrame, shaft, TORCH } from '@pixel/engine/world/flame.ts';
+import { footOf } from '@pixel/engine/core/images.ts';
+import { fxOf, item, itemPicture, picture } from './rows.ts';
 
 const FLAME_PICTURES = FLAMES.map((rows) => picture(rows, FLAME_COLORS));
-
-// A stick lying on the ground: the one held in hand (STICK), laid down along the ground's slope,
-// in the same wood with its darker end.
-export const WOOD_ROWS = ['..........WW', '.......WWW..', '....w.W.....', '...WWW......', '.WW.........', 'w...........'];
-export const WOOD_COLORS: Record<string, string> = { W: PALETTE.wood.base, w: PALETTE.wood.shade };
-const WOOD = picture(WOOD_ROWS, WOOD_COLORS);
-export const woodThing = (spot: Thing['spot']): Thing => ({ spot, picture: WOOD, w: 12, h: 6, foot: { x: 6, y: 3 } });
 
 /**
  * The stick and the torch held upright in one hand, like the spear: tool items in the wardrobe's
@@ -41,17 +35,14 @@ export const STICK = tool('Stick', shaft(14));
 /** The torch in hand, one item per frame of its flame: the engine's torch (the one on cave walls), its particle system with it. */
 const TORCHES = TORCH.frames.map((rows) => tool('Torch', rows, {}, { fx: TORCH.fx }));
 export const torchAt = (ms: number) => flameFrame(TORCHES, ms);
-/** The torch in the bag: the same torch, its stick short enough for a bag slot. */
-export const TORCH_IN_BAG: Rows = { rows: torchRows(FLAMES[0], 4), colors: TORCH.colors };
 
-// A campfire: crossed logs with a flame on them.
-const LOGS = ['.a.....a.', 'aba...aba', '.abaaaba.', '..ab.ba..'];
-const LOG_COLORS: Record<string, string> = { a: PALETTE.bark.shade, b: PALETTE.bark.base, ...FLAME_COLORS };
-// The flame's last row sits in the logs' first, a column in.
-const CAMPFIRES = FLAMES.map((rows) => picture([...rows.slice(0, -1).map((r) => `.${r}.`), ...LOGS], LOG_COLORS));
-const CAMPFIRE_FX: Attach = { x: FLAME_GLOW.x + 1, y: FLAME_GLOW.y, system: 'campfire' };
+// A campfire: crossed logs with a flame on them, a frame per frame of the flame (the items sheet's `campfire`).
+const CAMPFIRE = item('campfire');
+const CAMPFIRES = Array.from({ length: CAMPFIRE.frames }, (_, f) => itemPicture('campfire', f));
+const CAMPFIRE_FOOT = footOf(CAMPFIRE);
+const CAMPFIRE_FX = fxOf(CAMPFIRE);
 export function campfireThing(spot: Thing['spot'], ms: number): Thing {
-  return { spot, picture: flameFrame(CAMPFIRES, ms, spot.i * 7), w: 9, h: 11, foot: { x: 4, y: 9 }, fx: CAMPFIRE_FX };
+  return { spot, picture: flameFrame(CAMPFIRES, ms, spot.i * 7), w: CAMPFIRE.w, h: CAMPFIRE.h, foot: CAMPFIRE_FOOT, ...(CAMPFIRE_FX ? { fx: CAMPFIRE_FX } : {}) };
 }
 
 /** Charcoal by how bright the burnt pixel was. */
