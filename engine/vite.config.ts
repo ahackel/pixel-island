@@ -23,7 +23,7 @@ export default defineConfig({
         walls: 'tools/walls/index.html',
         particles: 'tools/particles/index.html',
         parts: 'tools/parts/index.html',
-        icons: 'tools/icons/index.html',
+        images: 'tools/images/index.html',
         ui: 'tools/ui/index.html',
       },
     },
