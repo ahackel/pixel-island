@@ -173,6 +173,9 @@ try {
   for (const raw of Object.values(import.meta.glob<RawSheet>('/src/content/images/*.png', { query: '?sheet', eager: true, import: 'default' }))) gameRaw[raw.name] = raw;
 } catch { /* plain Node has no import.meta.glob */ }
 
+/** The game's own sheet of a name as its `?sheet` import gives it, if the game has one. */
+export const gameRawSheet = (name: string): RawSheet | undefined => gameRaw[name];
+
 const sheets = new Map<string, Sheet>();
 /**
  * All the sheets of a name: the engine's own (`engine`, the module's import of it), then the game's laid over by image

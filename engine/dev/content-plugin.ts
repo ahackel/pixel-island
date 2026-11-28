@@ -40,11 +40,17 @@ export function contentSave(options: { dir: string }): Plugin {
     // reload the page when the editor adds a file to it or removes one; last, so it comes after Vite's own glob update.
     hotUpdate: {
       order: 'post',
-      handler({ type, file, read }) {
-        if (type === 'delete') return removed.has(file) ? [] : undefined;
+      handler({ type, file, read, modules, timestamp }) {
+        // No update is sent to the page, but the modules are invalidated, so the next visit reads the file afresh (a new
+        // file joins its folder's glob).
+        const quiet = () => {
+          for (const m of modules) this.environment.moduleGraph.invalidateModule(m, new Set(), timestamp, true);
+          return [];
+        };
+        if (type === 'delete') return removed.has(file) ? quiet() : undefined;
         const text = written.get(file);
         if (text === undefined) return;
-        return Promise.resolve(read()).then((now) => (now === text ? [] : undefined));
+        return Promise.resolve(read()).then((now) => (now === text ? quiet() : undefined));
       },
     },
     // Older Vite: called for changed files only.
