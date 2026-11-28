@@ -10,9 +10,12 @@ Today hand-drawn pixel pictures live in several places and formats: the 9×9 ico
 This spec replaces them with **one image format** (indexed PNG sprite sheets with a JSON atlas) and **one editor**
 (`tools/images`, replacing `tools/icons`) that lists and edits every image of the game.
 
-Out of scope: the rule-drawn things (plants, animals, objects, terrain, walls, recipe and shell wardrobe items) and the
-paint-overs of props and walls; those keep their editors. Wardrobe items in the `recipe` and `shell` formats are rules, not
-pixels, and stay as they are, and so do the parts editor's hand edits over compiled items (see open point 1).
+**Every bitmap that is saved is saved as a sheet.** Besides the images above, that covers the pixels other tools save:
+the parts editor's hand edits to wardrobe items, the props tool's painted and frozen props, and the walls tool's painted
+walls. Those tools keep their own editing pages; only the way they store pixels changes (see *Bitmaps other tools save*).
+
+Out of scope: things drawn by rules and saved as rules, not pixels (plants, animals, objects, terrain, rule-built walls,
+wardrobe items in the `recipe` and `shell` formats). They are only bitmaps once they are drawn, and are not saved that way.
 
 ## Goals
 
@@ -60,6 +63,8 @@ format's additions under `meta`.
     "image": "items.png",
     "format": "I8",
     "size": { "w": 64, "h": 32 },
+    // which palette the names below come from: "game" or "editor"
+    "palette": "game",
     // one tag per image: its frames, in order
     "frameTags": [
       { "name": "torch", "from": 0, "to": 1, "direction": "forward" },
@@ -72,7 +77,7 @@ format's additions under `meta`.
     ],
     // ---- this format's own additions ----
     // palette index -> named colour; indices not listed keep the PNG's own colour (a fixed hex)
-    "names": { "1": "wood", "2": "wood-", "3": "wood+", "7": "ui.ink" },
+    "names": { "1": "wood", "2": "wood-", "3": "wood+", "7": "coconut" },
     // per image: the data the game needs besides pixels (kept as is by the editor, shown as fields where it knows them)
     "images": {
       "torch": { "fps": 8, "data": { "hold": "pole" } },
@@ -96,24 +101,33 @@ Rules:
 
 ### Named colours
 
-A named colour is a string:
+There are **two palettes**, and every sheet names which one its colours come from (`meta.palette`):
 
-- `wood`, `wood-`, `wood+`: a palette key in its base, shade (`-`) or light (`+`) tone. This is the same code
-  `engine/core/stamp.ts` already writes in `Art` legends.
-- `ui.ink`, `ui.paper`, …: the UI theme's paint (today `PAINT` in `ui/theme.ts`), so icons are named colours too.
-- `face.ink`, `face.eye`, `face.white`, `face.mouth`, `face.skin-`, `face.brow`: the roles of a face stamp (today the letters
-  `I C T M % e`). They are resolved for each character when its face is built.
+- **The editor palette** (`"editor"`): the colours of the editor and UI assets, today `PAINT` in `ui/theme.ts`: `ink`,
+  `paper` and the rest. The `icons` sheets use it. It belongs to the engine, and games don't change it (a game retheming the
+  UI may come later).
+- **The game palette** (`"game"`): the colours of everything in the game world. It is the engine's master palette
+  (`engine/core/palette.ts`) with the game's own additions and overrides laid over it, as **one list of names**. Every
+  other sheet uses it. The game's part is `src/content/palette.json`:
+
+  ```jsonc
+  { "coconut": "#7a4a24", "coconut-": "#4e2e16", "wood": "#9a6a47" }
+  ```
+
+A name in the game palette is one of:
+
+- `wood`, `wood-`, `wood+`: a colour in its base, shade (`-`) or light (`+`) tone. This is the same code
+  `engine/core/stamp.ts` already writes in `Art` legends. The engine works out the shade and light tones from the base by
+  its ramp rule; a game's `palette.json` may give a tone of its own, as with `coconut-` above.
+- `face.ink`, `face.eye`, `face.white`, `face.mouth`, `face.skin-`, `face.brow`: the roles of a face stamp (today the
+  letters `I C T M % e`). They are worked out for each character when its face is built, so they have no fixed colour.
+- Others the engine already draws with, such as stubble's see-through skin and the warmed ears and nose (`mix` and
+  `flush` in `Cell`), get role names the same way when their images are converted.
 
 Each name is **one entry**: a ramp is three names (`wood`, `wood-`, `wood+`), not one.
 
-**Where names are defined.** The engine's master palette (`engine/core/palette.ts`) and theme define the engine's names. A
-game may add names and override their colours in `src/content/palette.json`:
-
-```jsonc
-{ "coconut": "#7a4a24", "coconut-": "#4e2e16", "ui.ink": "#2b2133" }
-```
-
-A name the palette doesn't know is an error the check script reports. Loading falls back to the PNG's stored colour.
+A name that a sheet's palette doesn't know is an error the check script reports. Loading falls back to the PNG's stored
+colour.
 
 **Swapping colours at runtime.** Drawing an image takes an optional swap, `{ red: 'blue' }`, applied to names before
 colours are looked up. `red` → `blue` also turns `red-` → `blue-` and `red+` → `blue+`. This replaces `recolor()` in
@@ -131,6 +145,11 @@ script enforces this).
 | `items` | game `src/content/images/` | bag items, held tools, things on the ground | 1 or more (torch flames) |
 | `wear` | engine `engine/character/images/` | wardrobe items drawn in the `sprite` format | the drawn views in a fixed order (below) |
 | `faces` | engine `engine/character/images/` | eyes, mouths, brows | the states, in a fixed order (below) |
+| `parts` | game `src/content/images/` (from the device) | the parts editor's hand edits | one image per item and layer |
+| `props` | game `src/content/images/` (from the device) | painted and frozen props | the prop's views |
+| `walls` | game `src/content/images/` (from the device) | painted walls | the wall's views |
+
+`icons` uses the editor palette; all the others use the game palette.
 
 A game's sheet of the same name **adds to and overrides the engine's by image name**, the way `src/content/icons.json` does
 today. The editor saves into the game's copy; the `engine-promote` skill moves it into the engine.
@@ -146,6 +165,21 @@ then any further drawn views from `VIEW_WORDS` in `character/parts.ts`). Its slo
 **Face frame order.** One image per view and shape: `eyes-<view>-<shape>` with the frames in `EYE_STATES` order,
 `mouths-<view>` in mood order, `brows-<view>-<style>` in `BROW_STATES` order (all in `character/base.ts`). Frame size is
 the region size in `FACE_REGIONS`.
+
+### Bitmaps other tools save
+
+The parts, props and walls tools keep their work on the device first, and write it into the project with "Save to project"
+(`saveStores`). Their pixels are stored as text today (the `Art` of `engine/core/stamp.ts`: a legend and letter rows per
+view, with its pivot). From now on:
+
+- **On the device**, each tool keeps its pixels as a sheet: the PNG as base64 next to the atlas, under the tool's store
+  key. Everything else the tool keeps (a prop's kind, a wall's settings, a part's item id) stays in its store as now and
+  refers to images by name.
+- **Save to project** writes that sheet as `images/<sheet>.png` + `.json` next to the store file. `readStore`'s fallback to
+  the project's file reads the sheet too.
+- An `Art`'s views become the image's frames, and its pivot (`ox`, `oy`) becomes the `foot` point. A part's layer is the
+  image `<item id>.<layer>`, for example `hat-3.front`.
+- `Art` stays as the way pixels are held in memory while painting. Only how they are saved changes.
 
 ## Loading
 
@@ -223,9 +257,13 @@ the upgrade notes say so.
 3. **Wear:** each `sprite`-format item in `engine/character/data/sprite-*.json` becomes an image in the engine's `wear`
    sheet; its legend becomes named colours (all named; it is already palette keys). `catalog.ts` and `items.ts` read the sheet.
    `scripts/make-specs.mjs` and the model's spec (`docs/specs/spec-sprite.md`) still ask the model for letter grids: an import
-   step turns its answer into sheet images (see open point 2).
+   step turns its answer into sheet images (see open point 1).
 4. **Faces:** `face-shapes.json` (engine and game) becomes the `faces` sheets with the `face.*` role names. `FACE_SHAPES` is
    built from it, and the content plugin's `face-shapes.json` validator is removed.
+5. **Parts, props and walls:** the `Art` in their stores (`pixel-parts`, `pixel-props`, the walls store), on the device and in
+   `src/content/store/`, becomes the `parts`, `props` and `walls` sheets. A tool that finds old `Art` on the device converts it
+   once as it loads and then saves the new way. This is the one place old data is read, because it is the user's own
+   unsaved work.
 
 **Proof nothing changed.** Before each conversion, a script renders every affected picture (icons; bag slots and ground
 things; every wardrobe item in every view and clip via `scripts/sheet.mjs` and the turntable; every face state) into PNGs.
@@ -254,16 +292,16 @@ Each phase is its own commit (or a few), and leaves the game and every check wor
 3. **Items:** the game's pictures converted and baked; the before/after comparison passes.
 4. **Wear and faces:** converted. The catalogue, the puppet, the parts and wardrobe tools, and the bake and turntable scripts
    read the sheets; the face shape editor is removed; the comparison passes.
-5. **Promote:** the engine part moves into pixel-engine with `engine-promote`.
+5. **Parts, props and walls:** these tools save sheets, and what they had saved is converted.
+6. **Promote:** the engine part moves into pixel-engine with `engine-promote`.
 
 ## Open points
 
-1. **The parts editor's hand edits** (per catalogue id, kept on the device and in `store/`) paint over compiled stamps,
-   including views and strips that are worked out, not drawn. Leave them as they are (this spec's assumption), or fold the
-   edits of `sprite` items into the `wear` sheet?
-2. **Model-generated wear:** the model keeps writing letter grids (it reads and writes text far better than PNG), and an
-   import step adds its answer to the `wear` sheet. Confirm, or should `data/` keep the model's raw answers as history?
-3. **Where game names live:** `src/content/palette.json` as above, or inside each sheet's atlas (simpler, but a name could
-   then mean different colours in different sheets)?
-4. **Icons in the game palette:** the UI theme's `PAINT` colours become `ui.*` names. Should a game be able to override
-   them (retheme the UI), or are they fixed by the engine?
+Settled since the first draft: every saved bitmap is a sheet (parts, props and walls included); one editor palette and one
+game palette; games don't retheme the UI for now.
+
+1. **Model-generated wear:** wardrobe items in the `sprite` format are written by a language model, which can only
+   answer in text. The model keeps answering with letter grids, and an import step adds its answer to the `wear` sheet.
+   Should `data/` also keep the model's raw text answers after they are imported, or are the sheet images the only copy?
+2. **Bitmaps on the device:** a tool keeps its sheet on the device as a base64 PNG (one format everywhere, as above), or
+   keeps `Art` text on the device and writes sheets only on "Save to project" (less change, but two formats)?
