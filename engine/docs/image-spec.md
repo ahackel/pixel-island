@@ -168,11 +168,7 @@ the region size in `FACE_REGIONS`.
 
 ### Bitmaps other tools save
 
-**Tools keep nothing on the device.** As the scene editor already does, a tool reads its work from the project's files on
-every visit, holds edits in memory until you choose **Save to project**, and warns before you leave with unsaved changes.
-Browser storage holds only the tool's settings (the chosen tool, zoom, what was open, by file name), never content.
-
-The parts, props and walls tools keep their work on the device today (`readStore`/`writeStore` under `pixel-parts`,
+**Tools keep nothing but preferences on the device** (see *Tools save to the project*). The parts, props and walls tools keep their work on the device today (`readStore`/`writeStore` under `pixel-parts`,
 `pixel-props` and the walls store), and only write it to `src/content/store/` when asked. Their pixels are stored there as
 text (the `Art` of `engine/core/stamp.ts`: a legend and letter rows per view, with its pivot). From now on:
 
@@ -185,6 +181,37 @@ text (the `Art` of `engine/core/stamp.ts`: a legend and letter rows per view, wi
 - `Art` stays as the way pixels are held in memory while painting. Only how they are saved changes.
 - `readStore`'s fallback to `store/` files, and the stores themselves, go for these three tools. The game reads the
   project files directly.
+
+## Tools save to the project
+
+This rule holds for **every tool**, not only those that save bitmaps. As the scene editor already does:
+
+- A tool reads its work from the project's files on every visit (`import.meta.glob`), so a change made outside it (a git
+  revert, a pull) always shows.
+- Edits are held in memory until **Save to project**, which writes data as JSON (and bitmaps as sheets) into
+  `src/content/` with `saveToProject`. The tool warns before you leave with unsaved changes.
+- **Browser storage holds only user preferences**: the language, the chosen tool, zoom, panel widths, what was open or
+  selected (by file or id). Never content and never drafts.
+- The game reads the same files. `readStore`, `writeStore`, `saveStores`, `storeTracker`, `projectStore` and the
+  `src/content/store/` folder go once no tool uses them.
+
+What moves, by tool:
+
+| Tool | Browser storage today | Becomes |
+| --- | --- | --- |
+| parts | `pixel-parts` | `parts` sheet + `parts.json` |
+| props | `pixel-props` | `props` sheet + `props.json` |
+| walls | `pixel-walls` | `walls` sheet + `walls.json` |
+| objects | `pixel-objects`, `pixel-object-draft` | `objects.json` (the draft goes; `pixel-objects-current` stays as a preference) |
+| animals | `pixel-animals`, `pixel-animal-draft` | `animals.json` (the draft goes; `pixel-animals-current` stays) |
+| flora | `island-flora` | `flora.json` |
+| particles | `pixel-particles` | `particles.json` |
+| wardrobe | `castaway-characters` (`loadRoster`) | `characters.json` |
+| scene | settings only (`pixel-scenes-ui`) | unchanged |
+
+The file names are a proposal; each lands in `src/content/` and replaces that tool's `store/*.json`. **Before the change,
+use "Save to project" in every tool**: no code reads the old browser copies, and work kept only there is not carried over.
+The engine's `CLAUDE.md` (*Conventions*) is updated to state the rule.
 
 ## Loading
 
@@ -299,13 +326,14 @@ Each phase is its own commit (or a few), and leaves the game and every check wor
    read the sheets; the face shape editor is removed; the comparison passes.
 5. **Parts, props and walls:** these tools read from and save to the project only, with their pixels as sheets, and what
    they had saved is converted.
-6. **Promote:** the engine part moves into pixel-engine with `engine-promote`.
+6. **Every other tool:** objects, animals, flora, particles and the wardrobe's characters read and write project files
+   only (*Tools save to the project*); the store helpers and `src/content/store/` are removed; `CLAUDE.md` is updated.
+7. **Promote:** the engine part moves into pixel-engine with `engine-promote`.
 
 ## Open points
 
 Settled since the first draft: every saved bitmap is a sheet (parts, props and walls included); one editor palette and one
-game palette; games don't retheme the UI for now; the model's text answers are deleted once imported; tools keep nothing on
-the device.
+game palette; games don't retheme the UI for now; the model's text answers are deleted once imported; every tool saves its
+work as project files and keeps only preferences in browser storage.
 
-1. **The other tools that keep work on the device** (objects, animals, flora, particles and the wardrobe's characters) save
-   no bitmaps, so this spec doesn't cover them. Moving them to project files the same way is a separate change.
+None open. Waiting for the go to start phase 1.
