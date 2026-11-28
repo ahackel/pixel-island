@@ -145,9 +145,9 @@ script enforces this).
 | `items` | game `src/content/images/` | bag items, held tools, things on the ground | 1 or more (torch flames) |
 | `wear` | engine `engine/character/images/` | wardrobe items drawn in the `sprite` format | the drawn views in a fixed order (below) |
 | `faces` | engine `engine/character/images/` | eyes, mouths, brows | the states, in a fixed order (below) |
-| `parts` | game `src/content/images/` (from the device) | the parts editor's hand edits | one image per item and layer |
-| `props` | game `src/content/images/` (from the device) | painted and frozen props | the prop's views |
-| `walls` | game `src/content/images/` (from the device) | painted walls | the wall's views |
+| `parts` | game `src/content/images/` (the tool's own) | the parts editor's hand edits | one image per item and layer |
+| `props` | game `src/content/images/` (the tool's own) | painted and frozen props | the prop's views |
+| `walls` | game `src/content/images/` (the tool's own) | painted walls | the wall's views |
 
 `icons` uses the editor palette; all the others use the game palette.
 
@@ -168,18 +168,23 @@ the region size in `FACE_REGIONS`.
 
 ### Bitmaps other tools save
 
-The parts, props and walls tools keep their work on the device first, and write it into the project with "Save to project"
-(`saveStores`). Their pixels are stored as text today (the `Art` of `engine/core/stamp.ts`: a legend and letter rows per
-view, with its pivot). From now on:
+**Tools keep nothing on the device.** As the scene editor already does, a tool reads its work from the project's files on
+every visit, holds edits in memory until you choose **Save to project**, and warns before you leave with unsaved changes.
+Browser storage holds only the tool's settings (the chosen tool, zoom, what was open, by file name), never content.
 
-- **On the device**, each tool keeps its pixels as a sheet: the PNG as base64 next to the atlas, under the tool's store
-  key. Everything else the tool keeps (a prop's kind, a wall's settings, a part's item id) stays in its store as now and
-  refers to images by name.
-- **Save to project** writes that sheet as `images/<sheet>.png` + `.json` next to the store file. `readStore`'s fallback to
-  the project's file reads the sheet too.
+The parts, props and walls tools keep their work on the device today (`readStore`/`writeStore` under `pixel-parts`,
+`pixel-props` and the walls store), and only write it to `src/content/store/` when asked. Their pixels are stored there as
+text (the `Art` of `engine/core/stamp.ts`: a legend and letter rows per view, with its pivot). From now on:
+
+- Their pixels are the `parts`, `props` and `walls` sheets in `src/content/images/`, and everything else they save (a
+  prop's kind, a wall's settings, which item a part belongs to) is a plain JSON file next to them in `src/content/`. That
+  file refers to images by name. Both are read with `import.meta.glob` (fresh on every visit) and written with
+  `saveToProject`.
 - An `Art`'s views become the image's frames, and its pivot (`ox`, `oy`) becomes the `foot` point. A part's layer is the
   image `<item id>.<layer>`, for example `hat-3.front`.
 - `Art` stays as the way pixels are held in memory while painting. Only how they are saved changes.
+- `readStore`'s fallback to `store/` files, and the stores themselves, go for these three tools. The game reads the
+  project files directly.
 
 ## Loading
 
@@ -257,13 +262,13 @@ the upgrade notes say so.
 3. **Wear:** each `sprite`-format item in `engine/character/data/sprite-*.json` becomes an image in the engine's `wear`
    sheet; its legend becomes named colours (all named; it is already palette keys). `catalog.ts` and `items.ts` read the sheet.
    `scripts/make-specs.mjs` and the model's spec (`docs/specs/spec-sprite.md`) still ask the model for letter grids: an import
-   step turns its answer into sheet images (see open point 1).
+   step turns its answer into images in the `wear` sheet, and the model's text answer is then deleted. The sheet is the only
+   copy; git history keeps the original answers.
 4. **Faces:** `face-shapes.json` (engine and game) becomes the `faces` sheets with the `face.*` role names. `FACE_SHAPES` is
    built from it, and the content plugin's `face-shapes.json` validator is removed.
-5. **Parts, props and walls:** the `Art` in their stores (`pixel-parts`, `pixel-props`, the walls store), on the device and in
-   `src/content/store/`, becomes the `parts`, `props` and `walls` sheets. A tool that finds old `Art` on the device converts it
-   once as it loads and then saves the new way. This is the one place old data is read, because it is the user's own
-   unsaved work.
+5. **Parts, props and walls:** what they saved in `src/content/store/` becomes the `parts`, `props` and `walls` sheets plus
+   their JSON files. No code reads the device's old copies. **Before this step, use "Save to project" in each of the three
+   tools**, or work kept only on the device is not converted.
 
 **Proof nothing changed.** Before each conversion, a script renders every affected picture (icons; bag slots and ground
 things; every wardrobe item in every view and clip via `scripts/sheet.mjs` and the turntable; every face state) into PNGs.
@@ -292,16 +297,15 @@ Each phase is its own commit (or a few), and leaves the game and every check wor
 3. **Items:** the game's pictures converted and baked; the before/after comparison passes.
 4. **Wear and faces:** converted. The catalogue, the puppet, the parts and wardrobe tools, and the bake and turntable scripts
    read the sheets; the face shape editor is removed; the comparison passes.
-5. **Parts, props and walls:** these tools save sheets, and what they had saved is converted.
+5. **Parts, props and walls:** these tools read from and save to the project only, with their pixels as sheets, and what
+   they had saved is converted.
 6. **Promote:** the engine part moves into pixel-engine with `engine-promote`.
 
 ## Open points
 
 Settled since the first draft: every saved bitmap is a sheet (parts, props and walls included); one editor palette and one
-game palette; games don't retheme the UI for now.
+game palette; games don't retheme the UI for now; the model's text answers are deleted once imported; tools keep nothing on
+the device.
 
-1. **Model-generated wear:** wardrobe items in the `sprite` format are written by a language model, which can only
-   answer in text. The model keeps answering with letter grids, and an import step adds its answer to the `wear` sheet.
-   Should `data/` also keep the model's raw text answers after they are imported, or are the sheet images the only copy?
-2. **Bitmaps on the device:** a tool keeps its sheet on the device as a base64 PNG (one format everywhere, as above), or
-   keeps `Art` text on the device and writes sheets only on "Save to project" (less change, but two formats)?
+1. **The other tools that keep work on the device** (objects, animals, flora, particles and the wardrobe's characters) save
+   no bitmaps, so this spec doesn't cover them. Moving them to project files the same way is a separate change.
