@@ -3,7 +3,8 @@
 // device, undo, a random one, and a link to the faces in the image editor, where eyes, mouths and brows are painted.
 import { confirmDialog, library, pixelButton, sidePanel, type Library } from '../../ui/components.ts';
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, HAIR_STYLES, HEAD_SHAPES, MOODS, NOSES } from '../../engine/character/base.ts';
-import { canSaveToProject, saveStores, storeTracker } from '../../shared/project.ts';
+import { canSaveToProject } from '../../shared/project.ts';
+import { contentTracker, saveContent } from '../../engine/core/content.ts';
 import { ROSTER_KEY } from '../../engine/character/character.ts';
 import { CATALOG, CLOTH_KEYS, entryById, type Entry } from '../../engine/character/catalog.ts';
 import {
@@ -24,24 +25,10 @@ import './wardrobe.css';
 
 // ------------------------------------------------------------------ state
 
-const STORAGE_KEY = 'castaway-wardrobe';
-
-function loadState(): State {
-  try {
-    return cleanState(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'));
-  } catch {
-    // Saved looks are a convenience. Without storage the wardrobe starts from the default.
-    return defaultState();
-  }
-}
-
-function saveState(): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore: private windows and embedded previews may refuse storage.
-  }
-}
+/** The character being dressed: the one picked in My things (below), else the default. Kept in memory only; saved ones are project content. */
+const loadState = (): State => defaultState();
+/** A character not picked in My things is not kept: save it as one to keep it. */
+const saveState = (): void => {};
 
 let state = loadState();
 /** How the preview shows the character: what it does, the head turned (eighths, to its left), the eyes aside. */
@@ -76,13 +63,13 @@ let editor: Editor | null = null;
 const shelfSide = sidePanel('left', 'pixel-wardrobe-left', 240);
 let shelf: Library | undefined;
 
-// My things: saved characters on this device, shared with the scene editor. The working character
-// is kept on every change as before; while a saved one is picked, changes go straight into it.
+// My things: the characters saved in the project (characters.json), shared with the scene editor. While a saved one is
+// picked, changes go straight into it (in memory until Save to project).
 let roster = loadRoster();
 let currentId = pickedCharacter();
 if (!roster.some((c) => c.id === currentId)) currentId = roster.length === 1 ? roster[0].id : null;
 const current = () => roster.find((c) => c.id === currentId);
-// Opening the wardrobe shows the character picked in My things, even if the draft moved on.
+// Opening the wardrobe shows the character picked in My things.
 if (current()) state = cleanState(structuredClone(current()!.state));
 
 function setCurrent(id: string | null): void {
@@ -232,7 +219,7 @@ function renderBar(): void {
       { label: t('saved.new'), icon: 'plus', run: newThing },
       { label: saved ? t('saved.copy') : t('saved.keep'), icon: 'copy', run: copyThing },
       { label: t('reset'), icon: 'reset', run: () => { state = defaultState(); changed(); } },
-      { label: t('saved.project'), icon: 'download', main: true, disabled: !canSaveToProject(), track: storeTracker([ROSTER_KEY]), run: () => void saveStores([ROSTER_KEY]).then((ok) => { message = t(ok ? 'saved.projectDone' : 'saved.projectNone'); render(); }) },
+      { label: t('saved.project'), icon: 'download', main: true, disabled: !canSaveToProject(), track: contentTracker([ROSTER_KEY]), run: () => void saveContent([ROSTER_KEY]).then((ok) => { message = t(ok ? 'saved.projectDone' : 'saved.projectNone'); render(); }) },
       { label: t('saved.export'), icon: 'download', run: () => download(`${saved?.name ?? t('saved.default')}.json`, characterFile({ id: '', name: saved?.name ?? t('saved.default'), state })) },
       { label: t('saved.import'), icon: 'upload', run: () => void importThing() },
       { label: t('saved.delete'), icon: 'trash', run: deleteThing, danger: true, disabled: !saved },

@@ -18,7 +18,7 @@ import {
 } from '../../engine/world/building/walls.ts';
 import { blankGrid, gridsOf, toArt, type Grid } from '../../engine/core/stamp.ts';
 import { pixelEditor } from '../paint/pixel-editor.ts';
-import { download, pickFile, readStore, writeStore } from '../../shared/files.ts';
+import { download, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
 import { h, history, nameTag, savePicture, snapButton, topBar, undoKeys, word } from '../../shared/shell.ts';
 import { choice, library, numberField, pixelButton, toggle, viewTools, type Library, type Option, confirmDialog, workspace } from '../../ui/components.ts';
 import { currentLang } from '../../shared/lang.ts';
@@ -30,9 +30,9 @@ const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
 type Tab = 'rule' | 'pixels';
 interface Prefs { id: string; tab: Tab; roof: boolean; height: number; zoom: number }
 const PREFS_KEY = 'pixel-walls-tool';
-const prefs: Prefs = { id: 'plank', tab: 'rule', roof: false, height: 4, zoom: 2, ...readStore<Partial<Prefs>>(PREFS_KEY, {}) };
+const prefs: Prefs = { id: 'plank', tab: 'rule', roof: false, height: 4, zoom: 2, ...readLocal<Partial<Prefs>>(PREFS_KEY, {}) };
 if (!wallById(prefs.id)) prefs.id = 'plank';
-const savePrefs = () => writeStore(PREFS_KEY, prefs);
+const savePrefs = () => writeLocal(PREFS_KEY, prefs);
 const wall = (): WallKind => wallById(prefs.id) ?? wallKinds()[0];
 let message = '';
 let grids: Grid[] | null = null;

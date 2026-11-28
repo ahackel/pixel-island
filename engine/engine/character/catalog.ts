@@ -162,7 +162,7 @@ function build(): Entry[] {
   for (const style of BEARD_STYLES) {
     entries.push({ id: `base-beard-${style.id}`, label: style.label, slot: 'beard', format: 'paint', island: false, item: style.item, colors: colorsOf(style.item) });
   }
-  // Parts polished by hand in the parts editor, on this device, laid over what the rules made.
+  // Parts polished by hand in the parts editor (the project's parts.json), laid over what the rules made.
   for (const entry of entries) {
     const item = editedItem(entry.id, entry.item);
     if (item !== entry.item) Object.assign(entry, { item, original: entry.item, colors: colorsOf(item) });

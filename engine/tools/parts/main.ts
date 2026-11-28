@@ -1,6 +1,6 @@
 // The parts editor: every wardrobe item (hair, beards, hats, tops, bottoms, shoes, tools) as the
 // stamps the puppet draws, painted over in the shared pixel editor and seen at once on a figure from
-// all eight sides, with wear. Edits are kept on this device per item (engine/character/parts.ts) and
+// all eight sides, with wear. Edits are kept per item in the project's parts.json and parts sheet (engine/character/parts.ts) and
 // worn everywhere here: the wardrobe, scenes and games read the catalogue with them laid over.
 import '../props/style.css';
 import { canSaveToProject } from '../../shared/project.ts';
@@ -17,7 +17,7 @@ import { withSunShadow } from '../../engine/world/island.ts';
 import { PALETTE, SKIN_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
 import { type Grid } from '../../engine/core/stamp.ts';
 import { pixelEditor } from '../paint/pixel-editor.ts';
-import { download, pickFile, readStore, writeStore } from '../../shared/files.ts';
+import { download, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
 import { box, choice, confirmDialog, filterToggles, library, pixelButton, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
 import { h, history, row, savePicture, section, snapButton, topBar, undoKeys, word, rangeInput } from '../../shared/shell.ts';
 import { currentLang } from '../../shared/lang.ts';
@@ -33,9 +33,9 @@ const SLOT_WORDS: Record<Slot, [string, string]> = {
 
 interface Prefs { id: string; slot: Slot | 'all'; layer: string; facing: Facing; wear: number; skin: PaletteKey; hair: PaletteKey }
 const PREFS_KEY = 'pixel-parts-tool';
-const prefs: Prefs = { id: CATALOG[0].id, slot: 'all', layer: '', facing: 4, wear: 0, skin: 'skinC', hair: 'hairBrown', ...readStore<Partial<Prefs>>(PREFS_KEY, {}) };
+const prefs: Prefs = { id: CATALOG[0].id, slot: 'all', layer: '', facing: 4, wear: 0, skin: 'skinC', hair: 'hairBrown', ...readLocal<Partial<Prefs>>(PREFS_KEY, {}) };
 if (!CATALOG.some((e) => e.id === prefs.id)) prefs.id = CATALOG[0].id;
-const savePrefs = () => writeStore(PREFS_KEY, prefs);
+const savePrefs = () => writeLocal(PREFS_KEY, prefs);
 const entry = (): Entry => CATALOG.find((e) => e.id === prefs.id)!;
 const originalOf = (e: Entry) => e.original ?? e.item;
 /** The item being painted: the entry's own, edited in place, and copied for drawing after every stroke. */

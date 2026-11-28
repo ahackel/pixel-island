@@ -1,7 +1,7 @@
 import './style.css';
 import { ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_STORE, ANIMAL_W, CLIPS, drawAnimal, savedAnimals, type AnimalSprite, type ClipId } from '../engine/animals/animal.ts';
 import { loadRoster, lookOf, outfitLook, pickCharacter } from '../engine/character/character.ts';
-import { writeStore } from '../shared/files.ts';
+import { writeLocal } from '../shared/files.ts';
 import { presetById } from '../engine/animals/animal-presets.ts';
 import { drawObject, LOOP_FRAMES, LOOP_RATE, OBJECT_H, OBJECT_ORIGIN, OBJECT_STORE, OBJECT_W, savedProps, type ObjectSprite, type Turn } from '../engine/objects/object.ts';
 import { objectPresetById } from '../engine/objects/object-presets.ts';
@@ -276,11 +276,11 @@ function madeThings(): Made[] {
   });
   const animals: Made[] = savedAnimals().slice(-SHOWN).map((s) => {
     const { sprite } = drawAnimal(s.animal, 'idle', 0, 0);
-    return { name: s.name, tool: 'animals', href: './tools/animals/', pick: () => writeStore(ANIMAL_STORE.current, s.id), picture: trimmed(sprite, ANIMAL_W, ANIMAL_H, THING_BOX) };
+    return { name: s.name, tool: 'animals', href: './tools/animals/', pick: () => writeLocal(ANIMAL_STORE.current, s.id), picture: trimmed(sprite, ANIMAL_W, ANIMAL_H, THING_BOX) };
   });
   const objects: Made[] = savedProps().slice(-SHOWN).map((s) => {
     const { sprite } = drawObject(s.prop, 0);
-    return { name: s.name, tool: 'objects', href: './tools/objects/', pick: () => writeStore(OBJECT_STORE.current, s.id), picture: trimmed(sprite, OBJECT_W, OBJECT_H, THING_BOX) };
+    return { name: s.name, tool: 'objects', href: './tools/objects/', pick: () => writeLocal(OBJECT_STORE.current, s.id), picture: trimmed(sprite, OBJECT_W, OBJECT_H, THING_BOX) };
   });
   const out: Made[] = [];
   for (let i = 1; out.length < SHOWN && i <= Math.max(people.length, animals.length, objects.length); i++) {

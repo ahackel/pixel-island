@@ -140,3 +140,12 @@ export async function saveContent(names: string[]): Promise<boolean> {
 
 /** Tracking for a header's save button: whether these files have unsaved changes, and a way to save them. */
 export const contentTracker = (names: string[]) => ({ unsaved: () => names.some(contentChanged), saveNow: () => saveContent(names) });
+
+/** The named things a tool keeps in a content file: a list of `{ id, name, [field] }`, each value checked by `clean`. */
+export function contentList<K extends string, T>(file: string, field: K, clean: (raw: unknown) => T): ({ id: string; name: string } & Record<K, T>)[] {
+  const list = readContent<unknown>(file, []);
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((s) => s && typeof s.id === 'string' && typeof s.name === 'string')
+    .map((s) => ({ id: s.id, name: s.name.slice(0, 40), [field]: clean(s[field]) }) as { id: string; name: string } & Record<K, T>);
+}
