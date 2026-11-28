@@ -112,14 +112,14 @@ export function editedItem(id: string, item: Item): Item {
   return out;
 }
 
-/** Keeps an item's edited layers: those that differ from the original. */
-export function saveEdits(id: string, original: Item, edited: Item): boolean {
+/** Keeps an item's edited layers: those that differ from the original, or `all` of them (to paint them in the image editor). */
+export function saveEdits(id: string, original: Item, edited: Item, all = false): boolean {
   const layers: Record<string, Art> = {};
   const before = layersOf(original);
   for (const layer of layersOf(edited)) {
     const g = layer.get(edited);
     const was = before.find((l) => l.key === layer.key)?.get(original);
-    if (g && JSON.stringify(g) !== JSON.stringify(was)) layers[layer.key] = toArt([g], 0, 0);
+    if (g && (all || JSON.stringify(g) !== JSON.stringify(was))) layers[layer.key] = toArt([g], 0, 0);
   }
   if (Object.keys(layers).length) edits[id] = layers;
   else delete edits[id];

@@ -1,14 +1,14 @@
 // The wall editor: the wall pieces buildings are made of (engine/world/building/walls.ts), shown on a
 // small test ground with a hut, a ramp and a cliff, so a wall is seen over slopes and edges, in the
-// light and with a roof on. A rule-drawn wall can be frozen into pixels and polished in the shared
-// pixel editor; a frozen built-in wall is locked and the games build with the painted one.
+// light and with a roof on. A rule-drawn wall can be frozen into pixels and polished in the image
+// editor (tools/images); a frozen built-in wall is locked and the games build with the painted one.
 import '../props/style.css';
 import { canSaveToProject } from '../../shared/project.ts';
 import { contentTracker, saveContent } from '../../engine/core/content.ts';
 import { WALLS_FILE } from '../../engine/world/building/walls.ts';
 import './style.css';
 import { createScene } from '../../engine/world/scene.ts';
-import { LEVEL_PX, setLevel } from '../../engine/world/terrain.ts';
+import { setLevel } from '../../engine/world/terrain.ts';
 import { World } from '../../engine/world/world.ts';
 import { cellKey, edgeKey, emptyBuilding, type Axis, type Building, type PieceKind } from '../../engine/world/building/building.ts';
 import { thatchRoof } from '../../engine/world/building/pieces/thatch-roof.ts';
@@ -16,8 +16,8 @@ import { freezeWall } from '../../engine/world/building/pieces/painted-wall.ts';
 import {
   addWall, changeWall, deleteWall, edgeKindOf, lockWall, readWallFile, reloadWalls, unlockWall, wallById, wallFile, wallKinds, type WallKind,
 } from '../../engine/world/building/walls.ts';
-import { blankGrid, gridsOf, toArt, type Grid } from '../../engine/core/stamp.ts';
-import { pixelEditor } from '../paint/pixel-editor.ts';
+import { blankGrid, toArt } from '../../engine/core/stamp.ts';
+import { editPixels } from '../images/link.ts';
 import { download, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
 import { h, history, nameTag, savePicture, snapButton, topBar, undoKeys, word } from '../../shared/shell.ts';
 import { choice, library, numberField, pixelButton, toggle, viewTools, type Library, type Option, confirmDialog, workspace } from '../../ui/components.ts';
@@ -35,12 +35,10 @@ if (!wallById(prefs.id)) prefs.id = 'plank';
 const savePrefs = () => writeLocal(PREFS_KEY, prefs);
 const wall = (): WallKind => wallById(prefs.id) ?? wallKinds()[0];
 let message = '';
-let grids: Grid[] | null = null;
 
 const undo = history(() => ({ id: prefs.id, w: wall() }), (v) => {
   if (v.id !== prefs.id) return;
   changeWall(v.id, { name: v.w.name, height: v.w.height, ...(v.w.art ? { art: v.w.art } : {}), ...(v.w.rule ? { rule: v.w.rule } : {}) });
-  grids = null;
   render();
 });
 function changed(change: Parameters<typeof changeWall>[1], keepPanel = false): void {
@@ -51,7 +49,6 @@ function changed(change: Parameters<typeof changeWall>[1], keepPanel = false): v
 }
 function pick(id: string): void {
   prefs.id = id;
-  grids = null;
   savePrefs();
   undo.reset();
   benchDirty = true;
@@ -115,7 +112,6 @@ function freezeIt(): void {
   const w = wall();
   const art = freezeWall(edgeKindOf(w), w.height);
   lockWall(w.id, art);
-  grids = null;
   prefs.tab = 'pixels';
   message = w.builtin ? L(`${w.name} is frozen: games build with the painted wall.`, `${w.name} ist eingefroren: Spiele bauen mit der gemalten Wand.`) : L('Frozen into pixels.', 'In Pixel eingefroren.');
   undo.commit();
@@ -152,39 +148,13 @@ function panelFor(tab: Tab): (Node | string)[] {
     ];
   }
   if (!w.art) return [freeze];
-  const art = w.art;
-  grids ??= gridsOf(art);
-  const g = grids;
-  const write = () => changeWall(w.id, { art: toArt(g, art.ox, art.oy) });
-  // The foot of the wall, the two ends of its edge, and where the wall's height reaches.
-  const guides = () => [
-    { x0: 0, y0: art.oy, x1: art.w - 1, y1: art.oy, color: '#3a7bd5aa' },
-    { x0: art.ox, y0: 0, x1: art.ox, y1: art.h - 1, color: '#3a7bd555' },
-    { x0: art.ox + 15, y0: 0, x1: art.ox + 15, y1: art.h - 1, color: '#3a7bd555' },
-    { x0: 0, y0: art.oy - w.height * LEVEL_PX, x1: art.w - 1, y1: art.oy - w.height * LEVEL_PX, color: '#e0332e66' },
-  ];
-  const onion = w.locked ? () => {
-    const fresh = freezeWall(edgeKindOf({ ...w, art: undefined }), w.height);
-    const out = blankGrid(art.w, art.h);
-    gridsOf(fresh)[0].forEach((r, y) => r.forEach((c, x) => {
-      const tx = x - fresh.ox + art.ox, ty = y - fresh.oy + art.oy;
-      if (c && tx >= 0 && ty >= 0 && tx < art.w && ty < art.h) out[ty][tx] = c;
-    }));
-    return out;
-  } : undefined;
-  const editor = pixelEditor({
-    grids: g, view: 0, pivot: { x: art.ox, y: art.oy }, guides, onion,
-    live: () => { write(); benchDirty = true; },
-    done: () => { write(); undo.commit(); benchDirty = true; },
-    resize: (next, pivot) => { grids = next; changeWall(w.id, { art: toArt(next, pivot.x, pivot.y) }); undo.commit(); benchDirty = true; render(); },
-    keys: ['driftwood', 'wood', 'bark', 'tan', 'stone', 'basalt', 'grey'],
-  });
   return [
-    editor.el,
+    h('p', { class: 'note' }, L('Its pixels are painted in the image editor, with its foot and height as lines.', 'Seine Pixel werden im Bildeditor gemalt, Fuß und Höhe als Linien.')),
+    // ['mine', id, 'art'] or ['locks', id]
+    editPixels(WALLS_FILE, (path) => path[1] === w.id),
     w.locked ? pb(L('Unlock', 'Entsperren'), { icon: 'unlock' }, async () => {
       if (!(await confirmDialog(L('Unlock and lose the painted pixels?', 'Entsperren und die gemalten Pixel verlieren?')))) return;
       unlockWall(w.id);
-      grids = null;
       undo.reset();
       benchDirty = true;
       render();

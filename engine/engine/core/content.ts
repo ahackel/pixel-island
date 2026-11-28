@@ -40,9 +40,10 @@ function withArt(value: unknown, sheetName: string): unknown {
   return walk(value);
 }
 
-/** A file's value with every art taken out as an image, named by where it is (an array's element by its `id`). */
-function withoutArt(value: unknown): { json: unknown; images: Img[] } {
+/** A file's value with every art taken out as an image, named by where it is (an array's element by its `id`); `paths` says where each was. */
+function withoutArt(value: unknown): { json: unknown; images: Img[]; paths: string[][] } {
   const images: Img[] = [];
+  const paths: string[][] = [];
   const used = new Set<string>();
   const nameOf = (path: string[]) => {
     const base = path.join('.').toLowerCase().replace(/[^a-z0-9.-]+/g, '-').replace(/^[^a-z0-9]+/, '') || 'art';
@@ -55,14 +56,24 @@ function withoutArt(value: unknown): { json: unknown; images: Img[] } {
     if (isArt(v)) {
       const img = imgOfArt(nameOf(path), v);
       images.push(img);
+      paths.push(path);
       return { image: img.name };
     }
     if (Array.isArray(v)) return v.map((x, i) => walk(x, [...path, typeof x?.id === 'string' ? x.id : String(i)]));
     if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, [...path, k])]));
     return v;
   };
-  return { json: walk(value, []), images };
+  return { json: walk(value, []), images, paths };
 }
+
+/** Where each art of a content file is (as `withoutArt` walks it, an array's element by its `id`) and the image it is saved as. */
+export function artImages(file: string): { name: string; path: string[] }[] {
+  const value = live.has(file) ? live.get(file) : file in files ? withArt(files[file], sheetOf(file)) : null;
+  const { images, paths } = withoutArt(value);
+  return images.map((img, i) => ({ name: img.name, path: paths[i] }));
+}
+/** The image an art at `path` of a content file is saved as. */
+export const artImage = (file: string, path: string[]): string | undefined => artImages(file).find((a) => a.path.join('/') === path.join('/'))?.name;
 
 /** Art as an image: its views as frames, its pivot as the `foot` point, its legend's codes as palette names. */
 export function imgOfArt(name: string, art: Art): Img {
@@ -127,7 +138,9 @@ export async function saveContent(names: string[]): Promise<boolean> {
     if (!contentChanged(file)) continue;
     const value = live.get(file);
     const { json, images } = withoutArt(value);
-    if (images.length) {
+    // The image editor paints these pixels: the sheet is written only when the art itself changed here (frozen, dropped, a view added).
+    const before = withoutArt(JSON.parse(saved.get(file) ?? 'null')).images;
+    if (images.length && JSON.stringify(images) !== JSON.stringify(before)) {
       const packed = pack(sheetOf(file), 'game', images);
       if (!(await saveSheetToProject(sheetOf(file), await encodePngInBrowser(packed), packed.atlas))) return false;
     }

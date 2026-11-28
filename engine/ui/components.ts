@@ -455,11 +455,10 @@ function colorButton(label: string, face: () => Node, content: (close: () => voi
 }
 
 /**
- * Swatches to pick one from, in rows of `columns`: one picture, the chosen one framed in ink. An option with an icon and no
- * colour (reset, eraser) is a cell showing that icon. The pointer's option is named in the tooltip.
+ * Swatches to pick one from, in rows of `columns`, `CELL` pixels each: one picture, the chosen one framed in ink. An option with
+ * an icon and no colour (reset, eraser) is a cell showing that icon; one with neither is a gap. The pointer's option is named in the tooltip.
  */
-export function swatchGrid(label: string, options: Option[], get: () => string | null, pick: (id: string) => void, columns = Math.min(12, Math.ceil(Math.sqrt(options.length * 2)))): HTMLElement {
-  const CELL = 11;
+export function swatchGrid(label: string, options: Option[], get: () => string | null, pick: (id: string) => void, columns = Math.min(12, Math.ceil(Math.sqrt(options.length * 2))), CELL = 11): HTMLElement {
   const rows = Math.ceil(options.length / columns);
   const { canvas, ctx } = pixelCanvas(columns * CELL, rows * CELL, S);
   const now = get();
@@ -482,7 +481,7 @@ export function swatchGrid(label: string, options: Option[], get: () => string |
   wrap.setAttribute('role', 'listbox');
   wrap.setAttribute('aria-label', label);
   canvas.addEventListener('pointermove', (e) => { const o = at(e); wrap.title = o ? o.words ?? o.id : label; });
-  canvas.addEventListener('click', (e) => { const o = at(e); if (o) pick(o.id); });
+  canvas.addEventListener('click', (e) => { const o = at(e); if (o && (o.color || o.icon)) pick(o.id); });
   wrap.append(canvas);
   return wrap;
 }

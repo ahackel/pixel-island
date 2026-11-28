@@ -13,14 +13,12 @@ import { CHARACTER_ORIGIN as FEET, drawCharacter, SPRITE_H, SPRITE_W, type Sprit
 import { FRAMES, tryPlant } from '../../engine/flora/flora.ts';
 import { FLORA_STORE, plantById } from '../../engine/flora/flora-catalog.ts';
 import { cleanBuild, OBJECT_STORE, savedProps, type Build } from '../../engine/objects/object.ts';
-import { gridsOf, toArt, type Grid } from '../../engine/core/stamp.ts';
 import {
-  blockRadius, changeKind, deleteKind, dirOfView, duplicateKind, FEATURES, generatedViews, importPropKind, isHidden, lockKind, newPainted, ownViews, propKind, propKinds,
+  blockRadius, changeKind, deleteKind, duplicateKind, FEATURES, importPropKind, isHidden, lockKind, newPainted, ownViews, propKind, propKinds,
   propKindFile, propPicture, reloadProps, setEditedPlant, setHidden, SOURCES, unlockKind, VIEW_COUNTS, viewOf, type Feature, type PropKind, type Source, type ViewCount,
 } from '../../engine/world/prop.ts';
-import { freeze } from '../../engine/core/stamp.ts';
 import { buildPanel, type BuildTab } from '../objects/build-panel.ts';
-import { pixelEditor } from '../paint/pixel-editor.ts';
+import { editPixels } from '../images/link.ts';
 import { download, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
 import { choice, filterToggles, library, pixelButton, toggle, turnView, viewTools, type Library, type Option as Pick, confirmDialog, workspace } from '../../ui/components.ts';
 import { checkbox, h, history, nameTag, row, savePicture, section, segmented, snapButton, tabs, topBar, undoKeys, word, type IconName, rangeInput } from '../../shared/shell.ts';
@@ -80,7 +78,7 @@ const undo = history(editable, (v) => {
   if (v.build) change.build = v.build;
   if (v.recipe) change.recipe = v.recipe;
   changeKind(v.id, change);
-  grids = null;
+
   render();
 });
 function changed(change: Parameters<typeof changeKind>[1], note = ''): void {
@@ -92,7 +90,6 @@ function pickKind(id: string): void {
   prefs.id = id;
   prefs.view = 0;
   selectedPart = 0;
-  grids = null;
   savePrefs();
   undo.reset();
   render();
@@ -213,46 +210,10 @@ function chips(): HTMLElement {
 
 // ------------------------------------------------------------------ the panel
 
-let grids: Grid[] | null = null;
-let gridsFor = '';
-/** The picked prop's art as grids, kept while painting so strokes do not reparse it. */
-function artGrids(k: PropKind): Grid[] {
-  const key = `${k.id}|${k.art?.views.length}|${k.art?.w}|${k.art?.h}`;
-  if (!grids || gridsFor !== key) {
-    grids = k.art ? gridsOf(k.art) : [];
-    gridsFor = key;
-  }
-  return grids;
-}
-/** The rule-drawn views a frozen prop came from, for the onion skin. */
-function onionOf(k: PropKind): ((view: number) => Grid | null) | undefined {
-  if (!k.art) return undefined;
-  const source = k.locked ? { ...k, art: undefined } : k.from ? propKind(k.from) : undefined;
-  if (!source || source.art) return undefined;
-  const art = k.art;
-  let made: Grid[] | null = null;
-  return (view) => {
-    if (!made) {
-      // Drawn again at the same pivot and size as the art, so it lines up.
-      const frozen = freeze(generatedViews({ ...source, views: k.views, mirror: k.mirror }), 0);
-      made = gridsOf(frozen).map((g) => {
-        const out: Grid = Array.from({ length: art.h }, () => Array(art.w).fill(null));
-        g.forEach((row, y) => row.forEach((c, x) => {
-          const tx = x - frozen.ox + art.ox, ty = y - frozen.oy + art.oy;
-          if (c && tx >= 0 && ty >= 0 && tx < art.w && ty < art.h) out[ty][tx] = c;
-        }));
-        return out;
-      });
-    }
-    return made[view] ?? null;
-  };
-}
-
 function freezeButton(k: PropKind): HTMLElement {
   const label = k.builtin ? L('Freeze and lock', 'Einfrieren und sperren') : L('Freeze into pixels', 'In Pixel einfrieren');
   return h('div', { class: 'props__freeze' }, pixelButton(label, { icon: 'freeze' }, () => {
     lockKind(kind());
-    grids = null;
     prefs.tab = 'pixels';
     message = k.builtin ? L(`${k.name} is frozen: scenes now draw its pixels.`, `${k.name} ist eingefroren: Szenen zeichnen jetzt seine Pixel.`) : L('Frozen into pixels.', 'In Pixel eingefroren.');
     undo.commit();
@@ -309,28 +270,19 @@ function panelFor(tab: Tab): (Node | string)[] {
               'Einfrieren macht diese Requisite zu Pixeln zum Nacharbeiten. Rezept oder Teile gehen verloren; dupliziere sie vorher, um sie zu behalten.')),
           freezeButton(k))];
       }
-      const art = k.art;
-      const g = artGrids(k);
-      prefs.view = Math.min(prefs.view, g.length - 1);
-      const write = () => changeKind(k.id, { art: toArt(g, art.ox, art.oy) });
-      const editor = pixelEditor({
-        grids: g, view: prefs.view, pivot: { x: art.ox, y: art.oy }, onion: onionOf(k),
-        viewNames: g.length > 1 ? g.map((_, i) => `${L('View', 'Ansicht')} ${i + 1} · ${DIR_NAMES[dirOfView(k.views, i)]}`) : undefined,
-        pickView: (v) => { prefs.view = v; prefs.dir = dirOfView(k.views, v); savePrefs(); render(); },
-        live: () => { write(); stageDirty = true; },
-        done: () => { write(); undo.commit(); stageDirty = true; renderLibrary(); },
-        resize: (next, pivot) => { grids = next; changeKind(k.id, { art: toArt(next, pivot.x, pivot.y) }); undo.commit(); render(); },
-      });
+      const pixels = section(L('Pixels', 'Pixel'),
+        h('p', { class: 'note' }, L('Its pixels are painted in the image editor, one frame a view, with the rule it was frozen from shown faintly underneath.',
+          'Seine Pixel werden im Bildeditor gemalt, ein Bild je Ansicht, die Regel, aus der es eingefroren wurde, blass darunter.')),
+        editPixels(PROPS_FILE, (path) => path[1] === k.id));
       return [
-        section(L('Pixels', 'Pixel'), editor.el),
+        pixels,
         k.locked ? section(L('Locked', 'Gesperrt'),
           h('p', { class: 'note' }, L('Scenes and games draw these pixels instead of the rule. Unlocking goes back to the rule and loses the painting.', 'Szenen und Spiele zeichnen diese Pixel statt der Regel. Entsperren geht zur Regel zurück, die Malerei geht verloren.')),
           h('div', { class: 'toggles' },
             pixelButton(L('Unlock', 'Entsperren'), { icon: 'unlock' }, async () => {
               if (!(await confirmDialog(L('Unlock and lose the painted pixels?', 'Entsperren und die gemalten Pixel verlieren?')))) return;
               unlockKind(k.id);
-              grids = null;
-              message = L(`${k.name} is drawn by its rule again.`, `${k.name} wird wieder nach seiner Regel gezeichnet.`);
+                        message = L(`${k.name} is drawn by its rule again.`, `${k.name} wird wieder nach seiner Regel gezeichnet.`);
               undo.reset();
               render();
             }),
@@ -487,7 +439,7 @@ function renderBar(): void {
       { label: L('Duplicate', 'Duplizieren'), icon: 'copy', run: () => pickKind(duplicateKind(k)) },
     ],
     more: [
-      { label: k.art ? L('Already frozen', 'Schon eingefroren') : L('Freeze into pixels', 'In Pixel einfrieren'), icon: 'lock', disabled: !!k.art, run: () => { lockKind(k); grids = null; prefs.tab = 'pixels'; undo.commit(); render(); } },
+      { label: k.art ? L('Already frozen', 'Schon eingefroren') : L('Freeze into pixels', 'In Pixel einfrieren'), icon: 'lock', disabled: !!k.art, run: () => { lockKind(k); prefs.tab = 'pixels'; undo.commit(); render(); } },
       { label: L('Export', 'Exportieren'), icon: 'download', run: () => download(`${k.name}.json`, propKindFile(k)) },
       { label: L('Save to project', 'Im Projekt speichern'), icon: 'download', main: true, disabled: !canSaveToProject(), track: contentTracker([PROPS_FILE, FLORA_STORE, OBJECT_STORE.roster]), run: () => void saveContent([PROPS_FILE, FLORA_STORE, OBJECT_STORE.roster]).then((ok) => { message = ok ? L('Saved to the project (src/content); commit it to keep it.', 'Im Projekt gespeichert (src/content); committe es, um es zu behalten.') : L('Nothing saved: change something first, and run the local dev server.', 'Nichts gespeichert: ändere erst etwas und starte den lokalen Dev-Server.'); render(); }) },
       { label: L('Import', 'Importieren'), icon: 'upload', run: () => void importFile() },

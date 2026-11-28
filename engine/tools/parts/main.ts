@@ -1,5 +1,5 @@
 // The parts editor: every wardrobe item (hair, beards, hats, tops, bottoms, shoes, tools) as the
-// stamps the puppet draws, painted over in the shared pixel editor and seen at once on a figure from
+// stamps the puppet draws, painted over in the image editor (tools/images) and seen at once on a figure from
 // all eight sides, with wear. Edits are kept per item in the project's parts.json and parts sheet (engine/character/parts.ts) and
 // worn everywhere here: the wardrobe, scenes and games read the catalogue with them laid over.
 import '../props/style.css';
@@ -15,8 +15,7 @@ import { AUTHORED } from '../../engine/core/poses.ts';
 import { CHARACTER_ORIGIN, drawCharacter, FACING_RING, SPRITE_H, SPRITE_W, SLOTS, type Facing, type Item, type Slot } from '../../engine/core/puppet.ts';
 import { withSunShadow } from '../../engine/world/island.ts';
 import { PALETTE, SKIN_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
-import { type Grid } from '../../engine/core/stamp.ts';
-import { pixelEditor } from '../paint/pixel-editor.ts';
+import { editPixels } from '../images/link.ts';
 import { download, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
 import { box, choice, confirmDialog, filterToggles, library, pixelButton, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
 import { h, history, row, savePicture, section, snapButton, topBar, undoKeys, word, rangeInput } from '../../shared/shell.ts';
@@ -129,25 +128,22 @@ function layerPanel(): (Node | string)[] {
   if (!layers.length) return [h('p', { class: 'note' }, L('This item has nothing to paint.', 'Dieses Teil hat nichts zum Malen.'))];
   const layer: Layer = layers.find((l) => l.key === prefs.layer) ?? layers[0];
   prefs.layer = layer.key;
-  const g = layer.get(working)!;
-  const original = layer.get(originalOf(e));
-  const grids: Grid[] = [g];
-  const editor = pixelEditor({
-    grids, view: 0,
-    onion: () => original,
-    live: () => { layer.set(working, grids[0]); shown = copyItem(working); dirty = true; },
-    done: () => { layer.set(working, grids[0]); store(); undo.commit(); shown = copyItem(working); dirty = true; renderLibrary(); },
-    keys: e.colors,
-  });
   return [
     section(L('Layer', 'Ebene'),
       choice(L('Layer', 'Ebene'), layers.map((l) => ({ id: l.key, words: L(l.what.en, l.what.de) })), () => layer.key, (k) => { prefs.layer = k; savePrefs(); render(); }, 'list'),
       h('p', { class: 'note' }, L(
         'The puppet draws these stamps on the moving body: the head ones turn with the head, the torso with the chest, a sleeve or trouser strip runs from the joint down. Tap a side of the figure to pick the layer it shows.',
         'Die Puppe zeichnet diese Stempel auf den bewegten Körper: Kopfstempel drehen mit dem Kopf, der Rumpf mit der Brust, ein Ärmel- oder Hosenstreifen läuft vom Gelenk nach unten. Tippe eine Seite der Figur an, um ihre Ebene zu wählen.'))),
-    section(L('Pixels', 'Pixel'), editor.el),
+    section(L('Pixels', 'Pixel'),
+      h('p', { class: 'note' }, L('This layer is painted in the image editor, with the original faintly underneath.', 'Diese Ebene wird im Bildeditor gemalt, das Original blass darunter.')),
+      // An item not painted yet keeps all its layers first, so each is an image of the parts sheet: [item id, layer key].
+      editPixels(PARTS_FILE, (path) => path[0] === e.id && path[1] === layer.key, () => {
+        if (isEdited(e.id)) return;
+        saveEdits(e.id, originalOf(e), working, true);
+        e.original ??= e.item;
+      })),
     section(L('Original', 'Original'),
-      h('p', { class: 'note' }, isEdited(e.id) ? L('Polished by hand. The onion skin shows what the rules made.', 'Von Hand überarbeitet. Die Zwiebelhaut zeigt, was die Regeln gemacht haben.') : L('As the rules made it.', 'Wie die Regeln es gemacht haben.')),
+      h('p', { class: 'note' }, isEdited(e.id) ? L('Polished by hand.', 'Von Hand überarbeitet.') : L('As the rules made it.', 'Wie die Regeln es gemacht haben.')),
       pixelButton(L('Back to the original', 'Zurück zum Original'), { icon: 'reset' }, async () => {
         if (!(await confirmDialog(L('Go back to the original and lose the painting?', 'Zum Original zurück und die Malerei verlieren?')))) return;
         dropEdits(e.id);

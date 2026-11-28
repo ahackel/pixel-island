@@ -139,3 +139,56 @@ canvas { image-rendering: pixelated; }
 .uswatches { display: block; line-height: 0; cursor: pointer; }
 .uhsv { display: grid; gap: 8px; justify-items: start; }
 .uhsv > canvas { cursor: crosshair; }
+
+/* Panels floating over an editor's view (the scene editor's tools, the image editor's tools and palette): centred at its bottom, or at its top. */
+.toolwrap {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 5;
+  max-width: calc(100% - 24px);
+}
+.toolbar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 8px;
+}
+.toolbar > * {
+  flex: none;
+}
+.toolwrap--top { top: 12px; bottom: auto; }
+
+/* The tool's options and the selection's properties fill the inspector. */
+.opts__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  font: 500 14px/1.4 'Pixelify Sans', ui-monospace, monospace;
+}
+/* A list of names (the Marker tool's) spans the inspector and reaches its bottom. */
+.opts__body:has(> .unames) {
+  flex: 1;
+  min-height: 0;
+}
+.opts__body > .unames {
+  align-self: stretch;
+  flex: 1;
+}
+.opts__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.opts__tip {
+  margin: 0;
+  font-size: 12px;
+  color: #7a6648;
+}
+.opts__label {
+  font-size: 12px;
+  color: #7a6648;
+}

@@ -252,22 +252,27 @@ with the PNG as the body and `POST /__save/images/<name>.json` with the atlas. T
 Replaces `tools/icons` (removed, along with `ui/icons.json` once converted). Built from `ui/components.ts` like the other
 tools, and its text in English and German.
 
-- **Left, the library.** Images grouped by sheet (Icons, Items, Wear, Faces), each a tile showing frame 0, with search.
-  Images the game overrides are marked as the game's.
-- **Middle, the canvas.** The shared pixel editor (`tools/paint/pixel-editor.ts`, extended): pencil, eraser, fill, picker,
-  line, rectangle, grid, mirror, zoom. All frames are shown side by side as one strip, so you can paint across them. Under it:
-  an **animation preview** playing the frames at the image's fps, with play/pause and the fps. For wear, the body is drawn
-  faintly underneath as an onion skin. For faces, the head region is shown underneath.
-- **Right, the inspector.**
-  - Name (rename), size (grow and trim, keeping frames aligned; icons are fixed at 9×9) and frame count (adding a frame copies
-    the last one).
-  - Points: `foot`, `fx`, others by name, set by clicking on the canvas.
-  - The sheet's colours: its named colours and its free colours as swatches (`choice(..., 'colors')` or `colorField` past 16).
-    You can add a colour from the master palette (named) or from `colorPicker` (free), change a free colour's hex, give
-    it a name, or remove one nothing uses. Changing a colour changes it for every image in the sheet that uses it.
-  - Known `data` fields as fields. Anything else is shown read-only.
-- **Actions:** new image, copy, delete, undo and redo (`shared/history.ts`), and **Save** (the whole sheet, as the icon editor
-  does today, with the same saved/unsaved mark).
+Laid out as the scene editor:
+
+- **Left, the library.** Images grouped by sheet, each a tile showing frame 0, with search. Images the game overrides are
+  marked as the game's. A link `#<sheet>` or `#<sheet>/<image>` opens on it.
+- **Middle, the canvas,** filling the view: all frames side by side as one strip, so you can paint across them. Floating
+  over it: the **palette** at the top (every colour of the sheet's palette, each a column of its tones, light over base over
+  shade; then the sheet's free colours and a picker for a new one), the **tools** at the bottom (draw, erase, line,
+  rectangle, fill, points, settings; keys B E L R G P S, M mirrors, Alt-click picks a colour, `[` `]` step the tone), the
+  **animation preview** at the bottom left, and zoom, grid and the onion skin at the top right. The onion skin
+  (`underlay.ts`): for wear the body, for faces the head region, for props and walls the rule they were frozen from (and a
+  wall's foot and height as lines), for parts the layer as the rules made it.
+- **Right, the inspector:** the tool's options (mirror; the points to set; for Settings, as in the scene editor, the
+  image's sheet, size, frames, fps, removing unused colours, and its data: known fields as fields, anything else
+  read-only) and, while painting, **This colour** (name it from the palette or change a free colour's hex: it changes for
+  every image in the sheet that uses it).
+- **Header** (`topBar`): the name (rename), new image, copy, delete, undo and redo (`shared/history.ts`), and **Save** (each
+  changed sheet, with the saved/unsaved mark).
+- **The tools' sheets** (`parts`, `props`, `walls`): their tool names the images and keeps their frames (a prop's views),
+  so here they are only painted, in palette colours only; the header leads back to the tool. The tools show an **Edit
+  pixels** button (`link.ts`) that saves their file and opens the image here; a tool writes its sheet only when its art
+  changed there (frozen, dropped, a view added), so it never overwrites what was painted here.
 - The palette is one per sheet with at most 255 colours. The editor refuses to add a 256th and says so.
 
 The wardrobe's face shape editor (`tools/wardrobe/shapes.ts`) and the icon editor are replaced by this tool. The wardrobe

@@ -287,7 +287,7 @@ export function newPainted(name: string, w = 32, h = 32, views: ViewCount = 1): 
 export function generatedViews(k: PropKind): Drawn[] {
   return Array.from({ length: ownViews(k) }, (_, view) => {
     const p = drawGenerated(k, dirOfView(k.views, view), 0, 0, 0, 1);
-    return p ? { get: p.get, w: p.w, h: p.h, ox: p.foot.x, oy: p.foot.y } : { get: () => null, w: 1, h: 1, ox: 0, oy: 0 };
+    return p ? { get: (x, y) => p.get(x, y), w: p.w, h: p.h, ox: p.foot.x, oy: p.foot.y } : { get: () => null, w: 1, h: 1, ox: 0, oy: 0 };
   });
 }
 

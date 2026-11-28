@@ -56,58 +56,6 @@ body {
   pointer-events: none;
 }
 
-/* The tools float over the scene, at the bottom and centred; they scroll sideways when they do not fit. */
-.toolwrap {
-  position: absolute;
-  left: 50%;
-  bottom: 12px;
-  transform: translateX(-50%);
-  z-index: 5;
-  max-width: calc(100% - 24px);
-}
-.toolbar {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 8px;
-}
-.toolbar > * {
-  flex: none;
-}
-
-/* The tool's options and the selection's properties fill the inspector. */
-.opts__body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  font: 500 14px/1.4 'Pixelify Sans', ui-monospace, monospace;
-}
-/* A list of names (the Marker tool's) spans the inspector and reaches its bottom. */
-.opts__body:has(> .unames) {
-  flex: 1;
-  min-height: 0;
-}
-.opts__body > .unames {
-  align-self: stretch;
-  flex: 1;
-}
-.opts__head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.opts__tip {
-  margin: 0;
-  font-size: 12px;
-  color: #7a6648;
-}
-.opts__label {
-  font-size: 12px;
-  color: #7a6648;
-}
-
 /* The scene list stays beside the scene, also on a phone, where a workspace would stack it. */
 .editor .uworkspace { flex-direction: row; overflow: hidden; background: none; }
 .editor .uside--left { box-shadow: 4px 0 0 #00000040; }
