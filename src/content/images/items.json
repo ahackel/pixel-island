@@ -1,0 +1,791 @@
+{
+ "frames": {
+  "axe 0": {
+   "frame": {
+    "x": 193,
+    "y": 0,
+    "w": 9,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "axe-held 0": {
+   "frame": {
+    "x": 40,
+    "y": 0,
+    "w": 7,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "blanket 0": {
+   "frame": {
+    "x": 202,
+    "y": 0,
+    "w": 36,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "campfire 0": {
+   "frame": {
+    "x": 70,
+    "y": 0,
+    "w": 9,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "campfire 1": {
+   "frame": {
+    "x": 79,
+    "y": 0,
+    "w": 9,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "campfire 2": {
+   "frame": {
+    "x": 88,
+    "y": 0,
+    "w": 9,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "cave-mouth 0": {
+   "frame": {
+    "x": 30,
+    "y": 0,
+    "w": 10,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "cloth 0": {
+   "frame": {
+    "x": 112,
+    "y": 36,
+    "w": 8,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "coconut 0": {
+   "frame": {
+    "x": 0,
+    "y": 36,
+    "w": 8,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "crab 0": {
+   "frame": {
+    "x": 47,
+    "y": 0,
+    "w": 16,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "crate 0": {
+   "frame": {
+    "x": 8,
+    "y": 36,
+    "w": 8,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "drift 0": {
+   "frame": {
+    "x": 57,
+    "y": 36,
+    "w": 12,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "fish 0": {
+   "frame": {
+    "x": 143,
+    "y": 0,
+    "w": 10,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "fish-soup 0": {
+   "frame": {
+    "x": 69,
+    "y": 36,
+    "w": 9,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "flint 0": {
+   "frame": {
+    "x": 120,
+    "y": 36,
+    "w": 6,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "hammer 0": {
+   "frame": {
+    "x": 238,
+    "y": 0,
+    "w": 7,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hammer-held 0": {
+   "frame": {
+    "x": 97,
+    "y": 0,
+    "w": 7,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "key 0": {
+   "frame": {
+    "x": 78,
+    "y": 36,
+    "w": 11,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "lantern 0": {
+   "frame": {
+    "x": 104,
+    "y": 0,
+    "w": 9,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "leaf 0": {
+   "frame": {
+    "x": 89,
+    "y": 36,
+    "w": 8,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "log 0": {
+   "frame": {
+    "x": 126,
+    "y": 36,
+    "w": 12,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "pot 0": {
+   "frame": {
+    "x": 245,
+    "y": 0,
+    "w": 10,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "raft-1 0": {
+   "frame": {
+    "x": 16,
+    "y": 36,
+    "w": 29,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "raft-2 0": {
+   "frame": {
+    "x": 113,
+    "y": 0,
+    "w": 30,
+    "h": 10
+   },
+   "duration": 100
+  },
+  "raft-3 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "raft-icon 0": {
+   "frame": {
+    "x": 153,
+    "y": 0,
+    "w": 9,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "rope 0": {
+   "frame": {
+    "x": 97,
+    "y": 36,
+    "w": 7,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "snapper 0": {
+   "frame": {
+    "x": 162,
+    "y": 0,
+    "w": 10,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "spear 0": {
+   "frame": {
+    "x": 172,
+    "y": 0,
+    "w": 11,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "stone 0": {
+   "frame": {
+    "x": 138,
+    "y": 36,
+    "w": 7,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "torch 0": {
+   "frame": {
+    "x": 63,
+    "y": 0,
+    "w": 7,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "vine 0": {
+   "frame": {
+    "x": 104,
+    "y": 36,
+    "w": 8,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "wood 0": {
+   "frame": {
+    "x": 45,
+    "y": 36,
+    "w": 12,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "wrasse 0": {
+   "frame": {
+    "x": 183,
+    "y": 0,
+    "w": 10,
+    "h": 9
+   },
+   "duration": 100
+  }
+ },
+ "meta": {
+  "app": "pixel-engine images",
+  "version": "1",
+  "image": "items.png",
+  "format": "I8",
+  "size": {
+   "w": 255,
+   "h": 42
+  },
+  "palette": "game",
+  "frameTags": [
+   {
+    "name": "axe",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   },
+   {
+    "name": "axe-held",
+    "from": 1,
+    "to": 1,
+    "direction": "forward"
+   },
+   {
+    "name": "blanket",
+    "from": 2,
+    "to": 2,
+    "direction": "forward"
+   },
+   {
+    "name": "campfire",
+    "from": 3,
+    "to": 5,
+    "direction": "forward"
+   },
+   {
+    "name": "cave-mouth",
+    "from": 6,
+    "to": 6,
+    "direction": "forward"
+   },
+   {
+    "name": "cloth",
+    "from": 7,
+    "to": 7,
+    "direction": "forward"
+   },
+   {
+    "name": "coconut",
+    "from": 8,
+    "to": 8,
+    "direction": "forward"
+   },
+   {
+    "name": "crab",
+    "from": 9,
+    "to": 9,
+    "direction": "forward"
+   },
+   {
+    "name": "crate",
+    "from": 10,
+    "to": 10,
+    "direction": "forward"
+   },
+   {
+    "name": "drift",
+    "from": 11,
+    "to": 11,
+    "direction": "forward"
+   },
+   {
+    "name": "fish",
+    "from": 12,
+    "to": 12,
+    "direction": "forward"
+   },
+   {
+    "name": "fish-soup",
+    "from": 13,
+    "to": 13,
+    "direction": "forward"
+   },
+   {
+    "name": "flint",
+    "from": 14,
+    "to": 14,
+    "direction": "forward"
+   },
+   {
+    "name": "hammer",
+    "from": 15,
+    "to": 15,
+    "direction": "forward"
+   },
+   {
+    "name": "hammer-held",
+    "from": 16,
+    "to": 16,
+    "direction": "forward"
+   },
+   {
+    "name": "key",
+    "from": 17,
+    "to": 17,
+    "direction": "forward"
+   },
+   {
+    "name": "lantern",
+    "from": 18,
+    "to": 18,
+    "direction": "forward"
+   },
+   {
+    "name": "leaf",
+    "from": 19,
+    "to": 19,
+    "direction": "forward"
+   },
+   {
+    "name": "log",
+    "from": 20,
+    "to": 20,
+    "direction": "forward"
+   },
+   {
+    "name": "pot",
+    "from": 21,
+    "to": 21,
+    "direction": "forward"
+   },
+   {
+    "name": "raft-1",
+    "from": 22,
+    "to": 22,
+    "direction": "forward"
+   },
+   {
+    "name": "raft-2",
+    "from": 23,
+    "to": 23,
+    "direction": "forward"
+   },
+   {
+    "name": "raft-3",
+    "from": 24,
+    "to": 24,
+    "direction": "forward"
+   },
+   {
+    "name": "raft-icon",
+    "from": 25,
+    "to": 25,
+    "direction": "forward"
+   },
+   {
+    "name": "rope",
+    "from": 26,
+    "to": 26,
+    "direction": "forward"
+   },
+   {
+    "name": "snapper",
+    "from": 27,
+    "to": 27,
+    "direction": "forward"
+   },
+   {
+    "name": "spear",
+    "from": 28,
+    "to": 28,
+    "direction": "forward"
+   },
+   {
+    "name": "stone",
+    "from": 29,
+    "to": 29,
+    "direction": "forward"
+   },
+   {
+    "name": "torch",
+    "from": 30,
+    "to": 30,
+    "direction": "forward"
+   },
+   {
+    "name": "vine",
+    "from": 31,
+    "to": 31,
+    "direction": "forward"
+   },
+   {
+    "name": "wood",
+    "from": 32,
+    "to": 32,
+    "direction": "forward"
+   },
+   {
+    "name": "wrasse",
+    "from": 33,
+    "to": 33,
+    "direction": "forward"
+   }
+  ],
+  "slices": [
+   {
+    "name": "campfire/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 9,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "campfire/fx",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 5,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "cave-mouth/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 12,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "coconut/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 3,
+       "y": 5,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "lantern/fx",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "wood/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 3,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   }
+  ],
+  "names": {
+   "1": "wood-",
+   "2": "wood",
+   "5": "bark",
+   "9": "bark-",
+   "12": "stone",
+   "13": "ink",
+   "14": "orange",
+   "15": "red-",
+   "17": "red",
+   "18": "red+",
+   "19": "flare",
+   "20": "flame",
+   "21": "blaze",
+   "22": "flame-",
+   "23": "steel",
+   "24": "steel-",
+   "28": "blue",
+   "29": "navy+",
+   "30": "navy",
+   "31": "navy-",
+   "32": "orange-",
+   "35": "straw",
+   "37": "teal",
+   "38": "green+",
+   "39": "green",
+   "40": "lime-",
+   "41": "green-",
+   "58": "driftwood+",
+   "59": "driftwood",
+   "60": "driftwood-"
+  },
+  "images": {
+   "axe": {
+    "fps": 0,
+    "data": {}
+   },
+   "axe-held": {
+    "fps": 0,
+    "data": {
+     "hold": "pole"
+    }
+   },
+   "blanket": {
+    "fps": 0,
+    "data": {}
+   },
+   "campfire": {
+    "fps": 0,
+    "data": {
+     "fx": "campfire"
+    }
+   },
+   "cave-mouth": {
+    "fps": 0,
+    "data": {}
+   },
+   "cloth": {
+    "fps": 0,
+    "data": {}
+   },
+   "coconut": {
+    "fps": 0,
+    "data": {
+     "pick": [
+      5,
+      2
+     ]
+    }
+   },
+   "crab": {
+    "fps": 0,
+    "data": {}
+   },
+   "crate": {
+    "fps": 0,
+    "data": {}
+   },
+   "drift": {
+    "fps": 0,
+    "data": {
+     "pick": [
+      12,
+      3
+     ]
+    }
+   },
+   "fish": {
+    "fps": 0,
+    "data": {}
+   },
+   "fish-soup": {
+    "fps": 0,
+    "data": {}
+   },
+   "flint": {
+    "fps": 0,
+    "data": {}
+   },
+   "hammer": {
+    "fps": 0,
+    "data": {}
+   },
+   "hammer-held": {
+    "fps": 0,
+    "data": {
+     "hold": "pole"
+    }
+   },
+   "key": {
+    "fps": 0,
+    "data": {}
+   },
+   "lantern": {
+    "fps": 0,
+    "data": {
+     "fx": "lantern"
+    }
+   },
+   "leaf": {
+    "fps": 0,
+    "data": {}
+   },
+   "log": {
+    "fps": 0,
+    "data": {}
+   },
+   "pot": {
+    "fps": 0,
+    "data": {}
+   },
+   "raft-1": {
+    "fps": 0,
+    "data": {}
+   },
+   "raft-2": {
+    "fps": 0,
+    "data": {}
+   },
+   "raft-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "raft-icon": {
+    "fps": 0,
+    "data": {}
+   },
+   "rope": {
+    "fps": 0,
+    "data": {}
+   },
+   "snapper": {
+    "fps": 0,
+    "data": {}
+   },
+   "spear": {
+    "fps": 0,
+    "data": {}
+   },
+   "stone": {
+    "fps": 0,
+    "data": {
+     "pick": [
+      5,
+      1
+     ]
+    }
+   },
+   "torch": {
+    "fps": 0,
+    "data": {}
+   },
+   "vine": {
+    "fps": 0,
+    "data": {}
+   },
+   "wood": {
+    "fps": 0,
+    "data": {
+     "pick": [
+      5,
+      1
+     ]
+    }
+   },
+   "wrasse": {
+    "fps": 0,
+    "data": {}
+   }
+  }
+ }
+}

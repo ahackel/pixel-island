@@ -1,5 +1,6 @@
-// Small hand-drawn pictures for the week's new things: palm leaves, the vine, the stone axe, what the
-// crate held, logs, the raft at each stage of building; and the hut, laid from the engine's building pieces.
+// The week's new things as the game uses them (their pictures are the items sheet's, src/content/images/items.png):
+// driftwood, held tools, the blanket, the survivor's hat on the sand, the raft at each stage of building, the cave
+// mouth; and the hut, laid from the engine's building pieces.
 import { PALETTE, PALETTE_KEYS } from '@pixel/engine/core/palette.ts';
 import { rgb } from '@pixel/engine/world/ocean.ts';
 import { lookOf, type State } from '@pixel/engine/character/character.ts';
@@ -9,34 +10,14 @@ import type { Picture } from '@pixel/engine/world/island.ts';
 import { rasterOf, type Thing } from '@pixel/engine/world/world.ts';
 import { TURNS } from '@pixel/engine/flora/flora.ts';
 import { tool } from './fire.ts';
-import { STONE } from './fishing.ts';
 import { HUT_AT, HUT_PLAN } from './crafts.ts';
 import { cellKey, edgeKey, emptyBuilding, type Building, type PieceKind } from '@pixel/engine/world/building/building.ts';
 import { plankWall } from '@pixel/engine/world/building/pieces/plank-wall.ts';
 import { wallKind } from '@pixel/engine/world/building/walls.ts';
 import { thatchRoof } from '@pixel/engine/world/building/pieces/thatch-roof.ts';
-import { picture, type Rows } from './rows.ts';
+import { item, itemPicture, spriteRowsOf, thingOf, type Rows } from './rows.ts';
 
-/** A thing standing on the ground from rows, its foot the middle of the bottom row. */
-export const thing = (r: Rows) => {
-  const p = picture(r.rows, r.colors);
-  const w = Math.max(...r.rows.map((row) => row.length)), h = r.rows.length;
-  return (spot: Thing['spot']): Thing => ({ spot, picture: p, w, h, foot: { x: Math.floor(w / 2), y: h - 1 } });
-};
-
-const GREEN = { g: '#3f7a32', G: '#78b04a' };
-const WOOD = { W: PALETTE.wood.base, w: PALETTE.wood.shade };
-const BARK = { b: PALETTE.bark.base, a: PALETTE.bark.shade, R: '#c9a36a', r: '#8a6a3a' };
-
-export const LEAF: Rows = { rows: ['......gG', '....gGg.', '..gGgG..', '.gGg....', 'w.......'], colors: { ...GREEN, w: PALETTE.wood.shade } };
-export const VINE: Rows = { rows: ['.gGGg...', 'g....g..', '.g..GGg.', '..gg...g', '.......g'], colors: GREEN };
-export const ROPE: Rows = { rows: ['.rRRr..', 'r.rr.r.', 'r.r.rr.', '.rRRr.r', '......r'], colors: { r: '#a8844e', R: '#d8b87e' } };
-export const CLOTH: Rows = { rows: ['.dddddd.', 'dCCCCCCd', 'dccccccd', '.dddddd.'], colors: { C: '#efe6d2', c: '#d8ccb2', d: '#a89e88' } };
-export const LOG: Rows = { rows: ['.bbbbbbbbbR.', 'bbbbbbbbbbRr', 'aaaaaaaaaarr', '.aaaaaaaaar.'], colors: BARK };
-const DRIFT_COLORS = { L: PALETTE.driftwood.light, D: PALETTE.driftwood.base, d: PALETTE.driftwood.shade };
-/** A piece of driftwood in the bag: a bleached branch, forked at one end. */
-export const DRIFT: Rows = { rows: ['.........LL.', '..LLLLLLDDd.', 'LDDDDDDDd...', '.ddddddd....', '.....dd.....'], colors: DRIFT_COLORS };
-const driftInBag = thing(DRIFT);
+const driftInBag = thingOf('drift');
 /** Driftwood lying on the ground: the engine's bleached log or forked branch, small, turned by where it lies. */
 export function driftThing(spot: Thing['spot']): Thing {
   const n = Math.floor(spot.i * 7 + spot.j * 13);
@@ -44,26 +25,6 @@ export function driftThing(spot: Thing['spot']): Thing {
   if (!r) return driftInBag(spot);
   return { spot, picture: r, w: r.w, h: r.h, foot: r.foot };
 }
-/** The axe in the bag: a stick, a big stone lashed across its top. */
-export const AXE_IN_BAG: Rows = {
-  rows: ['....LLs..', '...LLssd.', '....csdd.', '...W.....', '..W......', '.W.......', 'w........'],
-  colors: { ...STONE.colors, ...WOOD, c: PALETTE.straw.base },
-};
-/** The hammer: an iron head across a wooden handle. */
-export const HAMMER: Rows = {
-  rows: ['.IIIII.', 'IIIIIIi', '.iiWii.', '...W...', '...W...', '...W...', '...w...'],
-  colors: { I: '#9aa3ad', i: '#646c75', ...WOOD },
-};
-/** The crate in the bag: a small box of boards, banded. */
-export const CRATE_IN_BAG: Rows = {
-  rows: ['WWWWWWWW', 'WbbbbbbW', 'WWWWWWWW', 'WbbbbbbW', 'WWWWWWWW', 'wwwwwwww'],
-  colors: { ...WOOD, b: PALETTE.bark.shade },
-};
-/** The raft quest's picture: a sail on a mast over two logs. */
-export const RAFT_ICON: Rows = {
-  rows: ['....W....', '....WCC..', '....WCCC.', '....WCCcc', '....W....', 'bbbbbbbbR', 'aaaaaaaar', 'bbbbbbbbR', 'aaaaaaaar'],
-  colors: { ...BARK, ...WOOD, C: '#efe6d2', c: '#d8ccb2' },
-};
 /** The palette colour, and whether its shade, nearest a colour: held things are painted in the palette. */
 function nearest(hex: string): [string, boolean] {
   const [r, g, b] = rgb(hex);
@@ -91,27 +52,25 @@ export function heldOf(name: string, r: Rows): ReturnType<typeof tool> {
   return tool(name, rows, legend, { bottom: 37 + rows.length, hold: 'carry', fx: r.fx });
 }
 
+const held = (name: string, image: string) => { const r = spriteRowsOf(image); return tool(name, r.rows, r.legend, { hold: item(image).data.hold === 'carry' ? 'carry' : 'pole' }); };
 /** The hammer held upright in one hand, like the axe: its iron head on top of the handle. */
-export const HAMMER_HELD = tool('Hammer', ['.SSSSS.', 'SSSSSSs', '.ssWss.', ...Array.from({ length: 8 }, (_, y) => (y === 7 ? '...w...' : '...W...'))], { S: 'steel' });
+export const HAMMER_HELD = held('Hammer', 'hammer-held');
 /** The axe held upright in one hand, its stone head on top. */
-export const AXE = tool('Axe', ['...SSS.', '...SSSS', '...WSS.', ...Array.from({ length: 11 }, (_, y) => (y === 10 ? '...w...' : '...W...'))], { S: 'stone' });
+export const AXE = held('Axe', 'axe-held');
 
 
 /**
  * The blanket the survivor sleeps on, lying flat: red, cream and blue stripes across, an edge of shade in front.
  * Long across the screen, as the survivor lies.
  */
-const STRIPES = 'RRRCCBBBCC'.repeat(4).slice(0, 36);
-const BLANKET_ROWS = [...Array(6).fill(STRIPES), STRIPES.toLowerCase()];
-const blanketPicture = picture(BLANKET_ROWS, { R: '#c8463a', r: '#8e2f27', C: '#efe2c4', c: '#b9a98a', B: '#3f6fa8', b: '#2b4d78' });
 /**
  * The blanket at `spot`. Its picture is centred on the spot, but the thing is placed half a metre back, so
  * whoever lies on it is drawn over it; it casts no shadow.
  */
 export function blanketThing(spot: Thing['spot']): Thing {
-  const w = BLANKET_ROWS[0].length, h = BLANKET_ROWS.length;
+  const { w, h } = item('blanket');
   // Half a metre back along i and j is 8 ground pixels up the screen.
-  return { spot: { ...spot, i: spot.i - 0.5, j: spot.j - 0.5 }, picture: blanketPicture, w, h, foot: { x: Math.floor(w / 2), y: Math.floor(h / 2) - 8 }, shadow: [] };
+  return { spot: { ...spot, i: spot.i - 0.5, j: spot.j - 0.5 }, picture: itemPicture('blanket'), w, h, foot: { x: Math.floor(w / 2), y: Math.floor(h / 2) - 8 }, shadow: [] };
 }
 
 const hats = new WeakMap<State, (spot: Thing['spot']) => Thing>();
@@ -189,91 +148,15 @@ function layHut(stage: number, low: boolean): Building {
 
 // ------------------------------------------------------------------ the raft
 
-/** The raft: two logs, then four lashed with rope, then a mast with the sail. */
-function raftRows(stage: number): Rows {
-  const L = 26;
-  // Each log seen from above-front: a lit top, a shaded side, its cut end at the right.
-  const log = (n: number) => [`.${'b'.repeat(L - 3)}RR.`, `${'b'.repeat(L - 2)}Rr`, `${'a'.repeat(L - 2)}rr`, `.${'a'.repeat(L - 3)}r.`].map((r) => ' '.repeat(n) + r);
-  const deck = (stage >= 2 ? [0, 1, 2, 3] : [2, 3]).flatMap((k) => log(3 - k).slice(0, k === 3 ? 4 : 2));
-  const lashed = deck.map((r) => (stage >= 2 ? r.replace(/^(.{8})./, '$1y').replace(/^(.{19})./, '$1y') : r));
-  const top: string[] = [];
-  if (stage >= 3) {
-    // The mast stands mid-deck, the sail hanging on its right, wider at the foot.
-    for (let y = 0; y < 26; y++) {
-      const sail = y >= 2 && y <= 21 ? 'C'.repeat(Math.min(13, 1 + Math.floor((y - 2) * 0.65))).replace(/C$/, y % 2 ? 'c' : 'C') : '';
-      top.push(' '.repeat(12) + (y === 0 ? 'w' : 'W') + sail);
-    }
-  }
-  const w = L + 3;
-  const rows = [...top, ...lashed].map((r) => r.padEnd(w, '.').replace(/ /g, '.'));
-  return { rows, colors: { ...BARK, ...WOOD, y: '#d8b87e', C: '#efe6d2', c: '#d8ccb2' } };
-}
-const RAFT = [1, 2, 3].map((s) => thing(raftRows(s)));
+/** The raft at each stage: two logs, then four lashed with rope, then a mast with the sail. */
+const RAFT = [1, 2, 3].map((s) => thingOf(`raft-${s}`));
 
 /** The raft as built so far (at least one stage). */
 export const raftThing = (stage: number, spot: Thing['spot']): Thing => RAFT[Math.min(RAFT.length, stage) - 1](spot);
 
-/** A cooking pot: dark iron, a rim, an arched handle. */
-export const POT: Rows = {
-  rows: ['..hhhhhh..', '.h......h.', 'LLLLLLLLLL', 'kKKKKKKKKk', 'kKLKKKKKKk', '.kKKKKKKk.', '..kkkkkk..'],
-  colors: { h: '#2b2d31', L: '#8b9099', K: '#565a61', k: '#3a3d42' },
-};
-/** A piece of flint: dark, with bright sharp edges. */
-export const FLINT: Rows = {
-  rows: ['..Ll..', '.LGGl.', 'LGGGGd', '.dGGd.'],
-  colors: { L: '#d5d8dc', l: '#aab0b8', G: '#4a4f57', d: '#2a2d32' },
-};
-/** A wooden bowl of fish soup. */
-export const SOUP: Rows = {
-  rows: ['.oOOOOOo.', 'wwwwwwwww', 'wWWWWWWWw', '.wWWWWWw.', '..wwwww..'],
-  colors: { O: '#f0a848', o: '#c9772a', ...WOOD },
-};
-
 /**
- * A hurricane lantern: a wire handle over an olive cap, a round glass globe glowing yellow behind its cage, and a
- * stepped foot. Wind and rain don't put it out. The globe is in the fire tones, so it glows and lights the dark.
+ * A cave mouth in a cliff face that looks down the screen to the left (the side toward +j): an arch sheared down half a
+ * pixel per pixel to the right, the way that face runs. One picture for every frame, so the engine's caches keyed by
+ * picture (packing, shadow) keep it.
  */
-export const LANTERN: Rows = {
-  rows: [
-    '..hkkkh..',
-    '.h.....h.',
-    'h..mmm..h',
-    '.kkkkkkk.',
-    'kyWWkWWyk',
-    'kyWWkWWyk',
-    'kkkkkkkkk',
-    'kyWWkWWyk',
-    '.kyWkWyk.',
-    '..mmmmm..',
-    'kkkkkkkkk',
-  ],
-  colors: { h: '#c8c8c8', k: '#3b3a1e', m: '#6e6c48', y: PALETTE.flare.base, W: PALETTE.blaze.base },
-  // Its light, at the middle of the globe.
-  fx: { x: 4, y: 6, system: 'lantern' },
-};
-
-/** An old iron key: a ring for a bow, a long shank and two teeth, with a glint on the bow. */
-export const KEY: Rows = {
-  rows: [
-    '.kkk.......',
-    'kl..k......',
-    'k...kkkkkkk',
-    'k...k...d.d',
-    '.kkk....d.d',
-  ],
-  colors: { k: '#6a6e78', l: '#c8ccd4', d: '#4a4e58' },
-};
-
-/** The arch of a cave mouth, upright, before it is laid on the cliff face. */
-const ARCH = ['...rrrr...', '..rddddr..', '.rddddddr.', 'rddddddddr', 'rddddddddr', 'rddddddddr', 'rddddddddr', 'rddddddddr', 'rddddddddr', 'rddddddddr'];
-/**
- * A cave mouth in a cliff face that looks down the screen to the left (the side toward +j): the arch is sheared down
- * half a pixel per pixel to the right, the way that face runs, and its foot is the middle of its bottom edge.
- */
-const MOUTH_COLORS: Record<string, string> = { r: '#4e463e', d: '#120e0c' };
-/** One picture for every frame, so the engine's caches keyed by picture (packing, shadow) keep it. */
-const MOUTH: Picture = { get: (x, y) => MOUTH_COLORS[ARCH[y - Math.floor(x / 2)]?.[x] ?? ''] ?? null };
-export function mouthThing(spot: Thing['spot']): Thing {
-  const w = ARCH[0].length, h = ARCH.length + Math.floor(w / 2);
-  return { spot, picture: MOUTH, w, h, foot: { x: Math.floor(w / 2), y: h - 1 - Math.floor(w / 4) } };
-}
+export const mouthThing = thingOf('cave-mouth');
