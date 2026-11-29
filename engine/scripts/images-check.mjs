@@ -14,9 +14,11 @@ const game = existsSync(path.join(engine, '..', 'src', 'content')) ? path.join(e
 setEditorColors(EDITOR_COLORS);
 if (game && existsSync(path.join(game, 'palette.json'))) setGameColors(JSON.parse(readFileSync(path.join(game, 'palette.json'), 'utf8')));
 
-const DIRS = [path.join(engine, 'ui', 'images'), path.join(engine, 'engine', 'character', 'images'), ...(game ? [path.join(game, 'images')] : [])];
-/** Sheets that may only use named colours, because players swap them. */
-const NAMED_ONLY = new Set(['wear']);
+const DIRS = [path.join(engine, 'ui', 'images'), path.join(engine, 'engine', 'character', 'images'), path.join(engine, 'engine', 'world', 'images'), ...(game ? [path.join(game, 'images')] : [])];
+/** Sheets that may only use named colours, because players swap them (wear) or the code does (textures: stone in a cave). */
+const NAMED_ONLY = new Set(['wear', 'textures']);
+/** Per sheet name: its images (engine's and game's together) and the images their data names (a texture's `top` and `under`). */
+const named = new Map();
 
 const inflate = (b) => new Uint8Array(inflateSync(b));
 let bad = 0, count = 0, images = 0;
@@ -63,7 +65,10 @@ for (const dir of DIRS) {
     const again = pack(name, meta.palette, Object.values(sheet.images), name === 'icons' ? { grid: 9 } : {});
     const back = decodePng(encodePng(again, (b) => new Uint8Array(deflateSync(b))), inflate);
     const sheet2 = readSheet({ ...raw, w: back.w, h: back.h, colors: back.colors, pixels: Buffer.from(back.pixels).toString('base64'), atlas: again.atlas });
+    const known = named.get(name) ?? named.set(name, { images: new Set(), refs: [] }).get(name);
     for (const [n, img] of Object.entries(sheet.images)) {
+      known.images.add(n);
+      for (const key of ['top', 'under']) if (typeof img.data[key] === 'string') known.refs.push({ where, n, key, to: img.data[key] });
       const b = sheet2.images[n];
       const same = b && b.w === img.w && b.h === img.h && b.frames === img.frames &&
         img.px.every((v, k) => (v ? img.colors[v].name ?? img.colors[v].hex : '') === (b.px[k] ? b.colors[b.px[k]].name ?? b.colors[b.px[k]].hex : ''));
@@ -71,5 +76,6 @@ for (const dir of DIRS) {
     }
   }
 }
+for (const { images: has, refs } of named.values()) for (const r of refs) if (!has.has(r.to)) fail(r.where, `${r.n}: its ${r.key} ${r.to} is no image of the sheet`);
 console.log(bad ? `${bad} problems in ${count} sheets` : `Images ok: ${count} sheets, ${images} images`);
 if (bad) process.exit(1);

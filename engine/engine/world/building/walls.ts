@@ -8,8 +8,7 @@ import { readContent, writeContent } from '../../core/content.ts';
 import type { EdgeKind } from './building.ts';
 import { builtWall, fence } from './pieces/built-wall.ts';
 import { paintedWall } from './pieces/painted-wall.ts';
-import { PALETTE } from '../../core/palette.ts';
-import { stoneTones } from '../faces.ts';
+import { CAVE_STONE } from '../textures.ts';
 import { plankWall, type PlankWallOptions } from './pieces/plank-wall.ts';
 
 export interface WallKind {
@@ -104,7 +103,7 @@ function ruleWall(w: WallKind, dark: boolean): EdgeKind {
   switch (rule.piece) {
     case 'plank': return plankWall(rule.options);
     case 'fence': return fence();
-    default: return builtWall({ material: rule.piece, thick: w.thick ?? 0.14, ...(dark && { tones: stoneTones(PALETTE.cave) }) });
+    default: return builtWall({ material: rule.piece, thick: w.thick ?? 0.14, ...(dark && { swap: CAVE_STONE }) });
   }
 }
 

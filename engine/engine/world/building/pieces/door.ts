@@ -3,6 +3,7 @@
 // iron bands and a lock. A low one (in a fence) is a gate: posts and a leaf, no lintel. It dissolves down to a stub with
 // the run of wall it stands in (`fade`). A hidden door is not drawn by this: it takes the look of the wall beside it.
 import { mix, WOOD, type Rgb } from '../../faces.ts';
+import { texture } from '../../textures.ts';
 import { toScreen } from '../../terrain.ts';
 import { dissolved, STUB_PX, TONE, wallEnds, type EdgeKind } from '../building.ts';
 import { boxOf, sheet } from './built-wall.ts';
@@ -10,6 +11,8 @@ import { boxOf, sheet } from './built-wall.ts';
 const IRON: Rgb = [74, 78, 88], BRASS: Rgb = [216, 168, 64];
 /** How far a door's leaf swings at its widest, in radians: not quite a right angle. */
 const SWING = 1.45;
+/** A leaf's boards: the `planks` wall texture, laid over the whole leaf. */
+const PLANKS = texture('planks');
 /** Up to this height a door is a gate, in levels. */
 const GATE = 3;
 
@@ -66,10 +69,8 @@ export function door(): EdgeKind {
       quad(hinge, end, fl, leafTop, leafTone, (s, r) => {
         if (locked && (Math.abs(r - 0.22) < 0.05 || Math.abs(r - 0.72) < 0.05)) return IRON;
         if (locked && Math.abs(s - 0.8) < 0.07 && Math.abs(r - 0.45) < 0.06) return BRASS;
-        const plank = Math.floor(s * 5);
-        if ((s * 5) % 1 < 0.18) return WOOD.dark;
-        if (r > 0.97) return WOOD.light;
-        return ((plank * 7 + Math.floor(r * 9) * 3 + seed) % 5) === 0 ? WOOD.light : WOOD.wood;
+        // The planks texture over the whole leaf, a different variant on every door.
+        return PLANKS.at(s * 16 + seed * 16, r * 40)!;
       });
       // The frame: a post at each end, the lintel over the leaf.
       const post = (s: number, r: number) => (r > 0.985 || s < 0.3 ? WOOD.light : WOOD.dark);

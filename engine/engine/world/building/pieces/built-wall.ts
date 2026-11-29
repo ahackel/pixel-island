@@ -1,21 +1,19 @@
-// Thin walls built on a cell edge, for scenes (`Scene.walls`): a slab of brick or of stone, painted by faces.ts as
-// the ground's step faces are, and a fence of posts and two rails. A slab's height counts from the higher side of the
+// Thin walls built on a cell edge, for scenes (`Scene.walls`): a slab of brick or of stone, painted with the textures
+// the ground's step faces are (textures.ts), and a fence of posts and two rails. A slab's height counts from the higher side of the
 // edge and it reaches down a step to the lower one; a fence stands on the higher side. Both can dissolve (`fade`) down
 // to a stub a level high, as the cave's rock does; games keep fences from doing so (walls.ts `fades`). Drawn by rule per
 // screen column like the rock wall.
-import { brickAt, mix, rgbOf, stoneStep, SHEAR, WOOD, type Rgb } from '../../faces.ts';
+import { mix, WOOD, type Rgb } from '../../faces.ts';
+import { texture } from '../../textures.ts';
 import { LEVEL_PX } from '../../terrain.ts';
 import { dissolved, HALF_H, HALF_W, mul, shadowAt, STUB_PX, TONE, wallEnds, type Box, type Edge, type EdgeKind, type Site } from '../building.ts';
-
-/** Stone in daylight, crack to light. */
-const DAY_STONE: Rgb[] = ['#4a4642', '#7f7b74', '#9a968e', '#c2beb5'].map(rgbOf);
 
 export interface BuiltWallOptions {
   material: 'brick' | 'stone';
   /** How thick it is on the plan, in tiles: its top shows as a strip that many tiles deep. */
   thick: number;
-  /** Stone's tones, crack to light (faces.ts `stoneTones`): a cave's painted ones in the dark, else daylight's. */
-  tones?: Rgb[];
+  /** Its texture's colours swapped (images' `swap`): stone in a cave's tones in the dark. */
+  swap?: Record<string, string>;
 }
 
 /** Where a wall's columns lie: its edge on the ground image, along the floor's outline and down its slope. */
@@ -30,7 +28,6 @@ function layout(site: Site, e: Edge, pad: number) {
     x0: xmin - pad, sy, tOf,
     rowAt: (u: number, level: number) => Math.round(sy + HALF_H * tOf(u) - level * LEVEL_PX),
     along: (u: number) => (e.axis === 'H' ? (e.i - sd.i + e.j - sd.j) * 16 + u : (e.i - sd.i + e.j - sd.j + 1) * 16 - u - 1),
-    shear: (u: number) => SHEAR * (xmin + u - o.x - (sd.i - sd.j) * HALF_W),
   };
 }
 
@@ -49,7 +46,7 @@ export const boxOf = (e: Edge, t: number): Box => (e.axis === 'H' ? { x0: e.i, x
 
 /** A slab of brick or stone on an edge. */
 export function builtWall(opt: BuiltWallOptions): EdgeKind {
-  const tones = opt.tones ?? DAY_STONE;
+  const tex = texture(opt.material, opt.swap);
   const strip = Math.max(1, Math.round(opt.thick * HALF_H * 2));
   return {
     on: 'edge',
@@ -65,23 +62,20 @@ export function builtWall(opt: BuiltWallOptions): EdgeKind {
       const h = y1 - y0;
       const rgba = new Uint8ClampedArray(w * h * 4);
       const base = new Float32Array(w * h);
-      const shaded = e.axis === 'V';
-      const leftward = e.axis === 'H' ? 1 : -1;
       const turn = e.axis === 'H' ? TONE['+j'] : TONE['+i'];
       for (let u = -pad; u < 16 + pad; u++) {
         const foot = lvl(u, low), on = lvl(u, high);
         const bottom = L.rowAt(u, foot), top = L.rowAt(u, on + (cap !== undefined ? Math.min(tall, cap - on) : tall));
         const stub = L.rowAt(u, on) - STUB_PX;
-        const a = L.along(u), sh = L.shear(u);
+        const a = L.along(u);
         const lx = u + pad;
         for (let y = top - strip; y <= bottom; y++) {
           if (y < stub && dissolved(L.x0 + lx, y, fade)) continue;
-          const v = bottom - y, down = y - top;
+          const v = bottom - y;
           // The top strip, lit, and the stub's top where the wall over it is gone.
           const edge = y < top || (y === stub && dissolved(L.x0 + lx, y - 1, fade));
-          let px: number[];
-          if (opt.material === 'brick') px = edge ? brickAt(a, v, 0, false) : brickAt(a, v, down, shaded);
-          else px = mul(tones[edge ? 3 : v <= 0 ? 0 : stoneStep(7919, a, v, sh, leftward)], opt.tones ? 1 : turn);
+          // The top strip shows the texture's top row; the faces turned from the light are darker.
+          const px = edge ? tex.at(a, bottom - top)! : mul(tex.at(a, v)!, turn);
           const ly = y - y0;
           if (ly < 0 || ly >= h) continue;
           const p = ly * w + lx;

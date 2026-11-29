@@ -150,6 +150,7 @@ script enforces this).
 | `items` | game `src/content/images/` | bag items, held tools, things on the ground | 1 or more (torch flames) |
 | `wear` | engine `engine/character/images/` | wardrobe items drawn in the `sprite` format | the drawn views in a fixed order (below) |
 | `faces` | engine `engine/character/images/` | eyes, mouths, brows | the states, in a fixed order (below) |
+| `textures` | engine `engine/world/images/`, game `src/content/images/` | every ground's look: `<ground>-floor`, one cell of its top seen from above (16×16), and its face texture for walls and step faces (`stone` for rock and caves, `brick`, `mine`, `sand`, `wet`, `grass`, `dirt`, and `planks` for door leaves), one cell edge wide (16) and a room high (40, five levels) with its own top and foot, standing on a face's foot and stacked up a taller one. Named colours only: stone's neutral greys are swapped for the cave's in the dark | variants, one picked per edge by where it lies |
 | `parts` | game `src/content/images/` (the tool's own) | the parts editor's hand edits | one image per item and layer |
 | `props` | game `src/content/images/` (the tool's own) | painted and frozen props | the prop's views |
 | `walls` | game `src/content/images/` (the tool's own) | painted walls | the wall's views |

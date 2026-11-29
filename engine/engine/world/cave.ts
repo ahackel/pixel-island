@@ -4,9 +4,9 @@
 // world draws all else as nothing (`World.void`),
 // or the open sea where that lies beyond it (a sea cave, `SceneSettings.outside`), dark but where lamps, glowing
 // decorations and the daylight coming in light it.
-import { PALETTE } from '../core/palette.ts';
 import { dissolved, edgeKey, emptyBuilding, STUB_PX, type Building, type EdgePiece } from './building/building.ts';
 import { rockWall } from './building/pieces/rock-wall.ts';
+import { CAVE_STONE } from './textures.ts';
 import type { Tint } from './daylight.ts';
 import { decorById } from './decor.ts';
 import { flicker } from './flame.ts';
@@ -218,7 +218,7 @@ export function setUpCave(world: World, at?: { i: number; j: number }): void {
   world.shadowDepth = 2.4;
   if (!world.pieceKinds.rock || !world.pieceKinds.mine) {
     world.pieceKinds = {
-      ...world.pieceKinds, rock: rockWall({ tones: PALETTE.cave }), brick: rockWall({ tones: PALETTE.cave, material: 'brick' }), mine: rockWall({ tones: PALETTE.cave, material: 'mine' }),
+      ...world.pieceKinds, rock: rockWall({ swap: CAVE_STONE }), brick: rockWall({ swap: CAVE_STONE, material: 'brick' }), mine: rockWall({ swap: CAVE_STONE, material: 'mine' }),
     };
   }
   const wall = wallOf(world.scene);

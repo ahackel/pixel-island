@@ -1,26 +1,15 @@
-// A wall of natural rock standing on a cell edge, for caves and cliffs. Not a stack of stones (that
-// reads as masonry) but a few large masses split by open cracks, each mass broken into flat facets
-// shaded by which way they face: lit on top, mid on the faces turned to the light, dark on the rest.
-// Tilted strata run through it, the top is a jagged skyline, and a dark line marks where it meets
-// the floor. Masses and facets come from one field over the outline of the floor (how far round it a
-// wall is, i + j, and the height up it, sheared by where it is on screen), not per edge, so a run of
-// edges reads as one rock face, and the rock goes on round corners without a seam. Drawn by rule per
-// screen column like the plank wall. The stone is faces.ts's, and so are the brick and the mine shoring it can be
-// built of instead (`material`), standing as a solid block with a straight top.
-import { brickAt, h01, mineAt, SHEAR, stoneStep, type Step } from '../../faces.ts';
+// A wall of natural rock standing on a cell edge, for caves and cliffs: the `stone` texture (textures.ts), one variant
+// per edge, standing on the wall's foot as a solid block with a straight top (the texture paints its own). Where it is
+// sampled follows the outline of the floor (how far round it a wall is, i + j), so a run of edges and the rock round a
+// corner line up. Drawn by rule per screen column like the plank wall. It can be built of brick or shored up as in a
+// mine instead (`material`, their textures).
+import { texture } from '../../textures.ts';
 import { isRock, LEVEL_PX } from '../../terrain.ts';
-import { dissolved, endHeights, HALF_H, HALF_W, hex, mul, shadowAt, STUB_PX, TONE, type Box, type EdgeKind } from '../building.ts';
+import { dissolved, endHeights, HALF_H, HALF_W, mul, shadowAt, STUB_PX, TONE, type Box, type EdgeKind } from '../building.ts';
 
 export interface RockWallOptions {
-  /** The rock's colour, shaded by the bands below. */
-  color: string;
-  /**
-   * Or a colour already lit for where it stands (a palette entry's three tones), painted as they are: the light tone
-   * on facets turned up, the base on those turned to the light, the shade on the rest and in the cracks. For caves,
-   * as the old isometric games drew them: the light is in the picture, not laid over it.
-   */
-  tones: Record<'base' | 'shade' | 'light', string>;
-  seed: number;
+  /** Its texture's colours swapped (images' `swap`): a cave's rock in the cave's tones (textures.ts `CAVE_STONE`). */
+  swap: Record<string, string>;
   /**
    * How many cells back, at most, a black top covers behind the wall, over cells lower than its foot: the rock it
    * stands for is solid, so whatever lies behind it (the faces of walls further back) does not show over its top.
@@ -30,19 +19,13 @@ export interface RockWallOptions {
   material: 'stone' | 'brick' | 'mine';
 }
 
-/** Without `tones`, how bright each step is against the colour. */
-const BANDS = [0.42, 0.68, 0.88, 1.14];
-/** With `tones`, the crack is the shade tone darkened this much. */
-const CRACK = 0.6;
 /** How much darker the top of the wall is than its foot, as if it went up into the dark. */
 const FADE = 0.3;
 
 export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
-  const base = hex(opt.color ?? '#7d7f86');
-  const tones = opt.tones && [mul(hex(opt.tones.shade), CRACK), hex(opt.tones.shade), hex(opt.tones.base), hex(opt.tones.light)];
-  const seed = opt.seed ?? 0;
-  const capMax = opt.cap ?? 0;
   const material = opt.material ?? 'stone';
+  const tex = texture(material, opt.swap);
+  const capMax = opt.cap ?? 0;
   return {
     on: 'edge',
     draw(site, e, height, { cut, fade = 0 }) {
@@ -78,17 +61,12 @@ export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
         return Math.round(sy + HALF_H * t - levelAt(t) * LEVEL_PX);
       };
       // Where round the floor's outline the wall is, in pixels: i + j at its ends, which two walls meeting at a
-      // corner share, so the rock runs on round it. Up the wall the field is sheared by the screen column, so walls
-      // as far round but elsewhere on screen differ.
-      const line = seed * 7919;
+      // corner share, so the rock runs on round it.
       const along = (u: number) => (e.axis === 'H' ? (e.i - sd.i + e.j - sd.j) * 16 + u : (e.i - sd.i + e.j - sd.j + 1) * 16 - u - 1);
-      const shear = (u: number) => SHEAR * (xmin + u - o.x - (sd.i - sd.j) * HALF_W);
-      // Which way along the wall is left on screen, for the light.
-      const leftward = e.axis === 'H' ? 1 : -1;
       const turn = e.axis === 'H' ? TONE['+j'] : TONE['+i'];
-      // Flat and black just over the highest peak of the skyline, so no wall in front reaches into it; the notches
-      // below it are filled black from the wall's own columns.
-      const top = Math.max(h0, h1) * LEVEL_PX + tall + 2;
+      // Flat and black at the height of the wall's top over its higher end, so no wall in front reaches into it; over
+      // the lower end it is filled black down to the wall's top from the wall's own columns.
+      const top = Math.max(h0, h1) * LEVEL_PX + tall;
       if (n > 0) {
         for (let ly = 0; ly < h; ly++) for (let lx = 0; lx < w; lx++) {
           const a = (x0 + lx + 0.5 - o.x) / HALF_W, b = (y0 + ly + 0.5 - o.y + top) / HALF_H;
@@ -102,10 +80,7 @@ export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
       }
       for (let u = -pad; u < 16 + pad; u++) {
         const a = along(u);
-        const sh = shear(u);
-        // The jagged skyline: peaks and notches along the line, a few pixels either way.
-        // Built walls have a straight top.
-        const sky = material !== 'stone' ? Math.round(tall) : Math.round(tall - 3 + 6 * (h01(line, Math.floor(a / 5), 9) - 0.5) + 3 * (h01(line, Math.floor(a / 2), 8) - 0.5));
+        const sky = Math.round(tall);
         const foot = footRow(u);
         if (n > 0) for (let v = sky + 1; v <= top - levelAt(tOf(u)) * LEVEL_PX; v++) {
           const lx = u + pad + ux, ly = foot - v - y0;
@@ -115,20 +90,12 @@ export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
           baseOf[p] = levelAt(tOf(u));
         }
         for (let v = -1; v <= sky; v++) {
-          // Dissolving, it goes down to a stub a level high, whose top catches the light where the rock over it is gone.
+          // Dissolving, it goes down to a stub a level high.
           if (v > STUB_PX && dissolved(x0 + u + pad + ux, foot - v, fade)) continue;
-          // The skyline's own pixel is a lit edge, and so is the stub's where the rock over it is gone.
-          const edge = v === sky || (v === STUB_PX && dissolved(x0 + u + pad + ux, foot - v - 1, fade));
-          // The dark line where the rock meets the floor, else the stone.
-          let step: Step = v <= 0 ? 0 : stoneStep(line, a, v, sh, leftward);
-          if (edge && step > 0) step = 3;
+          // The texture standing on the foot (the row under it its foot row too), turned from the light on the side faces
+          // and darker up into the dark.
           const dim = 1 - FADE * Math.max(0, Math.min(1, v / tall));
-          let px = tones ? mul(tones[step], dim) : mul(base, BANDS[step] * turn * dim);
-          if (material !== 'stone' && v > 0) {
-            const down = edge ? 0 : sky - v, shaded = e.axis === 'V';
-            const built = material === 'brick' ? brickAt(a, v, down, shaded) : mineAt(a, v, down, shaded);
-            if (built) px = mul(built, dim);
-          }
+          const px = mul(tex.at(a, Math.max(0, v)) ?? [0, 0, 0], turn * dim);
           const lx = u + pad + ux, ly = foot - v - y0;
           if (lx < 0 || lx >= w || ly < 0 || ly >= h) continue;
           const p = ly * w + lx;

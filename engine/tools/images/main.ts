@@ -34,6 +34,7 @@ const words = (s: string) => label(s, C.ink, S, true);
 const ENGINE_RAW = Object.values({
   ...import.meta.glob<RawSheet>('../../ui/images/*.png', { query: '?sheet', eager: true, import: 'default' }),
   ...import.meta.glob<RawSheet>('../../engine/character/images/*.png', { query: '?sheet', eager: true, import: 'default' }),
+  ...import.meta.glob<RawSheet>('../../engine/world/images/*.png', { query: '?sheet', eager: true, import: 'default' }),
 });
 const GAME_RAW = Object.values(import.meta.glob<RawSheet>('/src/content/images/*.png', { query: '?sheet', eager: true, import: 'default' }));
 
@@ -43,10 +44,10 @@ interface Edit { name: string; palette: PaletteId; colors: SheetColor[]; images:
 const GRID: Record<string, number> = { icons: 9 };
 /** Sheets a tool keeps its pixels in: it names their images and keeps their frames (a prop's views), so here they are only painted. */
 const OWNER: Record<string, ToolId> = { parts: 'parts', props: 'props', walls: 'walls' };
-const ORDER = ['icons', 'items', 'wear', 'faces', 'parts', 'props', 'walls'];
+const ORDER = ['icons', 'items', 'wear', 'faces', 'textures', 'parts', 'props', 'walls'];
 const SHEET_WORDS: Record<string, [string, string]> = {
   icons: ['Icons', 'Symbole'], items: ['Items', 'Dinge'], wear: ['Wear', 'Kleidung'], faces: ['Faces', 'Gesichter'],
-  parts: ['Parts', 'Teile'], props: ['Props', 'Requisiten'], walls: ['Walls', 'Wände'],
+  textures: ['Textures', 'Texturen'], parts: ['Parts', 'Teile'], props: ['Props', 'Requisiten'], walls: ['Walls', 'Wände'],
 };
 const sheetWords = (name: string) => (SHEET_WORDS[name] ? L(...SHEET_WORDS[name]) : name);
 
@@ -234,8 +235,8 @@ function renderBar(): void {
   const { bar } = topBar({
     tool: 'images', title: word('images'), sidebar: true, inspector: true,
     about: [
-      L('Every image of the game: icons, items, wear and faces, and the pixels the props, walls and parts tools keep. Pick one on the left, paint its frames in the middle, set its colours, points and data on the right.',
-        'Jedes Bild des Spiels: Symbole, Dinge, Kleidung und Gesichter, und die Pixel der Requisiten-, Wand- und Teile-Werkzeuge. Links eines wählen, in der Mitte seine Bilder malen, rechts Farben, Punkte und Daten setzen.'),
+      L('Every image of the game: icons, items, wear, faces and textures, and the pixels the props, walls and parts tools keep. Pick one on the left, paint its frames in the middle, set its colours, points and data on the right.',
+        'Jedes Bild des Spiels: Symbole, Dinge, Kleidung, Gesichter und Texturen, und die Pixel der Requisiten-, Wand- und Teile-Werkzeuge. Links eines wählen, in der Mitte seine Bilder malen, rechts Farben, Punkte und Daten setzen.'),
       L('Save to project writes each changed sheet into src/content/images/ as an indexed PNG and its atlas.', 'Im Projekt speichern schreibt jedes geänderte Blatt als indiziertes PNG mit Atlas nach src/content/images/.'),
     ],
     name: mine ? words(img?.name ?? '') : name.el,

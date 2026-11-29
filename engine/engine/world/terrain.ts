@@ -4,9 +4,9 @@
 // (sea, beach, sand, grass, rock), where the ground slopes and where it drops as a cliff, where
 // one can walk, and how it is painted.
 
-import { PALETTE } from '../core/palette.ts';
-import { cellHash, pixelHash, rng } from '../../shared/random.ts';
-import { brickAt, mineAt, paverAt, SHEAR, stoneStep, stoneTones, type Rgb } from './faces.ts';
+import { cellHash, rng } from '../../shared/random.ts';
+import { mix, type Rgb } from './faces.ts';
+import { CAVE_STONE, texture, type Texture } from './textures.ts';
 import { cornersOf, defaultShape, HOLE, POINT_UV, rampDir, shapeAt, topOf, heightIn, trianglesOf, SMOOTH, type Top } from './ground.ts';
 
 export { cornersOf };
@@ -220,30 +220,9 @@ export interface TerrainImage {
   tops: Uint8Array;
 }
 
-const COLORS = {
-  wet: '#e4cb93',
-  sand: '#f6e4b4',
-  grass: '#8fcf78',
-  rock: '#aeaba3',
-  /** A cave's floor: dark stone, painted for the dark it lies in. */
-  cave: '#3f4359',
-  dirt: '#8b6a47',
-  /** Pavers, drawn by pattern (faces.ts `paverAt`); this is their mean. */
-  brick: '#6e4840',
-  /** A mine's trodden floor. */
-  mine: '#6d5a46',
-} as const;
-/** Side faces: the left one in light, the right one in shade, as everything else is lit. */
-const SIDES = {
-  wet: ['#bfa66f', '#a99160'],
-  sand: ['#c9b077', '#b39a63'],
-  grass: ['#b98f63', '#9c7650'],
-  rock: ['#8f8b83', '#78746d'],
-  cave: ['#2c2f42', '#222433'],
-  dirt: ['#6d5239', '#59432f'],
-  brick: ['#6e4840', '#573830'],
-  mine: ['#4a4f6a', '#30334a'],
-} as const;
+/** The grounds, each drawn with textures (textures.ts): `<ground>-floor` for its top, a cell of it 16 by 16, and a wall
+ * texture for its step faces. A cave's floor is dark stone, painted for the dark it lies in; a mine's is trodden. */
+const GROUND_KINDS = ['wet', 'sand', 'grass', 'rock', 'cave', 'dirt', 'brick', 'mine'] as const;
 const GRASS_LIP = '#6c9f55';
 /** Water by depth in levels: pale turquoise at the beach to deep blue offshore. */
 // Turquoise only where the sand floor shows through; deep water is blue.
@@ -278,8 +257,35 @@ export function waterAt(depth: number): string {
 const LIT = '#fff6d8';
 const DIM = '#5a4060';
 
-/** Stone faces in the dark: the cave's painted tones, crack to light. */
-const STONE = stoneTones(PALETTE.cave);
+/**
+ * A ground's floor texture. Rock in the dark is the cave's stone: its floor the cave's. Made on first use, so a game's
+ * own textures sheet is in by then.
+ */
+const floors: Partial<Record<Ground, Texture>>[] = [{}, {}];
+const floorOf = (kind: Ground, dark: boolean) => (floors[+dark][kind] ??= texture(kind === 'rock' && dark ? 'cave-floor' : `${kind}-floor`));
+/** A ground's face texture: rock's and the cave's are stone (in the cave's tones in the dark, and always the cave's), a mine's stone shored up. */
+const faces: Partial<Record<Ground, Texture>>[] = [{}, {}];
+function faceOf(kind: Ground, dark: boolean): Texture {
+  if (kind === 'rock' || kind === 'cave') return (faces[+dark][kind] ??= texture('stone', kind === 'cave' || dark ? CAVE_STONE : undefined));
+  return (faces[+dark][kind] ??= texture(kind, kind === 'mine' ? CAVE_STONE : undefined));
+}
+/** How much darker a face turned from the light is (the right-hand faces). */
+const TURNED = 0.85;
+const lit = new Map<number, string>();
+/**
+ * A floor colour lit: moved toward the light or the dim by `step` fiftieths, and a touch lighter on every other cell so
+ * the one-metre grid reads. Kept, as hex.
+ */
+function litHex(c: Rgb, step: number, alternate: boolean): string {
+  const key = ((((c[0] << 16) | (c[1] << 8) | c[2]) * 64 + step + 32) * 2) + (alternate ? 1 : 0);
+  let hex = lit.get(key);
+  if (!hex) {
+    let k = mix(c, rgbOf(step > 0 ? LIT : DIM), Math.abs(step) / 50);
+    if (alternate) k = mix(k, [255, 255, 255], 0.05);
+    lit.set(key, (hex = hexOf(k)));
+  }
+  return hex;
+}
 const hexes = new Map<number, string>();
 /** A colour as hex, kept. */
 function hexOf(c: Rgb): string {
@@ -289,8 +295,8 @@ function hexOf(c: Rgb): string {
   return hex;
 }
 
-type Ground = keyof typeof SIDES;
-export const GROUNDS = Object.keys(SIDES) as Ground[];
+type Ground = (typeof GROUND_KINDS)[number];
+export const GROUNDS: readonly Ground[] = GROUND_KINDS;
 
 /** Smooth noise from -1 to 1 over the map, a third of a tile across: borders between grounds wander by it. */
 function wobble(x: number, y: number, seed: number): number {
@@ -499,7 +505,6 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
   const sd = map.seed ?? { i: 0, j: 0 };
   const ox = origin.x + ((sd.i - sd.j) * TILE_W) / 2, oy = origin.y + ((sd.i + sd.j) * TILE_H) / 2;
   const baseX = sd.x ?? origin.x;
-  const hash = (x: number, y: number) => pixelHash(x - ox + baseX, y - oy + origin.y);
   const screen = (i: number, j: number, level: number) => {
     const p = toScreen(i, j, level);
     return { x: origin.x + p.x, y: origin.y + p.y };
@@ -600,8 +605,6 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
       const p = tri.map((k) => at[k]);
       const l = tri.map((k) => light[k]);
       const s = p.map(([pi, pj, pl]) => screen(pi, pj, pl));
-      // The colour of each kind of ground at each step of light, plain and with a grain.
-      const tones: Partial<Record<string, [string, string]>> = {};
       eachPixel(s, (x, y, w0, w1, w2) => {
         const level = w0 * p[0][2] + w1 * p[1][2] + w2 * p[2][2];
         const from = groundCell(i, j, w0 * p[0][0] + w1 * p[1][0] + w2 * p[2][0], w0 * p[0][1] + w1 * p[1][1] + w2 * p[2][1]);
@@ -609,28 +612,12 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
         // Rock is the bottom layer: other ground spreads over it, it never spreads over them. Pavers are laid: nothing
         // spreads over them and they spread over nothing.
         if (from !== index && (kind === 'rock' || kind === 'brick' || surface === 'brick')) kind = groundAt(surface, level - water, painted, dry);
-        const sandy = kind === 'sand' || kind === 'wet';
         // The light between the corners, in steps of a fiftieth, dithered so the steps do not band.
-        const lit = w0 * l[0] + w1 * l[1] + w2 * l[2];
-        const step = Math.floor(Math.min(0.22, Math.abs(lit) * 0.9) * 50 + BAYER[((y - oy + origin.y) & 3) * 4 + ((x - ox + baseX) & 3)]) * Math.sign(lit);
-        const patch = 0;
-        let tone = tones[kind + step + '|' + patch];
-        if (!tone) {
-          // Stone in the dark is the cave's stone, a little lighter, not daylight's grey.
-          let color: string = map.dark && kind === 'rock' ? mixHex(COLORS.cave, PALETTE.cave.light, 0.12) : COLORS[kind];
-          if (step) color = mixHex(color, step > 0 ? LIT : DIM, Math.abs(step) / 50);
-          // Tiles alternate faintly so the one-metre grid reads; a cave's floor stays one even colour.
-          if (kind !== 'cave' && (i + j) % 2 === 0) color = mixHex(color, '#ffffff', 0.05);
-          // Grains: darker green on grass, the side colour elsewhere; sand gets fewer, fainter ones.
-          const grain = kind === 'grass' ? GRASS_LIP : SIDES[kind][1];
-          tone = tones[kind + step + '|' + patch] = [color, mixHex(color, grain, sandy ? 0.3 : 0.5)];
-        }
-        let color = hash(x, y) < (sandy ? 0.01 : 0.035) ? tone[1] : tone[0];
+        const light = w0 * l[0] + w1 * l[1] + w2 * l[2];
+        const step = Math.floor(Math.min(0.22, Math.abs(light) * 0.9) * 50 + BAYER[((y - oy + origin.y) & 3) * 4 + ((x - ox + baseX) & 3)]) * Math.sign(light);
+        // The ground's floor texture, a cell of it to a cell; every other cell a touch lighter, but a cave's even floor.
         const u = w0 * p[0][0] + w1 * p[1][0] + w2 * p[2][0] - i, v = w0 * p[0][1] + w1 * p[1][1] + w2 * p[2][1] - j;
-        if (kind === 'brick') {
-          color = hexOf(paverAt(u, v, i - sd.i, j - sd.j));
-          if (step) color = mixHex(color, step > 0 ? LIT : DIM, Math.abs(step) / 50);
-        }
+        let color = litHex(floorOf(kind, !!map.dark).at((i - sd.i + u) * 16, (j - sd.j + v) * 16)!, step, kind !== 'cave' && (i + j) % 2 === 0);
         if (ramp >= 0 && span > 0.01) {
           // Lines across a ramp, a step every level where it rises more than a slope does: stairs.
           const along = ramp === 0 ? u : ramp === 1 ? 1 - u : ramp === 2 ? v : 1 - v;
@@ -670,17 +657,11 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
           const level = (ground - (y + 0.5)) / LEVEL_PX;
           if (face.black) { put(x, y, '#000000', index, level); continue; }
           const kind = groundAt(faceSurface, level - water, facePainted, dry);
-          let color: string = SIDES[kind][face.side];
-          // Brick, mine and (in the dark) stone faces are painted by their material, by where they are round the floor.
-          const painter = kind === 'brick' || kind === 'mine' || (map.dark && (kind === 'rock' || kind === 'cave'));
-          if (painter) {
-            const along = (i + j + 1 + t - sd.i - sd.j) * (TILE_W / 2), up = yBottom - (y + 0.5), down = y + 0.5 - yTop;
-            const shaded = face.side === 1;
-            const built = kind === 'brick' ? brickAt(along, up, down, shaded) : kind === 'mine' ? mineAt(along, up, down, shaded) : null;
-            const stone = kind === 'brick' ? null : STONE[down < 1 ? 3 : stoneStep(0, along, up, SHEAR * (x - ox), shaded ? -1 : 1)];
-            color = hexOf(built ?? stone!);
-          } else if (surface === 'grass' && (kind === 'grass' || faceSurface !== surface) && y - yTop < 2) color = GRASS_LIP;
-          else if (hash(x, y) < 0.06) color = mixHex(color, '#000000', 0.08);
+          // The ground's face texture, by where the face is round the floor and up from its foot; a grass top's lip over it.
+          const along = (i + j + 1 + t - sd.i - sd.j) * (TILE_W / 2), up = yBottom - (y + 0.5);
+          const c = faceOf(kind, !!map.dark).at(along, up)!;
+          let color = hexOf(face.side === 1 ? mix(c, [0, 0, 0], 1 - TURNED) : c);
+          if (surface === 'grass' && (kind === 'grass' || faceSurface !== surface) && y - yTop < 2) color = GRASS_LIP;
           if (face.rim === null) { put(x, y, color, index, level); continue; }
           // Down in a hole, out of the water (unless the hole itself is under it).
           if (level < face.rim) color = mixHex(color, HOLE_DARK, Math.min(1, Math.round(((face.rim - level) / HOLE_FADE) * 10) / 10));

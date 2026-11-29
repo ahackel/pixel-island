@@ -1,0 +1,725 @@
+{
+ "frames": {
+  "brick 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "brick 1": {
+   "frame": {
+    "x": 16,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "brick 2": {
+   "frame": {
+    "x": 32,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "brick 3": {
+   "frame": {
+    "x": 48,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "brick-floor 0": {
+   "frame": {
+    "x": 160,
+    "y": 40,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "brick-floor 1": {
+   "frame": {
+    "x": 176,
+    "y": 40,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "brick-floor 2": {
+   "frame": {
+    "x": 192,
+    "y": 40,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "brick-floor 3": {
+   "frame": {
+    "x": 208,
+    "y": 40,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "cave-floor 0": {
+   "frame": {
+    "x": 0,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "cave-floor 1": {
+   "frame": {
+    "x": 16,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "cave-floor 2": {
+   "frame": {
+    "x": 32,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "cave-floor 3": {
+   "frame": {
+    "x": 48,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "dirt 0": {
+   "frame": {
+    "x": 64,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "dirt 1": {
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "dirt 2": {
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "dirt-floor 0": {
+   "frame": {
+    "x": 64,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "dirt-floor 1": {
+   "frame": {
+    "x": 80,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "dirt-floor 2": {
+   "frame": {
+    "x": 96,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "dirt-floor 3": {
+   "frame": {
+    "x": 112,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "grass 0": {
+   "frame": {
+    "x": 112,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "grass 1": {
+   "frame": {
+    "x": 128,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "grass 2": {
+   "frame": {
+    "x": 144,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "grass-floor 0": {
+   "frame": {
+    "x": 128,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "grass-floor 1": {
+   "frame": {
+    "x": 144,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "grass-floor 2": {
+   "frame": {
+    "x": 160,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "grass-floor 3": {
+   "frame": {
+    "x": 176,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "mine 0": {
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "mine 1": {
+   "frame": {
+    "x": 176,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "mine 2": {
+   "frame": {
+    "x": 192,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "mine-floor 0": {
+   "frame": {
+    "x": 192,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "mine-floor 1": {
+   "frame": {
+    "x": 208,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "mine-floor 2": {
+   "frame": {
+    "x": 224,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "mine-floor 3": {
+   "frame": {
+    "x": 240,
+    "y": 80,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "planks 0": {
+   "frame": {
+    "x": 208,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "planks 1": {
+   "frame": {
+    "x": 224,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "planks 2": {
+   "frame": {
+    "x": 240,
+    "y": 0,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "rock-floor 0": {
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "rock-floor 1": {
+   "frame": {
+    "x": 16,
+    "y": 96,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "rock-floor 2": {
+   "frame": {
+    "x": 32,
+    "y": 96,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "rock-floor 3": {
+   "frame": {
+    "x": 48,
+    "y": 96,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "sand 0": {
+   "frame": {
+    "x": 0,
+    "y": 40,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "sand 1": {
+   "frame": {
+    "x": 16,
+    "y": 40,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "sand 2": {
+   "frame": {
+    "x": 32,
+    "y": 40,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "sand-floor 0": {
+   "frame": {
+    "x": 64,
+    "y": 96,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "sand-floor 1": {
+   "frame": {
+    "x": 80,
+    "y": 96,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "sand-floor 2": {
+   "frame": {
+    "x": 96,
+    "y": 96,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "sand-floor 3": {
+   "frame": {
+    "x": 112,
+    "y": 96,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "stone 0": {
+   "frame": {
+    "x": 48,
+    "y": 40,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "stone 1": {
+   "frame": {
+    "x": 64,
+    "y": 40,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "stone 2": {
+   "frame": {
+    "x": 80,
+    "y": 40,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "stone 3": {
+   "frame": {
+    "x": 96,
+    "y": 40,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "wet 0": {
+   "frame": {
+    "x": 112,
+    "y": 40,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "wet 1": {
+   "frame": {
+    "x": 128,
+    "y": 40,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "wet 2": {
+   "frame": {
+    "x": 144,
+    "y": 40,
+    "w": 16,
+    "h": 40
+   },
+   "duration": 100
+  },
+  "wet-floor 0": {
+   "frame": {
+    "x": 128,
+    "y": 96,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "wet-floor 1": {
+   "frame": {
+    "x": 144,
+    "y": 96,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "wet-floor 2": {
+   "frame": {
+    "x": 160,
+    "y": 96,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "wet-floor 3": {
+   "frame": {
+    "x": 176,
+    "y": 96,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  }
+ },
+ "meta": {
+  "app": "pixel-engine images",
+  "version": "1",
+  "image": "textures.png",
+  "format": "I8",
+  "size": {
+   "w": 256,
+   "h": 112
+  },
+  "palette": "game",
+  "frameTags": [
+   {
+    "name": "brick",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   },
+   {
+    "name": "brick-floor",
+    "from": 4,
+    "to": 7,
+    "direction": "forward"
+   },
+   {
+    "name": "cave-floor",
+    "from": 8,
+    "to": 11,
+    "direction": "forward"
+   },
+   {
+    "name": "dirt",
+    "from": 12,
+    "to": 14,
+    "direction": "forward"
+   },
+   {
+    "name": "dirt-floor",
+    "from": 15,
+    "to": 18,
+    "direction": "forward"
+   },
+   {
+    "name": "grass",
+    "from": 19,
+    "to": 21,
+    "direction": "forward"
+   },
+   {
+    "name": "grass-floor",
+    "from": 22,
+    "to": 25,
+    "direction": "forward"
+   },
+   {
+    "name": "mine",
+    "from": 26,
+    "to": 28,
+    "direction": "forward"
+   },
+   {
+    "name": "mine-floor",
+    "from": 29,
+    "to": 32,
+    "direction": "forward"
+   },
+   {
+    "name": "planks",
+    "from": 33,
+    "to": 35,
+    "direction": "forward"
+   },
+   {
+    "name": "rock-floor",
+    "from": 36,
+    "to": 39,
+    "direction": "forward"
+   },
+   {
+    "name": "sand",
+    "from": 40,
+    "to": 42,
+    "direction": "forward"
+   },
+   {
+    "name": "sand-floor",
+    "from": 43,
+    "to": 46,
+    "direction": "forward"
+   },
+   {
+    "name": "stone",
+    "from": 47,
+    "to": 50,
+    "direction": "forward"
+   },
+   {
+    "name": "wet",
+    "from": 51,
+    "to": 53,
+    "direction": "forward"
+   },
+   {
+    "name": "wet-floor",
+    "from": 54,
+    "to": 57,
+    "direction": "forward"
+   }
+  ],
+  "slices": [],
+  "names": {
+   "1": "brown+",
+   "2": "black",
+   "3": "warm-",
+   "4": "wood-",
+   "5": "brown",
+   "6": "brown-",
+   "7": "wood",
+   "8": "tan",
+   "9": "tan-",
+   "10": "neutral",
+   "11": "neutral-",
+   "12": "neutral+",
+   "13": "cream-",
+   "14": "skin-",
+   "15": "cool-",
+   "16": "grass",
+   "17": "leaf",
+   "18": "warm+",
+   "19": "warm",
+   "20": "yellow+",
+   "21": "tan+"
+  },
+  "images": {
+   "brick": {
+    "fps": 0,
+    "data": {}
+   },
+   "brick-floor": {
+    "fps": 0,
+    "data": {}
+   },
+   "cave-floor": {
+    "fps": 0,
+    "data": {}
+   },
+   "dirt": {
+    "fps": 0,
+    "data": {}
+   },
+   "dirt-floor": {
+    "fps": 0,
+    "data": {}
+   },
+   "grass": {
+    "fps": 0,
+    "data": {}
+   },
+   "grass-floor": {
+    "fps": 0,
+    "data": {}
+   },
+   "mine": {
+    "fps": 0,
+    "data": {}
+   },
+   "mine-floor": {
+    "fps": 0,
+    "data": {}
+   },
+   "planks": {
+    "fps": 0,
+    "data": {}
+   },
+   "rock-floor": {
+    "fps": 0,
+    "data": {}
+   },
+   "sand": {
+    "fps": 0,
+    "data": {}
+   },
+   "sand-floor": {
+    "fps": 0,
+    "data": {}
+   },
+   "stone": {
+    "fps": 0,
+    "data": {}
+   },
+   "wet": {
+    "fps": 0,
+    "data": {}
+   },
+   "wet-floor": {
+    "fps": 0,
+    "data": {}
+   }
+  }
+ }
+}

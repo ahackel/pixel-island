@@ -16,7 +16,7 @@ export const C = {
 /** The editor palette: the named colours of the editor and UI assets (the `icons` sheets, docs/image-spec.md), each a game palette colour. */
 export const EDITOR_COLORS: Record<string, string> = {
   ink: C.ink, red: '#d04b32', navy: '#344172', ice: '#92d9d1', brown: '#945831', yellow: '#eac057', orange: '#ec8132', blue: '#4a93d5',
-  cream: '#fde49e', sand: '#eac057', white: '#ffffff', silver: '#bfbfbf', grey: '#5b5c61', mint: '#a9d494', green: '#4f823d', maroon: '#9e3b38',
+  cream: '#f6e4b4', sand: '#eac057', white: '#ffffff', silver: '#bfbfbf', grey: '#5b5c61', mint: '#a9d494', green: '#4f823d', maroon: '#9e3b38',
 };
 
 /** The letter each editor colour has in icon rows (`ICONS`, `drawRows`). */
