@@ -9,14 +9,14 @@ export const S = 4;
  * the faint ground of sliders and text fields, which takes the palette's one free slot, and the see-through `empty` and `shadow`.
  */
 export const C = {
-  ink: '#261c1c', paper: '#f6ecd2', panel: '#e9dcb9', empty: '#f6ecd28c', shadow: '#00000040', track: '#e2d3ae', hunger: '#e5891d', energy: '#4b93d5', low: '#d04b32',
-  lit: '#e5891d', night: '#354173', moon: '#f6ecd2', white: '#ffffff',
+  ink: '#261c1c', paper: '#f6ecd2', panel: '#e9dcb9', empty: '#f6ecd28c', shadow: '#00000040', track: '#e2d3ae', hunger: '#ec8132', energy: '#4a93d5', low: '#d04b32',
+  lit: '#ec8132', night: '#344172', moon: '#f6ecd2', white: '#ffffff',
 };
 
 /** The editor palette: the named colours of the editor and UI assets (the `icons` sheets, docs/image-spec.md), each a game palette colour. */
 export const EDITOR_COLORS: Record<string, string> = {
-  ink: C.ink, red: '#d04b32', navy: '#354173', ice: '#92d9d1', brown: '#964f28', yellow: '#eecd64', orange: '#e5891d', blue: '#4b93d5',
-  cream: '#fde49e', sand: '#e2b86d', white: '#ffffff', silver: '#bfbfbf', grey: '#5b5c61', mint: '#a9d494', green: '#4f823e', maroon: '#993435',
+  ink: C.ink, red: '#d04b32', navy: '#344172', ice: '#92d9d1', brown: '#945831', yellow: '#eac057', orange: '#ec8132', blue: '#4a93d5',
+  cream: '#fde49e', sand: '#eac057', white: '#ffffff', silver: '#bfbfbf', grey: '#5b5c61', mint: '#a9d494', green: '#4f823d', maroon: '#9e3b38',
 };
 
 /** The letter each editor colour has in icon rows (`ICONS`, `drawRows`). */
