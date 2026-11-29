@@ -192,3 +192,6 @@ canvas { image-rendering: pixelated; }
   font-size: 12px;
   color: #7a6648;
 }
+
+/* The brush size (brushGizmo): floats at the top left of an editor's view while a brushed tool is chosen. */
+.brushgizmo { position: absolute; top: 12px; left: 12px; z-index: 2; line-height: 0; cursor: pointer; touch-action: none; }

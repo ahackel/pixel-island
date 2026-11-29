@@ -1,7 +1,7 @@
 // The component overview: every pixel component of engine/ui once, on the page's plain ground, under its name. A component
 // is defined in ui/components.ts and nowhere else; a new one shows up here or it does not exist yet.
 import { drawRows, label, speechBubble } from '../../shared/pixel-ui.ts';
-import { sidebarButton, bar, box, nameList, choice, filterToggles, colorField, colorPicker, confirmDialog, library, swatchGrid, formDialog, previewFrame, tileGrid, toast, toggle, dialog, field, fields, header, hud, numberField, iconPicture, menu, searchField, sidePanel, turnView, viewTools, workspace, panelPicture, pixelButton, rangeSlider, section, slider, slot, swatch, textField, type Option } from '../../ui/components.ts';
+import { brushGizmo, sidebarButton, bar, box, nameList, choice, filterToggles, colorField, colorPicker, confirmDialog, library, swatchGrid, formDialog, previewFrame, tileGrid, toast, toggle, dialog, field, fields, header, hud, numberField, iconPicture, menu, searchField, sidePanel, turnView, viewTools, workspace, panelPicture, pixelButton, rangeSlider, section, slider, slot, swatch, textField, type Option } from '../../ui/components.ts';
 import { iconRows } from '../../ui/icons.ts';
 import { TOOLS, toolHref } from '../../shared/tools.ts';
 import { uiPage } from '../../ui/page.ts';
@@ -56,6 +56,7 @@ const COMPONENTS: [string, (() => HTMLElement)[]][] = [
   ['preview frame', [() => previewFrame(Object.assign(div('width:160px;height:90px;background:#e9d9a0'), {}), { tag: label('TAG', C.ink, 2), tools: [pixelButton('Picture', { icon: 'camera' }, noop)] })]],
   ['confirm', [() => pixelButton('Ask', { icon: 'trash' }, () => void confirmDialog('Delete this?'))]],
   ['form', [() => pixelButton('Form', { icon: 'pencil' }, () => formDialog('New', [textField('Name', 'Mara', noop), numberField({ words: 'W' }, 24, noop, { min: 0, max: 99, width: 50 })], noop))]],
+  ['brush gizmo', [() => { let n = 3; const view = div('position:relative;width:120px;height:60px;background:#e9d9a0'); view.append(brushGizmo('Brush', 7, () => n, (v) => { n = v; }).el); return view; }]],
   ['toast', [() => pixelButton('Say', { icon: 'info' }, () => toast('Saved to the project.'))]],
   ['swatch', [() => swatch('Swatch', PAINT.o, true, noop), () => swatch('Empty', null, false, noop)]],
   ['colour field', [() => colorField('Many colours', many, ...pickOf('many')), () => choice('Past 16 a colours choice is a field', [...many, { id: '', icon: 'reset' }], ...pickOf('many'), 'colors')]],

@@ -1,7 +1,7 @@
 import './style.css';
 import { frameDone, part } from '../../shared/stats.ts';
-import { caps, choice, rangeSlider, library as tileLibrary, sidePanel, colorField, colorPicker, confirmDialog, field, fields, formDialog, iconPicture, nameList, numberField, pixelButton, searchField, slider as pixelSlider, textField, tileGrid, toast, toggle, type Option } from '../../ui/components.ts';
-import { label as pixelLabel, pixelCanvas } from '../../shared/pixel-ui.ts';
+import { brushGizmo, caps, choice, rangeSlider, library as tileLibrary, sidePanel, colorField, colorPicker, confirmDialog, field, fields, formDialog, iconPicture, nameList, numberField, pixelButton, searchField, slider as pixelSlider, textField, tileGrid, toast, toggle, type Option } from '../../ui/components.ts';
+import { label as pixelLabel } from '../../shared/pixel-ui.ts';
 import { C, PAINT, S } from '../../ui/theme.ts';
 import { iconRows } from '../../ui/icons.ts';
 import { canSaveToProject, removeFromProject, saveToProject } from '../../shared/project.ts';
@@ -2862,29 +2862,8 @@ function propLibrary(): Node[] {
 
 // ------------------------------------------------------------------ brush gizmo
 
-/**
- * The brush size, floating at the top left of the view while a brushed tool is chosen: the biggest brush's tiles in
- * beige, two by two pixels a tile, and this one's tiles over them in orange, just as they lie on the grid. A press or
- * drag on it sizes the brush to reach the tile pointed at; the wheel over it, and [ and ], size it a step.
- */
-const GIZMO = { cell: 2, reach: Math.floor(BRUSH_MAX / 2) };
-const gizmo = h('div', { class: 'brushgizmo', role: 'slider', 'aria-valuemin': '1', 'aria-valuemax': String(BRUSH_MAX) });
-function drawGizmo(): void {
-  const side = (2 * GIZMO.reach + 1) * GIZMO.cell;
-  const { canvas, ctx } = pixelCanvas(side, side + 1, S);
-  const tiles = (n: number, dy: number, color: string) => {
-    ctx.fillStyle = color;
-    for (const [di, dj] of roundBrush(n)) ctx.fillRect((di + GIZMO.reach) * GIZMO.cell, (dj + GIZMO.reach) * GIZMO.cell + dy, GIZMO.cell, GIZMO.cell);
-  };
-  // A shadow line under the beige, as under every pixel button.
-  tiles(BRUSH_MAX, 1, C.shadow);
-  tiles(BRUSH_MAX, 0, C.paper);
-  tiles(prefs.brush, 0, C.lit);
-  gizmo.replaceChildren(canvas);
-  gizmo.title = `${t('brush')}: ${prefs.brush}`;
-  gizmo.setAttribute('aria-label', t('brush'));
-  gizmo.setAttribute('aria-valuenow', String(prefs.brush));
-}
+/** The brush size, floating at the top left of the view while a brushed tool is chosen; [ and ] size it a step too. */
+const { el: gizmo, draw: drawGizmo } = brushGizmo(t('brush'), BRUSH_MAX, () => prefs.brush, (n) => { prefs.brush = n; savePrefs(); version++; });
 function setBrush(n: number): void {
   n = Math.max(1, Math.min(BRUSH_MAX, n));
   if (n === prefs.brush) return;
@@ -2898,16 +2877,6 @@ function showGizmo(): void {
   gizmo.hidden = prefs.mode !== 'edit' || !BRUSHED.includes(toolNow());
   if (!gizmo.hidden) drawGizmo();
 }
-/** The size whose brush reaches the gizmo's tile under the pointer: twice the tiles out from the middle, and one. */
-function gizmoSize(e: { clientX: number; clientY: number }): number {
-  const r = gizmo.querySelector('canvas')!.getBoundingClientRect();
-  const tile = (r.width / (2 * GIZMO.reach + 1));
-  const out = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.width / 2) / tile;
-  return Math.round(2 * out + 0.5);
-}
-gizmo.addEventListener('pointerdown', (e) => { gizmo.setPointerCapture(e.pointerId); setBrush(gizmoSize(e)); });
-gizmo.addEventListener('pointermove', (e) => gizmo.hasPointerCapture(e.pointerId) && setBrush(gizmoSize(e)));
-gizmo.addEventListener('wheel', (e) => { e.preventDefault(); setBrush(prefs.brush + (e.deltaY < 0 ? 1 : -1)); }, { passive: false });
 
 /** The options panel again, as the selection changed. */
 function showOptions(): void {

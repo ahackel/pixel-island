@@ -3,6 +3,7 @@
 import { ABOVE, LINE_H, LINE_STEP, text, textWidth, wrap } from '../shared/pixel-font.ts';
 import { drawRows, label as label_, panel, pixelCanvas, rounded } from '../shared/pixel-ui.ts';
 import { iconRows } from './icons.ts';
+import { roundBrush } from '../shared/brush.ts';
 import { C, PAINT, S } from './theme.ts';
 import './ui.css';
 
@@ -1196,4 +1197,44 @@ export function toast(message: string, ms = 3000): void {
   t.setAttribute('role', 'status');
   document.body.append(t);
   setTimeout(() => t.remove(), ms);
+}
+
+/**
+ * A round brush's size, 1 to `max` cells across: the biggest brush's cells in beige, two by two pixels a cell, and this
+ * one's over them in orange, as they lie on the grid. A press or drag sizes the brush to reach the cell pointed at; the
+ * wheel sizes it a step. `draw` shows a size set elsewhere (keys).
+ */
+export function brushGizmo(label: string, max: number, get: () => number, set: (n: number) => void): { el: HTMLElement; draw: () => void } {
+  const CELL = 2, reach = Math.floor(max / 2);
+  const gizmo = el('div', 'brushgizmo');
+  Object.assign(gizmo, { role: 'slider' });
+  gizmo.setAttribute('aria-label', label);
+  gizmo.setAttribute('aria-valuemin', '1');
+  gizmo.setAttribute('aria-valuemax', String(max));
+  const draw = () => {
+    const side = (2 * reach + 1) * CELL;
+    const { canvas, ctx } = pixelCanvas(side, side + 1, S);
+    const cells = (n: number, dy: number, color: string) => {
+      ctx.fillStyle = color;
+      for (const [di, dj] of roundBrush(n)) ctx.fillRect((di + reach) * CELL, (dj + reach) * CELL + dy, CELL, CELL);
+    };
+    // A shadow line under the beige, as under every pixel button.
+    cells(max, 1, C.shadow);
+    cells(max, 0, C.paper);
+    cells(get(), 0, C.lit);
+    gizmo.replaceChildren(canvas);
+    gizmo.title = `${label}: ${get()}`;
+    gizmo.setAttribute('aria-valuenow', String(get()));
+  };
+  const size = (n: number) => { n = Math.max(1, Math.min(max, n)); if (n !== get()) { set(n); draw(); } };
+  /** The size whose brush reaches the cell under the pointer: twice the cells out from the middle, and one. */
+  const at = (e: PointerEvent) => {
+    const r = gizmo.querySelector('canvas')!.getBoundingClientRect();
+    return Math.round(2 * Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.width / 2) / (r.width / (2 * reach + 1)) + 0.5);
+  };
+  gizmo.addEventListener('pointerdown', (e) => { gizmo.setPointerCapture(e.pointerId); size(at(e)); });
+  gizmo.addEventListener('pointermove', (e) => gizmo.hasPointerCapture(e.pointerId) && size(at(e)));
+  gizmo.addEventListener('wheel', (e) => { e.preventDefault(); size(get() + (e.deltaY < 0 ? 1 : -1)); }, { passive: false });
+  draw();
+  return { el: gizmo, draw };
 }

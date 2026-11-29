@@ -17,12 +17,14 @@ import {
   type Img, type PaletteId, type RawSheet, type SheetColor,
 } from '../../engine/core/images.ts';
 import {
-  caps, confirmDialog, field, fields, filterToggles, iconPicture, library, numberField, pixelButton,
+  brushGizmo, caps, confirmDialog, field, fields, filterToggles, iconPicture, library, numberField, pixelButton,
   swatchGrid, textField, toast, toggle, viewTools, workspace, type Option,
 } from '../../ui/components.ts';
 import { C, EDITOR_COLORS, S } from '../../ui/theme.ts';
 import { underlayOf } from './underlay.ts';
 import { TRIPLE_KEYS } from '../../engine/core/palette.ts';
+import { h01 } from '../../engine/world/faces.ts';
+import { roundBrush } from '../../shared/brush.ts';
 
 setEditorColors(EDITOR_COLORS);
 const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
@@ -68,15 +70,15 @@ const shownOf = (sheet: string): Record<string, Img> => ({ ...engineImages[sheet
 // ---- what is picked, and undo ----
 
 const PREFS = 'pixel-images-ui';
-let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean } = {};
+let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; size?: number } = {};
 try { prefs = JSON.parse(localStorage.getItem(PREFS) ?? '{}'); } catch { /* none */ }
 const keepPrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch { /* not kept */ } };
 
 let sheetName = prefs.sheet && edits[prefs.sheet] ? prefs.sheet : sheetNames()[0];
 let imageName = prefs.image && shownOf(sheetName)[prefs.image] ? prefs.image : Object.keys(shownOf(sheetName)).sort()[0] ?? '';
-type Tool = 'draw' | 'line' | 'rect' | 'ellipse' | 'fill' | 'point' | 'settings';
+type Tool = 'select' | 'draw' | 'line' | 'rect' | 'ellipse' | 'fill' | 'point' | 'settings';
 const TOOL_LIST: [Tool, string, string, string, string][] = [
-  ['draw', 'pencil', 'Draw', 'Malen', 'B'], ['line', 'line', 'Line', 'Linie', 'L'],
+  ['select', 'select', 'Select', 'Auswählen', 'V'], ['draw', 'pencil', 'Draw', 'Malen', 'B'], ['line', 'line', 'Line', 'Linie', 'L'],
   ['rect', 'rectfill', 'Rectangle', 'Rechteck', 'R'], ['ellipse', 'ellipse', 'Ellipse', 'Ellipse', 'O'],
   ['fill', 'bucket', 'Fill', 'Füllen', 'G'],
   ['point', 'pin', 'Points', 'Punkte', 'P'], ['settings', 'cog', 'Settings', 'Einstellungen', 'S'],
@@ -111,6 +113,7 @@ const changedSheets = () => Object.values(edits).filter((e) => JSON.stringify(sn
 
 const undo = history(() => ({ sheet: sheetName, image: imageName, all: Object.fromEntries(Object.values(edits).map((e) => [e.name, snap(e)])) }), (v) => {
   for (const [k, s] of Object.entries(v.all)) unsnap(edits[k], s);
+  sel = lifted = null;
   sheetName = v.sheet;
   imageName = v.image;
   render();
@@ -218,11 +221,16 @@ const paletteBox = h('div', { class: 'ubox toolwrap toolwrap--top' }, paletteSlo
 const toolSlot = h('nav', { class: 'ubox__in toolbar' });
 const previewSlot = h('div', { class: 'ubox__in imgview__preview' });
 const viewSlot = h('div', { style: 'display: contents' });
+const brushed = () => tool === 'draw' || tool === 'line';
+const BRUSH_MAX = 7;
+/** The brush size, floating at the top left corner of the view while Draw or Line is chosen, as in the scene editor. */
+const gizmo = brushGizmo(L('Brush', 'Pinsel'), BRUSH_MAX, () => Math.min(BRUSH_MAX, prefs.size ?? 1), (n) => { prefs.size = n; keepPrefs(); });
 const view = h('div', { class: 'imgview' },
   scroller,
   paletteBox,
   h('div', { class: 'ubox toolwrap' }, toolSlot),
   h('div', { class: 'ubox imgview__float' }, previewSlot),
+  gizmo.el,
   viewSlot);
 const inspector = h('div', { class: 'opts__body' });
 document.title = word('images');
@@ -302,6 +310,58 @@ function boxCells(a: P, b: P, round = false): P[] {
   return out;
 }
 
+// ---- the selection: a box over the whole strip of frames, its pixels lifted while they are dragged ----
+
+interface Box { x: number; y: number; w: number; h: number }
+let sel: (Box & { of: string }) | null = null;
+/** The selected pixels while they float: stamped over `under` (the image without them) wherever the box goes. */
+let lifted: { img: Img; px: Uint8Array; under: Uint8Array } | null = null;
+/** What was copied, kept across images and sheets. */
+let clip: { w: number; h: number; px: Uint8Array } | null = null;
+const selOf = () => (sel && sel.of === `${sheetName}/${imageName}` ? sel : null);
+function region(img: Img, b: Box): Uint8Array {
+  const stride = img.w * img.frames, out = new Uint8Array(b.w * b.h);
+  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) out[y * b.w + x] = img.px[(b.y + y) * stride + b.x + x];
+  return out;
+}
+/** Writes `px` (b.w by b.h) into an image at the box, skipping transparent pixels unless `all`, clipped to the image. */
+function stamp(img: Img, b: Box, px: Uint8Array, all = false): void {
+  const stride = img.w * img.frames;
+  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
+    const v = px[y * b.w + x], X = b.x + x, Y = b.y + y;
+    if ((v || all) && X >= 0 && Y >= 0 && X < stride && Y < img.h) img.px[Y * stride + X] = v;
+  }
+}
+function lift(img: Img, b: Box): void {
+  const px = region(img, b);
+  stamp(img, b, new Uint8Array(b.w * b.h), true);
+  lifted = { img, px, under: img.px.slice() };
+  stamp(img, b, px);
+}
+function copySel(): void {
+  const b = selOf(), img = current();
+  if (b && img) clip = { w: b.w, h: b.h, px: lifted?.img === img ? lifted.px.slice() : region(img, b) };
+}
+/** Fills the selection with one slot (0 clears it). */
+function fillSel(v: number): void {
+  const b = selOf(), img = b && own();
+  if (!b || !img) return;
+  stamp(img, b, new Uint8Array(b.w * b.h).fill(v), true);
+  lifted = null;
+  changed();
+}
+function paste(): void {
+  const img = own();
+  if (!clip || !img) return;
+  const at = selOf() ?? { x: 0, y: 0 };
+  sel = { x: at.x, y: at.y, w: clip.w, h: clip.h, of: `${sheetName}/${img.name}` };
+  lifted = { img, px: clip.px.slice(), under: img.px.slice() };
+  stamp(img, sel, clip.px);
+  tool = 'select';
+  changed();
+}
+const deselect = () => { sel = lifted = null; render(); };
+
 /** Screen pixels per image pixel: as large as fits, or the zoom chosen. */
 const cellSize = (img: Img) => zoom || Math.max(4, Math.min(32, Math.floor(560 / Math.max(img.w * img.frames, img.h * 1.5))));
 const setZoom = (z: number) => { zoom = prefs.zoom = z; keepPrefs(); render(); };
@@ -349,6 +409,29 @@ function canvasOf(img: Img): HTMLElement {
     }
   };
   redraw();
+  /** The pixels the brush covers at a pixel, mirrored too: the Draw and Line tools paint a round brush, the others a pixel. */
+  const brushAt = ([px, py]: P): P[] => (brushed() ? roundBrush(prefs.size ?? 1) : [[0, 0]]).flatMap(([dx, dy]) => twins([px + dx, py + dy]));
+  /** The pixel under the pointer, where the brush is shown. */
+  let hover: P | null = null;
+  const box = h('canvas', { width: String(stride * cell), height: String(img.h * cell), style: 'position:absolute;left:0;top:0;pointer-events:none' });
+  const bx = box.getContext('2d')!;
+  const drawSel = () => {
+    bx.clearRect(0, 0, box.width, box.height);
+    if (hover && brushed()) {
+      bx.fillStyle = '#ffffff66';
+      for (const [x, y] of brushAt(hover)) if (inside([x, y])) bx.fillRect(x * cell, y * cell, cell, cell);
+    }
+    const b = selOf();
+    if (!b) return;
+    for (const [color, dash] of [['#ffffff', 0], ['#000000', 4]] as const) {
+      bx.strokeStyle = color;
+      bx.lineWidth = 2;
+      bx.setLineDash([4, 4]);
+      bx.lineDashOffset = dash;
+      bx.strokeRect(b.x * cell + 1, b.y * cell + 1, b.w * cell - 2, b.h * cell - 2);
+    }
+  };
+  drawSel();
   const at = (e: PointerEvent): P => { const r = canvas.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * stride), Math.floor((e.clientY - r.top) / r.height * img.h)]; };
   const inside = ([x, y]: P) => x >= 0 && y >= 0 && x < stride && y < img.h;
   /** A pixel and, while mirroring, its twin across the middle of its frame. */
@@ -359,11 +442,32 @@ function canvasOf(img: Img): HTMLElement {
   };
   let target: Img | null = null;
   let v = 0;
-  const set = (t: Img, p: P) => { for (const [x, y] of twins(p)) if (inside([x, y])) t.px[y * stride + x] = v; };
+  const set = (t: Img, p: P) => { for (const [x, y] of brushAt(p)) if (inside([x, y])) t.px[y * stride + x] = v; };
   let from: P | null = null, last: P = [0, 0], base: Uint8Array | null = null;
+  /** Dragging with the select tool: a new box, or the selected pixels by the offset they were grabbed at. */
+  let picking: { grab: P | null } | null = null;
+  const clamp = ([x, y]: P): P => [Math.max(0, Math.min(stride - 1, x)), Math.max(0, Math.min(img.h - 1, y))];
   canvas.addEventListener('pointerdown', (e) => {
     const p = at(e);
     if (!inside(p)) return;
+    if (tool === 'select' && !e.altKey) {
+      const b = selOf();
+      canvas.setPointerCapture(e.pointerId);
+      from = p;
+      if (b && p[0] >= b.x && p[1] >= b.y && p[0] < b.x + b.w && p[1] < b.y + b.h) {
+        target = own() ?? null;
+        if (!target) return;
+        if (lifted?.img !== target) lift(target, b);
+        img = target;
+        picking = { grab: [p[0] - b.x, p[1] - b.y] };
+      } else {
+        lifted = null;
+        sel = { x: p[0], y: p[1], w: 1, h: 1, of: `${sheetName}/${imageName}` };
+        picking = { grab: null };
+      }
+      drawSel();
+      return;
+    }
     // Alt-click picks the colour under the pointer, with any tool.
     if (e.altKey) {
       const c = img.colors[img.px[p[1] * stride + p[0]]];
@@ -401,16 +505,43 @@ function canvasOf(img: Img): HTMLElement {
     img = target;
     redraw();
   });
+  canvas.addEventListener('pointerleave', () => { hover = null; drawSel(); });
   canvas.addEventListener('pointermove', (e) => {
+    if (brushed()) { hover = at(e); drawSel(); }
+    if (picking && from && sel) {
+      const p = at(e);
+      if (picking.grab && lifted) {
+        Object.assign(sel, { x: p[0] - picking.grab[0], y: p[1] - picking.grab[1] });
+        lifted.img.px.set(lifted.under);
+        stamp(lifted.img, sel, lifted.px);
+        redraw();
+      } else {
+        const [a, c] = [clamp(from), clamp(p)];
+        Object.assign(sel, { x: Math.min(a[0], c[0]), y: Math.min(a[1], c[1]), w: Math.abs(a[0] - c[0]) + 1, h: Math.abs(a[1] - c[1]) + 1 });
+      }
+      drawSel();
+      return;
+    }
     if (!from || !target || !base) return;
     const p = at(e);
     if (tool === 'draw') { for (const q of lineCells(last, p)) set(target, q); last = p; }
     else { target.px.set(base); for (const q of tool === 'line' ? lineCells(from, p) : boxCells(from, p, tool === 'ellipse')) set(target, q); }
     redraw();
   });
-  canvas.addEventListener('pointerup', () => { if (from) { from = null; changed(); setSaved(null); } });
+  canvas.addEventListener('pointerup', (e) => {
+    if (picking) {
+      const moved = !!picking.grab;
+      // A click without a drag lets go of the selection.
+      if (!moved && sel && sel.w === 1 && sel.h === 1 && from && at(e)[0] === from[0] && at(e)[1] === from[1]) sel = null;
+      picking = null;
+      from = null;
+      if (moved) { changed(); setSaved(null); } else render();
+      return;
+    }
+    if (from) { from = null; changed(); setSaved(null); }
+  });
   canvas.style.touchAction = 'none';
-  wrap.append(canvas, grid);
+  wrap.append(canvas, grid, box);
   return wrap;
 }
 
@@ -463,6 +594,22 @@ function preview(img: Img): Node[] {
   return [holder, ...(img.frames > 1 ? [pixelButton(playing ? L('Pause', 'Anhalten') : L('Play', 'Abspielen'), { icon: playing ? 'pause' : 'play', flat: true }, () => { playing = !playing; render(); })] : [])];
 }
 
+let tileSeed = 1;
+/**
+ * The image repeated as a texture is, beside the canvas and as tall: 4 across and stacked (twice when it is a wall's height,
+ * else 4 times), each copy a frame by a hash of where it lies, as textures.ts picks variants. The dice deals them again.
+ */
+function tiled(img: Img): Node {
+  const across = 4, down = img.h >= 32 ? 2 : 4;
+  const { canvas, ctx } = pixelCanvas(img.w * across, img.h * down, cellSize(img) / down);
+  for (let j = 0; j < down; j++) for (let i = 0; i < across; i++) {
+    const f = img.frames > 1 ? Math.floor(h01(tileSeed, i, j) * img.frames) : 0;
+    ctx.drawImage(thumb(img, 1, f), i * img.w, j * img.h);
+  }
+  return h('div', { class: 'imgview__tiled' }, canvas,
+    img.frames > 1 ? pixelButton(L('Other variants', 'Andere Varianten'), { icon: 'dice' }, () => { tileSeed++; render(); }) : '');
+}
+
 // ---- the inspector ----
 
 function rename(to: string) {
@@ -487,6 +634,7 @@ function reshape(w: number, hh: number, frames: number) {
     for (let y = 0; y < Math.min(hh, img.h); y++) for (let x = 0; x < Math.min(w, img.w); x++) px[y * w * frames + f * w + x] = img.px[y * img.w * img.frames + src * img.w + x];
   }
   Object.assign(img, { w, h: hh, frames, px });
+  sel = lifted = null;
   changed();
 }
 const usedSlots = (e: Edit) => new Set(Object.values(e.images).flatMap((i) => [...new Set(i.px)]));
@@ -509,6 +657,21 @@ function toolOptions(img: Img): Node[] {
         if (v && /^[a-z0-9-]+$/.test(v)) { pointName = v; render(); }
       }, width: 60 }),
       h('p', { class: 'opts__tip' }, L('Pick a point, then tap where it goes. The foot is where the thing stands.', 'Wähle einen Punkt und tippe dann, wo er hin soll. Der Fuß ist, wo das Ding steht.')),
+    ];
+  }
+  if (tool === 'select') {
+    const b = selOf();
+    const act = (en: string, de: string, icon: string, run: () => void, off = !b) => Object.assign(pixelButton(L(en, de), { icon, flat: true }, run), { disabled: off });
+    return [
+      field({ words: L('Box', 'Feld') }, words(b ? `${b.x}, ${b.y}  ${b.w}×${b.h}` : '—')),
+      h('span', { class: 'urow' },
+        act('Copy (⌘C)', 'Kopieren (⌘C)', 'copy', copySel),
+        act('Cut (⌘X)', 'Ausschneiden (⌘X)', 'scissors', () => { copySel(); fillSel(0); }),
+        act('Paste (⌘V)', 'Einfügen (⌘V)', 'plus', paste, !clip),
+        act('Clear (Delete)', 'Leeren (Entf)', 'trash', () => fillSel(0)),
+        act('Fill with the colour', 'Mit der Farbe füllen', 'bucket', () => fillSel(clear ? 0 : slotOf(edit(), ink))),
+        act('Let go (Esc)', 'Loslassen (Esc)', 'close', deselect)),
+      h('p', { class: 'opts__tip' }, L('Drag a box, then drag inside it to move its pixels. A paste lands at the box, across images too.', 'Ein Feld aufziehen, dann darin ziehen, um seine Pixel zu verschieben. Eingefügt wird am Feld, auch in anderen Bildern.')),
     ];
   }
   return [
@@ -568,6 +731,8 @@ function renderInspector(img: Img): void {
 let renderCanvas = () => {};
 function render(): void {
   if (!current()) imageName = Object.keys(shownOf(sheetName)).sort()[0] ?? '';
+  // The selection belongs to the Select tool: another tool lets go of it.
+  if (tool !== 'select') sel = lifted = null;
   renderBar();
   list.redraw();
   const img = current();
@@ -580,11 +745,13 @@ function render(): void {
   const paintable = !ink.hex ? false : ink.name ? colorOfName(edit().palette, ink.name) !== null : edit().colors.some((c, i) => i && sameColor(c, ink));
   if (!paintable) ink = { ...(img.colors[1] ?? { hex: '#000000' }) };
   renderInspector(img);
-  renderCanvas = () => scroller.replaceChildren(canvasOf(current()!));
+  renderCanvas = () => scroller.replaceChildren(h('div', { class: 'imgview__pair' }, canvasOf(current()!), prefs.tiled ? tiled(current()!) : ''));
   renderCanvas();
   paletteSlot.replaceChildren(palette());
   // The canvas starts below the palette, however tall the sheet's palette makes it.
   requestAnimationFrame(() => { scroller.style.paddingTop = `${paletteBox.offsetHeight + 24}px`; });
+  gizmo.el.hidden = !brushed();
+  gizmo.draw();
   toolSlot.replaceChildren(...TOOL_LIST.map(([id, icon, en, de, key]) => pixelButton(`${L(en, de)} (${key})`, { icon, flat: true, pressed: tool === id }, () => { tool = id; render(); })));
   previewSlot.replaceChildren(...preview(img));
   const under = underlayOf(sheetName, img);
@@ -592,6 +759,7 @@ function render(): void {
     pixelButton(L('Zoom in', 'Vergrößern'), { icon: 'zoomin' }, () => setZoom(Math.min(48, cellSize(img) + 4))),
     pixelButton(L('Zoom out', 'Verkleinern'), { icon: 'zoomout' }, () => setZoom(Math.max(2, cellSize(img) - 4))),
     toggle(L('Grid', 'Raster'), { icon: 'grid' }, prefs.grid !== false, (on) => { prefs.grid = on; keepPrefs(); render(); }),
+    toggle(L('Preview repeated, as a texture', 'Vorschau wiederholt, als Textur'), { icon: 'wall' }, !!prefs.tiled, (on) => { prefs.tiled = on; keepPrefs(); render(); }),
     !!under && toggle(L('What it is drawn over, and its guides', 'Was darunter liegt, und Hilfslinien'), { icon: 'layers' }, prefs.under !== false, (on) => { prefs.under = on; keepPrefs(); render(); }),
   ));
 }
@@ -599,6 +767,10 @@ addEventListener('keydown', (e) => {
   if ((e.target as HTMLElement).closest('input, textarea')) return;
   const k = e.key.toLowerCase();
   if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); (e.shiftKey ? undo.redo : undo.undo)(); return; }
+  if ((e.metaKey || e.ctrlKey) && selOf() && (k === 'c' || k === 'x')) { e.preventDefault(); copySel(); if (k === 'x') fillSel(0); return; }
+  if ((e.metaKey || e.ctrlKey) && k === 'v' && clip) { e.preventDefault(); paste(); return; }
+  if (selOf() && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); fillSel(0); return; }
+  if (selOf() && e.key === 'Escape') { deselect(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const t = TOOL_LIST.find(([, , , , key]) => key.toLowerCase() === k);
   if (t) { tool = t[0]; render(); }

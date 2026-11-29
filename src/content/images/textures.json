@@ -115,10 +115,9 @@
   "slices": [],
   "names": {
    "1": "neutral",
-   "2": "neutral-",
-   "3": "neutral+",
-   "4": "yellow+",
-   "5": "tan+"
+   "2": "black",
+   "3": "yellow+",
+   "4": "tan+"
   },
   "images": {
    "sand-floor": {

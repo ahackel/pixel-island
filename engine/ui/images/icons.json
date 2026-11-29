@@ -711,7 +711,7 @@
    },
    "duration": 100
   },
-  "shapes 0": {
+  "select 0": {
    "frame": {
     "x": 135,
     "y": 36,
@@ -720,9 +720,18 @@
    },
    "duration": 100
   },
-  "shell 0": {
+  "shapes 0": {
    "frame": {
     "x": 0,
+    "y": 45,
+    "w": 9,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "shell 0": {
+   "frame": {
+    "x": 9,
     "y": 45,
     "w": 9,
     "h": 9
@@ -731,7 +740,7 @@
   },
   "sidebar 0": {
    "frame": {
-    "x": 9,
+    "x": 18,
     "y": 45,
     "w": 9,
     "h": 9
@@ -740,7 +749,7 @@
   },
   "sliders 0": {
    "frame": {
-    "x": 18,
+    "x": 27,
     "y": 45,
     "w": 9,
     "h": 9
@@ -749,7 +758,7 @@
   },
   "slope 0": {
    "frame": {
-    "x": 27,
+    "x": 36,
     "y": 45,
     "w": 9,
     "h": 9
@@ -758,7 +767,7 @@
   },
   "smooth 0": {
    "frame": {
-    "x": 36,
+    "x": 45,
     "y": 45,
     "w": 9,
     "h": 9
@@ -767,7 +776,7 @@
   },
   "sparks 0": {
    "frame": {
-    "x": 45,
+    "x": 54,
     "y": 45,
     "w": 9,
     "h": 9
@@ -776,7 +785,7 @@
   },
   "spots 0": {
    "frame": {
-    "x": 54,
+    "x": 63,
     "y": 45,
     "w": 9,
     "h": 9
@@ -785,7 +794,7 @@
   },
   "sprout 0": {
    "frame": {
-    "x": 63,
+    "x": 72,
     "y": 45,
     "w": 9,
     "h": 9
@@ -794,7 +803,7 @@
   },
   "steps 0": {
    "frame": {
-    "x": 72,
+    "x": 81,
     "y": 45,
     "w": 9,
     "h": 9
@@ -803,7 +812,7 @@
   },
   "storm 0": {
    "frame": {
-    "x": 81,
+    "x": 90,
     "y": 45,
     "w": 9,
     "h": 9
@@ -812,7 +821,7 @@
   },
   "sun 0": {
    "frame": {
-    "x": 90,
+    "x": 99,
     "y": 45,
     "w": 9,
     "h": 9
@@ -821,7 +830,7 @@
   },
   "tail 0": {
    "frame": {
-    "x": 99,
+    "x": 108,
     "y": 45,
     "w": 9,
     "h": 9
@@ -830,7 +839,7 @@
   },
   "tool 0": {
    "frame": {
-    "x": 108,
+    "x": 117,
     "y": 45,
     "w": 9,
     "h": 9
@@ -839,7 +848,7 @@
   },
   "trash 0": {
    "frame": {
-    "x": 117,
+    "x": 126,
     "y": 45,
     "w": 9,
     "h": 9
@@ -848,7 +857,7 @@
   },
   "trim 0": {
    "frame": {
-    "x": 126,
+    "x": 135,
     "y": 45,
     "w": 9,
     "h": 9
@@ -857,15 +866,6 @@
   },
   "turnleft 0": {
    "frame": {
-    "x": 135,
-    "y": 45,
-    "w": 9,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "turnright 0": {
-   "frame": {
     "x": 0,
     "y": 54,
     "w": 9,
@@ -873,7 +873,7 @@
    },
    "duration": 100
   },
-  "undo 0": {
+  "turnright 0": {
    "frame": {
     "x": 9,
     "y": 54,
@@ -882,7 +882,7 @@
    },
    "duration": 100
   },
-  "unlock 0": {
+  "undo 0": {
    "frame": {
     "x": 18,
     "y": 54,
@@ -891,7 +891,7 @@
    },
    "duration": 100
   },
-  "up 0": {
+  "unlock 0": {
    "frame": {
     "x": 27,
     "y": 54,
@@ -900,7 +900,7 @@
    },
    "duration": 100
   },
-  "upload 0": {
+  "up 0": {
    "frame": {
     "x": 36,
     "y": 54,
@@ -909,7 +909,7 @@
    },
    "duration": 100
   },
-  "wall 0": {
+  "upload 0": {
    "frame": {
     "x": 45,
     "y": 54,
@@ -918,7 +918,7 @@
    },
    "duration": 100
   },
-  "water 0": {
+  "wall 0": {
    "frame": {
     "x": 54,
     "y": 54,
@@ -927,7 +927,7 @@
    },
    "duration": 100
   },
-  "zoomin 0": {
+  "water 0": {
    "frame": {
     "x": 63,
     "y": 54,
@@ -936,9 +936,18 @@
    },
    "duration": 100
   },
-  "zoomout 0": {
+  "zoomin 0": {
    "frame": {
     "x": 72,
+    "y": 54,
+    "w": 9,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "zoomout 0": {
+   "frame": {
+    "x": 81,
     "y": 54,
     "w": 9,
     "h": 9
@@ -1432,159 +1441,165 @@
     "direction": "forward"
    },
    {
-    "name": "shapes",
+    "name": "select",
     "from": 79,
     "to": 79,
     "direction": "forward"
    },
    {
-    "name": "shell",
+    "name": "shapes",
     "from": 80,
     "to": 80,
     "direction": "forward"
    },
    {
-    "name": "sidebar",
+    "name": "shell",
     "from": 81,
     "to": 81,
     "direction": "forward"
    },
    {
-    "name": "sliders",
+    "name": "sidebar",
     "from": 82,
     "to": 82,
     "direction": "forward"
    },
    {
-    "name": "slope",
+    "name": "sliders",
     "from": 83,
     "to": 83,
     "direction": "forward"
    },
    {
-    "name": "smooth",
+    "name": "slope",
     "from": 84,
     "to": 84,
     "direction": "forward"
    },
    {
-    "name": "sparks",
+    "name": "smooth",
     "from": 85,
     "to": 85,
     "direction": "forward"
    },
    {
-    "name": "spots",
+    "name": "sparks",
     "from": 86,
     "to": 86,
     "direction": "forward"
    },
    {
-    "name": "sprout",
+    "name": "spots",
     "from": 87,
     "to": 87,
     "direction": "forward"
    },
    {
-    "name": "steps",
+    "name": "sprout",
     "from": 88,
     "to": 88,
     "direction": "forward"
    },
    {
-    "name": "storm",
+    "name": "steps",
     "from": 89,
     "to": 89,
     "direction": "forward"
    },
    {
-    "name": "sun",
+    "name": "storm",
     "from": 90,
     "to": 90,
     "direction": "forward"
    },
    {
-    "name": "tail",
+    "name": "sun",
     "from": 91,
     "to": 91,
     "direction": "forward"
    },
    {
-    "name": "tool",
+    "name": "tail",
     "from": 92,
     "to": 92,
     "direction": "forward"
    },
    {
-    "name": "trash",
+    "name": "tool",
     "from": 93,
     "to": 93,
     "direction": "forward"
    },
    {
-    "name": "trim",
+    "name": "trash",
     "from": 94,
     "to": 94,
     "direction": "forward"
    },
    {
-    "name": "turnleft",
+    "name": "trim",
     "from": 95,
     "to": 95,
     "direction": "forward"
    },
    {
-    "name": "turnright",
+    "name": "turnleft",
     "from": 96,
     "to": 96,
     "direction": "forward"
    },
    {
-    "name": "undo",
+    "name": "turnright",
     "from": 97,
     "to": 97,
     "direction": "forward"
    },
    {
-    "name": "unlock",
+    "name": "undo",
     "from": 98,
     "to": 98,
     "direction": "forward"
    },
    {
-    "name": "up",
+    "name": "unlock",
     "from": 99,
     "to": 99,
     "direction": "forward"
    },
    {
-    "name": "upload",
+    "name": "up",
     "from": 100,
     "to": 100,
     "direction": "forward"
    },
    {
-    "name": "wall",
+    "name": "upload",
     "from": 101,
     "to": 101,
     "direction": "forward"
    },
    {
-    "name": "water",
+    "name": "wall",
     "from": 102,
     "to": 102,
     "direction": "forward"
    },
    {
-    "name": "zoomin",
+    "name": "water",
     "from": 103,
     "to": 103,
     "direction": "forward"
    },
    {
-    "name": "zoomout",
+    "name": "zoomin",
     "from": 104,
     "to": 104,
+    "direction": "forward"
+   },
+   {
+    "name": "zoomout",
+    "from": 105,
+    "to": 105,
     "direction": "forward"
    }
   ],
@@ -1916,6 +1931,10 @@
     "data": {}
    },
    "search": {
+    "fps": 0,
+    "data": {}
+   },
+   "select": {
     "fps": 0,
     "data": {}
    },
