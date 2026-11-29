@@ -5,7 +5,7 @@
 // sea's edge), so smooth neighbours always meet without a step, and the middle of a smooth cell stays at its own level.
 // Cut ground is flat at its level, with hard steps to whatever is beside it. A ramp runs between the floors at the ends
 // of its run of ramp cells. A hole has no floor at all. Rock (terrain.ts `ROCK_LEVEL`) is cut, whatever its shape says.
-import { inside, isRock, levelAt, MIN_LEVEL, waterOf, type HeightMap } from './terrain.ts';
+import { inside, isRock, LEVEL_M, levelAt, MIN_LEVEL, waterOf, type HeightMap } from './terrain.ts';
 
 export const SMOOTH = 0;
 export const CUT = 1;
@@ -67,8 +67,13 @@ export function shapeAt(map: HeightMap, i: number, j: number): number {
 /** Whether a cell is smooth ground: smooth, and neither rock nor a hole. */
 const isSmooth = (map: HeightMap, i: number, j: number) => shapeAt(map, i, j) === SMOOTH && !isRock(levelAt(map, i, j));
 
-/** The height of the corner shared by the cells round map point (vi, vj): the mean of the smooth ones and of open ground past the edge, or `own` with none. */
+/**
+ * The height of the corner shared by the cells round map point (vi, vj): the mean of the smooth ones whose surface is
+ * within a metre of `own`'s (water counts at the water line, so shores still slope), and of open ground past the edge,
+ * or `own` with none. Smooth cells further apart than that meet in a step.
+ */
 function vertex(map: HeightMap, vi: number, vj: number, own: number): number {
+  const water = waterOf(map), top = Math.max(water, own);
   let sum = 0, k = 0;
   for (let dj = -1; dj <= 0; dj++) for (let di = -1; di <= 0; di++) {
     const i = vi + di, j = vj + dj;
@@ -78,7 +83,8 @@ function vertex(map: HeightMap, vi: number, vj: number, own: number): number {
       if (!isRock(out)) { sum += out; k++; }
       continue;
     }
-    if (isSmooth(map, i, j)) { sum += map.levels[j * map.w + i]; k++; }
+    const level = map.levels[j * map.w + i];
+    if (isSmooth(map, i, j) && Math.abs(Math.max(water, level) - top) * LEVEL_M <= 1) { sum += level; k++; }
   }
   return k ? sum / k : own;
 }

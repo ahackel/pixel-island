@@ -30,10 +30,10 @@ test('cut ground is flat at its level, with a step to the smooth ground beside i
 });
 
 test('a single raised cell shows its level in its middle', () => {
-  const m = map(['111', '141', '111'], ['...', '...', '...']);
+  const m = map(['111', '131', '111'], ['...', '...', '...']);
   const top = topOf(m, 1, 1);
-  assert.equal(top.mid, 4);
-  assert.equal(heightAt(m, 1.5, 1.5), 4);
+  assert.equal(top.mid, 3);
+  assert.equal(heightAt(m, 1.5, 1.5), 3);
 });
 
 test('a ramp runs evenly between the floors at its ends, a share per cell', () => {
@@ -47,11 +47,16 @@ test('a ramp runs evenly between the floors at its ends, a share per cell', () =
   assert.deepEqual(cornersOf(flat, 1, 0), [0, 0, 0, 0]);
 });
 
-test('a hole has no floor to stand on, and steep smooth ground cannot be walked', () => {
+test('a hole has no floor to stand on', () => {
   const m = map(['333', '333', '333'], ['ccc', 'coc', 'ccc']);
   assert.ok(!standable(m, 1, 1) && standable(m, 0, 0));
-  const steep = map(['000', '090', '000'], ['...', '...', '...']);
-  assert.ok(!standable(steep, 1, 1));
+});
+
+test('smooth cells more than a metre apart meet in a step, not a slope', () => {
+  const m = map(['000', '040', '000'], ['...', '...', '...']);
+  assert.deepEqual(cornersOf(m, 1, 1), [4, 4, 4, 4]);
+  assert.deepEqual(cornersOf(m, 0, 1), [0, 0, 0, 0]);
+  assert.ok(!edgeWalkable(m, 0, 1, 1, 1));
 });
 
 test('ground from before shapes is smooth but for the higher cell of a step over two levels, which is cut', () => {

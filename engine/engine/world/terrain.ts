@@ -6,7 +6,7 @@
 
 import { cellHash, rng } from '../../shared/random.ts';
 import { mix, type Rgb } from './faces.ts';
-import { CAVE_STONE, texture, type Texture } from './textures.ts';
+import { CAVE_STONE, edgeKey, texture, type Texture } from './textures.ts';
 import { cornersOf, defaultShape, HOLE, POINT_UV, rampDir, shapeAt, topOf, heightIn, trianglesOf, SMOOTH, type Top } from './ground.ts';
 
 export { cornersOf };
@@ -272,18 +272,11 @@ function faceOf(kind: Ground, dark: boolean): Texture {
 /** How much darker a face turned from the light is (the right-hand faces). */
 const TURNED = 0.85;
 const lit = new Map<number, string>();
-/**
- * A floor colour lit: moved toward the light or the dim by `step` fiftieths, and a touch lighter on every other cell so
- * the one-metre grid reads. Kept, as hex.
- */
-function litHex(c: Rgb, step: number, alternate: boolean): string {
-  const key = ((((c[0] << 16) | (c[1] << 8) | c[2]) * 64 + step + 32) * 2) + (alternate ? 1 : 0);
+/** A floor colour lit: moved toward the light or the dim by `step` fiftieths. Kept, as hex. */
+function litHex(c: Rgb, step: number): string {
+  const key = (((c[0] << 16) | (c[1] << 8) | c[2]) * 64) + step + 32;
   let hex = lit.get(key);
-  if (!hex) {
-    let k = mix(c, rgbOf(step > 0 ? LIT : DIM), Math.abs(step) / 50);
-    if (alternate) k = mix(k, [255, 255, 255], 0.05);
-    lit.set(key, (hex = hexOf(k)));
-  }
+  if (!hex) lit.set(key, (hex = hexOf(mix(c, rgbOf(step > 0 ? LIT : DIM), Math.abs(step) / 50))));
   return hex;
 }
 const hexes = new Map<number, string>();
@@ -313,6 +306,8 @@ function wobble(x: number, y: number, seed: number): number {
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 /** How far, in tiles, a neighbour's ground reaches into a cell where the two meet on a slope. */
 const BLEND = 0.35;
+/** How far, in tiles, a finer noise frays the border between grounds, so it is ragged and leaves patches of one in the other. */
+const FRINGE = 0.2;
 
 /**
  * Ground clutter, drawn into the ground itself (so it is never a thing one can pick): rows top to
@@ -516,12 +511,17 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
 
   const surfaces = order.map(() => 'deep' as Surface);
   for (const [i, j] of order) surfaces[j * map.w + i] = surfaceAt(map, i, j);
-  /** The cell whose ground shows at a map point of cell i, j: near a border on a slope, the neighbour's, along a wavy line. */
+  /**
+   * The cell whose ground shows at a map point of cell i, j: near a border on a slope, the neighbour's, along a wavy
+   * line frayed by finer noise (`FRINGE`).
+   */
+  const reach = BLEND + FRINGE;
   const groundCell = (i: number, j: number, mi: number, mj: number) => {
     const u = mi - i, v = mj - j;
-    if (u > BLEND && u < 1 - BLEND && v > BLEND && v < 1 - BLEND) return j * map.w + i;
-    const ni = Math.floor(mi + BLEND * wobble(mi - sd.i, mj - sd.j, 1));
-    const nj = Math.floor(mj + BLEND * wobble(mi - sd.i, mj - sd.j, 2));
+    if (u > reach && u < 1 - reach && v > reach && v < 1 - reach) return j * map.w + i;
+    const x = mi - sd.i, y = mj - sd.j;
+    const ni = Math.floor(mi + BLEND * wobble(x, y, 1) + FRINGE * wobble(x * 4, y * 4, 3));
+    const nj = Math.floor(mj + BLEND * wobble(x, y, 2) + FRINGE * wobble(x * 4, y * 4, 4));
     if ((ni === i && nj === j) || !inside(map, ni, nj) || !isLand(map, ni, nj) || !isLand(map, i, j)) return j * map.w + i;
     // Only across smooth ground: cut ground keeps its own to its edge.
     if (shapeAt(map, i, j) !== SMOOTH || shapeAt(map, ni, nj) !== SMOOTH) return j * map.w + i;
@@ -615,9 +615,9 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
         // The light between the corners, in steps of a fiftieth, dithered so the steps do not band.
         const light = w0 * l[0] + w1 * l[1] + w2 * l[2];
         const step = Math.floor(Math.min(0.22, Math.abs(light) * 0.9) * 50 + BAYER[((y - oy + origin.y) & 3) * 4 + ((x - ox + baseX) & 3)]) * Math.sign(light);
-        // The ground's floor texture, a cell of it to a cell; every other cell a touch lighter, but a cave's even floor.
+        // The ground's floor texture, a cell of it to a cell.
         const u = w0 * p[0][0] + w1 * p[1][0] + w2 * p[2][0] - i, v = w0 * p[0][1] + w1 * p[1][1] + w2 * p[2][1] - j;
-        let color = litHex(floorOf(kind, !!map.dark).at((i - sd.i + u) * 16, (j - sd.j + v) * 16)!, step, kind !== 'cave' && (i + j) % 2 === 0);
+        let color = litHex(floorOf(kind, !!map.dark).at((i - sd.i + u) * 16, (j - sd.j + v) * 16)!, step);
         if (ramp >= 0 && span > 0.01) {
           // Lines across a ramp, a step every level where it rises more than a slope does: stairs.
           const along = ramp === 0 ? u : ramp === 1 ? 1 - u : ramp === 2 ? v : 1 - v;
@@ -659,7 +659,7 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
           const kind = groundAt(faceSurface, level - water, facePainted, dry);
           // The ground's face texture, by where the face is round the floor and up from its foot; a grass top's lip over it.
           const along = (i + j + 1 + t - sd.i - sd.j) * (TILE_W / 2), up = yBottom - (y + 0.5);
-          const c = faceOf(kind, !!map.dark).at(along, up)!;
+          const c = faceOf(kind, !!map.dark).at(along, up, edgeKey(i, j, face.side as 0 | 1))!;
           let color = hexOf(face.side === 1 ? mix(c, [0, 0, 0], 1 - TURNED) : c);
           if (surface === 'grass' && (kind === 'grass' || faceSurface !== surface) && y - yTop < 2) color = GRASS_LIP;
           if (face.rim === null) { put(x, y, color, index, level); continue; }

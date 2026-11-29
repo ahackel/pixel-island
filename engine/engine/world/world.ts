@@ -397,6 +397,9 @@ function bumps(from: { i: number; j: number }, to: { i: number; j: number }, ci:
   return ni * ni + nj * nj < r * r;
 }
 
+/** Tiles tinted over a composed picture (`World.compose`): all of their pixels, or only their tops or their faces. */
+export interface Highlight { cells: Set<number>; color: string; part?: 'floor' | 'walls' }
+
 export class World {
   scene: Scene;
   /** Quarter turns, 0 to 3. */
@@ -1336,10 +1339,10 @@ export class World {
   /**
    * Paints the camera window: the ground, every shadow at once, then things back to front with
    * higher ground in front hiding them. `highlight` tints some tiles (the brush in the editor): all of them, or with
-   * `part` only their tops (`floor`) or only their faces and rock (`walls`).
+   * `part` only their tops (`floor`) or only their faces and rock (`walls`); several are tinted one over the other.
    * The picture is reused by the next call: copy it to keep it.
    */
-  compose(view: Rect, things: Thing[], highlight?: { cells: Set<number>; color: string; part?: 'floor' | 'walls' }, outline = false, ms = 0, grid = false): Pixels {
+  compose(view: Rect, things: Thing[], highlight?: Highlight | (Highlight | undefined)[], outline = false, ms = 0, grid = false): Pixels {
     const { w, h } = view;
     this.coldLeft = COLD_DRAWS;
     const g = this.ground;
@@ -1426,7 +1429,7 @@ export class World {
       }
       d.set(b.lit);
     }
-    if (highlight) this.tint(image, view, highlight);
+    for (const hl of [highlight].flat()) if (hl) this.tint(image, view, hl);
     const placed = things
       .map((t) => {
         const at = footOf(g, t.spot);
@@ -1584,7 +1587,7 @@ export class World {
    * Tints the tiles of `highlight` in a composed window: all of their pixels, or with `part` only their tops (floor) or
    * only their faces and rock (walls). Only the rows and columns the tiles can be drawn in are looked at.
    */
-  private tint(image: Pixels, view: Rect, highlight: { cells: Set<number>; color: string; part?: 'floor' | 'walls' }): void {
+  private tint(image: Pixels, view: Rect, highlight: Highlight): void {
     const g = this.ground, m = this.map;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const c of highlight.cells) {

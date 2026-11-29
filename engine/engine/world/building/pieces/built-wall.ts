@@ -4,7 +4,7 @@
 // to a stub a level high, as the cave's rock does; games keep fences from doing so (walls.ts `fades`). Drawn by rule per
 // screen column like the rock wall.
 import { mix, WOOD, type Rgb } from '../../faces.ts';
-import { texture } from '../../textures.ts';
+import { edgeKey, texture } from '../../textures.ts';
 import { LEVEL_PX } from '../../terrain.ts';
 import { dissolved, HALF_H, HALF_W, mul, shadowAt, STUB_PX, TONE, wallEnds, type Box, type Edge, type EdgeKind, type Site } from '../building.ts';
 
@@ -63,6 +63,7 @@ export function builtWall(opt: BuiltWallOptions): EdgeKind {
       const rgba = new Uint8ClampedArray(w * h * 4);
       const base = new Float32Array(w * h);
       const turn = e.axis === 'H' ? TONE['+j'] : TONE['+i'];
+      const key = edgeKey(e.i, e.j, e.axis === 'H' ? 0 : 1);
       for (let u = -pad; u < 16 + pad; u++) {
         const foot = lvl(u, low), on = lvl(u, high);
         const bottom = L.rowAt(u, foot), top = L.rowAt(u, on + (cap !== undefined ? Math.min(tall, cap - on) : tall));
@@ -75,7 +76,7 @@ export function builtWall(opt: BuiltWallOptions): EdgeKind {
           // The top strip, lit, and the stub's top where the wall over it is gone.
           const edge = y < top || (y === stub && dissolved(L.x0 + lx, y - 1, fade));
           // The top strip shows the texture's top row; the faces turned from the light are darker.
-          const px = edge ? tex.at(a, bottom - top)! : mul(tex.at(a, v)!, turn);
+          const px = edge ? tex.at(a, bottom - top, key)! : mul(tex.at(a, v, key)!, turn);
           const ly = y - y0;
           if (ly < 0 || ly >= h) continue;
           const p = ly * w + lx;

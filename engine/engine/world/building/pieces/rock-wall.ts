@@ -19,8 +19,8 @@ export interface RockWallOptions {
   material: 'stone' | 'brick' | 'mine';
 }
 
-/** How much darker the top of the wall is than its foot, as if it went up into the dark. */
-const FADE = 0.3;
+/** How much of the wall's height, under the ceiling, fades to black, as if it went up into the dark. */
+const FADE = 1;
 /** The level of a cave's highest floor, which its ceiling stands over (cave.ts draws its rock's black top there too). */
 const highest = new WeakMap<ArrayLike<number>, number>();
 export function highestFloor(map: HeightMap): number {
@@ -108,9 +108,9 @@ export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
           // Dissolving, it goes down to a stub a level high.
           if (v > STUB_PX && dissolved(x0 + u + pad + ux, foot - v, fade)) continue;
           // The texture (the row under the foot its foot row too), turned from the light on the side faces
-          // and darker up into the dark.
-          const dim = 1 - FADE * Math.max(0, Math.min(1, v / tall));
-          const px = mul(tex.at(a, Math.max(0, v) + lift) ?? [0, 0, 0], turn * dim);
+          // and fading to black under the ceiling.
+          const dim = Math.max(0, Math.min(1, (sky - v) / (FADE * tall)));
+          const px = mul(tex.at(a, Math.max(0, v) + lift, undefined, false) ?? [0, 0, 0], turn * dim);
           const lx = u + pad + ux, ly = foot - v - y0;
           if (lx < 0 || lx >= w || ly < 0 || ly >= h) continue;
           const p = ly * w + lx;

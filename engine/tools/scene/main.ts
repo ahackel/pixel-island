@@ -53,20 +53,22 @@ import { Overlay, type Line, type Pin } from './overlay.ts';
 /** Tints of a cave's dark to choose from: night blue first (the default), then deep green, purple, red-brown, brown and black. */
 const CAVE_TINTS = [CAVE_DEFAULTS.tint, '#0a3a3a', '#2a1060', '#501010', '#3a2a08', '#000000'];
 
-const TOOLS = ['move', 'ground', 'paint', 'walls', 'ways', 'prop', 'plant', 'decor', 'animal', 'person', 'item', 'erase', 'marker', 'exit', 'settings'] as const;
+const TOOLS = ['move', 'ground', 'level', 'smooth', 'edges', 'paint', 'rock', 'walls', 'ways', 'prop', 'plant', 'decor', 'animal', 'person', 'item', 'erase', 'marker', 'exit', 'settings'] as const;
 type Tool = (typeof TOOLS)[number];
 /**
- * What a stroke works as: a tool, or what the Ground tool does with a modifier key held (smooth, level) and what the
- * Ways tool does in a cell (shape: ramps and holes).
+ * The Ground tool's modes, each a tool of its own behind the one Ground button: Height (`ground`, press and pull), Level,
+ * Smooth, Edges (smooth or cut cells), Material (`paint`) and, in a cave, Rock (carve open or fill).
  */
-type Work = Tool | 'smooth' | 'level' | 'shape';
-/** A cave has ways out. */
-const CAVE_ONLY: Tool[] = ['exit'];
+const GROUND: Tool[] = ['ground', 'level', 'smooth', 'edges', 'paint', 'rock'];
+/** What a stroke works as: a tool, or what the Ways tool does in a cell (shape: ramps and holes). */
+type Work = Tool | 'shape';
+/** A cave has ways out, and rock to carve. */
+const CAVE_ONLY: Tool[] = ['exit', 'rock'];
 /** What the Material tool paints, with its icon. */
 /** What the Material tool paints: the top of the ground, or the faces of its steps and a cave's rock walls, as pressed; Shift both. */
 type Target = 'floor' | 'walls' | 'both';
-/** What the Ground tool makes of the edges of the cells it works on: leaves them, or makes them smooth or cut (ground.ts). */
-const EDGES = [{ id: 'keep', icon: 'shapes' }, { id: 'soft', icon: 'smooth' }, { id: 'hard', icon: 'rect' }] as const;
+/** What the Edges mode makes of the cells it brushes: smooth or cut (ground.ts). */
+const EDGES = [{ id: 'soft', icon: 'smooth' }, { id: 'hard', icon: 'rect' }] as const;
 type Edges = (typeof EDGES)[number]['id'];
 /** What the Ways tool makes: a ladder or a door on an edge, a ramp or a hole in a cell. */
 const WAYS = [{ id: 'ladder', icon: 'ladder' }, { id: 'door', icon: 'door' }, { id: 'ramp', icon: 'slope' }, { id: 'hole', icon: 'down' }] as const;
@@ -79,16 +81,16 @@ const toolsHere = () => toolsFor(sceneNow());
  * The tool at work in a scene: the one chosen, or Move where it has no use (a way out of a cave, on an island). The
  * choice is kept, so going back to an island brings the tool back.
  */
-const toolIn = (s: Scene): Tool => (toolsFor(s).includes(prefs.tool) ? prefs.tool : 'move');
+const toolIn = (s: Scene): Tool => (toolsFor(s).includes(prefs.tool) ? prefs.tool : GROUND.includes(prefs.tool) ? 'ground' : 'move');
 const toolNow = () => toolIn(sceneNow());
-const BRUSHED: Work[] = ['ground', 'smooth', 'level', 'paint', 'erase'];
+const BRUSHED: Work[] = ['ground', 'smooth', 'level', 'edges', 'paint', 'rock', 'erase'];
 /** The tools that shape the ground: their strokes keep to one flat plane, and the tile under the pointer is read out. */
-const SHAPING: Work[] = ['ground', 'smooth', 'level', 'shape'];
-const GROUND_TOOLS: Tool[] = ['ground', 'paint'];
+const SHAPING: Work[] = ['ground', 'smooth', 'level', 'edges', 'shape'];
+const GROUND_TOOLS: Tool[] = GROUND;
 /** Whether the tool at work works on the ground's cells, so the tile under the pointer is outlined and read out: a ground tool, or Ways laying ramps or holes. */
 const onGround = () => GROUND_TOOLS.includes(toolNow()) || (toolNow() === 'ways' && cellWay(prefs.way));
 /** The tools that pick something up from the tile under a Ctrl-click (Cmd-click on a Mac) instead of working there. */
-const PICKING: Tool[] = ['ground', 'paint'];
+const PICKING: Tool[] = ['ground', 'level', 'paint'];
 
 /** The modifier keys held, as last seen on a key or the pointer. */
 const mods = { alt: false, shift: false, pick: false };
@@ -97,7 +99,7 @@ function readMods(e: { altKey: boolean; shiftKey: boolean; ctrlKey: boolean; met
   mods.shift = e.shiftKey;
   mods.pick = e.ctrlKey || e.metaKey;
 }
-/** What a stroke of a tool works as with modifier keys held: the Ground tool smooths with Shift and levels with Alt. */
+/** What a stroke of a tool works as with modifier keys held: Height smooths with Shift and levels with Alt. */
 function withMods(tool: Tool, m: { alt?: boolean; shift?: boolean }): Work {
   if (m.shift && tool === 'ground') return 'smooth';
   if (m.alt && tool === 'ground') return 'level';
@@ -109,7 +111,7 @@ const ZOOM = { min: 0.5, max: 8 };
 const BRUSH_MAX = 7;
 /** Each tool's icon in the pixel library. */
 const TOOL_ICONS: Record<Work, string> = {
-  move: 'pointer', ground: 'mountain', smooth: 'smooth', level: 'flat', shape: 'shapes', paint: 'brush', walls: 'wall', ways: 'ladder', prop: 'tool', exit: 'door', plant: 'palm', decor: 'shell', animal: 'paw', person: 'person', item: 'box', erase: 'eraser', marker: 'pin', settings: 'cog',
+  move: 'pointer', ground: 'mountain', smooth: 'smooth', level: 'flat', edges: 'shapes', rock: 'rock', shape: 'shapes', paint: 'brush', walls: 'wall', ways: 'ladder', prop: 'tool', exit: 'door', plant: 'palm', decor: 'shell', animal: 'paw', person: 'person', item: 'box', erase: 'eraser', marker: 'pin', settings: 'cog',
 };
 
 interface Prefs {
@@ -119,8 +121,10 @@ interface Prefs {
   paint: number;
   /** The height the Ground tool levels to with Alt, picked with Ctrl-click; null for the height where a stroke starts. */
   levelTo: number | null;
-  /** What the Ground tool makes of the edges of the cells it works on. */
+  /** What the Edges mode makes of the cells it brushes. */
   edges: Edges;
+  /** The Ground tool's mode last chosen, which its button goes back to. */
+  groundMode: Tool;
   /** The kind of wall the Walls tool builds (building/walls.ts). */
   wall: string;
   /** What the Ways tool makes: a ladder up a step or a door, on an edge; a ramp or a hole, in a cell. */
@@ -166,7 +170,7 @@ interface Prefs {
 }
 const PREFS_KEY = 'pixel-scenes-ui';
 function loadPrefs(): Prefs {
-  const prefs: Prefs = { mode: 'edit', tool: 'ground', paint: 2, levelTo: null, edges: 'keep', wall: 'brick', way: 'ladder', brush: 1, plant: FLORA.find((e) => e.category === 'palm')?.id ?? FLORA[0].id, prop: propKinds()[0]?.id ?? '', propQuery: '', decor: DECOR[0].id, item: 'crate', itemTurn: 0, animal: `preset:${PRESETS[0].id}`, character: '', person: '', pose: '', poseFrame: 0, rot: 0, grid: false, water: true, colliders: false, fps: false, bright: false, markers: true, scene: '', open: [] };
+  const prefs: Prefs = { mode: 'edit', tool: 'ground', paint: 2, levelTo: null, edges: 'hard', groundMode: 'ground', wall: 'brick', way: 'ladder', brush: 1, plant: FLORA.find((e) => e.category === 'palm')?.id ?? FLORA[0].id, prop: propKinds()[0]?.id ?? '', propQuery: '', decor: DECOR[0].id, item: 'crate', itemTurn: 0, animal: `preset:${PRESETS[0].id}`, character: '', person: '', pose: '', poseFrame: 0, rot: 0, grid: false, water: true, colliders: false, fps: false, bright: false, markers: true, scene: '', open: [] };
   try {
     const saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null');
     if (saved?.mode === 'edit' || saved?.mode === 'play') prefs.mode = saved.mode;
@@ -176,6 +180,7 @@ function loadPrefs(): Prefs {
     if (typeof saved?.wall === 'string' && wallById(saved.wall)) prefs.wall = saved.wall;
     if (WAYS.some((p) => p.id === saved?.way)) prefs.way = saved.way;
     if (EDGES.some((p) => p.id === saved?.edges)) prefs.edges = saved.edges;
+    if (GROUND.includes(saved?.groundMode)) prefs.groundMode = saved.groundMode;
     if (Number.isInteger(saved?.brush) && saved.brush >= 1 && saved.brush <= BRUSH_MAX) prefs.brush = saved.brush;
     if (plantById(saved?.plant)) prefs.plant = saved.plant;
     if (decorById(saved?.decor)) prefs.decor = saved.decor;
@@ -1203,6 +1208,8 @@ function cannotEdit(at: { i: number; j: number }, w = world): boolean {
     case 'smooth':
     case 'level':
       return brushCells(at, tool, w).every((c) => isRock(w.map.levels[c]));
+    case 'edges':
+      return brushCells(at, tool, w).every((c) => !edgeable(w.map, c));
     case 'exit':
       return !isLand(w.map, at.i, at.j);
     case 'paint':
@@ -1428,16 +1435,19 @@ function placeProp(at: { i: number; j: number }, placed: Set<PlacedPlant>): void
 
 /**
  * What a stroke of a ground tool carries from tile to tile: the tiles it has worked (`touched`), the height it levels
- * to, what it planted, whether Alt was held, whether it takes ramps (or holes) away, the tool as the modifier keys made
- * it, whether the Ground tool began it (so it sets edges), and the ramp or hole the Ways tool lays.
+ * to, what it planted, whether Alt was held, whether it takes ramps (or holes) away, whether it carves rock open or
+ * fills it, the tool as the modifier keys made it, and the ramp or hole the Ways tool lays.
  */
-interface StrokeState { touched: Set<number>; level?: number; placed?: Set<PlacedPlant>; alt?: true; unramp?: boolean; tool?: Work; ground?: true; shape?: 'ramp' | 'hole'; target?: Target }
+interface StrokeState { touched: Set<number>; level?: number; placed?: Set<PlacedPlant>; alt?: true; unramp?: boolean; open?: boolean; tool?: Work; shape?: 'ramp' | 'hole'; target?: Target }
 
-/** Makes the edges of cells smooth or cut, as the Ground tool's Edges say; ramps, holes and rock stay. */
-function setEdges(map: World['map'], cells: number[]): void {
-  if (prefs.edges === 'keep') return;
+/** Whether the Edges mode can set a cell's shape: not rock, a hole or a ramp, which keep theirs. */
+const edgeable = (map: World['map'], c: number) => !isRock(map.levels[c]) && map.shape[c] !== HOLE && rampDir(map.shape[c]) < 0;
+/** Makes cells smooth or cut, as the Edges mode says. Says whether any changed. */
+function setEdges(map: World['map'], cells: number[]): boolean {
   const shape = prefs.edges === 'soft' ? SMOOTH : CUT;
-  for (const c of cells) if (!isRock(map.levels[c]) && map.shape[c] !== HOLE && rampDir(map.shape[c]) < 0) map.shape[c] = shape;
+  let changed = false;
+  for (const c of cells) if (edgeable(map, c) && map.shape[c] !== shape) { map.shape[c] = shape; changed = true; }
+  return changed;
 }
 
 /**
@@ -1447,27 +1457,15 @@ function setEdges(map: World['map'], cells: number[]): void {
  * cave, a pull down on rock carves it open to the floor beside it (and deeper as it goes on). Only how far the pointer
  * is above or below where it was pressed counts, until it is let go. Each step is worked from the ground as it was at
  * the press, so it previews live.
- * A quick tap in a cave, with no pull, turns rock into floor and floor into rock (`tapRock`).
  */
-interface Pull { y: number; tile: { i: number; j: number }; cells: number[]; from: number | null; was: { levels: Int8Array; shape: Uint8Array; paint: Uint8Array; side: Uint8Array }; d: number; ms: number; went?: true }
+interface Pull { y: number; tile: { i: number; j: number }; cells: number[]; from: number | null; was: { levels: Int8Array; shape: Uint8Array; paint: Uint8Array; side: Uint8Array }; d: number }
 /** Screen pixels the pointer moves for a level: a level's height on screen, but not so little that it jumps. */
 const pullStep = () => Math.max(LEVEL_PX * zoom, 12);
 function startPull(e: { clientY: number }, tile: { i: number; j: number }): Pull {
   const map = world.map;
   const level = map.levels[tile.j * map.w + tile.i];
   const was = { levels: Int8Array.from(map.levels), shape: Uint8Array.from(map.shape), paint: Uint8Array.from(map.paint), side: Uint8Array.from(map.side) };
-  return { y: e.clientY, tile, cells: brushCells(tile, 'ground'), from: isRock(level) ? null : level, was, d: NaN, ms: performance.now() };
-}
-/** A tap without a pull to toggle a cave's rock: no longer than this, in milliseconds. */
-const TAP_MS = 350;
-/** A quick tap of the Ground tool in a cave: rock pressed is carved open, floor pressed filled with rock. Says whether it did. */
-function tapRock(pull: Pull): boolean {
-  if (!world.scene.cave || pull.went || performance.now() - pull.ms > TAP_MS) return false;
-  const map = world.map;
-  if (!carve(map, pull.cells, pull.from === null)) return false;
-  groundDirty = true;
-  sceneChanged();
-  return true;
+  return { y: e.clientY, tile, cells: brushCells(tile, 'ground'), from: isRock(level) ? null : level, was, d: NaN };
 }
 function pullTo(pull: Pull, clientY: number): void {
   const dy = (pull.y - clientY) / pullStep();
@@ -1478,7 +1476,6 @@ function pullTo(pull: Pull, clientY: number): void {
   if (pull.from !== null) d = Math.max(Math.max(low, (world.cutBelow ?? -Infinity) - pull.from), Math.min(Math.min(MAX_LEVEL, world.cutaway ?? Infinity) - pull.from, d));
   if (d === pull.d) return;
   pull.d = d;
-  if (d) pull.went = true;
   const map = world.map;
   map.levels.set(pull.was.levels);
   map.shape.set(pull.was.shape);
@@ -1499,7 +1496,6 @@ function pullTo(pull: Pull, clientY: number): void {
       setLevel(map, c % map.w, Math.floor(c / map.w), to);
     }
   }
-  setEdges(map, pull.cells);
   groundDirty = true;
   sceneChanged();
 }
@@ -1523,7 +1519,6 @@ function apply(at: { i: number; j: number }, stroke: StrokeState): void {
   switch (tool) {
     case 'smooth':
       smooth(map, cells);
-      if (stroke.ground) setEdges(map, cells);
       groundDirty = true;
       break;
     case 'level':
@@ -1531,8 +1526,15 @@ function apply(at: { i: number; j: number }, stroke: StrokeState): void {
       stroke.level ??= prefs.levelTo ?? levelAt(map, at.i, at.j);
       if (isRock(stroke.level)) break;
       for (const c of cells) if (!isRock(map.levels[c])) setLevel(map, ...tile(c), stroke.level);
-      if (stroke.ground) setEdges(map, cells);
       groundDirty = true;
+      break;
+    case 'edges':
+      groundDirty = setEdges(map, fresh) || groundDirty;
+      break;
+    case 'rock':
+      // A stroke that starts on rock carves it open; one that starts on floor fills floor with rock.
+      stroke.open ??= isRock(map.levels[at.j * map.w + at.i]);
+      groundDirty = carve(map, fresh, stroke.open) || groundDirty;
       break;
     case 'shape':
       for (const c of fresh) {
@@ -1644,7 +1646,7 @@ function pickFrom(at: { i: number; j: number }): void {
   const map = world.map;
   const c = at.j * map.w + at.i;
   const tool = toolNow();
-  if (tool === 'ground' && !isRock(map.levels[c])) set({ levelTo: map.levels[c] });
+  if ((tool === 'ground' || tool === 'level') && !isRock(map.levels[c])) set({ levelTo: map.levels[c] });
   if (tool === 'paint') {
     const grounds = paintsFor(sceneNow());
     // Ground by height in a cave is the cave's own stone.
@@ -2430,7 +2432,7 @@ canvas.addEventListener('pointerdown', (e) => {
       const plane = SHAPING.includes(tool) && !pressed ? planeAt(e) : null;
       gesture = {
         kind: 'stroke', touched: new Set(), last: '', at: 0, tool, ...(plane && { plane }), ...(e.altKey && { alt: true as const }),
-        ...(now === 'ground' && { ground: true as const }), ...(shape && { shape }), ...(now === 'paint' && { target: aimNow() }), ...(pressed && { pull: startPull(e, pressed) }),
+        ...(shape && { shape }), ...(now === 'paint' && { target: aimNow() }), ...(pressed && { pull: startPull(e, pressed) }),
       };
       strokeAt(e);
     } else {
@@ -2504,7 +2506,7 @@ const release = (e: PointerEvent) => {
   if (gesture?.kind === 'move') showOptions();
   // An edge dragged nowhere leaves nothing to undo, nor does a Ground pull that came back to where it started.
   if (gesture?.kind === 'edge' && !gesture.changed) { undoStack.pop(); syncUndo(); }
-  if (gesture?.kind === 'stroke' && gesture.pull && !gesture.pull.d && !tapRock(gesture.pull) && prefs.edges === 'keep') { undoStack.pop(); syncUndo(); }
+  if (gesture?.kind === 'stroke' && gesture.pull && !gesture.pull.d) { undoStack.pop(); syncUndo(); }
   // The ground's highest and lowest may have changed, and with them the levels to cut away at.
   if (gesture?.kind === 'stroke') showCut();
   // Lifting one finger of a pinch does not start painting with the other.
@@ -2662,7 +2664,9 @@ function frame(ms: number): void {
     const picking = prefs.mode === 'edit' && !hotEdge && !gesture && mods.pick && PICKING.includes(toolNow());
     canvas.style.cursor = picking ? 'copy' : gesture?.kind === 'stroke' && gesture.pull ? 'ns-resize' : hotEdge && prefs.mode === 'edit' ? (gesture?.kind === 'edge' ? 'grabbing' : 'grab') : prefs.mode === 'edit' && ['move', 'marker'].includes(away ? toolIn(away.scene) : toolNow()) ? (gesture?.kind === 'move' ? 'grabbing' : 'default') : blocked ? 'not-allowed' : prefs.mode === 'edit' ? 'crosshair' : 'pointer';
     let t0 = part('things', begun);
-    const image = world.compose(view, things, highlight, prefs.mode === 'edit', waves * 100, prefs.mode === 'edit' && prefs.grid);
+    // The Edges mode shows which cells are cut: on flat ground they look as smooth ones do.
+    const cutCells = prefs.mode === 'edit' && toolNow() === 'edges' ? { cells: new Set([...world.map.shape.keys()].filter((c) => world.map.shape[c] === CUT && !isRock(world.map.levels[c]))), color: '#3a7bd566', part: 'floor' as const } : undefined;
+    const image = world.compose(view, things, [cutCells, highlight], prefs.mode === 'edit', waves * 100, prefs.mode === 'edit' && prefs.grid);
     t0 = performance.now();
     // A cave is as dark as in the game, but where its lights and the character's lantern reach; while editing it can be seen into.
     if (isDark(world.scene) && !(prefs.mode === 'edit' && prefs.bright)) {
@@ -2839,7 +2843,7 @@ const propThumbs = pictureCache('plant__picture', 400);
 /** What the modifier keys do with a tool, for its tip. */
 function keyTips(tool: Tool): string[] {
   const out: string[] = [];
-  if (tool === 'ground' || tool === 'paint') out.push(t(`keys.${tool}`));
+  if (tool === 'ground' || tool === 'level' || tool === 'paint') out.push(t(`keys.${tool}`));
   return out;
 }
 
@@ -3018,10 +3022,17 @@ function selectionOptions(sel: Selected): Node[] {
 
 function editOptions(): Node[] {
   const tool = toolNow();
-  // What the tool does, and its keys, as the tooltip of its name.
-  const out: Node[] = [h('div', { class: 'opts__head', title: [t(`tip.${tool}` as Key), ...keyTips(tool)].join('\n') }, iconPicture(TOOL_ICONS[tool]), pixelLabel(caps(t(`tool.${tool}` as Key)), C.ink, S))];
+  const ground = GROUND.includes(tool);
+  // What the tool does, and its keys, as the tooltip of its name; the Ground tool's modes under its own name.
+  const named: Tool = ground ? 'ground' : tool;
+  const out: Node[] = [h('div', { class: 'opts__head', title: [t(`tip.${tool}` as Key), ...keyTips(tool)].join('\n') }, iconPicture(TOOL_ICONS[named]), pixelLabel(caps(t(`tool.${named}` as Key)), C.ink, S))];
   // One block of fields, so their labels are as wide as each other's.
   const rows: Node[] = [];
+  if (ground) {
+    const modes = GROUND.filter((m) => toolsHere().includes(m)).map((m) => ({ id: m, icon: TOOL_ICONS[m], words: t(m === 'ground' ? 'tool.height' : (`tool.${m}` as Key)) }));
+    // The modes in a row of their own, the inspector's full width.
+    out.push(choice(t('ground.mode'), modes, () => tool, (m) => set({ tool: m as Tool, groundMode: m as Tool }), 'buttons'));
+  }
   if (tool === 'paint') {
     const grounds = paintsFor(sceneNow());
     if (!grounds.includes(prefs.paint)) prefs.paint = grounds[0];
@@ -3036,13 +3047,15 @@ function editOptions(): Node[] {
   if (tool === 'ways') {
     rows.push(field({ words: t('way') }, choice(t('way'), WAYS.map((p) => ({ id: p.id, icon: p.icon, words: t(`way.${p.id}` as Key) })), () => prefs.way, (id) => set({ way: id as WayPick }), 'buttons')));
   }
-  if (tool === 'ground') {
-    rows.push(field({ words: t('edges') }, choice(t('edges'), EDGES.map((p) => ({ id: p.id, icon: p.icon, words: t(`edges.${p.id}` as Key) })), () => prefs.edges, (id) => set({ edges: id as Edges }), 'buttons')));
+  if (tool === 'edges') rows.push(field({ words: t('edges') }, choice(t('edges'), EDGES.map((p) => ({ id: p.id, icon: p.icon, words: t(`edges.${p.id}` as Key) })), () => prefs.edges, (id) => set({ edges: id as Edges }), 'buttons')));
+  if (tool === 'level') {
     const heights = [{ id: 'start', words: t('level.start') }, ...Array.from({ length: MAX_LEVEL - MIN_LEVEL + 1 }, (_, k) => ({ id: String(MIN_LEVEL + k), words: String(MIN_LEVEL + k) }))];
     rows.push(field({ words: t('level.flat') }, choice(t('level.flat'), heights, () => (prefs.levelTo === null ? 'start' : String(prefs.levelTo)), (id) => set({ levelTo: id === 'start' ? null : Number(id) }), 'list')));
   }
   if (rows.length) out.push(fields(...rows));
-  if (tool === 'ground') out.push(h('p', { class: 'opts__tip' }, t(`tip.edges.${prefs.edges}` as Key)));
+  // The Ground tool's modes are new to one tool, so each says what it does.
+  if (ground) out.push(h('p', { class: 'opts__tip' }, [t(`tip.${tool}` as Key), ...keyTips(tool)].join(' ')));
+  if (tool === 'edges') out.push(h('p', { class: 'opts__tip' }, t(`tip.edges.${prefs.edges}` as Key)));
   if (tool === 'ways') out.push(h('p', { class: 'opts__tip' }, t(`tip.way.${prefs.way}` as Key)));
   if (tool === 'prop') out.push(...propLibrary());
   if (tool === 'plant') out.push(picks(t('plants'), FLORA.map((e) => ({ id: e.id, name: plantName(e.id, e.label), picture: thumb(e.id) })), prefs.plant, (plant) => set({ plant })));
@@ -3131,7 +3144,10 @@ function poseOptions(): HTMLElement {
 
 /** One line of tool buttons, in Edit only: Play's actions float over the scene. */
 function toolbar(): Node[] {
-  return toolsHere().map((tool) => pixelButton(t(`tool.${tool}` as Key), { icon: TOOL_ICONS[tool], flat: true, pressed: tool === toolNow() }, () => set({ tool })));
+  // The Ground tool's modes share its one button, which goes back to the mode last chosen.
+  return toolsHere().filter((tool) => tool === 'ground' || !GROUND.includes(tool)).map((tool) => tool === 'ground'
+    ? pixelButton(t('tool.ground'), { icon: TOOL_ICONS.ground, flat: true, pressed: GROUND.includes(toolNow()) }, () => GROUND.includes(toolNow()) || set({ tool: prefs.groundMode }))
+    : pixelButton(t(`tool.${tool}` as Key), { icon: TOOL_ICONS[tool], flat: true, pressed: tool === toolNow() }, () => set({ tool })));
 }
 
 function set(change: Partial<Prefs>): void {
