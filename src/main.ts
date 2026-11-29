@@ -15,6 +15,7 @@ import { Actor } from '@pixel/engine/world/actor.ts';
 import { markerOf, settingsOf, type PlacedPerson } from '@pixel/engine/world/scene.ts';
 import { turnFacing } from '@pixel/engine/core/puppet.ts';
 import { light, lightByTile } from '@pixel/engine/world/daylight.ts';
+import { flameOn } from '@pixel/engine/world/flame.ts';
 import { CLEAR, flashAt, lightning, type Weather } from '@pixel/engine/world/weather.ts';
 import { kindFor, weatherAt } from './weather.ts';
 import { footOf } from '@pixel/engine/world/island.ts';
@@ -58,7 +59,7 @@ import { flight, landed, landing, type Thrown } from './throw.ts';
 import { talkView } from './talk.ts';
 import { optionsOf, withoutQuest } from './options.ts';
 import { asSeen, nightfall, tintAt, weatherLight } from './sky.ts';
-import { breakOf, Burst, campfireThing, STICK, Strike, stumpThings, torchAt } from './fire.ts';
+import { breakOf, Burst, campfireThings, STICK, Strike, stumpThings, TORCH_HELD } from './fire.ts';
 
 /** The debug options in the address (options.ts); a tryout ends when a new game is started from the menu. */
 // Which island's story is played: the rocky island's with `?island=2` (or `?cave`), else the tutorial's.
@@ -251,13 +252,13 @@ let held: typeof STICK | null = null;
 const HELD = new Map<BagItem, typeof STICK>();
 /** The survivor's look: their face, and in hand whatever they took out of the bag (the stick, torch, spear and axe their own way). */
 function dress(): void {
-  held = hand === 'wood' ? STICK : hand === 'fire' ? torchAt(performance.now()) : hand === 'spear' ? SPEAR : hand === 'axe' ? AXE : hand === 'hammer' ? HAMMER_HELD : null;
+  held = hand === 'wood' ? STICK : hand === 'fire' ? TORCH_HELD : hand === 'spear' ? SPEAR : hand === 'axe' ? AXE : hand === 'hammer' ? HAMMER_HELD : null;
   if (!held && hand) {
     if (!HELD.has(hand)) HELD.set(hand, heldOf(hand, BAG_PICTURES[hand]));
     held = HELD.get(hand)!;
   }
   const m = mood ?? 'happy';
-  // Kept per face and held thing, so the torch's flicker goes back to looks the actor has drawn already.
+  // Kept per face and held thing, so a look the actor has drawn already is taken again.
   let byMood = looks.get(held);
   if (!byMood) looks.set(held, (byMood = new Map()));
   let look = byMood.get(m);
@@ -1415,7 +1416,7 @@ function step(ms: number): void {
   // Sleep fades out and back in; setting sail fades out for good.
   const fade = ended ? Math.min(1, (ms - ended) / END_FADE) : fadeAt(ms);
 
-  live(dt, ms);
+  live(dt);
   walk(dt, ms);
   stir(dt, ms);
   const sky = skyNow(ms);
@@ -1426,7 +1427,7 @@ function step(ms: number): void {
 }
 
 /** The clock and the survivor's needs run while they are up and about (fainting when one runs out); their face shows how they feel. */
-function live(dt: number, ms: number): void {
+function live(dt: number): void {
   if (!paused && !sleeping && !ended && !telling()) {
     time += dt * opts.speed * fast;
     Object.assign(game, drain(game, dt * opts.speed * fast));
@@ -1441,8 +1442,6 @@ function live(dt: number, ms: number): void {
     }
   }
   feel();
-  // The torch's flame flickers with the stump's.
-  if (hand === 'fire' && held !== torchAt(ms)) dress();
 }
 
 /** The survivor walks the way planned: ladders climbed, doors opened on the way, what was tapped picked up at the end. */
@@ -1555,7 +1554,7 @@ function sceneThings(ms: number, striking: boolean): { things: Thing[]; me: Thin
     strikeFx = new Strike({ x: foot.x + b.dx, y: foot.y + b.dy }, foot.y, ms);
   }
   if (struckAt >= 0) plants.splice(struckAt, 1, ...stumpThings(plants[struckAt], ms));
-  const campfires = onIsland() ? game.fires.map((f) => campfireThing(groundSpot(f), ms)) : [];
+  const campfires = onIsland() ? game.fires.flatMap((f) => campfireThings(groundSpot(f), ms)) : [];
   const hutBuild = buildOf('hut');
   // A cave tried on its own as the island keeps its rock walls.
   if (!islandScene.cave) island.buildings = hutBuild ? [hutBuilding(hutBuild.stage)] : [];
@@ -1584,6 +1583,8 @@ function sceneThings(ms: number, striking: boolean): { things: Thing[]; me: Thin
   // The scene's own walls, those in front of the survivor dissolving as they walk.
   things.push(...world.wallThings(actor, ms));
   things.push(...hutParts, ...(me ? [me, ...actor.dropThings()] : []));
+  // The torch's flame, glowing, at its point in the survivor's hand.
+  if (me?.fx && hand === 'fire') things.push(flameOn(me, me.fx, ms));
   return { things, me };
 }
 

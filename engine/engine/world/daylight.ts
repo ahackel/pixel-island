@@ -1,17 +1,11 @@
 // Time of day as a colour laid over a composed picture: the light's colour multiplies every pixel,
 // and a fade darkens it toward black for screen transitions. Which tint shows when is the game's.
-// Glowing colours, such as a flame's, give their own light and keep their colour through it all, and a
+// Glowing pictures, such as a flame, give their own light and keep their colour through it all (`Picture.glow`), and a
 // lamp (a fire) lights a round patch around it, warm, as if the tint were lifted there.
-import { FIRE_KEYS, PALETTE } from '../core/palette.ts';
 import { rgb } from './ocean.ts';
 import type { TileLight } from './world.ts';
 
-/**
- * Colours that give their own light: the palette's fire tones. The time of day, the weather and
- * lightning leave them as drawn, and they cast no shadow. A game may add its own before it draws them.
- */
-export const GLOWING = new Set<string>(FIRE_KEYS.flatMap((key) => Object.values(PALETTE[key])));
-/** The alpha a composed pixel of a glowing colour has, so the passes that light a picture can leave it be. */
+/** The alpha a composed pixel of a glowing picture has, so the passes that light a picture can leave it be. */
 export const GLOW_ALPHA = 254;
 
 /** A light colour and how strongly it tints, 0 (none) to 1 (full multiply). */

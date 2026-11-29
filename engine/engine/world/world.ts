@@ -17,7 +17,7 @@ import { ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_W, CLIPS, drawAnimal, type Animal, type
 import { FACING_VIEWS, turnFacing, type Facing } from '../core/puppet.ts';
 import type { Herd } from './herd.ts';
 import { decorById, decorPixels } from './decor.ts';
-import { flameFrame } from './flame.ts';
+import { flameOn } from './flame.ts';
 import { GLOW_ALPHA } from './daylight.ts';
 import { fishPixels, type Fish } from './fish.ts';
 import { CLEAR, drawWeather, flashAt, plantWind, shadowLight, weatherSea, type Weather } from './weather.ts';
@@ -1124,11 +1124,11 @@ export class World {
    * packed pixels and shadow are kept from frame to frame.
    */
   private decorPictures = new WeakMap<Record<string, string>, WeakMap<readonly string[], Picture>>();
-  private decorPicture(rows: readonly string[], colors: Record<string, string>): Picture {
+  private decorPicture(rows: readonly string[], colors: Record<string, string>, glow: boolean): Picture {
     let byRows = this.decorPictures.get(colors);
     if (!byRows) this.decorPictures.set(colors, (byRows = new WeakMap()));
     let p = byRows.get(rows);
-    if (!p) byRows.set(rows, (p = { get: (x: number, y: number) => colors[rows[y]?.[x]] ?? null }));
+    if (!p) byRows.set(rows, (p = { get: (x: number, y: number) => colors[rows[y]?.[x]] ?? null, glow }));
     return p;
   }
 
@@ -1138,13 +1138,13 @@ export class World {
       if (!kind?.stands) return [];
       const w = Math.max(...kind.rows.map((r) => r.length)), h = kind.rows.length;
       const lift = kind.lift ?? 0;
-      const rows = kind.frames ? flameFrame(kind.frames, ms, d.vi * 7 + d.vj * 3) : kind.rows;
       // One hung up on a wall casts no shadow on the floor.
-      return [{
+      const thing: Thing = {
         // One on a wall stands at its own cell's floor, not the slope blended toward the rock behind (under the floor in a cave).
         spot: { i: d.vi, j: d.vj, level: lift ? levelAt(this.map, Math.floor(d.vi), Math.floor(d.vj)) : standingHeight(this.map, d.vi, d.vj) }, w, h, foot: { x: Math.floor(w / 2), y: h - 1 + lift },
-        picture: this.decorPicture(rows, kind.colors), ...(lift && { shadow: [] }), ...(kind.fx && { fx: kind.fx }),
-      }];
+        picture: this.decorPicture(kind.rows, kind.colors, !!kind.glow), ...(lift && { shadow: [] }), ...(kind.fx && { fx: kind.fx }),
+      };
+      return kind.flame && kind.fx ? [thing, flameOn(thing, kind.fx, ms, d.vi * 7 + d.vj * 3)] : [thing];
     });
   }
 

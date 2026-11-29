@@ -3,7 +3,7 @@
 // in front hiding what stands behind it. Used by the flora page and the start page.
 import type { Category } from '../flora/flora.ts';
 import { SHADOW } from '../core/palette.ts';
-import { GLOW_ALPHA, GLOWING } from './daylight.ts';
+import { GLOW_ALPHA } from './daylight.ts';
 import { rng } from '../../shared/random.ts';
 import { drew } from '../../shared/stats.ts';
 import { hiddenByGround, LEVEL_M, LEVEL_PX, SHADOW_RUN, standingHeight, surfaceAt, TILE_H, TILE_W, toScreen, type HeightMap, type Surface, type TerrainImage } from './terrain.ts';
@@ -73,8 +73,11 @@ export function scatter<T extends { category: Category }>(map: HeightMap, pool: 
 // ------------------------------------------------------------------ painting
 
 export interface Pixels { data: Uint8ClampedArray; width: number; height: number }
-/** Anything with pixels. Its ground shadow is not in it: shadows are cast from the sun where it stands (`sunShadow`, `World`). */
-export type Picture = { get(x: number, y: number): string | null };
+/**
+ * Anything with pixels. Its ground shadow is not in it: shadows are cast from the sun where it stands (`sunShadow`, `World`).
+ * `glow`: it gives its own light, as a flame does: time of day, weather and lightning leave it as drawn, and it casts no shadow.
+ */
+export type Picture = { get(x: number, y: number): string | null; glow?: boolean };
 
 const rgbaOf = (hex: string): [number, number, number, number] => [
   parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16),
@@ -117,7 +120,7 @@ function pack(picture: Picture, w: number, h: number): Packed {
     if (!hex || hex === SHADOW) continue;
     xy.push(x, y);
     const c = rgbaOf(hex);
-    if (GLOWING.has(hex)) c[3] = GLOW_ALPHA;
+    if (picture.glow) c[3] = GLOW_ALPHA;
     rgba.push(...c);
   }
   packed.set(picture, (p = { n: xy.length / 2, xy: Int16Array.from(xy), rgba: Uint8Array.from(rgba) }));

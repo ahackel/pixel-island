@@ -181,11 +181,12 @@ function thumb(img: Img, scale: number, frame = 0): HTMLCanvasElement {
   return canvas;
 }
 
+// Fit to the tile (52 px inside), at most S a pixel, like icons.
 const list = library({
   key: 'pixel-images',
   items: () => sheetNames().filter((s) => filter === 'all' || filter === s).flatMap((s) =>
     Object.values(shownOf(s)).sort((a, b) => (a.name < b.name ? -1 : 1)).map((img) => ({
-      id: `${s}/${img.name}`, picture: thumb(img, Math.max(1, Math.min(S, Math.floor(36 / Math.max(img.w, img.h))))),
+      id: `${s}/${img.name}`, picture: thumb(img, Math.max(1, Math.min(S, Math.floor(52 / Math.max(img.w, img.h))))),
       words: img.name, find: sheetWords(s), mark: img.from === 'game' && engineImages[s]?.[img.name] ? 'pencil' : undefined,
     }))),
   selected: () => `${sheetName}/${imageName}`,
@@ -515,7 +516,7 @@ function toolOptions(img: Img): Node[] {
   ];
 }
 
-/** The Settings tool: the image's sheet, size, frames, speed, the sheet's unused colours, and its data. */
+/** The Settings tool: the image's sheet, size, frames, speed, whether it glows, the sheet's unused colours, and its data. */
 function settingsOptions(img: Img): Node[] {
   const e = edit();
   const mine = owner();
@@ -530,6 +531,13 @@ function settingsOptions(img: Img): Node[] {
     mine ? field({ words: L('Frames', 'Bilder') }, words(String(img.frames)))
       : numberField({ words: L('Frames', 'Bilder') }, img.frames, (v) => reshape(img.w, img.h, v), { min: 1, max: 32, width: 44 }),
     numberField({ words: 'FPS' }, img.fps, (v) => { own()!.fps = v; changed(); }, { min: 0, max: 30, width: 34 }),
+    // A glowing image keeps its colours in the dark, as a flame (data `glow`).
+    field({ words: L('Glows', 'Leuchtet') }, toggle(L('Keeps its colours at night, casts no shadow', 'Behält nachts seine Farben, wirft keinen Schatten'), { icon: 'sun', flat: true }, img.data.glow === true, (on) => {
+      const data = own()!.data;
+      if (on) data.glow = true;
+      else delete data.glow;
+      changed();
+    })),
   ];
   const unused = e.colors.map((_, i) => i).filter((i) => i && !usedSlots(e).has(i));
   if (unused.length) rows.push(pixelButton(L(`Remove ${unused.length} unused colours`, `${unused.length} ungenutzte Farben entfernen`), { icon: 'trash', words: L('Unused', 'Ungenutzte') }, () => {
@@ -541,7 +549,7 @@ function settingsOptions(img: Img): Node[] {
   }));
   if (img.from !== 'game') rows.push(h('p', { class: 'opts__tip' }, L('Painting makes the game’s own copy of this engine image.', 'Malen legt eine eigene Kopie dieses Engine-Bildes im Spiel an.')));
   if (mine) rows.push(h('p', { class: 'opts__tip' }, L(`${word(mine)} names this image and keeps its frames; paint it here.`, `${word(mine)} benennt dieses Bild und bestimmt seine Bilder; hier wird es gemalt.`)));
-  const data = Object.entries(img.data).map(([k, v]) => typeof v === 'string' || typeof v === 'number'
+  const data = Object.entries(img.data).filter(([k]) => k !== 'glow').map(([k, v]) => typeof v === 'string' || typeof v === 'number'
     ? textField(k, String(v), () => {}, { done: (s) => { own()!.data[k] = typeof v === 'number' && s.trim() !== '' && !isNaN(+s) ? +s : s; changed(); }, width: 80 })
     : field({ words: k }, words(JSON.stringify(v))));
   if (data.length) rows.push(h('span', { class: 'opts__label' }, L('Data', 'Daten')), ...data);

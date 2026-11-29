@@ -97,7 +97,10 @@ Rules:
   `foot` (where it stands on the ground: the pivot), `fx` (where a particle system is attached). The editor can add others
   by name. An image with no `foot` stands at its bottom middle.
 - `meta.names` is the only place names live. Pixels only store indices.
-- What the game must not lose but the format doesn't define goes in `images.<name>.data`.
+- What the game must not lose but the format doesn't define goes in `images.<name>.data`. One key the engine reads:
+  `glow: true`, the image gives its own light (a flame): it keeps its colours at night and in any weather and casts no
+  shadow. Glow is per image, never per colour; a thing that only partly glows is two images laid over each other (the
+  campfire's logs and its `campfire-flame`).
 
 ### Named colours
 
@@ -266,7 +269,7 @@ Laid out as the scene editor:
   (`underlay.ts`): for wear the body, for faces the head region, for props and walls the rule they were frozen from (and a
   wall's foot and height as lines), for parts the layer as the rules made it.
 - **Right, the inspector:** the tool's options (mirror; the points to set; for Settings, as in the scene editor, the
-  image's sheet, size, frames, fps, removing unused colours, and its data: known fields as fields, anything else
+  image's sheet, size, frames, fps, whether it glows, removing unused colours, and its data: known fields as fields, anything else
   read-only). There are no free colours: every pixel is a palette colour.
 - **Header** (`topBar`): the name (rename), new image, copy, delete, undo and redo (`shared/history.ts`), and **Save** (each
   changed sheet, with the saved/unsaved mark).

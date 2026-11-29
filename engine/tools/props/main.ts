@@ -37,7 +37,7 @@ const SOURCE_WORDS: Record<Source, [string, string]> = {
 const FEATURE_WORDS: Record<Feature, [string, string, string, string]> = {
   wind: ['Wind', 'Wind', 'Sways in the wind. Painted props bend: their columns are pushed sideways by height.', 'Wiegt sich im Wind. Gemalte Requisiten biegen sich: ihre Spalten werden nach Höhe verschoben.'],
   loop: ['Loop', 'Schleife', 'Plays its frames over and over (a fountain, a screen). Painted props bob.', 'Spielt seine Bilder immer wieder (ein Brunnen, ein Bildschirm). Gemalte Requisiten wippen.'],
-  glow: ['Glows', 'Leuchtet', 'Gives light at night; fire colours keep their brightness in the dark.', 'Gibt nachts Licht; Feuerfarben behalten im Dunkeln ihre Helligkeit.'],
+  glow: ['Glows', 'Leuchtet', 'Gives light at night.', 'Gibt nachts Licht.'],
   blocks: ['Blocks', 'Versperrt', 'Walkers go round it.', 'Wer läuft, geht drumherum.'],
   carry: ['Carry', 'Tragbar', 'Can be picked up and carried.', 'Kann aufgehoben und getragen werden.'],
 };

@@ -1,16 +1,15 @@
 // Fire on the island: dry wood to pick up, a palm burnt down to a stump by lightning, flames that
-// flicker, a campfire. The campfire is the items sheet's; the stump is cut from the palm's own picture.
+// flicker, a campfire. The campfire is the items sheet's, its logs and its glowing flame two images laid
+// one over the other; the stump is cut from the palm's own picture, the engine's flame burning on it.
 import { SHADOW } from '@pixel/engine/core/palette.ts';
 import { rgb } from '@pixel/engine/world/ocean.ts';
 import type { Picture } from '@pixel/engine/world/island.ts';
 import type { Attach } from '@pixel/engine/world/island.ts';
 import type { Thing } from '@pixel/engine/world/world.ts';
 import { compileSprite } from '@pixel/engine/character/items.ts';
-import { FLAME_COLORS, FLAME_GLOW, FLAMES, flameFrame, shaft, TORCH } from '@pixel/engine/world/flame.ts';
+import { FLAME_COLORS, FLAME_GLOW, flameFrame, flameOn, shaft, TORCH } from '@pixel/engine/world/flame.ts';
 import { footOf } from '@pixel/engine/core/images.ts';
-import { fxOf, item, itemPicture, picture } from './rows.ts';
-
-const FLAME_PICTURES = FLAMES.map((rows) => picture(rows, FLAME_COLORS));
+import { fxOf, item, itemPicture } from './rows.ts';
 
 /**
  * The stick and the torch held upright in one hand, like the spear: tool items in the wardrobe's
@@ -27,22 +26,25 @@ export function tool(name: string, rows: readonly string[], more: Record<string,
     const r = (rows[y - top] ?? '').padEnd(w, '.');
     return ('.'.repeat(left(x)) + r).padEnd(32, '.').slice(0, 32);
   });
-  const legend = { W: 'wood', F: 'flame', Y: 'flare', B: 'blaze', ...more };
+  const legend = { W: 'wood', ...more };
   const at = (x: number) => o.fx && { x: left(x) + o.fx.x, y: top + o.fx.y };
   return compileSprite({ name, slot: 'tool', legend, front: grid(9), back: grid(23), hold: o.hold ?? 'pole', fx: o.fx && { system: o.fx.system, front: at(9), back: at(23) } }).item;
 }
 export const STICK = tool('Stick', shaft(14));
-/** The torch in hand, one item per frame of its flame: the engine's torch (the one on cave walls), its particle system with it. */
-const TORCHES = TORCH.frames.map((rows) => tool('Torch', rows, {}, { fx: TORCH.fx }));
-export const torchAt = (ms: number) => flameFrame(TORCHES, ms);
+/** The torch in hand: the engine's torch (the one on cave walls), its particle system with it. Its flame is drawn apart (`flameOn` at its `fx`). */
+export const TORCH_HELD = tool('Torch', TORCH.rows, {}, { fx: TORCH.fx });
 
-// A campfire: crossed logs with a flame on them, a frame per frame of the flame (the items sheet's `campfire`).
+// A campfire: crossed logs (the items sheet's `campfire`) with a flame on them (`campfire-flame`, which glows, a frame per frame of the flicker).
 const CAMPFIRE = item('campfire');
-const CAMPFIRES = Array.from({ length: CAMPFIRE.frames }, (_, f) => itemPicture('campfire', f));
-const CAMPFIRE_FOOT = footOf(CAMPFIRE);
+const LOGS = itemPicture('campfire');
+const FLAME = item('campfire-flame');
+const FLAMES = Array.from({ length: FLAME.frames }, (_, f) => itemPicture('campfire-flame', f));
 const CAMPFIRE_FX = fxOf(CAMPFIRE);
-export function campfireThing(spot: Thing['spot'], ms: number): Thing {
-  return { spot, picture: flameFrame(CAMPFIRES, ms, spot.i * 7), w: CAMPFIRE.w, h: CAMPFIRE.h, foot: CAMPFIRE_FOOT, ...(CAMPFIRE_FX ? { fx: CAMPFIRE_FX } : {}) };
+export function campfireThings(spot: Thing['spot'], ms: number): Thing[] {
+  const logs: Thing = { spot, picture: LOGS, w: CAMPFIRE.w, h: CAMPFIRE.h, foot: footOf(CAMPFIRE), ...(CAMPFIRE_FX ? { fx: CAMPFIRE_FX } : {}) };
+  // A hair in front, so it is drawn over the logs.
+  const flame: Thing = { spot: { ...spot, i: spot.i + 0.001, j: spot.j + 0.001 }, picture: flameFrame(FLAMES, ms, spot.i * 7), w: FLAME.w, h: FLAME.h, foot: footOf(FLAME) };
+  return [logs, flame];
 }
 
 /** Charcoal by how bright the burnt pixel was. */
@@ -89,16 +91,9 @@ export function breakOf(palm: Thing): { dx: number; dy: number } {
 const STUMP_FX: Attach = { ...FLAME_GLOW, system: 'stump-fire' };
 export function stumpThings(palm: Thing, ms: number): Thing[] {
   const s = stumpOf(palm);
-  const flame: Thing = {
-    // A hair in front, so it is drawn over the stump.
-    spot: { ...palm.spot, i: palm.spot.i + 0.001, j: palm.spot.j + 0.001 },
-    picture: flameFrame(FLAME_PICTURES, ms),
-    w: 7,
-    h: 8,
-    foot: { x: 3 - (s.top.x - palm.foot.x), y: 7 + (palm.foot.y - s.top.y) - 1 },
-    fx: STUMP_FX,
-  };
-  return [{ ...palm, picture: s.stump }, flame];
+  // The flame's bottom row on the break.
+  const flame = flameOn(palm, { x: s.top.x, y: s.top.y - 1 }, ms);
+  return [{ ...palm, picture: s.stump }, { ...flame, fx: STUMP_FX }];
 }
 
 // ------------------------------------------------------------------ the strike

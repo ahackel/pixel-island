@@ -5,7 +5,7 @@
 // stepped, and they are drawn over the finished, lit picture, so they shine in the dark.
 import { PALETTE, PALETTE_KEYS, type PaletteKey, type Tone } from '../core/palette.ts';
 import { readContent, writeContent } from '../core/content.ts';
-import { GLOW_ALPHA, GLOWING, light, TINTS, type Lamp } from './daylight.ts';
+import { GLOW_ALPHA, light, TINTS, type Lamp } from './daylight.ts';
 import { FLAME_COLORS, FLAME_GLOW, FLAMES, flameFrame, flicker, TORCH } from './flame.ts';
 import { footOf, type Thing } from './island.ts';
 export type { Attach } from './island.ts';
@@ -226,14 +226,14 @@ export class ParticlePreview {
     const image: Image = { data: new Uint8ClampedArray(this.w * this.h * 4), width: this.w, height: this.h };
     for (let k = 0; k < this.w * this.h; k++) image.data.set([...GROUND, 255], k * 4);
     const at = { x: Math.round(this.w / 2), y: Math.round(this.h * 0.6) };
-    const frame = flameFrame(FLAMES, ms);
-    const picture = o.on === 'flame' ? { rows: frame, colors: FLAME_COLORS } : o.on === 'torch' ? { rows: flameFrame(TORCH.frames, ms), colors: TORCH.colors } : null;
-    picture?.rows.forEach((row, y) => [...row].forEach((ch, x) => {
-      const hex = picture.colors[ch];
-      if (!hex) return;
+    // The torch's stick, then the flame, which glows.
+    const paint = (rows: readonly string[], colors: Record<string, string>, alpha: number) => rows.forEach((row, y) => [...row].forEach((ch, x) => {
+      const hex = colors[ch];
       const px = at.x - FLAME_GLOW.x + x, py = at.y - FLAME_GLOW.y + y;
-      if (px >= 0 && py >= 0 && px < this.w && py < this.h) image.data.set([...rgb(hex), GLOWING.has(hex) ? GLOW_ALPHA : 255], (py * this.w + px) * 4);
+      if (hex && px >= 0 && py >= 0 && px < this.w && py < this.h) image.data.set([...rgb(hex), alpha], (py * this.w + px) * 4);
     }));
+    if (o.on === 'torch') paint(TORCH.rows, TORCH.colors, 255);
+    if (o.on !== 'none') paint(flameFrame(FLAMES, ms), FLAME_COLORS, GLOW_ALPHA);
     const emitter: Emitter = { system, ...at, salt: 0 };
     if (o.night) light(image, TINTS.night, 0, halos([emitter], { x: 0, y: 0 }, ms));
     this.particles.emit([emitter], ms, dt);

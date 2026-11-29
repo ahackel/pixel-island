@@ -193,13 +193,16 @@ export function sheet(name: string, engine?: RawSheet | null, game?: RawSheet): 
 
 // ---- drawing ----
 
-/** An image's frame as a picture: `get` gives each pixel's colour or null, with `swap` applied to names first. */
-export function picture(img: Img, frame = 0, swap?: Record<string, string>): { get(x: number, y: number): string | null; w: number; h: number; foot: Point } {
+/**
+ * An image's frame as a picture: `get` gives each pixel's colour or null, with `swap` applied to names first. It glows
+ * (keeps its colours in the dark, as a flame) when the image's data says `glow: true`.
+ */
+export function picture(img: Img, frame = 0, swap?: Record<string, string>): { get(x: number, y: number): string | null; w: number; h: number; foot: Point; glow: boolean } {
   const f = Math.max(0, Math.min(img.frames - 1, frame));
   const hexes = img.colors.map((c, i) => (i ? hexOfColor(img.palette, c, swap) : null));
   const stride = img.w * img.frames;
   return {
-    w: img.w, h: img.h, foot: footOf(img),
+    w: img.w, h: img.h, foot: footOf(img), glow: img.data.glow === true,
     get: (x, y) => (x < 0 || y < 0 || x >= img.w || y >= img.h ? null : hexes[img.px[y * stride + f * img.w + x]] ?? null),
   };
 }

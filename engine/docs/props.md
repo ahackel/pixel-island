@@ -123,7 +123,7 @@ invert that: any kind may opt into any of them.
 | `wind` | sway by a phase taken from the position | foliage only |
 | `loop` | n frames at a rate | objects only (`blink`, `flow`, `bob`) |
 | `states` | discrete frames, such as a chest lid | hand-written in the game |
-| `glow` | gives light and survives the tint pass | the palette's fire tones (`GLOWING` in `daylight.ts`) |
+| `glow` | gives light and survives the tint pass | glowing pictures (`Picture.glow`: an image's `glow` data, decor that gives light, the flame) |
 | `blocks` | a collision footprint | per system |
 | `carry` | can be picked up and held; gives the picture drawn in the hand | `itemPicture` in `engine/world/props.ts` |
 | `shadow` | derived from the picture's own pixels; an override for flat things | `World.shadowOf` already derives it |
