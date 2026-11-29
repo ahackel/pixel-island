@@ -5,13 +5,13 @@ import { box, tileGrid, confirmDialog, library, section as pixelSection, choice,
 import { canSaveToProject } from '../../shared/project.ts';
 import { contentTracker, saveContent, writeContent } from '../../engine/core/content.ts';
 import {
-  ANCHORS, ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_STORE, ANIMAL_W, AnimalSprite, animalFile, CLIP_IDS, CLIPS, COLOR_KEYS, cleanAnimal, DEFAULT_ANIMAL, drawAnimal, EARS, heightOf, HORNS,
+  ANCHORS, ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_STORE, ANIMAL_W, AnimalSprite, animalFile, CLIP_IDS, CLIPS, cleanAnimal, DEFAULT_ANIMAL, drawAnimal, EARS, heightOf, HORNS,
   MARKS, NUMBERS, PLANS, readAnimalFile, ROLES, savedAnimals, sizeClassOf, TAILS,
   type Animal, type AnimalFrame, type ClipId, type Feature, type Mark, type NumberKey,
 } from '../../engine/animals/animal.ts';
 import { PRESETS } from '../../engine/animals/animal-presets.ts';
 import { download, newId, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
-import { PALETTE, type PaletteKey } from '../../engine/core/palette.ts';
+import { PALETTE, TRIPLE_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
 import { FACING_NAMES, turnFacing, type Facing } from '../../engine/core/puppet.ts';
 import {
   cheer, h, history, NAMES, nameTag, pick, pickStart, row, savePicture, section, segmented, shuffled, snapButton, tabs, tabTools, toggle, topBar, undoKeys, word,
@@ -207,7 +207,7 @@ const some = <T>(list: readonly T[], most: number): T[] => shuffled(list).slice(
 
 /** A random coat for a body: fur, second and third colour from the palette, nose kept. */
 function rollCoat(into: Animal): void {
-  into.colors = { ...into.colors, fur: pick(COLOR_KEYS), second: pick(COLOR_KEYS), third: pick(COLOR_KEYS) };
+  into.colors = { ...into.colors, fur: pick(TRIPLE_KEYS), second: pick(TRIPLE_KEYS), third: pick(TRIPLE_KEYS) };
 }
 
 /** What each tab owns, so a tab can be shuffled alone or kept when shuffling all. Shape owns the rest. */
@@ -301,7 +301,7 @@ function featureToggles(values: readonly Feature[]): HTMLElement {
 }
 
 function swatches(title: string, selected: PaletteKey, choose: (key: PaletteKey) => void): HTMLElement {
-  return row(title, choice(title, COLOR_KEYS.map((key) => ({ id: key, color: PALETTE[key].base })), () => selected, (key) => choose(key as PaletteKey), 'colors', 60));
+  return row(title, choice(title, TRIPLE_KEYS.map((key) => ({ id: key, color: PALETTE[key].base })), () => selected, (key) => choose(key as PaletteKey), 'colors', 60));
 }
 
 function panelFor(id: TabId): HTMLElement[] {

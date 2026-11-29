@@ -1,79 +1,82 @@
 /**
- * The master palette. Every colour an item may use is an entry here. Each entry is a base colour
- * from which a darker and a lighter tone are derived by one rule: shadows turn cooler,
- * highlights turn warmer. Deriving the ramps keeps every material shaded
- * the same way, which is a large part of what makes separate items look like one set.
+ * The game's palette: 64 slots, the same for the game, its pictures and the editors. Slot 0 is transparent; then pure white,
+ * the darkest black, and 20 triples, each one hue in a light, a base and a shade tone stepping evenly darker (62 colours);
+ * the last slot is the UI's faint `track` (ui/theme.ts). No two of the 62 are easy to confuse (OKLab distance at least 0.05,
+ * but for the UI's paper and panel). Painting picks from these.
+ *
+ * The names the game used before (skinA, driftwood, flame, …) stay as aliases, so every picture, recipe and colour swap
+ * that names them still works: each of their tones shows the nearest of the 63. `white` and `black` are the palette's own.
  */
-const BASES = {
-  skinA: '#f7d2ab',
-  skinB: '#eab98d',
-  skinC: '#cc9063',
-  skinD: '#9d6644',
-  skinE: '#6e452d',
-  hairBlack: '#3a3340',
-  hairBrown: '#7a4a31',
-  hairBlond: '#e3b85a',
-  hairRed: '#c4562f',
-  hairGrey: '#a9a9b6',
-  white: '#f4f0e4',
-  // Bare bone: a skeleton's skin.
-  bone: '#d8ceae',
-  cream: '#e9dcb6',
-  red: '#d4463f',
-  orange: '#e98b3a',
-  yellow: '#f2c744',
-  leaf: '#62ad4f',
-  green: '#2f9068',
-  teal: '#3fb5b1',
-  blue: '#4183d3',
-  navy: '#34457a',
-  purple: '#8c5cc1',
-  pink: '#ea7ca7',
-  brown: '#8d5c3d',
-  tan: '#caa16b',
-  straw: '#e8d07a',
-  wood: '#9c6c49',
-  grey: '#8f959e',
-  steel: '#bac3cd',
-  black: '#3a3a45',
-  // Plant colours. They follow the same ramp rule, so foliage is shaded like everything else.
-  jungle: '#2e7a4a',
-  lime: '#a5c94a',
-  moss: '#8a8f3e',
-  sage: '#78a585',
-  bark: '#7d5f4c',
-  // Rock and beach colours, for stones and driftwood.
-  stone: '#a39c90',
-  basalt: '#5f5961',
-  sandstone: '#d4a272',
-  driftwood: '#bfae98',
-  // Animal colours: the pig's and the ostrich's light pink skin.
-  piglet: '#efb4ae',
-  // Fire: a flame's orange, its yellow and its white-hot heart, for torches. Games may let them glow (daylight.ts GLOWING).
-  flame: '#f0742a',
-  flare: '#ffd23f',
-  blaze: '#fff4c2',
+export const WHITE = '#ffffff';
+export const BLACK = '#261c1c';
+
+/** The 20 triples, in the order the palette shows them. */
+const TRIPLES = {
+  neutral: { light: '#bfbfbf', base: '#808080', shade: '#5b5c61' },
+  cool: { light: '#9da6b9', base: '#6c7486', shade: '#434a5b' },
+  warm: { light: '#bead99', base: '#9a8878', shade: '#5f4f43' },
+  cream: { light: '#f6ecd2', base: '#e9dcb9', shade: '#c1b881' },
+  skin: { light: '#f8c9ae', base: '#e19f6a', shade: '#b28058' },
+  tan: { light: '#d8c7a6', base: '#c49a6e', shade: '#866b31' },
+  wood: { light: '#e5b292', base: '#a66f4a', shade: '#795239' },
+  brown: { light: '#8a624d', base: '#6a3e2c', shade: '#3a2823' },
+  red: { light: '#e19587', base: '#d04b32', shade: '#993435' },
+  orange: { light: '#feba84', base: '#e5891d', shade: '#964f28' },
+  yellow: { light: '#fde49e', base: '#e2b86d', shade: '#bb9342' },
+  fire: { light: '#fdfbc1', base: '#eecd64', shade: '#f46c29' },
+  grass: { light: '#cee799', base: '#a7c347', shade: '#8b9441' },
+  leaf: { light: '#a9d494', base: '#6cae4e', shade: '#4f823e' },
+  sage: { light: '#b1cdb1', base: '#8ba389', shade: '#477356' },
+  green: { light: '#90bd93', base: '#2a9060', shade: '#2c5e40' },
+  teal: { light: '#92d9d1', base: '#51b3aa', shade: '#5b847c' },
+  blue: { light: '#99badd', base: '#4b93d5', shade: '#4c69a4' },
+  navy: { light: '#868c9e', base: '#354173', shade: '#21243b' },
+  pink: { light: '#f9bdc8', base: '#e383ae', shade: '#b1638f' },
+} as const;
+/** The old names, each tone shown as the nearest palette colour. Fire's stay within the fire triple, the face colours single. */
+const ALIASES = {
+  skinA: { light: '#f6ecd2', base: '#f8c9ae', shade: '#bead99' },
+  skinB: { light: '#e9dcb9', base: '#e5b292', shade: '#c49a6e' },
+  skinC: { light: '#d8c7a6', base: '#c49a6e', shade: '#a66f4a' },
+  skinD: { light: '#bead99', base: '#a66f4a', shade: '#795239' },
+  skinE: { light: '#c49a6e', base: '#6a3e2c', shade: '#6a3e2c' },
+  hairBlack: { light: '#5b5c61', base: '#3a2823', shade: '#3a2823' },
+  hairBrown: { light: '#a66f4a', base: '#795239', shade: '#6a3e2c' },
+  hairBlond: { light: '#eecd64', base: '#e2b86d', shade: '#bb9342' },
+  hairRed: { light: '#b28058', base: '#d04b32', shade: '#964f28' },
+  hairGrey: { light: '#bfbfbf', base: '#9da6b9', shade: '#868c9e' },
+  white: { light: '#ffffff', base: '#ffffff', shade: '#bfbfbf' },
+  bone: { light: '#e9dcb9', base: '#d8c7a6', shade: '#c49a6e' },
+  purple: { light: '#9da6b9', base: '#b1638f', shade: '#4c69a4' },
+  straw: { light: '#fde49e', base: '#eecd64', shade: '#c49a6e' },
+  grey: { light: '#bfbfbf', base: '#868c9e', shade: '#6c7486' },
+  steel: { light: '#e9dcb9', base: '#bfbfbf', shade: '#868c9e' },
+  black: { light: '#9a8878', base: '#261c1c', shade: '#261c1c' },
+  jungle: { light: '#90bd93', base: '#477356', shade: '#2c5e40' },
+  lime: { light: '#cee799', base: '#a7c347', shade: '#8b9441' },
+  moss: { light: '#c1b881', base: '#8b9441', shade: '#866b31' },
+  bark: { light: '#bead99', base: '#8a624d', shade: '#5f4f43' },
+  stone: { light: '#d8c7a6', base: '#8ba389', shade: '#808080' },
+  basalt: { light: '#bead99', base: '#5b5c61', shade: '#434a5b' },
+  sandstone: { light: '#d8c7a6', base: '#e19f6a', shade: '#b28058' },
+  driftwood: { light: '#d8c7a6', base: '#bead99', shade: '#9a8878' },
+  piglet: { light: '#f8c9ae', base: '#f9bdc8', shade: '#c49a6e' },
+  flame: { light: '#eecd64', base: '#f46c29', shade: '#f46c29' },
+  flare: { light: '#eecd64', base: '#eecd64', shade: '#eecd64' },
+  blaze: { light: '#fdfbc1', base: '#fdfbc1', shade: '#eecd64' },
+  ink: { light: '#261c1c', base: '#261c1c', shade: '#261c1c' },
+  mouth: { light: '#993435', base: '#993435', shade: '#993435' },
+  tooth: { light: '#ffffff', base: '#ffffff', shade: '#ffffff' },
+  blush: { light: '#e19587', base: '#e19587', shade: '#e19587' },
+  cave: { light: '#99badd', base: '#434a5b', shade: '#21243b' },
 } as const;
 
-/** Colours with one fixed meaning, used by faces. They do not get derived tones. */
-const FIXED = {
-  ink: '#2c1e26',
-  mouth: '#8f3a41',
-  tooth: '#ffffff',
-  blush: '#ef8f8a',
-} as const;
-
-/**
- * Colours with their three tones set by hand rather than by the ramp: for things painted already lit for the dark, as
- * the old isometric games did, with faces near black and the surfaces turned up to the light bright and cool.
- */
-const LIT = {
-  cave: { base: '#4a4f6a', shade: '#23253a', light: '#a7b6dc' },
-} as const;
 /** The colours lit for the dark: rocks in them are drawn back-lit (see flora's `growRock`). */
-export const LIT_KEYS: ReadonlySet<string> = new Set(Object.keys(LIT));
+export const LIT_KEYS: ReadonlySet<string> = new Set(['cave']);
 
-export type PaletteKey = keyof typeof BASES | keyof typeof FIXED | keyof typeof LIT;
+export type PaletteKey = keyof typeof TRIPLES | keyof typeof ALIASES;
+/** The triples' names: what the palette shows and painting picks from. */
+export const TRIPLE_KEYS = Object.keys(TRIPLES) as PaletteKey[];
 
 /** The ground shadow colour of everything drawn, laid over the ground once wherever any shadow falls. */
 export const SHADOW = '#2a1c3a38';
@@ -84,11 +87,11 @@ const hexFrom = (rgb: number[]): string => '#' + rgb.map((v) => Math.round(Math.
 const mix = (a: number[], b: number[], t: number): number[] => a.map((v, i) => v + (b[i] - v) * t);
 
 // Shadows are the base darkened and pulled a little towards plum; highlights are the base
-// lightened and pulled towards a warm cream. The same two moves for every material.
+// lightened and pulled towards a warm cream. For colours a game adds of its own (src/content/palette.json).
 const SHADOW_TINT = rgbOf('#74405f');
 const LIGHT_TINT = rgbOf('#fff2c2');
 
-/** A base colour's three tones by the ramp rule. */
+/** A base colour's three tones by the ramp rule: for a game's own colours, which have no hand-set tones. */
 export function ramp(hex: string): Record<Tone, string> {
   const base = rgbOf(hex);
   return {
@@ -98,20 +101,12 @@ export function ramp(hex: string): Record<Tone, string> {
   };
 }
 
-// Hair catches the light more softly than cloth: a highlight closer to its base.
-const HAIR_LIGHT = 0.5;
-export const PALETTE = Object.fromEntries([
-  ...Object.entries(BASES).map(([key, hex]) => {
-    const r = ramp(hex);
-    return [key, key.startsWith('hair') ? { ...r, light: hexFrom(mix(rgbOf(hex), rgbOf(r.light), HAIR_LIGHT)) } : r];
-  }),
-  ...Object.entries(FIXED).map(([key, hex]) => [key, { base: hex, shade: hex, light: hex }]),
-  ...Object.entries(LIT),
-]) as Record<PaletteKey, Record<Tone, string>>;
+// The triples first, so a colour shared with an alias reads back as the triple's (stamp.ts).
+export const PALETTE = { ...TRIPLES, ...ALIASES } as Record<PaletteKey, Record<Tone, string>>;
 
 export const PALETTE_KEYS = Object.keys(PALETTE) as PaletteKey[];
 /** The face colours with one fixed meaning, and every other colour: the ones things can be painted in. */
-export const FIXED_KEYS = Object.keys(FIXED) as PaletteKey[];
+export const FIXED_KEYS: PaletteKey[] = ['ink', 'mouth', 'tooth', 'blush'];
 export const PAINT_KEYS = PALETTE_KEYS.filter((k) => !FIXED_KEYS.includes(k));
 export const SKIN_KEYS: PaletteKey[] = ['skinA', 'skinB', 'skinC', 'skinD', 'skinE'];
 export const HAIR_KEYS: PaletteKey[] = ['hairBlack', 'hairBrown', 'hairBlond', 'hairRed', 'hairGrey'];
@@ -120,7 +115,7 @@ export const ANIMAL_KEYS: PaletteKey[] = ['piglet'];
 /** Colours meant for plants, rocks and driftwood. They are left out of the clothing colour choices too. */
 export const PLANT_KEYS: PaletteKey[] = ['jungle', 'lime', 'moss', 'sage', 'bark', 'stone', 'basalt', 'sandstone', 'driftwood'];
 /** Colours of fire. Left out of the clothing colour choices as well. */
-export const FIRE_KEYS: PaletteKey[] = ['flame', 'flare', 'blaze'];
+export const FIRE_KEYS: PaletteKey[] = ['fire', 'flame', 'flare', 'blaze'];
 
 /** One pixel of paint: a palette entry in one of its tones. */
 export interface Cell {

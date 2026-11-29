@@ -464,7 +464,9 @@ export function swatchGrid(label: string, options: Option[], get: () => string |
   const now = get();
   options.forEach((o, n) => {
     const x = (n % columns) * CELL, y = Math.floor(n / columns) * CELL;
-    if (o.color) { ctx.fillStyle = o.color; ctx.fillRect(x + 1, y + 1, CELL - 2, CELL - 2); }
+    // 'transparent' is a colour too (painting empties pixels): a checker of the two papers.
+    if (o.color === 'transparent') for (let cy = 1; cy < CELL - 1; cy++) for (let cx = 1; cx < CELL - 1; cx++) { ctx.fillStyle = (cx >> 1) % 2 === (cy >> 1) % 2 ? C.paper : C.track; ctx.fillRect(x + cx, y + cy, 1, 1); }
+    else if (o.color) { ctx.fillStyle = o.color; ctx.fillRect(x + 1, y + 1, CELL - 2, CELL - 2); }
     else if (o.icon) drawRows(ctx, iconRows(o.icon), x + 1, y + 1, PAINT);
     if (o.id !== now) return;
     ctx.fillStyle = C.ink;

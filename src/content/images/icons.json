@@ -937,7 +937,7 @@
    "w": 144,
    "h": 63
   },
-  "palette": "editor",
+  "palette": "game",
   "frameTags": [
    {
     "name": "body",
@@ -1560,22 +1560,23 @@
   ],
   "slices": [],
   "names": {
-   "1": "ink",
-   "2": "brown",
+   "1": "black",
+   "2": "orange-",
    "3": "orange",
-   "4": "grey",
-   "5": "maroon",
-   "6": "silver",
+   "4": "neutral-",
+   "5": "red-",
+   "6": "neutral+",
    "7": "red",
    "8": "blue",
    "9": "white",
-   "10": "green",
-   "11": "mint",
-   "12": "navy",
-   "13": "yellow",
-   "14": "cream",
-   "15": "sand",
-   "16": "ice"
+   "10": "leaf-",
+   "11": "leaf+",
+   "12": "leaf",
+   "13": "navy",
+   "14": "fire",
+   "15": "yellow+",
+   "16": "yellow",
+   "17": "teal+"
   },
   "images": {
    "body": {

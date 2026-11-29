@@ -5,12 +5,12 @@ import { choice, tileGrid, confirmDialog, library, toggle as pixelToggle, turnVi
 import { canSaveToProject } from '../../shared/project.ts';
 import { contentTracker, saveContent, writeContent } from '../../engine/core/content.ts';
 import {
-  COLOR_KEYS, cleanBuild, DEFAULT_BUILD, drawObject, framesOf, heightOf, LOOP_RATE, ObjectSprite, OBJECT_H, OBJECT_ORIGIN, OBJECT_STORE, OBJECT_W, propFile, readPropFile, savedProps, type ObjectFrame, type Build, type Turn,
+  cleanBuild, DEFAULT_BUILD, drawObject, framesOf, heightOf, LOOP_RATE, ObjectSprite, OBJECT_H, OBJECT_ORIGIN, OBJECT_STORE, OBJECT_W, propFile, readPropFile, savedProps, type ObjectFrame, type Build, type Turn,
 } from '../../engine/objects/object.ts';
 import { OBJECT_PRESETS } from '../../engine/objects/object-presets.ts';
 import { buildPanel, type BuildContext } from './build-panel.ts';
 import { download, newId, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
-import { type PaletteKey } from '../../engine/core/palette.ts';
+import { TRIPLE_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
 import {
   cheer, h, history, NAMES, nameTag, pick, pickStart, savePicture, section, shuffled, snapButton, tabs, tabTools, topBar, undoKeys, word,
   type IconName } from '../../shared/shell.ts';
@@ -159,7 +159,7 @@ function recolour(p: Build): Build {
   const next = structuredClone(p);
   const map = new Map<PaletteKey, PaletteKey>();
   for (const part of next.parts) {
-    if (!map.has(part.color)) map.set(part.color, pick(COLOR_KEYS));
+    if (!map.has(part.color)) map.set(part.color, pick(TRIPLE_KEYS));
     part.color = map.get(part.color)!;
   }
   return next;

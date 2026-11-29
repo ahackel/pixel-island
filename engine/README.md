@@ -40,7 +40,7 @@ With the dev server running, open `/tools/wardrobe/` to dress a pixel person: ge
 
 ## Polishing by hand: props, walls and parts
 
-Everything is drawn by rule first; these three tools let a person freeze what a rule drew into pixels and touch it up in the image editor (`tools/images`: pencil, eraser, line, rectangle, fill, points, Alt-click to pick a colour, mirror painting, a floating palette of the palette's tones, the rule-drawn version as an onion skin), which their "Edit pixels" button opens on the thing's image. Paint is always a palette entry in one of its three tones (`engine/core/stamp.ts`), so frozen things can still be recoloured and lit.
+Everything is drawn by rule first; these three tools let a person freeze what a rule drew into pixels and touch it up in the image editor (`tools/images`: pencil, line, rectangle, fill, points, transparent instead of an eraser, Alt-click to pick a colour, mirror painting, a floating palette of the palette's tones, the rule-drawn version as an onion skin), which their "Edit pixels" button opens on the thing's image. Paint is always a palette entry in one of its three tones (`engine/core/stamp.ts`), so frozen things can still be recoloured and lit.
 
 - **Props** (`/tools/props/`, `engine/world/prop.ts`, plan in [`docs/props.md`](docs/props.md)): one searchable library over every plant, object, decoration and the crate, and props painted on this device. A stage shows the picked prop beside the survivor from all eight directions; tabs set how many views it has and which are mirrored, its shape (a flora recipe, or an object's parts), its features (wind, loop, glow, blocks, carry) and its pixels. Freezing a catalogue prop **locks** it: scenes and games draw the painted pixels until it is unlocked. Scenes carry the painted props and locks they use, so a game shows them too. The scene editor's Props tool searches the same library.
 - **Walls** (`/tools/walls/`, `engine/world/building/walls.ts`): the wall pieces of buildings on a test ground with a hut, a ramp, a cliff and the thatch roof. A painted wall is kept per screen column from its foot up (`pieces/painted-wall.ts`), so it still follows slopes and cliffs. A frozen built-in wall is locked, and `wallKind()` hands games the painted one.
@@ -82,7 +82,7 @@ Inside `engine/`:
 
 | Folder | Purpose |
 |---|---|
-| `core/` | `puppet.ts` draws a 32 by 48 character from joint positions by fixed pixel rules, in four facings (eight with mirroring); `poses.ts` has the hand-written key poses and clips; `palette.ts` is the master palette |
+| `core/` | `puppet.ts` draws a 32 by 48 character from joint positions by fixed pixel rules, in four facings (eight with mirroring); `poses.ts` has the hand-written key poses and clips; `palette.ts` is the 64-colour palette (transparent, white, black, 20 triples; older names are aliases) |
 | `character/` | `base.ts` (generated base body, faces, hairstyles), `items.ts` (the two item formats, their checks, conversion to one item shape), `shell.ts` (hair as one shape round the skull), `wear.ts` (condition ages everything worn), `catalog.ts` (turns every file in `data/` into wardrobe items and handles colour swaps), `character.ts` (the character model and saved list); `data/` holds the model's unedited answers |
 | `flora/` | `flora.ts` grows plants from recipes by rule; `flora-catalog.ts` lists them; `data/` holds the model's plant files |
 | `animals/`, `objects/` | The renderers and presets of the animal and object editors |

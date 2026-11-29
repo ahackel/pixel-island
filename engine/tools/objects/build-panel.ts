@@ -2,8 +2,8 @@
 // editor and the Shape tab of the props tool. They change the build they are given in place and say so
 // through the context.
 import { choice as pixelChoice, pixelButton, textField } from '../../ui/components.ts';
-import { AXES, COLOR_KEYS, KINDS, LOOPS, MAX_HEIGHT, MAX_PARTS, MAX_TILES, newPart, PAINTS, SHAPES, UNIT, type Build, type Part } from '../../engine/objects/object.ts';
-import { PALETTE, type PaletteKey } from '../../engine/core/palette.ts';
+import { AXES, KINDS, LOOPS, MAX_HEIGHT, MAX_PARTS, MAX_TILES, newPart, PAINTS, SHAPES, UNIT, type Build, type Part } from '../../engine/objects/object.ts';
+import { PALETTE, TRIPLE_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
 import { h, row, section, segmented, rangeInput } from '../../shared/shell.ts';
 import { currentLang } from '../../shared/lang.ts';
 
@@ -59,7 +59,7 @@ function choice<T extends string>(ctx: BuildContext, title: string, values: read
 }
 
 function swatches(ctx: BuildContext, title: string, value: PaletteKey, set: (key: PaletteKey) => void): HTMLElement {
-  return row(title, pixelChoice(title, COLOR_KEYS.map((key) => ({ id: key, color: PALETTE[key].base })), () => value, (key) => { set(key as PaletteKey); ctx.changed(); }, 'colors', 60));
+  return row(title, pixelChoice(title, TRIPLE_KEYS.map((key) => ({ id: key, color: PALETTE[key].base })), () => value, (key) => { set(key as PaletteKey); ctx.changed(); }, 'colors', 60));
 }
 
 const ICONS_FOR: Record<string, string> = { Duplicate: 'copy', Verdoppeln: 'copy', Delete: 'trash', Löschen: 'trash' };

@@ -42,3 +42,15 @@ test('names resolve through the palette and swap with their tones', () => {
   const shirt = imgFromRows('shirt', 'game', [['r']], { r: 'red-' });
   assert.equal(picture(shirt, 0, { red: 'blue' }).get(0, 0), PALETTE.blue.shade);
 });
+
+test('the palette is 62 colours besides transparent, and the UI and icons use only those', async () => {
+  const { BLACK, TRIPLE_KEYS, WHITE } = await import('../engine/core/palette.ts');
+  const { C, EDITOR_COLORS } = await import('../ui/theme.ts');
+  const colors = new Set([WHITE, BLACK, ...TRIPLE_KEYS.flatMap((k) => Object.values(PALETTE[k]))]);
+  assert.equal(colors.size, 62);
+  // Every name, old ones included, shows a palette colour.
+  for (const [key, tones] of Object.entries(PALETTE)) for (const hex of Object.values(tones)) assert.ok(colors.has(hex), `${key}: ${hex}`);
+  // The UI's colours too, but the see-through ones and `track`, which takes the palette's free slot.
+  for (const [name, hex] of Object.entries(C)) if (hex.length === 7 && name !== 'track') assert.ok(colors.has(hex), `C.${name}: ${hex}`);
+  for (const [name, hex] of Object.entries(EDITOR_COLORS)) assert.ok(colors.has(hex), `icon ${name}: ${hex}`);
+});

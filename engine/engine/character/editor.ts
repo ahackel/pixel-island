@@ -73,7 +73,7 @@ const flag = (key: string, get: (s: State) => boolean, set: (s: State, on: boole
 
 const TABS: Tab[] = [
   { key: 'char.body', icon: 'body', rows: [
-    flag('char.skeleton', (s) => !!s.skeleton, (s, on) => (s.skeleton = on || undefined), 0),
+    flag('char.skeleton', (s) => !!s.skeleton, (s, on) => (s.skeleton = on || undefined), 0, true),
     { key: 'char.skin', values: SKIN_KEYS, get: (s) => s.skin, set: (s, v) => (s.skin = v as never), swatches: true, shown: (s) => !s.skeleton },
     { key: 'char.figure', values: ['m', 'f'], get: (s) => s.frame, set: (s, v) => (s.frame = v as 'm' | 'f'), icon: (v) => (v === 'f' ? 'female' : 'male') },
     { key: 'char.build', values: BUILDS.map((b) => b.id), get: (s) => s.build, set: (s, v) => (s.build = v as string) },

@@ -103,12 +103,14 @@ Rules:
 
 There are **two palettes**, and every sheet names which one its colours come from (`meta.palette`):
 
-- **The editor palette** (`"editor"`): the colours of the editor and UI assets, today `PAINT` in `ui/theme.ts`: `ink`,
-  `paper` and the rest. The `icons` sheets use it. It belongs to the engine, and games don't change it (a game retheming the
+- **The editor palette** (`"editor"`): the names of the editor and UI assets' colours, `PAINT` in `ui/theme.ts`: `ink`,
+  `paper` and the rest, each one of the game palette's colours (`tests/images.test.ts` checks). It names the colours of the
+  icon rows drawn in code (`ICONS`); no sheet uses it any more, the `icons` sheets included. It belongs to the engine, and games don't change it (a game retheming the
   UI may come later).
-- **The game palette** (`"game"`): the colours of everything in the game world. It is the engine's master palette
-  (`engine/core/palette.ts`) with the game's own additions and overrides laid over it, as **one list of names**. Every
-  other sheet uses it. The game's part is `src/content/palette.json`:
+- **The game palette** (`"game"`): the colours of everything in the game world: 64 slots (`engine/core/palette.ts`),
+  transparent, white, black and 20 triples of light, base and shade, the last slot the UI's `track`. The names used
+  before (`skinA`, `driftwood`, …) stay as aliases, each tone the nearest of these. It comes with the game's own additions and overrides laid over it, as **one list of names**. Every
+  sheet uses it, the `icons` sheets too, so the image editor shows one palette for all. The game's part is `src/content/palette.json`:
 
   ```jsonc
   { "coconut": "#7a4a24", "coconut-": "#4e2e16", "wood": "#9a6a47" }
@@ -149,7 +151,7 @@ script enforces this).
 | `props` | game `src/content/images/` (the tool's own) | painted and frozen props | the prop's views |
 | `walls` | game `src/content/images/` (the tool's own) | painted walls | the wall's views |
 
-`icons` uses the editor palette; all the others use the game palette.
+Every sheet uses the game palette, `icons` too.
 
 A game's sheet of the same name **adds to and overrides the engine's by image name**, the way `src/content/icons.json` does
 today. The editor saves into the game's copy; the `engine-promote` skill moves it into the engine.
@@ -257,16 +259,15 @@ Laid out as the scene editor:
 - **Left, the library.** Images grouped by sheet, each a tile showing frame 0, with search. Images the game overrides are
   marked as the game's. A link `#<sheet>` or `#<sheet>/<image>` opens on it.
 - **Middle, the canvas,** filling the view: all frames side by side as one strip, so you can paint across them. Floating
-  over it: the **palette** at the top (every colour of the sheet's palette, each a column of its tones, light over base over
-  shade; then the sheet's free colours and a picker for a new one), the **tools** at the bottom (draw, erase, line,
-  rectangle, fill, points, settings; keys B E L R G P S, M mirrors, Alt-click picks a colour, `[` `]` step the tone), the
+  over it: the **palette** at the top (the game palette's 64 in three rows, light, base and shade: transparent, white and
+  black first, then a column per triple; transparent empties pixels, so there is no eraser; every sheet shows the same palette), the **tools** at the bottom (draw, line, filled rectangle, filled ellipse, fill, points, settings; keys B L R O G
+  P S, E picks transparent, M mirrors, Alt-click picks a colour, `[` `]` step the tone), the
   **animation preview** at the bottom left, and zoom, grid and the onion skin at the top right. The onion skin
   (`underlay.ts`): for wear the body, for faces the head region, for props and walls the rule they were frozen from (and a
   wall's foot and height as lines), for parts the layer as the rules made it.
 - **Right, the inspector:** the tool's options (mirror; the points to set; for Settings, as in the scene editor, the
   image's sheet, size, frames, fps, removing unused colours, and its data: known fields as fields, anything else
-  read-only) and, while painting, **This colour** (name it from the palette or change a free colour's hex: it changes for
-  every image in the sheet that uses it).
+  read-only). There are no free colours: every pixel is a palette colour.
 - **Header** (`topBar`): the name (rename), new image, copy, delete, undo and redo (`shared/history.ts`), and **Save** (each
   changed sheet, with the saved/unsaved mark).
 - **The tools' sheets** (`parts`, `props`, `walls`): their tool names the images and keeps their frames (a prop's views),

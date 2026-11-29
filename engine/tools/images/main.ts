@@ -13,15 +13,16 @@ import { label, pixelCanvas } from '../../shared/pixel-ui.ts';
 import { h, nameTag, topBar, word } from '../../shared/shell.ts';
 import { TOOLS, toolHref, type ToolId } from '../../shared/tools.ts';
 import {
-  colorOfName, hexOfColor, NAME, pack, paletteNames, readSheet, setEditorColors, splitName, MAX_COLORS,
+  colorOfName, hexOfColor, NAME, pack, readSheet, setEditorColors, splitName, MAX_COLORS,
   type Img, type PaletteId, type RawSheet, type SheetColor,
 } from '../../engine/core/images.ts';
 import {
-  caps, colorField, colorPicker, confirmDialog, field, fields, filterToggles, iconPicture, library, numberField, pixelButton, section,
+  caps, confirmDialog, field, fields, filterToggles, iconPicture, library, numberField, pixelButton,
   swatchGrid, textField, toast, toggle, viewTools, workspace, type Option,
 } from '../../ui/components.ts';
 import { C, EDITOR_COLORS, S } from '../../ui/theme.ts';
 import { underlayOf } from './underlay.ts';
+import { TRIPLE_KEYS } from '../../engine/core/palette.ts';
 
 setEditorColors(EDITOR_COLORS);
 const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
@@ -72,15 +73,18 @@ const keepPrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs
 
 let sheetName = prefs.sheet && edits[prefs.sheet] ? prefs.sheet : sheetNames()[0];
 let imageName = prefs.image && shownOf(sheetName)[prefs.image] ? prefs.image : Object.keys(shownOf(sheetName)).sort()[0] ?? '';
-type Tool = 'draw' | 'erase' | 'line' | 'rect' | 'fill' | 'point' | 'settings';
+type Tool = 'draw' | 'line' | 'rect' | 'ellipse' | 'fill' | 'point' | 'settings';
 const TOOL_LIST: [Tool, string, string, string, string][] = [
-  ['draw', 'pencil', 'Draw', 'Malen', 'B'], ['erase', 'eraser', 'Erase', 'Radieren', 'E'], ['line', 'line', 'Line', 'Linie', 'L'],
-  ['rect', 'rect', 'Rectangle', 'Rechteck', 'R'], ['fill', 'bucket', 'Fill', 'Füllen', 'G'],
+  ['draw', 'pencil', 'Draw', 'Malen', 'B'], ['line', 'line', 'Line', 'Linie', 'L'],
+  ['rect', 'rectfill', 'Rectangle', 'Rechteck', 'R'], ['ellipse', 'ellipse', 'Ellipse', 'Ellipse', 'O'],
+  ['fill', 'bucket', 'Fill', 'Füllen', 'G'],
   ['point', 'pin', 'Points', 'Punkte', 'P'], ['settings', 'cog', 'Settings', 'Einstellungen', 'S'],
 ];
 let tool: Tool = 'draw';
 /** The colour painted with: a palette name or a free colour, given a slot of the sheet when it is first painted. */
 let ink: SheetColor = { hex: '' };
+/** Painting transparent: the palette's first colour, which empties pixels (there is no eraser). */
+let clear = false;
 let pointName = 'foot';
 let zoom = prefs.zoom ?? 0;
 let filter = prefs.filter ?? 'all';
@@ -138,7 +142,6 @@ function slotOf(e: Edit, c: SheetColor): number {
   return e.colors.length - 1;
 }
 /** Whether a sheet may hold colours outside the palette: not wear, nor the tools' sheets (their pixels are palette cells). */
-const freeAllowed = () => edit().palette === 'game' && sheetName !== 'wear' && !owner();
 
 // ---- saving ----
 
@@ -288,7 +291,14 @@ function lineCells(a: P, b: P): P[] {
     if (e2 <= dx) { err += dx; y += sy; }
   }
 }
-const rectCells = (a: P, b: P): P[] => [lineCells(a, [b[0], a[1]]), lineCells([b[0], a[1]], b), lineCells(b, [a[0], b[1]]), lineCells([a[0], b[1]], a)].flat();
+/** The cells of the filled box with corners a and b; `round` keeps those inside the ellipse that fits it. */
+function boxCells(a: P, b: P, round = false): P[] {
+  const [x0, x1, y0, y1] = [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1])];
+  const [cx, cy, rx, ry] = [(x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0 + 1) / 2, (y1 - y0 + 1) / 2];
+  const out: P[] = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!round || ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) out.push([x, y]);
+  return out;
+}
 
 /** Screen pixels per image pixel: as large as fits, or the zoom chosen. */
 const cellSize = (img: Img) => zoom || Math.max(4, Math.min(32, Math.floor(560 / Math.max(img.w * img.frames, img.h * 1.5))));
@@ -355,7 +365,8 @@ function canvasOf(img: Img): HTMLElement {
     // Alt-click picks the colour under the pointer, with any tool.
     if (e.altKey) {
       const c = img.colors[img.px[p[1] * stride + p[0]]];
-      if (img.px[p[1] * stride + p[0]] && c) { ink = { ...c }; render(); }
+      if (img.px[p[1] * stride + p[0]] && c) { ink = { ...c }; clear = false; } else clear = true;
+      render();
       return;
     }
     if (tool === 'settings') return;
@@ -363,8 +374,8 @@ function canvasOf(img: Img): HTMLElement {
     target = own() ?? null;
     if (!target) return;
     if (tool === 'point') { target.points[pointName] = { x: p[0] % img.w, y: p[1] }; return changed(); }
-    v = tool === 'erase' ? 0 : slotOf(edit(), ink);
-    if (tool !== 'erase' && !v) return;
+    v = clear ? 0 : slotOf(edit(), ink);
+    if (!clear && !v) return;
     if (tool === 'fill') {
       const t = target;
       for (const q of twins(p)) {
@@ -391,8 +402,8 @@ function canvasOf(img: Img): HTMLElement {
   canvas.addEventListener('pointermove', (e) => {
     if (!from || !target || !base) return;
     const p = at(e);
-    if (tool === 'draw' || tool === 'erase') { for (const q of lineCells(last, p)) set(target, q); last = p; }
-    else { target.px.set(base); for (const q of (tool === 'rect' ? rectCells : lineCells)(from, p)) set(target, q); }
+    if (tool === 'draw') { for (const q of lineCells(last, p)) set(target, q); last = p; }
+    else { target.px.set(base); for (const q of tool === 'line' ? lineCells(from, p) : boxCells(from, p, tool === 'ellipse')) set(target, q); }
     redraw();
   });
   canvas.addEventListener('pointerup', () => { if (from) { from = null; changed(); setSaved(null); } });
@@ -405,41 +416,31 @@ function canvasOf(img: Img): HTMLElement {
 
 const TONES = ['light', 'base', 'shade'] as const;
 const toneName = (key: string, tone: (typeof TONES)[number]) => key + (tone === 'shade' ? '-' : tone === 'light' ? '+' : '');
-const inkId = () => (tool === 'erase' ? null : ink.name ?? `#${ink.hex.toLowerCase()}`);
-/** Takes an ink; a tool that does not paint turns back to drawing. */
-function pickInk(c: SheetColor): void {
-  ink = c;
-  if (tool === 'erase' || tool === 'point' || tool === 'settings') tool = 'draw';
+const inkId = () => (clear ? 'clear' : ink.name ?? `#${ink.hex.toLowerCase()}`);
+/** Takes an ink (null: transparent); a tool that does not paint turns back to drawing. */
+function pickInk(c: SheetColor | null): void {
+  clear = !c;
+  if (c) ink = c;
+  if (tool === 'point' || tool === 'settings') tool = 'draw';
   render();
 }
 
 /**
- * The palette, floating over the top of the canvas: every colour of the sheet's palette, each a column of its tones (light over
- * base over shade), up to 16 columns a band; then the sheet's free colours, and a picker for a new one where the sheet may hold them.
+ * The palette, floating over the top of the canvas: the game palette's 64 (engine/core/palette.ts) in three rows, light, base
+ * and shade: transparent, white and black first, then a column per triple. Every sheet shows the same palette.
  */
-function palette(): Node[] {
+function palette(): Node {
   const e = edit();
-  const names = paletteNames(e.palette);
-  const keys = [...new Set(names.map((n) => splitName(n).key))];
-  const tones = TONES.filter((t) => names.some((n) => splitName(n).tone === t));
-  const hexOf = (n: string) => colorOfName(e.palette, n) ?? undefined;
-  const band = (ks: string[]) => swatchGrid(L('Colours', 'Farben'), tones.flatMap((t) => ks.map((k): Option => {
-    const n = toneName(k, t);
-    return names.includes(n) ? { id: n, color: hexOf(n), words: n } : { id: '' };
-  })), inkId, (n) => pickInk({ hex: hexOf(n) ?? '#ff00ff', name: n }), ks.length, 7);
-  const bands: Node[] = [];
-  for (let i = 0; i < keys.length; i += 16) bands.push(band(keys.slice(i, i + 16)));
-  const free = e.colors.filter((c, i) => i && !c.name);
-  return [
-    h('div', { class: 'imgview__bands' }, ...bands,
-      ...(free.length ? [swatchGrid(L('Free colours', 'Freie Farben'), free.map((c) => ({ id: `#${c.hex.toLowerCase()}`, color: c.hex, words: c.hex })), inkId, (id) => pickInk({ hex: id }), Math.min(16, free.length), 7)] : [])),
-    ...(freeAllowed() ? [colorPicker(L('Add a free colour', 'Freie Farbe hinzufügen'), () => (ink.name ? '#888888' : ink.hex), () => {}, { done: (hex) => pickInk({ hex }) })] : []),
-  ];
+  const opt = (n: string): Option => ({ id: n, color: colorOfName(e.palette, n) ?? undefined, words: n });
+  const CLEAR: Option = { id: 'clear', color: 'transparent', words: L('Transparent (E)', 'Transparent (E)') };
+  const pick = (id: string) => pickInk(id === 'clear' ? null : { hex: colorOfName(e.palette, id) ?? '#ff00ff', name: id });
+  const rows = [[CLEAR, ...TRIPLE_KEYS.map((k) => opt(`${k}+`))], [opt('white'), ...TRIPLE_KEYS.map((k) => opt(k))], [opt('black'), ...TRIPLE_KEYS.map((k) => opt(`${k}-`))]];
+  return swatchGrid(L('Colours', 'Farben'), rows.flat(), inkId, pick, TRIPLE_KEYS.length + 1, 7);
 }
 
 /** One tone lighter (+1) or darker (-1) of the ink's palette colour. */
 function stepTone(step: 1 | -1): void {
-  if (!ink.name) return;
+  if (clear || !ink.name) return;
   const { key, tone } = splitName(ink.name);
   const at = Math.max(0, Math.min(2, TONES.indexOf(tone) - step));
   const n = toneName(key, TONES[at]);
@@ -514,24 +515,6 @@ function toolOptions(img: Img): Node[] {
   ];
 }
 
-/** The ink, when it is one of the sheet's own colours: its name, or its hex while it is free. */
-function colourSection(img: Img): Node | null {
-  const e = edit();
-  const slot = e.colors.findIndex((c, i) => i && sameColor(c, ink));
-  const chosen = tool !== 'erase' && img.from === 'game' && slot > 0 ? e.colors[slot] : undefined;
-  if (!chosen) return null;
-  const rows: Node[] = [field({ words: L('Name', 'Name') }, colorField(L('Name of this colour', 'Name dieser Farbe'),
-    [...(freeAllowed() ? [{ id: '', words: L('Free colour', 'Freie Farbe'), icon: 'eraser' }] : []), ...paletteNames(e.palette).map((n) => ({ id: n, words: n, color: colorOfName(e.palette, n) ?? undefined }))],
-    () => chosen.name ?? '', (n) => {
-      if (n) { chosen.name = n; chosen.hex = colorOfName(e.palette, n) ?? chosen.hex; } else delete chosen.name;
-      ink = { ...chosen };
-      changed();
-    }))];
-  if (!chosen.name) rows.push(field({ words: 'Hex' }, colorPicker(L('Free colour', 'Freie Farbe'), () => chosen.hex, (hex) => { chosen.hex = ink.hex = hex; renderCanvas(); }, { done: () => changed() })));
-  rows.push(h('p', { class: 'opts__tip' }, L('Changing it changes every image of the sheet that uses it.', 'Eine Änderung ändert jedes Bild des Blatts, das sie nutzt.')));
-  return section({ words: L('This colour', 'Diese Farbe') }, rows);
-}
-
 /** The Settings tool: the image's sheet, size, frames, speed, the sheet's unused colours, and its data. */
 function settingsOptions(img: Img): Node[] {
   const e = edit();
@@ -570,7 +553,6 @@ function renderInspector(img: Img): void {
   inspector.replaceChildren(
     h('div', { class: 'opts__head', title: `${L(en, de)} (${key})` }, iconPicture(icon), label(caps(L(en, de)), C.ink, S)),
     ...toolOptions(img),
-    tool === 'settings' ? '' : colourSection(img) ?? '',
   );
 }
 
@@ -586,12 +568,12 @@ function render(): void {
     return;
   }
   // The ink stays while this sheet can paint it (a palette colour it does not hold yet joins it on the first stroke).
-  const paintable = !ink.hex ? false : ink.name ? colorOfName(edit().palette, ink.name) !== null : freeAllowed() || edit().colors.some((c, i) => i && sameColor(c, ink));
+  const paintable = !ink.hex ? false : ink.name ? colorOfName(edit().palette, ink.name) !== null : edit().colors.some((c, i) => i && sameColor(c, ink));
   if (!paintable) ink = { ...(img.colors[1] ?? { hex: '#000000' }) };
   renderInspector(img);
   renderCanvas = () => scroller.replaceChildren(canvasOf(current()!));
   renderCanvas();
-  paletteSlot.replaceChildren(...palette());
+  paletteSlot.replaceChildren(palette());
   // The canvas starts below the palette, however tall the sheet's palette makes it.
   requestAnimationFrame(() => { scroller.style.paddingTop = `${paletteBox.offsetHeight + 24}px`; });
   toolSlot.replaceChildren(...TOOL_LIST.map(([id, icon, en, de, key]) => pixelButton(`${L(en, de)} (${key})`, { icon, flat: true, pressed: tool === id }, () => { tool = id; render(); })));
@@ -611,6 +593,7 @@ addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const t = TOOL_LIST.find(([, , , , key]) => key.toLowerCase() === k);
   if (t) { tool = t[0]; render(); }
+  else if (k === 'e') pickInk(null);
   else if (k === 'm') { prefs.mirror = !prefs.mirror; keepPrefs(); render(); }
   else if (e.key === '[') stepTone(-1);
   else if (e.key === ']') stepTone(1);
