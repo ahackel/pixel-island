@@ -4,7 +4,7 @@
 // world draws all else as nothing (`World.void`),
 // or the open sea where that lies beyond it (a sea cave, `SceneSettings.outside`), dark but where lamps, glowing
 // decorations and the daylight coming in light it.
-import { dissolved, edgeKey, emptyBuilding, STUB_PX, type Building, type EdgePiece } from './building/building.ts';
+import { dissolved, edgeKey, emptyBuilding, endHeights, STUB_PX, type Building, type Edge, type EdgePiece } from './building/building.ts';
 import { rockWall } from './building/pieces/rock-wall.ts';
 import { CAVE_STONE } from './textures.ts';
 import type { Tint } from './daylight.ts';
@@ -294,18 +294,23 @@ function wallAt(world: World, view: RockView, x: number, y: number): number | nu
   const across = q.i - q.j, down0 = q.i + q.j;
   const high = rockTop(wallOf(world.scene));
   let best: number | null = null, depth = -Infinity;
-  // How far over the floor, in pixels, the pixel lies on a wall whose foot runs where i + j is `down`.
-  const over = (down: number) => ((down - down0) * TILE_H) / 2 - world.flatLevel * LEVEL_PX;
+  // How far over level 0, in pixels, the pixel lies on a wall whose foot runs where i + j is `down`.
+  const over = (down: number) => ((down - down0) * TILE_H) / 2;
   for (let c = 0; c < map.w * map.h; c++) {
     if (view.kind[c] !== STANDS) continue;
     const i = c % map.w, j = Math.floor(c / map.w);
     const top = view.hides.has(c) ? STUB_PX : high;
     // Its wall along i + 1, then along j + 1, where floor lies there.
     const a = i + 1 - across, b = across + j + 1;
-    const walls: [boolean, number, number][] = [[isOpen(map, i + 1, j) && a >= j && a < j + 1, i + 1 + a, i + 1 + a], [isOpen(map, i, j + 1) && b >= i && b < i + 1, b + j + 1, b + j + 1]];
-    for (const [on, down, d] of walls) {
+    const walls: [boolean, number, Edge, number][] = [
+      [isOpen(map, i + 1, j) && a >= j && a < j + 1, i + 1 + a, { axis: 'V', i: i + 1, j }, a - j],
+      [isOpen(map, i, j + 1) && b >= i && b < i + 1, b + j + 1, { axis: 'H', i, j: j + 1 }, b - i],
+    ];
+    for (const [on, d, edge, t] of walls) {
       if (!on) continue;
-      const h = over(down);
+      // The wall stands on the floor in front of it, which may be higher than the cave's lowest.
+      const [h0, h1] = endHeights(map, edge);
+      const h = over(d) - (h0 + (h1 - h0) * t) * LEVEL_PX;
       if (h < 0 || h > top || d <= depth) continue;
       // Higher ground in front covers a wall, as it covers anything standing behind it.
       if (hiddenByGround(map, world.ground, Math.floor(x), Math.floor(y), i, j, world.flatLevel)) continue;
