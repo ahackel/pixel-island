@@ -308,6 +308,12 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => 
 const BLEND = 0.35;
 /** How far, in tiles, a finer noise frays the border between grounds, so it is ragged and leaves patches of one in the other. */
 const FRINGE = 0.2;
+/** How far, in pixels, at most, the floor in front climbs up the foot of a step's face, and its top hangs down over it: by noise along it, so neither edge is a straight line. */
+const FOOT_PX = 5;
+const LIP_PX = 4;
+/** A ragged edge's depth along a face, 0 to `px`: broad waves with a finer wiggle on them. */
+const ragged = (along: number, side: number, seed: number, px: number) =>
+  Math.max(0, Math.min(px, Math.round(px * (0.5 + 0.35 * wobble(along / 12, side * 5, seed) + 0.3 * wobble(along / 3, side * 5, seed + 10)))));
 
 /**
  * Ground clutter, drawn into the ground itself (so it is never a thing one can pick): rows top to
@@ -597,6 +603,15 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
         put(x, y, HOLE_DARK, index, c[0]);
       });
     }
+    const rimRight = isHole(i + 1, j) ? levelAt(map, i + 1, j) : null, rimLeft = isHole(i, j + 1) ? levelAt(map, i, j + 1) : null;
+    const right = rimRight !== null ? [rimRight - HOLE_DEPTH, 0, 0, rimRight - HOLE_DEPTH] : cornersOf(map, i + 1, j);
+    const left = rimLeft !== null ? [rimLeft - HOLE_DEPTH, rimLeft - HOLE_DEPTH] : cornersOf(map, i, j + 1);
+    // Toward solid rock that is not drawn, a face is the rock's own black.
+    const solid = (ni: number, nj: number) => !!map.solid && inside(map, ni, nj) && map.solid[nj * map.w + ni] === 1;
+    // The faces are of the cell's own material for them, if it has one, else of its top's.
+    const sided = map.side && !isRock(levelAt(map, i, j)) ? map.side[index] : 0;
+    const faceSurface = sided === BY_HEIGHT ? surfaceAt(map, i, j, true) : sided ? PAINTS[sided - 1] : surface;
+    const facePainted = sided === BY_HEIGHT ? false : sided ? true : painted;
     const light = [0, 1, 2, 3, 4].map((k) => (k < 4 ? cornerLight(i, j, k) : triLight[index].reduce((sum, [, lit]) => sum + lit, 0) / triLight[index].length));
     // A ramp's steps: which way it rises, and how far over the cell.
     const ramp = rampDir(shapeAt(map, i, j));
@@ -629,15 +644,6 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
     // Side faces where this cell stands above the one in front: under the east edge (to i + 1)
     // and under the south-west edge (to j + 1). Mostly cliffs; on slopes they are a pixel or none.
     // Into a hole in front they reach down its depth below its rim, fading into its dark.
-    const rimRight = isHole(i + 1, j) ? levelAt(map, i + 1, j) : null, rimLeft = isHole(i, j + 1) ? levelAt(map, i, j + 1) : null;
-    const right = rimRight !== null ? [rimRight - HOLE_DEPTH, 0, 0, rimRight - HOLE_DEPTH] : cornersOf(map, i + 1, j);
-    const left = rimLeft !== null ? [rimLeft - HOLE_DEPTH, rimLeft - HOLE_DEPTH] : cornersOf(map, i, j + 1);
-    // Toward solid rock that is not drawn, a face is the rock's own black.
-    const solid = (ni: number, nj: number) => !!map.solid && inside(map, ni, nj) && map.solid[nj * map.w + ni] === 1;
-    // The faces are of the cell's own material for them, if it has one, else of its top's.
-    const sided = map.side && !isRock(levelAt(map, i, j)) ? map.side[index] : 0;
-    const faceSurface = sided === BY_HEIGHT ? surfaceAt(map, i, j, true) : sided ? PAINTS[sided - 1] : surface;
-    const facePainted = sided === BY_HEIGHT ? false : sided ? true : painted;
     const faces = [
       { from: at[1], to: at[2], below: [right[0], right[3]], side: 1, rim: rimRight, black: solid(i + 1, j) },
       { from: at[3], to: at[2], below: [left[0], left[1]], side: 0, rim: rimLeft, black: solid(i, j + 1) },
@@ -645,6 +651,9 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
     for (const face of faces) {
       const a = screen(face.from[0], face.from[1], 0);
       const b = screen(face.to[0], face.to[1], 0);
+      // The floor in front, whose ground climbs the face's foot: none into a hole, toward rock or off the map.
+      const [fi, fj] = face.side === 1 ? [i + 1, j] : [i, j + 1];
+      const front = face.rim === null && inside(map, fi, fj) && !isRock(levelAt(map, fi, fj)) ? fj * map.w + fi : -1;
       for (let x = Math.floor(Math.min(a.x, b.x)); x < Math.ceil(Math.max(a.x, b.x)); x++) {
         const t = (x + 0.5 - a.x) / (b.x - a.x);
         const top = face.from[2] + (face.to[2] - face.from[2]) * t;
@@ -653,15 +662,22 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
         const ground = a.y + (b.y - a.y) * t;
         const yTop = ground - top * LEVEL_PX;
         const yBottom = ground - bottom * LEVEL_PX;
+        const along = (i + j + 1 + t - sd.i - sd.j) * (TILE_W / 2);
+        const foot = front < 0 ? 0 : ragged(along, face.side, 5, FOOT_PX);
+        const lip = 1 + ragged(along, face.side, 6, LIP_PX - 1);
+        const topKind = groundAt(surface, top - water, painted, dry);
+        const frontKind = front < 0 ? null : groundAt(surfaces[front], bottom - water, paintAt(map, fi, fj) > 0, dry);
         for (let y = Math.ceil(yTop - 0.5); y < yBottom; y++) {
           const level = (ground - (y + 0.5)) / LEVEL_PX;
           if (face.black) { put(x, y, '#000000', index, level); continue; }
           const kind = groundAt(faceSurface, level - water, facePainted, dry);
-          // The ground's face texture, by where the face is round the floor and up from its foot; a grass top's lip over it.
-          const along = (i + j + 1 + t - sd.i - sd.j) * (TILE_W / 2), up = yBottom - (y + 0.5);
+          // The ground's face texture, by where the face is round the floor and up from its foot; over it the top
+          // hanging down a ragged lip (a grass top's darker), and the floor in front piled up its foot.
+          const up = yBottom - (y + 0.5);
           const c = faceOf(kind, !!map.dark).at(along, up, edgeKey(i, j, face.side as 0 | 1))!;
           let color = hexOf(face.side === 1 ? mix(c, [0, 0, 0], 1 - TURNED) : c);
-          if (surface === 'grass' && (kind === 'grass' || faceSurface !== surface) && y - yTop < 2) color = GRASS_LIP;
+          if (y - yTop < lip) color = surface === 'grass' && (kind === 'grass' || faceSurface !== surface) ? GRASS_LIP : hexOf(floorOf(topKind, !!map.dark).at(along, y - yTop)!);
+          if (frontKind && up < foot) color = hexOf(floorOf(frontKind, !!map.dark).at(along, up + 8)!);
           if (face.rim === null) { put(x, y, color, index, level); continue; }
           // Down in a hole, out of the water (unless the hole itself is under it).
           if (level < face.rim) color = mixHex(color, HOLE_DARK, Math.min(1, Math.round(((face.rim - level) / HOLE_FADE) * 10) / 10));
