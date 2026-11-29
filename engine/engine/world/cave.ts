@@ -5,7 +5,7 @@
 // or the open sea where that lies beyond it (a sea cave, `SceneSettings.outside`), dark but where lamps, glowing
 // decorations and the daylight coming in light it.
 import { dissolved, edgeKey, emptyBuilding, endHeights, STUB_PX, type Building, type Edge, type EdgePiece } from './building/building.ts';
-import { rockWall } from './building/pieces/rock-wall.ts';
+import { highestFloor, rockWall } from './building/pieces/rock-wall.ts';
 import { CAVE_STONE } from './textures.ts';
 import type { Tint } from './daylight.ts';
 import { decorById } from './decor.ts';
@@ -65,8 +65,8 @@ export function carve(map: HeightMap & { paint: Uint8Array }, cells: number[], o
   return changed;
 }
 
-/** The black top of solid rock stands this many pixels over the floor: just over the peaks of walls `wall` levels tall. */
-const rockTop = (wall: number) => wall * LEVEL_PX + 2;
+/** The black top of solid rock, in pixels over the plane rock is drawn on: just over the ceiling, headroom over the highest floor (rock-wall.ts). */
+const rockTop = (world: World) => (highestFloor(world.map) - world.flatLevel + wallOf(world.scene)) * LEVEL_PX + 2;
 
 /**
  * The rock along the floor, as the old isometric games drew dungeons, seen into from the front (front-rock.ts
@@ -110,7 +110,7 @@ const RIM = 0.09;
 function blockThing(world: World, c: number, fade: number): Thing {
   const i = c % world.map.w, j = Math.floor(c / world.map.w);
   const hw = TILE_W / 2, hh = TILE_H / 2;
-  const top = rockTop(wallOf(world.scene));
+  const top = rockTop(world);
   const height = 2 * hh + top;
   const spot = { i: i + 0.5, j: j + 0.5, level: world.flatLevel };
   const foot = { x: hw, y: hh + top };
@@ -222,7 +222,7 @@ export function setUpCave(world: World, at?: { i: number; j: number }): void {
     };
   }
   const wall = wallOf(world.scene);
-  const view = rockView(world.map, world.flatLevel + rockTop(wall) / LEVEL_PX);
+  const view = rockView(world.map, world.flatLevel + rockTop(world) / LEVEL_PX);
   const { walls, of, blocks, pillars } = caveRock(world.map, view, wall);
   world.buildings = [walls];
   const rubble = caveRubble(walls, world.scene.cave?.rubble ?? 0, world.map.seed).flatMap((p) => {
@@ -292,7 +292,7 @@ function wallAt(world: World, view: RockView, x: number, y: number): number | nu
   const map = world.map;
   const q = world.planeAt(x, y, 0);
   const across = q.i - q.j, down0 = q.i + q.j;
-  const high = rockTop(wallOf(world.scene));
+  const high = rockTop(world);
   let best: number | null = null, depth = -Infinity;
   // How far over level 0, in pixels, the pixel lies on a wall whose foot runs where i + j is `down`.
   const over = (down: number) => ((down - down0) * TILE_H) / 2;
@@ -310,8 +310,10 @@ function wallAt(world: World, view: RockView, x: number, y: number): number | nu
       if (!on) continue;
       // The wall stands on the floor in front of it, which may be higher than the cave's lowest.
       const [h0, h1] = endHeights(map, edge);
-      const h = over(d) - (h0 + (h1 - h0) * t) * LEVEL_PX;
-      if (h < 0 || h > top || d <= depth) continue;
+      const foot = (h0 + (h1 - h0) * t) * LEVEL_PX;
+      const h = over(d) - foot;
+      // Up to the ceiling (rock-wall.ts), or a stub over its own foot.
+      if (h < 0 || (top === STUB_PX ? h > top : over(d) > world.flatLevel * LEVEL_PX + high) || d <= depth) continue;
       // Higher ground in front covers a wall, as it covers anything standing behind it.
       if (hiddenByGround(map, world.ground, Math.floor(x), Math.floor(y), i, j, world.flatLevel)) continue;
       best = c;

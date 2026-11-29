@@ -25,6 +25,7 @@ import { doorFits, ladderOn, type Climb, type DoorState } from '../../engine/wor
 import { grows, rasterOf, smooth, World, type Rect, type Thing } from '../../engine/world/world.ts';
 import { DECOR, decorById, decorPixels } from '../../engine/world/decor.ts';
 import { bestRamp, CUT, HOLE, RAMP, rampDir, SMOOTH } from '../../engine/world/ground.ts';
+import { highestFloor } from '../../engine/world/building/pieces/rock-wall.ts';
 import { carve, caveLamps, rockWallAt, caveThings, caveTint, CAVE_DAY, flicker } from '../../engine/world/cave.ts';
 import { edgeBetween, edgeEnds, edgeKey, type Edge } from '../../engine/world/building/building.ts';
 import { wallById, wallKinds, type WallKind } from '../../engine/world/building/walls.ts';
@@ -1088,9 +1089,7 @@ function tileDrawn(e: { clientX: number; clientY: number }): { i: number; j: num
 /** Tints the walls of the cells of rock among `cells` in a composed window, where they are drawn in front. */
 function tintWalls(image: Pixels, view: Rect, cells: number[], color: string): void {
   const m = world.map, g = world.ground;
-  // Walls stand on the floor in front of them, up to the highest floor's height over the lowest.
-  const floor = Math.max(...Array.from(m.levels).filter((l) => !isRock(l)), world.flatLevel);
-  const high = ((settingsOf(world.scene).headroom || 6) + floor - world.flatLevel) * LEVEL_PX + 4;
+  const high = ((settingsOf(world.scene).headroom || 6) + highestFloor(m) - world.flatLevel) * LEVEL_PX + 4;
   for (const c of cells) {
     if (!isRock(m.levels[c])) continue;
     const i = c % m.w, j = Math.floor(c / m.w);

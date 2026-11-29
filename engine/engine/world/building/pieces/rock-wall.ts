@@ -1,10 +1,10 @@
-// A wall of natural rock standing on a cell edge, for caves and cliffs: the `stone` texture (textures.ts), one variant
-// per edge, standing on the wall's foot as a solid block with a straight top (the texture paints its own). Where it is
-// sampled follows the outline of the floor (how far round it a wall is, i + j), so a run of edges and the rock round a
-// corner line up. Drawn by rule per screen column like the plank wall. It can be built of brick or shored up as in a
+// A wall of natural rock standing on a cell edge, for caves: the `stone` texture (textures.ts) standing on the wall's
+// foot, up to one ceiling over the cave's highest floor, so every wall's top is one straight line however high its floor.
+// Where it is sampled follows the outline of the floor (how far round it a wall is, i + j), unmirrored, so a run of
+// edges and the rock round a corner run on without a seam. Drawn by rule per screen column like the plank wall. It can be built of brick or shored up as in a
 // mine instead (`material`, their textures).
 import { texture } from '../../textures.ts';
-import { isRock, LEVEL_PX } from '../../terrain.ts';
+import { isRock, LEVEL_PX, type HeightMap } from '../../terrain.ts';
 import { dissolved, endHeights, HALF_H, HALF_W, mul, shadowAt, STUB_PX, TONE, type Box, type EdgeKind } from '../building.ts';
 
 export interface RockWallOptions {
@@ -21,6 +21,17 @@ export interface RockWallOptions {
 
 /** How much darker the top of the wall is than its foot, as if it went up into the dark. */
 const FADE = 0.3;
+/** The level of a cave's highest floor, which its ceiling stands over (cave.ts draws its rock's black top there too). */
+const highest = new WeakMap<ArrayLike<number>, number>();
+export function highestFloor(map: HeightMap): number {
+  let high = highest.get(map.levels);
+  if (high === undefined) {
+    high = -Infinity;
+    for (const l of map.levels) if (!isRock(l) && l > high) high = l;
+    highest.set(map.levels, high);
+  }
+  return high;
+}
 
 export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
   const material = opt.material ?? 'stone';
@@ -37,6 +48,8 @@ export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
       const sy = o.y + (e.i + e.j) * HALF_H; // the row of the first end at level 0
       const pad = 1;
       const tall = (cut ? height / 2 : height) * LEVEL_PX;
+      // The ceiling, in pixels over level 0: `tall` over the highest floor.
+      const ceiling = highestFloor(map) * LEVEL_PX + tall;
       // The cap: how many cells behind the wall are rock (or ground below its foot).
       let n = 0;
       const low = Math.min(h0, h1);
@@ -47,7 +60,7 @@ export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
         n++;
       }
       const w = 16 + 2 * pad + n * HALF_W;
-      const y0 = Math.floor(sy - Math.max(h0, h1) * LEVEL_PX - tall) - 12 - n * HALF_H;
+      const y0 = Math.floor(sy - ceiling) - 12 - n * HALF_H;
       const y1 = Math.ceil(sy + HALF_H - Math.min(h0, h1) * LEVEL_PX) + 2;
       const h = y1 - y0;
       const rgba = new Uint8ClampedArray(w * h * 4);
@@ -60,13 +73,13 @@ export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
         const t = tOf(u);
         return Math.round(sy + HALF_H * t - levelAt(t) * LEVEL_PX);
       };
-      // Where round the floor's outline the wall is, in pixels: i + j at its ends, which two walls meeting at a
-      // corner share, so the rock runs on round it.
+      // Where along the wall a column is, in pixels (i + j at its ends, so two walls meeting at a corner turn the same
+      // way); its variant by the tile it counts along, so the texture runs on round corners.
       const along = (u: number) => (e.axis === 'H' ? (e.i - sd.i + e.j - sd.j) * 16 + u : (e.i - sd.i + e.j - sd.j + 1) * 16 - u - 1);
       const turn = e.axis === 'H' ? TONE['+j'] : TONE['+i'];
-      // Flat and black at the height of the wall's top over its higher end, so no wall in front reaches into it; over
+      // Flat and black at the ceiling, so no wall in front reaches into it; over
       // the lower end it is filled black down to the wall's top from the wall's own columns.
-      const top = Math.max(h0, h1) * LEVEL_PX + tall;
+      const top = ceiling;
       if (n > 0) {
         for (let ly = 0; ly < h; ly++) for (let lx = 0; lx < w; lx++) {
           const a = (x0 + lx + 0.5 - o.x) / HALF_W, b = (y0 + ly + 0.5 - o.y + top) / HALF_H;
@@ -80,8 +93,10 @@ export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
       }
       for (let u = -pad; u < 16 + pad; u++) {
         const a = along(u);
-        const sky = Math.round(tall);
         const foot = footRow(u);
+        // The texture stands on the wall's lower end and runs level along it, however a ramp lifts the foot.
+        const lift = Math.round(sy + HALF_H * tOf(u) - low * LEVEL_PX) - foot;
+        const sky = Math.round(ceiling - levelAt(tOf(u)) * LEVEL_PX);
         if (n > 0) for (let v = sky + 1; v <= top - levelAt(tOf(u)) * LEVEL_PX; v++) {
           const lx = u + pad + ux, ly = foot - v - y0;
           if (lx < 0 || lx >= w || ly < 0 || ly >= h || (v > STUB_PX && dissolved(x0 + lx, y0 + ly, fade))) continue;
@@ -92,10 +107,10 @@ export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
         for (let v = -1; v <= sky; v++) {
           // Dissolving, it goes down to a stub a level high.
           if (v > STUB_PX && dissolved(x0 + u + pad + ux, foot - v, fade)) continue;
-          // The texture standing on the foot (the row under it its foot row too), turned from the light on the side faces
+          // The texture (the row under the foot its foot row too), turned from the light on the side faces
           // and darker up into the dark.
           const dim = 1 - FADE * Math.max(0, Math.min(1, v / tall));
-          const px = mul(tex.at(a, Math.max(0, v)) ?? [0, 0, 0], turn * dim);
+          const px = mul(tex.at(a, Math.max(0, v) + lift) ?? [0, 0, 0], turn * dim);
           const lx = u + pad + ux, ly = foot - v - y0;
           if (lx < 0 || lx >= w || ly < 0 || ly >= h) continue;
           const p = ly * w + lx;
@@ -107,7 +122,8 @@ export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
       // Its shadow on the ground: the wall as a sheet from its foot to its top.
       const shadow: number[] = [];
       // Dissolving, a little less of it stands to cast one.
-      const levels = (tall + (STUB_PX - tall) * fade) / LEVEL_PX;
+      const high = ceiling - Math.min(h0, h1) * LEVEL_PX;
+      const levels = (high + (STUB_PX - high) * fade) / LEVEL_PX;
       for (let s = 0; s <= 1; s += 1 / 48) {
         const g = h0 + (h1 - h0) * s;
         const [x, y] = e.axis === 'H' ? [e.i + s, e.j] : [e.i, e.j + s];
