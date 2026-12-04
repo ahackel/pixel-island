@@ -69,6 +69,14 @@ function carry(p: V, bind: Frame, posed: Frame): V {
   return plus(plus(plus(posed.o, posed.x, dot(d, bind.x)), posed.y, dot(d, bind.y) * k), posed.z, dot(d, bind.z));
 }
 
+/** A value from 0 to 1 that stays the same for points in the same whole-pixel cell (scaled by `scale`), one stream per `k`. */
+function noise(p: V, k: number, scale = 1): number {
+  // Nudged before rounding, so mirrored points a rounding error apart still fall in the same cell.
+  const c = (v: number) => Math.round(v * scale + 1e-6);
+  const n = Math.sin(c(p[0]) * 12.9898 + c(p[1]) * 78.233 + c(p[2]) * 37.719 + k * 4.581) * 43758.5453;
+  return n - Math.floor(n);
+}
+
 // ------------------------------------------------------------------ the mesh
 
 /**
@@ -122,7 +130,8 @@ function build(s: BodyShape, around: number): Mesh {
     const fr = f[bone];
     const at = (sx: number, sy: number, sz: number) => vert(plus(plus(plus(c, fr.x, sx * half[0]), fr.y, sy * half[1]), fr.z, sz * half[2]), bone);
     const v = [at(-1, -1, -1), at(1, -1, -1), at(1, 1, -1), at(-1, 1, -1), at(-1, -1, 1), at(1, -1, 1), at(1, 1, 1), at(-1, 1, 1)];
-    for (const [a, b, c2, d] of [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [3, 2, 6, 7], [0, 3, 7, 4], [1, 5, 6, 2]]) quad(part, c, v[a], v[b], v[c2], v[d]);
+    // A box left of the middle splits its faces along the mirrored diagonals of its twin on the right.
+    for (const [a, b, c2, d] of [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [3, 2, 6, 7], [0, 3, 7, 4], [1, 5, 6, 2]]) c[0] < 0 ? quad(part, c, v[b], v[c2], v[d], v[a]) : quad(part, c, v[a], v[b], v[c2], v[d]);
   }
 
   // Torso: rings from below the hips to the shoulders, the lower ones on the pelvis, the upper on the chest.
@@ -196,24 +205,39 @@ function build(s: BodyShape, around: number): Mesh {
     const tris = m.tris.filter(([i, j, k, p]) => ids.includes(p) && keep(mix(mix(m.verts[i].p, m.verts[j].p, 0.5), m.verts[k].p, 1 / 3)));
     const normal = new Map<number, V>();
     for (const [i, j, k] of tris) {
-      const n = cross(sub(m.verts[j].p, m.verts[i].p), sub(m.verts[k].p, m.verts[i].p));
-      for (const v of [i, j, k]) normal.set(v, plus(normal.get(v) ?? [0, 0, 0], n));
+      const [a, b, c] = [m.verts[i].p, m.verts[j].p, m.verts[k].p];
+      const n = unit(cross(sub(b, a), sub(c, a)));
+      // By the angle at each corner, so how a quad was split into triangles does not matter.
+      for (const [v, p, q, r] of [[i, a, b, c], [j, b, c, a], [k, c, a, b]] as const) normal.set(v, plus(normal.get(v) ?? [0, 0, 0], n, Math.acos(Math.max(-1, Math.min(1, dot(unit(sub(q, p)), unit(sub(r, p))))))));
     }
     const copy = new Map([...normal].map(([v, n]) => { const o = m.verts[v]; return [v, vert(plus(o.p, unit(n), out), o.a, o.b, o.w)]; }));
     for (const [i, j, k] of tris) m.tris.push([copy.get(i)!, copy.get(j)!, copy.get(k)!, BODY_PARTS.indexOf(part)]);
   }
   if (s.hair > 0) {
-    // Hair: a cap over the top, back and sides of the head, the face and ears left free, and a mass hanging down the back.
-    shell('hair', ['head'], 0.8, ([, y, z]) => {
+    // Long hair, as in the reference: a thick cap over the head with a fringe low on the forehead and the ears covered, a mass
+    // down the back wider than the head at the shoulders, and a lock each side framing the face down to the chest.
+    const first = m.verts.length;
+    shell('hair', ['head', 'ear'], 1, ([, y, z]) => {
       const dy = (y - hc[1]) / s.head.ry, dz = (z - hc[2]) / s.head.rz;
-      return dy > 0.35 || dz < -0.2 || (dz < 0.2 && dy > -0.3);
+      return dy > 0.5 || dz < 0.3;
     });
-    const back = ch.o[2] - hd - 1;
-    tube('hair', [0, 0.35, 0.7, 1].map((t) => ({
-      c: [hc[0], hc[1] - s.head.ry * 0.2 - t * s.hair, hc[2] - s.head.rz * 0.5 + t * (back - hc[2] + s.head.rz * 0.5)] as V,
-      u: [s.head.rx * (1 - 0.3 * t), 0, 0] as V, v: [0, 0, s.head.rz * 0.5 * (1 - t) + 1.2 * t] as V,
-      a: 'head' as Bone, b: 'chest' as Bone, w: Math.min(1, t * 1.5),
-    })));
+    const back = ch.o[2] - hd - 1.2;
+    const ring = (t: number, c: V, u: number, v: number) => ({ c, u: [u, 0, 0] as V, v: [0, 0, v] as V, a: 'head' as Bone, b: 'chest' as Bone, w: Math.min(1, t * 1.5) });
+    tube('hair', [0, 0.2, 0.45, 0.7, 1].map((t, i) => ring(t,
+      [hc[0], hc[1] - s.head.ry * 0.1 - t * s.hair, hc[2] - s.head.rz * 0.4 + t * (back - hc[2] + s.head.rz * 0.4)],
+      s.head.rx * [1.05, 1.25, 1.2, 1.05, 0.8][i], [s.head.rz * 0.6, 2.8, 2.3, 1.8, 1.3][i])));
+    for (const e of [1, -1]) {
+      const top: V = [hc[0] + e * s.head.rx * 1.05, hc[1] - s.head.ry * 0.1, hc[2]];
+      const end: V = [e * (hw - 0.5), top[1] - s.hair * 0.55, ch.o[2] + hd * 0.7];
+      tube('hair', [0, 0.5, 1].map((t, i) => ring(t * 0.8, mix(top, end, t), [2, 1.8, 1.2][i], [1.8, 1.4, 1][i])));
+    }
+    // Curls: every hair vertex pushed a little at random, the same on both sides of the body so the figure stays symmetric.
+    for (let v = first; v < m.verts.length; v++) {
+      // A vertex on the middle line stays on it.
+      const p = m.verts[v].p, side = Math.abs(p[0]) < 1e-6 ? 0 : Math.sign(p[0]);
+      const r = (k: number) => noise([Math.abs(p[0]), p[1], p[2]], k) - 0.5;
+      m.verts[v].p = [p[0] + side * r(1) * 1.2, p[1] + r(2) * 1.2, p[2] + r(3) * 1.2];
+    }
   }
   return m;
 }
@@ -290,7 +314,7 @@ export function meshFaces(pose: Pose, angle: number, shape: BodyShape = DEFAULT_
 function rasterise(pose: Pose, angle: number, shape: BodyShape, sides: number, smooth: boolean, only: Set<BodyPart> | undefined, scale: number,
   area: { x: number; y: number; w: number; h: number }, put: (at: number, lit: number, part: number, face: Cell | null) => void, face?: Stamp): void {
   const { mesh, screen, normals, faceNormal, front, toViewer } = posedMesh(pose, angle, shape, sides);
-  const HEAD = BODY_PARTS.indexOf('head');
+  const HEAD = BODY_PARTS.indexOf('head'), HAIR = BODY_PARTS.indexOf('hair');
   // Clothes are cut by where a pixel lies on the body standing (its bind position, blended across the triangle), so hems run
   // pixel by pixel round the body rather than along triangle edges.
   const stand = frames(STAND, shape.spread), cl = shape.clothes;
@@ -322,7 +346,8 @@ function rasterise(pose: Pose, angle: number, shape: BodyShape, sides: number, s
       const w0 = ((B[0] - px) * (C[1] - py) - (B[1] - py) * (C[0] - px)) / tri;
       const w1 = ((C[0] - px) * (A[1] - py) - (C[1] - py) * (A[0] - px)) / tri;
       const w2 = 1 - w0 - w1;
-      if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+      // A pixel on an edge counts as inside, give or take a rounding error, so mirrored edges cover mirrored pixels.
+      if (w0 < -1e-9 || w1 < -1e-9 || w2 < -1e-9) continue;
       const d = w0 * A[2] + w1 * B[2] + w2 * C[2];
       const at = y * W + x;
       if (d <= depth[at]) continue;
@@ -331,7 +356,10 @@ function rasterise(pose: Pose, angle: number, shape: BodyShape, sides: number, s
       // Seen from behind, a face's normal is turned to the viewer: what shows is always a front.
       if (dot(n, toViewer) < 0) n = [-n[0], -n[1], -n[2]];
       const cell = part === HEAD ? faceAt(plus(plus(plus([0, 0, 0], mesh.verts[i].uv, w0), mesh.verts[j].uv, w1), mesh.verts[k].uv, w2)) : null;
-      put(at, dot(n, light), wear(part, w0 * mesh.verts[i].p[1] + w1 * mesh.verts[j].p[1] + w2 * mesh.verts[k].p[1]), cell);
+      const bind = plus(plus(plus([0, 0, 0], mesh.verts[i].p, w0), mesh.verts[j].p, w1), mesh.verts[k].p, w2);
+      // Hair shades in clumps, the curls' own light and shade, fixed to where they are on the hair so they move with it.
+      const lit = dot(n, light) + (part === HAIR ? (noise([Math.abs(bind[0]), bind[1], bind[2]], 7, 0.6) - 0.5) * 0.6 : 0);
+      put(at, lit, wear(part, bind[1]), cell);
     }
   });
 }

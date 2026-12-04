@@ -45,7 +45,7 @@ export const DEFAULT_SHAPE: BodyShape = {
   spread: 0.9,
   tilt: 10,
   clothes: { shirt: true, waist: 3, sleeve: 3, shorts: 3 },
-  hair: 12,
+  hair: 18,
   blend: 0.3,
   light: { up: 0.5, side: 0, shade: 0.2, lit: 0.75 },
 };
