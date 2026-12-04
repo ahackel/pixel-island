@@ -1,0 +1,822 @@
+{
+ "frames": {
+  "body-slim-f.head.back 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "body-slim-f.head.front 0": {
+   "frame": {
+    "x": 33,
+    "y": 0,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "body-slim-f.torso.back 0": {
+   "frame": {
+    "x": 99,
+    "y": 72,
+    "w": 21,
+    "h": 24
+   },
+   "duration": 100
+  },
+  "body-slim-f.torso.front 0": {
+   "frame": {
+    "x": 120,
+    "y": 72,
+    "w": 21,
+    "h": 24
+   },
+   "duration": 100
+  },
+  "body-slim-f.views.e.behind 0": {
+   "frame": {
+    "x": 141,
+    "y": 72,
+    "w": 21,
+    "h": 24
+   },
+   "duration": 100
+  },
+  "body-slim-f.views.e.head 0": {
+   "frame": {
+    "x": 66,
+    "y": 0,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "body-slim-f.views.n.behind 0": {
+   "frame": {
+    "x": 162,
+    "y": 72,
+    "w": 21,
+    "h": 24
+   },
+   "duration": 100
+  },
+  "body-slim-f.views.n.head 0": {
+   "frame": {
+    "x": 99,
+    "y": 0,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "body-slim-f.views.s.behind 0": {
+   "frame": {
+    "x": 183,
+    "y": 72,
+    "w": 21,
+    "h": 24
+   },
+   "duration": 100
+  },
+  "body-slim-f.views.s.head 0": {
+   "frame": {
+    "x": 132,
+    "y": 0,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "recipe-everyday-4.torso.back 0": {
+   "frame": {
+    "x": 204,
+    "y": 72,
+    "w": 21,
+    "h": 24
+   },
+   "duration": 100
+  },
+  "recipe-everyday-4.torso.front 0": {
+   "frame": {
+    "x": 225,
+    "y": 72,
+    "w": 21,
+    "h": 24
+   },
+   "duration": 100
+  },
+  "recipe-hair-loose-0.head.back 0": {
+   "frame": {
+    "x": 165,
+    "y": 0,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "recipe-hair-loose-0.head.front 0": {
+   "frame": {
+    "x": 198,
+    "y": 0,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "recipe-hair-loose-0.headbehind.front 0": {
+   "frame": {
+    "x": 0,
+    "y": 36,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "recipe-hair-loose-0.left.0.behind 0": {
+   "frame": {
+    "x": 33,
+    "y": 36,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "recipe-hair-loose-0.left.0.head 0": {
+   "frame": {
+    "x": 66,
+    "y": 36,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "recipe-hair-loose-0.left.3.head 0": {
+   "frame": {
+    "x": 99,
+    "y": 36,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "recipe-hair-loose-0.left.e.behind 0": {
+   "frame": {
+    "x": 132,
+    "y": 36,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "recipe-hair-loose-0.left.e.head 0": {
+   "frame": {
+    "x": 165,
+    "y": 36,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "recipe-hair-loose-0.views.e.behind 0": {
+   "frame": {
+    "x": 198,
+    "y": 36,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "recipe-hair-loose-0.views.e.head 0": {
+   "frame": {
+    "x": 0,
+    "y": 72,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "recipe-hair-loose-0.views.n.head 0": {
+   "frame": {
+    "x": 33,
+    "y": 72,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  },
+  "recipe-hair-loose-0.views.s.head 0": {
+   "frame": {
+    "x": 66,
+    "y": 72,
+    "w": 33,
+    "h": 36
+   },
+   "duration": 100
+  }
+ },
+ "meta": {
+  "app": "pixel-engine images",
+  "version": "1",
+  "image": "parts.png",
+  "format": "I8",
+  "size": {
+   "w": 246,
+   "h": 108
+  },
+  "palette": "game",
+  "frameTags": [
+   {
+    "name": "body-slim-f.head.back",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   },
+   {
+    "name": "body-slim-f.head.front",
+    "from": 1,
+    "to": 1,
+    "direction": "forward"
+   },
+   {
+    "name": "body-slim-f.torso.back",
+    "from": 2,
+    "to": 2,
+    "direction": "forward"
+   },
+   {
+    "name": "body-slim-f.torso.front",
+    "from": 3,
+    "to": 3,
+    "direction": "forward"
+   },
+   {
+    "name": "body-slim-f.views.e.behind",
+    "from": 4,
+    "to": 4,
+    "direction": "forward"
+   },
+   {
+    "name": "body-slim-f.views.e.head",
+    "from": 5,
+    "to": 5,
+    "direction": "forward"
+   },
+   {
+    "name": "body-slim-f.views.n.behind",
+    "from": 6,
+    "to": 6,
+    "direction": "forward"
+   },
+   {
+    "name": "body-slim-f.views.n.head",
+    "from": 7,
+    "to": 7,
+    "direction": "forward"
+   },
+   {
+    "name": "body-slim-f.views.s.behind",
+    "from": 8,
+    "to": 8,
+    "direction": "forward"
+   },
+   {
+    "name": "body-slim-f.views.s.head",
+    "from": 9,
+    "to": 9,
+    "direction": "forward"
+   },
+   {
+    "name": "recipe-everyday-4.torso.back",
+    "from": 10,
+    "to": 10,
+    "direction": "forward"
+   },
+   {
+    "name": "recipe-everyday-4.torso.front",
+    "from": 11,
+    "to": 11,
+    "direction": "forward"
+   },
+   {
+    "name": "recipe-hair-loose-0.head.back",
+    "from": 12,
+    "to": 12,
+    "direction": "forward"
+   },
+   {
+    "name": "recipe-hair-loose-0.head.front",
+    "from": 13,
+    "to": 13,
+    "direction": "forward"
+   },
+   {
+    "name": "recipe-hair-loose-0.headbehind.front",
+    "from": 14,
+    "to": 14,
+    "direction": "forward"
+   },
+   {
+    "name": "recipe-hair-loose-0.left.0.behind",
+    "from": 15,
+    "to": 15,
+    "direction": "forward"
+   },
+   {
+    "name": "recipe-hair-loose-0.left.0.head",
+    "from": 16,
+    "to": 16,
+    "direction": "forward"
+   },
+   {
+    "name": "recipe-hair-loose-0.left.3.head",
+    "from": 17,
+    "to": 17,
+    "direction": "forward"
+   },
+   {
+    "name": "recipe-hair-loose-0.left.e.behind",
+    "from": 18,
+    "to": 18,
+    "direction": "forward"
+   },
+   {
+    "name": "recipe-hair-loose-0.left.e.head",
+    "from": 19,
+    "to": 19,
+    "direction": "forward"
+   },
+   {
+    "name": "recipe-hair-loose-0.views.e.behind",
+    "from": 20,
+    "to": 20,
+    "direction": "forward"
+   },
+   {
+    "name": "recipe-hair-loose-0.views.e.head",
+    "from": 21,
+    "to": 21,
+    "direction": "forward"
+   },
+   {
+    "name": "recipe-hair-loose-0.views.n.head",
+    "from": 22,
+    "to": 22,
+    "direction": "forward"
+   },
+   {
+    "name": "recipe-hair-loose-0.views.s.head",
+    "from": 23,
+    "to": 23,
+    "direction": "forward"
+   }
+  ],
+  "slices": [
+   {
+    "name": "body-slim-f.head.back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "body-slim-f.head.front/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "body-slim-f.torso.back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "body-slim-f.torso.front/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "body-slim-f.views.e.behind/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "body-slim-f.views.e.head/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "body-slim-f.views.n.behind/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "body-slim-f.views.n.head/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "body-slim-f.views.s.behind/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "body-slim-f.views.s.head/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "recipe-everyday-4.torso.back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "recipe-everyday-4.torso.front/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "recipe-hair-loose-0.head.back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "recipe-hair-loose-0.head.front/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "recipe-hair-loose-0.headbehind.front/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "recipe-hair-loose-0.left.0.behind/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "recipe-hair-loose-0.left.0.head/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "recipe-hair-loose-0.left.3.head/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "recipe-hair-loose-0.left.e.behind/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "recipe-hair-loose-0.left.e.head/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "recipe-hair-loose-0.views.e.behind/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "recipe-hair-loose-0.views.e.head/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "recipe-hair-loose-0.views.n.head/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "recipe-hair-loose-0.views.s.head/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   }
+  ],
+  "names": {
+   "1": "skinC",
+   "2": "skinC-",
+   "3": "hairBrown",
+   "4": "hairBrown+",
+   "5": "wood",
+   "6": "tan",
+   "7": "tan-"
+  },
+  "images": {
+   "body-slim-f.head.back": {
+    "fps": 0,
+    "data": {}
+   },
+   "body-slim-f.head.front": {
+    "fps": 0,
+    "data": {}
+   },
+   "body-slim-f.torso.back": {
+    "fps": 0,
+    "data": {}
+   },
+   "body-slim-f.torso.front": {
+    "fps": 0,
+    "data": {}
+   },
+   "body-slim-f.views.e.behind": {
+    "fps": 0,
+    "data": {}
+   },
+   "body-slim-f.views.e.head": {
+    "fps": 0,
+    "data": {}
+   },
+   "body-slim-f.views.n.behind": {
+    "fps": 0,
+    "data": {}
+   },
+   "body-slim-f.views.n.head": {
+    "fps": 0,
+    "data": {}
+   },
+   "body-slim-f.views.s.behind": {
+    "fps": 0,
+    "data": {}
+   },
+   "body-slim-f.views.s.head": {
+    "fps": 0,
+    "data": {}
+   },
+   "recipe-everyday-4.torso.back": {
+    "fps": 0,
+    "data": {}
+   },
+   "recipe-everyday-4.torso.front": {
+    "fps": 0,
+    "data": {}
+   },
+   "recipe-hair-loose-0.head.back": {
+    "fps": 0,
+    "data": {}
+   },
+   "recipe-hair-loose-0.head.front": {
+    "fps": 0,
+    "data": {}
+   },
+   "recipe-hair-loose-0.headbehind.front": {
+    "fps": 0,
+    "data": {}
+   },
+   "recipe-hair-loose-0.left.0.behind": {
+    "fps": 0,
+    "data": {}
+   },
+   "recipe-hair-loose-0.left.0.head": {
+    "fps": 0,
+    "data": {}
+   },
+   "recipe-hair-loose-0.left.3.head": {
+    "fps": 0,
+    "data": {}
+   },
+   "recipe-hair-loose-0.left.e.behind": {
+    "fps": 0,
+    "data": {}
+   },
+   "recipe-hair-loose-0.left.e.head": {
+    "fps": 0,
+    "data": {}
+   },
+   "recipe-hair-loose-0.views.e.behind": {
+    "fps": 0,
+    "data": {}
+   },
+   "recipe-hair-loose-0.views.e.head": {
+    "fps": 0,
+    "data": {}
+   },
+   "recipe-hair-loose-0.views.n.head": {
+    "fps": 0,
+    "data": {}
+   },
+   "recipe-hair-loose-0.views.s.head": {
+    "fps": 0,
+    "data": {}
+   }
+  }
+ }
+}

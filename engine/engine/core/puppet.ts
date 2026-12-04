@@ -228,6 +228,11 @@ export interface Look {
   /** The bare head and its faces seen from the front, back and side. */
   views?: Partial<Record<OwnView, { head: Stamp; faces: Record<string, Stamp> }>>;
   items: Item[];
+  /**
+   * A painted bare torso (engine/character/body.ts), drawn in place of the rule-drawn block and under everything worn.
+   * Front, back and side get their own stamps, drawn as they are, not fitted to the build.
+   */
+  body?: StampPair & Partial<Record<OwnView, Stamp>>;
   /** A skeleton: thin limbs with a knob at each elbow and knee. */
   skeleton?: boolean;
 }
@@ -846,7 +851,8 @@ function drawFigure(look: Look, pose: Pose, facing: Facing, options: DrawOptions
   const tone = (cell: Cell, shade: boolean) => hexOf({ ...cell, shade: cell.shade || shade, light: shade ? false : cell.light });
   const layers: Layer[] = [];
   // Later slots cover earlier ones.
-  const ordered = SLOTS.flatMap((slot) => look.items.filter((i) => i.slot === slot));
+  const painted: Item | null = look.body ? { name: 'body', slot: 'top', torso: look.body, open: true } : null;
+  const ordered = [...(painted ? [painted] : []), ...SLOTS.flatMap((slot) => look.items.filter((i) => i.slot === slot))];
   const tool = ordered.find((i) => i.tool);
   // A short tool held up in one hand (a torch, a stick) would hide behind the arm, so it is drawn
   // in front of the arm with the hand over it; a long one shows past the head anyway.
@@ -988,9 +994,10 @@ function drawFigure(look: Look, pose: Pose, facing: Facing, options: DrawOptions
         // Side on the body shows its side: the near half of the 3/4 stamp is mirrored over its
         // front half, so a placket, buttons or a tie on the chest do not face the viewer.
         const profile = (stamp: Stamp): Stamp => stamp.map((row) => row.map((cell, c) => (c > TORSO_FRAME.ax ? row[2 * TORSO_FRAME.ax - c] ?? null : cell)));
-        const fit = fitted(own === 'E' ? profile(side(item.torso)) : side(item.torso), width);
+        const ownBody = item === painted && own ? look.body?.[own] : undefined;
+        const fit = ownBody ? { stamp: ownBody, ax: TORSO_FRAME.ax } : fitted(own === 'E' ? profile(side(item.torso)) : side(item.torso), width);
         let stamp = fit.stamp;
-        if (feminine) {
+        if (feminine && item !== painted) {
           // Clothing follows the waist, and gets a soft shadow under the chest.
           const first = fit.ax - half;
           stamp = stamp.map((row, r) => {
@@ -1495,7 +1502,7 @@ export interface Layout {
   handR: { x: number; y: number };
 }
 
-export function layoutOf(pose: Pose, facing: 0 | 3): Layout {
+export function layoutOf(pose: Pose, facing: View): Layout {
   const P = (v: Vec3) => {
     // Reported in body-window coordinates, the space the whole-sprite format is painted in.
     const p = project(v, facing);

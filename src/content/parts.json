@@ -1,0 +1,80 @@
+{
+ "body-slim-f": {
+  "head.front": {
+   "image": "body-slim-f.head.front"
+  },
+  "head.back": {
+   "image": "body-slim-f.head.back"
+  },
+  "views.S.head": {
+   "image": "body-slim-f.views.s.head"
+  },
+  "views.S.behind": {
+   "image": "body-slim-f.views.s.behind"
+  },
+  "views.N.head": {
+   "image": "body-slim-f.views.n.head"
+  },
+  "views.N.behind": {
+   "image": "body-slim-f.views.n.behind"
+  },
+  "views.E.head": {
+   "image": "body-slim-f.views.e.head"
+  },
+  "views.E.behind": {
+   "image": "body-slim-f.views.e.behind"
+  },
+  "torso.front": {
+   "image": "body-slim-f.torso.front"
+  },
+  "torso.back": {
+   "image": "body-slim-f.torso.back"
+  }
+ },
+ "recipe-hair-loose-0": {
+  "head.front": {
+   "image": "recipe-hair-loose-0.head.front"
+  },
+  "head.back": {
+   "image": "recipe-hair-loose-0.head.back"
+  },
+  "headBehind.front": {
+   "image": "recipe-hair-loose-0.headbehind.front"
+  },
+  "views.S.head": {
+   "image": "recipe-hair-loose-0.views.s.head"
+  },
+  "views.N.head": {
+   "image": "recipe-hair-loose-0.views.n.head"
+  },
+  "views.E.head": {
+   "image": "recipe-hair-loose-0.views.e.head"
+  },
+  "views.E.behind": {
+   "image": "recipe-hair-loose-0.views.e.behind"
+  },
+  "left.0.head": {
+   "image": "recipe-hair-loose-0.left.0.head"
+  },
+  "left.0.behind": {
+   "image": "recipe-hair-loose-0.left.0.behind"
+  },
+  "left.3.head": {
+   "image": "recipe-hair-loose-0.left.3.head"
+  },
+  "left.E.head": {
+   "image": "recipe-hair-loose-0.left.e.head"
+  },
+  "left.E.behind": {
+   "image": "recipe-hair-loose-0.left.e.behind"
+  }
+ },
+ "recipe-everyday-4": {
+  "torso.front": {
+   "image": "recipe-everyday-4.torso.front"
+  },
+  "torso.back": {
+   "image": "recipe-everyday-4.torso.back"
+  }
+ }
+}

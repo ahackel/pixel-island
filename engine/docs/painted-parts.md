@@ -44,14 +44,16 @@ filled. They stay painted item stamps (step 4).
 
 ## The test set
 
-Slim build, frame `f`, the girl from the AI target:
+Slim build, frame `f`, the girl from the AI target, in the wardrobe's own items:
 
-- the base head and face
-- long hair
+- the head and face: the head is drawn by code (`base.ts`), so it joins the bare body in step 2; the eyes, mouths and
+  brows are the `faces` sheet and can be painted now
+- long hair: Long wavy side part (`recipe-hair-loose-0`), the long hair the wardrobe has as an item (the
+  built-in `long` style is code)
 - the bare body
-- a tank top
-- shorts
-- one skirt
+- a tank top: Tank top (`recipe-tops-1`)
+- shorts: Knee-length shorts (`recipe-everyday-4`)
+- one skirt: Short two-tier leaf skirt (`sprite-leafskirt-2`)
 
 The skirt is in the set because it is the case the one idea does not cover.
 
@@ -66,16 +68,27 @@ whether to go on.
    Done when: every drawn view of the parts editor can show the target behind the puppet.
    **Done:** `python3 engine/scripts/reference.py <turnaround>` (from the game's root, needs Pillow) writes the game's
    `reference` sheet. The parts editor's eye button lays it over the figure, and the image editor shows it under a
-   part's stamp, lined up where that stamp sits on the standing figure. Left-hand stamps (`left.*`) show the original instead.
+   part's stamp, lined up where that stamp sits on the standing figure. Left-hand stamps (`left.*`) get the mirrored facing.
 
-1. **Paint what is paintable now** (content only). Paint over the head, the long hair (all views and
-   `headBehind`) and the tank top's torso stamp, with the target underneath.
-   Done when: the head and hair match the target. This also shows how much is left.
+1. **Paint what is paintable now** (content only). Paint over the long hair (every layer, `headBehind` and the
+   left-hand ones too), the tank top's and the shorts' torso stamps, and the faces if they need it, with the target
+   underneath. The parts editor's Body choice shows the figure as `f`, and its eye button the target over it.
+   Done when: the hair matches the target. This also shows how much is left.
 
-2. **A painted bare body** (engine). Add an optional painted torso per drawn view to the look: skin from
+2. **A painted bare body and head** (engine). Add an optional painted torso per drawn view to the look: skin from
    shoulders to hips in three tones, anchored on the chest like a top's stamp. Draw it in place of the rule
-   block wherever there is one, and keep the block otherwise. For the test: slim, frame `f`, 5 pictures.
-   Done when: the bare torso reads as a body (waist, chest, shading where parts meet).
+   block wherever there is one, and keep the block otherwise. The bare head gets the same: a painted head per view
+   in place of the code-drawn one, the face still laid on it. For the test: slim, frame `f`, 5 torsos and 5 heads.
+   Done when: the bare torso reads as a body (waist, chest, shading where parts meet) and the head as the target's.
+   **Built:** `engine/character/body.ts`. The parts editor lists Body (slim, m) and Body (slim, f) first. Each starts as the rule body frozen
+   (torso front and back, its own torsos for S, N and E, kept as `views.*.behind`; the head and its views), and is stored in
+   `parts.json` as `body-<build>-<frame>`. `lookOf` lays a painted one on (`Look.body`, drawn as an open torso, never fitted),
+   every skin pixel in the character's own skin. Laid on unpainted, it draws pixel for pixel as the rules do (`tests/body.test.ts`).
+   **Take from reference** (parts editor, Pixels) fills every layer of the picked item from the reference, in the item's own colour
+   with three tones by lightness. A body takes the reference's skin inside its own shape. A torso layer takes what is not skin or
+   hair inside its shape, in whole pieces. A head layer takes the colours mostly under it, wherever they reach. A layer where
+   too little is found stays as it was. First pass with this reference: the hair and shorts take well. The crop top shares its dark colours with
+   the hair, so the tank top stayed rule-drawn. The body is mostly under clothes and hair, so little of its own shows.
 
 3. **Limbs with volume, by rule** (engine). Give `drawLimb` three tones across the limb (light on the lit
    edge, base, shade on the far edge), a taper (wider at the shoulder and thigh), and knees and elbows. The

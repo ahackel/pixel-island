@@ -8,7 +8,8 @@ import { contentTracker, saveContent } from '../../engine/core/content.ts';
 import { editedItem, PARTS_FILE } from '../../engine/character/parts.ts';
 import './style.css';
 import { CATALOG, type Entry } from '../../engine/character/catalog.ts';
-import { baseLook, DEFAULT_FACE, facesFor, wear } from '../../engine/character/base.ts';
+import { baseLook, DEFAULT_FACE, facesFor, viewsFor, wear } from '../../engine/character/base.ts';
+import { bodyEntries, bodyId, withBody } from '../../engine/character/body.ts';
 import { copyItem, dropEdits, importPart, isEdited, layersOf, partFile, saveEdits, type Layer } from '../../engine/character/parts.ts';
 import { WEAR_MAX, weathered } from '../../engine/character/wear.ts';
 import { AUTHORED } from '../../engine/core/poses.ts';
@@ -16,7 +17,7 @@ import { BODY_WINDOW, CHARACTER_ORIGIN, drawCharacter, FACING_RING, SPRITE_H, SP
 import { withSunShadow } from '../../engine/world/island.ts';
 import { PALETTE, SKIN_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
 import { editPixels } from '../images/link.ts';
-import { referenceFrame } from '../images/underlay.ts';
+import { referenceFrame, takeFromReference } from '../images/underlay.ts';
 import { download, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
 import { box, choice, confirmDialog, filterToggles, library, pixelButton, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
 import { h, history, row, savePicture, section, snapButton, topBar, undoKeys, word, rangeInput } from '../../shared/shell.ts';
@@ -31,12 +32,14 @@ const SLOT_WORDS: Record<Slot, [string, string]> = {
 
 // ------------------------------------------------------------------ state
 
-interface Prefs { id: string; slot: Slot | 'all'; layer: string; facing: Facing; wear: number; skin: PaletteKey; hair: PaletteKey; reference?: boolean }
+interface Prefs { id: string; slot: Slot | 'all'; layer: string; facing: Facing; wear: number; skin: PaletteKey; hair: PaletteKey; reference?: boolean; frame?: 'm' | 'f' }
 const PREFS_KEY = 'pixel-parts-tool';
+/** The bare bodies first, then the wardrobe. */
+const ENTRIES = [...bodyEntries(), ...CATALOG];
 const prefs: Prefs = { id: CATALOG[0].id, slot: 'all', layer: '', facing: 4, wear: 0, skin: 'skinC', hair: 'hairBrown', ...readLocal<Partial<Prefs>>(PREFS_KEY, {}) };
-if (!CATALOG.some((e) => e.id === prefs.id)) prefs.id = CATALOG[0].id;
+if (!ENTRIES.some((e) => e.id === prefs.id)) prefs.id = CATALOG[0].id;
 const savePrefs = () => writeLocal(PREFS_KEY, prefs);
-const entry = (): Entry => CATALOG.find((e) => e.id === prefs.id)!;
+const entry = (): Entry => ENTRIES.find((e) => e.id === prefs.id)!;
 const originalOf = (e: Entry) => e.original ?? e.item;
 /** The item being painted: the entry's own, edited in place, and copied for drawing after every stroke. */
 let working: Item = copyItem(entry().item);
@@ -62,6 +65,8 @@ const undo = history(() => ({ id: prefs.id, item: working }), (v) => {
 function pick(id: string): void {
   prefs.id = id;
   prefs.layer = '';
+  // A body is seen in its own frame.
+  if (id.startsWith('body-')) prefs.frame = id.endsWith('-f') ? 'f' : 'm';
   working = copyItem(entry().item);
   shown = copyItem(working);
   savePrefs();
@@ -71,7 +76,13 @@ function pick(id: string): void {
 
 // ------------------------------------------------------------------ the figure
 
-const lookWith = (item: Item) => ({ ...wear(baseLook(prefs.skin, prefs.hair), weathered(item, prefs.wear)), faces: facesFor(prefs.skin, DEFAULT_FACE, prefs.hair, 'happy') });
+/** The figure wearing an item, on the painted body of its frame where one is painted; a body item is that body. */
+function lookWith(item: Item) {
+  const look = { ...baseLook(prefs.skin, prefs.hair), faces: facesFor(prefs.skin, DEFAULT_FACE, prefs.hair, 'happy'), views: viewsFor(prefs.skin, DEFAULT_FACE, prefs.hair, 'happy'), frame: prefs.frame ?? 'm' };
+  if (item.name === 'Body') return withBody(look, item);
+  const body = bodyEntries().find((b) => b.id === bodyId(look));
+  return wear(body && isEdited(body.id) ? withBody(look, body.item) : look, weathered(item, prefs.wear));
+}
 const big = h('canvas', { class: 'stage__sprite parts__big' });
 /** The picked side, large. */
 function drawFigures(): void {
@@ -125,7 +136,7 @@ function thumb(e: Entry): HTMLCanvasElement {
   });
 }
 /** The library's tiles: the items of the kind chosen; the search finds them by slot and "edited" too. */
-const libraryItems = () => CATALOG.filter((e) => prefs.slot === 'all' || e.slot === prefs.slot).map((e) => ({
+const libraryItems = () => ENTRIES.filter((e) => prefs.slot === 'all' || e.slot === prefs.slot).map((e) => ({
   id: e.id, picture: thumb(e), words: `${e.label} · ${L(...SLOT_WORDS[e.slot])}`, mark: isEdited(e.id) ? 'pencil' : undefined, find: `${e.slot} ${isEdited(e.id) ? 'edited' : ''}`,
 }));
 let shelf: Library | undefined;
@@ -152,6 +163,14 @@ function layerPanel(): (Node | string)[] {
         if (isEdited(e.id)) return;
         saveEdits(e.id, originalOf(e), working, true);
         e.original ??= e.item;
+      }),
+      referenceFrame(4) && pixelButton(L('Take from reference', 'Aus der Vorlage übernehmen'), { icon: 'pipette' }, () => {
+        // Every layer at once, lined up with the reference as its underlay is; undoable, saved with the project.
+        working = takeFromReference(working, originalOf(e));
+        store();
+        shown = copyItem(working);
+        undo.commit();
+        render();
       })),
     section(L('Original', 'Original'),
       h('p', { class: 'note' }, isEdited(e.id) ? L('Polished by hand.', 'Von Hand überarbeitet.') : L('As the rules made it.', 'Wie die Regeln es gemacht haben.')),
@@ -196,7 +215,7 @@ function renderBar(): void {
       { label: L('Import', 'Importieren'), icon: 'upload', run: () => void (async () => {
         try {
           const id = importPart(await pickFile());
-          const x = CATALOG.find((c) => c.id === id);
+          const x = ENTRIES.find((c) => c.id === id);
           if (x) { x.original ??= x.item; x.item = editedItem(id, x.original); }
           message = L('Imported; save to project to keep it.', 'Importiert; im Projekt speichern, um es zu behalten.');
           render();
@@ -226,7 +245,8 @@ function render(): void {
   wearInput.addEventListener('input', () => { prefs.wear = Number(wearInput.value); savePrefs(); dirty = true; });
   under.replaceChildren(
     row(L('Wear', 'Abnutzung'), wearInput),
-    row(L('Skin', 'Haut'), choice(L('Skin', 'Haut'), SKIN_KEYS.map((k) => ({ id: k, color: PALETTE[k].base })), () => prefs.skin, (k) => { prefs.skin = k as PaletteKey; savePrefs(); thumbs.of('', () => h('canvas')); render(); }, 'colors', 44)));
+    row(L('Skin', 'Haut'), choice(L('Skin', 'Haut'), SKIN_KEYS.map((k) => ({ id: k, color: PALETTE[k].base })), () => prefs.skin, (k) => { prefs.skin = k as PaletteKey; savePrefs(); thumbs.of('', () => h('canvas')); render(); }, 'colors', 44)),
+    row(L('Body', 'Körper'), choice(L('Body', 'Körper'), [{ id: 'm', icon: 'male' }, { id: 'f', icon: 'female' }], () => prefs.frame ?? 'm', (k) => { prefs.frame = k as 'm' | 'f'; savePrefs(); render(); })));
   const scroll = panel.scrollTop;
   panel.replaceChildren(...layerPanel());
   panel.scrollTop = scroll;

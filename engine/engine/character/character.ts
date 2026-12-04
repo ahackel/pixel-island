@@ -11,6 +11,7 @@ import { BUILDS, type Item, type Look, type Slot } from '../core/puppet.ts';
 import { newId } from '../../shared/files.ts';
 import { readContent, writeContent } from '../core/content.ts';
 import { BONE, boneHead, PELVIS, RIBS, skullFaces } from './skeleton.ts';
+import { paintedBody } from './body.ts';
 import { WEAR_MAX, weathered, type Wear } from './wear.ts';
 
 export { download, newId, pickFile } from '../../shared/files.ts';
@@ -169,7 +170,7 @@ export function lookOf(source: State, underwear = true): Look {
     if (underwear && !source.worn.top && source.frame === 'f') items.push(UNDERTOP);
   }
   const views = viewsFor(source.skin, source.face, source.hairColor, source.mood);
-  return {
+  return paintedBody({
     skeleton: bones,
     skin: source.skin,
     build: BUILDS.find((b) => b.id === source.build),
@@ -179,7 +180,7 @@ export function lookOf(source: State, underwear = true): Look {
     ...(source.face.glasses ? { glasses: source.face.glassesColor ?? 'black' } : {}),
     views: bones ? Object.fromEntries(Object.entries(views).map(([k, v]) => [k, { head: boneHead(v.head), faces: skullFaces(v.faces, boneHead(v.head)) }])) : views,
     items,
-  };
+  });
 }
 
 

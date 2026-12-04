@@ -4,15 +4,17 @@
 import { picture, sheet, type Img } from '../../engine/core/images.ts';
 import { BODY_WINDOW, drawCharacter, SPRITE_H, SPRITE_W, type Facing, type Item } from '../../engine/core/puppet.ts';
 import { STAND } from '../../engine/core/poses.ts';
-import { baseLook, FACE_REGIONS, headRows, wear, type FaceView } from '../../engine/character/base.ts';
-import { hexOf, PALETTE } from '../../engine/core/palette.ts';
+import { baseLook, FACE_REGIONS, headRows, viewsFor, wear, type FaceView } from '../../engine/character/base.ts';
+import { hexOf, PALETTE, type Cell } from '../../engine/core/palette.ts';
 import { artImages } from '../../engine/core/content.ts';
-import { freeze, gridsOf, type Art, type Grid } from '../../engine/core/stamp.ts';
+import { cellForHex, freeze, gridsOf, type Art, type Grid } from '../../engine/core/stamp.ts';
 import { generatedViews, propKind, PROPS_FILE } from '../../engine/world/prop.ts';
 import { edgeKindOf, wallKinds, WALLS_FILE } from '../../engine/world/building/walls.ts';
 import { freezeWall } from '../../engine/world/building/pieces/painted-wall.ts';
 import { LEVEL_PX } from '../../engine/world/terrain.ts';
 import { CATALOG } from '../../engine/character/catalog.ts';
+import { copyItem } from '../../engine/character/parts.ts';
+import { bodyEntries, withBody } from '../../engine/character/body.ts';
 import { layersOf, PARTS_FILE } from '../../engine/character/parts.ts';
 
 /** A line over the canvas, in image pixels of one frame. */
@@ -89,7 +91,7 @@ export function underlayOf(sheet: string, img: Img): Underlay | null {
   if (sheet === 'parts') {
     // [item id, layer key]: the reference where the layer lands on the figure, else the layer as the rules made it.
     const [id, key] = pathOf(PARTS_FILE, img.name) ?? [];
-    const e = CATALOG.find((x) => x.id === id);
+    const e = [...bodyEntries(), ...CATALOG].find((x) => x.id === id);
     const original = e && (e.original ?? e.item);
     const g = original && layersOf(original).find((l) => l.key === key)?.get(original);
     if (!g) return null;
@@ -106,19 +108,28 @@ export function referenceFrame(facing: Facing): ((x: number, y: number) => strin
   return (x, y) => (x >= 0 && y >= 0 && x < p.w && y < p.h ? p.get(x, y) : null);
 }
 
-/** The facing each layer of the drawn views is seen in. shortcut: the left-hand stamps (`left.*`) get none; add them if they are painted. */
+/** The facing each layer is seen in; a left-hand stamp (`left.*`) is that facing drawn as its right-hand twin and mirrored. */
 const LAYER_FACING: Record<string, Facing> = { front: 0, back: 3, S: 4, N: 6, E: 7 };
+const LEFT_FACING: Record<string, Facing> = { 0: 1, 3: 2, E: 5 };
 
 /**
- * The reference under a stamp: where the stamp lands on the standing figure is found by trying every offset and keeping
- * the one where most of its cells show in their own colour, and the reference is drawn through that offset.
+ * The reference under a stamp, as a lookup in the stamp's own cells: where the stamp lands on the standing figure is found by
+ * trying every offset and keeping the one where most of its cells show in their own colour.
  */
-function referenceUnder(item: Item, key: string, stamp: Grid): Underlay['draw'] | null {
+const layerFacing = (key: string): Facing | undefined => {
   const parts = key.split('.');
-  const facing = parts[0] === 'left' ? undefined : LAYER_FACING[parts[0] === 'views' ? parts[1] : parts[parts.length - 1]];
-  const ref = facing === undefined ? null : referenceFrame(facing);
-  if (!ref || facing === undefined) return null;
-  const figure = drawCharacter(wear(baseLook(), item), STAND, facing);
+  return parts[0] === 'left' ? LEFT_FACING[parts[1]] : LAYER_FACING[parts[0] === 'views' ? parts[1] : parts[parts.length - 1]];
+};
+function referenceAt(item: Item, key: string, stamp: Grid): ((x: number, y: number) => string | null) | null {
+  const left = key.startsWith('left.');
+  const facing = layerFacing(key);
+  const frame = facing === undefined ? null : referenceFrame(facing);
+  if (!frame || facing === undefined || !stamp[0]?.length) return null;
+  // Mirrored about the character's centre line, as Sprite.mirrored does: column x becomes SPRITE_W - x.
+  const ref = left ? (x: number, y: number) => frame(SPRITE_W - 2 * BODY_WINDOW.x - x, y) : frame;
+  const bare = { ...baseLook('skinC'), views: viewsFor('skinC') };
+  const drawn = drawCharacter(item.name === 'Body' ? withBody(bare, item) : wear(bare, item), STAND, facing);
+  const figure = left ? drawn.mirrored() : drawn;
   const cells = stamp.flatMap((row, y) => row.flatMap((c, x) => (c ? [{ x, y, hex: hexOf(c).toLowerCase() }] : [])));
   let best = { n: 0, dx: 0, dy: 0 };
   for (let dy = -stamp.length; dy < SPRITE_H; dy++) for (let dx = -stamp[0].length; dx < SPRITE_W; dx++) {
@@ -127,11 +138,92 @@ function referenceUnder(item: Item, key: string, stamp: Grid): Underlay['draw'] 
     if (n > best.n) best = { n, dx, dy };
   }
   if (best.n < cells.length / 4) return null; // not found on the figure: nothing to line up with
-  const at = (x: number, y: number) => ref(x + best.dx - BODY_WINDOW.x, y + best.dy - BODY_WINDOW.y);
-  return (ctx, left) => {
+  return (x, y) => ref(x + best.dx - BODY_WINDOW.x, y + best.dy - BODY_WINDOW.y);
+}
+
+function referenceUnder(item: Item, key: string, stamp: Grid): Underlay['draw'] | null {
+  const at = referenceAt(item, key, stamp);
+  return at && ((ctx, left) => {
     for (let y = 0; y < stamp.length; y++) for (let x = 0; x < stamp[0].length; x++) {
       const c = at(x, y);
       if (c) { ctx.fillStyle = c; ctx.fillRect(left + x, y, 1, 1); }
     }
-  };
+  });
+}
+
+const isSkin = (c: Cell | null) => !!c && c.key.startsWith('skin');
+/** The reference's hair colours in a facing: keys of eight or more cells on the head (the frame's top 15 rows), not skin. */
+function hairKeys(facing: Facing): Set<string> {
+  const frame = referenceFrame(facing)!;
+  const count = new Map<string, number>();
+  for (let y = 0; y < 15; y++) for (let x = 0; x < BODY_WINDOW.w; x++) {
+    const c = cellForHex(frame(x, y));
+    if (c && !isSkin(c)) count.set(c.key, (count.get(c.key) ?? 0) + 1);
+  }
+  return new Set([...count].filter(([, n]) => n >= 8).map(([k]) => k));
+}
+const luma = (hex: string) => 2 * parseInt(hex.slice(1, 3), 16) + 4 * parseInt(hex.slice(3, 5), 16) + parseInt(hex.slice(5, 7), 16);
+
+/**
+ * An item with its stamps taken from the reference, lined up as the underlay is, in the layer's own main colour and toned by
+ * how light the reference is there (the darkest quarter shade, the lightest sixth light), so it stays recolourable. A layer
+ * where too little is found (under a tenth of its pixels) stays as it was.
+ * - a body takes the reference's skin inside its own shape;
+ * - a torso layer takes what is not skin inside its own shape, in whole pieces that lie on it (a top: that reach its first
+ *   rows, so it does not take the shorts below a bare midriff);
+ * - a head layer takes the reference's colours that lie mostly under it (each a tenth of its cells or more), wherever
+ *   they reach in the stamp, in whole pieces that touch it. Specks under five pixels go.
+ */
+export function takeFromReference(item: Item, original: Item): Item {
+  const out = copyItem(item);
+  const body = item.name === 'Body';
+  for (const layer of layersOf(out)) {
+    const was = layer.get(original);
+    const at = was && referenceAt(original, layer.key, was);
+    if (!was || !at) continue;
+    const ref = (x: number, y: number) => cellForHex(at(x, y));
+    const torso = layer.key.startsWith('torso.');
+    let wanted: (x: number, y: number) => boolean;
+    if (body) wanted = (x, y) => !!was[y][x] && isSkin(ref(x, y));
+    else if (torso) {
+      const hair = hairKeys(layerFacing(layer.key)!);
+      wanted = (x, y) => !!was[y][x] && !!ref(x, y) && !isSkin(ref(x, y)) && !hair.has(ref(x, y)!.key);
+    }
+    else {
+      const count = new Map<string, number>();
+      const n = was.flat().filter(Boolean).length;
+      was.forEach((row, y) => row.forEach((c, x) => { const r = ref(x, y); if (c && r && !isSkin(r)) count.set(r.key, (count.get(r.key) ?? 0) + 1); }));
+      const family = new Set([...count].filter(([, k]) => k >= n / 10).map(([key]) => key));
+      wanted = (x, y) => family.has(ref(x, y)?.key ?? '');
+    }
+    const main = [...was.flat().reduce((m, c) => (c ? m.set(c.key, (m.get(c.key) ?? 0) + 1) : m), new Map<string, number>())].sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (!main) continue;
+    const first = was.findIndex((row) => row.some(Boolean));
+    const anchor = (x: number, y: number) => !!was[y][x] && (body || item.slot !== 'top' || !torso || y <= first + 2);
+    // Whole pieces only.
+    const keep = was.map((row) => row.map(() => false));
+    const seen = was.map((row) => row.map(() => false));
+    was.forEach((row, y) => row.forEach((_, x) => {
+      if (seen[y][x] || !wanted(x, y)) return;
+      const piece: [number, number][] = [[x, y]];
+      seen[y][x] = true;
+      for (let i = 0; i < piece.length; i++) {
+        const [px, py] = piece[i];
+        for (const [nx, ny] of [[px + 1, py], [px - 1, py], [px, py + 1], [px, py - 1]]) {
+          if (ny >= 0 && ny < was.length && nx >= 0 && nx < row.length && !seen[ny][nx] && wanted(nx, ny)) { seen[ny][nx] = true; piece.push([nx, ny]); }
+        }
+      }
+      if ((piece.length >= 5 || body) && piece.some(([px, py]) => anchor(px, py))) for (const [px, py] of piece) keep[py][px] = true;
+    }));
+    // Found too little of it: the layer stays as it was.
+    const kept = keep.flat().filter(Boolean).length;
+    if (!body && kept < was.flat().filter(Boolean).length / 10) continue;
+    // Shade the darkest quarter of what was taken, light the lightest sixth, by how light the reference is there.
+    const lumas = keep.flatMap((row, y) => row.flatMap((k, x) => (k ? [luma(at(x, y)!)] : []))).sort((a, b) => a - b);
+    const [dark, bright] = [lumas[Math.floor(lumas.length / 4)], lumas[Math.floor((lumas.length * 5) / 6)]];
+    const tone = (h: string): Cell => ({ key: main as Cell['key'], shade: luma(h) < dark, light: luma(h) > bright });
+    // A body keeps its own pixels where the reference shows no skin (under clothes and hair).
+    layer.set(out, was.map((row, y) => row.map((c, x) => (keep[y][x] ? tone(at(x, y)!) : body ? c : null))));
+  }
+  return out;
 }
