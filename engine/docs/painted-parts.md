@@ -1,0 +1,128 @@
+# Painted parts in the puppet — plan
+
+Goal: characters as good as an AI-made turnaround (shaded volumes, anatomy, hair in curls), while keeping
+the wardrobe, the poses and the 3-tone palette. Not a new system: paint more of what the puppet already
+draws, and let rules keep doing what they do well (placing, posing, colour swaps, wear).
+
+## Decisions
+
+- **Painting is done by hand**, or with an image AI used manually, then cleaned up by hand. No AI service in
+  the pipeline: PixelLab was tried and did not give usable results.
+- **All three builds (thin, slim, sturdy) have to be supported in the end.** The test uses one build only.
+- **The test is small**: the slim build and a handful of assets (below). Roll-out comes after a yes.
+
+## What we know
+
+- **Size and palette are not the limit.** An AI turnaround downscaled to its real grid is 20×40 cells, the
+  same height as our puppet (41). Snapped to our 62 colours it keeps its quality; only skin gets patchy
+  (`art-test/target/downscale-8x.png`). The gap is the drawing.
+- **An outline does not help** (PixelLab test, `art-test/character/comparison-8x.png`).
+- **Shipped games** (Stardew, Habbo, Mana Seed, LPC; `reports/Pixel art pipelines beyond ours.md`) paint
+  the body and paint each item per facing; rules only place and recolour. Nobody rotates pixel parts.
+- **What the puppet has** (`engine/core/puppet.ts`):
+  - Head items are already painted stamps per view (`head`, `headBehind`, own `views` S/N/E, `left`), placed rigidly on the neck.
+  - Tops are a rigid torso stamp, front and back only (`torso: StampPair`); straight views are derived.
+  - A torso stamp's rows below the hips are a skirt. Each row is stretched towards the knee that swings out, so the hem follows the stride.
+  - Torso stamps are drawn for the slim build and fitted to the others by repeating or dropping a column each side of the middle (`fitted`).
+  - The bare torso is a rule-drawn block with one shaded side.
+  - Arms and legs are rule-drawn strips (`drawLimb`), coloured along their length (`arm`, `leg`) with one shaded edge.
+  - The parts editor (`tools/parts`, `engine/character/parts.ts`) already paints over any stamp of any item, with onion skins (`tools/images/underlay.ts`).
+
+So head and hair can be painted today. The flat look comes mostly from the bare body and the limbs, which
+nothing lets us paint.
+
+## The one idea, and where it stops
+
+**Painted shapes carry the tone, items carry the colour.** A palette cell is a colour key plus a tone
+(base, shade, light). A body part is painted in skin, in all three tones. Clothing on it keeps each pixel's
+painted tone and swaps only the key, as a sleeve does in Stardew. One painted arm then serves every shirt,
+skin colour and wear, and no item needs painted limbs.
+
+This covers what follows the body: sleeves, trousers, shorts, leggings, fitted tops. **It does not cover
+skirts and dresses.** They hang from the hips with a shape of their own, and the gap between the legs is
+filled. They stay painted item stamps (step 4).
+
+## The test set
+
+Slim build, frame `f`, the girl from the AI target:
+
+- the base head and face
+- long hair
+- the bare body
+- a tank top
+- shorts
+- one skirt
+
+The skirt is in the set because it is the case the one idea does not cover.
+
+## Steps
+
+Each step ends with the girl beside her AI target, in all eight facings and in the walk. The user decides
+whether to go on.
+
+0. **Target as underlay** (script, no engine change). Snap an AI turnaround to the palette, cut it into the
+   five drawn views, line each up with the puppet's standing pose, and save it where the image editor shows
+   underlays. The downscale script already does the snapping.
+   Done when: every drawn view of the parts editor can show the target behind the puppet.
+   **Done:** `python3 engine/scripts/reference.py <turnaround>` (from the game's root, needs Pillow) writes the game's
+   `reference` sheet. The parts editor's eye button lays it over the figure, and the image editor shows it under a
+   part's stamp, lined up where that stamp sits on the standing figure. Left-hand stamps (`left.*`) show the original instead.
+
+1. **Paint what is paintable now** (content only). Paint over the head, the long hair (all views and
+   `headBehind`) and the tank top's torso stamp, with the target underneath.
+   Done when: the head and hair match the target. This also shows how much is left.
+
+2. **A painted bare body** (engine). Add an optional painted torso per drawn view to the look: skin from
+   shoulders to hips in three tones, anchored on the chest like a top's stamp. Draw it in place of the rule
+   block wherever there is one, and keep the block otherwise. For the test: slim, frame `f`, 5 pictures.
+   Done when: the bare torso reads as a body (waist, chest, shading where parts meet).
+
+3. **Limbs with volume, by rule** (engine). Give `drawLimb` three tones across the limb (light on the lit
+   edge, base, shade on the far edge), a taper (wider at the shoulder and thigh), and knees and elbows. The
+   tank top and shorts keep these tones (the one idea).
+   Done when: arms and legs look round in all eight facings and in the walk.
+   Only if the rule falls short: **3b, painted limb segments.** Upper and lower arm and leg painted per view
+   at three angles (hanging, 45°, out), the pose picking the nearest. These are pre-drawn angles, never rotated pixels.
+
+4. **Skirts and dresses as painted stamps** (engine). Stretching rows towards the knees would smear painted
+   folds. Instead, a skirt gets painted **stride variants** per view (legs together, mid-step, full step),
+   and the pose picks the nearest by how far the knees have swung out, as 3b picks limb angles. Without
+   variants it falls back to today's stretching. For the test: one skirt, 5 views × 3 strides.
+   Done when: the skirt holds its folds in the walk and does not show the legs through it.
+
+## After the test: all builds
+
+Every painted body and every painted top or skirt multiplies by builds:
+- **Body:** 3 builds × 2 frames × 5 views = 30 pictures, paid once.
+- **Tops and skirts:** `fitted`'s column repeat may smear painted shading on thin and sturdy builds. Fit the
+  slim stamps by rule first, and paint a build's own stamp only where the fit looks wrong.
+- **Limbs:** the rule in step 3 already takes the build's limb width, so nothing to paint, unless 3b was needed.
+- **Straight views of tops:** torso stamps would need own `views` (S, N, E), as head items have. Add it only if
+  the derived straight views look wrong.
+
+Not planned: painting whole bodies per animation frame. Poses stay rule-driven unless the walk still looks
+stiff after steps 2–4.
+
+## Checks
+
+After each engine step:
+- `npm test` and `npm run build`, plus `(cd engine && npx tsc --noEmit -p .)` for `engine/ui` and `engine/tools`.
+- `npm run check:turntable` and `scripts/parts-check.mjs` in `engine/`, for every item in all five views.
+- The parts editor and the wardrobe by eye.
+
+Engine edits stay local patches until `/engine-promote`.
+
+## Cost of the test
+
+| Step | Code | Painting |
+|---|---|---|
+| 0 | one small script | — |
+| 1 | none | head, hair, top: about 15 stamps |
+| 2 | one optional stamp per view in the look, plus its draw and fallback | 5 torsos |
+| 3 | tones and taper in `drawLimb` | none (3b: about 60 small stamps) |
+| 4 | stride variants for skirt stamps, picked by stride | 15 skirt stamps |
+
+## Open question
+
+- **Skin tones:** skin was the one part that suffered on snapping. Is a fourth skin tone, or a second skin
+  ramp, acceptable in the palette? It can wait until step 2 shows whether three tones are enough.

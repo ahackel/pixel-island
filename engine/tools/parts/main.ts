@@ -12,10 +12,11 @@ import { baseLook, DEFAULT_FACE, facesFor, wear } from '../../engine/character/b
 import { copyItem, dropEdits, importPart, isEdited, layersOf, partFile, saveEdits, type Layer } from '../../engine/character/parts.ts';
 import { WEAR_MAX, weathered } from '../../engine/character/wear.ts';
 import { AUTHORED } from '../../engine/core/poses.ts';
-import { CHARACTER_ORIGIN, drawCharacter, FACING_RING, SPRITE_H, SPRITE_W, SLOTS, type Facing, type Item, type Slot } from '../../engine/core/puppet.ts';
+import { BODY_WINDOW, CHARACTER_ORIGIN, drawCharacter, FACING_RING, SPRITE_H, SPRITE_W, SLOTS, type Facing, type Item, type Slot } from '../../engine/core/puppet.ts';
 import { withSunShadow } from '../../engine/world/island.ts';
 import { PALETTE, SKIN_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
 import { editPixels } from '../images/link.ts';
+import { referenceFrame } from '../images/underlay.ts';
 import { download, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
 import { box, choice, confirmDialog, filterToggles, library, pixelButton, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
 import { h, history, row, savePicture, section, snapButton, topBar, undoKeys, word, rangeInput } from '../../shared/shell.ts';
@@ -30,7 +31,7 @@ const SLOT_WORDS: Record<Slot, [string, string]> = {
 
 // ------------------------------------------------------------------ state
 
-interface Prefs { id: string; slot: Slot | 'all'; layer: string; facing: Facing; wear: number; skin: PaletteKey; hair: PaletteKey }
+interface Prefs { id: string; slot: Slot | 'all'; layer: string; facing: Facing; wear: number; skin: PaletteKey; hair: PaletteKey; reference?: boolean }
 const PREFS_KEY = 'pixel-parts-tool';
 const prefs: Prefs = { id: CATALOG[0].id, slot: 'all', layer: '', facing: 4, wear: 0, skin: 'skinC', hair: 'hairBrown', ...readLocal<Partial<Prefs>>(PREFS_KEY, {}) };
 if (!CATALOG.some((e) => e.id === prefs.id)) prefs.id = CATALOG[0].id;
@@ -90,6 +91,16 @@ function drawFigures(): void {
     bi.data[o + 3] = hex.length === 9 ? parseInt(hex.slice(7, 9), 16) : 255;
   }
   bctx.putImageData(bi, 0, 0);
+  // The reference turnaround over the figure, half see-through, to compare and line up.
+  const ref = prefs.reference ? referenceFrame(prefs.facing) : null;
+  if (ref) {
+    bctx.globalAlpha = 0.5;
+    for (let y = 0; y < BODY_WINDOW.h; y++) for (let x = 0; x < BODY_WINDOW.w; x++) {
+      const c = ref(x, y);
+      if (c) { bctx.fillStyle = c; bctx.fillRect(BODY_WINDOW.x + x, BODY_WINDOW.y + y, 1, 1); }
+    }
+    bctx.globalAlpha = 1;
+  }
   big.style.width = big.style.height = `${SPRITE_W * 6}px`;
 }
 /** Turns the figure to the next side round, to the layer that side shows where the item has one. */
@@ -225,7 +236,13 @@ function render(): void {
 function mount(): void {
   document.documentElement.lang = currentLang();
   document.title = L('Parts', 'Teile');
-  stage.replaceChildren(big, stageTag, ...arrows, viewTools(snapButton(() => savePicture(big, entry().label))));
+  const refButton = referenceFrame(4) && pixelButton(L('Reference over the figure', 'Vorlage über der Figur'), { icon: 'eye', pressed: !!prefs.reference }, () => {
+    prefs.reference = !prefs.reference;
+    savePrefs();
+    mount();
+    dirty = true;
+  });
+  stage.replaceChildren(big, stageTag, ...arrows, viewTools(refButton, snapButton(() => savePicture(big, entry().label))));
   const slots = () => SLOTS.map((id) => ({ id, icon: SLOT_ICON[id], words: L(...SLOT_WORDS[id]) }));
   shelf = library({
     key: 'pixel-parts', label: word('search'), empty: word('nothing'), items: libraryItems, selected: () => prefs.id, pick,

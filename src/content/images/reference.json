@@ -1,0 +1,140 @@
+{
+ "frames": {
+  "reference 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 48
+   },
+   "duration": 100
+  },
+  "reference 1": {
+   "frame": {
+    "x": 32,
+    "y": 0,
+    "w": 32,
+    "h": 48
+   },
+   "duration": 100
+  },
+  "reference 2": {
+   "frame": {
+    "x": 64,
+    "y": 0,
+    "w": 32,
+    "h": 48
+   },
+   "duration": 100
+  },
+  "reference 3": {
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 32,
+    "h": 48
+   },
+   "duration": 100
+  },
+  "reference 4": {
+   "frame": {
+    "x": 128,
+    "y": 0,
+    "w": 32,
+    "h": 48
+   },
+   "duration": 100
+  },
+  "reference 5": {
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 32,
+    "h": 48
+   },
+   "duration": 100
+  },
+  "reference 6": {
+   "frame": {
+    "x": 192,
+    "y": 0,
+    "w": 32,
+    "h": 48
+   },
+   "duration": 100
+  },
+  "reference 7": {
+   "frame": {
+    "x": 224,
+    "y": 0,
+    "w": 32,
+    "h": 48
+   },
+   "duration": 100
+  }
+ },
+ "meta": {
+  "app": "pixel-engine images",
+  "version": "1",
+  "image": "reference.png",
+  "format": "I8",
+  "size": {
+   "w": 256,
+   "h": 48
+  },
+  "palette": "game",
+  "frameTags": [
+   {
+    "name": "reference",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ],
+  "slices": [],
+  "names": {
+   "1": "black",
+   "2": "navy",
+   "3": "brown-",
+   "4": "blue-",
+   "5": "blue",
+   "6": "neutral-",
+   "7": "warm-",
+   "8": "brown",
+   "9": "cool",
+   "10": "wood-",
+   "11": "brown+",
+   "12": "navy+",
+   "13": "neutral",
+   "14": "tan-",
+   "15": "sage",
+   "16": "orange-",
+   "17": "blue+",
+   "18": "warm",
+   "19": "cool+",
+   "20": "red-",
+   "21": "wood",
+   "22": "skin-",
+   "23": "yellow-",
+   "24": "neutral+",
+   "25": "warm+",
+   "26": "tan",
+   "27": "red",
+   "28": "skin",
+   "29": "red+",
+   "30": "wood+",
+   "31": "tan+",
+   "32": "cream",
+   "33": "cream+",
+   "34": "orange+",
+   "35": "skin+",
+   "36": "white+"
+  },
+  "images": {
+   "reference": {
+    "fps": 0,
+    "data": {}
+   }
+  }
+ }
+}
