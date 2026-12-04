@@ -90,13 +90,13 @@ const FORWARD_LIFT = 0.3536;
  */
 const SIDE_LIFT = 0.06;
 
-interface Point {
+export interface Point {
   x: number;
   y: number;
   depth: number;
 }
 
-function project(p: Vec3, facing: View): Point {
+export function project(p: Vec3, facing: View): Point {
   const f = FORWARD[facing];
   const r = RIGHT[facing];
   const forward = { x: (f[0] - f[1]) * 0.7071, down: f[0] + f[1] };
@@ -785,7 +785,7 @@ export function drawCharacter(look: Look, pose: Pose, facing: Facing, options: D
  * The same pose done the other way round: left and right swapped and the head turned the other
  * way. Drawn and then mirrored, it gives back the pose itself.
  */
-function mirroredPose(pose: Pose): Pose {
+export function mirroredPose(pose: Pose): Pose {
   const flip = (v: Vec3): Vec3 => [-v[0], v[1], v[2]];
   const out = { ...pose, hips: flip(pose.hips), chest: flip(pose.chest), neck: flip(pose.neck), look: pose.look ? -pose.look : pose.look, ...(pose.hair ? { hair: flip(pose.hair) } : {}) };
   for (const joint of ['shoulder', 'elbow', 'hand', 'hip', 'knee', 'foot'] as const) {

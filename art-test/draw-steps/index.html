@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a character is drawn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a workbench explainer, plain and exact, for the person who built the puppet.
+   IDEA: a slow replay of the puppet's own draw calls, like scrubbing an animation timeline.
+   PICTURE: the 32x48 body window at large scale, the current step lit, earlier steps dimmed.
+   COLOUR and TYPE: deep sea-teal ground, sand paper panels, coral accent; Pixelify Sans titles, Inter text.
+   LAYOUT: figure and slider left, the step list and its explanation right; stacks below 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#e9f1ef,#0d2a2e);--paper:light-dark(#fffaf0,#143a3f);--ink:light-dark(#17302f,#eaf4f1);--soft:light-dark(#5d7472,#9bb8b4);--line:light-dark(#cfdcd8,#24525a);--accent:#ff6b4a;--well:light-dark(#1c3d42,#081d20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:auto}
+h1{font:700 clamp(30px,4.5vw,46px)/1.05 'Pixelify Sans',Inter,sans-serif;margin:0 0 8px;text-wrap:balance}
+h2{font:700 22px/1.2 'Pixelify Sans',Inter,sans-serif;margin:0 0 6px}
+.lede{color:var(--soft);max-width:68ch;margin:0 0 18px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 22px;font-size:14px}
+.flow span{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:4px 10px}
+.flow b{color:var(--accent);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--well);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;align-items:center}
+canvas{image-rendering:pixelated;width:min(320px,80vw);aspect-ratio:2/3;display:block}
+.bar{display:flex;gap:8px;align-items:center;width:100%;color:#eaf4f1}
+.bar input[type=range]{flex:1;accent-color:var(--accent);height:44px}
+button,select{font:inherit;font-size:15px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 12px;cursor:pointer}
+.bar button{min-width:44px;background:#1f4a50;color:#eaf4f1;border-color:#2e636b}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.count{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.opts label{display:flex;flex-direction:column;font-size:13px;color:var(--soft);gap:2px}
+.check{flex-direction:row!important;align-items:center;gap:6px!important;font-size:15px!important;color:var(--ink)!important;min-height:44px;align-self:end}
+.now{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.now p{margin:0}.now .meta{color:var(--soft);font-size:14px;margin-top:6px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+ol button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;min-height:38px;border-color:transparent;background:transparent}
+ol button:hover{background:var(--paper)}
+ol button.on{background:var(--paper);border-color:var(--accent)}
+ol button.done{opacity:1}ol button.todo{opacity:.5}
+.sw{width:14px;height:14px;border-radius:3px;flex:none}
+.n{color:var(--soft);font-variant-numeric:tabular-nums;width:2ch;text-align:right;font-size:14px}
+.px{margin-left:auto;color:var(--soft);font-size:13px;white-space:nowrap}
+.note{color:var(--soft);font-size:13px;margin-top:18px}
+.sheet-head{display:flex;flex-wrap:wrap;gap:20px;align-items:end;justify-content:space-between;margin:8px 0 18px}
+.big{font:700 clamp(44px,7vw,72px)/1 'Pixelify Sans',Inter,sans-serif;color:var(--accent)}
+.big small{display:block;font:400 15px/1.4 Inter,sans-serif;color:var(--soft);margin-top:6px;max-width:42ch}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+th{color:var(--soft);font-weight:600}tfoot td{font-weight:600;border-top:2px solid var(--ink)}
+tr.sel td{background:var(--paper)}tbody tr{cursor:pointer}
+.view{margin:20px 0}.view h3{font:700 18px 'Pixelify Sans',Inter,sans-serif;margin:0 0 8px}
+.cells{display:flex;flex-wrap:wrap;gap:4px;background:var(--well);border-radius:10px;padding:10px}
+.cells canvas{width:64px;height:96px;aspect-ratio:auto;border-radius:3px;outline:2px solid transparent}
+.cells canvas.hit{outline-color:var(--accent);background:#1f4a50}.cells canvas.off{opacity:.25}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>How a character is drawn</h1>
+  <p class="lede">The puppet (<code>engine/core/puppet.ts</code>) draws every figure from rules and a few painted stamps, layer by layer, into a 64×64 sprite. Scrub through the draw calls below: each step is one part, in the order the pixels are set.</p>
+  <div class="flow" aria-label="Pipeline">
+    <span><b>Look</b> skin, build, frame, head stamps, faces, items</span>→
+    <span><b>Pose</b> 3D joints</span>→
+    <span><b>Facing</b> 0–7, drawn as 0, 3, S, N, E</span>→
+    <span>project joints</span>→
+    <span>layers sorted by depth</span>→
+    <span>draw</span>→
+    <span>mirror (1, 2, 5)</span>
+  </div>
+  <div class="grid">
+    <div class="stage">
+      <canvas id="cv" width="320" height="480" aria-label="The figure up to the current step"></canvas>
+      <div class="bar">
+        <button id="prev" aria-label="Previous step">◀</button>
+        <input id="slider" type="range" min="0" max="0" value="0" aria-label="Draw step">
+        <button id="next" aria-label="Next step">▶</button>
+        <button id="play" aria-label="Play">Play</button>
+      </div>
+      <div class="bar"><span class="count" id="count"></span></div>
+    </div>
+    <div>
+      <div class="opts">
+        <label>Look<select id="look">
+          <option value="dressed">Girl, dressed (rule body)</option>
+          <option value="painted">Girl, dressed (painted body)</option>
+          <option value="bare">Bare body</option>
+        </select></label>
+        <label>Pose<select id="pose"><option value="stand">Standing</option><option value="walk">Walk, frame 2</option></select></label>
+        <label>Facing<select id="facing"></select></label>
+        <label class="check"><input type="checkbox" id="dim" checked> Dim earlier steps</label>
+      </div>
+      <div class="now" aria-live="polite"><h2 id="title"></h2><p id="text"></p><p class="meta" id="meta"></p></div>
+      <ol id="list"></ol>
+      <p class="note">Recorded from the real renderer by <code>art-test/draw-steps/steps.mjs</code>, which logs every pixel <code>Sprite.set</code> writes; the part comes from the puppet's parts drawing. Slim build, frame f.</p>
+    </div>
+  </div>
+</main>
+<section class="band" id="sprites">
+  <h1>The sprites a bare body needs</h1>
+  <p class="lede">The slim build with no items, hair or face, drawn in every frame of every clip and the five drawn views, then every picture that comes out the same is counted once. Facings 1, 2 and 5 are mirrors and lying is the upright picture of view 0 or 3 turned a quarter, so neither needs pictures of its own.</p>
+  <div class="sheet-head">
+    <div class="big" id="total"></div>
+    <label class="opts" style="margin:0">Frame <select id="frame"><option value="f">f</option><option value="m">m</option></select></label>
+  </div>
+  <div class="scroll"><table><thead><tr><th>Clip</th><th>Frames</th><th>0</th><th>3</th><th>S</th><th>N</th><th>E</th></tr></thead><tbody id="tbody"></tbody><tfoot id="tfoot"></tfoot></table></div>
+  <p class="note">Each cell is the number of different pictures the clip has in that view. A clip's 15 breathing frames come out as one picture: the breath does not move a whole pixel. Pick a clip to light up its sprites below; a sprite shared by several clips (standing in idle, hold and the first frames of others) is painted once.</p>
+  <div id="views"></div>
+</section>
+<script>
+{
+const FACINGS = ['0 front right', '1 front left (mirror of 0)', '2 back left (mirror of 3)', '3 back right', '4 front (S)', '5 left (mirror of 7)', '6 back (N)', '7 right (E)'];
+const PART = {
+  legs: ['Legs and feet', '#3355ff', 'Each leg is a strip from hip to knee to foot (drawLimb), as wide as the build\'s leg. It is coloured along its length from the worn items\' leg strips (10 cells), skin where none covers it. The far leg is all in shade and one edge of each stays in shade, so it reads round. The foot is a block a pixel wider than the leg, in the shoes\' upper and sole. Legs come first: their layer depth is the knee minus 20.'],
+  torso: ['Bare torso', '#00aa44', 'A rule-drawn block from the chest joint to the hips, the build\'s width (2 wider face on, 2 narrower side on). The far side and a row under the chin are in shade. Frame f pulls the waist in by a pixel. A shaded spine hint from behind, a navel from the front, then the bust and belly profile in front 3/4 and side on. When any item is open (a painted body) the block is skipped.'],
+  clothes: ['Torso item', '#88dd00', 'A rigid stamp (21×24, drawn for the slim build) fitted to this build by repeating or dropping columns beside its middle. Each row goes where its body row went, so it leans with the body. Frame f clips it to the waist and shades it under the bust. Rows below the hips are a skirt, stretched towards the knee that swings out. Later slots cover earlier ones: bottom, shoes, top.'],
+  behind: ['Hair behind', '#ff66cc', 'The part of a head item that hangs behind the body (its headBehind stamp), drawn just before the torso when the figure faces the viewer, just after it from behind.'],
+  head: ['Head', '#ffcc99', 'The bare head: a painted stamp per view (33×36, anchored at the neck), the views S, N and E their own, the diagonals front and back. Placed rigidly on the neck joint, a row low so the neck ends on the shoulders. Ears the hair leaves free are warmed.'],
+  face: ['Face', '#000000', 'Eyes, brows and mouth from the faces sheet for the current mood, laid on the head. Not drawn from behind.'],
+  hair: ['Hair', '#aa00ff', 'The head item\'s stamp for this view, on the same anchor as the head. Hair below the ears lags behind in the walk; under a hat that covers the crown it is tucked.'],
+  hat: ['Hat', '#00dddd', 'A head item stamp on the head\'s anchor, after the hair.'],
+  beard: ['Beard', '#996600', 'A head item stamp; the features show through it.'],
+  workArm: ['Working arm', '#ff2222', 'Shoulder, elbow and hand projected from the pose; a strip coloured along its length by the sleeves, skin below them, then the hand. This hand holds the tool. Depth comes from the elbow, so an arm on the far side is drawn before the torso and the near one after.'],
+  freeArm: ['Free arm', '#ff9900', 'The other arm, drawn the same way. The far one is all in shade.'],
+  tool: ['Tool', '#888888', 'The held item, placed and turned at the working hand.'],
+  shadow: ['Shadow', '#444444', 'A shadow pixel.'],
+  mirror: ['Mirror', '#ff6b4a', 'This facing is not drawn on its own: its twin was drawn with the pose done the other way round, and now the whole picture is flipped about the centre line. The right hand stays the right hand.'],
+};
+const $ = (id) => document.getElementById(id);
+const cv = $('cv'), g = cv.getContext('2d');
+let data = null, steps = [], at = 0, timer = null;
+$('facing').innerHTML = FACINGS.map((f, i) => `<option value="${i}">${f}</option>`).join('');
+try { for (const k of ['look', 'pose', 'facing']) { const v = localStorage.getItem('drawsteps-' + k); if (v) $(k).value = v; } } catch {}
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const name = (s) => PART[s.part]?.[0] ?? s.part;
+
+function pick() {
+  const key = `${$('look').value}/${$('pose').value}/${$('facing').value}`;
+  steps = data[key].steps;
+  $('slider').max = steps.length - 1;
+  at = Math.min(at, steps.length - 1);
+  $('list').innerHTML = steps.map((s, i) => `<li><button data-i="${i}"><span class="n">${i + 1}</span><span class="sw" style="background:${PART[s.part]?.[1] ?? '#888'}"></span><span>${esc(name(s))}${s.item ? ` <small>· ${esc(s.item)}</small>` : ''}</span><span class="px">${s.px.length / 3 || ''}${s.px.length ? ' px' : ''}</span></button></li>`).join('');
+  try { for (const k of ['look', 'pose', 'facing']) localStorage.setItem('drawsteps-' + k, $(k).value); } catch {}
+  show(at);
+}
+
+function show(i) {
+  at = Math.max(0, Math.min(steps.length - 1, i));
+  $('slider').value = at;
+  const S = 10, W = 32, H = 48;
+  // Composite up to this step: each pixel remembers the step that set it last.
+  const pix = new Map();
+  const mirror = steps[at].part === 'mirror';
+  steps.slice(0, at + 1).forEach((s, si) => { for (let k = 0; k < s.px.length; k += 3) pix.set(s.px[k] + ',' + s.px[k + 1], [data.colors[s.px[k + 2]], si]); });
+  g.clearRect(0, 0, cv.width, cv.height);
+  g.fillStyle = '#081d20'; g.fillRect(0, 0, cv.width, cv.height);
+  g.strokeStyle = 'rgba(255,255,255,.05)';
+  for (let x = 0; x <= W; x++) { g.beginPath(); g.moveTo(x * S + .5, 0); g.lineTo(x * S + .5, H * S); g.stroke(); }
+  for (let y = 0; y <= H; y++) { g.beginPath(); g.moveTo(0, y * S + .5); g.lineTo(W * S, y * S + .5); g.stroke(); }
+  const dim = $('dim').checked && !mirror;
+  for (const [p, [c, si]] of pix) {
+    let [x, y] = p.split(',').map(Number);
+    if (mirror) x = 32 - x;
+    if (x < 0 || x >= W || y < 0 || y >= H) continue;
+    g.globalAlpha = dim && si !== at ? 0.3 : 1;
+    g.fillStyle = c; g.fillRect(x * S, y * S, S, S);
+  }
+  g.globalAlpha = 1;
+  // The current step's pixels get a coral outline.
+  if (!mirror && $('dim').checked) {
+    g.strokeStyle = '#ff6b4a'; g.lineWidth = 2;
+    const s = steps[at];
+    for (let k = 0; k < s.px.length; k += 3) if (pix.get(s.px[k] + ',' + s.px[k + 1])?.[1] === at) {
+      const x = s.px[k], y = s.px[k + 1];
+      for (const [dx, dy, x0, y0, x1, y1] of [[-1, 0, 0, 0, 0, 1], [1, 0, 1, 0, 1, 1], [0, -1, 0, 0, 1, 0], [0, 1, 0, 1, 1, 1]])
+        if (pix.get(x + dx + ',' + (y + dy))?.[1] !== at || !s.px.length) { g.beginPath(); g.moveTo((x + x0) * S, (y + y0) * S); g.lineTo((x + x1) * S, (y + y1) * S); g.stroke(); }
+    }
+  }
+  const s = steps[at];
+  $('title').textContent = `${at + 1}. ${name(s)}${s.item ? ' · ' + s.item : ''}`;
+  $('text').textContent = PART[s.part]?.[2] ?? '';
+  const covered = s.px.length / 3 - [...pix.values()].filter(([, si]) => si === at).length;
+  $('meta').textContent = s.part === 'mirror' ? `Drawn as facing ${data[`${$('look').value}/${$('pose').value}/${$('facing').value}`].drawn}, then flipped.` : `${s.px.length / 3} pixels set${covered > 0 ? `, ${covered} of them covered again later or in this step` : ''}.`;
+  $('count').textContent = `Step ${at + 1} of ${steps.length}`;
+  for (const b of $('list').querySelectorAll('button')) { const i = +b.dataset.i; b.className = i === at ? 'on' : i < at ? 'done' : 'todo'; }
+}
+
+function stop() { clearInterval(timer); timer = null; $('play').textContent = 'Play'; }
+$('play').onclick = () => {
+  if (timer) return stop();
+  if (at >= steps.length - 1) show(0);
+  $('play').textContent = 'Stop';
+  timer = setInterval(() => (at >= steps.length - 1 ? stop() : show(at + 1)), 900);
+};
+$('slider').oninput = (e) => { stop(); show(+e.target.value); };
+$('prev').onclick = () => { stop(); show(at - 1); };
+$('next').onclick = () => { stop(); show(at + 1); };
+$('list').onclick = (e) => { const b = e.target.closest('button'); if (b) { stop(); show(+b.dataset.i); } };
+$('dim').onchange = () => show(at);
+for (const k of ['look', 'pose', 'facing']) $(k).onchange = () => { stop(); at = 99; pick(); };
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') return;
+  if (e.key === 'ArrowLeft') { stop(); show(at - 1); } else if (e.key === 'ArrowRight') { stop(); show(at + 1); }
+});
+$('title').textContent = 'Loading the recorded draw calls…';
+fetch('steps.json').then((r) => r.json()).then((d) => { data = d; at = 99; pick(); }).catch(() => { $('title').textContent = 'Could not load steps.json.'; });
+// ---- the sprite sheet
+let sheet = null, chosen = null;
+const unrle = (r) => { const o = []; for (let i = 0; i < r.length; i += 2) for (let k = 0; k < r[i + 1]; k++) o.push(r[i]); return o; };
+function drawSheet() {
+  const fr = sheet.frames[$('frame').value], V = ['0', '3', 'S', 'N', 'E'];
+  const total = V.reduce((a, v) => a + fr.sprites[v].length, 0);
+  $('total').innerHTML = `${total}<small>pictures for one frame type: ${V.map((v) => `${fr.sprites[v].length} in ${v}`).join(', ')}.</small>`;
+  $('tbody').innerHTML = fr.clips.map((c, i) => `<tr data-i="${i}" class="${chosen === i ? 'sel' : ''}"><td>${esc(c.name)}${c.lie ? ' <small>(turned)</small>' : ''}</td><td>${c.frames}</td>${V.map((v) => `<td>${c.views[v] ? new Set(c.views[v]).size : '–'}</td>`).join('')}</tr>`).join('');
+  $('tfoot').innerHTML = `<tr><td>Distinct</td><td></td>${V.map((v) => `<td>${fr.sprites[v].length}</td>`).join('')}</tr>`;
+  $('views').innerHTML = V.map((v) => `<div class="view"><h3>View ${v}</h3><div class="cells" data-v="${v}"></div></div>`).join('');
+  for (const v of V) {
+    const box = document.querySelector(`.cells[data-v="${v}"]`);
+    const used = chosen === null ? null : new Set(fr.clips[chosen].views[v] ?? []);
+    fr.sprites[v].forEach((sp, i) => {
+      const c = document.createElement('canvas'); c.width = 32; c.height = 48; c.title = `${sp.from}${sp.lie ? ' (lying, turned)' : ''}`;
+      if (used) c.className = used.has(i) ? 'hit' : 'off';
+      const x = c.getContext('2d'), px = unrle(sp.px);
+      px.forEach((p, k) => { if (p) { x.fillStyle = sheet.colors[p - 1]; x.fillRect(k % 32, Math.floor(k / 32), 1, 1); } });
+      box.append(c);
+    });
+  }
+}
+$('frame').onchange = drawSheet;
+$('tbody').onclick = (e) => { const r = e.target.closest('tr'); if (!r) return; chosen = chosen === +r.dataset.i ? null : +r.dataset.i; drawSheet(); };
+fetch('sprites.json').then((r) => r.json()).then((d) => { sheet = d; drawSheet(); }).catch(() => { $('total').textContent = 'Could not load sprites.json.'; });
+}
+</script>
+</body>
+</html>

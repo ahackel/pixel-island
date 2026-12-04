@@ -1,0 +1,12 @@
+/* The body workshop, on the props tool's panes: the figure large, every facing and the part templates under it. */
+.body__stage { display: grid; place-items: center; padding: 0; overflow: hidden; }
+.body__big, .body__strip, .body__sheet canvas { image-rendering: pixelated; }
+.body__big { width: auto; height: auto; }
+.body__under { display: grid; gap: 8px; overflow-x: auto; }
+.body__strip { width: 512px; height: 192px; }
+.body__thumb { image-rendering: pixelated; width: 32px; height: 48px; }
+.body__sheet { display: grid; gap: 10px; }
+.body__group { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.body__label { width: 4.5em; font-size: 13px; }
+.body__figure { position: relative; line-height: 0; }
+.body__overlay { position: absolute; left: 0; top: 0; pointer-events: none; }

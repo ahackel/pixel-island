@@ -68,13 +68,15 @@ const mirrored = (spec: PoseSpec): PoseSpec => ({
 });
 
 // Walk: contact, down, passing, then the same on the other foot. Authored as key poses.
-// The body drops on the step and rises as the legs pass; arms swing against the legs. Strides are
-// kept short and knees only a little bent, as in hand-drawn walks this size: wider swings turn
-// the shins into long slanted runs, and a foot kicked up behind reads as a broken leg.
+// The body drops on the step and rises as the legs pass, leaning a little into the walk. Arms swing
+// against the legs, the one in front bent at the elbow and the one behind nearly straight, and
+// trail the legs: they are still on their way back when the legs pass. Knees give on the step and
+// fold as the free leg passes. Strides are kept short, as in hand-drawn walks this size: wider
+// swings turn the shins into long slanted runs, and a foot kicked up behind reads as a broken leg.
 const walkHalf: PoseSpec[] = [
-  { legR: { swing: 24, bend: 4 }, legL: { swing: -20, bend: 8 }, armL: { swing: 26, bend: 18 }, armR: { swing: -22, bend: 8 }, lean: 2 },
-  { bob: -1, legR: { swing: 12, bend: 12 }, legL: { swing: -20, bend: 14 }, armL: { swing: 16, bend: 14 }, armR: { swing: -14, bend: 8 }, lean: 3 },
-  { legR: { swing: -4 }, legL: { swing: 16, bend: 38 }, armL: { swing: -4, bend: 10 }, armR: { swing: 6, bend: 12 }, lean: 2 },
+  { legR: { swing: 24, bend: 8 }, legL: { swing: -20, bend: 16 }, armL: { swing: 32, bend: 40 }, armR: { swing: -26, bend: 12 }, lean: 6 },
+  { bob: -1, legR: { swing: 12, bend: 22 }, legL: { swing: -20, bend: 20 }, armL: { swing: 22, bend: 34 }, armR: { swing: -20, bend: 12 }, lean: 7 },
+  { legR: { swing: -4, bend: 6 }, legL: { swing: 16, bend: 50 }, armL: { swing: 4, bend: 22 }, armR: { swing: -2, bend: 16 }, lean: 6 },
 ];
 
 // Carry: both forearms held out in front, hands together at the waist, as under a box. The legs

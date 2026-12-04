@@ -1,9 +1,10 @@
 // The pages of the dev tools, for the pixel header's switcher. `icon` is a name of the pixel icon library (the icons sheet).
-export type ToolId = 'home' | 'wardrobe' | 'parts' | 'animals' | 'props' | 'objects' | 'flora' | 'walls' | 'particles' | 'scene' | 'images' | 'ui';
+export type ToolId = 'home' | 'wardrobe' | 'parts' | 'body' | 'animals' | 'props' | 'objects' | 'flora' | 'walls' | 'particles' | 'scene' | 'images' | 'ui';
 export const TOOLS: { id: ToolId; icon: string; name: string }[] = [
   { id: 'home', icon: 'home', name: 'Home' },
   { id: 'wardrobe', icon: 'clothes', name: 'Wardrobe' },
   { id: 'parts', icon: 'scissors', name: 'Parts' },
+  { id: 'body', icon: 'body', name: 'Body' },
   { id: 'animals', icon: 'paw', name: 'Animals' },
   { id: 'props', icon: 'tool', name: 'Props' },
   { id: 'objects', icon: 'chair', name: 'Objects' },

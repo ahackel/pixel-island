@@ -42,6 +42,19 @@ This covers what follows the body: sleeves, trousers, shorts, leggings, fitted t
 skirts and dresses.** They hang from the hips with a shape of their own, and the gap between the legs is
 filled. They stay painted item stamps (step 4).
 
+## Rules for painting
+
+From the test so far and from how shipped games do it (`reports/Pixel art pipelines beyond ours.md`):
+
+- **Paint what shows.** Clothes and hair cover most of the bare torso; Stardew keeps its base body rough for the same
+  reason. Spend the effort on the head, face, hair, arms and legs before polishing the body under a top.
+- **Keep the mannequin.** A painted body keeps the rule body's outline: the same widths at the shoulders, waist and hips.
+  Every top is fitted to those widths, so a body that drifts breaks every item drawn for it. Shade and shape inside the
+  outline, not past it.
+- **Light from the top or the front, never from one side.** Facings 1, 2 and 5 are their twins mirrored, so a highlight
+  painted on the left turns up on the right there. The rules shade the far side, which stays the far side when mirrored;
+  painted stamps have no such rule.
+
 ## The test set
 
 Slim build, frame `f`, the girl from the AI target, in the wardrobe's own items:

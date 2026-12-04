@@ -9,6 +9,7 @@ import { drawPlant, FRAMES, grow, type Raster } from '../engine/flora/flora.ts';
 import { FLORA } from '../engine/flora/flora-catalog.ts';
 import { middleOf, paintIsland, scatter, stamp, type Pixels, type Thing } from '../engine/world/island.ts';
 import { AUTHORED, type Clip } from '../engine/core/poses.ts';
+import { drawBody, toneAt } from '../engine/character/primitives.ts';
 import { CHARACTER_ORIGIN, drawCharacter, SPRITE_H, SPRITE_W, type Facing, type Look, type Sprite } from '../engine/core/puppet.ts';
 import { generateIsland, renderTerrain } from '../engine/world/terrain.ts';
 import { h, topBar, word, type ToolId } from '../shared/shell.ts';
@@ -40,6 +41,7 @@ const en = {
   'walls.short': 'Walls for huts, painted over by hand.',
   'particles.short': 'Sparks and the glow round a fire.',
   'parts.short': 'Touch up hats, hair and clothes.',
+  'body.short': 'Try ways of generating the bare body.',
   'things': 'My things',
   'things.note': 'Pick up where you left off.',
   'things.none': 'Things you make show up here.',
@@ -62,6 +64,7 @@ const de: Record<Key, string> = {
   'walls.short': 'Wände für Hütten, von Hand übermalt.',
   'particles.short': 'Funken und der Schein eines Feuers.',
   'parts.short': 'Bessere Hüte, Haare und Kleidung nach.',
+  'body.short': 'Probiere Wege, den nackten Körper zu erzeugen.',
   'things': 'Meine Sachen',
   'things.note': 'Mach weiter, wo du warst.',
   'things.none': 'Was du machst, erscheint hier.',
@@ -221,6 +224,12 @@ function partsPicture(): Pixels {
   const sprites = PARTS_CAST.map((look, n) => drawCharacter(look, AUTHORED.idle.frames[0], ([4, 0, 1] as Facing[])[n]));
   return row(sprites.map((s) => ({ get: (x: number, y: number) => s.get(x, y), w: SPRITE_W, h: SPRITE_H, foot: CHARACTER_ORIGIN })), [46, 86, 126], PARTS_SIZE);
 }
+/** The body workshop's primitive body, in its greys, from three sides. */
+function bodyPicture(): Pixels {
+  const GREY = { shade: '#4d4d4d', base: '#8c8c8c', light: '#cfcfcf' };
+  const sprites = ([4, 0, 7] as Facing[]).map((f) => { const p = drawBody(AUTHORED.idle.frames[0], f); return { get: (x: number, y: number) => { const t = toneAt(p, x, y); return t ? GREY[t] : null; }, w: SPRITE_W, h: SPRITE_H, foot: CHARACTER_ORIGIN }; });
+  return row(sprites, [46, 86, 126], PARTS_SIZE);
+}
 const sceneIsle = smallIsland(11, AUTHORED.wave, 1);
 
 // ------------------------------------------------------------------ page
@@ -233,6 +242,7 @@ const sceneCanvas = h('canvas', { class: 'tool__canvas', width: String(sceneIsle
 const propsCanvas = h('canvas', { class: 'tool__canvas', width: String(PROPS_SIZE.w), height: String(PROPS_SIZE.h) });
 const wallsImage = wallsPicture();
 const wallsCanvas = h('canvas', { class: 'tool__canvas', width: String(wallsImage.width), height: String(wallsImage.height) });
+const bodyCanvas = h('canvas', { class: 'tool__canvas', width: String(PARTS_SIZE.w), height: String(PARTS_SIZE.h) });
 const partsCanvas = h('canvas', { class: 'tool__canvas', width: String(PARTS_SIZE.w), height: String(PARTS_SIZE.h) });
 /** Sparks off a flame at night, the halo lighting the ground: a game's campfire if it has one, else the engine's sparks. */
 const sparksPreview = new ParticlePreview(64, 48);
@@ -326,6 +336,7 @@ function mount(): void {
         h('section', { class: 'tiles', 'aria-label': t('tools') },
           card('wardrobe', './tools/wardrobe/', castCanvas, 'cast'),
           card('parts', './tools/parts/', partsCanvas, 'cast'),
+          card('body', './tools/body/', bodyCanvas, 'cast'),
           card('animals', './tools/animals/', herdCanvas, 'cast'),
           card('props', './tools/props/', propsCanvas, 'cast'),
           card('objects', './tools/objects/', setCanvas, 'cast'),
@@ -381,5 +392,6 @@ const tick = (ms: number) => {
 };
 paint(wallsCanvas, wallsImage);
 paint(partsCanvas, partsPicture());
+paint(bodyCanvas, bodyPicture());
 requestAnimationFrame(tick);
 document.body.dataset.ready = '1';
