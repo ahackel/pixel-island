@@ -8,9 +8,10 @@ import { currentLang } from '../../shared/lang.ts';
 import { h, savePicture, snapButton, topBar, word } from '../../shared/shell.ts';
 import { box, choice, field, fields, library, numberField, pixelButton, section, slider, toggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
 import { PALETTE, PALETTE_KEYS, SKIN_KEYS, type PaletteKey, type Tone } from '../../engine/core/palette.ts';
-import { BODY_WINDOW as B, drawCharacter, FACING_NAMES, SPRITE_W, type Facing, type Pose } from '../../engine/core/puppet.ts';
+import { BODY_WINDOW as B, drawCharacter, FACING_NAMES, FACING_VIEWS, HEAD_FRAME, SPRITE_W, type Facing, type Pose, type Stamp } from '../../engine/core/puppet.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { baseLook, viewsFor } from '../../engine/character/base.ts';
+import { referenceFrame } from '../images/underlay.ts';
 import { drawMeshBody, FACING_ANGLE, meshFaces, meshShading } from '../../engine/character/mesh-body.ts';
 import { BODY_PARTS, DEFAULT_SHAPE, drawBody, partAt, toneAt, type BodyPart, type BodyPicture, type BodyShape } from '../../engine/character/primitives.ts';
 
@@ -22,39 +23,37 @@ type Colour = 'grey' | 'skin' | 'parts';
 type Generator = 'primitives' | 'mesh';
 /** `angle`: where the viewer stands round the body, in degrees (mesh-body.ts); the primitives and the puppet take the nearest facing. */
 /** `template`: how strongly the mesh itself shows over its pixels, 0 not at all. */
-/** `face`: the mood whose face-on face the mesh head wears, '' for none. */
-interface Prefs { clip: string; generator: Generator; angle: number; template: number; face: string; spin: boolean; sides: number; smooth: boolean; shape: BodyShape; colour: Colour; skin: PaletteKey; compare: boolean; play: boolean; zoom: number }
+/** `face`: the mood whose face the mesh and the puppet wear, '' for none. */
+interface Prefs { clip: string; generator: Generator; angle: number; template: number; reference: number; face: string; spin: boolean; sides: number; smooth: boolean; shape: BodyShape; colour: Colour; skin: PaletteKey; compare: boolean; play: boolean; zoom: number }
 const PREFS_KEY = 'pixel-body-tool';
-const prefs: Prefs = { clip: 'walk', generator: 'mesh', angle: 45, template: 0.5, face: 'neutral', spin: false, sides: 8, smooth: true, shape: structuredClone(DEFAULT_SHAPE), colour: 'grey', skin: 'skinB', compare: true, play: true, zoom: 6, ...readLocal<Partial<Prefs>>(PREFS_KEY, {}) };
+const prefs: Prefs = { clip: 'walk', generator: 'mesh', angle: 45, template: 0.5, reference: 0, face: 'neutral', spin: false, sides: 8, smooth: true, shape: structuredClone(DEFAULT_SHAPE), colour: 'grey', skin: 'skinB', compare: true, play: true, zoom: 6, ...readLocal<Partial<Prefs>>(PREFS_KEY, {}) };
 // Saved shapes from before a field was added take it from the default, one level down too.
 prefs.shape = Object.fromEntries(Object.entries(structuredClone(DEFAULT_SHAPE)).map(([k, v]) => [k, typeof v === 'object' ? { ...v, ...(prefs.shape as any)[k] } : (prefs.shape as any)[k] ?? v])) as BodyShape;
+if (prefs.face === 'reference') prefs.face = 'neutral';
 const savePrefs = () => writeLocal(PREFS_KEY, prefs);
 // Lying is the upright figure turned a quarter; the workshop shows bodies upright, so those clips are left out.
 const CLIPS = Object.entries(AUTHORED).filter(([, c]) => !c.frames[0].lie);
 if (!AUTHORED[prefs.clip] || AUTHORED[prefs.clip].frames[0].lie) prefs.clip = 'walk';
-/** Where the clip is, in frames: whole for the primitives and the puppet, in between for the mesh, which moves smoothly. */
+/** Where the clip is: its frame, the same for every generator and the puppet. */
 let frame = 0;
-// The puppet's face-on faces (the S view's), one per mood; any skin, the face's skin pixels take the head's.
-const FACES = viewsFor('skinB').S?.faces ?? baseLook('skinB').faces;
-const faceStamp = () => (prefs.face ? FACES[prefs.face] ?? FACES.neutral : undefined);
-/** A clip's pose at a time in frames, joints moved in a straight line from one frame to the next (looping). */
-function poseAt(clip: string, t: number): Pose {
-  const frames = AUTHORED[clip].frames, n = frames.length;
-  const i = Math.floor(t) % n, k = t - Math.floor(t);
-  const a = frames[i], b = frames[(i + 1) % n];
-  if (!k) return a;
-  const out: Record<string, unknown> = { ...a };
-  for (const [key, v] of Object.entries(a)) {
-    const w = (b as unknown as Record<string, unknown>)[key];
-    if (Array.isArray(v) && Array.isArray(w)) out[key] = v.map((x: number, j) => x + (w[j] - x) * k);
-    else if (typeof v === 'number' && typeof w === 'number') out[key] = v + (w - v) * k;
-  }
-  return out as unknown as Pose;
-}
+/**
+ * The puppet's face for the facing nearest `angle`, laid on the mesh after it is drawn as the puppet lays it on its head: the
+ * view's own (front, side) or the 3/4 one, mirrored for the left-hand views; none from behind.
+ */
+const faceStamp = (angle: number): Stamp | undefined => {
+  const { mirror, drawn, back } = FACING_VIEWS[nearestFacing(angle)];
+  if (!prefs.face || back) return undefined;
+  const own = drawn === 4 ? 'S' : drawn === 7 ? 'E' : null;
+  const faces = (own && rule.views?.[own]?.faces) || rule.faces;
+  const stamp = faces[prefs.face] ?? faces.neutral;
+  return mirror ? stamp.map((row) => row.map((_, x) => row[2 * HEAD_FRAME.ax + 1 - x] ?? null)) : stamp;
+};
 
-// The rule body to compare with: no items, no face.
-const rule = { ...baseLook(prefs.skin), items: [], faces: { neutral: [] } };
-const ruleLook = () => ({ ...rule, skin: prefs.skin, views: Object.fromEntries(Object.entries(rule.views ?? {}).map(([v, o]) => [v, { ...o, faces: { neutral: [] } }])) });
+// The rule body to compare with: no items, the chosen face (none for '').
+const rule = { ...baseLook(prefs.skin), views: viewsFor(prefs.skin), items: [] };
+const NO_FACE = { neutral: [] };
+const ruleLook = () => prefs.face ? { ...rule, skin: prefs.skin }
+  : { ...rule, skin: prefs.skin, faces: NO_FACE, views: Object.fromEntries(Object.entries(rule.views ?? {}).map(([v, o]) => [v, { ...o, faces: NO_FACE }])) };
 
 // Pictures cost a few milliseconds each: kept until the shape changes.
 let cache = new Map<string, BodyPicture>();
@@ -66,13 +65,14 @@ const body = (clip: string, n: number, facing: Facing, only?: BodyPart[], angle?
   if (!p) {
     // Turning round makes a picture per degree and frame: a few thousand at most are kept.
     if (cache.size > 3000) cache = new Map();
-    const pose = clip ? poseAt(clip, n) : STAND, set = only && new Set(only);
-    cache.set(key, (p = mesh ? drawMeshBody(pose, a, prefs.shape, prefs.sides, prefs.smooth, set, faceStamp()) : drawBody(pose, facing, prefs.shape, set)));
+    const pose = clip ? AUTHORED[clip].frames[n] : STAND, set = only && new Set(only);
+    cache.set(key, (p = mesh ? drawMeshBody(pose, a, prefs.shape, prefs.sides, prefs.smooth, set, faceStamp(a)) : drawBody(pose, facing, prefs.shape, set)));
   }
   return p;
 };
-/** The puppet's facing nearest the angle. */
-const facing = (): Facing => (FACING_ANGLE as readonly number[]).indexOf((((Math.round(prefs.angle / 45) * 45) % 360) + 360) % 360) as Facing;
+/** The puppet's facing nearest an angle, or the current one. */
+const nearestFacing = (angle: number): Facing => (FACING_ANGLE as readonly number[]).indexOf((((Math.round(angle / 45) * 45) % 360) + 360) % 360) as Facing;
+const facing = (): Facing => nearestFacing(prefs.angle);
 function change(edit: (s: BodyShape) => void): void {
   edit(prefs.shape);
   savePrefs();
@@ -85,7 +85,8 @@ function change(edit: (s: BodyShape) => void): void {
 const GREY: Record<Tone, string> = { shade: '#4d4d4d', base: '#8c8c8c', light: '#cfcfcf' };
 // A colour of its own per part, in the same three tones, to see where one part ends and the next begins.
 const PART_KEYS = BODY_PARTS.map((_, i) => PALETTE_KEYS[(i * 5 + 4) % PALETTE_KEYS.length]);
-const WORN: Partial<Record<BodyPart, PaletteKey>> = { shirt: 'white', shorts: 'blue', hair: 'hairBrown' };
+// Hair in the reference's near-black brown: no palette triple has it, so it is built from three palette colours.
+const WORN: Partial<Record<BodyPart, Record<Tone, string>>> = { shirt: PALETTE.white, shorts: PALETTE.blue, hair: { shade: PALETTE.black.base, base: PALETTE.hairBlack.base, light: PALETTE.brown.base } };
 function colourOf(p: BodyPicture, x: number, y: number): string | null {
   const tone = toneAt(p, x, y);
   if (!tone) return null;
@@ -93,7 +94,7 @@ function colourOf(p: BodyPicture, x: number, y: number): string | null {
   if (own) return own;
   // Clothes and hair in their own colours over grey or skin.
   const part = partAt(p, x, y), worn = part && WORN[part];
-  if (prefs.colour !== 'parts' && worn) return PALETTE[worn][tone];
+  if (prefs.colour !== 'parts' && worn) return worn[tone];
   if (prefs.colour === 'grey') return GREY[tone];
   if (prefs.colour === 'skin') return PALETTE[prefs.skin][tone];
   return PALETTE[PART_KEYS[BODY_PARTS.indexOf(part!)]][tone];
@@ -134,12 +135,10 @@ function drawOverlay(pose: Pose): void {
   overlay.style.opacity = String(prefs.template);
   const ctx = overlay.getContext('2d')!;
   // Shaded smoothly, normals blended across faces, at the canvas's own pixels.
-  const { lit, face } = meshShading(pose, prefs.angle, prefs.shape, prefs.sides, k, B, faceStamp());
+  const lit = meshShading(pose, prefs.angle, prefs.shape, prefs.sides, k, B);
   const img = ctx.createImageData(overlay.width, overlay.height);
   lit.forEach((l, i) => {
     if (Number.isNaN(l)) return;
-    const own = face[i];
-    if (own) return img.data.set([1, 3, 5].map((c) => parseInt(own.slice(c, c + 2), 16)).concat(255), i * 4);
     const v = Math.round(50 + 190 * Math.max(0, Math.min(1, (l + 0.3) / 1.3)));
     img.data.set([v, v, v, 255], i * 4);
   });
@@ -167,16 +166,22 @@ function drawFigures(): void {
   ctx.clearRect(0, 0, big.width, big.height);
   const whole = Math.floor(frame);
   const pose = AUTHORED[prefs.clip].frames[whole];
-  // The mesh in tenths of a frame, so it moves smoothly but its pictures can still be kept.
-  const p = body(prefs.clip, prefs.generator === 'mesh' ? Math.round(frame * 10) / 10 : whole, facing(), undefined, prefs.angle);
+  const p = body(prefs.clip, whole, facing(), undefined, prefs.angle);
   paint(ctx, (x, y) => colourOf(p, x, y), 0, 0);
+  // The reference turnaround over the figure, in the facing nearest the angle, to compare against.
+  const ref = prefs.reference > 0 ? referenceFrame(facing()) : null;
+  if (ref) {
+    ctx.globalAlpha = prefs.reference;
+    paint(ctx, (x, y) => ref(x - B.x, y - B.y), 0, 0);
+    ctx.globalAlpha = 1;
+  }
   if (both) {
-    const s = drawCharacter(ruleLook(), pose, facing());
+    const s = drawCharacter(ruleLook(), pose, facing(), { face: prefs.face || undefined });
     paint(ctx, (x, y) => s.get(x, y), B.w + 4, 0);
   }
   big.style.width = `${big.width * prefs.zoom}px`;
   big.style.height = `${big.height * prefs.zoom}px`;
-  drawOverlay(poseAt(prefs.clip, frame));
+  drawOverlay(pose);
   stageTag.textContent = `${AUTHORED[prefs.clip].name} ${whole + 1}/${AUTHORED[prefs.clip].frames.length} · ${prefs.generator === 'mesh' ? `${Math.round(prefs.angle) % 360}° · ` : ''}${facing()} ${FACING_NAMES[facing()]}`;
   // Every facing, at whole frames only: eight pictures a time are too many to draw every frame.
   if (whole === stripAt) return;
@@ -186,7 +191,7 @@ function drawFigures(): void {
   for (let f = 0; f < 8; f++) {
     const q = body(prefs.clip, whole, f as Facing);
     paint(sctx, (x, y) => colourOf(q, x, y), f * B.w, 0);
-    const s = drawCharacter(ruleLook(), pose, f as Facing);
+    const s = drawCharacter(ruleLook(), pose, f as Facing, { face: prefs.face || undefined });
     paint(sctx, (x, y) => s.get(x, y), f * B.w, B.h);
   }
 }
@@ -236,13 +241,17 @@ function panel(): Node[] {
       ...(prefs.generator === 'mesh' ? [fields(
         field({ words: L('Angle', 'Winkel') }, numberField({ words: '°', tip: L('Where you stand round the body: 0 in front, 90 at its right', 'Wo du um den Körper stehst: 0 vorn, 90 rechts von ihm') }, Math.round(prefs.angle) % 360, (v) => { prefs.angle = v; savePrefs(); dirty = true; }, { min: 0, max: 359, step: 1, width: 44 })),
         field({ words: L('Sides', 'Seiten') }, numberField({ words: 'N', tip: L('Sides of each tube: fewer is lower poly', 'Seiten jeder Röhre: weniger ist gröber') }, prefs.sides, (v) => { prefs.sides = v; savePrefs(); cache = new Map(); dirty = sheetDirty = true; }, { min: 3, max: 16, step: 1, width: 44 })),
-        field({ words: L('Face', 'Gesicht') }, choice(L('The face the head wears', 'Das Gesicht auf dem Kopf'), [{ id: '', words: L('None', 'Keins') }, ...Object.keys(FACES).map((id) => ({ id, words: id }))],
+        field({ words: L('Face', 'Gesicht') }, choice(L('The face the head wears', 'Das Gesicht auf dem Kopf'), [{ id: '', words: L('None', 'Keins') }, ...Object.keys(rule.faces).map((id) => ({ id, words: id }))],
           () => prefs.face, (id) => { prefs.face = id; savePrefs(); cache = new Map(); dirty = sheetDirty = true; }, 'list')),
         field({ words: L('Template', 'Vorlage') }, slider(L('How strongly the mesh itself shows over its pixels', 'Wie stark das Netz selbst über seinen Pixeln zu sehen ist'), prefs.template,
           (v) => { prefs.template = v; savePrefs(); dirty = true; }, 60, (v) => `${Math.round(v * 100)}%`)),
+        ...(referenceFrame(4) ? [field({ words: L('Reference', 'Referenz') }, slider(L('How strongly the reference turnaround shows over the figure, in the facing nearest the angle', 'Wie stark die Referenz über der Figur zu sehen ist, in der Richtung nächst dem Winkel'), prefs.reference,
+          (v) => { prefs.reference = v; savePrefs(); dirty = true; }, 60, (v) => `${Math.round(v * 100)}%`))] : []),
         num(L('Spread', 'Abstand'), L('How far apart shoulders and hips are, of the puppet\'s spacing', 'Wie weit Schultern und Hüften auseinander sind, vom Abstand der Puppe'), prefs.shape.spread, 0.5, 1.2, (n, v) => (n.spread = v), 0.05),
         num(L('Tilt', 'Neigung'), L('How far from above the body is seen, in degrees: 30 is the world\'s view, less shows the face fuller', 'Wie weit von oben der Körper gesehen wird, in Grad: 30 ist die Sicht der Welt, weniger zeigt das Gesicht voller'), prefs.shape.tilt, 0, 45, (n, v) => (n.tilt = v), 1),
-        num(L('Waist', 'Taille'), L('Where shirt and shorts meet, in pixels above the hips', 'Wo Hemd und Hose sich treffen, in Pixeln über der Hüfte'), prefs.shape.clothes.waist, -1, 8, (n, v) => (n.clothes.waist = v), 0.5),
+        num(L('Top', 'Oben'), L('Where the shirt starts, in pixels below the shoulders: 0 up to the neck', 'Wo das Hemd beginnt, in Pixeln unter den Schultern: 0 bis zum Hals'), prefs.shape.clothes.top, 0, 6, (n, v) => (n.clothes.top = v), 0.5),
+        num(L('Hem', 'Saum'), L('Where the shirt ends, in pixels above the hips', 'Wo das Hemd endet, in Pixeln über der Hüfte'), prefs.shape.clothes.hem, -1, 9, (n, v) => (n.clothes.hem = v), 0.5),
+        num(L('Rise', 'Bund'), L('Where the shorts start, in pixels above the hips', 'Wo die Hose beginnt, in Pixeln über der Hüfte'), prefs.shape.clothes.rise, -1, 9, (n, v) => (n.clothes.rise = v), 0.5),
         num(L('Sleeve', 'Ärmel'), L('How far the shirt\'s sleeves reach down the arm, in pixels: 0 none', 'Wie weit die Ärmel den Arm hinab reichen, in Pixeln: 0 keine'), prefs.shape.clothes.sleeve, 0, 10, (n, v) => (n.clothes.sleeve = v), 0.5),
         num(L('Shorts', 'Hose'), L('How far the shorts reach down the legs, in pixels: 0 none', 'Wie weit die Hose die Beine hinab reicht, in Pixeln: 0 keine'), prefs.shape.clothes.shorts, 0, 11, (n, v) => (n.clothes.shorts = v), 0.5),
         num(L('Hair', 'Haar'), L('Hair hanging this far down the back, sorted against body and arms by depth: 0 none', 'Haar, so weit den Rücken hinab, nach Tiefe gegen Körper und Arme sortiert: 0 keins'), prefs.shape.hair, 0, 20, (n, v) => (n.hair = v), 1),
@@ -262,6 +271,7 @@ function panel(): Node[] {
       num(L('Width', 'Breite'), L('Shoulder to shoulder, in pixels', 'Schulter zu Schulter, in Pixeln'), s.torso.width, 4, 14, (n, v) => (n.torso.width = v), 0.5),
       num(L('Depth', 'Tiefe'), L('Chest to back', 'Brust zu Rücken'), s.torso.depth, 2, 10, (n, v) => (n.torso.depth = v), 0.5),
       num(L('Round', 'Rund'), L('How round its edges are', 'Wie rund die Kanten sind'), s.torso.round, 0, 5, (n, v) => (n.torso.round = v)),
+      num(L('Waist', 'Taille'), L('The mesh only: how wide the waist is, of the torso\'s width', 'Nur das Netz: wie breit die Taille ist, von der Rumpfbreite'), s.torso.waist, 0.5, 1.2, (n, v) => (n.torso.waist = v), 0.05),
     )]),
     section({ words: L('Limbs', 'Glieder') }, [fields(
       num(L('Arm top', 'Arm oben'), L('The arm\'s radius at the shoulder', 'Radius des Arms an der Schulter'), s.arm.top, 0.5, 3, (n, v) => (n.arm.top = v)),
@@ -367,11 +377,8 @@ const tick = (ms: number) => {
   const clip = AUTHORED[prefs.clip];
   // Turning: a full turn in six seconds.
   if (prefs.spin && prefs.generator === 'mesh') { prefs.angle = (prefs.angle + (ms - before) * 0.06) % 360; dirty = true; }
-  // The mesh plays smoothly; the primitives step from frame to frame, as the game does.
-  if (prefs.play && prefs.generator === 'mesh') {
-    frame = (frame + ((ms - before) * clip.rate) / 1000) % clip.frames.length;
-    dirty = true;
-  } else if (prefs.play && ms - last > 1000 / clip.rate) {
+  // Every generator steps through the clip's own frames, as the game does.
+  if (prefs.play && ms - last > 1000 / clip.rate) {
     last = ms;
     frame = (Math.floor(frame) + 1) % clip.frames.length;
     dirty = true;

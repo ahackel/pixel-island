@@ -79,11 +79,8 @@ function noise(p: V, k: number, scale = 1): number {
 
 // ------------------------------------------------------------------ the mesh
 
-/**
- * A vertex in the bind pose with up to two bones and the second one's weight, and where it lies on the face stamp: its column,
- * row, and how far in front of the neck it is (the face shows only where that is above 0).
- */
-interface Vert { p: V; a: Bone; b: Bone; w: number; uv: V }
+/** A vertex in the bind pose with up to two bones and the second one's weight. */
+interface Vert { p: V; a: Bone; b: Bone; w: number }
 interface Mesh { verts: Vert[]; tris: [number, number, number, number][] /* three vertices and a part */ }
 
 /**
@@ -93,11 +90,7 @@ interface Mesh { verts: Vert[]; tris: [number, number, number, number][] /* thre
 function build(s: BodyShape, around: number): Mesh {
   const m: Mesh = { verts: [], tris: [] };
   const f = frames(STAND, s.spread);
-  // The face is the puppet's face-on stamp, projected straight back onto the front of the head standing: head-frame column ax
-  // at the middle, row ay a row under the neck.
-  const neck = f.head.o;
-  const uvOf = (p: V): V => [HEAD_FRAME.ax - (p[0] - neck[0]), HEAD_FRAME.ay - 1 - (p[1] - neck[1]), p[2] - neck[2]];
-  const vert = (p: V, a: Bone, b: Bone = a, w = 0) => m.verts.push({ p, a, b, w, uv: uvOf(p) }) - 1;
+  const vert = (p: V, a: Bone, b: Bone = a, w = 0) => m.verts.push({ p, a, b, w }) - 1;
   /** A triangle wound so its normal points away from `inside`, a point within its shape: faces turned away can then be culled. */
   const tri = (part: BodyPart, inside: V, i: number, j: number, k: number) => {
     const [a, b, c] = [m.verts[i].p, m.verts[j].p, m.verts[k].p];
@@ -128,10 +121,12 @@ function build(s: BodyShape, around: number): Mesh {
   /** A box on a bone: centre and half sizes along the bone's axes. */
   function box(part: BodyPart, bone: Bone, c: V, half: V) {
     const fr = f[bone];
-    const at = (sx: number, sy: number, sz: number) => vert(plus(plus(plus(c, fr.x, sx * half[0]), fr.y, sy * half[1]), fr.z, sz * half[2]), bone);
+    // A box left of the middle is built as the mirror image of its twin on the right, corner for corner, so its faces split
+    // along mirrored diagonals too.
+    const mx = c[0] < 0 ? -1 : 1;
+    const at = (sx: number, sy: number, sz: number) => vert(plus(plus(plus(c, fr.x, mx * sx * half[0]), fr.y, sy * half[1]), fr.z, sz * half[2]), bone);
     const v = [at(-1, -1, -1), at(1, -1, -1), at(1, 1, -1), at(-1, 1, -1), at(-1, -1, 1), at(1, -1, 1), at(1, 1, 1), at(-1, 1, 1)];
-    // A box left of the middle splits its faces along the mirrored diagonals of its twin on the right.
-    for (const [a, b, c2, d] of [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [3, 2, 6, 7], [0, 3, 7, 4], [1, 5, 6, 2]]) c[0] < 0 ? quad(part, c, v[b], v[c2], v[d], v[a]) : quad(part, c, v[a], v[b], v[c2], v[d]);
+    for (const [a, b, c2, d] of [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [3, 2, 6, 7], [0, 3, 7, 4], [1, 5, 6, 2]]) quad(part, c, v[a], v[b], v[c2], v[d]);
   }
 
   // Torso: rings from below the hips to the shoulders, the lower ones on the pelvis, the upper on the chest.
@@ -141,8 +136,8 @@ function build(s: BodyShape, around: number): Mesh {
   const torsoRings = [-1.2, 0, 0.35 * ch.len, 0.7 * ch.len, ch.len, ch.len + 0.6].map((at, i, all) => {
     const c = plus(ch.o, ch.y, at);
     const t = at / ch.len;
-    // Rounded at the bottom and at the shoulders.
-    const k = i === 0 || i === all.length - 1 ? 1 - s.torso.round / 6 : 1;
+    // Rounded at the bottom and at the shoulders, narrower at the waist.
+    const k = i === 0 || i === all.length - 1 ? 1 - s.torso.round / 6 : i === 2 ? s.torso.waist : 1;
     return { c, u: [hw * k, 0, 0] as V, v: [0, 0, hd * k] as V, a: 'pelvis' as Bone, b: 'chest' as Bone, w: Math.max(0, Math.min(1, (t - 0.1) / 0.6)) };
   });
   tube('torso', torsoRings);
@@ -199,8 +194,8 @@ function build(s: BodyShape, around: number): Mesh {
     box('foot', `foot${side}`, plus(fo.o, [0, -0.1, s.foot.length * 0.25]), [s.foot.width / 2, 1, s.foot.length / 2]);
   }
 
-  /** A copy of the triangles of `from` that `keep` (by their middle, standing), each vertex pushed `out` along its normal: a layer worn over them. */
-  function shell(part: BodyPart, from: BodyPart[], out: number, keep: (mid: V) => boolean) {
+  /** A copy of the triangles of `from` that `keep` (by their middle, standing), each vertex pushed `out` (by where it is, standing) along its normal: a layer worn over them. */
+  function shell(part: BodyPart, from: BodyPart[], out: (p: V) => number, keep: (mid: V) => boolean) {
     const ids = from.map((p) => BODY_PARTS.indexOf(p));
     const tris = m.tris.filter(([i, j, k, p]) => ids.includes(p) && keep(mix(mix(m.verts[i].p, m.verts[j].p, 0.5), m.verts[k].p, 1 / 3)));
     const normal = new Map<number, V>();
@@ -210,33 +205,47 @@ function build(s: BodyShape, around: number): Mesh {
       // By the angle at each corner, so how a quad was split into triangles does not matter.
       for (const [v, p, q, r] of [[i, a, b, c], [j, b, c, a], [k, c, a, b]] as const) normal.set(v, plus(normal.get(v) ?? [0, 0, 0], n, Math.acos(Math.max(-1, Math.min(1, dot(unit(sub(q, p)), unit(sub(r, p))))))));
     }
-    const copy = new Map([...normal].map(([v, n]) => { const o = m.verts[v]; return [v, vert(plus(o.p, unit(n), out), o.a, o.b, o.w)]; }));
+    const copy = new Map([...normal].map(([v, n]) => { const o = m.verts[v]; return [v, vert(plus(o.p, unit(n), out(o.p)), o.a, o.b, o.w)]; }));
     for (const [i, j, k] of tris) m.tris.push([copy.get(i)!, copy.get(j)!, copy.get(k)!, BODY_PARTS.indexOf(part)]);
   }
   if (s.hair > 0) {
     // Long hair, as in the reference: a thick cap over the head with a fringe low on the forehead and the ears covered, a mass
     // down the back wider than the head at the shoulders, and a lock each side framing the face down to the chest.
     const first = m.verts.length;
-    shell('hair', ['head', 'ear'], 1, ([, y, z]) => {
+    // Thicker towards the top of the head, so the hair domes over the flat-topped head.
+    shell('hair', ['head', 'ear'], ([x, y]) => 1.4 + 0.8 * Math.max(0, (y - hc[1]) / s.head.ry) * (1 - Math.min(1, Math.abs(x - hc[0]) / s.head.rx)), ([, y, z]) => {
       const dy = (y - hc[1]) / s.head.ry, dz = (z - hc[2]) / s.head.rz;
-      return dy > 0.5 || dz < 0.3;
+      return dy > 0.5 || dz < -0.05;
     });
     const back = ch.o[2] - hd - 1.2;
     const ring = (t: number, c: V, u: number, v: number) => ({ c, u: [u, 0, 0] as V, v: [0, 0, v] as V, a: 'head' as Bone, b: 'chest' as Bone, w: Math.min(1, t * 1.5) });
-    tube('hair', [0, 0.2, 0.45, 0.7, 1].map((t, i) => ring(t,
+    // A core down the back, so nothing shows through between the locks.
+    tube('hair', [0, 0.3, 0.6, 0.85].map((t, i) => ring(t,
       [hc[0], hc[1] - s.head.ry * 0.1 - t * s.hair, hc[2] - s.head.rz * 0.4 + t * (back - hc[2] + s.head.rz * 0.4)],
-      s.head.rx * [1.05, 1.25, 1.2, 1.05, 0.8][i], [s.head.rz * 0.6, 2.8, 2.3, 1.8, 1.3][i])));
+      s.head.rx * [0.9, 0.8, 0.6, 0.3][i], [s.head.rz * 0.5, 2, 1.6, 1][i])));
+    // Over it, locks side by side, each curling its own way: the gaps and shading between them are the strands. The middle
+    // ones hang longest, so the hair ends in a V; mirrored locks curl mirrored, so the figure stays symmetric.
+    const LOCKS = 7;
+    for (let l = 0; l < LOCKS; l++) {
+      const xn = (l / (LOCKS - 1)) * 2 - 1, len = s.hair * (1 - 0.4 * Math.abs(xn) ** 1.5), phase = Math.abs(xn) * 2.3;
+      const top: V = [hc[0] + xn * s.head.rx * 0.8, hc[1] + s.head.ry * 0.2 * (1 - Math.abs(xn)), hc[2] - s.head.rz * 0.6];
+      tube('hair', [0, 0.25, 0.5, 0.75, 1].map((t) => ring(t * (len / s.hair),
+        [top[0] + xn * 1.5 * Math.sin(t * Math.PI) + Math.sign(xn) * 0.7 * Math.sin(t * 7 + phase), top[1] - t * (len + s.head.ry * 0.2), top[2] + t * (back - top[2])],
+        1.7 - 0.9 * t, 1.5 - 0.6 * t)), undefined, 6);
+    }
     for (const e of [1, -1]) {
-      const top: V = [hc[0] + e * s.head.rx * 1.05, hc[1] - s.head.ry * 0.1, hc[2]];
-      const end: V = [e * (hw - 0.5), top[1] - s.hair * 0.55, ch.o[2] + hd * 0.7];
-      tube('hair', [0, 0.5, 1].map((t, i) => ring(t * 0.8, mix(top, end, t), [2, 1.8, 1.2][i], [1.8, 1.4, 1][i])));
+      // Starting behind the cheek, so the face stays clear from three-quarter views.
+      const top: V = [hc[0] + e * s.head.rx * 1.05, hc[1] - s.head.ry * 0.1, hc[2] - s.head.rz * 0.5];
+      // Down over the shoulder, in front of the arm.
+      const end: V = [e * (hw + 1.5), top[1] - s.hair * 0.55, ch.o[2] + 1];
+      tube('hair', [0, 0.5, 1].map((t, i) => ring(t * 0.8, mix(top, end, t), [2.4, 2.2, 1.3][i], [1.6, 1.6, 1][i])));
     }
     // Curls: every hair vertex pushed a little at random, the same on both sides of the body so the figure stays symmetric.
     for (let v = first; v < m.verts.length; v++) {
       // A vertex on the middle line stays on it.
       const p = m.verts[v].p, side = Math.abs(p[0]) < 1e-6 ? 0 : Math.sign(p[0]);
       const r = (k: number) => noise([Math.abs(p[0]), p[1], p[2]], k) - 0.5;
-      m.verts[v].p = [p[0] + side * r(1) * 1.2, p[1] + r(2) * 1.2, p[2] + r(3) * 1.2];
+      m.verts[v].p = [p[0] + side * r(1), p[1] + r(2), p[2] + r(3)];
     }
   }
   return m;
@@ -283,7 +292,8 @@ function posedMesh(pose: Pose, angle: number, shape: BodyShape, sides: number) {
   });
   // Towards the viewer, along the line of sight: points along it land on the same pixel.
   const toViewer = unit([0, down, 1]);
-  return { mesh, screen, normals, faceNormal, front: faceNormal.map((n) => dot(n, toViewer) > 0), toViewer };
+  const n = view(posed.head.o), neck = [ORIGIN.x + n[0], ORIGIN.y - n[1] + down * n[2]];
+  return { mesh, screen, normals, faceNormal, front: faceNormal.map((n) => dot(n, toViewer) > 0), toViewer, neck };
 }
 
 /** Where the light comes from, in view space: above and in front of the viewer, `side` across. */
@@ -308,25 +318,30 @@ export function meshFaces(pose: Pose, angle: number, shape: BodyShape = DEFAULT_
 }
 
 /**
+ * What a point of the body wears, by its part and its height standing (bind position): clothes are cut by height, so hems run
+ * pixel by pixel round the body rather than along triangle edges.
+ */
+function wearOf(shape: BodyShape): (part: number, y: number) => number {
+  const stand = frames(STAND, shape.spread), cl = shape.clothes;
+  const hips = stand.chest.o[1], shoulder = stand.upperArmL.o[1], hip = stand.thighL.o[1];
+  const shirt = (y: number) => cl.shirt && y > hips + cl.hem && (cl.top <= 0 || y < shoulder - cl.top);
+  const [TORSO, ARMS, LEGS, SHIRT, SHORTS] = [['torso'], ['upperArm', 'forearm'], ['thigh', 'shin'], ['shirt'], ['shorts']].map((ps) => ps.map((p) => BODY_PARTS.indexOf(p as BodyPart)));
+  return (part, y) =>
+    TORSO.includes(part) ? (shirt(y) ? SHIRT[0] : cl.shorts > 0 && y <= hips + cl.rise ? SHORTS[0] : part)
+    : ARMS.includes(part) ? (cl.shirt && y > shoulder - cl.sleeve ? SHIRT[0] : part)
+    : LEGS.includes(part) ? (cl.shorts > 0 && y > hip - cl.shorts ? SHORTS[0] : part)
+    : part;
+}
+
+/**
  * The posed mesh rasterised at `scale` pixels per sprite pixel over `area` of the sprite: for every pixel in front, how much it
  * faces the light (-1 to 1) and its part. Normals are blended across faces (`smooth`) or one per face.
  */
 function rasterise(pose: Pose, angle: number, shape: BodyShape, sides: number, smooth: boolean, only: Set<BodyPart> | undefined, scale: number,
-  area: { x: number; y: number; w: number; h: number }, put: (at: number, lit: number, part: number, face: Cell | null) => void, face?: Stamp): void {
-  const { mesh, screen, normals, faceNormal, front, toViewer } = posedMesh(pose, angle, shape, sides);
-  const HEAD = BODY_PARTS.indexOf('head'), HAIR = BODY_PARTS.indexOf('hair');
-  // Clothes are cut by where a pixel lies on the body standing (its bind position, blended across the triangle), so hems run
-  // pixel by pixel round the body rather than along triangle edges.
-  const stand = frames(STAND, shape.spread), cl = shape.clothes;
-  const waist = stand.chest.o[1] + cl.waist, shoulder = stand.upperArmL.o[1], hip = stand.thighL.o[1];
-  const [TORSO, ARMS, LEGS, SHIRT, SHORTS] = [['torso'], ['upperArm', 'forearm'], ['thigh', 'shin'], ['shirt'], ['shorts']].map((ps) => ps.map((p) => BODY_PARTS.indexOf(p as BodyPart)));
-  const wear = (part: number, y: number): number =>
-    TORSO.includes(part) ? (y > waist ? (cl.shirt ? SHIRT[0] : part) : cl.shorts > 0 ? SHORTS[0] : part)
-    : ARMS.includes(part) ? (cl.shirt && y > shoulder - cl.sleeve ? SHIRT[0] : part)
-    : LEGS.includes(part) ? (cl.shorts > 0 && y > hip - cl.shorts ? SHORTS[0] : part)
-    : part;
-  /** The face cell at a head pixel, by the vertices' face coordinates blended across the triangle. */
-  const faceAt = ([u, v, front]: V): Cell | null => (face && front > 0 ? face[Math.round(v)]?.[Math.round(u)] ?? null : null);
+  area: { x: number; y: number; w: number; h: number }, put: (at: number, lit: number, part: number) => void): number[] {
+  const { mesh, screen, normals, faceNormal, front, toViewer, neck } = posedMesh(pose, angle, shape, sides);
+  const HAIR = BODY_PARTS.indexOf('hair');
+  const wear = wearOf(shape);
   const light = lightOf(shape);
   const W = Math.round(area.w * scale), H = Math.round(area.h * scale);
   const depth = new Float32Array(W * H).fill(-Infinity);
@@ -346,8 +361,7 @@ function rasterise(pose: Pose, angle: number, shape: BodyShape, sides: number, s
       const w0 = ((B[0] - px) * (C[1] - py) - (B[1] - py) * (C[0] - px)) / tri;
       const w1 = ((C[0] - px) * (A[1] - py) - (C[1] - py) * (A[0] - px)) / tri;
       const w2 = 1 - w0 - w1;
-      // A pixel on an edge counts as inside, give or take a rounding error, so mirrored edges cover mirrored pixels.
-      if (w0 < -1e-9 || w1 < -1e-9 || w2 < -1e-9) continue;
+      if (w0 < 0 || w1 < 0 || w2 < 0) continue;
       const d = w0 * A[2] + w1 * B[2] + w2 * C[2];
       const at = y * W + x;
       if (d <= depth[at]) continue;
@@ -355,38 +369,46 @@ function rasterise(pose: Pose, angle: number, shape: BodyShape, sides: number, s
       let n = smooth ? unit(plus(plus(plus([0, 0, 0], normals[i], w0), normals[j], w1), normals[k], w2)) : faceNormal[t];
       // Seen from behind, a face's normal is turned to the viewer: what shows is always a front.
       if (dot(n, toViewer) < 0) n = [-n[0], -n[1], -n[2]];
-      const cell = part === HEAD ? faceAt(plus(plus(plus([0, 0, 0], mesh.verts[i].uv, w0), mesh.verts[j].uv, w1), mesh.verts[k].uv, w2)) : null;
       const bind = plus(plus(plus([0, 0, 0], mesh.verts[i].p, w0), mesh.verts[j].p, w1), mesh.verts[k].p, w2);
       // Hair shades in clumps, the curls' own light and shade, fixed to where they are on the hair so they move with it.
-      const lit = dot(n, light) + (part === HAIR ? (noise([Math.abs(bind[0]), bind[1], bind[2]], 7, 0.6) - 0.5) * 0.6 : 0);
-      put(at, lit, wear(part, bind[1]), cell);
+      // Dark hair: mostly in its two darker tones, the light only on the curls that catch it most.
+      const lit = dot(n, light) + (part === HAIR ? (noise([Math.abs(bind[0]), bind[1], bind[2]], 7, 0.9) - 0.5) * 0.7 - 0.32 : 0);
+      put(at, lit, wear(part, bind[1]));
     }
   });
+  return neck;
 }
 
 /** Skin in a face is the head's own: shaded where the face shades it (the nose), lit as the head is elsewhere. Anything else keeps its colour. */
 const isSkin = (c: Cell) => c.key.startsWith('skin');
 
+/**
+ * The mesh's picture. `face` is a puppet face stamp (in the head frame, already in the view and mirrored as the puppet would),
+ * laid on afterwards in 2D as the puppet lays it: its anchor at the neck on screen, a row under it, and only on the head's pixels.
+ */
 export function drawMeshBody(pose: Pose, angle: number, shape: BodyShape = DEFAULT_SHAPE, sides = 8, smooth = true, only?: Set<BodyPart>, face?: Stamp): BodyPicture {
   const out: BodyPicture = { tone: new Uint8Array(SPRITE_W * SPRITE_H), part: new Uint8Array(SPRITE_W * SPRITE_H), face: [] };
-  rasterise(pose, angle, shape, sides, smooth, only, 1, { x: 0, y: 0, w: SPRITE_W, h: SPRITE_H }, (at, lit, part, cell) => {
-    out.tone[at] = cell && isSkin(cell) && cell.shade ? 1 : lit > shape.light.lit ? 3 : lit > shape.light.shade ? 2 : 1;
+  const neck = rasterise(pose, angle, shape, sides, smooth, only, 1, { x: 0, y: 0, w: SPRITE_W, h: SPRITE_H }, (at, lit, part) => {
+    out.tone[at] = lit > shape.light.lit ? 3 : lit > shape.light.shade ? 2 : 1;
     out.part[at] = part;
-    out.face![at] = cell && !isSkin(cell) ? hexOf(cell) : null;
-  }, face);
+  });
+  const HEAD = BODY_PARTS.indexOf('head'), hx = Math.floor(neck[0]) - HEAD_FRAME.ax, hy = Math.round(neck[1]) + 1 - HEAD_FRAME.ay;
+  face?.forEach((row, y) => row.forEach((cell, x) => {
+    const at = (hy + y) * SPRITE_W + hx + x;
+    if (!cell || hx + x < 0 || hx + x >= SPRITE_W || !out.tone[at] || out.part[at] !== HEAD) return;
+    if (!isSkin(cell)) out.face![at] = hexOf(cell);
+    else if (cell.shade) out.tone[at] = 1;
+  }));
   return out;
 }
 
 /** The mesh shaded smoothly at `scale` over `area` of the sprite: how much each pixel faces the light, NaN where there is no body. */
-export function meshShading(pose: Pose, angle: number, shape: BodyShape, sides: number, scale: number, area: { x: number; y: number; w: number; h: number }, face?: Stamp): { lit: Float32Array; face: (string | null)[] } {
-  const size = Math.round(area.w * scale) * Math.round(area.h * scale);
-  const out = { lit: new Float32Array(size).fill(NaN), face: new Array<string | null>(size).fill(null) };
-  rasterise(pose, angle, shape, sides, true, undefined, scale, area, (at, lit, _, cell) => {
-    out.lit[at] = cell && isSkin(cell) && cell.shade ? -1 : lit;
-    out.face[at] = cell && !isSkin(cell) ? hexOf(cell) : null;
-  }, face);
-  return out;
+export function meshShading(pose: Pose, angle: number, shape: BodyShape, sides: number, scale: number, area: { x: number; y: number; w: number; h: number }): Float32Array {
+  const lit = new Float32Array(Math.round(area.w * scale) * Math.round(area.h * scale)).fill(NaN);
+  rasterise(pose, angle, shape, sides, true, undefined, scale, area, (at, l) => { lit[at] = l; });
+  return lit;
 }
 
 /** The angle the puppet's facing is seen from, for `drawMeshBody`. */
 export const FACING_ANGLE = [45, 315, 225, 135, 0, 270, 180, 90] as const;
+

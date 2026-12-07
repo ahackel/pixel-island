@@ -12,7 +12,8 @@ export interface BodyShape {
   head: { rx: number; ry: number; rz: number; lift: number; round: number };
   nose: number;
   ears: number;
-  torso: { width: number; depth: number; round: number };
+  /** `waist` (mesh only): how wide the waist is, of the torso's width. */
+  torso: { width: number; depth: number; round: number; waist: number };
   arm: { top: number; bottom: number };
   leg: { top: number; bottom: number };
   hand: { size: number; thumb: number };
@@ -22,10 +23,11 @@ export interface BodyShape {
   /** The mesh body only: how far from above it is seen, in degrees; 30 is the world's 2:1, less shows the face fuller. */
   tilt: number;
   /**
-   * The mesh body only. Clothes tint the body by where a pixel lies on it standing: a shirt down to `waist` pixels above the hips
-   * with sleeves `sleeve` long, shorts from there down `shorts` pixels of the legs (0 none).
+   * The mesh body only. Clothes tint the body by where a pixel lies on it standing, in pixels: a shirt from `top` below the
+   * shoulders (0 up to the neck) down to `hem` above the hips, with sleeves `sleeve` long (0 none); shorts from `rise` above
+   * the hips down `shorts` of the legs (0 none).
    */
-  clothes: { shirt: boolean; waist: number; sleeve: number; shorts: number };
+  clothes: { shirt: boolean; top: number; hem: number; sleeve: number; rise: number; shorts: number };
   /** The mesh body only, a test of sorting by depth: hair hanging this far down the back (0 none). */
   hair: number;
   /** How softly parts join: 0 is a hard edge. */
@@ -34,17 +36,17 @@ export interface BodyShape {
 }
 
 export const DEFAULT_SHAPE: BodyShape = {
-  head: { rx: 7.5, ry: 7.3, rz: 6.8, lift: 7.2, round: 0.4 },
+  head: { rx: 7, ry: 7.3, rz: 6.5, lift: 7.2, round: 0.4 },
   nose: 1.1,
   ears: 1.3,
-  torso: { width: 9, depth: 6, round: 1.6 },
+  torso: { width: 9, depth: 6, round: 1.6, waist: 0.85 },
   arm: { top: 1.6, bottom: 1.3 },
   leg: { top: 2.2, bottom: 1.7 },
   hand: { size: 1.4, thumb: 0.55 },
   foot: { length: 4.2, width: 3.6 },
   spread: 0.9,
   tilt: 10,
-  clothes: { shirt: true, waist: 3, sleeve: 3, shorts: 3 },
+  clothes: { shirt: true, top: 2, hem: 5.5, sleeve: 0, rise: 3, shorts: 1.5 },
   hair: 18,
   blend: 0.3,
   light: { up: 0.5, side: 0, shade: 0.2, lit: 0.75 },
