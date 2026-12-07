@@ -10,3 +10,7 @@
 .body__label { width: 4.5em; font-size: 13px; }
 .body__figure { position: relative; line-height: 0; }
 .body__overlay { position: absolute; left: 0; top: 0; pointer-events: none; }
+.body__sprite { display: flex; gap: 4px; align-items: center; }
+/* A part drawn from its sprite: marked, and each view opens in the image editor. */
+.body__group--sprite .body__label::after { content: ' ●'; color: var(--accent); }
+.body__group--sprite canvas { outline: 2px solid var(--accent); outline-offset: 2px; cursor: pointer; }

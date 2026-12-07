@@ -6,13 +6,17 @@ import './style.css';
 import { readLocal, writeLocal } from '../../shared/files.ts';
 import { currentLang } from '../../shared/lang.ts';
 import { h, savePicture, snapButton, topBar, word } from '../../shared/shell.ts';
-import { box, choice, field, fields, library, numberField, pixelButton, section, slider, toggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
+import { box, choice, field, fields, library, numberField, pixelButton, section, slider, toast, toggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
 import { PALETTE, PALETTE_KEYS, SKIN_KEYS, type PaletteKey, type Tone } from '../../engine/core/palette.ts';
-import { BODY_WINDOW as B, drawCharacter, FACING_NAMES, FACING_VIEWS, HEAD_FRAME, SPRITE_W, type Facing, type Pose, type Stamp } from '../../engine/core/puppet.ts';
+import { BODY_WINDOW as B, drawCharacter, FACING_NAMES, FACING_VIEWS, SPRITE_W, type Facing, type Pose, type Stamp } from '../../engine/core/puppet.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { baseLook, viewsFor } from '../../engine/character/base.ts';
 import { referenceFrame } from '../images/underlay.ts';
-import { drawMeshBody, FACING_ANGLE, meshFaces, meshShading } from '../../engine/character/mesh-body.ts';
+import { anchorOnScreen, drawMeshBody, FACING_ANGLE, meshFaces, meshShading, type SpritePart } from '../../engine/character/mesh-body.ts';
+import { blankImg, gameRawSheet, pack, picture, sheet as imageSheet, type Img, type SheetColor } from '../../engine/core/images.ts';
+import { encodePngInBrowser } from '../../shared/png.ts';
+import { saveSheetToProject } from '../../shared/project.ts';
+import { toolHref } from '../../shared/tools.ts';
 import { BODY_PARTS, DEFAULT_SHAPE, drawBody, partAt, toneAt, type BodyPart, type BodyPicture, type BodyShape } from '../../engine/character/primitives.ts';
 
 const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
@@ -23,10 +27,10 @@ type Colour = 'grey' | 'skin' | 'parts';
 type Generator = 'primitives' | 'mesh';
 /** `angle`: where the viewer stands round the body, in degrees (mesh-body.ts); the primitives and the puppet take the nearest facing. */
 /** `template`: how strongly the mesh itself shows over its pixels, 0 not at all. */
-/** `face`: the mood whose face the mesh and the puppet wear, '' for none. */
-interface Prefs { clip: string; generator: Generator; angle: number; template: number; reference: number; face: string; spin: boolean; sides: number; smooth: boolean; shape: BodyShape; colour: Colour; skin: PaletteKey; compare: boolean; play: boolean; zoom: number }
+/** `face`: the mood whose face the mesh and the puppet wear, '' for none. `sprites`: the part groups drawn from their painted sprites. */
+interface Prefs { clip: string; generator: Generator; angle: number; template: number; reference: number; face: string; spin: boolean; smooth: boolean; shape: BodyShape; colour: Colour; skin: PaletteKey; compare: boolean; play: boolean; zoom: number; sprites: string[] }
 const PREFS_KEY = 'pixel-body-tool';
-const prefs: Prefs = { clip: 'walk', generator: 'mesh', angle: 45, template: 0.5, reference: 0, face: 'neutral', spin: false, sides: 8, smooth: true, shape: structuredClone(DEFAULT_SHAPE), colour: 'grey', skin: 'skinB', compare: true, play: true, zoom: 6, ...readLocal<Partial<Prefs>>(PREFS_KEY, {}) };
+const prefs: Prefs = { clip: 'walk', generator: 'mesh', angle: 45, template: 0.5, reference: 0, face: 'neutral', spin: false, smooth: true, shape: structuredClone(DEFAULT_SHAPE), colour: 'grey', skin: 'skinB', compare: true, play: true, zoom: 6, sprites: [], ...readLocal<Partial<Prefs>>(PREFS_KEY, {}) };
 // Saved shapes from before a field was added take it from the default, one level down too.
 prefs.shape = Object.fromEntries(Object.entries(structuredClone(DEFAULT_SHAPE)).map(([k, v]) => [k, typeof v === 'object' ? { ...v, ...(prefs.shape as any)[k] } : (prefs.shape as any)[k] ?? v])) as BodyShape;
 if (prefs.face === 'reference') prefs.face = 'neutral';
@@ -37,16 +41,15 @@ if (!AUTHORED[prefs.clip] || AUTHORED[prefs.clip].frames[0].lie) prefs.clip = 'w
 /** Where the clip is: its frame, the same for every generator and the puppet. */
 let frame = 0;
 /**
- * The puppet's face for the facing nearest `angle`, laid on the mesh after it is drawn as the puppet lays it on its head: the
- * view's own (front, side) or the 3/4 one, mirrored for the left-hand views; none from behind.
+ * The puppet's face for the drawn facing nearest `angle` (0 to 180: the left-hand ones are drawn mirrored), laid on the mesh
+ * after it is drawn as the puppet lays it on its head: the view's own (front, side) or the 3/4 one; none from behind.
  */
 const faceStamp = (angle: number): Stamp | undefined => {
-  const { mirror, drawn, back } = FACING_VIEWS[nearestFacing(angle)];
+  const { drawn, back } = FACING_VIEWS[nearestFacing(angle)];
   if (!prefs.face || back) return undefined;
   const own = drawn === 4 ? 'S' : drawn === 7 ? 'E' : null;
   const faces = (own && rule.views?.[own]?.faces) || rule.faces;
-  const stamp = faces[prefs.face] ?? faces.neutral;
-  return mirror ? stamp.map((row) => row.map((_, x) => row[2 * HEAD_FRAME.ax + 1 - x] ?? null)) : stamp;
+  return faces[prefs.face] ?? faces.neutral;
 };
 
 // The rule body to compare with: no items, the chosen face (none for '').
@@ -60,16 +63,32 @@ let cache = new Map<string, BodyPicture>();
 const body = (clip: string, n: number, facing: Facing, only?: BodyPart[], angle?: number): BodyPicture => {
   const mesh = prefs.generator === 'mesh';
   const a = (((Math.round(angle ?? FACING_ANGLE[facing])) % 360) + 360) % 360;
-  const key = `${prefs.generator} ${clip} ${n} ${mesh ? a : facing} ${only?.join() ?? ''} ${prefs.face}`;
+  const key = `${prefs.generator} ${clip} ${n} ${mesh ? a : facing} ${only?.join() ?? ''} ${prefs.face} ${prefs.sprites.join()} ${spritesMade}`;
   let p = cache.get(key);
   if (!p) {
     // Turning round makes a picture per degree and frame: a few thousand at most are kept.
     if (cache.size > 3000) cache = new Map();
     const pose = clip ? AUTHORED[clip].frames[n] : STAND, set = only && new Set(only);
-    cache.set(key, (p = mesh ? drawMeshBody(pose, a, prefs.shape, prefs.sides, prefs.smooth, set, faceStamp(a)) : drawBody(pose, facing, prefs.shape, set)));
+    if (!mesh) p = drawBody(pose, facing, prefs.shape, set);
+    else {
+      // The left-hand side is the right-hand side mirrored, as the puppet draws it, so painted sprites serve both.
+      const flip = a > 180, at = flip ? 360 - a : a;
+      p = drawMeshBody(pose, at, prefs.shape, 8, prefs.smooth, set, faceStamp(at), spritesFor(clip, n, pose, at));
+      if (flip) p = mirrored(p);
+    }
+    cache.set(key, p);
   }
   return p;
 };
+/** A picture mirrored about the puppet's middle line, between columns 32 and 33. */
+function mirrored(p: BodyPicture): BodyPicture {
+  const out: BodyPicture = { tone: new Uint8Array(p.tone.length), part: new Uint8Array(p.part.length), face: new Array(p.tone.length).fill(null) };
+  for (let y = 0; y < SPRITE_W; y++) for (let x = 1; x < SPRITE_W; x++) {
+    const from = y * SPRITE_W + SPRITE_W - x, to = y * SPRITE_W + x;
+    out.tone[to] = p.tone[from]; out.part[to] = p.part[from]; out.face![to] = p.face?.[from] ?? null;
+  }
+  return out;
+}
 /** The puppet's facing nearest an angle, or the current one. */
 const nearestFacing = (angle: number): Facing => (FACING_ANGLE as readonly number[]).indexOf((((Math.round(angle / 45) * 45) % 360) + 360) % 360) as Facing;
 const facing = (): Facing => nearestFacing(prefs.angle);
@@ -133,9 +152,12 @@ function drawOverlay(pose: Pose): void {
   overlay.style.width = `${B.w * prefs.zoom}px`;
   overlay.style.height = `${B.h * prefs.zoom}px`;
   overlay.style.opacity = String(prefs.template);
+  // Mirrored as the pixels are: about the middle line, half a pixel right of the window's middle.
+  const flip = prefs.angle % 360 > 180, at = flip ? 360 - (prefs.angle % 360) : prefs.angle % 360;
+  overlay.style.transform = flip ? `translateX(${prefs.zoom}px) scaleX(-1)` : '';
   const ctx = overlay.getContext('2d')!;
   // Shaded smoothly, normals blended across faces, at the canvas's own pixels.
-  const lit = meshShading(pose, prefs.angle, prefs.shape, prefs.sides, k, B);
+  const lit = meshShading(pose, at, prefs.shape, 8, k, B);
   const img = ctx.createImageData(overlay.width, overlay.height);
   lit.forEach((l, i) => {
     if (Number.isNaN(l)) return;
@@ -147,7 +169,7 @@ function drawOverlay(pose: Pose): void {
   ctx.setTransform(k, 0, 0, k, -B.x * k, -B.y * k);
   ctx.lineWidth = 1 / k;
   ctx.strokeStyle = 'rgb(0 0 0 / 0.18)';
-  for (const f of meshFaces(pose, prefs.angle, prefs.shape, prefs.sides)) {
+  for (const f of meshFaces(pose, at, prefs.shape)) {
     ctx.beginPath();
     f.corners.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
     ctx.closePath();
@@ -197,17 +219,115 @@ function drawFigures(): void {
 }
 
 /** Each part alone, standing, in the five drawn views, cut to its size: the templates. */
-const GROUPS: { words: [string, string]; parts: BodyPart[] }[] = [
-  { words: ['Head', 'Kopf'], parts: ['head', 'nose', 'ear'] },
-  { words: ['Torso', 'Rumpf'], parts: ['torso'] },
-  { words: ['Arm', 'Arm'], parts: ['upperArm', 'forearm'] },
-  { words: ['Hand', 'Hand'], parts: ['hand', 'thumb'] },
-  { words: ['Leg', 'Bein'], parts: ['thigh', 'shin'] },
-  { words: ['Foot', 'Fuß'], parts: ['foot'] },
+/** The part groups: each a template row, and each can be drawn from painted sprites, moved with `anchor` or painted per clip frame. */
+const GROUPS: { id: string; words: [string, string]; parts: BodyPart[]; anchor?: 'head' | 'pelvis' }[] = [
+  { id: 'head', words: ['Head', 'Kopf'], parts: ['head', 'nose', 'ear'], anchor: 'head' },
+  { id: 'torso', words: ['Torso', 'Rumpf'], parts: ['torso'], anchor: 'pelvis' },
+  { id: 'arm', words: ['Arm', 'Arm'], parts: ['upperArm', 'forearm'] },
+  { id: 'hand', words: ['Hand', 'Hand'], parts: ['hand', 'thumb'] },
+  { id: 'leg', words: ['Leg', 'Bein'], parts: ['thigh', 'shin'] },
+  { id: 'foot', words: ['Foot', 'Fuß'], parts: ['foot'] },
 ];
+
+// ------------------------------------------------------------------ sprites
+
+// A group in sprite mode is drawn from images of the game's `body-parts` sheet, painted in the image editor: one per drawn view
+// (`head-4`), and for the limbs one per view and clip with a frame per clip frame (`arm-0-walk`). They hold the parts' tones in a
+// fixed ramp per material, so they read back as part and tone and still take the workshop's colours; any other colour is kept.
+const SPRITES = 'body-parts';
+const RAMPS: Record<'skin' | 'shirt' | 'shorts' | 'hair', PaletteKey> = { skin: 'skinB', shirt: 'white', shorts: 'blue', hair: 'hairBrown' };
+const TONES = ['shade', 'base', 'light'] as const;
+/** A stored colour: its material and tone. */
+const READ = new Map(Object.entries(RAMPS).flatMap(([m, k]) => TONES.map((t, i) => [PALETTE[k][t].toLowerCase(), { m, tone: i + 1 }] as const)));
+const spriteImgs = new Map<string, Img>(Object.entries(gameRawSheet(SPRITES) ? imageSheet(SPRITES).images : {}));
+/** Bumped when sprites are made, so pictures drawn before are drawn again. */
+let spritesMade = 0;
+const spriteName = (g: (typeof GROUPS)[number], view: Facing, clip: string) => (g.anchor ? `${g.id}-${view}` : `${g.id}-${view}-${clip.toLowerCase()}`);
+/** The groups in sprite mode as the mesh takes them, seen from `angle` (0 to 180) at frame `n` of `clip`; a group without its image is left to the mesh. */
+function spritesFor(clip: string, n: number, pose: Pose, angle: number): SpritePart[] {
+  const view = nearestFacing(angle);
+  return GROUPS.flatMap((g) => {
+    const img = prefs.sprites.includes(g.id) && (g.anchor || clip) ? spriteImgs.get(spriteName(g, view, clip)) : undefined;
+    if (!img) return [];
+    const pic = picture(img, g.anchor ? 0 : n), skin = BODY_PARTS.indexOf(g.parts[0]), at = spriteAt(img);
+    // A rigid part moves with its bone, from where it stood when its sprite was made.
+    let dx = 0, dy = 0;
+    if (g.anchor) {
+      const [x0, y0] = anchorOnScreen(STAND, FACING_ANGLE[view], prefs.shape, g.anchor), [x1, y1] = anchorOnScreen(pose, angle, prefs.shape, g.anchor);
+      dx = Math.round(x1 - x0); dy = Math.round(y1 - y0);
+    }
+    return [{ parts: g.parts, get: (x: number, y: number) => {
+      const hex = pic.get(x - B.x - at.x - dx, y - B.y - at.y - dy)?.toLowerCase();
+      if (!hex) return null;
+      const r = READ.get(hex);
+      return r ? { tone: r.tone, part: r.m === 'skin' ? skin : BODY_PARTS.indexOf(r.m as BodyPart), colour: null } : { tone: 2, part: skin, colour: hex };
+    } }];
+  });
+}
+/** Where a sprite's top left lies in the body window (its data `x`, `y`): sprites are cut to what is painted. */
+const spriteAt = (img: Img) => ({ x: typeof img.data.x === 'number' ? img.data.x : 0, y: typeof img.data.y === 'number' ? img.data.y : 0 });
+/** A sprite cut to what any of its frames draws, a pixel round it to paint into, its place kept in its data. */
+function cropSprite(img: Img): Img {
+  const stride = img.w * img.frames;
+  let x0 = img.w, y0 = img.h, x1 = -1, y1 = -1;
+  for (let y = 0; y < img.h; y++) for (let i = 0; i < stride; i++) if (img.px[y * stride + i]) {
+    const x = i % img.w;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  if (x1 < 0) return img;
+  x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(img.w - 1, x1 + 1); y1 = Math.min(img.h - 1, y1 + 1);
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, at = spriteAt(img), px = new Uint8Array(w * img.frames * h);
+  for (let f = 0; f < img.frames; f++) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px[y * w * img.frames + f * w + x] = img.px[(y0 + y) * stride + f * img.w + x0 + x];
+  return { ...img, w, h, px, data: { ...img.data, x: at.x + x0, y: at.y + y0 } };
+}
+/** A group's sprite for a view: the mesh part rendered in its ramps, standing or in every frame of `clip`. */
+function renderSprite(g: (typeof GROUPS)[number], view: Facing, clip: string): Img {
+  const poses = g.anchor ? [STAND] : AUTHORED[clip].frames;
+  const colors: SheetColor[] = [{ hex: '#000000' }], slot = new Map<string, number>();
+  const img = blankImg(spriteName(g, view, clip), B.w, B.h, poses.length, 'game', colors);
+  poses.forEach((pose, f) => {
+    const p = drawMeshBody(pose, FACING_ANGLE[view], prefs.shape, 8, prefs.smooth, new Set(g.parts));
+    for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) {
+      const tone = toneAt(p, B.x + x, B.y + y), part = partAt(p, B.x + x, B.y + y);
+      if (!tone) continue;
+      const name = RAMPS[part === 'shirt' || part === 'shorts' || part === 'hair' ? part : 'skin'] + ({ shade: '-', base: '', light: '+' } as const)[tone];
+      if (!slot.has(name)) { slot.set(name, colors.length); colors.push({ hex: PALETTE[name.replace(/[-+]$/, '') as PaletteKey][tone], name }); }
+      img.px[y * B.w * poses.length + f * B.w + x] = slot.get(name)!;
+    }
+  });
+  return cropSprite(img);
+}
+/** Opens a group's sprite for a drawn view (and, for the limbs, the current clip) in the image editor, making it first if need be. */
+async function editSprite(g: (typeof GROUPS)[number], view: Facing): Promise<void> {
+  const name = spriteName(g, view, prefs.clip);
+  if (spriteImgs.has(name) || (await setSprite(g, true))) location.href = `${toolHref('images')}#${SPRITES}/${name}`;
+}
+/** Turns a group's sprite mode on or off; on, it first makes what images it lacks (for the current clip) and saves the sheet. */
+async function setSprite(g: (typeof GROUPS)[number], on: boolean): Promise<boolean> {
+  if (on) {
+    const missing = VIEWS.map((v) => spriteName(g, v, prefs.clip)).filter((name) => !spriteImgs.has(name));
+    if (missing.length) {
+      for (const v of VIEWS) if (!spriteImgs.has(spriteName(g, v, prefs.clip))) spriteImgs.set(spriteName(g, v, prefs.clip), renderSprite(g, v, prefs.clip));
+      const packed = pack(SPRITES, 'game', [...spriteImgs.values()]);
+      if (!(await saveSheetToProject(SPRITES, await encodePngInBrowser(packed), packed.atlas))) {
+        missing.forEach((name) => spriteImgs.delete(name));
+        toast(L('Could not save the sprites: run the local dev server.', 'Konnte die Sprites nicht speichern: starte den lokalen Dev-Server.'));
+        return false;
+      }
+    }
+  }
+  prefs.sprites = on ? [...new Set([...prefs.sprites, g.id])] : prefs.sprites.filter((id) => id !== g.id);
+  savePrefs();
+  spritesMade++;
+  stripAt = -1;
+  dirty = sheetDirty = true;
+  mount();
+  return true;
+}
 const VIEWS: Facing[] = [0, 3, 4, 6, 7];
 function drawSheet(): void {
-  sheet.replaceChildren(...GROUPS.map((g) => h('div', { class: 'body__group' },
+  // A group in sprite mode is marked; a click on one of its views opens that view's sprite in the image editor.
+  sheet.replaceChildren(...GROUPS.map((g) => h('div', { class: `body__group${prefs.sprites.includes(g.id) && prefs.generator === 'mesh' ? ' body__group--sprite' : ''}` },
     h('span', { class: 'body__label' }, L(...g.words)),
     ...VIEWS.map((f) => {
       const p = body('', 0, f, g.parts);
@@ -219,6 +339,10 @@ function drawSheet(): void {
       paint(c.getContext('2d')!, (x, y) => colourOf(p, x, y), 0, 0, area);
       c.style.width = `${area.w * 4}px`;
       c.style.height = `${area.h * 4}px`;
+      if (prefs.sprites.includes(g.id) && prefs.generator === 'mesh') {
+        c.title = `${L(...g.words)} · ${FACING_NAMES[f]} · ${L('sprite: click to paint it in the image editor', 'Sprite: klicken, um es im Bildeditor zu malen')}`;
+        c.addEventListener('click', () => void editSprite(g, f));
+      }
       return c;
     }))));
 }
@@ -236,11 +360,9 @@ function panel(): Node[] {
         { id: 'mesh', words: L('Mesh', 'Netz') }, { id: 'primitives', words: L('Primitives', 'Grundformen') },
       ], () => prefs.generator, (id) => { prefs.generator = id as Generator; savePrefs(); mount(); render(); }, 'buttons'),
       h('p', { class: 'note' }, prefs.generator === 'mesh'
-        ? L('A skinned low-poly mesh, seen from any angle: drag the figure or set the angle.', 'Ein gehäutetes Low-Poly-Netz, aus jedem Winkel: ziehe die Figur oder stelle den Winkel ein.')
+        ? L('A skinned low-poly mesh, seen from any angle: turn it with the arrows or drag the figure.', 'Ein gehäutetes Low-Poly-Netz, aus jedem Winkel: drehe es mit den Pfeilen oder ziehe die Figur.')
         : L('Shapes ray-marched in the puppet\'s five drawn views, mirrored for the other three.', 'Formen, in den fünf gezeichneten Ansichten der Puppe abgetastet, für die anderen drei gespiegelt.')),
       ...(prefs.generator === 'mesh' ? [fields(
-        field({ words: L('Angle', 'Winkel') }, numberField({ words: '°', tip: L('Where you stand round the body: 0 in front, 90 at its right', 'Wo du um den Körper stehst: 0 vorn, 90 rechts von ihm') }, Math.round(prefs.angle) % 360, (v) => { prefs.angle = v; savePrefs(); dirty = true; }, { min: 0, max: 359, step: 1, width: 44 })),
-        field({ words: L('Sides', 'Seiten') }, numberField({ words: 'N', tip: L('Sides of each tube: fewer is lower poly', 'Seiten jeder Röhre: weniger ist gröber') }, prefs.sides, (v) => { prefs.sides = v; savePrefs(); cache = new Map(); dirty = sheetDirty = true; }, { min: 3, max: 16, step: 1, width: 44 })),
         field({ words: L('Face', 'Gesicht') }, choice(L('The face the head wears', 'Das Gesicht auf dem Kopf'), [{ id: '', words: L('None', 'Keins') }, ...Object.keys(rule.faces).map((id) => ({ id, words: id }))],
           () => prefs.face, (id) => { prefs.face = id; savePrefs(); cache = new Map(); dirty = sheetDirty = true; }, 'list')),
         field({ words: L('Template', 'Vorlage') }, slider(L('How strongly the mesh itself shows over its pixels', 'Wie stark das Netz selbst über seinen Pixeln zu sehen ist'), prefs.template,
@@ -258,6 +380,17 @@ function panel(): Node[] {
       ), toggle(L('Clothes tint the body: a shirt over the torso and arms', 'Kleidung färbt den Körper: ein Hemd über Rumpf und Armen'), { words: L('Shirt', 'Hemd') }, prefs.shape.clothes.shirt, (on) => { change((n) => (n.clothes.shirt = on)); render(); }),
       toggle(L('Smooth shading across faces', 'Weiche Schattierung über die Flächen'), { icon: 'smooth', words: L('Smooth', 'Weich') }, prefs.smooth, (on) => { prefs.smooth = on; savePrefs(); cache = new Map(); dirty = sheetDirty = true; })] : []),
     ]),
+    ...(prefs.generator === 'mesh' ? [section({ words: L('Sprites', 'Sprites') }, [
+      h('p', { class: 'note' }, L('A part as a sprite: rendered once into an image you paint in the image editor, then drawn from it. Arms, hands, legs and feet have an image per clip frame.', 'Ein Teil als Sprite: einmal in ein Bild gerendert, das du im Bildeditor malst, dann daraus gezeichnet. Arme, Hände, Beine und Füße haben ein Bild je Clip-Bild.')),
+      ...GROUPS.map((g) => {
+        const on = prefs.sprites.includes(g.id);
+        // The view and clip in front now; a clip without its images yet gets them first.
+        const edit = () => { const a = prefs.angle % 360; void editSprite(g, nearestFacing(a > 180 ? 360 - a : a)); };
+        return h('div', { class: 'body__sprite' },
+          toggle(L(`Draw the ${g.words[0].toLowerCase()} from its sprite`, `${g.words[1]} aus seinem Sprite zeichnen`), { words: L(...g.words) }, on, (v) => void setSprite(g, v)),
+          on ? pixelButton(L('Edit the sprite of this view and clip in the image editor', 'Das Sprite dieser Ansicht und dieses Clips im Bildeditor bearbeiten'), { icon: 'pencil' }, () => void edit()) : null);
+      }),
+    ])] : []),
     section({ words: L('Head', 'Kopf') }, [fields(
       num(L('Width', 'Breite'), L('Half the head\'s width, in pixels', 'Halbe Kopfbreite, in Pixeln'), s.head.rx, 3, 10, (n, v) => (n.head.rx = v)),
       num(L('Height', 'Höhe'), L('Half the head\'s height', 'Halbe Kopfhöhe'), s.head.ry, 3, 10, (n, v) => (n.head.ry = v)),

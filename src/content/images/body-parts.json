@@ -1,0 +1,471 @@
+{
+ "frames": {
+  "arm-0-walk 0": {
+   "frame": {
+    "x": 120,
+    "y": 18,
+    "w": 20,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "arm-0-walk 1": {
+   "frame": {
+    "x": 140,
+    "y": 18,
+    "w": 20,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "arm-0-walk 2": {
+   "frame": {
+    "x": 160,
+    "y": 18,
+    "w": 20,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "arm-0-walk 3": {
+   "frame": {
+    "x": 180,
+    "y": 18,
+    "w": 20,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "arm-0-walk 4": {
+   "frame": {
+    "x": 200,
+    "y": 18,
+    "w": 20,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "arm-0-walk 5": {
+   "frame": {
+    "x": 220,
+    "y": 18,
+    "w": 20,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "arm-3-walk 0": {
+   "frame": {
+    "x": 0,
+    "y": 18,
+    "w": 20,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "arm-3-walk 1": {
+   "frame": {
+    "x": 20,
+    "y": 18,
+    "w": 20,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "arm-3-walk 2": {
+   "frame": {
+    "x": 40,
+    "y": 18,
+    "w": 20,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "arm-3-walk 3": {
+   "frame": {
+    "x": 60,
+    "y": 18,
+    "w": 20,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "arm-3-walk 4": {
+   "frame": {
+    "x": 80,
+    "y": 18,
+    "w": 20,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "arm-3-walk 5": {
+   "frame": {
+    "x": 100,
+    "y": 18,
+    "w": 20,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "arm-4-walk 0": {
+   "frame": {
+    "x": 0,
+    "y": 33,
+    "w": 17,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "arm-4-walk 1": {
+   "frame": {
+    "x": 17,
+    "y": 33,
+    "w": 17,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "arm-4-walk 2": {
+   "frame": {
+    "x": 34,
+    "y": 33,
+    "w": 17,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "arm-4-walk 3": {
+   "frame": {
+    "x": 51,
+    "y": 33,
+    "w": 17,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "arm-4-walk 4": {
+   "frame": {
+    "x": 68,
+    "y": 33,
+    "w": 17,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "arm-4-walk 5": {
+   "frame": {
+    "x": 85,
+    "y": 33,
+    "w": 17,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "arm-6-walk 0": {
+   "frame": {
+    "x": 102,
+    "y": 33,
+    "w": 17,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "arm-6-walk 1": {
+   "frame": {
+    "x": 119,
+    "y": 33,
+    "w": 17,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "arm-6-walk 2": {
+   "frame": {
+    "x": 136,
+    "y": 33,
+    "w": 17,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "arm-6-walk 3": {
+   "frame": {
+    "x": 153,
+    "y": 33,
+    "w": 17,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "arm-6-walk 4": {
+   "frame": {
+    "x": 170,
+    "y": 33,
+    "w": 17,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "arm-6-walk 5": {
+   "frame": {
+    "x": 187,
+    "y": 33,
+    "w": 17,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "arm-7-walk 0": {
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "arm-7-walk 1": {
+   "frame": {
+    "x": 94,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "arm-7-walk 2": {
+   "frame": {
+    "x": 108,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "arm-7-walk 3": {
+   "frame": {
+    "x": 122,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "arm-7-walk 4": {
+   "frame": {
+    "x": 136,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "arm-7-walk 5": {
+   "frame": {
+    "x": 150,
+    "y": 0,
+    "w": 14,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "head-0 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 15,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "head-3 0": {
+   "frame": {
+    "x": 15,
+    "y": 0,
+    "w": 15,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "head-4 0": {
+   "frame": {
+    "x": 30,
+    "y": 0,
+    "w": 17,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "head-6 0": {
+   "frame": {
+    "x": 47,
+    "y": 0,
+    "w": 17,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "head-7 0": {
+   "frame": {
+    "x": 64,
+    "y": 0,
+    "w": 16,
+    "h": 18
+   },
+   "duration": 100
+  }
+ },
+ "meta": {
+  "app": "pixel-engine images",
+  "version": "1",
+  "image": "body-parts.png",
+  "format": "I8",
+  "size": {
+   "w": 240,
+   "h": 46
+  },
+  "palette": "game",
+  "frameTags": [
+   {
+    "name": "arm-0-walk",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   },
+   {
+    "name": "arm-3-walk",
+    "from": 6,
+    "to": 11,
+    "direction": "forward"
+   },
+   {
+    "name": "arm-4-walk",
+    "from": 12,
+    "to": 17,
+    "direction": "forward"
+   },
+   {
+    "name": "arm-6-walk",
+    "from": 18,
+    "to": 23,
+    "direction": "forward"
+   },
+   {
+    "name": "arm-7-walk",
+    "from": 24,
+    "to": 29,
+    "direction": "forward"
+   },
+   {
+    "name": "head-0",
+    "from": 30,
+    "to": 30,
+    "direction": "forward"
+   },
+   {
+    "name": "head-3",
+    "from": 31,
+    "to": 31,
+    "direction": "forward"
+   },
+   {
+    "name": "head-4",
+    "from": 32,
+    "to": 32,
+    "direction": "forward"
+   },
+   {
+    "name": "head-6",
+    "from": 33,
+    "to": 33,
+    "direction": "forward"
+   },
+   {
+    "name": "head-7",
+    "from": 34,
+    "to": 34,
+    "direction": "forward"
+   }
+  ],
+  "slices": [],
+  "names": {
+   "1": "skinB",
+   "2": "skinB-",
+   "3": "white",
+   "4": "white-"
+  },
+  "images": {
+   "arm-0-walk": {
+    "fps": 0,
+    "data": {
+     "x": 8,
+     "y": 21
+    }
+   },
+   "arm-3-walk": {
+    "fps": 0,
+    "data": {
+     "x": 8,
+     "y": 20
+    }
+   },
+   "arm-4-walk": {
+    "fps": 0,
+    "data": {
+     "x": 8,
+     "y": 21
+    }
+   },
+   "arm-6-walk": {
+    "fps": 0,
+    "data": {
+     "x": 8,
+     "y": 21
+    }
+   },
+   "arm-7-walk": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 20
+    }
+   },
+   "head-0": {
+    "fps": 0,
+    "data": {
+     "x": 9,
+     "y": 6
+    }
+   },
+   "head-3": {
+    "fps": 0,
+    "data": {
+     "x": 9,
+     "y": 6
+    }
+   },
+   "head-4": {
+    "fps": 0,
+    "data": {
+     "x": 8,
+     "y": 6
+    }
+   },
+   "head-6": {
+    "fps": 0,
+    "data": {
+     "x": 8,
+     "y": 6
+    }
+   },
+   "head-7": {
+    "fps": 0,
+    "data": {
+     "x": 9,
+     "y": 6
+    }
+   }
+  }
+ }
+}

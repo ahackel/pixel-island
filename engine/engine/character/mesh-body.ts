@@ -292,8 +292,14 @@ function posedMesh(pose: Pose, angle: number, shape: BodyShape, sides: number) {
   });
   // Towards the viewer, along the line of sight: points along it land on the same pixel.
   const toViewer = unit([0, down, 1]);
-  const n = view(posed.head.o), neck = [ORIGIN.x + n[0], ORIGIN.y - n[1] + down * n[2]];
-  return { mesh, screen, normals, faceNormal, front: faceNormal.map((n) => dot(n, toViewer) > 0), toViewer, neck };
+  return { mesh, screen, normals, faceNormal, front: faceNormal.map((n) => dot(n, toViewer) > 0), toViewer };
+}
+
+/** Where a bone's origin is drawn on the sprite (x, y), posed and seen from `angle`: the neck for 'head', the hips for 'pelvis'. */
+export function anchorOnScreen(pose: Pose, angle: number, shape: BodyShape, bone: 'head' | 'pelvis'): [number, number] {
+  const [x, y, z] = frames(pose, shape.spread)[bone].o;
+  const a = (angle * Math.PI) / 180, sin = Math.sin(a), cos = Math.cos(a), down = Math.sin((shape.tilt * Math.PI) / 180);
+  return [ORIGIN.x + z * sin - x * cos, ORIGIN.y - y + down * (z * cos + x * sin)];
 }
 
 /** Where the light comes from, in view space: above and in front of the viewer, `side` across. */
@@ -338,8 +344,8 @@ function wearOf(shape: BodyShape): (part: number, y: number) => number {
  * faces the light (-1 to 1) and its part. Normals are blended across faces (`smooth`) or one per face.
  */
 function rasterise(pose: Pose, angle: number, shape: BodyShape, sides: number, smooth: boolean, only: Set<BodyPart> | undefined, scale: number,
-  area: { x: number; y: number; w: number; h: number }, put: (at: number, lit: number, part: number) => void): number[] {
-  const { mesh, screen, normals, faceNormal, front, toViewer, neck } = posedMesh(pose, angle, shape, sides);
+  area: { x: number; y: number; w: number; h: number }, put: (at: number, lit: number, part: number, depth: number) => void): void {
+  const { mesh, screen, normals, faceNormal, front, toViewer } = posedMesh(pose, angle, shape, sides);
   const HAIR = BODY_PARTS.indexOf('hair');
   const wear = wearOf(shape);
   const light = lightOf(shape);
@@ -373,26 +379,59 @@ function rasterise(pose: Pose, angle: number, shape: BodyShape, sides: number, s
       // Hair shades in clumps, the curls' own light and shade, fixed to where they are on the hair so they move with it.
       // Dark hair: mostly in its two darker tones, the light only on the curls that catch it most.
       const lit = dot(n, light) + (part === HAIR ? (noise([Math.abs(bind[0]), bind[1], bind[2]], 7, 0.9) - 0.5) * 0.7 - 0.32 : 0);
-      put(at, lit, wear(part, bind[1]));
+      put(at, lit, wear(part, bind[1]), d);
     }
   });
-  return neck;
 }
 
 /** Skin in a face is the head's own: shaded where the face shades it (the nose), lit as the head is elsewhere. Anything else keeps its colour. */
 const isSkin = (c: Cell) => c.key.startsWith('skin');
 
 /**
+ * A part drawn from a painted sprite instead of the mesh (the workshop's sprite mode): `parts` are the mesh parts it stands for,
+ * `get` its pixel at a sprite pixel (already placed and turned for this picture): a tone (1-3), a part, and a colour of its own or null.
+ */
+export interface SpritePart { parts: BodyPart[]; get(x: number, y: number): { tone: number; part: number; colour: string | null } | null }
+
+/**
  * The mesh's picture. `face` is a puppet face stamp (in the head frame, already in the view and mirrored as the puppet would),
  * laid on afterwards in 2D as the puppet lays it: its anchor at the neck on screen, a row under it, and only on the head's pixels.
+ * `sprites` stand in for their parts: each sprite pixel is as near as the mesh part it replaces is there (or at its nearest
+ * pixel, where the sprite was painted past it), so a sprite arm still passes in front of the body and behind it.
  */
-export function drawMeshBody(pose: Pose, angle: number, shape: BodyShape = DEFAULT_SHAPE, sides = 8, smooth = true, only?: Set<BodyPart>, face?: Stamp): BodyPicture {
-  const out: BodyPicture = { tone: new Uint8Array(SPRITE_W * SPRITE_H), part: new Uint8Array(SPRITE_W * SPRITE_H), face: [] };
-  const neck = rasterise(pose, angle, shape, sides, smooth, only, 1, { x: 0, y: 0, w: SPRITE_W, h: SPRITE_H }, (at, lit, part) => {
+export function drawMeshBody(pose: Pose, angle: number, shape: BodyShape = DEFAULT_SHAPE, sides = 8, smooth = true, only?: Set<BodyPart>, face?: Stamp, sprites: SpritePart[] = []): BodyPicture {
+  const N = SPRITE_W * SPRITE_H, all = { x: 0, y: 0, w: SPRITE_W, h: SPRITE_H };
+  const out: BodyPicture = { tone: new Uint8Array(N), part: new Uint8Array(N), face: new Array(N).fill(null) };
+  const depth = new Float32Array(N).fill(-Infinity);
+  const shown = (p: BodyPart) => !only || only.has(p);
+  const replaced = new Set(sprites.flatMap((s) => s.parts));
+  rasterise(pose, angle, shape, sides, smooth, new Set(BODY_PARTS.filter((p) => shown(p) && !replaced.has(p))), 1, all, (at, lit, part, d) => {
     out.tone[at] = lit > shape.light.lit ? 3 : lit > shape.light.shade ? 2 : 1;
     out.part[at] = part;
+    depth[at] = d;
   });
-  const HEAD = BODY_PARTS.indexOf('head'), hx = Math.floor(neck[0]) - HEAD_FRAME.ax, hy = Math.round(neck[1]) + 1 - HEAD_FRAME.ay;
+  for (const s of sprites) {
+    if (!s.parts.some(shown)) continue;
+    // How near the mesh part is at each pixel; a painted pixel past it takes its nearest pixel's, within a few.
+    const near = new Float32Array(N).fill(-Infinity);
+    rasterise(pose, angle, shape, sides, smooth, new Set(s.parts), 1, all, (at, _l, _p, d) => { near[at] = d; });
+    for (let y = 0; y < SPRITE_H; y++) for (let x = 0; x < SPRITE_W; x++) {
+      const px = s.get(x, y), at = y * SPRITE_W + x;
+      if (!px) continue;
+      let d = near[at];
+      for (let r = 1; r <= 4 && d === -Infinity; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+        const xx = x + i, yy = y + j;
+        if (xx >= 0 && yy >= 0 && xx < SPRITE_W && yy < SPRITE_H) d = Math.max(d, near[yy * SPRITE_W + xx]);
+      }
+      if (d === -Infinity || d <= depth[at]) continue;
+      depth[at] = d;
+      out.tone[at] = px.tone;
+      out.part[at] = px.part;
+      out.face![at] = px.colour;
+    }
+  }
+  const [nx, ny] = anchorOnScreen(pose, angle, shape, 'head');
+  const HEAD = BODY_PARTS.indexOf('head'), hx = Math.floor(nx) - HEAD_FRAME.ax, hy = Math.round(ny) + 1 - HEAD_FRAME.ay;
   face?.forEach((row, y) => row.forEach((cell, x) => {
     const at = (hy + y) * SPRITE_W + hx + x;
     if (!cell || hx + x < 0 || hx + x >= SPRITE_W || !out.tone[at] || out.part[at] !== HEAD) return;
