@@ -7,7 +7,7 @@
 .body__thumb { image-rendering: pixelated; width: 32px; height: 48px; }
 .body__sheet { display: grid; gap: 10px; }
 .body__group { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
-.body__label { width: 4.5em; font-size: 13px; }
+.body__label { width: 6em; font-size: 13px; }
 .body__figure { position: relative; line-height: 0; }
 .body__overlay { position: absolute; left: 0; top: 0; pointer-events: none; }
 .body__sprite { display: flex; gap: 4px; align-items: center; }

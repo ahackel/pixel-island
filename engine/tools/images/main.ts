@@ -613,7 +613,7 @@ function stepFrame(by: number): void {
 function preview(img: Img): Node[] {
   const scale = Math.max(2, Math.min(8, Math.floor(96 / Math.max(img.w, img.h))));
   const holder = h('div', { style: 'line-height: 0' });
-  const row = partRow(sheetName, img, (n) => shownOf(sheetName)[n]);
+  const row = partRow(sheetName, img, shownOf(sheetName));
   frames = Math.max(img.frames, row?.frames ?? 1);
   frame %= frames;
   const show = () => {

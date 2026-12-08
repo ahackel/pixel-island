@@ -1,9 +1,9 @@
 // The bare body as a skinned low-poly mesh (the body workshop): generated in code from the same shape as the primitive body,
 // bound to bones that follow the puppet's joints, and rasterised from any angle round the body, not only the puppet's eight
 // facings. Like the primitive body it holds only a tone and a part per pixel, lit from above and in front.
-import { HEAD_FRAME, SPRITE_H, SPRITE_W, type Pose, type Stamp, type Vec3 } from '../core/puppet.ts';
-import { hexOf, type Cell } from '../core/palette.ts';
+import { SPRITE_H, SPRITE_W, type Pose, type Stamp, type Vec3 } from '../core/puppet.ts';
 import { STAND } from '../core/poses.ts';
+import { layFace } from './body-sprites.ts';
 import { BODY_PARTS, DEFAULT_SHAPE, type BodyPart, type BodyPicture, type BodyShape } from './primitives.ts';
 
 /** Where the puppet stands in its sprite: feet on row 52, centred between columns 32 and 33. */
@@ -306,6 +306,15 @@ function posedMesh(pose: Pose, angle: number, shape: BodyShape, sides: number) {
   return { mesh, screen, normals, faceNormal, front: faceNormal.map((n) => dot(n, toViewer) > 0), toViewer, far };
 }
 
+/**
+ * One piece of the bare body alone, seen from `angle`: each pixel it covers with its depth (larger is nearer). `side` keeps a
+ * limb's left or right only (its bone's own side), so the far arm shows where the near one hides it.
+ */
+export function meshPiece(pose: Pose, angle: number, shape: BodyShape, parts: BodyPart[], side: 'L' | 'R' | undefined, put: (at: number, depth: number) => void): void {
+  const bare = { ...shape, hair: 0, clothes: { ...shape.clothes, shirt: false, shorts: 0, sleeve: 0 } };
+  rasterise(pose, angle, bare, 8, false, new Set(parts), 1, { x: 0, y: 0, w: SPRITE_W, h: SPRITE_H }, (at, _l, _p, d) => put(at, d), side);
+}
+
 /** Where a bone's origin is drawn on the sprite (x, y), posed and seen from `angle`: the neck for 'head', the hips for 'pelvis'. */
 export function anchorOnScreen(pose: Pose, angle: number, shape: BodyShape, bone: 'head' | 'pelvis'): [number, number] {
   const [x, y, z] = frames(pose, shape.spread, shape.shift)[bone].o;
@@ -355,7 +364,8 @@ function wearOf(shape: BodyShape): (part: number, y: number) => number {
  * faces the light (-1 to 1) and its part. Normals are blended across faces (`smooth`) or one per face.
  */
 function rasterise(pose: Pose, angle: number, shape: BodyShape, sides: number, smooth: boolean, only: Set<BodyPart> | undefined, scale: number,
-  area: { x: number; y: number; w: number; h: number }, put: (at: number, lit: number, part: number, depth: number, far: boolean, tri: number, w0: number, w1: number, w2: number) => void): void {
+  area: { x: number; y: number; w: number; h: number }, put: (at: number, lit: number, part: number, depth: number, far: boolean, tri: number, w0: number, w1: number, w2: number) => void,
+  side?: 'L' | 'R'): void {
   const { mesh, screen, normals, faceNormal, front, toViewer, far } = posedMesh(pose, angle, shape, sides);
   const HAIR = BODY_PARTS.indexOf('hair');
   const wear = wearOf(shape);
@@ -366,7 +376,7 @@ function rasterise(pose: Pose, angle: number, shape: BodyShape, sides: number, s
   const s = screen.map((p) => [(p[0] - area.x) * scale, (p[1] - area.y) * scale, p[2]] as V);
   mesh.tris.forEach(([i, j, k, part], t) => {
     // Faces turned away are hidden on a closed mesh; drawing them would tie with the front at shared edges.
-    if ((only && !only.has(BODY_PARTS[part])) || !front[t]) return;
+    if ((only && !only.has(BODY_PARTS[part])) || !front[t] || (side && !mesh.verts[i].a.endsWith(side) && !mesh.verts[i].b.endsWith(side))) return;
     const [A, B, C] = [s[i], s[j], s[k]];
     const tri = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]);
     if (Math.abs(tri) < 1e-6) return;
@@ -396,15 +406,13 @@ function rasterise(pose: Pose, angle: number, shape: BodyShape, sides: number, s
   });
 }
 
-/** Skin in a face is the head's own: shaded where the face shades it (the nose), lit as the head is elsewhere. Anything else keeps its colour. */
-const isSkin = (c: Cell) => c.key.startsWith('skin');
 
 /**
  * A part drawn from a painted sprite instead of the mesh (the workshop's sprite mode): `parts` are the mesh parts it stands for,
  * `get` its pixel at a sprite pixel (already placed and turned for this picture): a tone (1-3), a part, and a colour of its own or null.
  * A `front` sprite is laid over everything else (a nose on the face, which the depth it borrows would put level with the head's edge).
  */
-export interface SpritePart { parts: BodyPart[]; front?: boolean; get(x: number, y: number): { tone: number; part: number; colour: string | null } | null }
+export interface SpritePart { parts: BodyPart[]; side?: 'L' | 'R'; front?: boolean; get(x: number, y: number): { tone: number; part: number; colour: string | null } | null }
 
 /**
  * The mesh's picture. `face` is a puppet face stamp (in the head frame, already in the view and mirrored as the puppet would),
@@ -428,7 +436,7 @@ export function drawMeshBody(pose: Pose, angle: number, shape: BodyShape = DEFAU
     if (!s.parts.some(shown)) continue;
     // How near the mesh part is at each pixel; a painted pixel past it takes its nearest pixel's, within a few.
     const near = new Float32Array(N).fill(-Infinity);
-    rasterise(pose, angle, shape, sides, smooth, new Set(s.parts), 1, all, (at, _l, _p, d) => { near[at] = d; });
+    rasterise(pose, angle, shape, sides, smooth, new Set(s.parts), 1, all, (at, _l, _p, d) => { near[at] = d; }, s.side);
     for (let y = 0; y < SPRITE_H; y++) for (let x = 0; x < SPRITE_W; x++) {
       const px = s.get(x, y), at = y * SPRITE_W + x;
       if (!px) continue;
@@ -444,14 +452,7 @@ export function drawMeshBody(pose: Pose, angle: number, shape: BodyShape = DEFAU
       out.face![at] = px.colour;
     }
   }
-  const [nx, ny] = anchorOnScreen(pose, angle, shape, 'head');
-  const HEAD = BODY_PARTS.indexOf('head'), hx = Math.floor(nx) - HEAD_FRAME.ax, hy = Math.round(ny) + 1 - HEAD_FRAME.ay;
-  face?.forEach((row, y) => row.forEach((cell, x) => {
-    const at = (hy + y) * SPRITE_W + hx + x;
-    if (!cell || hx + x < 0 || hx + x >= SPRITE_W || !out.tone[at] || out.part[at] !== HEAD) return;
-    if (!isSkin(cell)) out.face![at] = hexOf(cell);
-    else if (cell.shade) out.tone[at] = 1;
-  }));
+  layFace(out, face, anchorOnScreen(pose, angle, shape, 'head'));
   return out;
 }
 
