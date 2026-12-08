@@ -39,27 +39,30 @@ function along(from: V, to: V, front: V): Frame {
 // The puppet's poses are authored for its projection, which shows sideways offsets at 0.7071 in every view: shoulders 7 pixels
 // out land 5 from the middle. A true camera shows them 7 out face on and 5 from front right, so `spread` narrows them a little.
 // shortcut: one factor for x, fine while poses are the puppet's; poses authored for the mesh would drop it.
-function frames(pose: Pose, spread = 1): Record<Bone, Frame> {
+function frames(pose: Pose, spread = 1, shift?: BodyShape['shift']): Record<Bone, Frame> {
   const P = (v: V): V => [v[0] * spread, v[1], v[2]];
+  // A limb's joints moved out (or in) sideways, as the puppet moves them for its builds.
+  const out = (v: V, s: 'L' | 'R', by = 0): V => P([v[0] + (s === 'R' ? by : -by), v[1], v[2]]);
   const world: Frame = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1], len: 1 };
   const chest = along(P(pose.hips), P(pose.chest), [0, 0, 1]);
   // The head turns up to an eighth either way (pose.look, towards the body's left) and stays upright.
   const a = ((pose.look ?? 0) * Math.PI) / 4;
   const face = unit(plus(plus([0, 0, 0], chest.z, Math.cos(a)), chest.x, -Math.sin(a)));
-  const out: Partial<Record<Bone, Frame>> = {
+  const bones: Partial<Record<Bone, Frame>> = {
     pelvis: { ...world, o: P(pose.hips) },
     chest,
     head: { ...along(P(pose.neck), plus(P(pose.neck), [0, 1, 0]), face), len: 1 },
   };
   for (const s of ['L', 'R'] as const) {
-    out[`upperArm${s}`] = along(P(pose[`shoulder${s}`]), P(pose[`elbow${s}`]), chest.z);
-    out[`forearm${s}`] = along(P(pose[`elbow${s}`]), P(pose[`hand${s}`]), chest.z);
-    out[`thigh${s}`] = along(P(pose[`hip${s}`]), P(pose[`knee${s}`]), [0, 0, 1]);
-    out[`shin${s}`] = along(P(pose[`knee${s}`]), P(pose[`foot${s}`]), [0, 0, 1]);
+    const arm = shift?.arm, l = shift?.leg;
+    bones[`upperArm${s}`] = along(out(pose[`shoulder${s}`], s, arm), out(pose[`elbow${s}`], s, arm), chest.z);
+    bones[`forearm${s}`] = along(out(pose[`elbow${s}`], s, arm), out(pose[`hand${s}`], s, arm), chest.z);
+    bones[`thigh${s}`] = along(out(pose[`hip${s}`], s, l), out(pose[`knee${s}`], s, l), [0, 0, 1]);
+    bones[`shin${s}`] = along(out(pose[`knee${s}`], s, l), out(pose[`foot${s}`], s, l), [0, 0, 1]);
     // Feet stay flat and point the way the body faces.
-    out[`foot${s}`] = { ...world, o: P(pose[`foot${s}`]) };
+    bones[`foot${s}`] = { ...world, o: out(pose[`foot${s}`], s, l) };
   }
-  return out as Record<Bone, Frame>;
+  return bones as Record<Bone, Frame>;
 }
 
 /** A point given in the bind pose's frame of a bone, carried into the same place on the posed bone (stretched along it). */
@@ -89,7 +92,7 @@ interface Mesh { verts: Vert[]; tris: [number, number, number, number][] /* thre
  */
 function build(s: BodyShape, around: number): Mesh {
   const m: Mesh = { verts: [], tris: [] };
-  const f = frames(STAND, s.spread);
+  const f = frames(STAND, s.spread, s.shift);
   const vert = (p: V, a: Bone, b: Bone = a, w = 0) => m.verts.push({ p, a, b, w }) - 1;
   /** A triangle wound so its normal points away from `inside`, a point within its shape: faces turned away can then be culled. */
   const tri = (part: BodyPart, inside: V, i: number, j: number, k: number) => {
@@ -267,8 +270,8 @@ function posedMesh(pose: Pose, angle: number, shape: BodyShape, sides: number) {
     if (meshes.size > 8) meshes.clear();
     meshes.set(key, (mesh = build(shape, sides)));
   }
-  const posed = frames(pose, shape.spread);
-  const bind = frames(STAND, shape.spread);
+  const posed = frames(pose, shape.spread, shape.shift);
+  const bind = frames(STAND, shape.spread, shape.shift);
   const a = (angle * Math.PI) / 180, sin = Math.sin(a), cos = Math.cos(a);
   // Into view space: x across the screen, y up, d towards the viewer.
   const view = (p: V): V => [p[2] * sin - p[0] * cos, p[1], p[2] * cos + p[0] * sin];
@@ -305,7 +308,7 @@ function posedMesh(pose: Pose, angle: number, shape: BodyShape, sides: number) {
 
 /** Where a bone's origin is drawn on the sprite (x, y), posed and seen from `angle`: the neck for 'head', the hips for 'pelvis'. */
 export function anchorOnScreen(pose: Pose, angle: number, shape: BodyShape, bone: 'head' | 'pelvis'): [number, number] {
-  const [x, y, z] = frames(pose, shape.spread)[bone].o;
+  const [x, y, z] = frames(pose, shape.spread, shape.shift)[bone].o;
   const a = (angle * Math.PI) / 180, sin = Math.sin(a), cos = Math.cos(a), down = Math.sin((shape.tilt * Math.PI) / 180);
   return [ORIGIN.x + z * sin - x * cos, ORIGIN.y - y + down * (z * cos + x * sin)];
 }
@@ -336,7 +339,7 @@ export function meshFaces(pose: Pose, angle: number, shape: BodyShape = DEFAULT_
  * pixel by pixel round the body rather than along triangle edges.
  */
 function wearOf(shape: BodyShape): (part: number, y: number) => number {
-  const stand = frames(STAND, shape.spread), cl = shape.clothes;
+  const stand = frames(STAND, shape.spread, shape.shift), cl = shape.clothes;
   const hips = stand.chest.o[1], shoulder = stand.upperArmL.o[1], hip = stand.thighL.o[1];
   const shirt = (y: number) => cl.shirt && y > hips + cl.hem && (cl.top <= 0 || y < shoulder - cl.top);
   const [TORSO, ARMS, LEGS, SHIRT, SHORTS] = [['torso'], ['upperArm', 'forearm'], ['thigh', 'shin'], ['shirt'], ['shorts']].map((ps) => ps.map((p) => BODY_PARTS.indexOf(p as BodyPart)));

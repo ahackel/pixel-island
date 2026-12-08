@@ -341,7 +341,9 @@ function deriveSprite(src: Img, name: string, view: Facing, poses: Pose[], parts
       let c = painted(sx + dx, sy + dy);
       // Empty where the source mesh draws nothing is not erased: the point fell just past its edge, so the nearest painted pixel stands in.
       if (!c && !mesh[sy * SPRITE_W + sx]) for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) if ((c = painted(sx + dx + u, sy + dy + v))) break;
-      img.px[y * B.w * poses.length + f * B.w + x] = c;
+      // Shifted as the painting is shifted off its mesh (arms painted closer to the body stay closer).
+      const tx = x + dx, ty = y + dy;
+      if (c && tx >= 0 && ty >= 0 && tx < B.w && ty < B.h) img.px[ty * B.w * poses.length + f * B.w + tx] = c;
     }
   });
   return cropSprite(img);

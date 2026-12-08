@@ -601,21 +601,23 @@ let frame = 0;
 /** Under the canvas of a body part: its five views on the puppet, at the preview's frame; a click on a view opens its image. */
 const rowSlot = h('div', { class: 'imgview__row' });
 let timer = 0;
+/** How many frames the preview plays: the image's, or the clip's under a body part. */
+let frames = 1;
 /** Pauses and shows the frame `by` before or after the preview's. */
 function stepFrame(by: number): void {
-  const img = current();
-  if (!img || img.frames < 2) return;
+  if (frames < 2) return;
   playing = false;
-  frame = (frame + by + img.frames) % img.frames;
+  frame = (frame + by + frames) % frames;
   render();
 }
 function preview(img: Img): Node[] {
   const scale = Math.max(2, Math.min(8, Math.floor(96 / Math.max(img.w, img.h))));
   const holder = h('div', { style: 'line-height: 0' });
-  frame %= img.frames;
   const row = partRow(sheetName, img, (n) => shownOf(sheetName)[n]);
+  frames = Math.max(img.frames, row?.frames ?? 1);
+  frame %= frames;
   const show = () => {
-    holder.replaceChildren(thumb(img, scale, frame));
+    holder.replaceChildren(thumb(img, scale, frame % img.frames));
     if (!row) return rowSlot.replaceChildren();
     const { canvas, ctx } = pixelCanvas(row.w, row.h, 4);
     row.draw(ctx, frame);
@@ -632,8 +634,8 @@ function preview(img: Img): Node[] {
   };
   show();
   clearInterval(timer);
-  if (img.frames > 1 && playing) timer = window.setInterval(() => { frame = (frame + 1) % img.frames; show(); }, 1000 / Math.max(1, img.fps || 4));
-  return [holder, ...(img.frames > 1 ? [
+  if (frames > 1 && playing) timer = window.setInterval(() => { frame = (frame + 1) % frames; show(); }, 1000 / Math.max(1, img.fps || 4));
+  return [holder, ...(frames > 1 ? [
     pixelButton(`${L('Frame before', 'Bild davor')} (,)`, { icon: 'left', flat: true }, () => stepFrame(-1)),
     pixelButton(playing ? L('Pause', 'Anhalten') : L('Play', 'Abspielen'), { icon: playing ? 'pause' : 'play', flat: true }, () => { playing = !playing; render(); }),
     pixelButton(`${L('Frame after', 'Bild danach')} (.)`, { icon: 'right', flat: true }, () => stepFrame(1)),

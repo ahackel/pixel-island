@@ -39,6 +39,9 @@ export function typeShape(t: BodyType, s: BodyShape): void {
   s.torso.width = width;
   s.arm = { top: armTop, bottom: armBottom };
   s.leg = { top: legTop, bottom: legBottom };
+  // The puppet's shift for this build (puppet.ts armShift, legShift): arms stay against the torso, legs keep their gap.
+  const b = BUILDS.find((x) => x.id === t.build)!;
+  s.shift = { arm: ((b.torso - 9) / 2 + (b.arm - 3) / 2) / 0.7071, leg: ((b.leg - 4) / 2) / 0.7071 };
   s.torso.waist = t.build === 'sturdy' ? 1 : t.frame === 'f' ? 0.72 : 0.85;
   Object.assign(s.head, { round: { rx: 7, round: 0.4 }, thin: { rx: 6, round: 0.4 }, square: { rx: 7, round: 0.15 }, heart: { rx: 7.3, round: 0.6 } }[t.head]);
   s.nose = { small: 1.1, long: 1.6, thick: 1.5 }[t.nose];

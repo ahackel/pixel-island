@@ -20,6 +20,8 @@ export interface BodyShape {
   foot: { length: number; width: number };
   /** The mesh body only: how far apart shoulders and hips are, of the puppet's spacing (see mesh-body.ts). */
   spread: number;
+  /** The mesh body only: how far arms and legs move out sideways (in pose units, in if less than 0), as the puppet's builds move them. */
+  shift?: { arm: number; leg: number };
   /** The mesh body only: how far from above it is seen, in degrees; 30 is the world's 2:1, less shows the face fuller. */
   tilt: number;
   /**
