@@ -49,7 +49,7 @@ function typeOfName(group: string, key: string[], base: BodyType): BodyType {
 }
 
 /** The puppet's own parts (its parts drawing's colours) that a group's sprite stands in for. shortcut: the nose is in the puppet's face, so it stays. */
-const PUPPET_PARTS: Record<string, string[]> = { head: [PART_COLORS.head, PART_COLORS.face, PART_COLORS.ear], torso: [PART_COLORS.torso], arm: [PART_COLORS.workArm, PART_COLORS.freeArm, PART_COLORS.behind], leg: [PART_COLORS.legs] };
+const PUPPET_PARTS: Record<string, string[]> = { head: [PART_COLORS.head, PART_COLORS.face, PART_COLORS.ear], torso: [PART_COLORS.torso, PART_COLORS.clothes], arm: [PART_COLORS.workArm, PART_COLORS.freeArm, PART_COLORS.behind], leg: [PART_COLORS.legs] };
 const TONE_NAMES = [null, 'shade', 'base', 'light'] as const;
 
 /**
