@@ -596,25 +596,48 @@ function stepTone(step: 1 | -1): void {
 }
 
 let playing = true;
-/** Under the canvas of a body part: its five views on the puppet, at the preview's frame. */
+/** The preview's frame, kept across images so a view opened from the row shows the same frame. */
+let frame = 0;
+/** Under the canvas of a body part: its five views on the puppet, at the preview's frame; a click on a view opens its image. */
 const rowSlot = h('div', { class: 'imgview__row' });
 let timer = 0;
+/** Pauses and shows the frame `by` before or after the preview's. */
+function stepFrame(by: number): void {
+  const img = current();
+  if (!img || img.frames < 2) return;
+  playing = false;
+  frame = (frame + by + img.frames) % img.frames;
+  render();
+}
 function preview(img: Img): Node[] {
   const scale = Math.max(2, Math.min(8, Math.floor(96 / Math.max(img.w, img.h))));
   const holder = h('div', { style: 'line-height: 0' });
-  let f = 0;
+  frame %= img.frames;
   const row = partRow(sheetName, img, (n) => shownOf(sheetName)[n]);
   const show = () => {
-    holder.replaceChildren(thumb(img, scale, f));
+    holder.replaceChildren(thumb(img, scale, frame));
     if (!row) return rowSlot.replaceChildren();
     const { canvas, ctx } = pixelCanvas(row.w, row.h, 4);
-    row.draw(ctx, f);
+    row.draw(ctx, frame);
+    canvas.style.cursor = 'pointer';
+    canvas.title = L('Click a view to paint it', 'Klicke eine Ansicht, um sie zu malen');
+    canvas.addEventListener('click', (e) => {
+      const n = row.nameAt((e.offsetX / canvas.clientWidth) * row.w);
+      if (n === imageName || !shownOf(sheetName)[n]) return;
+      imageName = prefs.image = n;
+      keepPrefs();
+      render();
+    });
     rowSlot.replaceChildren(canvas);
   };
   show();
   clearInterval(timer);
-  if (img.frames > 1 && playing) timer = window.setInterval(() => { f = (f + 1) % img.frames; show(); }, 1000 / Math.max(1, img.fps || 4));
-  return [holder, ...(img.frames > 1 ? [pixelButton(playing ? L('Pause', 'Anhalten') : L('Play', 'Abspielen'), { icon: playing ? 'pause' : 'play', flat: true }, () => { playing = !playing; render(); })] : [])];
+  if (img.frames > 1 && playing) timer = window.setInterval(() => { frame = (frame + 1) % img.frames; show(); }, 1000 / Math.max(1, img.fps || 4));
+  return [holder, ...(img.frames > 1 ? [
+    pixelButton(`${L('Frame before', 'Bild davor')} (,)`, { icon: 'left', flat: true }, () => stepFrame(-1)),
+    pixelButton(playing ? L('Pause', 'Anhalten') : L('Play', 'Abspielen'), { icon: playing ? 'pause' : 'play', flat: true }, () => { playing = !playing; render(); }),
+    pixelButton(`${L('Frame after', 'Bild danach')} (.)`, { icon: 'right', flat: true }, () => stepFrame(1)),
+  ] : [])];
 }
 
 let tileSeed = 1;
@@ -805,5 +828,7 @@ addEventListener('keydown', (e) => {
   else if (k === 'm') { prefs.mirror = !prefs.mirror; keepPrefs(); render(); }
   else if (e.key === '[') stepTone(-1);
   else if (e.key === ']') stepTone(1);
+  else if (e.key === ',') stepFrame(-1);
+  else if (e.key === '.') stepFrame(1);
 });
 render();

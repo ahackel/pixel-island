@@ -8,12 +8,13 @@ import { currentLang } from '../../shared/lang.ts';
 import { h, savePicture, snapButton, topBar, word } from '../../shared/shell.ts';
 import { box, choice, confirmDialog, field, fields, library, numberField, pixelButton, section, slider, toast, toggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
 import { PALETTE, PALETTE_KEYS, SKIN_KEYS, type PaletteKey, type Tone } from '../../engine/core/palette.ts';
-import { BODY_WINDOW as B, BUILDS, drawCharacter, PART_COLORS, FACING_NAMES, FACING_VIEWS, SPRITE_W, type Facing, type Pose, type Stamp } from '../../engine/core/puppet.ts';
+import { BODY_WINDOW as B, BUILDS, drawCharacter, PART_COLORS, FACING_NAMES, SPRITE_W, type Facing, type Pose } from '../../engine/core/puppet.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { HEAD_SHAPES, NOSES } from '../../engine/character/base.ts';
-import { DEFAULT_TYPE, referenceFrame, typeKey, typeLook, type BodyType } from '../images/underlay.ts';
-import { anchorOnScreen, drawMeshBody, FACING_ANGLE, meshFaces, meshShading, meshWarp, type SpritePart } from '../../engine/character/mesh-body.ts';
-import { blankImg, gameRawSheet, pack, picture, sheet as imageSheet, type Img, type SheetColor } from '../../engine/core/images.ts';
+import { referenceFrame } from '../images/underlay.ts';
+import { DEFAULT_TYPE, faceStamp, GROUPS, RAMPS, spriteAt, spriteName as nameOf, SPRITES, spritesOn, typeKey, typeLook, typeShape, type BodyType, type Group } from './sprites.ts';
+import { drawMeshBody, FACING_ANGLE, meshFaces, meshShading, meshWarp } from '../../engine/character/mesh-body.ts';
+import { blankImg, gameRawSheet, pack, sheet as imageSheet, type Img, type SheetColor } from '../../engine/core/images.ts';
 import { encodePngInBrowser } from '../../shared/png.ts';
 import { saveSheetToProject } from '../../shared/project.ts';
 import { toolHref } from '../../shared/tools.ts';
@@ -40,18 +41,6 @@ const CLIPS = Object.entries(AUTHORED).filter(([, c]) => !c.frames[0].lie);
 if (!AUTHORED[prefs.clip] || AUTHORED[prefs.clip].frames[0].lie) prefs.clip = 'walk';
 /** Where the clip is: its frame, the same for every generator and the puppet. */
 let frame = 0;
-/**
- * The puppet's face for the drawn facing nearest `angle` (0 to 180: the left-hand ones are drawn mirrored), laid on the mesh
- * after it is drawn as the puppet lays it on its head: the view's own (front, side) or the 3/4 one; none from behind.
- */
-const faceStamp = (angle: number): Stamp | undefined => {
-  const { drawn, back } = FACING_VIEWS[nearestFacing(angle)];
-  if (!prefs.face || back) return undefined;
-  const own = drawn === 4 ? 'S' : drawn === 7 ? 'E' : null;
-  const faces = (own && rule().views?.[own]?.faces) || rule().faces;
-  return faces[prefs.face] ?? faces.neutral;
-};
-
 // The rule body to compare with: the body type, no items, the chosen face (none for ''). Made again when type or skin change.
 let ruleOf = { key: '', look: typeLook(DEFAULT_TYPE) };
 const rule = () => {
@@ -78,7 +67,7 @@ const body = (clip: string, n: number, facing: Facing, only?: BodyPart[], angle?
     else {
       // The left-hand side is the right-hand side mirrored, as the puppet draws it, so painted sprites serve both.
       const flip = a > 180, at = flip ? 360 - a : a;
-      p = drawMeshBody(pose, at, prefs.shape, 8, prefs.smooth, set, faceStamp(at), spritesFor(clip, n, pose, at));
+      p = drawMeshBody(pose, at, prefs.shape, 8, prefs.smooth, set, faceStamp(rule(), prefs.face, nearestFacing(at)), spritesOn((name) => spriteImgs.get(name), GROUPS.filter((g) => prefs.sprites.includes(g.id)), prefs.type, prefs.shape, clip, n, pose, nearestFacing(at), at));
       if (flip) p = mirrored(p);
     }
     cache.set(key, p);
@@ -227,15 +216,7 @@ function drawFigures(): void {
   }
 }
 
-/** Each part alone, standing, in the five drawn views, cut to its size: the templates. */
-/** The part groups: each a template row, and each can be drawn from painted sprites, moved with `anchor` or painted per clip frame. */
-const GROUPS: { id: string; words: [string, string]; parts: BodyPart[]; anchor?: 'head' | 'pelvis' }[] = [
-  { id: 'head', words: ['Head', 'Kopf'], parts: ['head', 'ear'], anchor: 'head' },
-  { id: 'nose', words: ['Nose', 'Nase'], parts: ['nose'], anchor: 'head' },
-  { id: 'torso', words: ['Torso', 'Rumpf'], parts: ['torso'], anchor: 'pelvis' },
-  { id: 'arm', words: ['Arm', 'Arm'], parts: ['upperArm', 'forearm', 'hand', 'thumb'] },
-  { id: 'leg', words: ['Leg', 'Bein'], parts: ['thigh', 'shin', 'foot'] },
-];
+const spriteName = (g: Group, view: Facing, clip: string) => nameOf(g, prefs.type, view, clip);
 // Hands and feet were groups of their own once: they are the arm's and the leg's now.
 prefs.sprites = prefs.sprites.filter((id) => GROUPS.some((g) => g.id === id));
 
@@ -244,41 +225,10 @@ prefs.sprites = prefs.sprites.filter((id) => GROUPS.some((g) => g.id === id));
 // A group in sprite mode is drawn from images of the game's `body-parts` sheet, painted in the image editor: one per drawn view
 // (`head-4`), and for the limbs one per view and clip with a frame per clip frame (`arm-0-walk`). They hold the parts' tones in a
 // fixed ramp per material, so they read back as part and tone and still take the workshop's colours; any other colour is kept.
-const SPRITES = 'body-parts';
-const RAMPS: Record<'skin' | 'shirt' | 'shorts' | 'hair', PaletteKey> = { skin: 'skinB', shirt: 'white', shorts: 'blue', hair: 'hairBrown' };
-const TONES = ['shade', 'base', 'light'] as const;
-/** A stored colour: its material and tone. */
-const READ = new Map(Object.entries(RAMPS).flatMap(([m, k]) => TONES.map((t, i) => [PALETTE[k][t].toLowerCase(), { m, tone: i + 1 }] as const)));
 const spriteImgs = new Map<string, Img>(Object.entries(gameRawSheet(SPRITES) ? imageSheet(SPRITES).images : {}));
 /** Bumped when sprites are made, so pictures drawn before are drawn again. */
 let spritesMade = 0;
 // Kept per body type: `head-round-4`, `torso-slim-f-4`, `arm-slim-0-walk`.
-const spriteName = (g: (typeof GROUPS)[number], view: Facing, clip: string) => `${g.id}-${typeKey(g.id, prefs.type)}-${view}${g.anchor ? '' : `-${clip.toLowerCase()}`}`;
-/** The groups in sprite mode as the mesh takes them, seen from `angle` (0 to 180) at frame `n` of `clip`; a group without its image is left to the mesh. */
-function spritesFor(clip: string, n: number, pose: Pose, angle: number): SpritePart[] {
-  const view = nearestFacing(angle);
-  return GROUPS.flatMap((g) => {
-    const img = prefs.sprites.includes(g.id) && (g.anchor || clip) ? spriteImgs.get(spriteName(g, view, clip)) : undefined;
-    if (!img) return [];
-    const pic = picture(img, g.anchor ? 0 : n), skin = BODY_PARTS.indexOf(g.parts[0]), at = spriteAt(img);
-    // The parts it was made from: an arm made before arms held their hands leaves the hand to the mesh.
-    const parts = typeof img.data.parts === 'string' ? (img.data.parts.split(',') as BodyPart[]) : g.parts;
-    // A rigid part moves with its bone, from where it stood when its sprite was made.
-    let dx = 0, dy = 0;
-    if (g.anchor) {
-      const [x0, y0] = anchorOnScreen(STAND, FACING_ANGLE[view], prefs.shape, g.anchor), [x1, y1] = anchorOnScreen(pose, angle, prefs.shape, g.anchor);
-      dx = Math.round(x1 - x0); dy = Math.round(y1 - y0);
-    }
-    return [{ parts, get: (x: number, y: number) => {
-      const hex = pic.get(x - B.x - at.x - dx, y - B.y - at.y - dy)?.toLowerCase();
-      if (!hex) return null;
-      const r = READ.get(hex);
-      return r ? { tone: r.tone, part: r.m === 'skin' ? skin : BODY_PARTS.indexOf(r.m as BodyPart), colour: null } : { tone: 2, part: skin, colour: hex };
-    } }];
-  });
-}
-/** Where a sprite's top left lies in the body window (its data `x`, `y`): sprites are cut to what is painted. */
-const spriteAt = (img: Img) => ({ x: typeof img.data.x === 'number' ? img.data.x : 0, y: typeof img.data.y === 'number' ? img.data.y : 0 });
 /** A sprite cut to what any of its frames draws, a pixel round it to paint into, its place kept in its data. */
 function cropSprite(img: Img): Img {
   const stride = img.w * img.frames;
@@ -294,7 +244,7 @@ function cropSprite(img: Img): Img {
   return { ...img, w, h, px, data: { ...img.data, x: at.x + x0, y: at.y + y0 } };
 }
 /** A group's sprite for a view: the mesh part rendered in its ramps, standing or in every frame of `clip`. */
-function renderSprite(g: (typeof GROUPS)[number], view: Facing, clip: string): Img {
+function renderSprite(g: Group, view: Facing, clip: string): Img {
   const poses = g.anchor ? [STAND] : AUTHORED[clip].frames;
   const colors: SheetColor[] = [{ hex: '#000000' }], slot = new Map<string, number>();
   const img = blankImg(spriteName(g, view, clip), B.w, B.h, poses.length, 'game', colors);
@@ -312,7 +262,7 @@ function renderSprite(g: (typeof GROUPS)[number], view: Facing, clip: string): I
   return cropSprite(img);
 }
 /** Opens a group's sprite for a drawn view (and, for the limbs, the current clip) in the image editor, making it first if need be. */
-async function editSprite(g: (typeof GROUPS)[number], view: Facing): Promise<void> {
+async function editSprite(g: Group, view: Facing): Promise<void> {
   const name = spriteName(g, view, prefs.clip);
   if (spriteImgs.has(name) || (await setSprite(g, true))) location.href = `${toolHref('images')}#${SPRITES}/${name}`;
 }
@@ -326,15 +276,15 @@ async function saveSprites(before: Map<string, Img>): Promise<boolean> {
   return false;
 }
 /** A group's images of the current body type: every view and clip. */
-const spritesOf = (g: (typeof GROUPS)[number]) => [...spriteImgs.keys()].filter((name) => name.startsWith(`${g.id}-${typeKey(g.id, prefs.type)}-`));
+const spritesOf = (g: Group) => [...spriteImgs.keys()].filter((name) => name.startsWith(`${g.id}-${typeKey(g.id, prefs.type)}-`));
 /** Deletes a group's images of the current body type and saves the sheet; on failure they are kept. */
-async function deleteSprites(g: (typeof GROUPS)[number]): Promise<boolean> {
+async function deleteSprites(g: Group): Promise<boolean> {
   const before = new Map(spriteImgs);
   spritesOf(g).forEach((name) => spriteImgs.delete(name));
   return saveSprites(before);
 }
 /** The other body types with sprites of their own for a group: each the current type with only what the group is kept by changed. */
-function otherTypes(g: (typeof GROUPS)[number]): BodyType[] {
+function otherTypes(g: Group): BodyType[] {
   const p = prefs.type;
   const all = ({
     head: HEAD_SHAPES.map((head) => ({ ...p, head })),
@@ -345,19 +295,53 @@ function otherTypes(g: (typeof GROUPS)[number]): BodyType[] {
 }
 /**
  * A sprite carried onto another body shape: each pixel of the part drawn in shape `to` takes the source's pixel at the same
- * point of the mesh drawn in the current shape, so the paint, the cleanups and erased edges move with the surface.
+ * point of the mesh drawn in the current shape, so the paint, the cleanups and erased edges move with the surface. The painting
+ * may sit a pixel or two off the current mesh (the shape moved since it was made): each piece is first lined up where they overlap most.
  */
 function deriveSprite(src: Img, name: string, view: Facing, poses: Pose[], parts: BodyPart[], to: BodyShape): Img {
   const img = blankImg(name, B.w, B.h, poses.length, 'game', src.colors.map((c) => ({ ...c })));
   img.data = { ...src.data, x: 0, y: 0 };
   const at = spriteAt(src), stride = src.w * src.frames;
   poses.forEach((pose, f) => {
-    const warp = meshWarp(pose, FACING_ANGLE[view], prefs.shape, to, new Set(parts)), sf = Math.min(f, src.frames - 1);
+    const sf = Math.min(f, src.frames - 1);
+    /** The source's pixel at sprite pixel (x, y), 0 for none. */
+    const painted = (x: number, y: number) => {
+      const u = x - B.x - at.x, v = y - B.y - at.y;
+      return u >= 0 && v >= 0 && u < src.w && v < src.h ? src.px[v * stride + sf * src.w + u] : 0;
+    };
+    // Each piece of the mesh's picture (an arm, both legs where they touch) is lined up on its own: limbs can be off by different amounts.
+    const mesh = drawMeshBody(pose, FACING_ANGLE[view], prefs.shape, 8, prefs.smooth, new Set(parts)).tone;
+    const piece = new Int16Array(mesh.length).fill(-1), offsets: [number, number][] = [];
+    for (let start = 0; start < mesh.length; start++) {
+      if (!mesh[start] || piece[start] >= 0) continue;
+      const id = offsets.length, pixels = [start];
+      piece[start] = id;
+      for (let k = 0; k < pixels.length; k++) for (const n of [pixels[k] - 1, pixels[k] + 1, pixels[k] - SPRITE_W, pixels[k] + SPRITE_W])
+        if (n >= 0 && n < mesh.length && mesh[n] && piece[n] < 0 && Math.abs((n % SPRITE_W) - (pixels[k] % SPRITE_W)) <= 1) { piece[n] = id; pixels.push(n); }
+      let best: [number, number] = [0, 0], most = -1;
+      for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
+        const n = pixels.filter((at) => painted((at % SPRITE_W) + i, Math.floor(at / SPRITE_W) + j)).length;
+        if (n > most || (n === most && Math.abs(i) + Math.abs(j) < Math.abs(best[0]) + Math.abs(best[1]))) [best, most] = [[i, j], n];
+      }
+      offsets.push(best);
+    }
+    /** The offset of the piece at or next to sprite pixel (x, y). */
+    const offsetAt = (x: number, y: number): [number, number] => {
+      for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+        const id = x + i >= 0 && x + i < SPRITE_W ? piece[(y + j) * SPRITE_W + x + i] : -1;
+        if (id >= 0) return offsets[id];
+      }
+      return [0, 0];
+    };
+    const warp = meshWarp(pose, FACING_ANGLE[view], prefs.shape, to, new Set(parts));
     for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) {
       const i = ((B.y + y) * SPRITE_W + B.x + x) * 2;
       if (Number.isNaN(warp[i])) continue;
-      const u = Math.floor(warp[i]) - B.x - at.x, v = Math.floor(warp[i + 1]) - B.y - at.y;
-      if (u >= 0 && v >= 0 && u < src.w && v < src.h) img.px[y * B.w * poses.length + f * B.w + x] = src.px[v * stride + sf * src.w + u];
+      const sx = Math.floor(warp[i]), sy = Math.floor(warp[i + 1]), [dx, dy] = offsetAt(sx, sy);
+      let c = painted(sx + dx, sy + dy);
+      // Empty where the source mesh draws nothing is not erased: the point fell just past its edge, so the nearest painted pixel stands in.
+      if (!c && !mesh[sy * SPRITE_W + sx]) for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) if ((c = painted(sx + dx + u, sy + dy + v))) break;
+      img.px[y * B.w * poses.length + f * B.w + x] = c;
     }
   });
   return cropSprite(img);
@@ -366,7 +350,7 @@ function deriveSprite(src: Img, name: string, view: Facing, poses: Pose[], parts
  * Makes a group's sprites for every other body type from this type's, keeping any the other types already have, and saves the sheet.
  * shortcut: the source is taken as drawn in the current shape; sliders moved since it was made shift the carried paint, fine while types keep their shapes.
  */
-async function deriveSprites(g: (typeof GROUPS)[number]): Promise<void> {
+async function deriveSprites(g: Group): Promise<void> {
   const before = new Map(spriteImgs), prefix = `${g.id}-${typeKey(g.id, prefs.type)}-`;
   let made = 0;
   for (const t of otherTypes(g)) {
@@ -391,7 +375,7 @@ async function deriveSprites(g: (typeof GROUPS)[number]): Promise<void> {
  * Turns a group's sprite mode on or off. On, it first makes what images it lacks (for the current clip) and saves the sheet;
  * off, it asks whether to delete the group's images of this body type too, every view and clip.
  */
-async function setSprite(g: (typeof GROUPS)[number], on: boolean): Promise<boolean> {
+async function setSprite(g: Group, on: boolean): Promise<boolean> {
   const before = new Map(spriteImgs);
   if (on) {
     const missing = VIEWS.map((v) => spriteName(g, v, prefs.clip)).filter((name) => !spriteImgs.has(name));
@@ -442,20 +426,6 @@ function drawSheet(): void {
 const num = (words: string, tip: string, value: number, min: number, max: number, set: (s: BodyShape, v: number) => void, step = 0.1) =>
   field({ words }, numberField({ words: '', tip }, value, (v) => change((s) => set(s, v)), { min, max, step, width: 44 }));
 
-/**
- * What a body type sets on the shape, as a start the sliders still change: the puppet's builds as torso width and limb
- * thickness, the frame as the waist (none for the sturdy build, as the puppet), the head shape as width and rounding, the nose's size.
- * shortcut: the mesh head is a rounded ellipsoid, so a heart head is only rounder and the nose only a size; shape them in the head sprite.
- */
-function typeShape(t: BodyType, s: BodyShape): void {
-  const [width, armTop, armBottom, legTop, legBottom] = ({ thin: [7, 1.2, 1, 1.8, 1.4], slim: [9, 1.6, 1.3, 2.2, 1.7], sturdy: [11, 2, 1.7, 2.7, 2.2] } as Record<string, number[]>)[t.build];
-  s.torso.width = width;
-  s.arm = { top: armTop, bottom: armBottom };
-  s.leg = { top: legTop, bottom: legBottom };
-  s.torso.waist = t.build === 'sturdy' ? 1 : t.frame === 'f' ? 0.72 : 0.85;
-  Object.assign(s.head, { round: { rx: 7, round: 0.4 }, thin: { rx: 6, round: 0.4 }, square: { rx: 7, round: 0.15 }, heart: { rx: 7.3, round: 0.6 } }[t.head]);
-  s.nose = { small: 1.1, long: 1.6, thick: 1.5 }[t.nose];
-}
 // The mesh matched to the puppet: the shape values moved one at a time, by coarse steps and then finer ones (a pixel count
 // changes in jumps, so small steps alone stall), while fewer pixels differ
 // between the puppet's parts and the mesh's, standing in the five drawn views. Head, torso, arms and legs are told apart, so a
