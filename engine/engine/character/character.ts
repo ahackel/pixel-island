@@ -12,6 +12,7 @@ import { newId } from '../../shared/files.ts';
 import { readContent, writeContent } from '../core/content.ts';
 import { BONE, boneHead, PELVIS, RIBS, skullFaces } from './skeleton.ts';
 import { paintedBody } from './body.ts';
+import { spriteTorso } from './body-sprites.ts';
 import { WEAR_MAX, weathered, type Wear } from './wear.ts';
 
 export { download, newId, pickFile } from '../../shared/files.ts';
@@ -165,13 +166,11 @@ export function lookOf(source: State, underwear = true): Look {
     // Bare bones: ribs and a pelvis where nothing is worn.
     if (!source.worn.top) items.push(RIBS);
     if (!source.worn.bottom) items.push(PELVIS);
-  } else {
-    if (underwear && !source.worn.bottom) items.push(UNDERSHORTS);
-    if (underwear && !source.worn.top && source.frame === 'f') items.push(UNDERTOP);
   }
   const views = viewsFor(source.skin, source.face, source.hairColor, source.mood);
-  return paintedBody({
+  const look: Look = {
     skeleton: bones,
+    kind: { head: source.face.shape, nose: source.face.nose },
     skin: source.skin,
     build: BUILDS.find((b) => b.id === source.build),
     frame: source.frame,
@@ -180,7 +179,15 @@ export function lookOf(source: State, underwear = true): Look {
     ...(source.face.glasses ? { glasses: source.face.glassesColor ?? 'black' } : {}),
     views: bones ? Object.fromEntries(Object.entries(views).map(([k, v]) => [k, { head: boneHead(v.head), faces: skullFaces(v.faces, boneHead(v.head)) }])) : views,
     items,
-  });
+  };
+  // The underwear takes the colour picked for the bottom while none is worn.
+  const under = source.worn.bottom ? undefined : source.colors.bottom?.white;
+  // A torso sprite has its underwear painted on, and stands in for a painted body.
+  if (spriteTorso(look)) return under ? { ...look, underwear: under } : look;
+  const dye = (item: Item) => recolor(item, under ? { white: under } : {});
+  if (!bones && underwear && !source.worn.bottom) items.push(dye(UNDERSHORTS));
+  if (!bones && underwear && !source.worn.top && source.frame === 'f') items.push(dye(UNDERTOP));
+  return paintedBody(look);
 }
 
 

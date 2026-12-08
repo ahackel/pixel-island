@@ -1,7 +1,8 @@
 // A character walking around a world: position in metres, facing, which clip plays, and the
 // sprite for the current frame. Movement slides along whatever blocks it.
 import { AUTHORED, STAND, type Clip } from '../core/poses.ts';
-import { CHARACTER_ORIGIN as FEET, drawCharacter, FACING_RING, handsOn, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Look, type Lying, type Sprite } from '../core/puppet.ts';
+import { drawBody } from '../character/body-sprites.ts';
+import { CHARACTER_ORIGIN as FEET, FACING_RING, handsOn, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Look, type Lying, type Sprite } from '../core/puppet.ts';
 import { SHADOW } from '../core/palette.ts';
 import type { Picture } from './island.ts';
 import { heightAt, LEVEL_PX, SEA_LEVEL, standingHeight, underwater, waterAt, waterOf } from './terrain.ts';
@@ -418,7 +419,7 @@ export class Actor {
 
   /** The character standing in a three-quarter front view, whatever it is doing: for a portrait. */
   portrait(): { picture: Picture; w: number; h: number } {
-    const body = cached('character', `${idOf(this.look)}|portrait`, () => drawCharacter(this.look, STAND, 0), () => slots(SPRITE_W, SPRITE_H, 1));
+    const body = cached('character', `${idOf(this.look)}|portrait`, () => drawBody(this.look, STAND, 0), () => slots(SPRITE_W, SPRITE_H, 1));
     return { picture: body, w: SPRITE_W, h: SPRITE_H };
   }
 
@@ -436,7 +437,7 @@ export class Actor {
     const body = cached('character', `${idOf(this.look)}|${key}`, () => {
       // Hands full, the tool is put away.
       const worn = this.carrying ? { ...this.look, items: this.look.items.filter((it) => it.slot !== 'tool') } : this.look;
-      return drawCharacter(worn, pose, facing, { face, swing: clip.swing, lying: this.lies });
+      return drawBody(worn, pose, facing, { face, swing: clip.swing, lying: this.lies }, look ? '' : this.frozen?.clip ?? this.clip, n);
     }, () => slots(SPRITE_W, SPRITE_H, 1));
     let sprite: Picture = body;
     if (this.carrying) {

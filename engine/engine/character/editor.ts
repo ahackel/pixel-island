@@ -8,8 +8,9 @@ import { HAIR_COLORS, lookOf, type State, type WornSlot } from './character.ts';
 import TEXT from './editor-text.json' with { type: 'json' };
 import { PALETTE, SHADOW, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
 import { AUTHORED, STAND } from '../core/poses.ts';
-import { BUILDS, CHARACTER_ORIGIN, drawCharacter, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Sprite } from '../core/puppet.ts';
+import { BUILDS, CHARACTER_ORIGIN, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Sprite } from '../core/puppet.ts';
 import { withSunShadow } from '../world/island.ts';
+import { drawBody } from './body-sprites.ts';
 import { C, caps, pixelButton, S, turnView, type Icon } from '../../shared/game-ui.ts';
 import { choice } from '../../ui/components.ts';
 import { currentLang } from '../../shared/lang.ts';
@@ -36,9 +37,9 @@ const TEXTS: Record<string, { en: string; de?: string }> = TEXT;
 const say = (id: string) => (TEXTS[id]?.[currentLang()] || TEXTS[id]?.en) ?? id;
 
 const ids = (slot: string, all = false) => CATALOG.filter((e) => e.slot === slot && (all || !e.id.startsWith('job-'))).map((e) => e.id);
-/** The palette colour a piece's `n`th own colour is swapped for, or null for its own. */
+/** The palette colour a piece's `n`th own colour is swapped for, or null for its own. With no bottom, the underwear's (white). */
 const colorRow = (slot: WornSlot, n = 0): Row => {
-  const own = (s: State) => entryById(s.worn[slot])?.colors[n];
+  const own = (s: State) => (slot === 'bottom' && !n && !s.worn.bottom ? 'white' : entryById(s.worn[slot])?.colors[n]);
   return {
     key: n ? 'char.color2' : 'char.color',
     values: [null, ...CLOTH_KEYS],
@@ -214,7 +215,7 @@ export function characterEditor(start: State, options: EditorOptions = {}): Edit
     if (!sprite) {
       const s = cur();
       const pose = look ? { ...(p ? clip.frames[frame] : STAND), look } : clip.frames[frame];
-      sprites.set(key, (sprite = drawCharacter(lookOf(p?.worn ? s : { ...s, wear: 0 }), pose, facing, { face, swing: clip.swing })));
+      sprites.set(key, (sprite = drawBody(lookOf(p?.worn ? s : { ...s, wear: 0 }), pose, facing, { face, swing: clip.swing }, look ? '' : p?.clip ?? 'idle', frame)));
     }
     ctx.clearRect(0, 0, SIZE, SIZE);
     panel(ctx, 0, 0, SIZE, SIZE - 1, C.paper, C.shadow);

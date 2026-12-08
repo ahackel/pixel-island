@@ -235,6 +235,10 @@ export interface Look {
   body?: StampPair & Partial<Record<OwnView, Stamp>>;
   /** A skeleton: thin limbs with a knob at each elbow and knee. */
   skeleton?: boolean;
+  /** The head's shape and nose by name, which pick its body sprites (engine/character/body-sprites.ts). */
+  kind?: { head?: string; nose?: string };
+  /** The underwear's colour, for the underwear painted on a body sprite; none keeps it as painted. */
+  underwear?: PaletteKey;
 }
 
 export interface DrawOptions {

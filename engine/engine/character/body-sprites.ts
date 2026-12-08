@@ -1,12 +1,12 @@
 // The body workshop's part sprites, shared with the image editor: the body types they are kept by, the part groups, the shape a
 // type sets, and how sprites are laid on the mesh in place of its parts (moved with their bone, ordered by its depth).
-import { picture, type Img } from '../../engine/core/images.ts';
-import { BODY_WINDOW as B, BUILDS, FACING_VIEWS, type Facing, type Look, type Pose, type Stamp } from '../../engine/core/puppet.ts';
-import { STAND } from '../../engine/core/poses.ts';
-import { DEFAULT_FACE, facesFor, headFor, viewsFor, type HeadShape, type NOSES } from '../../engine/character/base.ts';
-import { PALETTE, type PaletteKey } from '../../engine/core/palette.ts';
-import { anchorOnScreen, FACING_ANGLE, type SpritePart } from '../../engine/character/mesh-body.ts';
-import { BODY_PARTS, type BodyPart, type BodyShape } from '../../engine/character/primitives.ts';
+import { picture, sheet, type Img } from '../core/images.ts';
+import { BODY_WINDOW as B, BUILDS, drawCharacter, FACING_VIEWS, PART_COLORS, SPRITE_W, type DrawOptions, type Facing, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
+import { STAND } from '../core/poses.ts';
+import { DEFAULT_FACE, facesFor, headFor, viewsFor, type HeadShape, type NOSES } from './base.ts';
+import { PALETTE, type PaletteKey } from '../core/palette.ts';
+import { anchorOnScreen, drawMeshBody, FACING_ANGLE, type SpritePart } from './mesh-body.ts';
+import { BODY_PARTS, DEFAULT_SHAPE, type BodyPart, type BodyPicture, type BodyShape } from './primitives.ts';
 
 /** A puppet's body type: build, frame, head shape and nose. The body workshop paints a sprite set per type. */
 export interface BodyType { build: string; frame: 'm' | 'f'; head: HeadShape; nose: (typeof NOSES)[number] }
@@ -14,7 +14,7 @@ export const DEFAULT_TYPE: BodyType = { build: 'slim', frame: 'm', head: 'round'
 /** The puppet's bare body of a type, wearing nothing. */
 export function typeLook(t: BodyType, skin: PaletteKey = 'skinB'): Look {
   const face = { ...DEFAULT_FACE, shape: t.head, nose: t.nose };
-  return { skin, build: BUILDS.find((b) => b.id === t.build), frame: t.frame, head: headFor(skin, t.head), faces: facesFor(skin, face), views: viewsFor(skin, face), items: [] };
+  return { skin, kind: { head: t.head, nose: t.nose }, build: BUILDS.find((b) => b.id === t.build), frame: t.frame, head: headFor(skin, t.head), faces: facesFor(skin, face), views: viewsFor(skin, face), items: [] };
 }
 /** What a body part's sprites are kept by: a head by its shape, a nose by its own, the torso by build and frame, a limb by build (`head-round`, `torso-slim-f`, `arm-slim`). */
 export const typeKey = (group: string, t: BodyType) => ({ head: t.head, nose: t.nose, torso: `${t.build}-${t.frame}` } as Record<string, string>)[group] ?? t.build;
@@ -97,4 +97,69 @@ export function faceStamp(look: Look, mood: string, facing: Facing): Stamp | und
   const own = drawn === 4 ? 'S' : drawn === 7 ? 'E' : null;
   const faces = (own && look.views?.[own]?.faces) || look.faces;
   return faces[mood] ?? faces.neutral;
+}
+
+/** A picture mirrored about the puppet's middle line, between columns 32 and 33: the left-hand facings from the right-hand ones. */
+export function mirrored(p: BodyPicture): BodyPicture {
+  const out: BodyPicture = { tone: new Uint8Array(p.tone.length), part: new Uint8Array(p.part.length), face: new Array(p.tone.length).fill(null) };
+  for (let y = 0; y < SPRITE_W; y++) for (let x = 1; x < SPRITE_W; x++) {
+    const from = y * SPRITE_W + SPRITE_W - x, to = y * SPRITE_W + x;
+    out.tone[to] = p.tone[from]; out.part[to] = p.part[from]; out.face![to] = p.face?.[from] ?? null;
+  }
+  return out;
+}
+
+/** Whether characters are drawn from the body sprites: `?sprites` in the page's address, or the wardrobe's switch. Off by default while they are painted. */
+export let spriteBodies = typeof location !== 'undefined' && new URLSearchParams(location.search).has('sprites');
+export const setSpriteBodies = (on: boolean) => void (spriteBodies = on);
+
+const fromSheet = (name: string): Img | undefined => sheet(SPRITES).images[name];
+/** A look's body type (its head shape and nose from `kind`), or null for a skeleton. */
+export const typeOfLook = (look: Look): BodyType | null =>
+  look.skeleton ? null : { build: look.build?.id ?? 'slim', frame: look.frame ?? 'm', head: (look.kind?.head ?? 'round') as HeadShape, nose: (look.kind?.nose ?? 'small') as BodyType['nose'] };
+/** Whether a look is drawn with a torso sprite, which has its underwear painted on. */
+export const spriteTorso = (look: Look): boolean => {
+  const t = spriteBodies && typeOfLook(look);
+  return !!t && !!fromSheet(spriteName(GROUPS.find((g) => g.id === 'torso')!, t, 4, ''));
+};
+
+/** The puppet's parts (`PART_COLORS`) a group's sprite takes the place of; a stray piece the bare puppet draws as clothes goes with the torso. */
+export const COVERS: Record<string, string[]> = {
+  head: [PART_COLORS.head, PART_COLORS.face, PART_COLORS.ear], torso: [PART_COLORS.torso, PART_COLORS.clothes],
+  arm: [PART_COLORS.workArm, PART_COLORS.freeArm, PART_COLORS.behind], leg: [PART_COLORS.legs],
+};
+const TONE_NAMES = [null, 'shade', 'base', 'light'] as const;
+/** The underwear's two painted colours and the tones of `Look.underwear` they take. */
+const UNDERWEAR: Record<string, 'base' | 'shade'> = { [PALETTE.cream.light]: 'base', [PALETTE.bone.base]: 'shade' };
+
+/**
+ * The puppet as `drawCharacter` draws it, with every part the look's body type has a sprite of in this view (frame `n` of `clip`
+ * for the limbs) drawn from it instead, laid on as the body workshop lays them; what is worn stays on top. Only the puppet while
+ * `on` is false, lying down, or nothing is painted. The image editor passes its own `find`, and the workshop's `shape` and `smooth`.
+ */
+export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOptions = {}, clip = '', n = 0,
+  { find = fromSheet, shape, smooth = true, on = spriteBodies }: { find?: (name: string) => Img | undefined; shape?: BodyShape; smooth?: boolean; on?: boolean } = {}): Sprite {
+  const dressed = drawCharacter(look, pose, facing, options);
+  const t = on && !pose.lie ? typeOfLook(look) : null;
+  const { drawn: view, mirror } = FACING_VIEWS[facing];
+  const have = t ? GROUPS.filter((g) => find(spriteName(g, t, view, clip))) : [];
+  if (!t || !have.length) return dressed;
+  if (!shape) typeShape(t, (shape = structuredClone(DEFAULT_SHAPE)));
+  // The bare puppet tells its body from what is worn, and which part each body pixel is.
+  const bareLook: Look = { ...look, items: [], body: undefined };
+  const bare = drawCharacter(bareLook, pose, facing, options), parts = drawCharacter(bareLook, pose, facing, { ...options, parts: true });
+  const covered = new Set(have.flatMap((g) => COVERS[g.id] ?? []));
+  const angle = FACING_ANGLE[view];
+  let pic = drawMeshBody(pose, angle, shape, 8, smooth, new Set(have.flatMap((g) => g.parts)),
+    have.some((g) => g.id === 'head') ? faceStamp(look, options.face ?? 'neutral', view) : undefined, spritesOn(find, have, t, shape, clip, n, pose, view, angle));
+  if (mirror) pic = mirrored(pic);
+  for (let i = 0; i < dressed.pixels.length; i++) {
+    const own = dressed.pixels[i];
+    if (own && !(own === bare.pixels[i] && covered.has(parts.pixels[i] ?? ''))) continue;
+    const tone = TONE_NAMES[pic.tone[i]], part = BODY_PARTS[pic.part[i]] as string;
+    const kept = pic.face?.[i], dye = kept && look.underwear && UNDERWEAR[kept];
+    if (tone) dressed.pixels[i] = dye ? PALETTE[look.underwear!][dye] : kept ?? PALETTE[part in RAMPS && part !== 'skin' ? RAMPS[part as keyof typeof RAMPS] : look.skin][tone];
+    else if (own) dressed.pixels[i] = null;
+  }
+  return dressed;
 }

@@ -2,11 +2,10 @@
 // items the bare body standing, front and back; for faces the head of the view; for props and walls the rule-drawn picture
 // they were frozen from (and a wall's foot and height); for parts the layer as the rules made it.
 import { picture, sheet, type Img } from '../../engine/core/images.ts';
-import { BODY_WINDOW, drawCharacter, FACING_VIEWS, PART_COLORS, SPRITE_H, SPRITE_W, type Facing, type Item } from '../../engine/core/puppet.ts';
+import { BODY_WINDOW, drawCharacter, FACING_VIEWS, SPRITE_H, SPRITE_W, type Facing, type Item } from '../../engine/core/puppet.ts';
 import { readLocal } from '../../shared/files.ts';
-import { drawMeshBody, FACING_ANGLE } from '../../engine/character/mesh-body.ts';
-import { BODY_PARTS, DEFAULT_SHAPE, type BodyShape } from '../../engine/character/primitives.ts';
-import { DEFAULT_TYPE, faceStamp, GROUPS, RAMPS, spriteName, SPRITES, spritesOn, typeLook, typeShape, type BodyType } from '../body/sprites.ts';
+import { DEFAULT_SHAPE, type BodyShape } from '../../engine/character/primitives.ts';
+import { DEFAULT_TYPE, drawBody, SPRITES, typeLook, typeShape, type BodyType } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { baseLook, FACE_REGIONS, headRows, viewsFor, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
 import { hexOf, PALETTE, type Cell, type PaletteKey } from '../../engine/core/palette.ts';
@@ -48,10 +47,6 @@ function typeOfName(group: string, key: string[], base: BodyType): BodyType {
   return { ...base, build: key[0], frame: (key[1] as 'm' | 'f' | undefined) ?? base.frame };
 }
 
-/** The puppet's own parts (its parts drawing's colours) that a group's sprite stands in for. shortcut: the nose is in the puppet's face, so it stays. */
-const PUPPET_PARTS: Record<string, string[]> = { head: [PART_COLORS.head, PART_COLORS.face, PART_COLORS.ear], torso: [PART_COLORS.torso, PART_COLORS.clothes], arm: [PART_COLORS.workArm, PART_COLORS.freeArm, PART_COLORS.behind], leg: [PART_COLORS.legs] };
-const TONE_NAMES = [null, 'shade', 'base', 'light'] as const;
-
 /**
  * For a body part sprite of the body workshop (`head-round-4`, `torso-slim-f-4`, `arm-slim-0-walk`): the five drawn views side
  * by side at `frame`, the painted view marked, each the puppet as the game draws it with every part of this body type that has
@@ -83,20 +78,10 @@ export function partRow(sheet: string, img: Img, find: (name: string) => Img | u
       const x0 = i * w;
       if (v === painted) { ctx.fillStyle = 'rgb(0 0 0 / 0.08)'; ctx.fillRect(x0, 0, w, h); }
       const pose = AUTHORED[clip].frames[frame % AUTHORED[clip].frames.length];
-      const have = GROUPS.filter((g) => find(spriteName(g, t, v, clip)));
-      const hidden = new Set(have.flatMap((g) => PUPPET_PARTS[g.id] ?? []));
-      const body = drawCharacter(look, pose, v), parts = hidden.size ? drawCharacter(look, pose, v, { parts: true }) : null;
-      const put = (x: number, y: number, c: string | null | undefined) => { if (c) { ctx.fillStyle = c; ctx.fillRect(x0 + x, y, 1, 1); } };
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!hidden.has(parts?.get(x + bx, y + by) ?? '')) put(x, y, body.get(x + bx, y + by));
-      if (!have.length) return;
-      const angle = FACING_ANGLE[v];
-      const pic = drawMeshBody(pose, angle, shape, 8, work.smooth ?? true, new Set(have.flatMap((g) => g.parts)),
-        have.some((g) => g.id === 'head') ? faceStamp(look, work.face ?? 'neutral', v) : undefined, spritesOn(find, have, t, shape, clip, frame, pose, v, angle));
+      const pic = drawBody(look, pose, v, { face: work.face ?? 'neutral' }, clip, frame, { find, shape, smooth: work.smooth ?? true, on: true });
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const at = (y + by) * SPRITE_W + x + bx, tone = TONE_NAMES[pic.tone[at]];
-        if (!tone) continue;
-        const part = BODY_PARTS[pic.part[at]] as string;
-        put(x, y, pic.face?.[at] ?? PALETTE[part in RAMPS && part !== 'skin' ? RAMPS[part as keyof typeof RAMPS] : look.skin][tone]);
+        const c = pic.get(x + bx, y + by);
+        if (c) { ctx.fillStyle = c; ctx.fillRect(x0 + x, y, 1, 1); }
       }
     });
   } };

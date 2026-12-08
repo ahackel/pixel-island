@@ -12,7 +12,7 @@ import { BODY_WINDOW as B, BUILDS, drawCharacter, PART_COLORS, FACING_NAMES, SPR
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { HEAD_SHAPES, NOSES } from '../../engine/character/base.ts';
 import { referenceFrame } from '../images/underlay.ts';
-import { DEFAULT_TYPE, faceStamp, GROUPS, RAMPS, spriteAt, spriteName as nameOf, SPRITES, spritesOn, typeKey, typeLook, typeShape, type BodyType, type Group } from './sprites.ts';
+import { DEFAULT_TYPE, faceStamp, GROUPS, mirrored, RAMPS, spriteAt, spriteName as nameOf, SPRITES, spritesOn, typeKey, typeLook, typeShape, type BodyType, type Group } from '../../engine/character/body-sprites.ts';
 import { drawMeshBody, FACING_ANGLE, meshFaces, meshShading, meshWarp } from '../../engine/character/mesh-body.ts';
 import { blankImg, gameRawSheet, pack, sheet as imageSheet, type Img, type SheetColor } from '../../engine/core/images.ts';
 import { encodePngInBrowser } from '../../shared/png.ts';
@@ -74,15 +74,6 @@ const body = (clip: string, n: number, facing: Facing, only?: BodyPart[], angle?
   }
   return p;
 };
-/** A picture mirrored about the puppet's middle line, between columns 32 and 33. */
-function mirrored(p: BodyPicture): BodyPicture {
-  const out: BodyPicture = { tone: new Uint8Array(p.tone.length), part: new Uint8Array(p.part.length), face: new Array(p.tone.length).fill(null) };
-  for (let y = 0; y < SPRITE_W; y++) for (let x = 1; x < SPRITE_W; x++) {
-    const from = y * SPRITE_W + SPRITE_W - x, to = y * SPRITE_W + x;
-    out.tone[to] = p.tone[from]; out.part[to] = p.part[from]; out.face![to] = p.face?.[from] ?? null;
-  }
-  return out;
-}
 /** The puppet's facing nearest an angle, or the current one. */
 const nearestFacing = (angle: number): Facing => (FACING_ANGLE as readonly number[]).indexOf((((Math.round(angle / 45) * 45) % 360) + 360) % 360) as Facing;
 const facing = (): Facing => nearestFacing(prefs.angle);

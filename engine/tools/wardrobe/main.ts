@@ -14,8 +14,9 @@ import {
 import { characterEditor, type Editor, type Tab } from '../../engine/character/editor.ts';
 import { SKIN_KEYS } from '../../engine/core/palette.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
-import { BODY_WINDOW, BUILDS, drawCharacter } from '../../engine/core/puppet.ts';
+import { BODY_WINDOW, BUILDS } from '../../engine/core/puppet.ts';
 import { WEAR_MAX } from '../../engine/character/wear.ts';
+import { drawBody, setSpriteBodies, spriteBodies } from '../../engine/character/body-sprites.ts';
 import { cheer, h, history, NAMES, nameTag, pick, pickStart, shuffled, topBar, undoKeys, word } from '../../shared/shell.ts';
 import { currentLang, LANGS } from '../../shared/lang.ts';
 import { fitWhole, paintSprite, pictureCache, type Rect } from '../../shared/pixels.ts';
@@ -39,7 +40,7 @@ let version = 0;
 
 // ------------------------------------------------------------------ pictures
 
-const standing = (source: State) => drawCharacter(lookOf(source), STAND, 0);
+const standing = (source: State) => drawBody(lookOf(source), STAND, 0);
 
 /** A picture of the current character with one thing changed, cropped to a region (for the three to start from). */
 function regionPicture(change: (draft: State) => void, crop: Rect, box: number): HTMLCanvasElement {
@@ -249,6 +250,7 @@ function previewTab(): Tab {
     { key: 'wear', ...shown('wear'), values: Array.from({ length: WEAR_MAX + 1 }, (_, n) => n), get: (s) => Math.round(s.wear), set: (s, v) => (s.wear = v as number), nameOf: (v) => t(`wear.${v}` as Key) },
     { key: 'gaze', ...shown('gaze'), values: [-1, 0, 1], get: () => gaze, set: (_, v) => (gaze = v as number), nameOf: (v) => t(`gaze.${v}` as Key) },
     { key: 'aside', ...shown('gaze.aside'), values: [false, true], get: () => eyesAside, set: (_, v) => (eyesAside = !!v) },
+    { key: 'sprites', ...shown('bodySprites'), values: [false, true], get: () => spriteBodies, set: (_, v) => setSpriteBodies(!!v) },
   ] };
 }
 
