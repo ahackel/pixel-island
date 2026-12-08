@@ -621,6 +621,8 @@ function preview(img: Img): Node[] {
     if (!row) return rowSlot.replaceChildren();
     const { canvas, ctx } = pixelCanvas(row.w, row.h, 4);
     row.draw(ctx, frame);
+    // A frame round where the image lies, just outside its pixels.
+    const b = row.box(frame), mark = h('div', { style: `position:absolute;pointer-events:none;outline:1px solid ${C.ink};left:${b.x * 4}px;top:${b.y * 4}px;width:${b.w * 4}px;height:${b.h * 4}px` });
     canvas.style.cursor = 'pointer';
     canvas.title = L('Click a view to paint it', 'Klicke eine Ansicht, um sie zu malen');
     canvas.addEventListener('click', (e) => {
@@ -630,7 +632,7 @@ function preview(img: Img): Node[] {
       keepPrefs();
       render();
     });
-    rowSlot.replaceChildren(canvas);
+    rowSlot.replaceChildren(h('div', { style: 'position:relative;width:fit-content' }, canvas, mark));
   };
   show();
   clearInterval(timer);

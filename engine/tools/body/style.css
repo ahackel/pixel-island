@@ -3,7 +3,7 @@
 .body__big, .body__strip, .body__sheet canvas { image-rendering: pixelated; }
 .body__big { width: auto; height: auto; }
 .body__under { display: grid; gap: 8px; overflow-x: auto; }
-.body__strip { width: 512px; height: 192px; }
+.body__strip { width: 512px; height: 96px; }
 .body__thumb { image-rendering: pixelated; width: 32px; height: 48px; }
 .body__sheet { display: grid; gap: 10px; }
 .body__group { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
@@ -14,3 +14,5 @@
 /* A part drawn from its sprite: marked, and each view opens in the image editor. */
 .body__group--sprite .body__label::after { content: ' ●'; color: var(--accent); }
 .body__group--sprite canvas { outline: 2px solid var(--accent); outline-offset: 2px; cursor: pointer; }
+.body__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.body__strip { cursor: pointer; }

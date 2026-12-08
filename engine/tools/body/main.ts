@@ -1,18 +1,19 @@
-// The body workshop: tries ways of generating the bare body (docs/painted-parts.md). Two so far: a skinned low-poly mesh seen
-// from any angle (engine/character/mesh-body.ts), and 3D primitives ray-marched in the puppet's views (primitives.ts); both in three grey tones, posed by the puppet's own clips in all eight facings,
-// beside the puppet's rule body; below it each part alone in the five drawn views, as templates to paint over. Nothing is saved.
+// The body workshop, laid out as an animation editor: the body type and its parts at the left (pick one there or on the figure),
+// the figure in the middle with every facing and the clip's frames under it, the picked part's sprites at the right and the mesh
+// that makes them (engine/character/mesh-body.ts, or 3D primitives, primitives.ts) folded away under Advanced.
 import '../props/style.css';
 import './style.css';
 import { readLocal, writeLocal } from '../../shared/files.ts';
 import { currentLang } from '../../shared/lang.ts';
 import { h, savePicture, snapButton, topBar, word } from '../../shared/shell.ts';
 import { box, choice, confirmDialog, field, fields, library, numberField, pixelButton, section, slider, toast, toggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
+import { C } from '../../ui/theme.ts';
 import { PALETTE, PALETTE_KEYS, SKIN_KEYS, type PaletteKey, type Tone } from '../../engine/core/palette.ts';
 import { BODY_WINDOW as B, BUILDS, drawCharacter, PART_COLORS, FACING_NAMES, SPRITE_W, type Facing, type Pose } from '../../engine/core/puppet.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { HEAD_SHAPES, NOSES } from '../../engine/character/base.ts';
 import { referenceFrame } from '../images/underlay.ts';
-import { clipPoses, DEFAULT_TYPE, faceStamp, GROUPS, mirrored, RAMPS, spriteAt, spriteName as nameOf, SPRITES, spritesOn, typeKey, typeLook, typeShape, type BodyType, type Group } from '../../engine/character/body-sprites.ts';
+import { clipPoses, DEFAULT_TYPE, paintedPlace, rigOf, saveRig, shows, faceStamp, GROUPS, mirrored, noseColour, withoutNose, RAMPS, spriteAt, spriteName as nameOf, SPRITES, spritesOn, typeKey, typeLook, typeShape, type BodyType, type Group } from '../../engine/character/body-sprites.ts';
 import { drawMeshBody, FACING_ANGLE, meshFaces, meshShading, meshWarp } from '../../engine/character/mesh-body.ts';
 import { blankImg, gameRawSheet, pack, sheet as imageSheet, type Img, type SheetColor } from '../../engine/core/images.ts';
 import { encodePngInBrowser } from '../../shared/png.ts';
@@ -29,9 +30,9 @@ type Generator = 'primitives' | 'mesh';
 /** `angle`: where the viewer stands round the body, in degrees (mesh-body.ts); the primitives and the puppet take the nearest facing. */
 /** `template`: how strongly the mesh itself shows over its pixels, 0 not at all. */
 /** `face`: the mood whose face the mesh and the puppet wear, '' for none. `sprites`: the part groups drawn from their painted sprites. */
-interface Prefs { clip: string; generator: Generator; angle: number; template: number; reference: number; puppet: number; type: BodyType; face: string; spin: boolean; smooth: boolean; shape: BodyShape; colour: Colour; skin: PaletteKey; compare: boolean; play: boolean; zoom: number; sprites: string[] }
+interface Prefs { part: string; advanced: boolean; clip: string; generator: Generator; angle: number; template: number; reference: number; puppet: number; type: BodyType; face: string; spin: boolean; smooth: boolean; shape: BodyShape; colour: Colour; skin: PaletteKey; compare: boolean; play: boolean; zoom: number; sprites: string[] }
 const PREFS_KEY = 'pixel-body-tool';
-const prefs: Prefs = { clip: 'walk', generator: 'mesh', angle: 45, template: 0.5, reference: 0, puppet: 0, type: { ...DEFAULT_TYPE }, face: 'neutral', spin: false, smooth: true, shape: structuredClone(DEFAULT_SHAPE), colour: 'grey', skin: 'skinB', compare: true, play: true, zoom: 6, sprites: [], ...readLocal<Partial<Prefs>>(PREFS_KEY, {}) };
+const prefs: Prefs = { part: 'head', advanced: false, clip: 'walk', generator: 'mesh', angle: 45, template: 0.5, reference: 0, puppet: 0, type: { ...DEFAULT_TYPE }, face: 'neutral', spin: false, smooth: true, shape: structuredClone(DEFAULT_SHAPE), colour: 'grey', skin: 'skinB', compare: true, play: true, zoom: 6, sprites: [], ...readLocal<Partial<Prefs>>(PREFS_KEY, {}) };
 // Saved shapes from before a field was added take it from the default, one level down too.
 prefs.shape = Object.fromEntries(Object.entries(structuredClone(DEFAULT_SHAPE)).map(([k, v]) => [k, typeof v === 'object' ? { ...v, ...(prefs.shape as any)[k] } : (prefs.shape as any)[k] ?? v])) as BodyShape;
 if (prefs.face === 'reference') prefs.face = 'neutral';
@@ -67,7 +68,7 @@ const body = (clip: string, n: number, facing: Facing, only?: BodyPart[], angle?
     else {
       // The left-hand side is the right-hand side mirrored, as the puppet draws it, so painted sprites serve both.
       const flip = a > 180, at = flip ? 360 - a : a;
-      p = drawMeshBody(pose, at, prefs.shape, 8, prefs.smooth, set, faceStamp(rule(), prefs.face, nearestFacing(at)), spritesOn((name) => spriteImgs.get(name), GROUPS.filter((g) => prefs.sprites.includes(g.id)), prefs.type, prefs.shape, clip, n, pose, nearestFacing(at), at));
+      p = drawMeshBody(pose, at, prefs.shape, 8, prefs.smooth, set, faceStamp(prefs.sprites.includes('nose') ? withoutNose(rule()) : rule(), prefs.face, nearestFacing(at)), spritesOn((name) => spriteImgs.get(name), GROUPS.filter((g) => prefs.sprites.includes(g.id)), prefs.type, prefs.shape, clip, n, pose, nearestFacing(at), at));
       if (flip) p = mirrored(p);
     }
     cache.set(key, p);
@@ -100,7 +101,7 @@ function colourOf(p: BodyPicture, x: number, y: number): string | null {
   const part = partAt(p, x, y), worn = part && WORN[part];
   if (prefs.colour !== 'parts' && worn) return worn[tone];
   if (prefs.colour === 'grey') return GREY[tone];
-  if (prefs.colour === 'skin') return PALETTE[prefs.skin][tone];
+  if (prefs.colour === 'skin') return part === 'nose' ? noseColour(prefs.skin, tone) : PALETTE[prefs.skin][tone];
   return PALETTE[PART_KEYS[BODY_PARTS.indexOf(part!)]][tone];
 }
 
@@ -162,7 +163,7 @@ function drawOverlay(pose: Pose): void {
   }
 }
 /** The whole frame the strip shows; -1 to draw it again. */
-let stripAt = -1;
+let stripAt = '';
 const strip = h('canvas', { class: 'body__strip', width: String(B.w * 8), height: String(B.h * 2) });
 const sheet = h('div', { class: 'body__sheet' });
 
@@ -195,17 +196,42 @@ function drawFigures(): void {
   drawOverlay(pose);
   stageTag.textContent = `${AUTHORED[prefs.clip].name} ${whole + 1}/${AUTHORED[prefs.clip].frames.length} · ${prefs.generator === 'mesh' ? `${Math.round(prefs.angle) % 360}° · ` : ''}${facing()} ${FACING_NAMES[facing()]}`;
   // Every facing, at whole frames only: eight pictures a time are too many to draw every frame.
-  if (whole === stripAt) return;
-  stripAt = whole;
+  const key = `${prefs.clip}|${whole}|${facing()}|${prefs.compare}`;
+  if (key === stripAt) return;
+  stripAt = key;
+  // The direction row: every facing at this frame, the puppet under it when compared; the one shown framed.
+  strip.height = prefs.compare ? B.h * 2 : B.h;
+  strip.style.height = `${strip.height * 2}px`;
   const sctx = strip.getContext('2d')!;
   sctx.clearRect(0, 0, strip.width, strip.height);
   for (let f = 0; f < 8; f++) {
     const q = body(prefs.clip, whole, f as Facing);
     paint(sctx, (x, y) => colourOf(q, x, y), f * B.w, 0);
+    if (!prefs.compare) continue;
     const s = drawCharacter(ruleLook(), pose, f as Facing, { face: prefs.face || undefined });
     paint(sctx, (x, y) => s.get(x, y), f * B.w, B.h);
   }
+  frameAround(sctx, facing(), strip.height);
+  // The timeline: every frame of the clip in this facing; the one shown framed.
+  const frames = AUTHORED[prefs.clip].frames.length;
+  timeline.width = B.w * frames;
+  timeline.style.width = `${timeline.width * 2}px`;
+  const tctx = timeline.getContext('2d')!;
+  for (let n = 0; n < frames; n++) {
+    const q = body(prefs.clip, n, facing());
+    paint(tctx, (x, y) => colourOf(q, x, y), n * B.w, 0);
+  }
+  frameAround(tctx, whole, B.h);
 }
+const frameAround = (ctx: CanvasRenderingContext2D, at: number, h: number) => {
+  ctx.strokeStyle = C.ink;
+  ctx.strokeRect(at * B.w + 0.5, 0.5, B.w - 1, h - 1);
+};
+const timeline = h('canvas', { class: 'body__strip', width: String(B.w), height: String(B.h) });
+/** Which of `n` equal columns of a canvas a click fell in. */
+const column = (e: MouseEvent, n: number) => Math.min(n - 1, Math.floor((e.offsetX / (e.currentTarget as HTMLElement).clientWidth) * n));
+strip.addEventListener('click', (e) => { prefs.angle = FACING_ANGLE[column(e, 8) as Facing]; savePrefs(); dirty = sheetDirty = true; });
+timeline.addEventListener('click', (e) => { frame = column(e, AUTHORED[prefs.clip].frames.length); prefs.play = false; savePrefs(); mount(); dirty = true; });
 
 const spriteName = (g: Group, view: Facing, clip: string) => nameOf(g, prefs.type, view, clip);
 // Hands and feet were groups of their own once: they are the arm's and the leg's now.
@@ -252,9 +278,31 @@ function renderSprite(g: Group, view: Facing, clip: string): Img {
   });
   return cropSprite(img);
 }
+/** Where the nose's middle sits from the head bone for this head shape, across and down, per view with a nose sprite: saved in the rig. */
+function nosePlaces(g: Group): Node {
+  const head = prefs.type.head;
+  return fields(...(g.views ?? []).flatMap((v) => {
+    const img = spriteImgs.get(spriteName(g, v, prefs.clip));
+    if (!img) return [];
+    const now = (): [number, number] => [...(rigOf().nose[head]?.[v] ?? paintedPlace(img, prefs.shape, v))];
+    const set = async (i: 0 | 1, value: number) => {
+      const next = structuredClone(rigOf()), p = now();
+      p[i] = value;
+      (next.nose[head] ??= {})[v] = p;
+      if (!(await saveRig(next))) toast(L('Could not save the rig: run the local dev server.', 'Konnte das Rig nicht speichern: starte den lokalen Dev-Server.'));
+      spritesMade++;
+      dirty = sheetDirty = true;
+    };
+    const tip = L(`Where the nose's middle sits from the head bone, ${FACING_NAMES[v]}, for the ${head} head`, `Wo die Nasenmitte vom Kopfknochen aus sitzt, ${FACING_NAMES[v]}, für den Kopf ${head}`);
+    return [field({ words: FACING_NAMES[v], tip }, h('div', { class: 'body__sprite' },
+      numberField({ words: L('Across', 'Quer'), tip }, now()[0], (x) => void set(0, x), { min: -12, max: 12 }),
+      numberField({ words: L('Down', 'Runter'), tip }, now()[1], (y) => void set(1, y), { min: -16, max: 16 })))];
+  }));
+}
 /** Opens a group's sprite for a drawn view (and, for the limbs, the current clip) in the image editor, making it first if need be. */
 async function editSprite(g: Group, view: Facing): Promise<void> {
   const name = spriteName(g, view, prefs.clip);
+  if (!shows(g, view)) return;
   if (spriteImgs.has(name) || (await setSprite(g, true))) location.href = `${toolHref('images')}#${SPRITES}/${name}`;
 }
 /** Saves the sprites to the project's sheet; on failure says so, and the sprites go back to `before`. */
@@ -371,9 +419,10 @@ async function deriveSprites(g: Group): Promise<void> {
 async function setSprite(g: Group, on: boolean): Promise<boolean> {
   const before = new Map(spriteImgs);
   if (on) {
-    const missing = VIEWS.map((v) => spriteName(g, v, prefs.clip)).filter((name) => !spriteImgs.has(name));
+    const views = VIEWS.filter((v) => shows(g, v));
+    const missing = views.map((v) => spriteName(g, v, prefs.clip)).filter((name) => !spriteImgs.has(name));
     if (missing.length) {
-      for (const v of VIEWS) if (!spriteImgs.has(spriteName(g, v, prefs.clip))) spriteImgs.set(spriteName(g, v, prefs.clip), renderSprite(g, v, prefs.clip));
+      for (const v of views) if (!spriteImgs.has(spriteName(g, v, prefs.clip))) spriteImgs.set(spriteName(g, v, prefs.clip), renderSprite(g, v, prefs.clip));
       if (!(await saveSprites(before))) return false;
     }
   } else {
@@ -385,33 +434,45 @@ async function setSprite(g: Group, on: boolean): Promise<boolean> {
   prefs.sprites = on ? [...new Set([...prefs.sprites, g.id])] : prefs.sprites.filter((id) => id !== g.id);
   savePrefs();
   spritesMade++;
-  stripAt = -1;
+  stripAt = '';
   dirty = sheetDirty = true;
   mount();
   render();
   return true;
 }
 const VIEWS: Facing[] = [0, 3, 4, 6, 7];
+/** A group alone in a facing, standing, cut to what is drawn with a pixel round it, at `scale`. */
+function partCanvas(g: Group, f: Facing, scale: number): HTMLCanvasElement {
+  const p = body('idle', 0, f, g.parts);
+  let x0 = SPRITE_W, y0 = SPRITE_W, x1 = -1, y1 = -1;
+  for (let y = 0; y < SPRITE_W; y++) for (let x = 0; x < SPRITE_W; x++) if (toneAt(p, x, y)) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const area = x1 < 0 ? { x: 0, y: 0, w: 1, h: 1 } : { x: x0 - 1, y: y0 - 1, w: x1 - x0 + 3, h: y1 - y0 + 3 };
+  const c = h('canvas', { width: String(area.w), height: String(area.h), title: `${L(...g.words)} · ${FACING_NAMES[f]}` });
+  paint(c.getContext('2d')!, (x, y) => colourOf(p, x, y), 0, 0, area);
+  c.style.width = `${area.w * scale}px`;
+  c.style.height = `${area.h * scale}px`;
+  return c;
+}
+const picked = (): Group => GROUPS.find((g) => g.id === prefs.part) ?? GROUPS[0];
+/** How many of a group's drawn views have a sprite for the current clip, of how many it shows in. */
+function coverage(g: Group): [number, number] {
+  const views = VIEWS.filter((v) => shows(g, v));
+  return [views.filter((v) => spriteImgs.has(spriteName(g, v, prefs.clip))).length, views.length];
+}
 function drawSheet(): void {
-  // A group in sprite mode is marked; a click on one of its views opens that view's sprite in the image editor.
-  sheet.replaceChildren(...GROUPS.map((g) => h('div', { class: `body__group${prefs.sprites.includes(g.id) && prefs.generator === 'mesh' ? ' body__group--sprite' : ''}` },
-    h('span', { class: 'body__label' }, L(...g.words)),
-    ...VIEWS.map((f) => {
-      const p = body('idle', 0, f, g.parts);
-      // Cut to what is drawn, a pixel round it.
-      let x0 = SPRITE_W, y0 = SPRITE_W, x1 = -1, y1 = -1;
-      for (let y = 0; y < SPRITE_W; y++) for (let x = 0; x < SPRITE_W; x++) if (toneAt(p, x, y)) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-      const area = x1 < 0 ? { x: 0, y: 0, w: 1, h: 1 } : { x: x0 - 1, y: y0 - 1, w: x1 - x0 + 3, h: y1 - y0 + 3 };
-      const c = h('canvas', { width: String(area.w), height: String(area.h), title: `${L(...g.words)} · ${FACING_NAMES[f]}` });
-      paint(c.getContext('2d')!, (x, y) => colourOf(p, x, y), 0, 0, area);
-      c.style.width = `${area.w * 4}px`;
-      c.style.height = `${area.h * 4}px`;
-      if (prefs.sprites.includes(g.id) && prefs.generator === 'mesh') {
-        c.title = `${L(...g.words)} · ${FACING_NAMES[f]} · ${L('sprite: click to paint it in the image editor', 'Sprite: klicken, um es im Bildeditor zu malen')}`;
-        c.addEventListener('click', () => void editSprite(g, f));
-      }
-      return c;
-    }))));
+  // The picked part's drawn views; in sprite mode a click on one opens that view's sprite in the image editor.
+  const g = picked(), on = prefs.sprites.includes(g.id) && prefs.generator === 'mesh';
+  sheet.className = `body__group${on ? ' body__group--sprite' : ''}`;
+  sheet.replaceChildren(...VIEWS.map((f) => {
+    if (!shows(g, f)) return h('span');
+    const c = partCanvas(g, f, 4);
+    if (on) {
+      c.title = `${L(...g.words)} · ${FACING_NAMES[f]} · ${L('sprite: click to paint it in the image editor', 'Sprite: klicken, um es im Bildeditor zu malen')}`;
+      c.addEventListener('click', () => void editSprite(g, f));
+    }
+    return c;
+  }));
+  shelf.redraw();
 }
 
 // ------------------------------------------------------------------ panel
@@ -493,117 +554,127 @@ function setType<K extends keyof BodyType>(k: K, v: BodyType[K]): void {
   prefs.type = { ...prefs.type, [k]: v };
   change((s) => typeShape(prefs.type, s));
   spritesMade++;
-  stripAt = -1;
+  stripAt = '';
   mount();
   render();
 }
 
-function panel(): Node[] {
-  const s = prefs.shape, t = prefs.type;
+/** The body type's choices: the shape takes them, and the sprites are this type's. In the library, over the parts. */
+function typePickers(): Node[] {
+  const t = prefs.type;
   const pick = <K extends keyof BodyType>(k: K, words: string, tip: string, options: { id: string; words: string }[]) =>
     field({ words }, choice(tip, options, () => t[k], (id) => setType(k, id as BodyType[K]), 'list'));
   return [
-    section({ words: L('Body type', 'Körpertyp') }, [
-      h('p', { class: 'note' }, L('The puppet\'s body types. Each sets the shape below as a start, and has its own sprites: a head per head shape, a nose per nose, the torso per build and frame, arms and legs per build.',
-        'Die Körpertypen der Puppe. Jeder setzt die Form unten als Anfang und hat eigene Sprites: ein Kopf je Kopfform, eine Nase je Nase, der Rumpf je Statur und Körperbau, Arme und Beine je Statur.')),
-      fields(
-        pick('build', L('Build', 'Statur'), L('How wide the torso and how thick the limbs are', 'Wie breit der Rumpf und wie dick die Glieder sind'),
-          BUILDS.map((b) => ({ id: b.id, words: ({ thin: L('Very slim', 'Sehr schlank'), slim: L('Slim', 'Schlank'), sturdy: L('Sturdy', 'Kräftig') } as Record<string, string>)[b.id] ?? b.label }))),
-        pick('frame', L('Frame', 'Körperbau'), L('A woman\'s frame has a narrower waist and a bust', 'Ein weiblicher Körperbau hat eine schmalere Taille und Brust'),
-          [{ id: 'm', words: L('Man', 'Mann') }, { id: 'f', words: L('Woman', 'Frau') }]),
-        pick('head', L('Head', 'Kopf'), L('The outline of the head', 'Der Umriss des Kopfes'),
-          HEAD_SHAPES.map((id) => ({ id, words: { round: L('Round', 'Rund'), heart: L('Heart', 'Herz'), thin: L('Thin', 'Schmal'), square: L('Square', 'Eckig') }[id] }))),
-        pick('nose', L('Nose', 'Nase'), L('The nose, which shapes the head side on', 'Die Nase, die den Kopf von der Seite formt'),
-          NOSES.map((id) => ({ id, words: { small: L('Small', 'Klein'), long: L('Long', 'Lang'), thick: L('Thick', 'Dick') }[id] }))),
-      ),
-      pixelButton(L('Move the shape\'s values until the mesh matches the puppet of this body type as closely as it can, standing in the five drawn views',
-        'Die Werte der Form verschieben, bis das Netz der Puppe dieses Körpertyps so nah wie möglich kommt, stehend in den fünf gezeichneten Ansichten'),
-        { icon: 'person', words: L('Match puppet', 'An Puppe anpassen') }, () => void matchPuppet()),
-    ]),
-    section({ words: L('Generator', 'Erzeugung') }, [
-      choice(L('Made from', 'Gemacht aus'), [
-        { id: 'mesh', words: L('Mesh', 'Netz') }, { id: 'primitives', words: L('Primitives', 'Grundformen') },
-      ], () => prefs.generator, (id) => { prefs.generator = id as Generator; savePrefs(); mount(); render(); }, 'buttons'),
-      h('p', { class: 'note' }, prefs.generator === 'mesh'
-        ? L('A skinned low-poly mesh, seen from any angle: turn it with the arrows or drag the figure.', 'Ein gehäutetes Low-Poly-Netz, aus jedem Winkel: drehe es mit den Pfeilen oder ziehe die Figur.')
-        : L('Shapes ray-marched in the puppet\'s five drawn views, mirrored for the other three.', 'Formen, in den fünf gezeichneten Ansichten der Puppe abgetastet, für die anderen drei gespiegelt.')),
-      ...(prefs.generator === 'mesh' ? [fields(
-        field({ words: L('Face', 'Gesicht') }, choice(L('The face the head wears', 'Das Gesicht auf dem Kopf'), [{ id: '', words: L('None', 'Keins') }, ...Object.keys(rule().faces).map((id) => ({ id, words: id }))],
-          () => prefs.face, (id) => { prefs.face = id; savePrefs(); cache = new Map(); dirty = sheetDirty = true; }, 'list')),
-        field({ words: L('Template', 'Vorlage') }, slider(L('How strongly the mesh itself shows over its pixels', 'Wie stark das Netz selbst über seinen Pixeln zu sehen ist'), prefs.template,
-          (v) => { prefs.template = v; savePrefs(); dirty = true; }, 60, (v) => `${Math.round(v * 100)}%`)),
-        ...(referenceFrame(4) ? [field({ words: L('Reference', 'Referenz') }, slider(L('How strongly the reference turnaround shows over the figure, in the facing nearest the angle', 'Wie stark die Referenz über der Figur zu sehen ist, in der Richtung nächst dem Winkel'), prefs.reference,
-          (v) => { prefs.reference = v; savePrefs(); dirty = true; }, 60, (v) => `${Math.round(v * 100)}%`))] : []),
-        field({ words: L('Puppet', 'Puppe') }, slider(L('How strongly the puppet\'s rule body shows over the figure, in the facing nearest the angle', 'Wie stark der Regelkörper der Puppe über der Figur zu sehen ist, in der Richtung nächst dem Winkel'), prefs.puppet,
-          (v) => { prefs.puppet = v; savePrefs(); dirty = true; }, 60, (v) => `${Math.round(v * 100)}%`)),
-        num(L('Spread', 'Abstand'), L('How far apart shoulders and hips are, of the puppet\'s spacing', 'Wie weit Schultern und Hüften auseinander sind, vom Abstand der Puppe'), prefs.shape.spread, 0.5, 1.2, (n, v) => (n.spread = v), 0.05),
-        num(L('Tilt', 'Neigung'), L('How far from above the body is seen, in degrees: 30 is the world\'s view, less shows the face fuller', 'Wie weit von oben der Körper gesehen wird, in Grad: 30 ist die Sicht der Welt, weniger zeigt das Gesicht voller'), prefs.shape.tilt, 0, 45, (n, v) => (n.tilt = v), 1),
-        num(L('Top', 'Oben'), L('Where the shirt starts, in pixels below the shoulders: 0 up to the neck', 'Wo das Hemd beginnt, in Pixeln unter den Schultern: 0 bis zum Hals'), prefs.shape.clothes.top, 0, 6, (n, v) => (n.clothes.top = v), 0.5),
-        num(L('Hem', 'Saum'), L('Where the shirt ends, in pixels above the hips', 'Wo das Hemd endet, in Pixeln über der Hüfte'), prefs.shape.clothes.hem, -1, 9, (n, v) => (n.clothes.hem = v), 0.5),
-        num(L('Rise', 'Bund'), L('Where the shorts start, in pixels above the hips', 'Wo die Hose beginnt, in Pixeln über der Hüfte'), prefs.shape.clothes.rise, -1, 9, (n, v) => (n.clothes.rise = v), 0.5),
-        num(L('Sleeve', 'Ärmel'), L('How far the shirt\'s sleeves reach down the arm, in pixels: 0 none', 'Wie weit die Ärmel den Arm hinab reichen, in Pixeln: 0 keine'), prefs.shape.clothes.sleeve, 0, 10, (n, v) => (n.clothes.sleeve = v), 0.5),
-        num(L('Shorts', 'Hose'), L('How far the shorts reach down the legs, in pixels: 0 none', 'Wie weit die Hose die Beine hinab reicht, in Pixeln: 0 keine'), prefs.shape.clothes.shorts, 0, 11, (n, v) => (n.clothes.shorts = v), 0.5),
-        num(L('Hair', 'Haar'), L('Hair hanging this far down the back, sorted against body and arms by depth: 0 none', 'Haar, so weit den Rücken hinab, nach Tiefe gegen Körper und Arme sortiert: 0 keins'), prefs.shape.hair, 0, 20, (n, v) => (n.hair = v), 1),
-      ), toggle(L('Clothes tint the body: a shirt over the torso and arms', 'Kleidung färbt den Körper: ein Hemd über Rumpf und Armen'), { words: L('Shirt', 'Hemd') }, prefs.shape.clothes.shirt, (on) => { change((n) => (n.clothes.shirt = on)); render(); }),
-      toggle(L('Smooth shading across faces', 'Weiche Schattierung über die Flächen'), { icon: 'smooth', words: L('Smooth', 'Weich') }, prefs.smooth, (on) => { prefs.smooth = on; savePrefs(); cache = new Map(); dirty = sheetDirty = true; })] : []),
-    ]),
-    ...(prefs.generator === 'mesh' ? [section({ words: L('Sprites', 'Sprites') }, [
-      h('p', { class: 'note' }, L('A part as a sprite: rendered once into an image you paint in the image editor, then drawn from it. Arms (with the hand) and legs (with the foot) have an image per clip frame.', 'Ein Teil als Sprite: einmal in ein Bild gerendert, das du im Bildeditor malst, dann daraus gezeichnet. Arme (mit der Hand) und Beine (mit dem Fuß) haben ein Bild je Clip-Bild.')),
-      ...GROUPS.map((g) => {
-        const on = prefs.sprites.includes(g.id);
-        // The view and clip in front now; a clip without its images yet gets them first.
-        const edit = () => { const a = prefs.angle % 360; void editSprite(g, nearestFacing(a > 180 ? 360 - a : a)); };
-        return h('div', { class: 'body__sprite' },
-          toggle(L(`Draw the ${g.words[0].toLowerCase()} from its sprite`, `${g.words[1]} aus seinem Sprite zeichnen`), { words: L(...g.words) }, on, (v) => void setSprite(g, v)),
-          on ? pixelButton(L('Edit the sprite of this view and clip in the image editor', 'Das Sprite dieser Ansicht und dieses Clips im Bildeditor bearbeiten'), { icon: 'pencil' }, () => void edit()) : null,
-          spritesOf(g).length ? pixelButton(L(`Make the ${g.words[0].toLowerCase()}'s sprites of the other body types from this type's, carried over the mesh; sprites they have already are kept`,
-            `Die Sprites von ${g.words[1]} der anderen Körpertypen aus denen dieses Typs machen, über das Netz übertragen; vorhandene bleiben`), { icon: 'copy' }, () => void deriveSprites(g)) : null,
-          // Gone at once, painted pixels too; the part is drawn from the mesh again.
-          spritesOf(g).length ? pixelButton(L(`Delete the ${g.words[0].toLowerCase()}'s sprites of this body type`, `Die Sprites von ${g.words[1]} dieses Körpertyps löschen`), { icon: 'close' },
-            async () => { if (await deleteSprites(g)) await setSprite(g, false); }) : null);
-      }),
-    ])] : []),
-    section({ words: L('Head', 'Kopf') }, [fields(
-      num(L('Width', 'Breite'), L('Half the head\'s width, in pixels', 'Halbe Kopfbreite, in Pixeln'), s.head.rx, 3, 10, (n, v) => (n.head.rx = v)),
-      num(L('Height', 'Höhe'), L('Half the head\'s height', 'Halbe Kopfhöhe'), s.head.ry, 3, 10, (n, v) => (n.head.ry = v)),
-      num(L('Depth', 'Tiefe'), L('Half the head\'s depth', 'Halbe Kopftiefe'), s.head.rz, 3, 10, (n, v) => (n.head.rz = v)),
-      num(L('Above neck', 'Über Hals'), L('How far the head\'s middle sits above the neck joint', 'Wie weit die Kopfmitte über dem Halsgelenk sitzt'), s.head.lift, 3, 12, (n, v) => (n.head.lift = v)),
-      num(L('Round', 'Rundung'), L('The mesh head only: how much of its half height rounds its top and bottom edges', 'Nur der Netzkopf: wie viel seiner halben Höhe die obere und untere Kante rundet'), s.head.round, 0.05, 1, (n, v) => (n.head.round = v), 0.05),
-      num(L('Nose', 'Nase'), L('The nose\'s radius; 0 for none', 'Radius der Nase; 0 für keine'), s.nose, 0, 3, (n, v) => (n.nose = v)),
-      num(L('Ears', 'Ohren'), L('The ears\' size; 0 for none', 'Größe der Ohren; 0 für keine'), s.ears, 0, 3, (n, v) => (n.ears = v)),
-    )]),
-    section({ words: L('Torso', 'Rumpf') }, [fields(
-      num(L('Width', 'Breite'), L('Shoulder to shoulder, in pixels', 'Schulter zu Schulter, in Pixeln'), s.torso.width, 4, 14, (n, v) => (n.torso.width = v), 0.5),
-      num(L('Depth', 'Tiefe'), L('Chest to back', 'Brust zu Rücken'), s.torso.depth, 2, 10, (n, v) => (n.torso.depth = v), 0.5),
-      num(L('Round', 'Rund'), L('How round its edges are', 'Wie rund die Kanten sind'), s.torso.round, 0, 5, (n, v) => (n.torso.round = v)),
-      num(L('Waist', 'Taille'), L('The mesh only: how wide the waist is, of the torso\'s width', 'Nur das Netz: wie breit die Taille ist, von der Rumpfbreite'), s.torso.waist, 0.5, 1.2, (n, v) => (n.torso.waist = v), 0.05),
-    )]),
-    section({ words: L('Limbs', 'Glieder') }, [fields(
-      num(L('Arm top', 'Arm oben'), L('The arm\'s radius at the shoulder', 'Radius des Arms an der Schulter'), s.arm.top, 0.5, 3, (n, v) => (n.arm.top = v)),
-      num(L('Arm wrist', 'Arm Hand'), L('The arm\'s radius at the wrist', 'Radius des Arms am Handgelenk'), s.arm.bottom, 0.5, 3, (n, v) => (n.arm.bottom = v)),
-      num(L('Leg top', 'Bein oben'), L('The leg\'s radius at the hip', 'Radius des Beins an der Hüfte'), s.leg.top, 0.5, 4, (n, v) => (n.leg.top = v)),
-      num(L('Leg ankle', 'Bein Knöchel'), L('The leg\'s radius at the ankle', 'Radius des Beins am Knöchel'), s.leg.bottom, 0.5, 4, (n, v) => (n.leg.bottom = v)),
-      num(L('Hand', 'Hand'), L('The hand\'s size', 'Größe der Hand'), s.hand.size, 0.5, 3, (n, v) => (n.hand.size = v)),
-      num(L('Thumb', 'Daumen'), L('The thumb\'s radius; 0 for none', 'Radius des Daumens; 0 für keinen'), s.hand.thumb, 0, 1.5, (n, v) => (n.hand.thumb = v), 0.05),
-      num(L('Foot length', 'Fußlänge'), L('Heel to toe', 'Ferse bis Zehen'), s.foot.length, 1, 8, (n, v) => (n.foot.length = v), 0.2),
-      num(L('Foot width', 'Fußbreite'), L('Side to side', 'Seite zu Seite'), s.foot.width, 1, 6, (n, v) => (n.foot.width = v), 0.2),
-      num(L('Joins', 'Übergänge'), L('How softly parts melt into each other; 0 is a hard edge', 'Wie weich Teile ineinander übergehen; 0 ist eine harte Kante'), s.blend, 0, 3, (n, v) => (n.blend = v)),
-    )]),
-    section({ words: L('Light', 'Licht') }, [fields(
-      num(L('From above', 'Von oben'), L('How much the light comes from above rather than the front', 'Wie sehr das Licht von oben statt von vorn kommt'), s.light.up, -1, 2, (n, v) => (n.light.up = v)),
-      num(L('From the side', 'Von der Seite'), L('Sideways light; anything but 0 is wrong in mirrored facings', 'Seitliches Licht; alles außer 0 stimmt in gespiegelten Richtungen nicht'), s.light.side, -1, 1, (n, v) => (n.light.side = v)),
-      num(L('Shade below', 'Schatten unter'), L('Facing the light less than this is in shade', 'Weniger zum Licht gewandt ist im Schatten'), s.light.shade, -1, 1, (n, v) => (n.light.shade = v), 0.05),
-      num(L('Light above', 'Licht über'), L('Facing the light more than this is lit', 'Mehr zum Licht gewandt ist hell'), s.light.lit, -1, 1, (n, v) => (n.light.lit = v), 0.05),
-    )]),
+    fields(
+      pick('build', L('Build', 'Statur'), L('How wide the torso and how thick the limbs are', 'Wie breit der Rumpf und wie dick die Glieder sind'),
+        BUILDS.map((b) => ({ id: b.id, words: ({ thin: L('Very slim', 'Sehr schlank'), slim: L('Slim', 'Schlank'), sturdy: L('Sturdy', 'Kräftig') } as Record<string, string>)[b.id] ?? b.label }))),
+      pick('frame', L('Frame', 'Körperbau'), L('A woman\'s frame has a narrower waist and a bust', 'Ein weiblicher Körperbau hat eine schmalere Taille und Brust'),
+        [{ id: 'm', words: L('Man', 'Mann') }, { id: 'f', words: L('Woman', 'Frau') }]),
+      pick('head', L('Head', 'Kopf'), L('The outline of the head', 'Der Umriss des Kopfes'),
+        HEAD_SHAPES.map((id) => ({ id, words: { round: L('Round', 'Rund'), heart: L('Heart', 'Herz'), thin: L('Thin', 'Schmal'), square: L('Square', 'Eckig') }[id] }))),
+      pick('nose', L('Nose', 'Nase'), L('The nose, which shapes the head side on', 'Die Nase, die den Kopf von der Seite formt'),
+        NOSES.map((id) => ({ id, words: { small: L('Small', 'Klein'), long: L('Long', 'Lang'), thick: L('Thick', 'Dick') }[id] }))),
+    ),
+  ];
+}
+
+/** The picked part: whether it is drawn from sprites, and its sprites' tools. */
+function partTools(g: Group): Node[] {
+  if (prefs.generator !== 'mesh') return [];
+  const on = prefs.sprites.includes(g.id), [have, of] = coverage(g);
+  // The view and clip in front now; a clip without its images yet gets them first.
+  const edit = () => { const a = prefs.angle % 360; void editSprite(g, nearestFacing(a > 180 ? 360 - a : a)); };
+  return [
+    h('p', { class: 'note' }, L(`${have} of ${of} views painted for ${AUTHORED[prefs.clip].name}. A part as a sprite is rendered once into an image you paint in the image editor, then drawn from it; arms and legs have an image per clip frame.`,
+      `${have} von ${of} Ansichten gemalt für ${AUTHORED[prefs.clip].name}. Ein Teil als Sprite wird einmal in ein Bild gerendert, das du im Bildeditor malst, dann daraus gezeichnet; Arme und Beine haben ein Bild je Clip-Bild.`)),
+    h('div', { class: 'body__sprite' },
+      toggle(L(`Draw the ${g.words[0].toLowerCase()} from its sprite`, `${g.words[1]} aus seinem Sprite zeichnen`), { words: L('Sprite', 'Sprite') }, on, (v) => void setSprite(g, v)),
+      on ? pixelButton(L('Edit the sprite of this view and clip in the image editor', 'Das Sprite dieser Ansicht und dieses Clips im Bildeditor bearbeiten'), { icon: 'pencil' }, () => void edit()) : null,
+      spritesOf(g).length ? pixelButton(L(`Make the ${g.words[0].toLowerCase()}'s sprites of the other body types from this type's, carried over the mesh; sprites they have already are kept`,
+        `Die Sprites von ${g.words[1]} der anderen Körpertypen aus denen dieses Typs machen, über das Netz übertragen; vorhandene bleiben`), { icon: 'copy' }, () => void deriveSprites(g)) : null,
+      // Gone at once, painted pixels too; the part is drawn from the mesh again.
+      spritesOf(g).length ? pixelButton(L(`Delete the ${g.words[0].toLowerCase()}'s sprites of this body type`, `Die Sprites von ${g.words[1]} dieses Körpertyps löschen`), { icon: 'close' },
+        async () => { if (await deleteSprites(g)) await setSprite(g, false); }) : null),
+    ...(on && g.id === 'nose' ? [nosePlaces(g)] : []),
+  ];
+}
+
+function panel(): Node[] {
+  const s = prefs.shape, g = picked();
+  return [
+    section({ words: L(...g.words) }, [...partTools(g), sheet]),
     section({ words: L('Colour', 'Farbe') }, [
       choice(L('Shown in', 'Gezeigt in'), [
         { id: 'grey', words: L('Grey', 'Grau') }, { id: 'skin', words: L('Skin', 'Haut') }, { id: 'parts', words: L('Parts', 'Teile') },
       ], () => prefs.colour, (id) => { prefs.colour = id as Colour; savePrefs(); dirty = sheetDirty = true; }, 'buttons'),
       choice(L('Skin', 'Haut'), SKIN_KEYS.map((k) => ({ id: k, color: PALETTE[k].base })), () => prefs.skin, (k) => { prefs.skin = k as PaletteKey; savePrefs(); dirty = sheetDirty = true; }, 'colors', 44),
     ]),
-    section({ words: L('Start again', 'Neu anfangen') }, [
+    // The mesh and how it is shaded: set once per body type, so folded away.
+    section({ words: L('Advanced', 'Erweitert') }, [
+      pixelButton(L('Move the shape\'s values until the mesh matches the puppet of this body type as closely as it can, standing in the five drawn views',
+        'Die Werte der Form verschieben, bis das Netz der Puppe dieses Körpertyps so nah wie möglich kommt, stehend in den fünf gezeichneten Ansichten'),
+        { icon: 'person', words: L('Match puppet', 'An Puppe anpassen') }, () => void matchPuppet()),
+      section({ words: L('Generator', 'Erzeugung') }, [
+        choice(L('Made from', 'Gemacht aus'), [
+          { id: 'mesh', words: L('Mesh', 'Netz') }, { id: 'primitives', words: L('Primitives', 'Grundformen') },
+        ], () => prefs.generator, (id) => { prefs.generator = id as Generator; savePrefs(); mount(); render(); }, 'buttons'),
+        h('p', { class: 'note' }, prefs.generator === 'mesh'
+          ? L('A skinned low-poly mesh, seen from any angle: turn it with the arrows or drag the figure.', 'Ein gehäutetes Low-Poly-Netz, aus jedem Winkel: drehe es mit den Pfeilen oder ziehe die Figur.')
+          : L('Shapes ray-marched in the puppet\'s five drawn views, mirrored for the other three.', 'Formen, in den fünf gezeichneten Ansichten der Puppe abgetastet, für die anderen drei gespiegelt.')),
+        ...(prefs.generator === 'mesh' ? [fields(
+          field({ words: L('Face', 'Gesicht') }, choice(L('The face the head wears', 'Das Gesicht auf dem Kopf'), [{ id: '', words: L('None', 'Keins') }, ...Object.keys(rule().faces).map((id) => ({ id, words: id }))],
+            () => prefs.face, (id) => { prefs.face = id; savePrefs(); cache = new Map(); dirty = sheetDirty = true; }, 'list')),
+          field({ words: L('Template', 'Vorlage') }, slider(L('How strongly the mesh itself shows over its pixels', 'Wie stark das Netz selbst über seinen Pixeln zu sehen ist'), prefs.template,
+            (v) => { prefs.template = v; savePrefs(); dirty = true; }, 60, (v) => `${Math.round(v * 100)}%`)),
+          ...(referenceFrame(4) ? [field({ words: L('Reference', 'Referenz') }, slider(L('How strongly the reference turnaround shows over the figure, in the facing nearest the angle', 'Wie stark die Referenz über der Figur zu sehen ist, in der Richtung nächst dem Winkel'), prefs.reference,
+            (v) => { prefs.reference = v; savePrefs(); dirty = true; }, 60, (v) => `${Math.round(v * 100)}%`))] : []),
+          field({ words: L('Puppet', 'Puppe') }, slider(L('How strongly the puppet\'s rule body shows over the figure, in the facing nearest the angle', 'Wie stark der Regelkörper der Puppe über der Figur zu sehen ist, in der Richtung nächst dem Winkel'), prefs.puppet,
+            (v) => { prefs.puppet = v; savePrefs(); dirty = true; }, 60, (v) => `${Math.round(v * 100)}%`)),
+          num(L('Spread', 'Abstand'), L('How far apart shoulders and hips are, of the puppet\'s spacing', 'Wie weit Schultern und Hüften auseinander sind, vom Abstand der Puppe'), prefs.shape.spread, 0.5, 1.2, (n, v) => (n.spread = v), 0.05),
+          num(L('Tilt', 'Neigung'), L('How far from above the body is seen, in degrees: 30 is the world\'s view, less shows the face fuller', 'Wie weit von oben der Körper gesehen wird, in Grad: 30 ist die Sicht der Welt, weniger zeigt das Gesicht voller'), prefs.shape.tilt, 0, 45, (n, v) => (n.tilt = v), 1),
+          num(L('Top', 'Oben'), L('Where the shirt starts, in pixels below the shoulders: 0 up to the neck', 'Wo das Hemd beginnt, in Pixeln unter den Schultern: 0 bis zum Hals'), prefs.shape.clothes.top, 0, 6, (n, v) => (n.clothes.top = v), 0.5),
+          num(L('Hem', 'Saum'), L('Where the shirt ends, in pixels above the hips', 'Wo das Hemd endet, in Pixeln über der Hüfte'), prefs.shape.clothes.hem, -1, 9, (n, v) => (n.clothes.hem = v), 0.5),
+          num(L('Rise', 'Bund'), L('Where the shorts start, in pixels above the hips', 'Wo die Hose beginnt, in Pixeln über der Hüfte'), prefs.shape.clothes.rise, -1, 9, (n, v) => (n.clothes.rise = v), 0.5),
+          num(L('Sleeve', 'Ärmel'), L('How far the shirt\'s sleeves reach down the arm, in pixels: 0 none', 'Wie weit die Ärmel den Arm hinab reichen, in Pixeln: 0 keine'), prefs.shape.clothes.sleeve, 0, 10, (n, v) => (n.clothes.sleeve = v), 0.5),
+          num(L('Shorts', 'Hose'), L('How far the shorts reach down the legs, in pixels: 0 none', 'Wie weit die Hose die Beine hinab reicht, in Pixeln: 0 keine'), prefs.shape.clothes.shorts, 0, 11, (n, v) => (n.clothes.shorts = v), 0.5),
+          num(L('Hair', 'Haar'), L('Hair hanging this far down the back, sorted against body and arms by depth: 0 none', 'Haar, so weit den Rücken hinab, nach Tiefe gegen Körper und Arme sortiert: 0 keins'), prefs.shape.hair, 0, 20, (n, v) => (n.hair = v), 1),
+        ), toggle(L('Clothes tint the body: a shirt over the torso and arms', 'Kleidung färbt den Körper: ein Hemd über Rumpf und Armen'), { words: L('Shirt', 'Hemd') }, prefs.shape.clothes.shirt, (on) => { change((n) => (n.clothes.shirt = on)); render(); }),
+        toggle(L('Smooth shading across faces', 'Weiche Schattierung über die Flächen'), { icon: 'smooth', words: L('Smooth', 'Weich') }, prefs.smooth, (on) => { prefs.smooth = on; savePrefs(); cache = new Map(); dirty = sheetDirty = true; })] : []),
+      ]),
+      section({ words: L('Head', 'Kopf') }, [fields(
+        num(L('Width', 'Breite'), L('Half the head\'s width, in pixels', 'Halbe Kopfbreite, in Pixeln'), s.head.rx, 3, 10, (n, v) => (n.head.rx = v)),
+        num(L('Height', 'Höhe'), L('Half the head\'s height', 'Halbe Kopfhöhe'), s.head.ry, 3, 10, (n, v) => (n.head.ry = v)),
+        num(L('Depth', 'Tiefe'), L('Half the head\'s depth', 'Halbe Kopftiefe'), s.head.rz, 3, 10, (n, v) => (n.head.rz = v)),
+        num(L('Above neck', 'Über Hals'), L('How far the head\'s middle sits above the neck joint', 'Wie weit die Kopfmitte über dem Halsgelenk sitzt'), s.head.lift, 3, 12, (n, v) => (n.head.lift = v)),
+        num(L('Round', 'Rundung'), L('The mesh head only: how much of its half height rounds its top and bottom edges', 'Nur der Netzkopf: wie viel seiner halben Höhe die obere und untere Kante rundet'), s.head.round, 0.05, 1, (n, v) => (n.head.round = v), 0.05),
+        num(L('Nose', 'Nase'), L('The nose\'s radius; 0 for none', 'Radius der Nase; 0 für keine'), s.nose, 0, 3, (n, v) => (n.nose = v)),
+        num(L('Ears', 'Ohren'), L('The ears\' size; 0 for none', 'Größe der Ohren; 0 für keine'), s.ears, 0, 3, (n, v) => (n.ears = v)),
+      )]),
+      section({ words: L('Torso', 'Rumpf') }, [fields(
+        num(L('Width', 'Breite'), L('Shoulder to shoulder, in pixels', 'Schulter zu Schulter, in Pixeln'), s.torso.width, 4, 14, (n, v) => (n.torso.width = v), 0.5),
+        num(L('Depth', 'Tiefe'), L('Chest to back', 'Brust zu Rücken'), s.torso.depth, 2, 10, (n, v) => (n.torso.depth = v), 0.5),
+        num(L('Round', 'Rund'), L('How round its edges are', 'Wie rund die Kanten sind'), s.torso.round, 0, 5, (n, v) => (n.torso.round = v)),
+        num(L('Waist', 'Taille'), L('The mesh only: how wide the waist is, of the torso\'s width', 'Nur das Netz: wie breit die Taille ist, von der Rumpfbreite'), s.torso.waist, 0.5, 1.2, (n, v) => (n.torso.waist = v), 0.05),
+      )]),
+      section({ words: L('Limbs', 'Glieder') }, [fields(
+        num(L('Arm top', 'Arm oben'), L('The arm\'s radius at the shoulder', 'Radius des Arms an der Schulter'), s.arm.top, 0.5, 3, (n, v) => (n.arm.top = v)),
+        num(L('Arm wrist', 'Arm Hand'), L('The arm\'s radius at the wrist', 'Radius des Arms am Handgelenk'), s.arm.bottom, 0.5, 3, (n, v) => (n.arm.bottom = v)),
+        num(L('Leg top', 'Bein oben'), L('The leg\'s radius at the hip', 'Radius des Beins an der Hüfte'), s.leg.top, 0.5, 4, (n, v) => (n.leg.top = v)),
+        num(L('Leg ankle', 'Bein Knöchel'), L('The leg\'s radius at the ankle', 'Radius des Beins am Knöchel'), s.leg.bottom, 0.5, 4, (n, v) => (n.leg.bottom = v)),
+        num(L('Hand', 'Hand'), L('The hand\'s size', 'Größe der Hand'), s.hand.size, 0.5, 3, (n, v) => (n.hand.size = v)),
+        num(L('Thumb', 'Daumen'), L('The thumb\'s radius; 0 for none', 'Radius des Daumens; 0 für keinen'), s.hand.thumb, 0, 1.5, (n, v) => (n.hand.thumb = v), 0.05),
+        num(L('Foot length', 'Fußlänge'), L('Heel to toe', 'Ferse bis Zehen'), s.foot.length, 1, 8, (n, v) => (n.foot.length = v), 0.2),
+        num(L('Foot width', 'Fußbreite'), L('Side to side', 'Seite zu Seite'), s.foot.width, 1, 6, (n, v) => (n.foot.width = v), 0.2),
+        num(L('Joins', 'Übergänge'), L('How softly parts melt into each other; 0 is a hard edge', 'Wie weich Teile ineinander übergehen; 0 ist eine harte Kante'), s.blend, 0, 3, (n, v) => (n.blend = v)),
+      )]),
+      section({ words: L('Light', 'Licht') }, [fields(
+        num(L('From above', 'Von oben'), L('How much the light comes from above rather than the front', 'Wie sehr das Licht von oben statt von vorn kommt'), s.light.up, -1, 2, (n, v) => (n.light.up = v)),
+        num(L('From the side', 'Von der Seite'), L('Sideways light; anything but 0 is wrong in mirrored facings', 'Seitliches Licht; alles außer 0 stimmt in gespiegelten Richtungen nicht'), s.light.side, -1, 1, (n, v) => (n.light.side = v)),
+        num(L('Shade below', 'Schatten unter'), L('Facing the light less than this is in shade', 'Weniger zum Licht gewandt ist im Schatten'), s.light.shade, -1, 1, (n, v) => (n.light.shade = v), 0.05),
+        num(L('Light above', 'Licht über'), L('Facing the light more than this is lit', 'Mehr zum Licht gewandt ist hell'), s.light.lit, -1, 1, (n, v) => (n.light.lit = v), 0.05),
+      )]),
       pixelButton(L('Back to the first shape of the body type', 'Zurück zur ersten Form des Körpertyps'), { icon: 'reset', words: L('Reset', 'Zurücksetzen') }, () => { change((s) => { Object.assign(s, structuredClone(DEFAULT_SHAPE)); typeShape(prefs.type, s); }); render(); }),
-    ]),
+    ], prefs.advanced, (open) => { prefs.advanced = open; savePrefs(); }),
   ];
 }
 
@@ -648,7 +719,6 @@ function mount(): void {
   document.title = L('Body workshop', 'Körperwerkstatt');
   const zoom = (by: number) => { prefs.zoom = Math.max(2, Math.min(10, prefs.zoom + by)); savePrefs(); dirty = true; };
   stage.replaceChildren(figure, stageTag, ...arrows, viewTools(
-    toggle(L('Play the clip', 'Clip abspielen'), { icon: 'play' }, prefs.play, (on) => { prefs.play = on; savePrefs(); }),
     prefs.generator === 'mesh' && toggle(L('Turn round and round', 'Rundherum drehen'), { icon: 'turnright' }, prefs.spin, (on) => { prefs.spin = on; savePrefs(); }),
     toggle(L('The puppet\'s rule body beside it', 'Den Regelkörper der Puppe daneben'), { icon: 'person' }, prefs.compare, (on) => { prefs.compare = on; savePrefs(); dirty = true; }),
     pixelButton(L('Zoom in', 'Vergrößern'), { icon: 'zoomin' }, () => zoom(1)),
@@ -657,23 +727,50 @@ function mount(): void {
   ));
   shelf = library({
     key: 'pixel-body', label: word('search'), empty: word('nothing'),
-    // Each clip by its middle frame, front right, in grey.
-    items: () => CLIPS.map(([id, c]) => {
-      const p = body(id, Math.floor(c.frames.length / 2), 0);
-      const picture = h('canvas', { class: 'body__thumb', width: String(B.w), height: String(B.h) });
-      paint(picture.getContext('2d')!, (x, y) => { const t = toneAt(p, x, y); return t ? GREY[t] : null; }, 0, 0);
-      return { id, picture, words: c.name };
+    // The body type over the parts it is made of; each part alone in the facing shown, marked when drawn from its sprite.
+    filters: typePickers,
+    items: () => GROUPS.map((g) => {
+      const [have, of] = coverage(g), on = prefs.sprites.includes(g.id) && prefs.generator === 'mesh';
+      return { id: g.id, picture: partCanvas(g, facing(), 2), words: `${L(...g.words)}${on ? ` · ${have}/${of}` : ''}`, mark: on ? 'pencil' : undefined };
     }),
-    selected: () => prefs.clip,
-    pick: (id) => { prefs.clip = id; frame = 0; stripAt = -1; savePrefs(); shelf.redraw(); dirty = true; },
+    selected: () => prefs.part,
+    pick: (id) => { prefs.part = id; savePrefs(); render(); },
   });
+  const clips = choice(L('The clip the figure plays', 'Der Clip, den die Figur spielt'), CLIPS.map(([id, c]) => ({ id, words: c.name })),
+    () => prefs.clip, (id) => { prefs.clip = id; frame = 0; stripAt = ''; savePrefs(); render(); }, 'list', 80);
   root.replaceChildren(h('div', { class: 'shell' }, barSlot, workspace({
     key: 'pixel-body', left: [shelf], right: [side], leftWidth: 220, rightWidth: 360,
     centre: [stage, box(h('div', { class: 'body__under' },
-      h('p', { class: 'note' }, L('All eight facings: generated above, the puppet below.', 'Alle acht Richtungen: oben erzeugt, unten die Puppe.')), strip,
-      h('p', { class: 'note' }, L('Each part alone, standing, in the five drawn views: the templates.', 'Jedes Teil allein, stehend, in den fünf gezeichneten Ansichten: die Vorlagen.')), sheet))],
+      h('div', { class: 'body__row' }, strip),
+      h('div', { class: 'body__row' }, clips,
+        toggle(L('Play the clip (space)', 'Clip abspielen (Leertaste)'), { icon: 'play' }, prefs.play, (on) => { prefs.play = on; savePrefs(); }),
+        timeline)))],
   })));
 }
+
+// A click on the figure (not a drag, which turns it) picks the part under it.
+let downAt: [number, number] | null = null;
+// On the stage: it captures the pointer to turn the figure, so the click lands there, not on the figure.
+stage.addEventListener('pointerdown', (e) => (downAt = [e.clientX, e.clientY]));
+stage.addEventListener('click', (e) => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 3) return;
+  const r = big.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / prefs.zoom), y = Math.floor((e.clientY - r.top) / prefs.zoom);
+  if (x < 0 || y < 0 || x >= B.w || y >= B.h) return;
+  const part = partAt(body(prefs.clip, Math.floor(frame), facing(), undefined, prefs.angle), B.x + x, B.y + y);
+  const g = part && GROUPS.find((g) => g.parts.includes(part));
+  if (g && g.id !== prefs.part) { prefs.part = g.id; savePrefs(); render(); }
+});
+// Comma and full stop step through the frames, space plays, as in animation tools.
+addEventListener('keydown', (e) => {
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.metaKey || e.ctrlKey) return;
+  const frames = AUTHORED[prefs.clip].frames.length;
+  if (e.key === ',' || e.key === '.') { frame = (Math.floor(frame) + (e.key === '.' ? 1 : frames - 1)) % frames; prefs.play = false; }
+  else if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); prefs.play = !prefs.play; }
+  else return;
+  savePrefs();
+  mount();
+  dirty = true;
+});
 
 mount();
 render();
@@ -691,7 +788,7 @@ const tick = (ms: number) => {
   frame %= clip.frames.length;
   before = ms;
   // Whatever changes the templates changes the strip too.
-  if (sheetDirty) { stripAt = -1; dirty = true; }
+  if (sheetDirty) { stripAt = ''; dirty = true; }
   if (dirty) { dirty = false; drawFigures(); }
   if (sheetDirty) { sheetDirty = false; drawSheet(); }
   requestAnimationFrame(tick);

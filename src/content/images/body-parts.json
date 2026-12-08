@@ -1755,6 +1755,51 @@
    },
    "duration": 100
   },
+  "nose-small-0 0": {
+   "frame": {
+    "x": 71,
+    "y": 259,
+    "w": 5,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "nose-small-3 0": {
+   "frame": {
+    "x": 66,
+    "y": 259,
+    "w": 5,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "nose-small-4 0": {
+   "frame": {
+    "x": 76,
+    "y": 259,
+    "w": 3,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "nose-small-6 0": {
+   "frame": {
+    "x": 79,
+    "y": 259,
+    "w": 3,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "nose-small-7 0": {
+   "frame": {
+    "x": 82,
+    "y": 259,
+    "w": 3,
+    "h": 4
+   },
+   "duration": 100
+  },
   "torso-slim-f-0 0": {
    "frame": {
     "x": 42,
@@ -2308,183 +2353,213 @@
     "direction": "forward"
    },
    {
-    "name": "torso-slim-f-0",
+    "name": "nose-small-0",
     "from": 195,
     "to": 195,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-f-3",
+    "name": "nose-small-3",
     "from": 196,
     "to": 196,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-f-4",
+    "name": "nose-small-4",
     "from": 197,
     "to": 197,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-f-6",
+    "name": "nose-small-6",
     "from": 198,
     "to": 198,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-f-7",
+    "name": "nose-small-7",
     "from": 199,
     "to": 199,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-m-0",
+    "name": "torso-slim-f-0",
     "from": 200,
     "to": 200,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-m-3",
+    "name": "torso-slim-f-3",
     "from": 201,
     "to": 201,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-m-4",
+    "name": "torso-slim-f-4",
     "from": 202,
     "to": 202,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-m-6",
+    "name": "torso-slim-f-6",
     "from": 203,
     "to": 203,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-m-7",
+    "name": "torso-slim-f-7",
     "from": 204,
     "to": 204,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-f-0",
+    "name": "torso-slim-m-0",
     "from": 205,
     "to": 205,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-f-3",
+    "name": "torso-slim-m-3",
     "from": 206,
     "to": 206,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-f-4",
+    "name": "torso-slim-m-4",
     "from": 207,
     "to": 207,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-f-6",
+    "name": "torso-slim-m-6",
     "from": 208,
     "to": 208,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-f-7",
+    "name": "torso-slim-m-7",
     "from": 209,
     "to": 209,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-m-0",
+    "name": "torso-sturdy-f-0",
     "from": 210,
     "to": 210,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-m-3",
+    "name": "torso-sturdy-f-3",
     "from": 211,
     "to": 211,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-m-4",
+    "name": "torso-sturdy-f-4",
     "from": 212,
     "to": 212,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-m-6",
+    "name": "torso-sturdy-f-6",
     "from": 213,
     "to": 213,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-m-7",
+    "name": "torso-sturdy-f-7",
     "from": 214,
     "to": 214,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-f-0",
+    "name": "torso-sturdy-m-0",
     "from": 215,
     "to": 215,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-f-3",
+    "name": "torso-sturdy-m-3",
     "from": 216,
     "to": 216,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-f-4",
+    "name": "torso-sturdy-m-4",
     "from": 217,
     "to": 217,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-f-6",
+    "name": "torso-sturdy-m-6",
     "from": 218,
     "to": 218,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-f-7",
+    "name": "torso-sturdy-m-7",
     "from": 219,
     "to": 219,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-m-0",
+    "name": "torso-thin-f-0",
     "from": 220,
     "to": 220,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-m-3",
+    "name": "torso-thin-f-3",
     "from": 221,
     "to": 221,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-m-4",
+    "name": "torso-thin-f-4",
     "from": 222,
     "to": 222,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-m-6",
+    "name": "torso-thin-f-6",
     "from": 223,
     "to": 223,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-m-7",
+    "name": "torso-thin-f-7",
     "from": 224,
     "to": 224,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-m-0",
+    "from": 225,
+    "to": 225,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-m-3",
+    "from": 226,
+    "to": 226,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-m-4",
+    "from": 227,
+    "to": 227,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-m-6",
+    "from": 228,
+    "to": 228,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-m-7",
+    "from": 229,
+    "to": 229,
     "direction": "forward"
    }
   ],
@@ -2493,7 +2568,9 @@
    "1": "skinB-",
    "2": "skinB",
    "3": "cream+",
-   "4": "bone"
+   "4": "bone",
+   "5": "skin+",
+   "6": "skin"
   },
   "images": {
    "arm-slim-0-idle": {
@@ -2854,6 +2931,46 @@
      "parts": "thigh,shin,foot",
      "x": 10,
      "y": 31
+    }
+   },
+   "nose-small-0": {
+    "fps": 0,
+    "data": {
+     "parts": "nose",
+     "x": 19,
+     "y": 15
+    }
+   },
+   "nose-small-3": {
+    "fps": 0,
+    "data": {
+     "parts": "nose",
+     "x": 19,
+     "y": 13
+    }
+   },
+   "nose-small-4": {
+    "fps": 0,
+    "data": {
+     "parts": "nose",
+     "x": 15,
+     "y": 16
+    }
+   },
+   "nose-small-6": {
+    "fps": 0,
+    "data": {
+     "parts": "nose",
+     "x": 15,
+     "y": 13
+    }
+   },
+   "nose-small-7": {
+    "fps": 0,
+    "data": {
+     "parts": "nose",
+     "x": 22,
+     "y": 14
     }
    },
    "torso-slim-f-0": {

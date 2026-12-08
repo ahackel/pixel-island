@@ -402,8 +402,9 @@ const isSkin = (c: Cell) => c.key.startsWith('skin');
 /**
  * A part drawn from a painted sprite instead of the mesh (the workshop's sprite mode): `parts` are the mesh parts it stands for,
  * `get` its pixel at a sprite pixel (already placed and turned for this picture): a tone (1-3), a part, and a colour of its own or null.
+ * A `front` sprite is laid over everything else (a nose on the face, which the depth it borrows would put level with the head's edge).
  */
-export interface SpritePart { parts: BodyPart[]; get(x: number, y: number): { tone: number; part: number; colour: string | null } | null }
+export interface SpritePart { parts: BodyPart[]; front?: boolean; get(x: number, y: number): { tone: number; part: number; colour: string | null } | null }
 
 /**
  * The mesh's picture. `face` is a puppet face stamp (in the head frame, already in the view and mirrored as the puppet would),
@@ -431,7 +432,7 @@ export function drawMeshBody(pose: Pose, angle: number, shape: BodyShape = DEFAU
     for (let y = 0; y < SPRITE_H; y++) for (let x = 0; x < SPRITE_W; x++) {
       const px = s.get(x, y), at = y * SPRITE_W + x;
       if (!px) continue;
-      let d = near[at];
+      let d = s.front ? Infinity : near[at];
       for (let r = 1; r <= 4 && d === -Infinity; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
         const xx = x + i, yy = y + j;
         if (xx >= 0 && yy >= 0 && xx < SPRITE_W && yy < SPRITE_H) d = Math.max(d, near[yy * SPRITE_W + xx]);

@@ -1,10 +1,11 @@
 // The body workshop's part sprites, shared with the image editor: the body types they are kept by, the part groups, the shape a
 // type sets, and how sprites are laid on the mesh in place of its parts (moved with their bone, ordered by its depth).
 import { picture, sheet, type Img } from '../core/images.ts';
+import { readContent, saveContent, writeContent } from '../core/content.ts';
 import { BODY_WINDOW as B, BUILDS, drawCharacter, FACING_VIEWS, PART_COLORS, SPRITE_W, type DrawOptions, type Facing, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
 import { AUTHORED, STAND } from '../core/poses.ts';
 import { DEFAULT_FACE, facesFor, headFor, viewsFor, type HeadShape, type NOSES } from './base.ts';
-import { PALETTE, type PaletteKey } from '../core/palette.ts';
+import { hexOf, PALETTE, type PaletteKey, type Tone } from '../core/palette.ts';
 import { anchorOnScreen, drawMeshBody, FACING_ANGLE, type SpritePart } from './mesh-body.ts';
 import { BODY_PARTS, DEFAULT_SHAPE, type BodyPart, type BodyPicture, type BodyShape } from './primitives.ts';
 
@@ -20,14 +21,17 @@ export function typeLook(t: BodyType, skin: PaletteKey = 'skinB'): Look {
 export const typeKey = (group: string, t: BodyType) => ({ head: t.head, nose: t.nose, torso: `${t.build}-${t.frame}` } as Record<string, string>)[group] ?? t.build;
 
 /** The part groups: each a template row, and each can be drawn from painted sprites, moved with `anchor` or painted per clip frame. */
-export const GROUPS: { id: string; words: [string, string]; parts: BodyPart[]; anchor?: 'head' | 'pelvis' }[] = [
+export const GROUPS: { id: string; words: [string, string]; parts: BodyPart[]; anchor?: 'head' | 'pelvis'; views?: Facing[] }[] = [
   { id: 'head', words: ['Head', 'Kopf'], parts: ['head', 'ear'], anchor: 'head' },
-  { id: 'nose', words: ['Nose', 'Nase'], parts: ['nose'], anchor: 'head' },
+  // No nose is seen from behind.
+  { id: 'nose', words: ['Nose', 'Nase'], parts: ['nose'], anchor: 'head', views: [0, 4, 7] },
   { id: 'torso', words: ['Torso', 'Rumpf'], parts: ['torso'], anchor: 'pelvis' },
   { id: 'arm', words: ['Arm', 'Arm'], parts: ['upperArm', 'forearm', 'hand', 'thumb'] },
   { id: 'leg', words: ['Leg', 'Bein'], parts: ['thigh', 'shin', 'foot'] },
 ];
 export type Group = (typeof GROUPS)[number];
+/** Whether a group is drawn in a drawn view. */
+export const shows = (g: Group, view: Facing) => !g.views || g.views.includes(view);
 
 /**
  * What a body type sets on the shape, as a start the sliders still change: the puppet's builds as torso width and limb
@@ -67,24 +71,69 @@ export const spriteName = (g: Group, t: BodyType, view: Facing, clip: string) =>
 export const spriteAt = (img: Img) => ({ x: typeof img.data.x === 'number' ? img.data.x : 0, y: typeof img.data.y === 'number' ? img.data.y : 0 });
 
 /**
+ * The body rig, the project's `body-rig.json`: placement kept apart from the sprites, so no sprite depends on another. `nose`: where
+ * the nose's middle sits from the head bone on screen, in pixels, per head shape and drawn view (`{ "round": { "4": [0, 5] } }`).
+ */
+export interface Rig { nose: Record<string, Partial<Record<string, [number, number]>>> }
+export const RIG_FILE = 'body-rig.json';
+/** A rig read back, anything malformed left out. */
+function cleanRig(raw: unknown): Rig {
+  const nose: Rig['nose'] = {}, from = (raw as Partial<Rig> | null)?.nose;
+  if (from && typeof from === 'object') for (const [head, views] of Object.entries(from)) if (views && typeof views === 'object')
+    for (const [v, p] of Object.entries(views)) if (Array.isArray(p) && p.length === 2 && p.every(Number.isInteger)) (nose[head] ??= {})[v] = [p[0], p[1]];
+  return { nose };
+}
+let rig: Rig | null = null;
+export const rigOf = (): Rig => (rig ??= cleanRig(readContent(RIG_FILE, {})));
+/** Changes the rig and saves it to the project; false where it could not be written. */
+export async function saveRig(next: Rig): Promise<boolean> {
+  rig = cleanRig(next);
+  writeContent(RIG_FILE, rig);
+  return saveContent([RIG_FILE]);
+}
+
+/** How far a group's sprite moves from where it was painted: a rigid part (head, torso) with its bone, from where it stood when made; limbs not at all. */
+export function spriteMove(g: Group, shape: BodyShape, pose: Pose, view: Facing, angle: number = FACING_ANGLE[view]): { dx: number; dy: number } {
+  if (!g.anchor) return { dx: 0, dy: 0 };
+  const [x0, y0] = anchorOnScreen(STAND, FACING_ANGLE[view], shape, g.anchor), [x1, y1] = anchorOnScreen(pose, angle, shape, g.anchor);
+  return { dx: Math.round(x1 - x0), dy: Math.round(y1 - y0) };
+}
+
+/** The head bone on screen, rounded: what the rig's places are measured from. */
+const headBone = (shape: BodyShape, pose: Pose, angle: number) => anchorOnScreen(pose, angle, shape, 'head').map(Math.round) as [number, number];
+/** Where a nose painted at its place in the image lies in the rig: its middle from the head bone, standing. */
+export const paintedPlace = (img: Img, shape: BodyShape, view: Facing): [number, number] => {
+  const at = spriteAt(img), [hx, hy] = headBone(shape, STAND, FACING_ANGLE[view]);
+  return [B.x + at.x + Math.floor(img.w / 2) - hx, B.y + at.y + Math.floor(img.h / 2) - hy];
+};
+/**
+ * Where a group's sprite lies at `pose`: its top left in the puppet's sprite. A nose with a place in the rig has its middle there;
+ * otherwise a sprite lies where it was painted, a rigid part moved with its bone.
+ */
+export function spriteTopLeft(g: Group, img: Img, t: BodyType, shape: BodyShape, pose: Pose, view: Facing, angle: number = FACING_ANGLE[view]): { x: number; y: number } {
+  const place = g.id === 'nose' ? rigOf().nose[t.head]?.[view] : undefined;
+  if (place) {
+    const [hx, hy] = headBone(shape, pose, angle);
+    return { x: hx + place[0] - Math.floor(img.w / 2), y: hy + place[1] - Math.floor(img.h / 2) };
+  }
+  const at = spriteAt(img), { dx, dy } = spriteMove(g, shape, pose, view, angle);
+  return { x: B.x + at.x + dx, y: B.y + at.y + dy };
+}
+
+/**
  * The groups' sprites of type `t` as the mesh takes them, in drawn view `view` seen from `angle` at frame `n` of `clip`, the mesh
  * in `shape`; a group without its image is left out.
  */
 export function spritesOn(find: (name: string) => Img | undefined, groups: Group[], t: BodyType, shape: BodyShape, clip: string, n: number, pose: Pose, view: Facing, angle: number): SpritePart[] {
   return groups.flatMap((g) => {
-    const img = g.anchor || clip ? find(spriteName(g, t, view, clip)) : undefined;
+    const img = shows(g, view) && (g.anchor || clip) ? find(spriteName(g, t, view, clip)) : undefined;
     if (!img) return [];
-    const pic = picture(img, g.anchor ? 0 : Math.min(n, img.frames - 1)), skin = BODY_PARTS.indexOf(g.parts[0]), at = spriteAt(img);
+    const pic = picture(img, g.anchor ? 0 : Math.min(n, img.frames - 1)), skin = BODY_PARTS.indexOf(g.parts[0]), at = spriteTopLeft(g, img, t, shape, pose, view, angle);
     // The parts it was made from: an arm made before arms held their hands leaves the hand to the mesh.
     const parts = typeof img.data.parts === 'string' ? (img.data.parts.split(',') as BodyPart[]) : g.parts;
-    // A rigid part moves with its bone, from where it stood when its sprite was made.
-    let dx = 0, dy = 0;
-    if (g.anchor) {
-      const [x0, y0] = anchorOnScreen(STAND, FACING_ANGLE[view], shape, g.anchor), [x1, y1] = anchorOnScreen(pose, angle, shape, g.anchor);
-      dx = Math.round(x1 - x0); dy = Math.round(y1 - y0);
-    }
-    return [{ parts, get: (x: number, y: number) => {
-      const hex = pic.get(x - B.x - at.x - dx, y - B.y - at.y - dy)?.toLowerCase();
+    // The nose lies on the face.
+    return [{ parts, front: g.id === 'nose', get: (x: number, y: number) => {
+      const hex = pic.get(x - at.x, y - at.y)?.toLowerCase();
       if (!hex) return null;
       const r = READ.get(hex);
       return r ? { tone: r.tone, part: r.m === 'skin' ? skin : BODY_PARTS.indexOf(r.m as BodyPart), colour: null } : { tone: 2, part: skin, colour: hex };
@@ -134,6 +183,17 @@ export const COVERS: Record<string, string[]> = {
   arm: [PART_COLORS.workArm, PART_COLORS.freeArm, PART_COLORS.behind], leg: [PART_COLORS.legs],
 };
 const TONE_NAMES = [null, 'shade', 'base', 'light'] as const;
+
+/** A nose's colour: the skin's tone warmed towards the blush, as the puppet warms its nose and ears. */
+export const noseColour = (skin: PaletteKey, tone: Tone): string => hexOf({ key: skin, shade: tone === 'shade', light: tone === 'light', flush: true });
+/** A face or head stamp without its nose: the warmed cells (the puppet warms only the nose there; ears are warmed as drawn). */
+export const noseless = (s: Stamp): Stamp => s.map((row) => row.map((c) => (c?.flush ? null : c)));
+const noselessFaces = (faces: Record<string, Stamp>) => Object.fromEntries(Object.entries(faces).map(([k, s]) => [k, noseless(s)]));
+/** The look without its nose, in every face and in the side head, where it breaks the outline: for a nose drawn from its sprite. */
+export const withoutNose = (look: Look): Look => ({
+  ...look, faces: noselessFaces(look.faces),
+  views: look.views && Object.fromEntries(Object.entries(look.views).map(([v, o]) => [v, { ...o, head: noseless(o.head), faces: noselessFaces(o.faces) }])),
+});
 /** The underwear's two painted colours and the tones of `Look.underwear` they take. */
 const UNDERWEAR: Record<string, 'base' | 'shade'> = { [PALETTE.cream.light]: 'base', [PALETTE.bone.base]: 'shade' };
 
@@ -144,10 +204,12 @@ const UNDERWEAR: Record<string, 'base' | 'shade'> = { [PALETTE.cream.light]: 'ba
  */
 export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOptions = {}, clip = 'idle', n = 0,
   { find = fromSheet, shape, smooth = true, on = spriteBodies }: { find?: (name: string) => Img | undefined; shape?: BodyShape; smooth?: boolean; on?: boolean } = {}): Sprite {
-  const dressed = drawCharacter(look, pose, facing, options);
   const t = on && !pose.lie ? typeOfLook(look) : null;
   const { drawn: view, mirror } = FACING_VIEWS[facing];
-  const have = t ? GROUPS.filter((g) => find(spriteName(g, t, view, clip))) : [];
+  const have = t ? GROUPS.filter((g) => shows(g, view) && find(spriteName(g, t, view, clip))) : [];
+  // A nose sprite takes the place of the face's own nose.
+  if (have.some((g) => g.id === 'nose')) look = withoutNose(look);
+  const dressed = drawCharacter(look, pose, facing, options);
   if (!t || !have.length) return dressed;
   if (!shape) typeShape(t, (shape = structuredClone(DEFAULT_SHAPE)));
   // The bare puppet tells its body from what is worn, and which part each body pixel is.
@@ -160,10 +222,12 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   if (mirror) pic = mirrored(pic);
   for (let i = 0; i < dressed.pixels.length; i++) {
     const own = dressed.pixels[i];
-    if (own && !(own === bare.pixels[i] && covered.has(parts.pixels[i] ?? ''))) continue;
     const tone = TONE_NAMES[pic.tone[i]], part = BODY_PARTS[pic.part[i]] as string;
+    // The body's own pixels give way where a sprite stands in for them, and to the nose in front of the face; what is worn stays.
+    if (own && !(own === bare.pixels[i] && (covered.has(parts.pixels[i] ?? '') || (tone && part === 'nose')))) continue;
     const kept = pic.face?.[i], dye = kept && look.underwear && UNDERWEAR[kept];
-    if (tone) dressed.pixels[i] = dye ? PALETTE[look.underwear!][dye] : kept ?? PALETTE[part in RAMPS && part !== 'skin' ? RAMPS[part as keyof typeof RAMPS] : look.skin][tone];
+    if (tone) dressed.pixels[i] = dye ? PALETTE[look.underwear!][dye] : kept ?? (part === 'nose' ? noseColour(look.skin, tone)
+      : PALETTE[part in RAMPS && part !== 'skin' ? RAMPS[part as keyof typeof RAMPS] : look.skin][tone]);
     else if (own) dressed.pixels[i] = null;
   }
   return dressed;
