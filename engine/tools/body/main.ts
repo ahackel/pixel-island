@@ -236,7 +236,9 @@ function cropSprite(img: Img): Img {
 }
 /** A group's sprite for a view: the mesh part rendered in its ramps, standing or in every frame of `clip`. */
 function renderSprite(g: Group, view: Facing, clip: string): Img {
-  const poses = g.anchor ? [STAND] : AUTHORED[clip].frames;
+  const frames = AUTHORED[clip].frames;
+  // A clip that holds one pose (idle) is painted once: drawing takes the last frame for every later one.
+  const poses = g.anchor ? [STAND] : frames.every((p) => p === frames[0]) ? [frames[0]] : frames;
   const colors: SheetColor[] = [{ hex: '#000000' }], slot = new Map<string, number>();
   const img = blankImg(spriteName(g, view, clip), B.w, B.h, poses.length, 'game', colors);
   img.data.parts = g.parts.join(',');

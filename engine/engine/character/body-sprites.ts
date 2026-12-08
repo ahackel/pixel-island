@@ -134,10 +134,10 @@ const UNDERWEAR: Record<string, 'base' | 'shade'> = { [PALETTE.cream.light]: 'ba
 
 /**
  * The puppet as `drawCharacter` draws it, with every part the look's body type has a sprite of in this view (frame `n` of `clip`
- * for the limbs) drawn from it instead, laid on as the body workshop lays them; what is worn stays on top. Only the puppet while
+ * for the limbs; standing still is `idle`) drawn from it instead, laid on as the body workshop lays them; what is worn stays on top. Only the puppet while
  * `on` is false, lying down, or nothing is painted. The image editor passes its own `find`, and the workshop's `shape` and `smooth`.
  */
-export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOptions = {}, clip = '', n = 0,
+export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOptions = {}, clip = 'idle', n = 0,
   { find = fromSheet, shape, smooth = true, on = spriteBodies }: { find?: (name: string) => Img | undefined; shape?: BodyShape; smooth?: boolean; on?: boolean } = {}): Sprite {
   const dressed = drawCharacter(look, pose, facing, options);
   const t = on && !pose.lie ? typeOfLook(look) : null;

@@ -437,7 +437,7 @@ export class Actor {
     const body = cached('character', `${idOf(this.look)}|${key}`, () => {
       // Hands full, the tool is put away.
       const worn = this.carrying ? { ...this.look, items: this.look.items.filter((it) => it.slot !== 'tool') } : this.look;
-      return drawBody(worn, pose, facing, { face, swing: clip.swing, lying: this.lies }, look ? '' : this.frozen?.clip ?? this.clip, n);
+      return drawBody(worn, pose, facing, { face, swing: clip.swing, lying: this.lies }, look ? 'idle' : this.frozen?.clip ?? this.clip, look ? 0 : n);
     }, () => slots(SPRITE_W, SPRITE_H, 1));
     let sprite: Picture = body;
     if (this.carrying) {

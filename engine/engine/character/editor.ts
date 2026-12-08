@@ -215,7 +215,7 @@ export function characterEditor(start: State, options: EditorOptions = {}): Edit
     if (!sprite) {
       const s = cur();
       const pose = look ? { ...(p ? clip.frames[frame] : STAND), look } : clip.frames[frame];
-      sprites.set(key, (sprite = drawBody(lookOf(p?.worn ? s : { ...s, wear: 0 }), pose, facing, { face, swing: clip.swing }, look ? '' : p?.clip ?? 'idle', frame)));
+      sprites.set(key, (sprite = drawBody(lookOf(p?.worn ? s : { ...s, wear: 0 }), pose, facing, { face, swing: clip.swing }, p?.clip ?? 'idle', frame)));
     }
     ctx.clearRect(0, 0, SIZE, SIZE);
     panel(ctx, 0, 0, SIZE, SIZE - 1, C.paper, C.shadow);
