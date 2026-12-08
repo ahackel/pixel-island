@@ -1755,16 +1755,7 @@
    },
    "duration": 100
   },
-  "nose-small-0 0": {
-   "frame": {
-    "x": 10,
-    "y": 305,
-    "w": 5,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "nose-small-3 0": {
+  "nose-long-0 0": {
    "frame": {
     "x": 5,
     "y": 305,
@@ -1773,9 +1764,45 @@
    },
    "duration": 100
   },
-  "nose-small-4 0": {
+  "nose-long-4 0": {
+   "frame": {
+    "x": 10,
+    "y": 305,
+    "w": 5,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "nose-long-7 0": {
    "frame": {
     "x": 15,
+    "y": 305,
+    "w": 5,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "nose-small-0 0": {
+   "frame": {
+    "x": 40,
+    "y": 305,
+    "w": 5,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "nose-small-3 0": {
+   "frame": {
+    "x": 20,
+    "y": 305,
+    "w": 5,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "nose-small-4 0": {
+   "frame": {
+    "x": 45,
     "y": 305,
     "w": 3,
     "h": 4
@@ -1784,7 +1811,7 @@
   },
   "nose-small-6 0": {
    "frame": {
-    "x": 18,
+    "x": 48,
     "y": 305,
     "w": 3,
     "h": 4
@@ -1793,10 +1820,37 @@
   },
   "nose-small-7 0": {
    "frame": {
-    "x": 21,
+    "x": 51,
     "y": 305,
     "w": 3,
     "h": 4
+   },
+   "duration": 100
+  },
+  "nose-thick-0 0": {
+   "frame": {
+    "x": 25,
+    "y": 305,
+    "w": 5,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "nose-thick-4 0": {
+   "frame": {
+    "x": 30,
+    "y": 305,
+    "w": 5,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "nose-thick-7 0": {
+   "frame": {
+    "x": 35,
+    "y": 305,
+    "w": 5,
+    "h": 5
    },
    "duration": 100
   },
@@ -3764,7 +3818,7 @@
   },
   "thighL-slim-7-idle 0": {
    "frame": {
-    "x": 29,
+    "x": 59,
     "y": 305,
     "w": 7,
     "h": 3
@@ -5744,7 +5798,7 @@
   },
   "upperArmL-slim-7-idle 0": {
    "frame": {
-    "x": 24,
+    "x": 54,
     "y": 305,
     "w": 5,
     "h": 4
@@ -7483,933 +7537,969 @@
     "direction": "forward"
    },
    {
-    "name": "nose-small-0",
+    "name": "nose-long-0",
     "from": 195,
     "to": 195,
     "direction": "forward"
    },
    {
-    "name": "nose-small-3",
+    "name": "nose-long-4",
     "from": 196,
     "to": 196,
     "direction": "forward"
    },
    {
-    "name": "nose-small-4",
+    "name": "nose-long-7",
     "from": 197,
     "to": 197,
     "direction": "forward"
    },
    {
-    "name": "nose-small-6",
+    "name": "nose-small-0",
     "from": 198,
     "to": 198,
     "direction": "forward"
    },
    {
-    "name": "nose-small-7",
+    "name": "nose-small-3",
     "from": 199,
     "to": 199,
     "direction": "forward"
    },
    {
-    "name": "shinL-slim-0-idle",
+    "name": "nose-small-4",
     "from": 200,
     "to": 200,
     "direction": "forward"
    },
    {
-    "name": "shinL-slim-0-walk",
+    "name": "nose-small-6",
     "from": 201,
+    "to": 201,
+    "direction": "forward"
+   },
+   {
+    "name": "nose-small-7",
+    "from": 202,
+    "to": 202,
+    "direction": "forward"
+   },
+   {
+    "name": "nose-thick-0",
+    "from": 203,
+    "to": 203,
+    "direction": "forward"
+   },
+   {
+    "name": "nose-thick-4",
+    "from": 204,
+    "to": 204,
+    "direction": "forward"
+   },
+   {
+    "name": "nose-thick-7",
+    "from": 205,
+    "to": 205,
+    "direction": "forward"
+   },
+   {
+    "name": "shinL-slim-0-idle",
+    "from": 206,
     "to": 206,
     "direction": "forward"
    },
    {
-    "name": "shinL-slim-3-idle",
+    "name": "shinL-slim-0-walk",
     "from": 207,
-    "to": 207,
+    "to": 212,
     "direction": "forward"
    },
    {
-    "name": "shinL-slim-3-walk",
-    "from": 208,
+    "name": "shinL-slim-3-idle",
+    "from": 213,
     "to": 213,
     "direction": "forward"
    },
    {
-    "name": "shinL-slim-4-idle",
+    "name": "shinL-slim-3-walk",
     "from": 214,
-    "to": 214,
+    "to": 219,
     "direction": "forward"
    },
    {
-    "name": "shinL-slim-4-walk",
-    "from": 215,
+    "name": "shinL-slim-4-idle",
+    "from": 220,
     "to": 220,
     "direction": "forward"
    },
    {
-    "name": "shinL-slim-6-idle",
+    "name": "shinL-slim-4-walk",
     "from": 221,
-    "to": 221,
+    "to": 226,
     "direction": "forward"
    },
    {
-    "name": "shinL-slim-6-walk",
-    "from": 222,
+    "name": "shinL-slim-6-idle",
+    "from": 227,
     "to": 227,
     "direction": "forward"
    },
    {
-    "name": "shinL-slim-7-idle",
+    "name": "shinL-slim-6-walk",
     "from": 228,
-    "to": 228,
+    "to": 233,
     "direction": "forward"
    },
    {
-    "name": "shinL-slim-7-walk",
-    "from": 229,
+    "name": "shinL-slim-7-idle",
+    "from": 234,
     "to": 234,
     "direction": "forward"
    },
    {
-    "name": "shinL-sturdy-0-walk",
+    "name": "shinL-slim-7-walk",
     "from": 235,
     "to": 240,
     "direction": "forward"
    },
    {
-    "name": "shinL-sturdy-3-walk",
+    "name": "shinL-sturdy-0-walk",
     "from": 241,
     "to": 246,
     "direction": "forward"
    },
    {
-    "name": "shinL-sturdy-4-walk",
+    "name": "shinL-sturdy-3-walk",
     "from": 247,
     "to": 252,
     "direction": "forward"
    },
    {
-    "name": "shinL-sturdy-6-walk",
+    "name": "shinL-sturdy-4-walk",
     "from": 253,
     "to": 258,
     "direction": "forward"
    },
    {
-    "name": "shinL-sturdy-7-walk",
+    "name": "shinL-sturdy-6-walk",
     "from": 259,
     "to": 264,
     "direction": "forward"
    },
    {
-    "name": "shinL-thin-0-walk",
+    "name": "shinL-sturdy-7-walk",
     "from": 265,
     "to": 270,
     "direction": "forward"
    },
    {
-    "name": "shinL-thin-3-walk",
+    "name": "shinL-thin-0-walk",
     "from": 271,
     "to": 276,
     "direction": "forward"
    },
    {
-    "name": "shinL-thin-4-walk",
+    "name": "shinL-thin-3-walk",
     "from": 277,
     "to": 282,
     "direction": "forward"
    },
    {
-    "name": "shinL-thin-6-walk",
+    "name": "shinL-thin-4-walk",
     "from": 283,
     "to": 288,
     "direction": "forward"
    },
    {
-    "name": "shinL-thin-7-walk",
+    "name": "shinL-thin-6-walk",
     "from": 289,
     "to": 294,
     "direction": "forward"
    },
    {
-    "name": "shinR-slim-0-idle",
+    "name": "shinL-thin-7-walk",
     "from": 295,
-    "to": 295,
+    "to": 300,
     "direction": "forward"
    },
    {
-    "name": "shinR-slim-0-walk",
-    "from": 296,
+    "name": "shinR-slim-0-idle",
+    "from": 301,
     "to": 301,
     "direction": "forward"
    },
    {
-    "name": "shinR-slim-3-idle",
+    "name": "shinR-slim-0-walk",
     "from": 302,
-    "to": 302,
+    "to": 307,
     "direction": "forward"
    },
    {
-    "name": "shinR-slim-3-walk",
-    "from": 303,
+    "name": "shinR-slim-3-idle",
+    "from": 308,
     "to": 308,
     "direction": "forward"
    },
    {
-    "name": "shinR-slim-4-idle",
+    "name": "shinR-slim-3-walk",
     "from": 309,
-    "to": 309,
+    "to": 314,
     "direction": "forward"
    },
    {
-    "name": "shinR-slim-4-walk",
-    "from": 310,
+    "name": "shinR-slim-4-idle",
+    "from": 315,
     "to": 315,
     "direction": "forward"
    },
    {
-    "name": "shinR-slim-6-idle",
+    "name": "shinR-slim-4-walk",
     "from": 316,
-    "to": 316,
+    "to": 321,
     "direction": "forward"
    },
    {
-    "name": "shinR-slim-6-walk",
-    "from": 317,
+    "name": "shinR-slim-6-idle",
+    "from": 322,
     "to": 322,
     "direction": "forward"
    },
    {
-    "name": "shinR-slim-7-idle",
+    "name": "shinR-slim-6-walk",
     "from": 323,
-    "to": 323,
+    "to": 328,
     "direction": "forward"
    },
    {
-    "name": "shinR-slim-7-walk",
-    "from": 324,
+    "name": "shinR-slim-7-idle",
+    "from": 329,
     "to": 329,
     "direction": "forward"
    },
    {
-    "name": "shinR-sturdy-0-walk",
+    "name": "shinR-slim-7-walk",
     "from": 330,
     "to": 335,
     "direction": "forward"
    },
    {
-    "name": "shinR-sturdy-3-walk",
+    "name": "shinR-sturdy-0-walk",
     "from": 336,
     "to": 341,
     "direction": "forward"
    },
    {
-    "name": "shinR-sturdy-4-walk",
+    "name": "shinR-sturdy-3-walk",
     "from": 342,
     "to": 347,
     "direction": "forward"
    },
    {
-    "name": "shinR-sturdy-6-walk",
+    "name": "shinR-sturdy-4-walk",
     "from": 348,
     "to": 353,
     "direction": "forward"
    },
    {
-    "name": "shinR-sturdy-7-walk",
+    "name": "shinR-sturdy-6-walk",
     "from": 354,
     "to": 359,
     "direction": "forward"
    },
    {
-    "name": "shinR-thin-0-walk",
+    "name": "shinR-sturdy-7-walk",
     "from": 360,
     "to": 365,
     "direction": "forward"
    },
    {
-    "name": "shinR-thin-3-walk",
+    "name": "shinR-thin-0-walk",
     "from": 366,
     "to": 371,
     "direction": "forward"
    },
    {
-    "name": "shinR-thin-4-walk",
+    "name": "shinR-thin-3-walk",
     "from": 372,
     "to": 377,
     "direction": "forward"
    },
    {
-    "name": "shinR-thin-6-walk",
+    "name": "shinR-thin-4-walk",
     "from": 378,
     "to": 383,
     "direction": "forward"
    },
    {
-    "name": "shinR-thin-7-walk",
+    "name": "shinR-thin-6-walk",
     "from": 384,
     "to": 389,
     "direction": "forward"
    },
    {
-    "name": "thighL-slim-0-idle",
+    "name": "shinR-thin-7-walk",
     "from": 390,
-    "to": 390,
+    "to": 395,
     "direction": "forward"
    },
    {
-    "name": "thighL-slim-0-walk",
-    "from": 391,
+    "name": "thighL-slim-0-idle",
+    "from": 396,
     "to": 396,
     "direction": "forward"
    },
    {
-    "name": "thighL-slim-3-idle",
+    "name": "thighL-slim-0-walk",
     "from": 397,
-    "to": 397,
+    "to": 402,
     "direction": "forward"
    },
    {
-    "name": "thighL-slim-3-walk",
-    "from": 398,
+    "name": "thighL-slim-3-idle",
+    "from": 403,
     "to": 403,
     "direction": "forward"
    },
    {
-    "name": "thighL-slim-4-idle",
+    "name": "thighL-slim-3-walk",
     "from": 404,
-    "to": 404,
+    "to": 409,
     "direction": "forward"
    },
    {
-    "name": "thighL-slim-4-walk",
-    "from": 405,
+    "name": "thighL-slim-4-idle",
+    "from": 410,
     "to": 410,
     "direction": "forward"
    },
    {
-    "name": "thighL-slim-6-idle",
+    "name": "thighL-slim-4-walk",
     "from": 411,
-    "to": 411,
+    "to": 416,
     "direction": "forward"
    },
    {
-    "name": "thighL-slim-6-walk",
-    "from": 412,
+    "name": "thighL-slim-6-idle",
+    "from": 417,
     "to": 417,
     "direction": "forward"
    },
    {
-    "name": "thighL-slim-7-idle",
+    "name": "thighL-slim-6-walk",
     "from": 418,
-    "to": 418,
+    "to": 423,
     "direction": "forward"
    },
    {
-    "name": "thighL-slim-7-walk",
-    "from": 419,
+    "name": "thighL-slim-7-idle",
+    "from": 424,
     "to": 424,
     "direction": "forward"
    },
    {
-    "name": "thighL-sturdy-0-walk",
+    "name": "thighL-slim-7-walk",
     "from": 425,
     "to": 430,
     "direction": "forward"
    },
    {
-    "name": "thighL-sturdy-3-walk",
+    "name": "thighL-sturdy-0-walk",
     "from": 431,
     "to": 436,
     "direction": "forward"
    },
    {
-    "name": "thighL-sturdy-4-walk",
+    "name": "thighL-sturdy-3-walk",
     "from": 437,
     "to": 442,
     "direction": "forward"
    },
    {
-    "name": "thighL-sturdy-6-walk",
+    "name": "thighL-sturdy-4-walk",
     "from": 443,
     "to": 448,
     "direction": "forward"
    },
    {
-    "name": "thighL-sturdy-7-walk",
+    "name": "thighL-sturdy-6-walk",
     "from": 449,
     "to": 454,
     "direction": "forward"
    },
    {
-    "name": "thighL-thin-0-walk",
+    "name": "thighL-sturdy-7-walk",
     "from": 455,
     "to": 460,
     "direction": "forward"
    },
    {
-    "name": "thighL-thin-3-walk",
+    "name": "thighL-thin-0-walk",
     "from": 461,
     "to": 466,
     "direction": "forward"
    },
    {
-    "name": "thighL-thin-4-walk",
+    "name": "thighL-thin-3-walk",
     "from": 467,
     "to": 472,
     "direction": "forward"
    },
    {
-    "name": "thighL-thin-6-walk",
+    "name": "thighL-thin-4-walk",
     "from": 473,
     "to": 478,
     "direction": "forward"
    },
    {
-    "name": "thighL-thin-7-walk",
+    "name": "thighL-thin-6-walk",
     "from": 479,
     "to": 484,
     "direction": "forward"
    },
    {
-    "name": "thighR-slim-0-idle",
+    "name": "thighL-thin-7-walk",
     "from": 485,
-    "to": 485,
+    "to": 490,
     "direction": "forward"
    },
    {
-    "name": "thighR-slim-0-walk",
-    "from": 486,
+    "name": "thighR-slim-0-idle",
+    "from": 491,
     "to": 491,
     "direction": "forward"
    },
    {
-    "name": "thighR-slim-3-idle",
+    "name": "thighR-slim-0-walk",
     "from": 492,
-    "to": 492,
+    "to": 497,
     "direction": "forward"
    },
    {
-    "name": "thighR-slim-3-walk",
-    "from": 493,
+    "name": "thighR-slim-3-idle",
+    "from": 498,
     "to": 498,
     "direction": "forward"
    },
    {
-    "name": "thighR-slim-4-idle",
+    "name": "thighR-slim-3-walk",
     "from": 499,
-    "to": 499,
+    "to": 504,
     "direction": "forward"
    },
    {
-    "name": "thighR-slim-4-walk",
-    "from": 500,
+    "name": "thighR-slim-4-idle",
+    "from": 505,
     "to": 505,
     "direction": "forward"
    },
    {
-    "name": "thighR-slim-6-idle",
+    "name": "thighR-slim-4-walk",
     "from": 506,
-    "to": 506,
+    "to": 511,
     "direction": "forward"
    },
    {
-    "name": "thighR-slim-6-walk",
-    "from": 507,
+    "name": "thighR-slim-6-idle",
+    "from": 512,
     "to": 512,
     "direction": "forward"
    },
    {
-    "name": "thighR-slim-7-idle",
+    "name": "thighR-slim-6-walk",
     "from": 513,
-    "to": 513,
+    "to": 518,
     "direction": "forward"
    },
    {
-    "name": "thighR-slim-7-walk",
-    "from": 514,
+    "name": "thighR-slim-7-idle",
+    "from": 519,
     "to": 519,
     "direction": "forward"
    },
    {
-    "name": "thighR-sturdy-0-walk",
+    "name": "thighR-slim-7-walk",
     "from": 520,
     "to": 525,
     "direction": "forward"
    },
    {
-    "name": "thighR-sturdy-3-walk",
+    "name": "thighR-sturdy-0-walk",
     "from": 526,
     "to": 531,
     "direction": "forward"
    },
    {
-    "name": "thighR-sturdy-4-walk",
+    "name": "thighR-sturdy-3-walk",
     "from": 532,
     "to": 537,
     "direction": "forward"
    },
    {
-    "name": "thighR-sturdy-6-walk",
+    "name": "thighR-sturdy-4-walk",
     "from": 538,
     "to": 543,
     "direction": "forward"
    },
    {
-    "name": "thighR-sturdy-7-walk",
+    "name": "thighR-sturdy-6-walk",
     "from": 544,
     "to": 549,
     "direction": "forward"
    },
    {
-    "name": "thighR-thin-0-walk",
+    "name": "thighR-sturdy-7-walk",
     "from": 550,
     "to": 555,
     "direction": "forward"
    },
    {
-    "name": "thighR-thin-3-walk",
+    "name": "thighR-thin-0-walk",
     "from": 556,
     "to": 561,
     "direction": "forward"
    },
    {
-    "name": "thighR-thin-4-walk",
+    "name": "thighR-thin-3-walk",
     "from": 562,
     "to": 567,
     "direction": "forward"
    },
    {
-    "name": "thighR-thin-6-walk",
+    "name": "thighR-thin-4-walk",
     "from": 568,
     "to": 573,
     "direction": "forward"
    },
    {
-    "name": "thighR-thin-7-walk",
+    "name": "thighR-thin-6-walk",
     "from": 574,
     "to": 579,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-f-0",
+    "name": "thighR-thin-7-walk",
     "from": 580,
-    "to": 580,
-    "direction": "forward"
-   },
-   {
-    "name": "torso-slim-f-3",
-    "from": 581,
-    "to": 581,
-    "direction": "forward"
-   },
-   {
-    "name": "torso-slim-f-4",
-    "from": 582,
-    "to": 582,
-    "direction": "forward"
-   },
-   {
-    "name": "torso-slim-f-6",
-    "from": 583,
-    "to": 583,
-    "direction": "forward"
-   },
-   {
-    "name": "torso-slim-f-7",
-    "from": 584,
-    "to": 584,
-    "direction": "forward"
-   },
-   {
-    "name": "torso-slim-m-0",
-    "from": 585,
     "to": 585,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-m-3",
+    "name": "torso-slim-f-0",
     "from": 586,
     "to": 586,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-m-4",
+    "name": "torso-slim-f-3",
     "from": 587,
     "to": 587,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-m-6",
+    "name": "torso-slim-f-4",
     "from": 588,
     "to": 588,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-m-7",
+    "name": "torso-slim-f-6",
     "from": 589,
     "to": 589,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-f-0",
+    "name": "torso-slim-f-7",
     "from": 590,
     "to": 590,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-f-3",
+    "name": "torso-slim-m-0",
     "from": 591,
     "to": 591,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-f-4",
+    "name": "torso-slim-m-3",
     "from": 592,
     "to": 592,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-f-6",
+    "name": "torso-slim-m-4",
     "from": 593,
     "to": 593,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-f-7",
+    "name": "torso-slim-m-6",
     "from": 594,
     "to": 594,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-m-0",
+    "name": "torso-slim-m-7",
     "from": 595,
     "to": 595,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-m-3",
+    "name": "torso-sturdy-f-0",
     "from": 596,
     "to": 596,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-m-4",
+    "name": "torso-sturdy-f-3",
     "from": 597,
     "to": 597,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-m-6",
+    "name": "torso-sturdy-f-4",
     "from": 598,
     "to": 598,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-m-7",
+    "name": "torso-sturdy-f-6",
     "from": 599,
     "to": 599,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-f-0",
+    "name": "torso-sturdy-f-7",
     "from": 600,
     "to": 600,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-f-3",
+    "name": "torso-sturdy-m-0",
     "from": 601,
     "to": 601,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-f-4",
+    "name": "torso-sturdy-m-3",
     "from": 602,
     "to": 602,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-f-6",
+    "name": "torso-sturdy-m-4",
     "from": 603,
     "to": 603,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-f-7",
+    "name": "torso-sturdy-m-6",
     "from": 604,
     "to": 604,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-m-0",
+    "name": "torso-sturdy-m-7",
     "from": 605,
     "to": 605,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-m-3",
+    "name": "torso-thin-f-0",
     "from": 606,
     "to": 606,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-m-4",
+    "name": "torso-thin-f-3",
     "from": 607,
     "to": 607,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-m-6",
+    "name": "torso-thin-f-4",
     "from": 608,
     "to": 608,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-m-7",
+    "name": "torso-thin-f-6",
     "from": 609,
     "to": 609,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-slim-0-idle",
+    "name": "torso-thin-f-7",
     "from": 610,
     "to": 610,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-slim-0-walk",
+    "name": "torso-thin-m-0",
     "from": 611,
+    "to": 611,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-m-3",
+    "from": 612,
+    "to": 612,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-m-4",
+    "from": 613,
+    "to": 613,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-m-6",
+    "from": 614,
+    "to": 614,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-m-7",
+    "from": 615,
+    "to": 615,
+    "direction": "forward"
+   },
+   {
+    "name": "upperArmL-slim-0-idle",
+    "from": 616,
     "to": 616,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-slim-3-idle",
+    "name": "upperArmL-slim-0-walk",
     "from": 617,
-    "to": 617,
+    "to": 622,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-slim-3-walk",
-    "from": 618,
+    "name": "upperArmL-slim-3-idle",
+    "from": 623,
     "to": 623,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-slim-4-idle",
+    "name": "upperArmL-slim-3-walk",
     "from": 624,
-    "to": 624,
+    "to": 629,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-slim-4-walk",
-    "from": 625,
+    "name": "upperArmL-slim-4-idle",
+    "from": 630,
     "to": 630,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-slim-6-idle",
+    "name": "upperArmL-slim-4-walk",
     "from": 631,
-    "to": 631,
+    "to": 636,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-slim-6-walk",
-    "from": 632,
+    "name": "upperArmL-slim-6-idle",
+    "from": 637,
     "to": 637,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-slim-7-idle",
+    "name": "upperArmL-slim-6-walk",
     "from": 638,
-    "to": 638,
+    "to": 643,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-slim-7-walk",
-    "from": 639,
+    "name": "upperArmL-slim-7-idle",
+    "from": 644,
     "to": 644,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-sturdy-0-walk",
+    "name": "upperArmL-slim-7-walk",
     "from": 645,
     "to": 650,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-sturdy-3-walk",
+    "name": "upperArmL-sturdy-0-walk",
     "from": 651,
     "to": 656,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-sturdy-4-walk",
+    "name": "upperArmL-sturdy-3-walk",
     "from": 657,
     "to": 662,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-sturdy-6-walk",
+    "name": "upperArmL-sturdy-4-walk",
     "from": 663,
     "to": 668,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-sturdy-7-walk",
+    "name": "upperArmL-sturdy-6-walk",
     "from": 669,
     "to": 674,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-thin-0-walk",
+    "name": "upperArmL-sturdy-7-walk",
     "from": 675,
     "to": 680,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-thin-3-walk",
+    "name": "upperArmL-thin-0-walk",
     "from": 681,
     "to": 686,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-thin-4-walk",
+    "name": "upperArmL-thin-3-walk",
     "from": 687,
     "to": 692,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-thin-6-walk",
+    "name": "upperArmL-thin-4-walk",
     "from": 693,
     "to": 698,
     "direction": "forward"
    },
    {
-    "name": "upperArmL-thin-7-walk",
+    "name": "upperArmL-thin-6-walk",
     "from": 699,
     "to": 704,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-slim-0-idle",
+    "name": "upperArmL-thin-7-walk",
     "from": 705,
-    "to": 705,
+    "to": 710,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-slim-0-walk",
-    "from": 706,
+    "name": "upperArmR-slim-0-idle",
+    "from": 711,
     "to": 711,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-slim-3-idle",
+    "name": "upperArmR-slim-0-walk",
     "from": 712,
-    "to": 712,
+    "to": 717,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-slim-3-walk",
-    "from": 713,
+    "name": "upperArmR-slim-3-idle",
+    "from": 718,
     "to": 718,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-slim-4-idle",
+    "name": "upperArmR-slim-3-walk",
     "from": 719,
-    "to": 719,
+    "to": 724,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-slim-4-walk",
-    "from": 720,
+    "name": "upperArmR-slim-4-idle",
+    "from": 725,
     "to": 725,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-slim-6-idle",
+    "name": "upperArmR-slim-4-walk",
     "from": 726,
-    "to": 726,
+    "to": 731,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-slim-6-walk",
-    "from": 727,
+    "name": "upperArmR-slim-6-idle",
+    "from": 732,
     "to": 732,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-slim-7-idle",
+    "name": "upperArmR-slim-6-walk",
     "from": 733,
-    "to": 733,
+    "to": 738,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-slim-7-walk",
-    "from": 734,
+    "name": "upperArmR-slim-7-idle",
+    "from": 739,
     "to": 739,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-sturdy-0-walk",
+    "name": "upperArmR-slim-7-walk",
     "from": 740,
     "to": 745,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-sturdy-3-walk",
+    "name": "upperArmR-sturdy-0-walk",
     "from": 746,
     "to": 751,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-sturdy-4-walk",
+    "name": "upperArmR-sturdy-3-walk",
     "from": 752,
     "to": 757,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-sturdy-6-walk",
+    "name": "upperArmR-sturdy-4-walk",
     "from": 758,
     "to": 763,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-sturdy-7-walk",
+    "name": "upperArmR-sturdy-6-walk",
     "from": 764,
     "to": 769,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-thin-0-walk",
+    "name": "upperArmR-sturdy-7-walk",
     "from": 770,
     "to": 775,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-thin-3-walk",
+    "name": "upperArmR-thin-0-walk",
     "from": 776,
     "to": 781,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-thin-4-walk",
+    "name": "upperArmR-thin-3-walk",
     "from": 782,
     "to": 787,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-thin-6-walk",
+    "name": "upperArmR-thin-4-walk",
     "from": 788,
     "to": 793,
     "direction": "forward"
    },
    {
-    "name": "upperArmR-thin-7-walk",
+    "name": "upperArmR-thin-6-walk",
     "from": 794,
     "to": 799,
+    "direction": "forward"
+   },
+   {
+    "name": "upperArmR-thin-7-walk",
+    "from": 800,
+    "to": 805,
     "direction": "forward"
    }
   ],
@@ -8418,9 +8508,7 @@
    "1": "skinB-",
    "2": "skinB",
    "3": "cream+",
-   "4": "bone",
-   "5": "skin+",
-   "6": "skin"
+   "4": "bone"
   },
   "images": {
    "forearmL-slim-0-idle": {
@@ -8783,6 +8871,30 @@
      "parts": "head,ear"
     }
    },
+   "nose-long-0": {
+    "fps": 0,
+    "data": {
+     "parts": "nose",
+     "x": 19,
+     "y": 15
+    }
+   },
+   "nose-long-4": {
+    "fps": 0,
+    "data": {
+     "parts": "nose",
+     "x": 14,
+     "y": 15
+    }
+   },
+   "nose-long-7": {
+    "fps": 0,
+    "data": {
+     "parts": "nose",
+     "x": 21,
+     "y": 14
+    }
+   },
    "nose-small-0": {
     "fps": 0,
     "data": {
@@ -8820,6 +8932,30 @@
     "data": {
      "parts": "nose",
      "x": 22,
+     "y": 14
+    }
+   },
+   "nose-thick-0": {
+    "fps": 0,
+    "data": {
+     "parts": "nose",
+     "x": 19,
+     "y": 15
+    }
+   },
+   "nose-thick-4": {
+    "fps": 0,
+    "data": {
+     "parts": "nose",
+     "x": 14,
+     "y": 15
+    }
+   },
+   "nose-thick-7": {
+    "fps": 0,
+    "data": {
+     "parts": "nose",
+     "x": 21,
      "y": 14
     }
    },
