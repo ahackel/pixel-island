@@ -12,7 +12,7 @@ import { BODY_WINDOW as B, BUILDS, drawCharacter, PART_COLORS, FACING_NAMES, SPR
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { HEAD_SHAPES, NOSES } from '../../engine/character/base.ts';
 import { referenceFrame } from '../images/underlay.ts';
-import { DEFAULT_TYPE, faceStamp, GROUPS, mirrored, RAMPS, spriteAt, spriteName as nameOf, SPRITES, spritesOn, typeKey, typeLook, typeShape, type BodyType, type Group } from '../../engine/character/body-sprites.ts';
+import { clipPoses, DEFAULT_TYPE, faceStamp, GROUPS, mirrored, RAMPS, spriteAt, spriteName as nameOf, SPRITES, spritesOn, typeKey, typeLook, typeShape, type BodyType, type Group } from '../../engine/character/body-sprites.ts';
 import { drawMeshBody, FACING_ANGLE, meshFaces, meshShading, meshWarp } from '../../engine/character/mesh-body.ts';
 import { blankImg, gameRawSheet, pack, sheet as imageSheet, type Img, type SheetColor } from '../../engine/core/images.ts';
 import { encodePngInBrowser } from '../../shared/png.ts';
@@ -236,9 +236,7 @@ function cropSprite(img: Img): Img {
 }
 /** A group's sprite for a view: the mesh part rendered in its ramps, standing or in every frame of `clip`. */
 function renderSprite(g: Group, view: Facing, clip: string): Img {
-  const frames = AUTHORED[clip].frames;
-  // A clip that holds one pose (idle) is painted once: drawing takes the last frame for every later one.
-  const poses = g.anchor ? [STAND] : frames.every((p) => p === frames[0]) ? [frames[0]] : frames;
+  const poses = g.anchor ? [STAND] : clipPoses(clip);
   const colors: SheetColor[] = [{ hex: '#000000' }], slot = new Map<string, number>();
   const img = blankImg(spriteName(g, view, clip), B.w, B.h, poses.length, 'game', colors);
   img.data.parts = g.parts.join(',');
@@ -358,7 +356,7 @@ async function deriveSprites(g: Group): Promise<void> {
       const name = `${g.id}-${typeKey(g.id, t)}-${src.name.slice(prefix.length)}`;
       if (spriteImgs.has(name) || (!g.anchor && !clip)) continue;
       const parts = typeof src.data.parts === 'string' ? (src.data.parts.split(',') as BodyPart[]) : g.parts;
-      spriteImgs.set(name, deriveSprite(src, name, Number(view) as Facing, g.anchor ? [STAND] : AUTHORED[clip!].frames, parts, to));
+      spriteImgs.set(name, deriveSprite(src, name, Number(view) as Facing, g.anchor ? [STAND] : clipPoses(clip!), parts, to));
       made++;
     }
   }
@@ -399,7 +397,7 @@ function drawSheet(): void {
   sheet.replaceChildren(...GROUPS.map((g) => h('div', { class: `body__group${prefs.sprites.includes(g.id) && prefs.generator === 'mesh' ? ' body__group--sprite' : ''}` },
     h('span', { class: 'body__label' }, L(...g.words)),
     ...VIEWS.map((f) => {
-      const p = body('', 0, f, g.parts);
+      const p = body('idle', 0, f, g.parts);
       // Cut to what is drawn, a pixel round it.
       let x0 = SPRITE_W, y0 = SPRITE_W, x1 = -1, y1 = -1;
       for (let y = 0; y < SPRITE_W; y++) for (let x = 0; x < SPRITE_W; x++) if (toneAt(p, x, y)) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }

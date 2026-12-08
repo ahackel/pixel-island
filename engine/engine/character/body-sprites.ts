@@ -2,7 +2,7 @@
 // type sets, and how sprites are laid on the mesh in place of its parts (moved with their bone, ordered by its depth).
 import { picture, sheet, type Img } from '../core/images.ts';
 import { BODY_WINDOW as B, BUILDS, drawCharacter, FACING_VIEWS, PART_COLORS, SPRITE_W, type DrawOptions, type Facing, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
-import { STAND } from '../core/poses.ts';
+import { AUTHORED, STAND } from '../core/poses.ts';
 import { DEFAULT_FACE, facesFor, headFor, viewsFor, type HeadShape, type NOSES } from './base.ts';
 import { PALETTE, type PaletteKey } from '../core/palette.ts';
 import { anchorOnScreen, drawMeshBody, FACING_ANGLE, type SpritePart } from './mesh-body.ts';
@@ -56,6 +56,11 @@ const TONES = ['shade', 'base', 'light'] as const;
 /** A stored colour: its material and tone. */
 const READ = new Map(Object.entries(RAMPS).flatMap(([m, k]) => TONES.map((t, i) => [PALETTE[k][t].toLowerCase(), { m, tone: i + 1 }] as const)));
 
+/** The poses a limb sprite of a clip is painted in, a frame each: one for a clip that holds one pose (idle), as drawing takes the last frame for every later one. */
+export const clipPoses = (clip: string): Pose[] => {
+  const frames = AUTHORED[clip].frames;
+  return frames.every((p) => p === frames[0]) ? [frames[0]] : frames;
+};
 /** A group's sprite of a body type: `head-round-4`, `torso-slim-f-4`, `arm-slim-0-walk`. */
 export const spriteName = (g: Group, t: BodyType, view: Facing, clip: string) => `${g.id}-${typeKey(g.id, t)}-${view}${g.anchor ? '' : `-${clip.toLowerCase()}`}`;
 /** Where a sprite's top left lies in the body window (its data `x`, `y`): sprites are cut to what is painted. */
