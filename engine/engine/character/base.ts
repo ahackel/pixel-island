@@ -251,6 +251,8 @@ export interface FaceOptions {
   blush: boolean;
   freckles: boolean;
   glasses: boolean;
+  /** Which glasses: a style painted in the faces sheet (`GLASSES_STYLES`). Missing in older saves, which means the first. */
+  glassesStyle?: string;
   /** Frame colour. Defaults to black. */
   glassesColor?: PaletteKey;
   lashes: boolean;
@@ -330,9 +332,10 @@ const ROUND_EAST = [
 /**
  * The eyes and mouths every character uses, drawn by hand in the image editor and kept in the
  * `faces` sheet (images/faces.png): an image per view and shape, a frame per state. Eyes come in pairs (one eye side on), per view, eye shape and state;
- * mouths per view and mood, brows per view, brow style and mood. Letters: I ink, C eye colour,
- * T white, M mouth, % shaded skin, e brow (the hair colour's shade); in the sheet the roles face.ink,
- * face.eye, face.white, face.mouth, face.skin- and face.brow.
+ * mouths per view and mood, brows per view, brow style and mood, glasses per view and style (`glasses-<view>-<style>`, one
+ * frame; a style painted in all three views is one to pick). Letters: I ink, C eye colour, T white, M mouth, % shaded skin,
+ * e brow (the hair colour's shade), G glasses (their frame colour); in the sheet the roles face.ink, face.eye, face.white,
+ * face.mouth, face.skin-, face.brow and face.glasses.
  */
 export const FACE_VIEWS = ['diagonal', 'front', 'side'] as const;
 export type FaceView = (typeof FACE_VIEWS)[number];
@@ -342,13 +345,14 @@ export interface FaceShapes {
   eyes: Record<FaceView, Record<(typeof EYE_SHAPES)[number], Record<EyeState, string[]>>>;
   mouths: Record<FaceView, Record<Mood, string[]>>;
   brows: Record<FaceView, Record<(typeof BROWS)[number], Record<BrowState, string[]>>>;
+  glasses: Record<FaceView, Record<string, string[]>>;
 }
 /** Brows change with three moods; every other mood shows them plain. A face with no brows still frowns, grieves and lifts them in surprise. */
 export const BROW_STATES = ['plain', 'surprised', 'angry', 'sad'] as const;
 export type BrowState = (typeof BROW_STATES)[number];
 export const browState = (mood: Mood): BrowState => (mood === 'surprised' || mood === 'angry' || mood === 'sad' ? mood : 'plain');
 /** The face roles' letters by their names in the `faces` sheet. */
-const ROLE_LETTER: Record<string, string> = { 'face.ink': 'I', 'face.eye': 'C', 'face.white': 'T', 'face.mouth': 'M', 'face.skin-': '%', 'face.brow': 'e' };
+const ROLE_LETTER: Record<string, string> = { 'face.ink': 'I', 'face.eye': 'C', 'face.white': 'T', 'face.mouth': 'M', 'face.skin-': '%', 'face.brow': 'e', 'face.glasses': 'G' };
 /** The faces sheet's images as stamps of role letters: a frame per state (EYE_STATES, MOODS, BROW_STATES). */
 function shapesOf(): FaceShapes {
   const faces = sheet('faces', facesSheet);
@@ -357,22 +361,29 @@ function shapesOf(): FaceShapes {
     if (!img) throw new Error(`the faces sheet has no image ${name}`);
     return (f: number) => names(img, f).map((row) => row.map((n) => (n && ROLE_LETTER[n]) || '.').join(''));
   };
-  const out = { eyes: {}, mouths: {}, brows: {} } as FaceShapes;
+  const out = { eyes: {}, mouths: {}, brows: {}, glasses: {} } as FaceShapes;
+  const styles = Object.keys(faces.images).flatMap((n) => n.match(/^glasses-diagonal-(.+)$/)?.slice(1) ?? [])
+    .filter((st) => FACE_VIEWS.every((v) => faces.images[`glasses-${v}-${st}`])).sort();
   for (const view of FACE_VIEWS) {
     out.eyes[view] = Object.fromEntries(EYE_SHAPES.map((shape) => { const f = frames(`eyes-${view}-${shape}`); return [shape, Object.fromEntries(EYE_STATES.map((st, i) => [st, f(i)]))]; })) as FaceShapes['eyes'][FaceView];
     const m = frames(`mouths-${view}`);
     out.mouths[view] = Object.fromEntries(MOODS.map((mood, i) => [mood, m(i)])) as FaceShapes['mouths'][FaceView];
+    out.glasses[view] = Object.fromEntries(styles.map((st) => [st, frames(`glasses-${view}-${st}`)(0)]));
     out.brows[view] = Object.fromEntries(BROWS.map((style) => { const f = frames(`brows-${view}-${style}`); return [style, Object.fromEntries(BROW_STATES.map((st, i) => [st, f(i)]))]; })) as FaceShapes['brows'][FaceView];
   }
   return out;
 }
 /** The eyes, mouths and brows, from the `faces` sheet (images/faces.png, painted in the image editor; a game's own laid over by image name). */
 export const FACE_SHAPES: FaceShapes = shapesOf();
+/** The glasses to pick from: every style the faces sheet has in all three views, 'classic' first. */
+export const GLASSES_STYLES = Object.keys(FACE_SHAPES.glasses.diagonal).sort((a, b) => +(b === 'classic') - +(a === 'classic'));
 /** Where each stamp sits on the 21-wide head grid: column, row, width, height. */
-export const FACE_REGIONS: Record<'eyes' | 'mouths' | 'brows', Record<FaceView, [number, number, number, number]>> = {
+export const FACE_REGIONS: Record<'eyes' | 'mouths' | 'brows' | 'glasses', Record<FaceView, [number, number, number, number]>> = {
   eyes: { diagonal: [8, 11, 9, 4], front: [6, 11, 9, 4], side: [13, 11, 4, 4] },
   mouths: { diagonal: [10, 16, 6, 3], front: [7, 16, 7, 3], side: [15, 16, 3, 3] },
   brows: { diagonal: [8, 10, 9, 4], front: [5, 10, 11, 4], side: [13, 10, 4, 4] },
+  // The whole head's width, temples and all, from above the brows to the mouth.
+  glasses: { diagonal: [0, 8, 21, 9], front: [0, 8, 21, 9], side: [0, 8, 21, 9] },
 };
 
 /** The bare head's rows in a face view, on the 21-wide head grid: the shape editor draws its faces on it. */
@@ -400,7 +411,7 @@ export function eyeState(mood: Mood, blink: boolean, aside: boolean): EyeState {
   return aside ? 'aside' : 'open';
 }
 
-/** The face features of one view as rows on the head grid: eye, brow and mouth stamps, with nose, blush, freckles and glasses by rule. */
+/** The face features of one view as rows on the head grid: eye, brow, mouth and glasses stamps, with nose, blush and freckles by rule. */
 export function faceRows(o: FaceOptions, mood: Mood, blink: boolean, aside: boolean, view: FaceView, talk?: 'half' | 'open'): string[] {
   const grid = Array.from({ length: HEAD_STAMP.h }, () => Array<string>(HEAD_STAMP.w).fill('.'));
   const at = (x: number, y: number, ch: string) => {
@@ -427,7 +438,7 @@ export function faceRows(o: FaceOptions, mood: Mood, blink: boolean, aside: bool
     frontRules(o, put, view === 'front');
   }
   place(FACE_SHAPES.brows[view][o.brows][browState(mood)], FACE_REGIONS.brows[view]);
-  if (o.glasses) view === 'side' ? sideGlasses(put) : frontGlasses(put, view === 'front');
+  if (o.glasses) place(FACE_SHAPES.glasses[view][o.glassesStyle ?? ''] ?? FACE_SHAPES.glasses[view][GLASSES_STYLES[0]], FACE_REGIONS.glasses[view]);
   // The nose goes over the glasses' bridge, as it stands in front of them; the mouth over the nose's tip.
   if (view !== 'side') frontNose(o, put, view === 'front');
   place(talk ? TALK_MOUTHS[view][talk] : FACE_SHAPES.mouths[view][mood], FACE_REGIONS.mouths[view]);
@@ -469,22 +480,6 @@ function frontNose(o: FaceOptions, put: Put, south: boolean): void {
   for (const [x, y] of shade) put(x, y, 'n');
 }
 
-function frontGlasses(put: Put, south: boolean): void {
-  for (const x of [8, 13]) {
-    for (let i = x; i <= x + 3; i++) {
-      put(i, 11, 'G');
-      put(i, 15, 'G');
-    }
-    for (const y of [12, 13, 14]) {
-      put(x, y, 'G');
-      put(x + 3, y, 'G');
-    }
-  }
-  put(12, 12, 'G');
-  // The temples, back to the ears: turned only the near one shows, face on both, out to the head's sides.
-  if (!south) for (let i = 3; i <= 7; i++) put(i, 12, 'G');
-  else for (const i of [5, 6, 7, 17, 18, 19]) put(i, 12, 'G');
-}
 
 /** Blush and freckles side on. */
 function sideRules(o: FaceOptions, put: Put): void {
@@ -492,17 +487,6 @@ function sideRules(o: FaceOptions, put: Put): void {
   if (o.freckles) for (const [x, y] of [[14, 15], [16, 15], [13, 16]]) put(x, y, '%');
 }
 
-function sideGlasses(put: Put): void {
-  for (let i = 14; i <= 17; i++) {
-    put(i, 11, 'G');
-    put(i, 15, 'G');
-  }
-  for (const y of [12, 13, 14]) {
-    put(14, y, 'G');
-    put(17, y, 'G');
-  }
-  for (let i = 10; i <= 13; i++) put(i, 12, 'G');
-}
 
 
 /** The bare head side on, its nose warmed: one stands out two pixels further when long, and a pixel further and a pixel taller at the tip when thick (up, the mouth is under it). */

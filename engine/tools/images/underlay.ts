@@ -110,7 +110,7 @@ export function underlayOf(sheet: string, img: Img): Underlay | null {
       }
     } };
   }
-  const m = sheet === 'faces' ? img.name.match(/^(eyes|mouths|brows)-(diagonal|front|side)\b/) : null;
+  const m = sheet === 'faces' ? img.name.match(/^(eyes|mouths|brows|glasses)-(diagonal|front|side)\b/) : null;
   if (m) {
     const [x0, y0] = FACE_REGIONS[m[1] as 'eyes'][m[2] as FaceView];
     const head = headRows(m[2] as FaceView);

@@ -26,7 +26,7 @@ async function existing(dir, name) {
 const fit = (rows, w, h) => Array.from({ length: h }, (_, y) => (rows[y] ?? '').padEnd(w, '.').slice(0, w));
 
 /** The face roles: the letters of a face stamp and their names in the game palette. */
-export const FACE_ROLES = { I: 'face.ink', C: 'face.eye', T: 'face.white', M: 'face.mouth', '%': 'face.skin-', e: 'face.brow' };
+export const FACE_ROLES = { I: 'face.ink', C: 'face.eye', T: 'face.white', M: 'face.mouth', '%': 'face.skin-', e: 'face.brow', G: 'face.glasses' };
 
 const STEPS = {
   /** The 9 by 9 icons: ui/icons.json and the game's src/content/icons.json. */

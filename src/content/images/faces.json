@@ -1,0 +1,80 @@
+{
+ "frames": {
+  "glasses-diagonal-classic 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 21,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "glasses-front-classic 0": {
+   "frame": {
+    "x": 21,
+    "y": 0,
+    "w": 21,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "glasses-side-classic 0": {
+   "frame": {
+    "x": 42,
+    "y": 0,
+    "w": 21,
+    "h": 9
+   },
+   "duration": 100
+  }
+ },
+ "meta": {
+  "app": "pixel-engine images",
+  "version": "1",
+  "image": "faces.png",
+  "format": "I8",
+  "size": {
+   "w": 63,
+   "h": 9
+  },
+  "palette": "game",
+  "frameTags": [
+   {
+    "name": "glasses-diagonal-classic",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   },
+   {
+    "name": "glasses-front-classic",
+    "from": 1,
+    "to": 1,
+    "direction": "forward"
+   },
+   {
+    "name": "glasses-side-classic",
+    "from": 2,
+    "to": 2,
+    "direction": "forward"
+   }
+  ],
+  "slices": [],
+  "names": {
+   "1": "face.glasses"
+  },
+  "images": {
+   "glasses-diagonal-classic": {
+    "fps": 0,
+    "data": {}
+   },
+   "glasses-front-classic": {
+    "fps": 0,
+    "data": {}
+   },
+   "glasses-side-classic": {
+    "fps": 0,
+    "data": {}
+   }
+  }
+ }
+}

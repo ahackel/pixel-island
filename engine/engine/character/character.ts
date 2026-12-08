@@ -2,7 +2,7 @@
 // choices a player makes, how they are checked when read back, how they turn into a look the
 // puppet draws, and the list of characters saved in the project (characters.json).
 import {
-  baseLook, beardFor, BROWS, DEFAULT_FACE, EYE_COLORS, EYE_SHAPES, facesFor, GLASSES_COLORS, viewsFor, HAIR_STYLES, HEAD_SHAPES, headFor, headItemFor, MOODS, NOSES, UNDERSHORTS, UNDERTOP, wear,
+  baseLook, beardFor, BROWS, DEFAULT_FACE, EYE_COLORS, EYE_SHAPES, facesFor, GLASSES_COLORS, GLASSES_STYLES, viewsFor, HAIR_STYLES, HEAD_SHAPES, headFor, headItemFor, MOODS, NOSES, UNDERSHORTS, UNDERTOP, wear,
   type FaceOptions, type Mood,
 } from './base.ts';
 import { CATALOG, entryById, recolor, type Entry } from './catalog.ts';
@@ -39,6 +39,8 @@ export interface State {
   /** Per slot: which of the item's own colours is replaced by which palette colour. */
   colors: Partial<Record<WornSlot, Partial<Record<PaletteKey, PaletteKey>>>>;
   ground: string;
+  /** The underwear's colour, shown where no top or no bottom is worn; missing keeps it as painted. */
+  underwear?: PaletteKey;
   /** A skeleton: bone for skin, a skull for a face (see skeleton.ts). The rest of the character is worn as ever. */
   skeleton?: boolean;
 }
@@ -97,6 +99,9 @@ export function cleanState(input: unknown): State {
     if (saved.hair === null || hairExists(saved.hair)) state.hair = saved.hair ?? null;
     if (saved.hairColor && saved.hairColor in PALETTE) state.hairColor = saved.hairColor;
     if (saved.beardColor && saved.beardColor in PALETTE) state.beardColor = saved.beardColor;
+    // Older saves kept it as the bottom's colour while no bottom was worn.
+    const under = saved.underwear ?? (saved.worn?.bottom ? undefined : saved.colors?.bottom?.white);
+    if (under && under in PALETTE) state.underwear = under;
     const face = saved.face;
     if (face) {
       if ((HEAD_SHAPES as readonly string[]).includes(face.shape ?? '')) state.face.shape = face.shape;
@@ -106,6 +111,7 @@ export function cleanState(input: unknown): State {
       if ((NOSES as readonly string[]).includes(face.nose ?? '')) state.face.nose = face.nose;
       for (const key of ['blush', 'freckles', 'glasses', 'lashes'] as const) state.face[key] = !!face[key];
       if (face.glassesColor && GLASSES_COLORS.includes(face.glassesColor)) state.face.glassesColor = face.glassesColor;
+      if (GLASSES_STYLES.includes(face.glassesStyle ?? '')) state.face.glassesStyle = face.glassesStyle;
     }
     for (const slot of WORN_SLOTS) {
       const id = saved.worn?.[slot];
@@ -180,8 +186,7 @@ export function lookOf(source: State, underwear = true): Look {
     views: bones ? Object.fromEntries(Object.entries(views).map(([k, v]) => [k, { head: boneHead(v.head), faces: skullFaces(v.faces, boneHead(v.head)) }])) : views,
     items,
   };
-  // The underwear takes the colour picked for the bottom while none is worn.
-  const under = source.worn.bottom ? undefined : source.colors.bottom?.white;
+  const under = source.underwear;
   // A torso sprite has its underwear painted on, and stands in for a painted body.
   if (spriteTorso(look)) return under ? { ...look, underwear: under } : look;
   const dye = (item: Item) => recolor(item, under ? { white: under } : {});

@@ -66,7 +66,7 @@ const suffix = (tone: Tone) => (tone === 'shade' ? '-' : tone === 'light' ? '+' 
 /** The colours the face roles are shown in where no character gives them (the image editor, other tools): a stand-in face. */
 const ROLE_COLORS: Record<string, string> = {
   'face.ink': PALETTE.ink.base, 'face.eye': PALETTE.blue.shade, 'face.white': PALETTE.tooth.base, 'face.mouth': PALETTE.mouth.base,
-  'face.skin-': PALETTE.skinB.shade, 'face.brow': PALETTE.hairBrown.shade,
+  'face.skin-': PALETTE.skinB.shade, 'face.brow': PALETTE.hairBrown.shade, 'face.glasses': PALETTE.black.base,
 };
 
 const resolved = new Map<string, string | null>();

@@ -502,5 +502,13 @@
  "char.tool": {
   "en": "In hand",
   "de": "In der Hand"
+ },
+ "char.underwear": {
+  "en": "Underwear",
+  "de": "Unterwäsche"
+ },
+ "char.glassesStyle": {
+  "en": "Shape",
+  "de": "Form"
  }
 }

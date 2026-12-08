@@ -2,7 +2,7 @@
 // choice, each a box with arrows either side of what is chosen, or a bar of colours; random (and done) in the corner.
 // The island game's editor before each new game, and the wardrobe tool's page, which asks for every row (`full`), a
 // tab of its own for the preview, and keeps the character itself (`state`). Laid out for an iPad on its side.
-import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, HAIR_STYLES, HEAD_SHAPES, NOSES } from './base.ts';
+import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, HAIR_STYLES, HEAD_SHAPES, NOSES } from './base.ts';
 import { CATALOG, CLOTH_KEYS, entryById } from './catalog.ts';
 import { HAIR_COLORS, lookOf, type State, type WornSlot } from './character.ts';
 import TEXT from './editor-text.json' with { type: 'json' };
@@ -37,9 +37,9 @@ const TEXTS: Record<string, { en: string; de?: string }> = TEXT;
 const say = (id: string) => (TEXTS[id]?.[currentLang()] || TEXTS[id]?.en) ?? id;
 
 const ids = (slot: string, all = false) => CATALOG.filter((e) => e.slot === slot && (all || !e.id.startsWith('job-'))).map((e) => e.id);
-/** The palette colour a piece's `n`th own colour is swapped for, or null for its own. With no bottom, the underwear's (white). */
+/** The palette colour a piece's `n`th own colour is swapped for, or null for its own. */
 const colorRow = (slot: WornSlot, n = 0): Row => {
-  const own = (s: State) => (slot === 'bottom' && !n && !s.worn.bottom ? 'white' : entryById(s.worn[slot])?.colors[n]);
+  const own = (s: State) => entryById(s.worn[slot])?.colors[n];
   return {
     key: n ? 'char.color2' : 'char.color',
     values: [null, ...CLOTH_KEYS],
@@ -90,6 +90,7 @@ const TABS: Tab[] = [
     flag('char.freckles', (s) => s.face.freckles, (s, on) => (s.face.freckles = on), 0.7),
     flag('char.lashes', (s) => s.face.lashes, (s, on) => (s.face.lashes = on), 0.5, true),
     flag('char.glasses', (s) => s.face.glasses, (s, on) => (s.face.glasses = on), 0.8),
+    { key: 'char.glassesStyle', values: GLASSES_STYLES, get: (s) => s.face.glassesStyle ?? GLASSES_STYLES[0], set: (s, v) => (s.face.glassesStyle = v as string), nameOf: (v) => String(v), shown: (s) => s.face.glasses },
     { key: 'char.glassesColor', values: GLASSES_COLORS, get: (s) => s.face.glassesColor ?? 'black', set: (s, v) => (s.face.glassesColor = v as PaletteKey), swatches: true, full: true, shown: (s) => s.face.glasses },
   ] },
   { key: 'char.hair', icon: 'hair', rows: [
@@ -102,6 +103,8 @@ const TABS: Tab[] = [
   { key: 'char.clothes', icon: 'clothes', rows: [
     wornRow('char.top', 'top', true), colorRow('top'), colorRow('top', 1),
     wornRow('char.bottom', 'bottom', true), colorRow('bottom'), colorRow('bottom', 1),
+    { key: 'char.underwear', values: [null, ...CLOTH_KEYS], get: (s) => s.underwear ?? null, set: (s, v) => { if (v) s.underwear = v as PaletteKey; else delete s.underwear; },
+      none: 0.5, unset: 'char.own', swatches: true, shown: (s) => !s.skeleton && (!s.worn.top || !s.worn.bottom) },
     { ...wornRow('char.shoes', 'shoes', true, 0.3), full: true }, { ...colorRow('shoes'), full: true },
     wornRow('char.hat', 'hat', true, 0.3), { ...colorRow('hat'), full: true },
   ] },
