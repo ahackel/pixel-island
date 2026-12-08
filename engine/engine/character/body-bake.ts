@@ -3,7 +3,7 @@
 import { AUTHORED, STAND } from '../core/poses.ts';
 import { BODY_WINDOW as B, BUILDS, SPRITE_H, SPRITE_W, type Facing, type Pose } from '../core/puppet.ts';
 import { picture, type Img } from '../core/images.ts';
-import { anchorOnScreen, FACING_ANGLE, meshPiece, type SpritePart } from './mesh-body.ts';
+import { anchorOnScreen, FACING_ANGLE, meshPiece, type Bone, type SpritePart } from './mesh-body.ts';
 import { BODY_PARTS, DEFAULT_SHAPE, type BodyShape } from './primitives.ts';
 import { clipPoses, DEFAULT_TYPE, PIECES, piecesOf, readPixel, rigOf, shows, spriteAt, spriteName, typeShape, type Baked, type BodyType, type Group, type Piece, type Rig } from './body-sprites.ts';
 
@@ -55,7 +55,12 @@ const r3 = (v: number) => Math.round(v * 1000) / 1000;
 /** One baked frame: the order at `pose` and the head and pelvis bones on screen. */
 function bakeFrame(pose: Pose, angle: number, shape: BodyShape): Baked {
   const bone = (b: 'head' | 'pelvis') => anchorOnScreen(pose, angle, shape, b).map(r3) as [number, number];
-  return { o: pieceOrder(depths(PIECES, pose, angle, shape)), h: bone('head'), p: bone('pelvis') };
+  const r1 = (v: number) => Math.round(v * 10) / 10, at = (b: Bone, end = false) => anchorOnScreen(pose, angle, shape, b, end).map(r1) as [number, number];
+  const j = Object.fromEntries((['L', 'R'] as const).flatMap((s) => [
+    [`arm${s}`, [at(`upperArm${s}`), at(`forearm${s}`), at(`forearm${s}`, true)]],
+    [`leg${s}`, [at(`thigh${s}`), at(`shin${s}`), at(`shin${s}`, true)]],
+  ]));
+  return { o: pieceOrder(depths(PIECES, pose, angle, shape)), h: bone('head'), p: bone('pelvis'), j };
 }
 
 /** The rig's bake: every build, drawn view and upright clip, a frame per clip frame (one for a clip that holds one pose). */

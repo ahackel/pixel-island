@@ -3,10 +3,10 @@
 // order and the bones' places per frame, body-rig.json), with no mesh: the workshop bakes the rig from it (body-bake.ts).
 import { picture, sheet, type Img } from '../core/images.ts';
 import { readContent, saveContent, writeContent } from '../core/content.ts';
-import { BODY_WINDOW as B, BUILDS, drawCharacter, FACING_VIEWS, HEAD_FRAME, PART_COLORS, SPRITE_H, SPRITE_W, type DrawOptions, type Facing, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
+import { BODY_WINDOW as B, BUILDS, drawCharacter, FACING_VIEWS, HEAD_FRAME, LIMB_CELLS, PART_COLORS, SLOTS, SPRITE_H, SPRITE_W, type DrawOptions, type Facing, type Item, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
 import { AUTHORED } from '../core/poses.ts';
 import { DEFAULT_FACE, facesFor, headFor, viewsFor, type HeadShape, type NOSES } from './base.ts';
-import { hexOf, PALETTE, type PaletteKey, type Tone } from '../core/palette.ts';
+import { hexOf, PALETTE, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
 import { BODY_PARTS, type BodyPart, type BodyPicture, type BodyShape } from './primitives.ts';
 
 /** A puppet's body type: build, frame, head shape and nose. The body workshop paints a sprite set per type. */
@@ -101,12 +101,15 @@ export const spriteAt = (img: Img) => ({ x: typeof img.data.x === 'number' ? img
  * `baked`: made by the body workshop from its mesh, per build and drawn view, standing and every frame of every clip: the pieces
  * back to front as their letters and the head and pelvis bones on screen.
  */
-export interface Baked { o: string; h: [number, number]; p: [number, number] }
+/** A baked frame: pieces back to front (`o`), the head and pelvis bones on screen, and each limb's three joints (shoulder, elbow, hand; hip, knee, ankle) as `j`. */
+export interface Baked { o: string; h: [number, number]; p: [number, number]; j?: Partial<Record<Limb, [number, number][]>> }
+export type Limb = 'armL' | 'armR' | 'legL' | 'legR';
 export interface Rig { nose: Record<string, Partial<Record<string, [number, number]>>>; baked: Record<string, Partial<Record<string, { stand: Baked; clips: Record<string, Baked[]> }>>> }
 export const RIG_FILE = 'body-rig.json';
 const LETTERS = new Set(PIECES.map((p) => p.letter));
 const point = (v: unknown): v is [number, number] => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite);
-const bakedOk = (f: unknown): f is Baked => !!f && typeof (f as Baked).o === 'string' && [...(f as Baked).o].every((c) => LETTERS.has(c)) && point((f as Baked).h) && point((f as Baked).p);
+const bakedOk = (f: unknown): f is Baked => !!f && typeof (f as Baked).o === 'string' && [...(f as Baked).o].every((c) => LETTERS.has(c)) && point((f as Baked).h) && point((f as Baked).p)
+  && (!(f as Baked).j || Object.values((f as Baked).j!).every((js) => Array.isArray(js) && js.length === 3 && js.every(point)));
 /** A rig read back, anything malformed left out. */
 function cleanRig(raw: unknown): Rig {
   const nose: Rig['nose'] = {}, from = (raw as Partial<Rig> | null)?.nose;
@@ -234,6 +237,28 @@ export const withoutNose = (look: Look): Look => ({
 const UNDERWEAR: Record<string, 'base' | 'shade'> = { [PALETTE.cream.light]: 'base', [PALETTE.bone.base]: 'shade' };
 
 /**
+ * What a limb piece wears at a sprite pixel, from the worn items' strips (later items over earlier, as the puppet lays them):
+ * the pixel's place along the limb is its projection onto the piece's bone between the baked joints, the upper piece the
+ * strip's first half and the lower its second; the hand bare, past a leg's ankle the shoe. Null where it is bare, or the frame has no joints.
+ */
+function clothOn(items: Item[], p: Piece, frame: Baked): ((x: number, y: number) => Cell | null) | null {
+  const leg = p.group === 'leg', js = frame.j?.[`${leg ? 'leg' : 'arm'}${p.side!}`], lower = p.parts.length > 1;
+  if (!js) return null;
+  const [a, b] = lower ? [js[1], js[2]] : [js[0], js[1]], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+  // Topmost first: the puppet's slot order, reversed.
+  const top = [...SLOTS].reverse().flatMap((slot) => items.filter((i) => i.slot === slot));
+  const kind = leg ? 'leg' : 'arm', foot = leg ? top.find((i) => i.foot)?.foot ?? null : null;
+  return (x, y) => {
+    // A bone seen end on: the middle of it.
+    const along = l2 < 0.25 ? 0.5 : ((x + 0.5 - a[0]) * dx + (y + 0.5 - a[1]) * dy) / l2;
+    // The hand is skin from a pixel before the hand point, as the puppet draws it; past the ankle is the shoe.
+    if (lower && l2 >= 0.25 && (leg ? along > 1 : (along - 1) * Math.sqrt(l2) > -1)) return leg ? foot : null;
+    const index = Math.min(LIMB_CELLS - 1, Math.max(0, Math.floor(((lower ? 1 : 0) + Math.min(1, Math.max(0, along))) / 2 * LIMB_CELLS)));
+    return top.find((i) => i[kind]?.[index])?.[kind]![index] ?? null;
+  };
+}
+
+/**
  * The puppet as `drawCharacter` draws it, with every part the look's body type has sprites of in this view (frame `n` of `clip`
  * for the limbs; standing still is `idle`) drawn from them instead, laid on back to front as the baked rig orders them; what is
  * worn stays on top. Only the puppet while `on` is false, lying down, nothing is painted, or the rig has no bake of the clip.
@@ -247,6 +272,11 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   const have = t && frame ? GROUPS.filter((g) => hasGroup(find, g, t, view, clip)) : [];
   // A nose sprite takes the place of the face's own nose.
   if (have.some((g) => g.id === 'nose')) look = withoutNose(look);
+  const groups = new Set(have.map((g) => g.id));
+  // Sleeves, trouser legs and shoes are coloured onto the limb sprites below, so the puppet leaves them off its own limbs.
+  const strips = look.items;
+  if (groups.has('arm') || groups.has('leg')) look = { ...look, items: look.items.map((i) => ({ ...i,
+    ...(groups.has('arm') && { arm: undefined }), ...(groups.has('leg') && { leg: undefined, foot: undefined, sole: undefined, footOpen: undefined }) })) };
   const dressed = drawCharacter(look, pose, facing, options);
   if (!t || !frame || !have.length) return dressed;
   // The bare puppet tells its body from what is worn, and which part each body pixel is.
@@ -256,16 +286,19 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   // The pieces back to front, each over what is behind it.
   const N = SPRITE_W * SPRITE_H;
   let pic: BodyPicture = { tone: new Uint8Array(N), part: new Uint8Array(N), face: new Array(N).fill(null) };
-  const groups = new Set(have.map((g) => g.id));
   for (const letter of frame.o) {
     const p = PIECES.find((x) => x.letter === letter)!, img = groups.has(p.group) ? find(spriteName(p, t, view, clip)) : undefined;
     if (!img) continue;
     const sprite = picture(img, p.anchor ? 0 : Math.min(n, img.frames - 1)), at = spriteTopLeft(p, img, t, clip, n, view), skin = BODY_PARTS.indexOf(p.parts[0]);
+    const wear = p.side && clothOn(strips, p, frame);
     for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
       const hex = sprite.get(x, y), X = at.x + x, Y = at.y + y;
       if (!hex || X < 0 || Y < 0 || X >= SPRITE_W || Y >= SPRITE_H) continue;
-      const px = readPixel(hex, skin), i = Y * SPRITE_W + X;
-      pic.tone[i] = px.tone; pic.part[i] = px.part; pic.face![i] = px.colour;
+      const px = readPixel(hex, skin), i = Y * SPRITE_W + X, dye = px.colour && look.underwear && UNDERWEAR[px.colour];
+      const cell = wear && !px.colour ? wear(X, Y) : null;
+      pic.tone[i] = px.tone; pic.part[i] = px.part;
+      pic.face![i] = cell ? hexOf({ ...cell, shade: cell.shade || px.tone === 1, light: !cell.shade && px.tone === 3 })
+        : dye ? PALETTE[look.underwear!][dye] : px.colour;
     }
   }
   if (groups.has('head')) layFace(pic, faceStamp(look, options.face ?? 'neutral', view), frame.h);
@@ -275,8 +308,8 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     const tone = TONE_NAMES[pic.tone[i]], part = BODY_PARTS[pic.part[i]] as string;
     // The body's own pixels give way where a sprite stands in for them, and to the nose in front of the face; what is worn stays.
     if (own && !(own === bare.pixels[i] && (covered.has(parts.pixels[i] ?? '') || (tone && part === 'nose')))) continue;
-    const kept = pic.face?.[i], dye = kept && look.underwear && UNDERWEAR[kept];
-    if (tone) dressed.pixels[i] = dye ? PALETTE[look.underwear!][dye] : kept ?? (part === 'nose' ? noseColour(look.skin, tone)
+    const kept = pic.face?.[i];
+    if (tone) dressed.pixels[i] = kept ?? (part === 'nose' ? noseColour(look.skin, tone)
       : PALETTE[part in RAMPS && part !== 'skin' ? RAMPS[part as keyof typeof RAMPS] : look.skin][tone]);
     else if (own) dressed.pixels[i] = null;
   }

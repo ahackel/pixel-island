@@ -23,7 +23,7 @@ const mix = (a: V, b: V, t: number): V => plus(a, sub(b, a), t);
 /** A bone's frame: its origin, its axes (x across, y along the bone, z its front) and its length. */
 interface Frame { o: V; x: V; y: V; z: V; len: number }
 const BONES = ['pelvis', 'chest', 'head', 'upperArmL', 'forearmL', 'upperArmR', 'forearmR', 'thighL', 'shinL', 'thighR', 'shinR', 'footL', 'footR'] as const;
-type Bone = (typeof BONES)[number];
+export type Bone = (typeof BONES)[number];
 
 /** A frame along `from` → `to`, its front as near `front` as the bone allows. */
 function along(from: V, to: V, front: V): Frame {
@@ -315,9 +315,9 @@ export function meshPiece(pose: Pose, angle: number, shape: BodyShape, parts: Bo
   rasterise(pose, angle, bare, 8, false, new Set(parts), 1, { x: 0, y: 0, w: SPRITE_W, h: SPRITE_H }, (at, _l, _p, d) => put(at, d), side);
 }
 
-/** Where a bone's origin is drawn on the sprite (x, y), posed and seen from `angle`: the neck for 'head', the hips for 'pelvis'. */
-export function anchorOnScreen(pose: Pose, angle: number, shape: BodyShape, bone: 'head' | 'pelvis'): [number, number] {
-  const [x, y, z] = frames(pose, shape.spread, shape.shift)[bone].o;
+/** Where a bone's origin is drawn on the sprite (x, y), posed and seen from `angle`: the neck for 'head', the hips for 'pelvis'; its far end with `end`. */
+export function anchorOnScreen(pose: Pose, angle: number, shape: BodyShape, bone: Bone, end = false): [number, number] {
+  const f = frames(pose, shape.spread, shape.shift)[bone], [x, y, z] = end ? plus(f.o, f.y, f.len) : f.o;
   const a = (angle * Math.PI) / 180, sin = Math.sin(a), cos = Math.cos(a), down = Math.sin((shape.tilt * Math.PI) / 180);
   return [ORIGIN.x + z * sin - x * cos, ORIGIN.y - y + down * (z * cos + x * sin)];
 }
