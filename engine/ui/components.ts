@@ -609,14 +609,28 @@ export function fields(...rows: Node[]): HTMLElement {
 }
 
 /** A group with a header (a button that folds it away) over its content. */
+// The section's chevron, in a 5×5 box so the title stays put: down when open, right when shut.
+const CHEVRON_OPEN = ['.....', 'x...x', '.x.x.', '..x..', '.....'];
+const CHEVRON_SHUT = ['.x...', '..x..', '...x.', '..x..', '.x...'];
+
 export function section(name: Name, content: Node[], open = true, onToggle?: (open: boolean) => void): HTMLElement {
   const wrap = el('div', 'usection');
   const body = el('div', 'usection__body');
   body.append(...content);
-  const head = el('div', 'urow');
+  // The whole title row toggles it: a small chevron and the name, no button behind them.
+  const head = el('div', 'usection__head');
+  head.tabIndex = 0;
+  head.setAttribute('role', 'button');
+  head.setAttribute('aria-label', name.tip ?? name.words ?? name.icon ?? '');
   const draw = () => {
-    head.replaceChildren(pixelButton(name.tip ?? name.words ?? name.icon ?? '', { icon: open ? 'down' : 'right', words: undefined }, () => { open = !open; body.hidden = !open; onToggle?.(open); draw(); }), nameOf(name));
+    const { canvas, ctx } = pixelCanvas(5, 5, S);
+    drawRows(ctx, open ? CHEVRON_OPEN : CHEVRON_SHUT, 0, 0, C.ink);
+    head.setAttribute('aria-expanded', String(open));
+    head.replaceChildren(canvas, nameOf(name));
   };
+  const flip = () => { open = !open; body.hidden = !open; onToggle?.(open); draw(); };
+  head.addEventListener('click', flip);
+  head.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
   body.hidden = !open;
   draw();
   wrap.append(head, body);
@@ -787,6 +801,9 @@ export function menu(label: string, items: { icon: string; label: string; on: ()
 export function numberField(name: Name, value: number, change: (value: number) => void, options: { min?: number; max?: number; step?: number; width?: number } = {}): HTMLElement {
   const { min = 0, max = 100, step = 1, width = 40 } = options;
   const PER = 2;
+  // To the step's decimal places, so float noise (0.1 * 3) never shows or gets stored.
+  const places = (String(step).split('.')[1] ?? '').length;
+  const clean = (v: number) => Number(v.toFixed(places));
   const handleW = name.icon ? 13 : 8 + textWidth(caps(name.words ?? ''));
   const tip = name.tip ?? name.words ?? name.icon ?? '';
   const { canvas, ctx } = pixelCanvas(width, 14, S);
@@ -795,10 +812,10 @@ export function numberField(name: Name, value: number, change: (value: number) =
     panel(ctx, 0, 0, width, 13, C.paper, C.shadow);
     if (name.icon) drawRows(ctx, iconRows(name.icon), 2, 2, C.ink);
     else text(ctx, caps(name.words ?? ''), 4, 4, C.ink);
-    const n = String(value);
+    const n = String(clean(value));
     text(ctx, n, width - 4 - textWidth(n), 4, C.ink);
   };
-  const fit = (v: number) => Math.min(max, Math.max(min, Math.round(v / step) * step));
+  const fit = (v: number) => clean(Math.min(max, Math.max(min, Math.round(v / step) * step)));
   const set = (v: number) => { if (v === value) return; value = v; paint(); change(v); };
 
   const wrap = el('span', 'unumber');
@@ -814,7 +831,7 @@ export function numberField(name: Name, value: number, change: (value: number) =
   typed.style.left = `${handleW * S}px`;
   typed.setAttribute('aria-label', tip);
   typed.addEventListener('click', () => {
-    const input = Object.assign(el('input', 'unumber__input'), { type: 'number', value: String(value) });
+    const input = Object.assign(el('input', 'unumber__input'), { type: 'number', value: String(clean(value)) });
     input.style.left = `${handleW * S}px`;
     input.addEventListener('blur', () => { const v = Number(input.value); input.remove(); if (input.value !== '' && !Number.isNaN(v)) set(fit(v)); });
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = ''; input.blur(); } });

@@ -2,10 +2,10 @@
 // items the bare body standing, front and back; for faces the head of the view; for props and walls the rule-drawn picture
 // they were frozen from (and a wall's foot and height); for parts the layer as the rules made it.
 import { picture, sheet, type Img } from '../../engine/core/images.ts';
-import { BODY_WINDOW, drawCharacter, SPRITE_H, SPRITE_W, type Facing, type Item } from '../../engine/core/puppet.ts';
-import { STAND } from '../../engine/core/poses.ts';
-import { baseLook, FACE_REGIONS, headRows, viewsFor, wear, type FaceView } from '../../engine/character/base.ts';
-import { hexOf, PALETTE, type Cell } from '../../engine/core/palette.ts';
+import { BODY_WINDOW, BUILDS, drawCharacter, FACING_VIEWS, SPRITE_H, SPRITE_W, type Facing, type Item, type Look } from '../../engine/core/puppet.ts';
+import { AUTHORED, STAND } from '../../engine/core/poses.ts';
+import { baseLook, DEFAULT_FACE, FACE_REGIONS, facesFor, headFor, headRows, viewsFor, wear, type FaceView, type HeadShape, type NOSES } from '../../engine/character/base.ts';
+import { hexOf, PALETTE, type Cell, type PaletteKey } from '../../engine/core/palette.ts';
 import { artImages } from '../../engine/core/content.ts';
 import { cellForHex, freeze, gridsOf, type Art, type Grid } from '../../engine/core/stamp.ts';
 import { generatedViews, propKind, PROPS_FILE } from '../../engine/world/prop.ts';
@@ -36,6 +36,62 @@ const artUnder = (art: Art, img: Img) => {
 };
 /** Where an image of a tool's sheet is kept in its file: the path `withoutArt` names it by. */
 const pathOf = (file: string, name: string) => artImages(file).find((a) => a.name === name)?.path;
+
+/** A puppet's body type: build, frame, head shape and nose. The body workshop paints a sprite set per type. */
+export interface BodyType { build: string; frame: 'm' | 'f'; head: HeadShape; nose: (typeof NOSES)[number] }
+export const DEFAULT_TYPE: BodyType = { build: 'slim', frame: 'm', head: 'round', nose: 'small' };
+/** The puppet's bare body of a type, wearing nothing. */
+export function typeLook(t: BodyType, skin: PaletteKey = 'skinB'): Look {
+  const face = { ...DEFAULT_FACE, shape: t.head, nose: t.nose };
+  return { skin, build: BUILDS.find((b) => b.id === t.build), frame: t.frame, head: headFor(skin, t.head), faces: facesFor(skin, face), views: viewsFor(skin, face), items: [] };
+}
+/** What a body part's sprites are kept by: a head by its shape, a nose by its own, the torso by build and frame, a limb by build (`head-round`, `torso-slim-f`, `arm-slim`). */
+export const typeKey = (group: string, t: BodyType) => ({ head: t.head, nose: t.nose, torso: `${t.build}-${t.frame}` } as Record<string, string>)[group] ?? t.build;
+/** The body type a sprite's name keeps, the rest left as the default. */
+function typeOfName(group: string, key: string[]): BodyType {
+  if (group === 'head') return { ...DEFAULT_TYPE, head: key[0] as HeadShape };
+  if (group === 'nose') return { ...DEFAULT_TYPE, nose: key[0] as BodyType['nose'] };
+  return { ...DEFAULT_TYPE, build: key[0], frame: (key[1] as 'm' | 'f' | undefined) ?? DEFAULT_TYPE.frame };
+}
+
+/**
+ * For a body part sprite of the body workshop (`head-round-4`, `torso-slim-f-4`, `arm-slim-0-walk`): the five drawn views side by side, each the puppet faintly
+ * with that view's sprite of the part on it at `frame`, the painted view marked, so it shows how the views line up. Null for other images.
+ */
+export function partRow(sheet: string, img: Img, find: (name: string) => Img | undefined): { w: number; h: number; draw: (ctx: CanvasRenderingContext2D, frame: number) => void } | null {
+  // `head-round-4`, `torso-slim-f-4`, `arm-slim-0-walk`: the group, its type, the view and, for limbs, the clip.
+  const m = sheet === 'body-parts' ? img.name.match(/^([a-z]+)-([a-z]+(?:-[mf])?)-(\d)(?:-([a-z]+))?$/) : null;
+  if (!m) return null;
+  const [, group, key, view, clipName] = m;
+  const clip = clipName && Object.keys(AUTHORED).find((k) => k.toLowerCase() === clipName);
+  if (clipName && !clip) return null;
+  const { x: bx, y: by, w, h } = BODY_WINDOW, look = typeLook(typeOfName(group, key.split('-'))), painted = Number(view);
+  // The puppet's five drawn facings, as the parts are painted in.
+  const views = [...new Set(Object.values(FACING_VIEWS).map((f) => f.drawn))].sort((a, b) => a - b);
+  if (!views.includes(painted as never)) return null;
+  return { w: w * views.length, h, draw: (ctx, frame) => {
+    views.forEach((v, i) => {
+      const x0 = i * w;
+      if (v === painted) { ctx.fillStyle = 'rgb(0 0 0 / 0.08)'; ctx.fillRect(x0, 0, w, h); }
+      const body = drawCharacter(look, clip ? AUTHORED[clip].frames[frame % AUTHORED[clip].frames.length] : STAND, v as Facing);
+      ctx.globalAlpha = 0.35;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const c = body.get(x + bx, y + by);
+        if (c) { ctx.fillStyle = c; ctx.fillRect(x0 + x, y, 1, 1); }
+      }
+      ctx.globalAlpha = 1;
+      const part = find(`${group}-${key}-${v}${clipName ? `-${clipName}` : ''}`);
+      if (!part) return;
+      // A sprite is cut to what it draws; its data keeps where its top left lies in the body window.
+      const pic = picture(part, Math.min(frame, part.frames - 1));
+      const ax = typeof part.data.x === 'number' ? part.data.x : 0, ay = typeof part.data.y === 'number' ? part.data.y : 0;
+      for (let y = 0; y < part.h; y++) for (let x = 0; x < part.w; x++) {
+        const c = pic.get(x, y);
+        if (c && ax + x < w) { ctx.fillStyle = c; ctx.fillRect(x0 + ax + x, ay + y, 1, 1); }
+      }
+    });
+  } };
+}
 
 /** The onion skin and guides of an image of a sheet, or null for none. */
 export function underlayOf(sheet: string, img: Img): Underlay | null {

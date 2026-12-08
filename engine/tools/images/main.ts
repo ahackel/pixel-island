@@ -21,7 +21,7 @@ import {
   swatchGrid, textField, toast, toggle, viewTools, workspace, type Option,
 } from '../../ui/components.ts';
 import { C, EDITOR_COLORS, S } from '../../ui/theme.ts';
-import { underlayOf } from './underlay.ts';
+import { partRow, underlayOf } from './underlay.ts';
 import { TRIPLE_KEYS } from '../../engine/core/palette.ts';
 import { h01 } from '../../engine/world/faces.ts';
 import { roundBrush } from '../../shared/brush.ts';
@@ -341,6 +341,8 @@ function lift(img: Img, b: Box): void {
 function copySel(): void {
   const b = selOf(), img = current();
   if (b && img) clip = { w: b.w, h: b.h, px: lifted?.img === img ? lifted.px.slice() : region(img, b) };
+  // Paste can act now.
+  render();
 }
 /** Fills the selection with one slot (0 clears it). */
 function fillSel(v: number): void {
@@ -358,6 +360,18 @@ function paste(): void {
   lifted = { img, px: clip.px.slice(), under: img.px.slice() };
   stamp(img, sel, clip.px);
   tool = 'select';
+  changed();
+}
+/** Flips the selection's pixels in place, left to right (`across`) or top to bottom; they float after, as when moved. */
+function flipSel(across: boolean): void {
+  const b = selOf(), img = own();
+  if (!b || !img) return;
+  if (lifted?.img !== img) lift(img, b);
+  const from = lifted!.px, px = new Uint8Array(from.length);
+  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) px[y * b.w + x] = from[across ? y * b.w + b.w - 1 - x : (b.h - 1 - y) * b.w + x];
+  lifted!.px = px;
+  img.px.set(lifted!.under);
+  stamp(img, b, px);
   changed();
 }
 const deselect = () => { sel = lifted = null; render(); };
@@ -582,12 +596,21 @@ function stepTone(step: 1 | -1): void {
 }
 
 let playing = true;
+/** Under the canvas of a body part: its five views on the puppet, at the preview's frame. */
+const rowSlot = h('div', { class: 'imgview__row' });
 let timer = 0;
 function preview(img: Img): Node[] {
   const scale = Math.max(2, Math.min(8, Math.floor(96 / Math.max(img.w, img.h))));
   const holder = h('div', { style: 'line-height: 0' });
   let f = 0;
-  const show = () => holder.replaceChildren(thumb(img, scale, f));
+  const row = partRow(sheetName, img, (n) => shownOf(sheetName)[n]);
+  const show = () => {
+    holder.replaceChildren(thumb(img, scale, f));
+    if (!row) return rowSlot.replaceChildren();
+    const { canvas, ctx } = pixelCanvas(row.w, row.h, 4);
+    row.draw(ctx, f);
+    rowSlot.replaceChildren(canvas);
+  };
   show();
   clearInterval(timer);
   if (img.frames > 1 && playing) timer = window.setInterval(() => { f = (f + 1) % img.frames; show(); }, 1000 / Math.max(1, img.fps || 4));
@@ -661,16 +684,20 @@ function toolOptions(img: Img): Node[] {
   }
   if (tool === 'select') {
     const b = selOf();
-    const act = (en: string, de: string, icon: string, run: () => void, off = !b) => Object.assign(pixelButton(L(en, de), { icon, flat: true }, run), { disabled: off });
+    // Each a button of its own, greyed while it cannot act: most need a box, Paste something copied.
+    const act = (words: [string, string], tip: [string, string], icon: string, run: () => void, off = !b) =>
+      Object.assign(pixelButton(L(...tip), { icon, words: L(...words) }, run), { disabled: off });
     return [
       field({ words: L('Box', 'Feld') }, words(b ? `${b.x}, ${b.y}  ${b.w}×${b.h}` : '—')),
-      h('span', { class: 'urow' },
-        act('Copy (⌘C)', 'Kopieren (⌘C)', 'copy', copySel),
-        act('Cut (⌘X)', 'Ausschneiden (⌘X)', 'scissors', () => { copySel(); fillSel(0); }),
-        act('Paste (⌘V)', 'Einfügen (⌘V)', 'plus', paste, !clip),
-        act('Clear (Delete)', 'Leeren (Entf)', 'trash', () => fillSel(0)),
-        act('Fill with the colour', 'Mit der Farbe füllen', 'bucket', () => fillSel(clear ? 0 : slotOf(edit(), ink))),
-        act('Let go (Esc)', 'Loslassen (Esc)', 'close', deselect)),
+      h('div', { class: 'urow', style: 'flex-wrap: wrap' },
+        act(['Copy', 'Kopieren'], ['Copy (⌘C)', 'Kopieren (⌘C)'], 'copy', copySel),
+        act(['Cut', 'Ausschneiden'], ['Cut (⌘X)', 'Ausschneiden (⌘X)'], 'scissors', () => { copySel(); fillSel(0); }),
+        act(['Paste', 'Einfügen'], ['Paste (⌘V)', 'Einfügen (⌘V)'], 'plus', paste, !clip),
+        act(['Clear', 'Leeren'], ['Clear (Delete)', 'Leeren (Entf)'], 'trash', () => fillSel(0)),
+        act(['Fill', 'Füllen'], ['Fill with the colour', 'Mit der Farbe füllen'], 'bucket', () => fillSel(clear ? 0 : slotOf(edit(), ink))),
+        act(['Flip', 'Spiegeln'], ['Flip left to right', 'Links und rechts tauschen'], 'flip', () => flipSel(true)),
+        act(['Flip', 'Spiegeln'], ['Flip top to bottom', 'Oben und unten tauschen'], 'flipv', () => flipSel(false)),
+        act(['Let go', 'Loslassen'], ['Let go (Esc)', 'Loslassen (Esc)'], 'close', deselect)),
       h('p', { class: 'opts__tip' }, L('Drag a box, then drag inside it to move its pixels. A paste lands at the box, across images too.', 'Ein Feld aufziehen, dann darin ziehen, um seine Pixel zu verschieben. Eingefügt wird am Feld, auch in anderen Bildern.')),
     ];
   }
@@ -745,7 +772,7 @@ function render(): void {
   const paintable = !ink.hex ? false : ink.name ? colorOfName(edit().palette, ink.name) !== null : edit().colors.some((c, i) => i && sameColor(c, ink));
   if (!paintable) ink = { ...(img.colors[1] ?? { hex: '#000000' }) };
   renderInspector(img);
-  renderCanvas = () => scroller.replaceChildren(h('div', { class: 'imgview__pair' }, canvasOf(current()!), prefs.tiled ? tiled(current()!) : ''));
+  renderCanvas = () => scroller.replaceChildren(h('div', { class: 'imgview__pair' }, canvasOf(current()!), prefs.tiled ? tiled(current()!) : ''), rowSlot);
   renderCanvas();
   paletteSlot.replaceChildren(palette());
   // The canvas starts below the palette, however tall the sheet's palette makes it.

@@ -12,4 +12,6 @@
 @media (max-width: 699px) { .uwork:has(> .imgview) { height: 70vh; } }
 /* The canvas and, when asked, the image repeated as a texture beside it. */
 .imgview__pair { display: flex; align-items: flex-start; gap: 24px; }
+.imgview__row { line-height: 0; }
+.imgview__row:not(:empty) { margin-top: 24px; }
 .imgview__tiled { display: flex; align-items: flex-start; gap: 8px; }

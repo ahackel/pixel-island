@@ -292,7 +292,15 @@ function posedMesh(pose: Pose, angle: number, shape: BodyShape, sides: number) {
   });
   // Towards the viewer, along the line of sight: points along it land on the same pixel.
   const toViewer = unit([0, down, 1]);
-  return { mesh, screen, normals, faceNormal, front: faceNormal.map((n) => dot(n, toViewer) > 0), toViewer };
+  // The arm and the leg behind the body, as the puppet tells them: a shoulder further than the chest, a hip further than the hips.
+  // A hair's difference is rounding (seen straight from behind, both shoulders are as far as the chest), not behind.
+  const depth = (p: V) => view([p[0] * shape.spread, p[1], p[2]])[2];
+  const behind = (p: V, of: V) => depth(p) < depth(of) - 0.01;
+  const far = new Set<Bone>((['L', 'R'] as const).flatMap((s): Bone[] => [
+    ...(behind(pose[`shoulder${s}`], pose.chest) ? [`upperArm${s}`, `forearm${s}`] as const : []),
+    ...(behind(pose[`hip${s}`], pose.hips) ? [`thigh${s}`, `shin${s}`, `foot${s}`] as const : []),
+  ]));
+  return { mesh, screen, normals, faceNormal, front: faceNormal.map((n) => dot(n, toViewer) > 0), toViewer, far };
 }
 
 /** Where a bone's origin is drawn on the sprite (x, y), posed and seen from `angle`: the neck for 'head', the hips for 'pelvis'. */
@@ -344,8 +352,8 @@ function wearOf(shape: BodyShape): (part: number, y: number) => number {
  * faces the light (-1 to 1) and its part. Normals are blended across faces (`smooth`) or one per face.
  */
 function rasterise(pose: Pose, angle: number, shape: BodyShape, sides: number, smooth: boolean, only: Set<BodyPart> | undefined, scale: number,
-  area: { x: number; y: number; w: number; h: number }, put: (at: number, lit: number, part: number, depth: number) => void): void {
-  const { mesh, screen, normals, faceNormal, front, toViewer } = posedMesh(pose, angle, shape, sides);
+  area: { x: number; y: number; w: number; h: number }, put: (at: number, lit: number, part: number, depth: number, far: boolean, tri: number, w0: number, w1: number, w2: number) => void): void {
+  const { mesh, screen, normals, faceNormal, front, toViewer, far } = posedMesh(pose, angle, shape, sides);
   const HAIR = BODY_PARTS.indexOf('hair');
   const wear = wearOf(shape);
   const light = lightOf(shape);
@@ -379,7 +387,8 @@ function rasterise(pose: Pose, angle: number, shape: BodyShape, sides: number, s
       // Hair shades in clumps, the curls' own light and shade, fixed to where they are on the hair so they move with it.
       // Dark hair: mostly in its two darker tones, the light only on the curls that catch it most.
       const lit = dot(n, light) + (part === HAIR ? (noise([Math.abs(bind[0]), bind[1], bind[2]], 7, 0.9) - 0.5) * 0.7 - 0.32 : 0);
-      put(at, lit, wear(part, bind[1]), d);
+      // A leg's top ring hangs half on the pelvis: either bone being far makes it far.
+      put(at, lit, wear(part, bind[1]), d, far.has(mesh.verts[i].a) || far.has(mesh.verts[i].b), t, w0, w1, w2);
     }
   });
 }
@@ -405,8 +414,9 @@ export function drawMeshBody(pose: Pose, angle: number, shape: BodyShape = DEFAU
   const depth = new Float32Array(N).fill(-Infinity);
   const shown = (p: BodyPart) => !only || only.has(p);
   const replaced = new Set(sprites.flatMap((s) => s.parts));
-  rasterise(pose, angle, shape, sides, smooth, new Set(BODY_PARTS.filter((p) => shown(p) && !replaced.has(p))), 1, all, (at, lit, part, d) => {
-    out.tone[at] = lit > shape.light.lit ? 3 : lit > shape.light.shade ? 2 : 1;
+  rasterise(pose, angle, shape, sides, smooth, new Set(BODY_PARTS.filter((p) => shown(p) && !replaced.has(p))), 1, all, (at, lit, part, d, far) => {
+    // The arm or leg behind is all in shade, as the puppet draws it.
+    out.tone[at] = far ? 1 : lit > shape.light.lit ? 3 : lit > shape.light.shade ? 2 : 1;
     out.part[at] = part;
     depth[at] = d;
   });
@@ -446,6 +456,25 @@ export function meshShading(pose: Pose, angle: number, shape: BodyShape, sides: 
   const lit = new Float32Array(Math.round(area.w * scale) * Math.round(area.h * scale)).fill(NaN);
   rasterise(pose, angle, shape, sides, true, undefined, scale, area, (at, l) => { lit[at] = l; });
   return lit;
+}
+
+/**
+ * Where each sprite pixel of `only` drawn in shape `to` lies on the same body drawn in shape `from`, same pose and angle: the
+ * same point of the same triangle, as sprite x and y (pairs, NaN where `to` draws nothing). Shapes differ in sizes only, so
+ * their meshes share triangles, and a sprite painted on one body can be carried onto another (the workshop's derive).
+ */
+export function meshWarp(pose: Pose, angle: number, from: BodyShape, to: BodyShape, only: Set<BodyPart>, sides = 8): Float32Array {
+  const src = posedMesh(pose, angle, from, sides), dst = posedMesh(pose, angle, to, sides).mesh;
+  const out = new Float32Array(SPRITE_W * SPRITE_H * 2).fill(NaN);
+  rasterise(pose, angle, to, sides, true, only, 1, { x: 0, y: 0, w: SPRITE_W, h: SPRITE_H }, (at, _l, _p, _d, _f, t, w0, w1, w2) => {
+    const [i, j, k, part] = dst.tris[t];
+    // A part left out of one shape (a nose of 0) moves the triangles after it: those are not the same triangle.
+    if (src.mesh.tris[t]?.[3] !== part) return;
+    const S = src.screen;
+    out[at * 2] = w0 * S[i][0] + w1 * S[j][0] + w2 * S[k][0];
+    out[at * 2 + 1] = w0 * S[i][1] + w1 * S[j][1] + w2 * S[k][1];
+  });
+  return out;
 }
 
 /** The angle the puppet's facing is seen from, for `drawMeshBody`. */
