@@ -1,7 +1,6 @@
 // Seeds the engine's `hair` sheet (engine/character/images/hair.png, read by engine/character/hair-sheet.ts) with every
-// hairstyle as the rules draw it, to be painted over: an image per style, head shape and drawn view, in grey (HAIR_KEY) where
-// the style is in its hair colour. A head shape other than the round one gets the round head's hair refitted to its skull
-// (base.ts headItemFor), the start for retouching. Images the sheet already has are kept, so nothing painted is overwritten.
+// hairstyle as the rules draw it on the round head, to be painted over: an image per style and drawn view, in grey (HAIR_KEY)
+// where the style is in its hair colour. Images the sheet already has are kept, so nothing painted is overwritten.
 // Usage: node scripts/hair-seed.mjs
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -26,20 +25,19 @@ if (existsSync(png)) {
 } else writeSheetFiles(dir, 'hair', 'game', [imgFromRows('hair-placeholder', 'game', [['a']], { a: 'grey' })]);
 
 const { CATALOG } = await load('engine/character/catalog.ts');
-const { HAIR_STYLES, HEAD_SHAPES, headItemFor } = await load('engine/character/base.ts');
+const { HAIR_STYLES } = await load('engine/character/base.ts');
 const { HAIR_KEY, HAIR_VIEWS } = await load('engine/character/hair-sheet.ts');
 
 const styles = [...HAIR_STYLES.map((s) => [s.id, s.make('hairBrown')]), ...CATALOG.filter((e) => e.slot === 'hair').map((e) => [e.id, e.item])];
 let added = 0;
-for (const [id, round] of styles) for (const head of HEAD_SHAPES) {
-  const item = headItemFor(round, 'skinB', head);
+for (const [id, item] of styles) {
   const stamps = [
     [0, '', item.head?.front], [0, '-back', item.headBehind?.front], [3, '', item.head?.back], [3, '-back', item.headBehind?.back],
     ...Object.entries(HAIR_VIEWS).flatMap(([v, k]) => [[v, '', item.views?.[k]?.head], [v, '-back', item.views?.[k]?.behind]]),
     ...[[0, 0], [3, 3], [7, 'E']].flatMap(([v, k]) => [[v, '-left', item.left?.[k]?.head], [v, '-left-back', item.left?.[k]?.behind]]),
   ];
   for (const [view, kind, stamp] of stamps) {
-    const name = `hair-${id}-${head}-${view}${kind}`;
+    const name = `hair-${id}-${view}${kind}`;
     if (!stamp || !stamp.some((row) => row.some(Boolean)) || images[name]) continue;
     // The hair's own colour becomes grey; anything else it has (a band) keeps its colour.
     const legend = {}, chars = new Map();
@@ -50,7 +48,7 @@ for (const [id, round] of styles) for (const head of HEAD_SHAPES) {
       return chars.get(n);
     }).join(''));
     const img = imgFromRows(name, 'game', [rows], legend);
-    if (view === 0 && !kind) img.data = { name: round.name };
+    if (view === 0 && !kind) img.data = { name: item.name };
     images[name] = img;
     added++;
   }

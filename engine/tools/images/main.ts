@@ -772,13 +772,14 @@ function stepFrame(by: number): void {
   render();
 }
 function preview(img: Img): Node[] {
-  const scale = Math.max(2, Math.min(8, Math.floor(96 / Math.max(img.w, img.h))));
+  const tight = FIXED.has(sheetName) ? img : cropped(img);
+  const scale = Math.max(2, Math.min(8, Math.floor(96 / Math.max(tight.w, tight.h))));
   const holder = h('div', { style: 'line-height: 0' });
   const row = partRow(sheetName, img, shownOf(sheetName));
   frames = Math.max(img.frames, row?.frames ?? 1);
   frame %= frames;
   const show = () => {
-    holder.replaceChildren(thumb(img, scale, frame % img.frames));
+    holder.replaceChildren(thumb(tight, scale, frame % img.frames)); // as saved: without the margin to paint into
     if (!row) return rowSlot.replaceChildren();
     const { canvas, ctx } = pixelCanvas(row.w, row.h, 4);
     row.draw(ctx, frame);

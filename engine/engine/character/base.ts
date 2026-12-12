@@ -1148,7 +1148,7 @@ export const UNDERTOP: Item = {
 };
 
 export function baseLook(skin: PaletteKey = 'skinB', hair: PaletteKey = 'hairBrown'): Look {
-  return { skin, head: headFor(skin), faces: facesFor(skin), items: [UNDERSHORTS, paintedHair('short', 'round', hair) ?? shortHair(hair)] };
+  return { skin, head: headFor(skin), faces: facesFor(skin), items: [UNDERSHORTS, paintedHair('short', hair) ?? shortHair(hair)] };
 }
 
 /** Puts items on a look, one per slot: a new item replaces whatever was in its slot. */

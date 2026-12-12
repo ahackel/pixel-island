@@ -138,12 +138,9 @@ const inHairColor = (entry: Entry, color: PaletteKey): Item =>
 /** The hair on the character's head shape: painted (hair-sheet.ts) for that shape, else the round head's fitted to it. */
 function hairItem(source: State): Item | null {
   if (!source.hair) return null;
-  const shape = source.face.shape ?? 'round';
-  const own = paintedHair(source.hair, shape, source.hairColor);
-  if (own) return own;
   const style = HAIR_STYLES.find((s) => s.id === source.hair), entry = entryById(source.hair);
-  const round = paintedHair(source.hair, 'round', source.hairColor) ?? style?.make(source.hairColor) ?? (entry && inHairColor(entry, source.hairColor));
-  return round ? headItemFor(round, source.skin, shape) : null;
+  const round = paintedHair(source.hair, source.hairColor) ?? style?.make(source.hairColor) ?? (entry && inHairColor(entry, source.hairColor));
+  return round ? headItemFor(round, source.skin, source.face.shape ?? 'round') : null;
 }
 
 function wornItem(source: State, slot: WornSlot): Item | null {

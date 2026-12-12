@@ -1,5 +1,6 @@
 // Hairstyles painted by hand: the `hair` sheet (images/hair.png), painted in grey and drawn in a character's hair colour.
-// An image `hair-<style>-<head>-<view>` per head shape and drawn view (0, 3, 4, 6, 7), each the head frame's size
+// An image `hair-<style>-<view>` per drawn view (0, 3, 4, 6, 7) for the round head (another head shape's is refitted from it,
+// base.ts headItemFor), each the head frame's size
 // (puppet.ts HEAD_FRAME) round its pivot, the head's anchor (HEAD_FRAME ax, ay), so it lies on the head as the puppet lays hair; `-back` adds what hangs behind the body there, and
 // `-left` (views 0, 3, 7) an uneven style seen from the left. The style is a hair id (base.ts HAIR_STYLES, catalog.ts).
 // No glob, so scripts can read it under plain Node (with scripts/hooks.mjs).
@@ -16,16 +17,16 @@ export const HAIR_KEY: PaletteKey = 'grey';
 export const HAIR_VIEWS = { 4: 'S', 6: 'N', 7: 'E' } as const;
 
 const cache = new Map<string, Item | null>();
-/** A painted hairstyle for a head shape in a colour; undefined when that head shape has none painted. */
-export function paintedHair(style: string, head: string, color: PaletteKey): Item | undefined {
-  const id = `${style}|${head}|${color}`;
-  if (!cache.has(id)) cache.set(id, build(style, head, color));
+/** A painted hairstyle for the round head in a colour; undefined when it is not painted. */
+export function paintedHair(style: string, color: PaletteKey): Item | undefined {
+  const id = `${style}|${color}`;
+  if (!cache.has(id)) cache.set(id, build(style, color));
   return cache.get(id) ?? undefined;
 }
 
-function build(style: string, head: string, color: PaletteKey): Item | null {
+function build(style: string, color: PaletteKey): Item | null {
   const stamp = (view: number, kind = ''): Stamp | undefined => {
-    const img = HAIR.images[`hair-${style}-${head}-${view}${kind}`];
+    const img = HAIR.images[`hair-${style}-${view}${kind}`];
     return img && names(framed(img, HEAD_FRAME.w, HEAD_FRAME.h, { x: HEAD_FRAME.ax, y: HEAD_FRAME.ay })).map((row) => row.map((n) => {
       const c = n ? cellOfName(n) : null;
       return c && c.key === HAIR_KEY ? { ...c, key: color } : c;
@@ -39,7 +40,7 @@ function build(style: string, head: string, color: PaletteKey): Item | null {
     const h = stamp(view, kind), behind = stamp(view, `${kind}-back`);
     return h && { head: h, ...(behind ? { behind } : {}) };
   };
-  const name = HAIR.images[`hair-${style}-${head}-0`].data.name;
+  const name = HAIR.images[`hair-${style}-0`].data.name;
   const item: Item = { name: typeof name === 'string' ? name : style, slot: 'hair', head: { front, back } };
   const bf = stamp(0, '-back'), bb = stamp(3, '-back');
   if (bf || bb) item.headBehind = { front: bf ?? blank(), back: bb ?? blank() };

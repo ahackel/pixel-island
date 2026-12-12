@@ -7,7 +7,7 @@ import { readLocal } from '../../shared/files.ts';
 
 import { DEFAULT_TYPE, drawBody, PIECES, SPRITES, spriteTopLeft, typeLook, type BodyType } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
-import { baseLook, DEFAULT_FACE, FACE_REGIONS, HEAD_SHAPES, headFor, headRows, viewsFor, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
+import { baseLook, FACE_REGIONS, HEAD_SHAPES, headRows, viewsFor, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
 import { hexOf, PALETTE, type Cell, type PaletteKey } from '../../engine/core/palette.ts';
 import { artImages } from '../../engine/core/content.ts';
 import { cellForHex, freeze, gridsOf, type Art, type Grid } from '../../engine/core/stamp.ts';
@@ -134,13 +134,18 @@ export function underlayOf(sheet: string, img: Img): Underlay | null {
       }
     } }, img, full);
   }
-  // A painted hairstyle (hair-sheet.ts): the bald head of its shape and view, as the puppet lays hair on it.
-  const hair = sheet === 'hair' ? img.name.match(/^hair-.+-([a-z]+)-(\d)(?:-left)?(?:-back)?$/) : null;
-  if (hair && (HEAD_SHAPES as readonly string[]).includes(hair[1])) {
-    const shape = hair[1] as HeadShape, view = Number(hair[2]), head = headFor('skinB', shape), views = viewsFor('skinB', { ...DEFAULT_FACE, shape });
-    const stamp = view === 0 ? head.front : view === 3 ? head.back : view === 7 ? views.E!.head : views.S!.head;
+  // A painted hairstyle (hair-sheet.ts): the bald body of its view as the game draws it, from the body sprites, under it.
+  const hair = sheet === 'hair' ? img.name.match(/^hair-.+-(\d)(-left)?(?:-back)?$/) : null;
+  if (hair) {
+    const view = Number(hair[1]), left = !!hair[2];
+    const at = bodyUnderHair((left ? LEFT_FACING[view] : view) as Facing, left);
     const full = framed(img, HEAD_FRAME.w, HEAD_FRAME.h, { x: HEAD_FRAME.ax, y: HEAD_FRAME.ay });
-    return moved({ alpha: 0.6, draw: gridUnder([stamp], full) }, img, full);
+    return at && moved({ alpha: 0.6, draw: (ctx, x0) => {
+      for (let y = 0; y < full.h; y++) for (let x = 0; x < full.w; x++) {
+        const c = at(x, y);
+        if (c) { ctx.fillStyle = c; ctx.fillRect(x0 + x, y, 1, 1); }
+      }
+    } }, img, full);
   }
   const m = sheet === 'faces' ? img.name.match(/^(eyes|mouths|brows|glasses)-(diagonal|front|side)\b/) : null;
   if (m) {
@@ -198,6 +203,28 @@ export function referenceFrame(facing: Facing): ((x: number, y: number) => strin
   if (!img || img.frames < 8) return null;
   const p = picture(img, facing);
   return (x, y) => (x >= 0 && y >= 0 && x < p.w && y < p.h ? p.get(x, y) : null);
+}
+
+/**
+ * The bald body of the default type standing in a facing, drawn from the body sprites as the game draws it, as a lookup in a
+ * hair image's head frame: found by drawing it once more wearing hair of one pixel at the head's anchor. A `left` image is
+ * painted as its right-hand twin, so the body is mirrored back.
+ */
+function bodyUnderHair(facing: Facing, left: boolean): ((x: number, y: number) => string | null) | null {
+  const look = typeLook(DEFAULT_TYPE);
+  const stamp = () => Array.from({ length: HEAD_FRAME.h }, (_, y) => Array.from({ length: HEAD_FRAME.w }, (_, x) =>
+    (x === HEAD_FRAME.ax && y === HEAD_FRAME.ay ? { key: 'white' as PaletteKey, shade: false } : null)));
+  const own = () => ({ head: stamp() });
+  const probe: Item = { name: 'probe', slot: 'hair', head: { front: stamp(), back: stamp() },
+    views: { S: own(), N: own(), E: own() }, left: { 0: own(), 3: own(), E: own() } };
+  const draw = (l: typeof look) => {
+    const s = drawBody(l, STAND, facing, {}, 'idle', 0, { on: true });
+    return left ? s.mirrored() : s;
+  };
+  const bare = draw(look), marked = draw({ ...look, items: [probe] });
+  for (let y = 0; y < SPRITE_H; y++) for (let x = 0; x < SPRITE_W; x++) if (bare.get(x, y) !== marked.get(x, y))
+    return (fx, fy) => bare.get(fx + x - HEAD_FRAME.ax, fy + y - HEAD_FRAME.ay);
+  return null;
 }
 
 /** The facing each layer is seen in; a left-hand stamp (`left.*`) is that facing drawn as its right-hand twin and mirrored. */
