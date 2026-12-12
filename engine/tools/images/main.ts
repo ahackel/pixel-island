@@ -25,6 +25,8 @@ import { partRow, underlayOf } from './underlay.ts';
 import { TRIPLE_KEYS } from '../../engine/core/palette.ts';
 import { h01 } from '../../engine/world/faces.ts';
 import { roundBrush } from '../../shared/brush.ts';
+import { BUILDS } from '../../engine/core/puppet.ts';
+import { HEAD_SHAPES } from '../../engine/character/base.ts';
 
 setEditorColors(EDITOR_COLORS);
 const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
@@ -70,7 +72,7 @@ const shownOf = (sheet: string): Record<string, Img> => ({ ...engineImages[sheet
 // ---- what is picked, and undo ----
 
 const PREFS = 'pixel-images-ui';
-let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean } } = {};
+let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; beside?: number | 'none' | null; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean } } = {};
 try { prefs = JSON.parse(localStorage.getItem(PREFS) ?? '{}'); } catch { /* none */ }
 const keepPrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch { /* not kept */ } };
 
@@ -379,56 +381,110 @@ function flipSel(across: boolean): void {
 }
 const deselect = () => { sel = lifted = null; render(); };
 
-/** Screen pixels per image pixel: as large as fits, or the zoom chosen. */
-const cellSize = (img: Img) => zoom || Math.max(4, Math.min(32, Math.floor(560 / Math.max(img.w * img.frames, img.h * 1.5))));
+/** Screen pixels per image pixel for images laid side by side (variants a frame each): as large as they all fit, or the zoom chosen. */
+const cellSize = (imgs: Img[]) => zoom || Math.max(4, Math.min(32, Math.floor(560 / Math.max(imgs.reduce((s, i) => s + i.w * (oneFrame(imgs) ? 1 : i.frames), 0), Math.max(...imgs.map((i) => i.h)) * 1.5))));
 const setZoom = (z: number) => { zoom = prefs.zoom = z; keepPrefs(); render(); };
+/** The zoom a pinch has reached between whole sizes. */
+let zoomFloat = 0;
+/** Zooms by a factor round a point on screen, the pixel under it staying where it is. */
+function zoomBy(f: number, x: number, y: number): void {
+  const img = current();
+  if (!img) return;
+  const was = cellSize(besides(img));
+  if (Math.round(zoomFloat) !== was) zoomFloat = was;
+  zoomFloat = Math.max(2, Math.min(48, zoomFloat * f));
+  const z = Math.round(zoomFloat);
+  if (z === was) return;
+  const r = scroller.getBoundingClientRect(), k = z / was;
+  const left = (scroller.scrollLeft + x - r.left) * k - (x - r.left), top = (scroller.scrollTop + y - r.top) * k - (y - r.top);
+  setZoom(z);
+  scroller.scrollLeft = left;
+  scroller.scrollTop = top;
+}
+// A trackpad pinch comes as scrolling with Ctrl held.
+scroller.addEventListener('wheel', (e) => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  zoomBy(Math.exp(-e.deltaY * (e.deltaMode ? 16 : 1) * 0.01), e.clientX, e.clientY);
+}, { passive: false });
+// Two fingers pinch: caught before the canvas sees them, the first finger's stroke undone; no finger paints until all are lifted.
+const touches = new Map<number, P>();
+let pinchDist = 0;
+const spread = () => { const [a, b] = [...touches.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+scroller.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'touch') return;
+  touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (touches.size < 2) return;
+  e.stopPropagation();
+  if (!pinchDist) undo.revert();
+  pinchDist = spread();
+}, true);
+scroller.addEventListener('pointermove', (e) => {
+  if (!touches.has(e.pointerId)) return;
+  touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (!pinchDist) return;
+  e.stopPropagation();
+  if (touches.size < 2) return;
+  const [a, b] = [...touches.values()], d = spread();
+  zoomBy(d / pinchDist, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+  pinchDist = d;
+}, true);
+for (const type of ['pointerup', 'pointercancel']) scroller.addEventListener(type, (e) => {
+  if (!touches.delete((e as PointerEvent).pointerId)) return;
+  if (pinchDist) e.stopPropagation();
+  if (!touches.size) pinchDist = 0;
+}, true);
 
-function canvasOf(img: Img): HTMLElement {
+/**
+ * An image's frames side by side to paint, or the frame `only`; `of` is its name tag when it lies among its
+ * variants. Pointer and drawing work in the whole strip's pixels, `left` of them off the canvas.
+ */
+function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLElement {
   const stride = img.w * img.frames;
-  const cell = cellSize(img);
+  const fs = only === undefined ? [...Array(img.frames).keys()] : [only], left = fs[0] * img.w, vw = fs.length * img.w;
   const wrap = h('div', { class: 'imgview__canvas' });
-  const { canvas, ctx } = pixelCanvas(stride, img.h, cell);
+  const { canvas, ctx } = pixelCanvas(vw, img.h, cell);
   // Each pixel shows a 2×2 checker where it is empty, so an empty pixel reads as one.
   canvas.style.background = `repeating-conic-gradient(${C.track} 0 25%, ${C.paper} 0 50%) 0 0 / ${cell}px ${cell}px`;
   const under = underlayOf(sheetName, img);
-  const grid = h('canvas', { width: String(stride * cell), height: String(img.h * cell), style: 'position:absolute;left:0;top:0;pointer-events:none' });
+  const grid = h('canvas', { width: String(vw * cell), height: String(img.h * cell), style: 'position:absolute;left:0;top:0;pointer-events:none' });
   const g = grid.getContext('2d')!;
   g.fillStyle = '#0000001a';
   if (prefs.grid !== false && cell >= 8) {
-    for (let x = 1; x < stride; x++) g.fillRect(x * cell, 0, 1, grid.height);
+    for (let x = 1; x < vw; x++) g.fillRect(x * cell, 0, 1, grid.height);
     for (let y = 1; y < img.h; y++) g.fillRect(0, y * cell, grid.width, 1);
   }
   g.fillStyle = C.ink;
-  for (let f = 1; f < img.frames; f++) g.fillRect(f * img.w * cell - 1, 0, 2, grid.height);
+  for (const f of fs) if (f * img.w > left) g.fillRect((f * img.w - left) * cell - 1, 0, 2, grid.height);
   g.lineWidth = Math.max(1, cell / 6);
-  for (const l of prefs.under === false ? [] : under?.guides ?? []) for (let f = 0; f < img.frames; f++) {
+  for (const l of prefs.under === false ? [] : under?.guides ?? []) for (const f of fs) {
     g.strokeStyle = l.color;
     g.beginPath();
-    g.moveTo((f * img.w + l.x0 + 0.5) * cell, (l.y0 + 0.5) * cell);
-    g.lineTo((f * img.w + l.x1 + 0.5) * cell, (l.y1 + 0.5) * cell);
+    g.moveTo((f * img.w - left + l.x0 + 0.5) * cell, (l.y0 + 0.5) * cell);
+    g.lineTo((f * img.w - left + l.x1 + 0.5) * cell, (l.y1 + 0.5) * cell);
     g.stroke();
   }
   for (const [n, p] of Object.entries(img.points)) {
     g.strokeStyle = n === 'foot' ? '#d9412b' : '#2f3b6e';
     g.lineWidth = 2;
-    for (let f = 0; f < img.frames; f++) g.strokeRect((f * img.w + p.x) * cell + 1, p.y * cell + 1, cell - 2, cell - 2);
+    for (const f of fs) g.strokeRect((f * img.w - left + p.x) * cell + 1, p.y * cell + 1, cell - 2, cell - 2);
   }
   if (prefs.mirror) {
     g.fillStyle = '#3a7bd588';
-    for (let f = 0; f < img.frames; f++) g.fillRect((f * img.w + img.w / 2) * cell - 1, 0, 2, grid.height);
+    for (const f of fs) g.fillRect((f * img.w - left + img.w / 2) * cell - 1, 0, 2, grid.height);
   }
   const redraw = () => {
-    ctx.clearRect(0, 0, stride, img.h);
-    if (under?.draw && prefs.under !== false) { ctx.globalAlpha = under.alpha ?? 0.3; for (let f = 0; f < img.frames; f++) under.draw(ctx, f * img.w, f); ctx.globalAlpha = 1; }
+    ctx.clearRect(0, 0, vw, img.h);
+    if (under?.draw && prefs.under !== false) { ctx.globalAlpha = under.alpha ?? 0.3; for (const f of fs) under.draw(ctx, f * img.w - left, f); ctx.globalAlpha = 1; }
     const v = variantOf(img), [dx, dy] = v ? offsetOf(img, v) : [0, 0];
     /** Every frame of `src` laid on the canvas `ox`, `oy` along, each pixel's colour through `paint`. */
     const lay = (src: Img, ox: number, oy: number, paint: (hex: string) => string) => {
       const sw = src.w * src.frames;
-      for (let f = 0; f < img.frames; f++) for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) {
+      for (const f of fs) for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) {
         const i = src.px[y * sw + (f % src.frames) * src.w + x], X = x + ox, Y = y + oy;
         if (!i || X < 0 || Y < 0 || X >= img.w || Y >= img.h) continue;
         ctx.fillStyle = paint(hexOfColor(src.palette, src.colors[i] ?? { hex: '#ff00ff' }));
-        ctx.fillRect(f * img.w + X, Y, 1, 1);
+        ctx.fillRect(f * img.w - left + X, Y, 1, 1);
       }
     };
     if (flipped && v) return lay(v, dx, dy, (hex) => hex);
@@ -440,27 +496,27 @@ function canvasOf(img: Img): HTMLElement {
   const brushAt = ([px, py]: P): P[] => (brushed() ? roundBrush(prefs.size ?? 1) : [[0, 0]]).flatMap(([dx, dy]) => twins([px + dx, py + dy]));
   /** The pixel under the pointer, where the brush is shown. */
   let hover: P | null = null;
-  const box = h('canvas', { width: String(stride * cell), height: String(img.h * cell), style: 'position:absolute;left:0;top:0;pointer-events:none' });
+  const box = h('canvas', { width: String(vw * cell), height: String(img.h * cell), style: 'position:absolute;left:0;top:0;pointer-events:none' });
   const bx = box.getContext('2d')!;
   const drawSel = () => {
     bx.clearRect(0, 0, box.width, box.height);
     if (hover && brushed()) {
       bx.fillStyle = '#ffffff66';
-      for (const [x, y] of brushAt(hover)) if (inside([x, y])) bx.fillRect(x * cell, y * cell, cell, cell);
+      for (const [x, y] of brushAt(hover)) if (inside([x, y])) bx.fillRect((x - left) * cell, y * cell, cell, cell);
     }
-    const b = selOf();
+    const b = sel?.of === `${sheetName}/${img.name}` ? sel : null;
     if (!b) return;
     for (const [color, dash] of [['#ffffff', 0], ['#000000', 4]] as const) {
       bx.strokeStyle = color;
       bx.lineWidth = 2;
       bx.setLineDash([4, 4]);
       bx.lineDashOffset = dash;
-      bx.strokeRect(b.x * cell + 1, b.y * cell + 1, b.w * cell - 2, b.h * cell - 2);
+      bx.strokeRect((b.x - left) * cell + 1, b.y * cell + 1, b.w * cell - 2, b.h * cell - 2);
     }
   };
   drawSel();
-  const at = (e: PointerEvent): P => { const r = canvas.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * stride), Math.floor((e.clientY - r.top) / r.height * img.h)]; };
-  const inside = ([x, y]: P) => x >= 0 && y >= 0 && x < stride && y < img.h;
+  const at = (e: PointerEvent): P => { const r = canvas.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * vw) + left, Math.floor((e.clientY - r.top) / r.height * img.h)]; };
+  const inside = ([x, y]: P) => x >= left && y >= 0 && x < left + vw && y < img.h;
   /** A pixel and, while mirroring, its twin across the middle of its frame. */
   const twins = ([x, y]: P): P[] => {
     if (!prefs.mirror) return [[x, y]];
@@ -473,10 +529,16 @@ function canvasOf(img: Img): HTMLElement {
   let from: P | null = null, last: P = [0, 0], base: Uint8Array | null = null;
   /** Dragging with the select tool: a new box, or the selected pixels by the offset they were grabbed at. */
   let picking: { grab: P | null } | null = null;
-  const clamp = ([x, y]: P): P => [Math.max(0, Math.min(stride - 1, x)), Math.max(0, Math.min(img.h - 1, y))];
+  const clamp = ([x, y]: P): P => [Math.max(left, Math.min(left + vw - 1, x)), Math.max(0, Math.min(img.h - 1, y))];
   canvas.addEventListener('pointerdown', (e) => {
     const p = at(e);
     if (!inside(p)) return;
+    // Painting a variant beside the open image opens it (Alt only picks its colour).
+    if (img.name !== imageName && !e.altKey) {
+      imageName = prefs.image = img.name;
+      keepPrefs();
+      if (tool === 'settings') return render();
+    }
     if (tool === 'select' && !e.altKey) {
       const b = selOf();
       canvas.setPointerCapture(e.pointerId);
@@ -569,14 +631,27 @@ function canvasOf(img: Img): HTMLElement {
   });
   canvas.style.touchAction = 'none';
   wrap.append(canvas, grid, box);
-  return wrap;
+  return of === undefined ? wrap : h('div', { class: 'imgview__pane' }, wrap, h('div', { class: 'imgview__tag' }, of));
 }
+/** The images painted side by side: the open one's variants by the chosen name part (`prefs.beside`), itself among them in name order; else it alone. */
+function besides(img: Img): Img[] {
+  const names = typeof prefs.beside !== 'number' ? undefined : variants(img.name, Object.keys(shownOf(sheetName))).get(prefs.beside);
+  return names ? [...names, img.name].sort().map((n) => shownOf(sheetName)[n]) : [img];
+}
+/** Whether the canvas shows one frame of each image (variants, or None) rather than all of an image's frames. */
+const oneFrame = (imgs: Img[]) => imgs.length > 1 || prefs.beside === 'none';
 
 // ---- the floating panels ----
 
 const TONES = ['light', 'base', 'shade'] as const;
 const toneName = (key: string, tone: (typeof TONES)[number]) => key + (tone === 'shade' ? '-' : tone === 'light' ? '+' : '');
-const inkId = () => (clear ? 'clear' : ink.name ?? `#${ink.hex.toLowerCase()}`);
+/** The palette's name for a colour value (the first with it): sheets name colours by aliases the palette does not show. */
+function paletteNameOf(hex: string): string | undefined {
+  const pal = edit().palette;
+  return ['white', 'black', ...TRIPLE_KEYS.flatMap((k) => [`${k}+`, k, `${k}-`])].find((n) => colorOfName(pal, n)?.toLowerCase() === hex.toLowerCase());
+}
+/** The ink's swatch in the palette, found by its value. */
+const inkId = () => (clear ? 'clear' : paletteNameOf(hexOfColor(edit().palette, ink)) ?? ink.name ?? `#${ink.hex.toLowerCase()}`);
 /** Takes an ink (null: transparent); a tool that does not paint turns back to drawing. */
 function pickInk(c: SheetColor | null): void {
   clear = !c;
@@ -600,8 +675,9 @@ function palette(): Node {
 
 /** One tone lighter (+1) or darker (-1) of the ink's palette colour. */
 function stepTone(step: 1 | -1): void {
-  if (clear || !ink.name) return;
-  const { key, tone } = splitName(ink.name);
+  const name = clear ? undefined : paletteNameOf(hexOfColor(edit().palette, ink)) ?? ink.name;
+  if (!name) return;
+  const { key, tone } = splitName(name);
   const at = Math.max(0, Math.min(2, TONES.indexOf(tone) - step));
   const n = toneName(key, TONES[at]);
   const hex = colorOfName(edit().palette, n);
@@ -729,7 +805,7 @@ let tileSeed = 1;
  */
 function tiled(img: Img): Node {
   const across = 4, down = img.h >= 32 ? 2 : 4;
-  const { canvas, ctx } = pixelCanvas(img.w * across, img.h * down, cellSize(img) / down);
+  const { canvas, ctx } = pixelCanvas(img.w * across, img.h * down, cellSize([img]) / down);
   for (let j = 0; j < down; j++) for (let i = 0; i < across; i++) {
     const f = img.frames > 1 ? Math.floor(h01(tileSeed, i, j) * img.frames) : 0;
     ctx.drawImage(thumb(img, 1, f), i * img.w, j * img.h);
@@ -881,6 +957,28 @@ function compareTools(img: Img): Node | false {
       toggle(L('The variant in a window', 'Die Variante in einem Fenster'), { icon: 'inspector' }, (prefs.window?.open ?? true), (v) => { prefs.window = { ...(prefs.window ?? { x: 12, y: 160 }), open: v }; keepPrefs(); render(); }))));
 }
 
+/** Beside: what is painted with the open image: one frame (None), all its frames, or its variants by one name part (weights, directions). */
+function besideTools(img: Img): Node {
+  const all = variants(img.name, Object.keys(shownOf(sheetName)));
+  const on = prefs.beside === 'none' || (typeof prefs.beside === 'number' && all.has(prefs.beside)) ? prefs.beside : null;
+  const own = img.name.split('-');
+  /** The name part whose variants' values all pass: weights are the builds, types the head shapes, directions view numbers. */
+  const partWhere = (test: (v: string) => boolean) => [...all].find(([at, names]) => [own[at], ...names.map((n) => n.split('-')[at])].every(test))?.[0];
+  const weight = partWhere((v) => BUILDS.some((b) => b.id === v)), direction = partWhere((v) => /^\d+$/.test(v));
+  const type = partWhere((v) => (HEAD_SHAPES as readonly string[]).includes(v));
+  return opener(L('What lies beside it to paint', 'Was daneben gemalt wird'), { icon: 'sidebar', pressed: on !== null }, (close) => {
+    // Every option always shows; one this image does not have is greyed.
+    const option = (v: typeof on | undefined, words: string, tip: string) =>
+      Object.assign(pixelButton(tip, { words, lit: v !== undefined && on === v, flat: true }, () => { prefs.beside = v; keepPrefs(); close(); render(); }), { disabled: v === undefined });
+    return h('div', { style: 'display:flex;flex-direction:column;gap:8px' },
+      option('none', L('None', 'Keins'), L('Only the frame shown in the preview', 'Nur das Bild der Vorschau')),
+      option(img.frames > 1 ? null : undefined, L('Frames', 'Bilder'), L('All its frames', 'Alle seine Bilder')),
+      option(weight, L('Weight', 'Gewicht'), L('Every weight', 'Jedes Gewicht')),
+      option(type, L('Types', 'Typen'), L('Every head shape', 'Jede Kopfform')),
+      option(direction, L('Direction', 'Richtung'), L('Every direction', 'Jede Richtung')));
+  });
+}
+
 let renderCanvas = () => {};
 function render(): void {
   if (!current()) imageName = Object.keys(shownOf(sheetName)).sort()[0] ?? '';
@@ -898,7 +996,13 @@ function render(): void {
   const paintable = !ink.hex ? false : ink.name ? colorOfName(edit().palette, ink.name) !== null : edit().colors.some((c, i) => i && sameColor(c, ink));
   if (!paintable) ink = { ...(img.colors[1] ?? { hex: '#000000' }) };
   renderInspector(img);
-  renderCanvas = () => scroller.replaceChildren(h('div', { class: 'imgview__pair' }, canvasOf(current()!), prefs.tiled ? tiled(current()!) : ''), rowSlot);
+  renderCanvas = () => {
+    const open = current()!, all = besides(open), cell = cellSize(all);
+    // One frame each (variants, or None): the paused preview's, else the first.
+    const only = (i: Img) => (oneFrame(all) ? (playing ? 0 : frame % i.frames) : undefined);
+    const panes = all.length > 1 ? h('div', { class: 'imgview__strip' }, ...all.map((i) => canvasOf(i, cell, i.name, only(i)))) : canvasOf(open, cell, undefined, only(open));
+    scroller.replaceChildren(h('div', { class: 'imgview__pair' }, panes, prefs.tiled ? tiled(open) : ''), rowSlot);
+  };
   renderCanvas();
   paletteSlot.replaceChildren(palette());
   // The canvas starts below the palette, however tall the sheet's palette makes it.
@@ -909,10 +1013,9 @@ function render(): void {
   previewSlot.replaceChildren(...preview(img));
   const under = underlayOf(sheetName, img);
   viewSlot.replaceChildren(viewTools(
-    pixelButton(L('Zoom in', 'Vergrößern'), { icon: 'zoomin' }, () => setZoom(Math.min(48, cellSize(img) + 4))),
-    pixelButton(L('Zoom out', 'Verkleinern'), { icon: 'zoomout' }, () => setZoom(Math.max(2, cellSize(img) - 4))),
     toggle(L('Grid', 'Raster'), { icon: 'grid' }, prefs.grid !== false, (on) => { prefs.grid = on; keepPrefs(); render(); }),
     toggle(L('Preview repeated, as a texture', 'Vorschau wiederholt, als Textur'), { icon: 'wall' }, !!prefs.tiled, (on) => { prefs.tiled = on; keepPrefs(); render(); }),
+    besideTools(img),
     compareTools(img),
     !!under && toggle(L('What it is drawn over, and its guides', 'Was darunter liegt, und Hilfslinien'), { icon: 'layers' }, prefs.under !== false, (on) => { prefs.under = on; keepPrefs(); render(); }),
   ));

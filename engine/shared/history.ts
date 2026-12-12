@@ -29,6 +29,8 @@ export function history<T>(read: () => T, write: (value: T) => void, limit = 100
       last = JSON.stringify(read());
       back.length = ahead.length = 0;
     },
+    /** Puts back the last committed state, dropping what changed since (a stroke a pinch turned out to be). */
+    revert: () => write(JSON.parse(last)),
     undo: () => go(back, ahead),
     redo: () => go(ahead, back),
     canUndo: () => back.length > 0,

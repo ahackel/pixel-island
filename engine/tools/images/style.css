@@ -2,7 +2,7 @@
 .uwork:has(> .imgview) { position: relative; padding: 0; }
 .imgview { position: absolute; inset: 0; }
 /* Room round the canvas for the palette above, the tools below and the view's buttons beside it. */
-.imgview__scroll { position: absolute; inset: 0; overflow: auto; display: grid; place-items: safe center; padding: 132px 72px 88px; }
+.imgview__scroll { position: absolute; inset: 0; overflow: auto; touch-action: pan-x pan-y; display: grid; place-items: safe center; padding: 132px 72px 88px; }
 .imgview__canvas { position: relative; line-height: 0; }
 .imgview__float { position: absolute; left: 12px; bottom: 12px; z-index: 4; }
 /* The compared variant's window, dragged by its bar. */
@@ -18,3 +18,12 @@
 .imgview__row { line-height: 0; }
 .imgview__row:not(:empty) { margin-top: 24px; }
 .imgview__tiled { display: flex; align-items: flex-start; gap: 8px; }
+/* Variants painted side by side, a thick line between (C.ink), each tagged with its name at its top left as the scene editor's markers. */
+.imgview__strip { display: flex; align-items: flex-start; margin-top: 20px; }
+.imgview__pane { position: relative; }
+.imgview__pane + .imgview__pane > .imgview__canvas { border-left: 2px solid #261c1c; }
+.imgview__tag {
+  position: absolute; left: 0; bottom: calc(100% + 2px);
+  pointer-events: none; padding: 0 3px; border-radius: 2px; box-shadow: 0 1px 0 #00000040;
+  font: 10px/14px monospace; color: #e8f1fb; background: #1d3f6ecc; white-space: nowrap;
+}
