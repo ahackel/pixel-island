@@ -105,9 +105,7 @@ const en = {
 
   'headShape': 'Head',
   'headShape.round': 'Round',
-  'headShape.heart': 'Heart',
   'headShape.thin': 'Thin',
-  'headShape.square': 'Square',
   'eyes': 'Eyes',
   'eyes.round': 'Round',
   'eyes.small': 'Small',
@@ -259,9 +257,7 @@ const de: Record<Key, string> = {
 
   'headShape': 'Kopf',
   'headShape.round': 'Rund',
-  'headShape.heart': 'Herz',
   'headShape.thin': 'Schmal',
-  'headShape.square': 'Eckig',
   'eyes': 'Augen',
   'eyes.round': 'Rund',
   'eyes.small': 'Klein',

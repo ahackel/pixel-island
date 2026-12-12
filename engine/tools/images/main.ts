@@ -17,7 +17,7 @@ import {
   type Img, type PaletteId, type RawSheet, type SheetColor,
 } from '../../engine/core/images.ts';
 import {
-  brushGizmo, caps, confirmDialog, field, fields, filterToggles, iconPicture, library, numberField, pixelButton,
+  brushGizmo, caps, colorPicker, confirmDialog, field, fields, filterToggles, iconPicture, library, numberField, opener, pixelButton,
   swatchGrid, textField, toast, toggle, viewTools, workspace, type Option,
 } from '../../ui/components.ts';
 import { C, EDITOR_COLORS, S } from '../../ui/theme.ts';
@@ -70,7 +70,7 @@ const shownOf = (sheet: string): Record<string, Img> => ({ ...engineImages[sheet
 // ---- what is picked, and undo ----
 
 const PREFS = 'pixel-images-ui';
-let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; size?: number } = {};
+let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean } } = {};
 try { prefs = JSON.parse(localStorage.getItem(PREFS) ?? '{}'); } catch { /* none */ }
 const keepPrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch { /* not kept */ } };
 
@@ -225,12 +225,15 @@ const brushed = () => tool === 'draw' || tool === 'line';
 const BRUSH_MAX = 7;
 /** The brush size, floating at the top left corner of the view while Draw or Line is chosen, as in the scene editor. */
 const gizmo = brushGizmo(L('Brush', 'Pinsel'), BRUSH_MAX, () => Math.min(BRUSH_MAX, prefs.size ?? 1), (n) => { prefs.size = n; keepPrefs(); });
+/** The variant over the canvas, in a box that can be dragged and folded: the whole character for a body part, else the image. */
+const win = h('div', { class: 'ubox imgview__win' });
 const view = h('div', { class: 'imgview' },
   scroller,
   paletteBox,
   h('div', { class: 'ubox toolwrap' }, toolSlot),
   h('div', { class: 'ubox imgview__float' }, previewSlot),
   gizmo.el,
+  win,
   viewSlot);
 const inspector = h('div', { class: 'opts__body' });
 document.title = word('images');
@@ -417,10 +420,20 @@ function canvasOf(img: Img): HTMLElement {
   const redraw = () => {
     ctx.clearRect(0, 0, stride, img.h);
     if (under?.draw && prefs.under !== false) { ctx.globalAlpha = under.alpha ?? 0.3; for (let f = 0; f < img.frames; f++) under.draw(ctx, f * img.w, f); ctx.globalAlpha = 1; }
-    for (let y = 0; y < img.h; y++) for (let x = 0; x < stride; x++) {
-      const i = img.px[y * stride + x];
-      if (i) { ctx.fillStyle = hexOfColor(img.palette, img.colors[i] ?? { hex: '#ff00ff' }); ctx.fillRect(x, y, 1, 1); }
-    }
+    const v = variantOf(img), [dx, dy] = v ? offsetOf(img, v) : [0, 0];
+    /** Every frame of `src` laid on the canvas `ox`, `oy` along, each pixel's colour through `paint`. */
+    const lay = (src: Img, ox: number, oy: number, paint: (hex: string) => string) => {
+      const sw = src.w * src.frames;
+      for (let f = 0; f < img.frames; f++) for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) {
+        const i = src.px[y * sw + (f % src.frames) * src.w + x], X = x + ox, Y = y + oy;
+        if (!i || X < 0 || Y < 0 || X >= img.w || Y >= img.h) continue;
+        ctx.fillStyle = paint(hexOfColor(src.palette, src.colors[i] ?? { hex: '#ff00ff' }));
+        ctx.fillRect(f * img.w + X, Y, 1, 1);
+      }
+    };
+    if (flipped && v) return lay(v, dx, dy, (hex) => hex);
+    lay(img, 0, 0, (hex) => hex);
+    if (v && prefs.onion !== false) { ctx.globalAlpha = 0.5; lay(v, dx, dy, (hex) => tinted(hex, prefs.tint ?? TINT)); ctx.globalAlpha = 1; }
   };
   redraw();
   /** The pixels the brush covers at a pixel, mirrored too: the Draw and Line tools paint a round brush, the others a pixel. */
@@ -600,6 +613,38 @@ let playing = true;
 let frame = 0;
 /** Under the canvas of a body part: its five views on the puppet, at the preview's frame; a click on a view opens its image. */
 const rowSlot = h('div', { class: 'imgview__row' });
+/**
+ * The images of the sheet whose names differ from `name` in one dash part only (`head-thin-7`: `head-round-7`),
+ * by which part, in name order.
+ */
+function variants(name: string, names: string[]): Map<number, string[]> {
+  const own = name.split('-'), out = new Map<number, string[]>();
+  for (const n of names) {
+    const parts = n.split('-'), diff = parts.map((p, i) => p !== own[i]);
+    if (parts.length === own.length && diff.filter(Boolean).length === 1) out.set(diff.indexOf(true), [...(out.get(diff.indexOf(true)) ?? []), n].sort());
+  }
+  return new Map([...out].sort(([a], [b]) => a - b));
+}
+/** The variant compared with: the open image's name with the chosen part swapped (so it follows from view to view), if the sheet has it. */
+function variantOf(img: Img): Img | undefined {
+  const c = prefs.compare, own = img.name.split('-');
+  if (!c || c.at >= own.length || own[c.at] === c.value) return;
+  own[c.at] = c.value;
+  return shownOf(sheetName)[own.join('-')];
+}
+/** Where a variant lies on the image: by their placements (`data.x`, `data.y`, as body sprites keep them), else top left on top left. */
+const offsetOf = (a: Img, b: Img): P => {
+  const n = (img: Img, k: 'x' | 'y') => (typeof img.data[k] === 'number' ? (img.data[k] as number) : 0);
+  return [n(b, 'x') - n(a, 'x'), n(b, 'y') - n(a, 'y')];
+};
+const TINT = '#3a7bd5';
+/** A colour drawn halfway to the tint, so an onion skin never passes for paint. */
+function tinted(hex: string, tint: string): string {
+  const c = (s: string, i: number) => parseInt(s.slice(1 + i * 2, 3 + i * 2), 16);
+  return `rgb(${[0, 1, 2].map((i) => Math.round((c(hex, i) + c(tint, i)) / 2)).join(' ')})`;
+}
+/** While the flip key (\) is held, the canvas shows the variant in place of the image. */
+let flipped = false;
 let timer = 0;
 /** How many frames the preview plays: the image's, or the clip's under a body part. */
 let frames = 1;
@@ -634,9 +679,42 @@ function preview(img: Img): Node[] {
     });
     rowSlot.replaceChildren(h('div', { style: 'position:relative;width:fit-content' }, canvas, mark));
   };
+  const showWindow = () => {
+    const v = variantOf(img), w = prefs.window ?? { x: 12, y: 160, open: true };
+    win.hidden = !v;
+    if (!v) return;
+    const r = partRow(sheetName, v, shownOf(sheetName));
+    let canvas: HTMLCanvasElement;
+    if (r) {
+      ({ canvas } = pixelCanvas(r.column.w, r.h, 3));
+      const ctx = canvas.getContext('2d')!;
+      ctx.translate(-r.column.x, 0);
+      r.draw(ctx, frame % r.frames);
+    } else canvas = thumb(v, scale, frame % v.frames);
+    canvas.title = L('Alt-click picks a colour', 'Alt-Klick nimmt eine Farbe');
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!e.altKey) return;
+      const [x, y] = [e.offsetX / canvas.clientWidth * canvas.width, e.offsetY / canvas.clientHeight * canvas.height].map(Math.floor);
+      const [r0, g0, b0, a] = canvas.getContext('2d')!.getImageData(x, y, 1, 1).data;
+      if (a) pickInk({ hex: `#${[r0, g0, b0].map((n) => n.toString(16).padStart(2, '0')).join('')}` });
+    });
+    const grip = h('div', { class: 'imgview__grip' }, label(caps(v.name), C.ink, S),
+      pixelButton(w.open ? L('Fold', 'Einklappen') : L('Unfold', 'Ausklappen'), { icon: w.open ? 'up' : 'down', flat: true }, () => { prefs.window = { ...w, open: !w.open }; keepPrefs(); showWindow(); }));
+    grip.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement).closest('button')) return;
+      const x0 = e.clientX - w.x, y0 = e.clientY - w.y;
+      grip.setPointerCapture(e.pointerId);
+      grip.onpointermove = (m) => { w.x = m.clientX - x0; w.y = m.clientY - y0; win.style.left = `${w.x}px`; win.style.top = `${w.y}px`; };
+      grip.onpointerup = () => { grip.onpointermove = null; prefs.window = w; keepPrefs(); };
+    });
+    win.style.left = `${w.x}px`;
+    win.style.top = `${w.y}px`;
+    win.replaceChildren(grip, w.open ? h('div', { style: 'padding:8px;line-height:0' }, canvas) : '');
+  };
   show();
+  showWindow();
   clearInterval(timer);
-  if (frames > 1 && playing) timer = window.setInterval(() => { frame = (frame + 1) % frames; show(); }, 1000 / Math.max(1, img.fps || 4));
+  if (frames > 1 && playing) timer = window.setInterval(() => { frame = (frame + 1) % frames; show(); showWindow(); }, 1000 / Math.max(1, img.fps || 4));
   return [holder, ...(frames > 1 ? [
     pixelButton(`${L('Frame before', 'Bild davor')} (,)`, { icon: 'left', flat: true }, () => stepFrame(-1)),
     pixelButton(playing ? L('Pause', 'Anhalten') : L('Play', 'Abspielen'), { icon: playing ? 'pause' : 'play', flat: true }, () => { playing = !playing; render(); }),
@@ -782,6 +860,27 @@ function renderInspector(img: Img): void {
   );
 }
 
+/**
+ * Compare: a variant of the open image (its name with one part swapped) laid over the canvas tinted, in a window beside it, and
+ * in place of it while the flip key (\) is held. The tint, the onion skin and the window are chosen here too.
+ */
+function compareTools(img: Img): Node | false {
+  const all = variants(img.name, Object.keys(shownOf(sheetName)));
+  if (!all.size) return false;
+  const on = variantOf(img);
+  const pick = (c: typeof prefs.compare) => { prefs.compare = c; keepPrefs(); render(); };
+  return opener(L('Compare with a variant (hold \\ to flip to it)', 'Mit einer Variante vergleichen (\\ halten zum Umschalten)'), { icon: 'eye', pressed: !!on }, (close) => h('div', { style: 'display:flex;flex-direction:column;gap:8px' },
+    pixelButton(L('None', 'Keine'), { words: L('None', 'Keine'), lit: !on, flat: true }, () => { pick(null); close(); }),
+    ...[...all].map(([at, names]) => h('div', { class: 'urow' }, ...names.map((n) => {
+      const value = n.split('-')[at];
+      return pixelButton(n, { words: value, lit: on?.name === n, flat: true }, () => { pick({ at, value }); close(); });
+    }))),
+    h('div', { class: 'urow' },
+      toggle(L('Onion skin: the variant over the canvas, tinted', 'Zwiebelhaut: die Variante getönt über der Leinwand'), { icon: 'layers' }, prefs.onion !== false, (v) => { prefs.onion = v; keepPrefs(); render(); }),
+      colorPicker(L('Tint of the onion skin', 'Tönung der Zwiebelhaut'), () => prefs.tint ?? TINT, (hex) => { prefs.tint = hex; keepPrefs(); renderCanvas(); }),
+      toggle(L('The variant in a window', 'Die Variante in einem Fenster'), { icon: 'inspector' }, (prefs.window?.open ?? true), (v) => { prefs.window = { ...(prefs.window ?? { x: 12, y: 160 }), open: v }; keepPrefs(); render(); }))));
+}
+
 let renderCanvas = () => {};
 function render(): void {
   if (!current()) imageName = Object.keys(shownOf(sheetName)).sort()[0] ?? '';
@@ -814,11 +913,14 @@ function render(): void {
     pixelButton(L('Zoom out', 'Verkleinern'), { icon: 'zoomout' }, () => setZoom(Math.max(2, cellSize(img) - 4))),
     toggle(L('Grid', 'Raster'), { icon: 'grid' }, prefs.grid !== false, (on) => { prefs.grid = on; keepPrefs(); render(); }),
     toggle(L('Preview repeated, as a texture', 'Vorschau wiederholt, als Textur'), { icon: 'wall' }, !!prefs.tiled, (on) => { prefs.tiled = on; keepPrefs(); render(); }),
+    compareTools(img),
     !!under && toggle(L('What it is drawn over, and its guides', 'Was darunter liegt, und Hilfslinien'), { icon: 'layers' }, prefs.under !== false, (on) => { prefs.under = on; keepPrefs(); render(); }),
   ));
 }
+addEventListener('keyup', (e) => { if (e.key === '\\' && flipped) { flipped = false; renderCanvas(); } });
 addEventListener('keydown', (e) => {
   if ((e.target as HTMLElement).closest('input, textarea')) return;
+  if (e.key === '\\') { if (!flipped && current() && variantOf(current()!)) { flipped = true; renderCanvas(); } return; }
   const k = e.key.toLowerCase();
   if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); (e.shiftKey ? undo.redo : undo.undo)(); return; }
   if ((e.metaKey || e.ctrlKey) && selOf() && (k === 'c' || k === 'x')) { e.preventDefault(); copySel(); if (k === 'x') fillSel(0); return; }

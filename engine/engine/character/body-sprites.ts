@@ -58,7 +58,7 @@ export const piecesOf = (g: Group) => PIECES.filter((p) => p.group === g.id);
 /**
  * What a body type sets on the shape, as a start the sliders still change: the puppet's builds as torso width and limb
  * thickness, the frame as the waist (none for the sturdy build, as the puppet), the head shape as width and rounding, the nose's size.
- * shortcut: the mesh head is a rounded ellipsoid, so a heart head is only rounder and the nose only a size; shape them in the head sprite.
+ * shortcut: the mesh head is a rounded ellipsoid, so a head shape is only its width and rounding and the nose only a size; shape them in the head sprite.
  */
 export function typeShape(t: BodyType, s: BodyShape): void {
   const [width, armTop, armBottom, legTop, legBottom] = ({ thin: [7, 1.2, 1, 1.8, 1.4], slim: [9, 1.6, 1.3, 2.2, 1.7], sturdy: [11, 2, 1.7, 2.7, 2.2] } as Record<string, number[]>)[t.build];
@@ -69,7 +69,7 @@ export function typeShape(t: BodyType, s: BodyShape): void {
   const b = BUILDS.find((x) => x.id === t.build)!;
   s.shift = { arm: ((b.torso - 9) / 2 + (b.arm - 3) / 2) / 0.7071, leg: ((b.leg - 4) / 2) / 0.7071 };
   s.torso.waist = t.build === 'sturdy' ? 1 : t.frame === 'f' ? 0.72 : 0.85;
-  Object.assign(s.head, { round: { rx: 7, round: 0.4 }, thin: { rx: 6, round: 0.4 }, square: { rx: 7, round: 0.15 }, heart: { rx: 7.3, round: 0.6 } }[t.head]);
+  Object.assign(s.head, { round: { rx: 7, round: 0.4 }, thin: { rx: 6, round: 0.4 } }[t.head]);
   s.nose = { small: 1.1, long: 1.6, thick: 1.5 }[t.nose];
 }
 
@@ -97,14 +97,16 @@ export const spriteAt = (img: Img) => ({ x: typeof img.data.x === 'number' ? img
 
 /**
  * The body rig, the project's `body-rig.json`: placement kept apart from the sprites, so no sprite depends on another. `nose`: where
- * the nose's middle sits from the head bone on screen, in pixels, per head shape and drawn view (`{ "round": { "4": [0, 5] } }`).
+ * the nose's middle sits from the head bone on screen, in pixels, per head shape and drawn view (`{ "round": { "4": [0, 5] } }`); `face`:
+ * how far the face is moved from where the puppet lays it, the same way (none: not moved).
  * `baked`: made by the body workshop from its mesh, per build and drawn view, standing and every frame of every clip: the pieces
  * back to front as their letters and the head and pelvis bones on screen.
  */
 /** A baked frame: pieces back to front (`o`), the head and pelvis bones on screen, and each limb's three joints (shoulder, elbow, hand; hip, knee, ankle) as `j`. */
 export interface Baked { o: string; h: [number, number]; p: [number, number]; j?: Partial<Record<Limb, [number, number][]>> }
 export type Limb = 'armL' | 'armR' | 'legL' | 'legR';
-export interface Rig { nose: Record<string, Partial<Record<string, [number, number]>>>; baked: Record<string, Partial<Record<string, { stand: Baked; clips: Record<string, Baked[]> }>>> }
+export type Places = Record<string, Partial<Record<string, [number, number]>>>;
+export interface Rig { nose: Places; face: Places; baked: Record<string, Partial<Record<string, { stand: Baked; clips: Record<string, Baked[]> }>>> }
 export const RIG_FILE = 'body-rig.json';
 const LETTERS = new Set(PIECES.map((p) => p.letter));
 const point = (v: unknown): v is [number, number] => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite);
@@ -112,9 +114,12 @@ const bakedOk = (f: unknown): f is Baked => !!f && typeof (f as Baked).o === 'st
   && (!(f as Baked).j || Object.values((f as Baked).j!).every((js) => Array.isArray(js) && js.length === 3 && js.every(point)));
 /** A rig read back, anything malformed left out. */
 function cleanRig(raw: unknown): Rig {
-  const nose: Rig['nose'] = {}, from = (raw as Partial<Rig> | null)?.nose;
-  if (from && typeof from === 'object') for (const [head, views] of Object.entries(from)) if (views && typeof views === 'object')
-    for (const [v, p] of Object.entries(views)) if (Array.isArray(p) && p.length === 2 && p.every(Number.isInteger)) (nose[head] ??= {})[v] = [p[0], p[1]];
+  const places = (from: unknown) => {
+    const out: Places = {};
+    if (from && typeof from === 'object') for (const [head, views] of Object.entries(from)) if (views && typeof views === 'object')
+      for (const [v, p] of Object.entries(views)) if (Array.isArray(p) && p.length === 2 && p.every(Number.isInteger)) (out[head] ??= {})[v] = [p[0], p[1]];
+    return out;
+  };
   const baked: Rig['baked'] = {}, bakedFrom = (raw as Partial<Rig> | null)?.baked;
   if (bakedFrom && typeof bakedFrom === 'object') for (const [build, views] of Object.entries(bakedFrom)) if (views && typeof views === 'object')
     for (const [v, at] of Object.entries(views)) {
@@ -122,7 +127,7 @@ function cleanRig(raw: unknown): Rig {
       const clips = Object.fromEntries(Object.entries(at.clips).filter(([, f]) => Array.isArray(f) && f.length && f.every(bakedOk)));
       (baked[build] ??= {})[v] = { stand: at.stand, clips };
     }
-  return { nose, baked };
+  return { nose: places((raw as Partial<Rig> | null)?.nose), face: places((raw as Partial<Rig> | null)?.face), baked };
 }
 let rig: Rig | null = null;
 export const rigOf = (): Rig => (rig ??= cleanRig(readContent(RIG_FILE, {})));
@@ -146,18 +151,20 @@ export const paintedPlace = (img: Img, t: BodyType, view: Facing): [number, numb
 };
 /**
  * Where a piece's sprite lies at frame `n` of `clip`: its top left in the puppet's sprite, by the baked rig. A nose with a place in
- * the rig has its middle there; otherwise a sprite lies where it was painted, a rigid piece moved with its bone from where it stood.
+ * the rig has its middle there, moved with the face; otherwise a sprite lies where it was painted, a rigid piece moved with its bone from where it stood.
  */
 export function spriteTopLeft(p: Piece, img: Img, t: BodyType, clip: string, n: number, view: Facing): { x: number; y: number } {
   const now = bakedAt(t, view, clip, n), stand = standOf(t, view);
   const place = p.id === 'nose' ? rigOf().nose[t.head]?.[view] : undefined;
+  // The nose goes with the face where the face is moved.
+  const [fx, fy] = p.id === 'nose' ? rigOf().face[t.head]?.[view] ?? [0, 0] : [0, 0];
   if (place && now) {
     const [hx, hy] = now.h.map(Math.round);
-    return { x: hx + place[0] - Math.floor(img.w / 2), y: hy + place[1] - Math.floor(img.h / 2) };
+    return { x: hx + place[0] + fx - Math.floor(img.w / 2), y: hy + place[1] + fy - Math.floor(img.h / 2) };
   }
   const at = spriteAt(img), bone = p.anchor === 'head' ? 'h' : 'p';
   const [dx, dy] = p.anchor && now && stand ? [Math.round(now[bone][0] - stand[bone][0]), Math.round(now[bone][1] - stand[bone][1])] : [0, 0];
-  return { x: B.x + at.x + dx, y: B.y + at.y + dy };
+  return { x: B.x + at.x + dx + fx, y: B.y + at.y + dy + fy };
 }
 
 /** What a sprite pixel says: a stored ramp colour reads back as its part and tone, any other colour is kept as it is. */
@@ -301,7 +308,8 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
         : dye ? PALETTE[look.underwear!][dye] : px.colour;
     }
   }
-  if (groups.has('head')) layFace(pic, faceStamp(look, options.face ?? 'neutral', view), frame.h);
+  const [fx, fy] = rigOf().face[t.head]?.[view] ?? [0, 0];
+  if (groups.has('head')) layFace(pic, faceStamp(look, options.face ?? 'neutral', view), [frame.h[0] + fx, frame.h[1] + fy]);
   if (mirror) pic = mirrored(pic);
   for (let i = 0; i < dressed.pixels.length; i++) {
     const own = dressed.pixels[i];

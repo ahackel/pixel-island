@@ -2,9 +2,9 @@
 // a whole limb sprite cut into its pieces, and the rig baked from the mesh (the pieces' order and the bones' places per frame).
 import { AUTHORED, STAND } from '../core/poses.ts';
 import { BODY_WINDOW as B, BUILDS, SPRITE_H, SPRITE_W, type Facing, type Pose } from '../core/puppet.ts';
-import { picture, type Img } from '../core/images.ts';
-import { anchorOnScreen, FACING_ANGLE, meshPiece, type Bone, type SpritePart } from './mesh-body.ts';
-import { BODY_PARTS, DEFAULT_SHAPE, type BodyShape } from './primitives.ts';
+import { blankImg, picture, type Img } from '../core/images.ts';
+import { anchorOnScreen, drawMeshBody, FACING_ANGLE, meshPiece, meshWarp, type Bone, type SpritePart } from './mesh-body.ts';
+import { BODY_PARTS, DEFAULT_SHAPE, type BodyPart, type BodyShape } from './primitives.ts';
 import { clipPoses, DEFAULT_TYPE, PIECES, piecesOf, readPixel, rigOf, shows, spriteAt, spriteName, typeShape, type Baked, type BodyType, type Group, type Piece, type Rig } from './body-sprites.ts';
 
 const N = SPRITE_W * SPRITE_H;
@@ -139,17 +139,74 @@ export function spritesOn(find: (name: string) => Img | undefined, groups: Group
     if (!img) return [];
     const pic = picture(img, p.anchor ? 0 : Math.min(n, img.frames - 1)), skin = BODY_PARTS.indexOf(p.parts[0]);
     const place = p.id === 'nose' ? rigOf().nose[t.head]?.[view] : undefined;
+    const [fx, fy] = p.id === 'nose' ? rigOf().face[t.head]?.[view] ?? [0, 0] : [0, 0];
     let at: { x: number; y: number };
     if (place) {
       const [hx, hy] = anchorOnScreen(pose, angle, shape, 'head').map(Math.round);
-      at = { x: hx + place[0] - Math.floor(img.w / 2), y: hy + place[1] - Math.floor(img.h / 2) };
+      at = { x: hx + place[0] + fx - Math.floor(img.w / 2), y: hy + place[1] + fy - Math.floor(img.h / 2) };
     } else {
       const from = spriteAt(img), { dx, dy } = meshMove(p, shape, pose, view, angle);
-      at = { x: B.x + from.x + dx, y: B.y + from.y + dy };
+      at = { x: B.x + from.x + dx + fx, y: B.y + from.y + dy + fy };
     }
     return [{ parts: p.parts, side: p.side, front: p.id === 'nose', get: (x: number, y: number) => {
       const hex = pic.get(x - at.x, y - at.y);
       return hex ? readPixel(hex, skin) : null;
     } }];
   });
+}
+
+/**
+ * A sprite carried onto another body shape: each pixel of the part drawn in shape `to` takes the source's pixel at the same
+ * point of the mesh drawn in the current shape, so the paint, the cleanups and erased edges move with the surface. The painting
+ * may sit a pixel or two off the current mesh (the shape moved since it was made): each piece is first lined up where they overlap most.
+ */
+export function deriveSprite(src: Img, name: string, view: Facing, poses: Pose[], parts: BodyPart[], from: BodyShape, to: BodyShape, smooth = true): Img {
+  const img = blankImg(name, B.w, B.h, poses.length, 'game', src.colors.map((c) => ({ ...c })));
+  img.data = { ...src.data, x: 0, y: 0 };
+  const at = spriteAt(src), stride = src.w * src.frames;
+  poses.forEach((pose, f) => {
+    const sf = Math.min(f, src.frames - 1);
+    /** The source's pixel at sprite pixel (x, y), 0 for none. */
+    const painted = (x: number, y: number) => {
+      const u = x - B.x - at.x, v = y - B.y - at.y;
+      return u >= 0 && v >= 0 && u < src.w && v < src.h ? src.px[v * stride + sf * src.w + u] : 0;
+    };
+    // Each piece of the mesh's picture (an arm, both legs where they touch) is lined up on its own: limbs can be off by different amounts.
+    const mesh = drawMeshBody(pose, FACING_ANGLE[view], from, 8, smooth, new Set(parts)).tone;
+    const piece = new Int16Array(mesh.length).fill(-1), offsets: [number, number][] = [];
+    for (let start = 0; start < mesh.length; start++) {
+      if (!mesh[start] || piece[start] >= 0) continue;
+      const id = offsets.length, pixels = [start];
+      piece[start] = id;
+      for (let k = 0; k < pixels.length; k++) for (const n of [pixels[k] - 1, pixels[k] + 1, pixels[k] - SPRITE_W, pixels[k] + SPRITE_W])
+        if (n >= 0 && n < mesh.length && mesh[n] && piece[n] < 0 && Math.abs((n % SPRITE_W) - (pixels[k] % SPRITE_W)) <= 1) { piece[n] = id; pixels.push(n); }
+      let best: [number, number] = [0, 0], most = -1;
+      for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
+        const n = pixels.filter((at) => painted((at % SPRITE_W) + i, Math.floor(at / SPRITE_W) + j)).length;
+        if (n > most || (n === most && Math.abs(i) + Math.abs(j) < Math.abs(best[0]) + Math.abs(best[1]))) [best, most] = [[i, j], n];
+      }
+      offsets.push(best);
+    }
+    /** The offset of the piece at or next to sprite pixel (x, y). */
+    const offsetAt = (x: number, y: number): [number, number] => {
+      for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+        const id = x + i >= 0 && x + i < SPRITE_W ? piece[(y + j) * SPRITE_W + x + i] : -1;
+        if (id >= 0) return offsets[id];
+      }
+      return [0, 0];
+    };
+    const warp = meshWarp(pose, FACING_ANGLE[view], from, to, new Set(parts));
+    for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) {
+      const i = ((B.y + y) * SPRITE_W + B.x + x) * 2;
+      if (Number.isNaN(warp[i])) continue;
+      const sx = Math.floor(warp[i]), sy = Math.floor(warp[i + 1]), [dx, dy] = offsetAt(sx, sy);
+      let c = painted(sx + dx, sy + dy);
+      // Empty where the source mesh draws nothing is not erased: the point fell just past its edge, so the nearest painted pixel stands in.
+      if (!c && !mesh[sy * SPRITE_W + sx]) for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) if ((c = painted(sx + dx + u, sy + dy + v))) break;
+      // Shifted as the painting is shifted off its mesh (arms painted closer to the body stay closer).
+      const tx = x + dx, ty = y + dy;
+      if (c && tx >= 0 && ty >= 0 && tx < B.w && ty < B.h) img.px[ty * B.w * poses.length + f * B.w + tx] = c;
+    }
+  });
+  return cropSprite(img);
 }

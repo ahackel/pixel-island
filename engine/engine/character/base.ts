@@ -63,51 +63,11 @@ const ROUND_BACK = [
  * Head shapes change the cheeks, jaw and chin, never the crown, so every hairstyle and hat
  * still fits. Rows are given by their index in the round head above.
  */
-export const HEAD_SHAPES = ['round', 'heart', 'thin', 'square'] as const;
+export const HEAD_SHAPES = ['round', 'thin'] as const;
 export type HeadShape = (typeof HEAD_SHAPES)[number];
 // `straight` is the face-on and straight-back view, `side` the profile facing right.
 const SHAPES: Record<HeadShape, Record<'front' | 'back' | 'straight' | 'side', Record<number, string>>> = {
   round: { front: {}, back: {}, straight: {}, side: {} },
-  // Wide at the cheekbones, narrowing to a small pointed chin.
-  heart: {
-    front: {
-      6: '..%################..',
-      7: '..%%###############..',
-      8: '...################..',
-      10: '....#############....',
-      11: '......##########%....',
-      12: '........#######%.....',
-      // The point of the chin sits right over the neck, so the neck runs straight up into it.
-      13: '.........%%%%........',
-    },
-    back: {
-      6: '..################%..',
-      7: '..###############%%..',
-      8: '..################...',
-      10: '....#############....',
-      11: '.....###########.....',
-      12: '.......#######.......',
-      13: '.........%%%%........',
-    },
-    straight: {
-      6: '..%###############%..',
-      7: '..%###############%..',
-      8: '..################%..',
-      10: '....############%....',
-      11: '.....##########%.....',
-      12: '.......######%.......',
-      13: '........%%%%%........',
-    },
-    // Side on: full cheekbones, the jaw drawn back to a small chin.
-    side: {
-      6: '..#####%%##########..',
-      7: '..####%############..',
-      8: '..####%############..',
-      11: '.....##############..',
-      12: '.......##########%...',
-      13: '.........%%%%%%%.....',
-    },
-  },
   // A narrow face, two pixels in on both sides.
   thin: {
     front: {
@@ -174,31 +134,6 @@ const SHAPES: Record<HeadShape, Record<'front' | 'back' | 'straight' | 'side', R
       11: '.....##############..',
       12: '......############%..',
       13: '........%%%%%%%%%....',
-    },
-  },
-  // A broad jaw that stays wide down to the chin.
-  square: {
-    front: {
-      11: '...###############...',
-      12: '....#############%...',
-      13: '......%%%%%%%%%......',
-    },
-    back: {
-      11: '...###############...',
-      12: '....#############....',
-      13: '......%%%%%%%%%......',
-    },
-    straight: {
-      11: '...##############%...',
-      12: '....############%....',
-      13: '......%%%%%%%%%......',
-    },
-    // Side on: the jaw stays deep right back to the ear.
-    side: {
-      10: '...################..',
-      11: '...################..',
-      12: '...###############%..',
-      13: '.....%%%%%%%%%%%%....',
     },
   },
 };

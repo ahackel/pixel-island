@@ -420,7 +420,7 @@ export interface SpritePart { parts: BodyPart[]; side?: 'L' | 'R'; front?: boole
  * `sprites` stand in for their parts: each sprite pixel is as near as the mesh part it replaces is there (or at its nearest
  * pixel, where the sprite was painted past it), so a sprite arm still passes in front of the body and behind it.
  */
-export function drawMeshBody(pose: Pose, angle: number, shape: BodyShape = DEFAULT_SHAPE, sides = 8, smooth = true, only?: Set<BodyPart>, face?: Stamp, sprites: SpritePart[] = []): BodyPicture {
+export function drawMeshBody(pose: Pose, angle: number, shape: BodyShape = DEFAULT_SHAPE, sides = 8, smooth = true, only?: Set<BodyPart>, face?: Stamp, sprites: SpritePart[] = [], faceAt: [number, number] = [0, 0]): BodyPicture {
   const N = SPRITE_W * SPRITE_H, all = { x: 0, y: 0, w: SPRITE_W, h: SPRITE_H };
   const out: BodyPicture = { tone: new Uint8Array(N), part: new Uint8Array(N), face: new Array(N).fill(null) };
   const depth = new Float32Array(N).fill(-Infinity);
@@ -452,7 +452,8 @@ export function drawMeshBody(pose: Pose, angle: number, shape: BodyShape = DEFAU
       out.face![at] = px.colour;
     }
   }
-  layFace(out, face, anchorOnScreen(pose, angle, shape, 'head'));
+  const [hx, hy] = anchorOnScreen(pose, angle, shape, 'head');
+  layFace(out, face, [hx + faceAt[0], hy + faceAt[1]]);
   return out;
 }
 

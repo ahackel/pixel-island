@@ -7,7 +7,7 @@ import { readLocal } from '../../shared/files.ts';
 
 import { DEFAULT_TYPE, drawBody, PIECES, SPRITES, spriteTopLeft, typeLook, type BodyType } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
-import { baseLook, FACE_REGIONS, headRows, viewsFor, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
+import { baseLook, FACE_REGIONS, HEAD_SHAPES, headRows, viewsFor, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
 import { hexOf, PALETTE, type Cell, type PaletteKey } from '../../engine/core/palette.ts';
 import { artImages } from '../../engine/core/content.ts';
 import { cellForHex, freeze, gridsOf, type Art, type Grid } from '../../engine/core/stamp.ts';
@@ -53,7 +53,7 @@ function typeOfName(group: string, key: string[], base: BodyType): BodyType {
  * a sprite in that view drawn from it instead, laid on as the workshop lays them (moved with their bone, ordered by the mesh's
  * depth, in the workshop's shape and face). With sprites for every part it is the workshop's picture. Null for other images.
  */
-export function partRow(sheet: string, img: Img, images: Record<string, Img>): { w: number; h: number; frames: number; draw: (ctx: CanvasRenderingContext2D, frame: number) => void; nameAt: (x: number) => string; box: (frame: number) => Rect } | null {
+export function partRow(sheet: string, img: Img, images: Record<string, Img>): { w: number; h: number; frames: number; draw: (ctx: CanvasRenderingContext2D, frame: number) => void; nameAt: (x: number) => string; box: (frame: number) => Rect; column: { x: number; w: number } } | null {
   // `head-round-4`, `torso-slim-f-4`, `upperArmL-slim-0-walk`: the piece, its type, the view and, for limbs, the clip.
   const m = sheet === SPRITES ? img.name.match(/^([a-zA-Z]+)-([a-z]+(?:-[mf])?)-(\d)(?:-([a-z]+))?$/) : null;
   const piece = m && PIECES.find((p) => p.id === m[1]);
@@ -71,14 +71,16 @@ export function partRow(sheet: string, img: Img, images: Record<string, Img>): {
   const work = readLocal<{ type?: BodyType; face?: string; skin?: PaletteKey; clip?: string }>('pixel-body-tool', {});
   // A head or torso is shown in the workshop's clip, so the limbs come from their sprites too.
   const clip = named || (work.clip && AUTHORED[work.clip] && !AUTHORED[work.clip].frames[0].lie ? work.clip : 'walk');
-  const workType = { ...DEFAULT_TYPE, ...work.type }, t = typeOfName(group, key.split('-'), workType);
+  const workType = { ...DEFAULT_TYPE, ...work.type };
+  if (!(HEAD_SHAPES as readonly string[]).includes(workType.head)) workType.head = 'round';
+  const t = typeOfName(group, key.split('-'), workType);
   const { x: bx, y: by, w, h } = BODY_WINDOW, look = typeLook(t, work.skin), painted = Number(view);
   // The puppet's five drawn facings, as the parts are painted in.
   const views = [...new Set(Object.values(FACING_VIEWS).map((f) => f.drawn))].sort((a, b) => a - b) as Facing[];
   if (!views.includes(painted as Facing)) return null;
   const nameOf = (v: number) => `${id}-${key}-${v}${clipName ? `-${clipName}` : ''}`;
   const poseAt = (frame: number) => AUTHORED[clip].frames[frame % AUTHORED[clip].frames.length];
-  return { w: w * views.length, h, frames: AUTHORED[clip].frames.length,
+  return { w: w * views.length, h, frames: AUTHORED[clip].frames.length, column: { x: views.indexOf(painted as Facing) * w, w },
     // Where this image lies in its view at `frame`, in the row's pixels.
     box: (frame) => { const at = spriteTopLeft(piece, img, t, clip, frame, painted as Facing); return { x: views.indexOf(painted as Facing) * w + at.x - bx, y: at.y - by, w: img.w, h: img.h }; },
     nameAt: (x) => nameOf(views[Math.max(0, Math.min(views.length - 1, Math.floor(x / w)))]), draw: (ctx, frame) => {
