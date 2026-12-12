@@ -95,7 +95,7 @@ Rules:
 - `duration` (ms per frame) is written for other tools and comes from `images.<name>.fps` (0 or a single frame: 100).
 - Points are 1×1 slices named `<image>/<point>`, with one key at frame 0 (they hold for every frame). Known points:
   `foot` (where it stands on the ground: the pivot), `fx` (where a particle system is attached). The editor can add others
-  by name. An image with no `foot` stands at its bottom middle.
+  by name. An image with no `foot` stands at its bottom middle (a body sprite: its middle). The image editor saves images cropped to their pixels (but for the icons, textures, faces and reference sheets), keeping `foot` (and `data.x`/`data.y`) where they were, so a pivot may lie outside its image; code that needs a fixed size lays the image back by its pivot (`framed`).
 - `meta.names` is the only place names live. Pixels only store indices.
 - What the game must not lose but the format doesn't define goes in `images.<name>.data`. One key the engine reads:
   `glow: true`, the image gives its own light (a flame): it keeps its colours at night and in any weather and casts no

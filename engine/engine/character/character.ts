@@ -12,6 +12,7 @@ import { newId } from '../../shared/files.ts';
 import { readContent, writeContent } from '../core/content.ts';
 import { BONE, boneHead, PELVIS, RIBS, skullFaces } from './skeleton.ts';
 import { paintedBody } from './body.ts';
+import { paintedHair } from './hair-sheet.ts';
 import { spriteTorso } from './body-sprites.ts';
 import { WEAR_MAX, weathered, type Wear } from './wear.ts';
 
@@ -134,12 +135,15 @@ export function cleanState(input: unknown): State {
 const inHairColor = (entry: Entry, color: PaletteKey): Item =>
   entry.colors.length ? recolor(entry.item, { [entry.colors[0]]: color }) : entry.item;
 
+/** The hair on the character's head shape: painted (hair-sheet.ts) for that shape, else the round head's fitted to it. */
 function hairItem(source: State): Item | null {
   if (!source.hair) return null;
-  const style = HAIR_STYLES.find((s) => s.id === source.hair);
-  if (style) return style.make(source.hairColor);
-  const entry = entryById(source.hair);
-  return entry ? inHairColor(entry, source.hairColor) : null;
+  const shape = source.face.shape ?? 'round';
+  const own = paintedHair(source.hair, shape, source.hairColor);
+  if (own) return own;
+  const style = HAIR_STYLES.find((s) => s.id === source.hair), entry = entryById(source.hair);
+  const round = paintedHair(source.hair, 'round', source.hairColor) ?? style?.make(source.hairColor) ?? (entry && inHairColor(entry, source.hairColor));
+  return round ? headItemFor(round, source.skin, shape) : null;
 }
 
 function wornItem(source: State, slot: WornSlot): Item | null {
@@ -162,7 +166,7 @@ export function lookOf(source: State, underwear = true): Look {
   const items: Item[] = [];
   // Everything is drawn neat and aged here, by the one value the character carries.
   const hair = hairItem(source);
-  if (hair) items.push(weathered(headItemFor(hair, source.skin, source.face.shape), source.wear));
+  if (hair) items.push(weathered(hair, source.wear));
   for (const slot of WORN_SLOTS) {
     const item = wornItem(source, slot);
     if (item) items.push(weathered(headItemFor(beardFor(item, source.skin, source.face.shape), source.skin, source.face.shape), source.wear));

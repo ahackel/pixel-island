@@ -93,6 +93,8 @@ export const spriteName = (p: Piece, t: BodyType, view: Facing, clip: string) =>
 export const hasGroup = (find: (name: string) => Img | undefined, g: Group, t: BodyType, view: Facing, clip: string) =>
   shows(g, view) && piecesOf(g).every((p) => find(spriteName(p, t, view, clip)));
 /** Where a sprite's top left lies in the body window (its data `x`, `y`): sprites are cut to what is painted. */
+/** A sprite's pivot: its `foot` point, by default its middle (a nose lies by its middle). */
+export const middleOf = (img: Img) => img.points.foot ?? { x: Math.floor(img.w / 2), y: Math.floor(img.h / 2) };
 export const spriteAt = (img: Img) => ({ x: typeof img.data.x === 'number' ? img.data.x : 0, y: typeof img.data.y === 'number' ? img.data.y : 0 });
 
 /**
@@ -146,8 +148,8 @@ const standOf = (t: BodyType, view: Facing) => rigOf().baked[t.build]?.[view]?.s
 
 /** Where a nose painted at its place in the image lies in the rig: its middle from the head bone, standing. */
 export const paintedPlace = (img: Img, t: BodyType, view: Facing): [number, number] => {
-  const at = spriteAt(img), [hx, hy] = (standOf(t, view)?.h ?? [0, 0]).map(Math.round);
-  return [B.x + at.x + Math.floor(img.w / 2) - hx, B.y + at.y + Math.floor(img.h / 2) - hy];
+  const at = spriteAt(img), m = middleOf(img), [hx, hy] = (standOf(t, view)?.h ?? [0, 0]).map(Math.round);
+  return [B.x + at.x + m.x - hx, B.y + at.y + m.y - hy];
 };
 /**
  * Where a piece's sprite lies at frame `n` of `clip`: its top left in the puppet's sprite, by the baked rig. A nose with a place in
@@ -160,7 +162,8 @@ export function spriteTopLeft(p: Piece, img: Img, t: BodyType, clip: string, n: 
   const [fx, fy] = p.id === 'nose' ? rigOf().face[t.head]?.[view] ?? [0, 0] : [0, 0];
   if (place && now) {
     const [hx, hy] = now.h.map(Math.round);
-    return { x: hx + place[0] + fx - Math.floor(img.w / 2), y: hy + place[1] + fy - Math.floor(img.h / 2) };
+    const m = middleOf(img);
+    return { x: hx + place[0] + fx - m.x, y: hy + place[1] + fy - m.y };
   }
   const at = spriteAt(img), bone = p.anchor === 'head' ? 'h' : 'p';
   const [dx, dy] = p.anchor && now && stand ? [Math.round(now[bone][0] - stand[bone][0]), Math.round(now[bone][1] - stand[bone][1])] : [0, 0];

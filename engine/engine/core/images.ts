@@ -209,6 +209,57 @@ export function picture(img: Img, frame = 0, swap?: Record<string, string>): { g
 /** Where an image stands on the ground: its `foot` point, else the middle of its bottom row. */
 export const footOf = (img: Img): Point => img.points.foot ?? { x: Math.floor(img.w / 2), y: img.h - 1 };
 
+/**
+ * An image's frames moved by (dx, dy) into a w by h image, what falls outside cut off; its points move with the pixels and
+ * its placement (`data.x`, `data.y`, where its top left lies on what it is laid over) the other way, so nothing moves on screen.
+ */
+function shifted(img: Img, w: number, h: number, dx: number, dy: number, points: Record<string, Point>): Img {
+  const from = img.w * img.frames, px = new Uint8Array(w * img.frames * h);
+  for (let f = 0; f < img.frames; f++) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const X = x - dx, Y = y - dy;
+    if (X >= 0 && Y >= 0 && X < img.w && Y < img.h) px[y * w * img.frames + f * w + x] = img.px[Y * from + f * img.w + X];
+  }
+  const data = { ...img.data };
+  if (typeof data.x === 'number') data.x -= dx;
+  if (typeof data.y === 'number') data.y -= dy;
+  return { ...img, w, h, px, data, points: Object.fromEntries(Object.entries(points).map(([n, p]) => [n, { x: p.x + dx, y: p.y + dy }])) };
+}
+
+/**
+/** The box round an image's painted pixels over all its frames, inclusive, or null for an empty image. */
+export function paintedBox(img: Img): { x0: number; y0: number; x1: number; y1: number } | null {
+  const stride = img.w * img.frames;
+  let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+  for (let y = 0; y < img.h; y++) for (let i = 0; i < stride; i++) if (img.px[y * stride + i]) {
+    const x = i % img.w;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  return x1 < 0 ? null : { x0, y0, x1, y1 };
+}
+
+/**
+ * An image cut to its painted pixels over all frames, with `margin` empty pixels round them to paint into, and reaching its
+ * pivot too where `withPivot`. Its pivot (`foot`) is set where it was first (`pivot`, by default footOf), so the image still
+ * stands where it stood; it may lie outside the image. An empty image is kept as it is.
+ */
+export function cropped(img: Img, margin = 0, pivot = footOf(img), withPivot = false): Img {
+  const b = paintedBox(img);
+  if (!b) return img;
+  let [x0, y0, x1, y1] = [b.x0 - margin, b.y0 - margin, b.x1 + margin, b.y1 + margin];
+  if (withPivot) [x0, y0, x1, y1] = [Math.min(x0, pivot.x), Math.min(y0, pivot.y), Math.max(x1, pivot.x), Math.max(y1, pivot.y)];
+  if (!x0 && !y0 && x1 === img.w - 1 && y1 === img.h - 1) return img;
+  return shifted(img, x1 - x0 + 1, y1 - y0 + 1, -x0, -y0, { foot: pivot, ...img.points });
+}
+
+/**
+ * An image as code reads it at a fixed size: laid in a w by h frame with its pivot (footOf) on `at`, by default the frame's
+ * bottom middle, as an image drawn at that size without a pivot has it.
+ */
+export function framed(img: Img, w: number, h: number, at: Point = { x: Math.floor(w / 2), y: h - 1 }): Img {
+  const foot = footOf(img), dx = at.x - foot.x, dy = at.y - foot.y;
+  return !dx && !dy && img.w === w && img.h === h ? img : shifted(img, w, h, dx, dy, img.points);
+}
+
 /** One frame as rows of colour names, null where empty or where a slot has no name. */
 export function names(img: Img, frame = 0): (string | null)[][] {
   const stride = img.w * img.frames;

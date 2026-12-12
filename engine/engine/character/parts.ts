@@ -96,8 +96,8 @@ export const reloadParts = () => { edits = read(); };
 export const isEdited = (id: string) => !!edits[id];
 
 /**
- * The item with the project's edits laid over it. A layer is only taken where the item has it and
- * the sizes agree, so an edit made against another version of the item cannot break it.
+ * The item with the project's edits laid over it, each layer by its pivot (the layer's top left) and cut to the layer's size,
+ * so an edit made against another version of the item cannot break it.
  */
 export function editedItem(id: string, item: Item): Item {
   const mine = edits[id];
@@ -106,8 +106,10 @@ export function editedItem(id: string, item: Item): Item {
   for (const layer of layersOf(out)) {
     const art = mine[layer.key];
     const now = layer.get(out);
-    if (!art || !now || art.w !== (now[0]?.length ?? 0) || art.h !== now.length) continue;
-    layer.set(out, gridsOf(art)[0]);
+    if (!art || !now) continue;
+    // The layer's cell (x, y) is the art's at its pivot plus (x, y): a cropped edit is laid back where it was painted.
+    const grid = gridsOf(art)[0];
+    layer.set(out, now.map((row, y) => row.map((_, x) => grid[y + art.oy]?.[x + art.ox] ?? null)));
   }
   return out;
 }

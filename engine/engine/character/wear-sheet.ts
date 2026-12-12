@@ -2,7 +2,7 @@
 // an image `sprite-<set>-<n>` per item, its front and back views as frames, its colours named, its other fields as data.
 // No glob, so scripts can read it under plain Node (with scripts/hooks.mjs).
 import wearSheet from './images/wear.png?sheet';
-import { names, sheet, splitName, type Img } from '../core/images.ts';
+import { framed, names, sheet, splitName, type Img } from '../core/images.ts';
 
 /** The wardrobe items in the `sprite` format: the `wear` sheet (images/wear.png), an image `sprite-<set>-<n>` per item. */
 export const WEAR = sheet('wear', wearSheet);
@@ -20,7 +20,9 @@ export function spriteInput(img: Img): Record<string, unknown> {
     const ch = LETTERS[keys.indexOf(key)];
     return tone === 'shade' ? ch.toLowerCase() : ch;
   };
-  const rows = (f: number) => names(img, f).map((row) => row.map(letter).join(''));
+  // The grids are 32 by 48, the image laid in them by its pivot.
+  const full = framed(img, 32, 48);
+  const rows = (f: number) => names(full, f).map((row) => row.map(letter).join(''));
   const front = rows(0), back = rows(1);
   return { ...img.data, legend: Object.fromEntries(keys.map((k, i) => [LETTERS[i], k])), front, back };
 }

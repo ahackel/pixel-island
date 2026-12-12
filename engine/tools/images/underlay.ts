@@ -1,13 +1,13 @@
 // What the image editor shows faintly under an image while it is painted (an onion skin), and lines to help: for wardrobe
 // items the bare body standing, front and back; for faces the head of the view; for props and walls the rule-drawn picture
 // they were frozen from (and a wall's foot and height); for parts the layer as the rules made it.
-import { picture, sheet, type Img, type Rect } from '../../engine/core/images.ts';
-import { BODY_WINDOW, drawCharacter, FACING_VIEWS, SPRITE_H, SPRITE_W, type Facing, type Item } from '../../engine/core/puppet.ts';
+import { footOf, framed, picture, sheet, type Img, type Rect } from '../../engine/core/images.ts';
+import { BODY_WINDOW, drawCharacter, FACING_VIEWS, HEAD_FRAME, SPRITE_H, SPRITE_W, type Facing, type Item } from '../../engine/core/puppet.ts';
 import { readLocal } from '../../shared/files.ts';
 
 import { DEFAULT_TYPE, drawBody, PIECES, SPRITES, spriteTopLeft, typeLook, type BodyType } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
-import { baseLook, FACE_REGIONS, HEAD_SHAPES, headRows, viewsFor, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
+import { baseLook, DEFAULT_FACE, FACE_REGIONS, HEAD_SHAPES, headFor, headRows, viewsFor, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
 import { hexOf, PALETTE, type Cell, type PaletteKey } from '../../engine/core/palette.ts';
 import { artImages } from '../../engine/core/content.ts';
 import { cellForHex, freeze, gridsOf, type Art, type Grid } from '../../engine/core/stamp.ts';
@@ -97,20 +97,50 @@ export function partRow(sheet: string, img: Img, images: Record<string, Img>): {
   } };
 }
 
+/**
+ * An underlay made for `full`, the image laid at the size its code reads it (images.ts framed), moved onto the image as it is
+ * cropped, by their pivots, and kept inside each frame.
+ */
+function moved(u: Underlay, img: Img, full: Img): Underlay {
+  const [a, b] = [footOf(img), footOf(full)], dx = a.x - b.x, dy = a.y - b.y;
+  return {
+    ...u,
+    draw: u.draw && ((ctx, left, frame) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(left, 0, img.w, img.h);
+      ctx.clip();
+      ctx.translate(0, dy);
+      u.draw!(ctx, left + dx, frame);
+      ctx.restore();
+    }),
+    guides: u.guides?.map((g) => ({ ...g, x0: g.x0 + dx, x1: g.x1 + dx, y0: g.y0 + dy, y1: g.y1 + dy })),
+  };
+}
+
 /** The onion skin and guides of an image of a sheet, or null for none. */
 export function underlayOf(sheet: string, img: Img): Underlay | null {
-  if (sheet === 'wear' && img.w === BODY_WINDOW.w && img.h === BODY_WINDOW.h) {
+  if (sheet === 'wear' && img.name.startsWith('sprite-')) {
     // The model's grids: front then back, over the standing body.
+    const full = framed(img, BODY_WINDOW.w, BODY_WINDOW.h);
     const look = baseLook();
     const bodies = [drawCharacter(look, STAND, 0), drawCharacter(look, STAND, 3)];
-    return { draw: (ctx, x0, frame) => {
+    return moved({ draw: (ctx, x0, frame) => {
       const body = bodies[frame];
       if (!body) return;
-      for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
+      for (let y = 0; y < full.h; y++) for (let x = 0; x < full.w; x++) {
         const c = body.get(x + BODY_WINDOW.x, y + BODY_WINDOW.y);
         if (c) { ctx.fillStyle = c; ctx.fillRect(x0 + x, y, 1, 1); }
       }
-    } };
+    } }, img, full);
+  }
+  // A painted hairstyle (hair-sheet.ts): the bald head of its shape and view, as the puppet lays hair on it.
+  const hair = sheet === 'hair' ? img.name.match(/^hair-.+-([a-z]+)-(\d)(?:-left)?(?:-back)?$/) : null;
+  if (hair && (HEAD_SHAPES as readonly string[]).includes(hair[1])) {
+    const shape = hair[1] as HeadShape, view = Number(hair[2]), head = headFor('skinB', shape), views = viewsFor('skinB', { ...DEFAULT_FACE, shape });
+    const stamp = view === 0 ? head.front : view === 3 ? head.back : view === 7 ? views.E!.head : views.S!.head;
+    const full = framed(img, HEAD_FRAME.w, HEAD_FRAME.h, { x: HEAD_FRAME.ax, y: HEAD_FRAME.ay });
+    return moved({ alpha: 0.6, draw: gridUnder([stamp], full) }, img, full);
   }
   const m = sheet === 'faces' ? img.name.match(/^(eyes|mouths|brows|glasses)-(diagonal|front|side)\b/) : null;
   if (m) {
@@ -154,8 +184,10 @@ export function underlayOf(sheet: string, img: Img): Underlay | null {
     const e = [...bodyEntries(), ...CATALOG].find((x) => x.id === id);
     const original = e && (e.original ?? e.item);
     const g = original && layersOf(original).find((l) => l.key === key)?.get(original);
-    if (!g) return null;
-    return { draw: referenceUnder(original, key, g) ?? gridUnder([g], img) };
+    if (!original || !g?.[0]) return null;
+    // A layer's pivot is its top left (parts.ts editedItem).
+    const full = framed(img, g[0].length, g.length, { x: 0, y: 0 });
+    return moved({ draw: referenceUnder(original, key, g) ?? gridUnder([g], full) }, img, full);
   }
   return null;
 }

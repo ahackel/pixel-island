@@ -1,5 +1,6 @@
 import type { Cell, PaletteKey } from '../core/palette.ts';
 import facesSheet from './images/faces.png?sheet';
+import { paintedHair } from './hair-sheet.ts';
 import { names, sheet } from '../core/images.ts';
 import { beardBehind, HEAD_FRAME, HEAD_STAMP, TORSO_FRAME, parseStamp, type Item, type Look, type OwnView, type Slot, type Stamp, type StampPair } from '../core/puppet.ts';
 
@@ -1147,7 +1148,7 @@ export const UNDERTOP: Item = {
 };
 
 export function baseLook(skin: PaletteKey = 'skinB', hair: PaletteKey = 'hairBrown'): Look {
-  return { skin, head: headFor(skin), faces: facesFor(skin), items: [UNDERSHORTS, shortHair(hair)] };
+  return { skin, head: headFor(skin), faces: facesFor(skin), items: [UNDERSHORTS, paintedHair('short', 'round', hair) ?? shortHair(hair)] };
 }
 
 /** Puts items on a look, one per slot: a new item replaces whatever was in its slot. */

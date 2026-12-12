@@ -1,0 +1,6154 @@
+{
+ "frames": {
+  "hair-long-round-0 0": {
+   "frame": {
+    "x": 149,
+    "y": 26,
+    "w": 19,
+    "h": 20
+   },
+   "duration": 100
+  },
+  "hair-long-round-0-back 0": {
+   "frame": {
+    "x": 138,
+    "y": 162,
+    "w": 14,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "hair-long-round-3 0": {
+   "frame": {
+    "x": 97,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-long-round-4 0": {
+   "frame": {
+    "x": 168,
+    "y": 26,
+    "w": 19,
+    "h": 20
+   },
+   "duration": 100
+  },
+  "hair-long-round-4-back 0": {
+   "frame": {
+    "x": 152,
+    "y": 162,
+    "w": 15,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "hair-long-round-6 0": {
+   "frame": {
+    "x": 114,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-long-round-7 0": {
+   "frame": {
+    "x": 187,
+    "y": 26,
+    "w": 18,
+    "h": 20
+   },
+   "duration": 100
+  },
+  "hair-long-thin-0 0": {
+   "frame": {
+    "x": 205,
+    "y": 26,
+    "w": 15,
+    "h": 20
+   },
+   "duration": 100
+  },
+  "hair-long-thin-0-back 0": {
+   "frame": {
+    "x": 167,
+    "y": 162,
+    "w": 10,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "hair-long-thin-3 0": {
+   "frame": {
+    "x": 131,
+    "y": 0,
+    "w": 13,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-long-thin-4 0": {
+   "frame": {
+    "x": 220,
+    "y": 26,
+    "w": 15,
+    "h": 20
+   },
+   "duration": 100
+  },
+  "hair-long-thin-4-back 0": {
+   "frame": {
+    "x": 177,
+    "y": 162,
+    "w": 11,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "hair-long-thin-6 0": {
+   "frame": {
+    "x": 144,
+    "y": 0,
+    "w": 13,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-long-thin-7 0": {
+   "frame": {
+    "x": 235,
+    "y": 26,
+    "w": 17,
+    "h": 20
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-round-0 0": {
+   "frame": {
+    "x": 79,
+    "y": 26,
+    "w": 19,
+    "h": 21
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-round-0-back 0": {
+   "frame": {
+    "x": 70,
+    "y": 162,
+    "w": 17,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-round-0-left 0": {
+   "frame": {
+    "x": 98,
+    "y": 26,
+    "w": 20,
+    "h": 21
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-round-0-left-back 0": {
+   "frame": {
+    "x": 87,
+    "y": 162,
+    "w": 18,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-round-3 0": {
+   "frame": {
+    "x": 157,
+    "y": 0,
+    "w": 20,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-round-3-left 0": {
+   "frame": {
+    "x": 177,
+    "y": 0,
+    "w": 20,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-round-4 0": {
+   "frame": {
+    "x": 0,
+    "y": 49,
+    "w": 19,
+    "h": 20
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-round-4-back 0": {
+   "frame": {
+    "x": 60,
+    "y": 173,
+    "w": 19,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-round-6 0": {
+   "frame": {
+    "x": 197,
+    "y": 0,
+    "w": 19,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-round-7 0": {
+   "frame": {
+    "x": 216,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-round-7-back 0": {
+   "frame": {
+    "x": 149,
+    "y": 173,
+    "w": 2,
+    "h": 2
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-round-7-left 0": {
+   "frame": {
+    "x": 233,
+    "y": 0,
+    "w": 16,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-round-7-left-back 0": {
+   "frame": {
+    "x": 151,
+    "y": 173,
+    "w": 2,
+    "h": 2
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-thin-0 0": {
+   "frame": {
+    "x": 118,
+    "y": 26,
+    "w": 15,
+    "h": 21
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-thin-0-back 0": {
+   "frame": {
+    "x": 105,
+    "y": 162,
+    "w": 13,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-thin-0-left 0": {
+   "frame": {
+    "x": 133,
+    "y": 26,
+    "w": 16,
+    "h": 21
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-thin-0-left-back 0": {
+   "frame": {
+    "x": 118,
+    "y": 162,
+    "w": 14,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-thin-3 0": {
+   "frame": {
+    "x": 0,
+    "y": 26,
+    "w": 16,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-thin-3-left 0": {
+   "frame": {
+    "x": 16,
+    "y": 26,
+    "w": 16,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-thin-4 0": {
+   "frame": {
+    "x": 19,
+    "y": 49,
+    "w": 15,
+    "h": 20
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-thin-4-back 0": {
+   "frame": {
+    "x": 79,
+    "y": 173,
+    "w": 15,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-thin-6 0": {
+   "frame": {
+    "x": 32,
+    "y": 26,
+    "w": 15,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-thin-7 0": {
+   "frame": {
+    "x": 47,
+    "y": 26,
+    "w": 16,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-thin-7-back 0": {
+   "frame": {
+    "x": 153,
+    "y": 173,
+    "w": 2,
+    "h": 2
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-thin-7-left 0": {
+   "frame": {
+    "x": 63,
+    "y": 26,
+    "w": 16,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-thin-7-left-back 0": {
+   "frame": {
+    "x": 155,
+    "y": 173,
+    "w": 2,
+    "h": 2
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-1-round-0 0": {
+   "frame": {
+    "x": 43,
+    "y": 87,
+    "w": 21,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-1-round-3 0": {
+   "frame": {
+    "x": 64,
+    "y": 87,
+    "w": 22,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-1-round-4 0": {
+   "frame": {
+    "x": 86,
+    "y": 87,
+    "w": 21,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-1-round-6 0": {
+   "frame": {
+    "x": 107,
+    "y": 87,
+    "w": 21,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-1-round-7 0": {
+   "frame": {
+    "x": 128,
+    "y": 87,
+    "w": 19,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-1-thin-0 0": {
+   "frame": {
+    "x": 147,
+    "y": 87,
+    "w": 17,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-1-thin-3 0": {
+   "frame": {
+    "x": 164,
+    "y": 87,
+    "w": 18,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-1-thin-4 0": {
+   "frame": {
+    "x": 182,
+    "y": 87,
+    "w": 17,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-1-thin-6 0": {
+   "frame": {
+    "x": 199,
+    "y": 87,
+    "w": 17,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-1-thin-7 0": {
+   "frame": {
+    "x": 216,
+    "y": 87,
+    "w": 18,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-round-0 0": {
+   "frame": {
+    "x": 228,
+    "y": 104,
+    "w": 19,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-round-0-back 0": {
+   "frame": {
+    "x": 225,
+    "y": 173,
+    "w": 6,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-round-3 0": {
+   "frame": {
+    "x": 234,
+    "y": 87,
+    "w": 20,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-round-4 0": {
+   "frame": {
+    "x": 151,
+    "y": 120,
+    "w": 19,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-round-4-back 0": {
+   "frame": {
+    "x": 157,
+    "y": 173,
+    "w": 19,
+    "h": 2
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-round-6 0": {
+   "frame": {
+    "x": 0,
+    "y": 104,
+    "w": 19,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-round-7 0": {
+   "frame": {
+    "x": 19,
+    "y": 104,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-thin-0 0": {
+   "frame": {
+    "x": 0,
+    "y": 120,
+    "w": 15,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-thin-0-back 0": {
+   "frame": {
+    "x": 231,
+    "y": 173,
+    "w": 5,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-thin-3 0": {
+   "frame": {
+    "x": 35,
+    "y": 104,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-thin-4 0": {
+   "frame": {
+    "x": 170,
+    "y": 120,
+    "w": 15,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-thin-4-back 0": {
+   "frame": {
+    "x": 176,
+    "y": 173,
+    "w": 15,
+    "h": 2
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-thin-6 0": {
+   "frame": {
+    "x": 51,
+    "y": 104,
+    "w": 15,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-thin-7 0": {
+   "frame": {
+    "x": 66,
+    "y": 104,
+    "w": 15,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-0-round-0 0": {
+   "frame": {
+    "x": 188,
+    "y": 162,
+    "w": 13,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-0-round-3 0": {
+   "frame": {
+    "x": 58,
+    "y": 69,
+    "w": 15,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-0-round-4 0": {
+   "frame": {
+    "x": 201,
+    "y": 162,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-0-round-6 0": {
+   "frame": {
+    "x": 73,
+    "y": 69,
+    "w": 3,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-0-round-7 0": {
+   "frame": {
+    "x": 75,
+    "y": 49,
+    "w": 18,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-0-thin-0 0": {
+   "frame": {
+    "x": 204,
+    "y": 162,
+    "w": 9,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-0-thin-3 0": {
+   "frame": {
+    "x": 76,
+    "y": 69,
+    "w": 11,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-0-thin-4 0": {
+   "frame": {
+    "x": 213,
+    "y": 162,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-0-thin-6 0": {
+   "frame": {
+    "x": 87,
+    "y": 69,
+    "w": 3,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-0-thin-7 0": {
+   "frame": {
+    "x": 93,
+    "y": 49,
+    "w": 17,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-round-0 0": {
+   "frame": {
+    "x": 230,
+    "y": 135,
+    "w": 18,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-round-0-left 0": {
+   "frame": {
+    "x": 0,
+    "y": 149,
+    "w": 18,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-round-3 0": {
+   "frame": {
+    "x": 18,
+    "y": 149,
+    "w": 19,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-round-3-left 0": {
+   "frame": {
+    "x": 37,
+    "y": 149,
+    "w": 19,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-round-4 0": {
+   "frame": {
+    "x": 216,
+    "y": 162,
+    "w": 17,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-round-6 0": {
+   "frame": {
+    "x": 56,
+    "y": 149,
+    "w": 18,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-round-7 0": {
+   "frame": {
+    "x": 185,
+    "y": 120,
+    "w": 16,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-round-7-left 0": {
+   "frame": {
+    "x": 201,
+    "y": 120,
+    "w": 16,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-thin-0 0": {
+   "frame": {
+    "x": 74,
+    "y": 149,
+    "w": 14,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-thin-0-left 0": {
+   "frame": {
+    "x": 88,
+    "y": 149,
+    "w": 14,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-thin-3 0": {
+   "frame": {
+    "x": 102,
+    "y": 149,
+    "w": 15,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-thin-3-left 0": {
+   "frame": {
+    "x": 117,
+    "y": 149,
+    "w": 15,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-thin-4 0": {
+   "frame": {
+    "x": 233,
+    "y": 162,
+    "w": 13,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-thin-6 0": {
+   "frame": {
+    "x": 132,
+    "y": 149,
+    "w": 14,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-thin-7 0": {
+   "frame": {
+    "x": 217,
+    "y": 120,
+    "w": 15,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-thin-7-left 0": {
+   "frame": {
+    "x": 232,
+    "y": 120,
+    "w": 16,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-round-0 0": {
+   "frame": {
+    "x": 94,
+    "y": 173,
+    "w": 14,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-round-3 0": {
+   "frame": {
+    "x": 236,
+    "y": 149,
+    "w": 16,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-round-4 0": {
+   "frame": {
+    "x": 108,
+    "y": 173,
+    "w": 15,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-round-6 0": {
+   "frame": {
+    "x": 0,
+    "y": 162,
+    "w": 16,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-round-7 0": {
+   "frame": {
+    "x": 176,
+    "y": 149,
+    "w": 14,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-thin-0 0": {
+   "frame": {
+    "x": 123,
+    "y": 173,
+    "w": 10,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-thin-3 0": {
+   "frame": {
+    "x": 16,
+    "y": 162,
+    "w": 12,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-thin-4 0": {
+   "frame": {
+    "x": 133,
+    "y": 173,
+    "w": 11,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-thin-6 0": {
+   "frame": {
+    "x": 28,
+    "y": 162,
+    "w": 12,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-thin-7 0": {
+   "frame": {
+    "x": 190,
+    "y": 149,
+    "w": 13,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-round-0 0": {
+   "frame": {
+    "x": 0,
+    "y": 135,
+    "w": 18,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-round-0-back 0": {
+   "frame": {
+    "x": 144,
+    "y": 173,
+    "w": 3,
+    "h": 3
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-round-3 0": {
+   "frame": {
+    "x": 90,
+    "y": 69,
+    "w": 19,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-round-4 0": {
+   "frame": {
+    "x": 0,
+    "y": 173,
+    "w": 17,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-round-6 0": {
+   "frame": {
+    "x": 109,
+    "y": 69,
+    "w": 18,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-round-7 0": {
+   "frame": {
+    "x": 127,
+    "y": 69,
+    "w": 17,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-thin-0 0": {
+   "frame": {
+    "x": 18,
+    "y": 135,
+    "w": 14,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-thin-0-back 0": {
+   "frame": {
+    "x": 147,
+    "y": 173,
+    "w": 2,
+    "h": 3
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-thin-3 0": {
+   "frame": {
+    "x": 144,
+    "y": 69,
+    "w": 15,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-thin-4 0": {
+   "frame": {
+    "x": 17,
+    "y": 173,
+    "w": 13,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-thin-6 0": {
+   "frame": {
+    "x": 159,
+    "y": 69,
+    "w": 14,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-thin-7 0": {
+   "frame": {
+    "x": 173,
+    "y": 69,
+    "w": 16,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-round-0 0": {
+   "frame": {
+    "x": 81,
+    "y": 104,
+    "w": 21,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-round-0-back 0": {
+   "frame": {
+    "x": 236,
+    "y": 173,
+    "w": 2,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-round-3 0": {
+   "frame": {
+    "x": 102,
+    "y": 104,
+    "w": 22,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-round-4 0": {
+   "frame": {
+    "x": 32,
+    "y": 135,
+    "w": 21,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-round-4-back 0": {
+   "frame": {
+    "x": 191,
+    "y": 173,
+    "w": 19,
+    "h": 2
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-round-6 0": {
+   "frame": {
+    "x": 124,
+    "y": 104,
+    "w": 21,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-round-7 0": {
+   "frame": {
+    "x": 145,
+    "y": 104,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-thin-0 0": {
+   "frame": {
+    "x": 161,
+    "y": 104,
+    "w": 17,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-thin-0-back 0": {
+   "frame": {
+    "x": 238,
+    "y": 173,
+    "w": 2,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-thin-3 0": {
+   "frame": {
+    "x": 178,
+    "y": 104,
+    "w": 18,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-thin-4 0": {
+   "frame": {
+    "x": 53,
+    "y": 135,
+    "w": 17,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-thin-4-back 0": {
+   "frame": {
+    "x": 210,
+    "y": 173,
+    "w": 15,
+    "h": 2
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-thin-6 0": {
+   "frame": {
+    "x": 196,
+    "y": 104,
+    "w": 17,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-thin-7 0": {
+   "frame": {
+    "x": 213,
+    "y": 104,
+    "w": 15,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-round-0 0": {
+   "frame": {
+    "x": 70,
+    "y": 135,
+    "w": 18,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-round-0-back 0": {
+   "frame": {
+    "x": 203,
+    "y": 149,
+    "w": 2,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-round-3 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 19,
+    "h": 26
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-round-4 0": {
+   "frame": {
+    "x": 30,
+    "y": 173,
+    "w": 17,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-round-4-back 0": {
+   "frame": {
+    "x": 132,
+    "y": 162,
+    "w": 3,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-round-6 0": {
+   "frame": {
+    "x": 19,
+    "y": 0,
+    "w": 18,
+    "h": 26
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-round-7 0": {
+   "frame": {
+    "x": 37,
+    "y": 0,
+    "w": 16,
+    "h": 26
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-thin-0 0": {
+   "frame": {
+    "x": 88,
+    "y": 135,
+    "w": 14,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-thin-0-back 0": {
+   "frame": {
+    "x": 205,
+    "y": 149,
+    "w": 1,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-thin-3 0": {
+   "frame": {
+    "x": 53,
+    "y": 0,
+    "w": 15,
+    "h": 26
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-thin-4 0": {
+   "frame": {
+    "x": 47,
+    "y": 173,
+    "w": 13,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-thin-4-back 0": {
+   "frame": {
+    "x": 135,
+    "y": 162,
+    "w": 3,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-thin-6 0": {
+   "frame": {
+    "x": 68,
+    "y": 0,
+    "w": 14,
+    "h": 26
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-thin-7 0": {
+   "frame": {
+    "x": 82,
+    "y": 0,
+    "w": 15,
+    "h": 26
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-0-round-0 0": {
+   "frame": {
+    "x": 189,
+    "y": 69,
+    "w": 18,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-0-round-3 0": {
+   "frame": {
+    "x": 207,
+    "y": 69,
+    "w": 19,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-0-round-4 0": {
+   "frame": {
+    "x": 40,
+    "y": 162,
+    "w": 17,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-0-round-6 0": {
+   "frame": {
+    "x": 226,
+    "y": 69,
+    "w": 18,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-0-round-7 0": {
+   "frame": {
+    "x": 110,
+    "y": 49,
+    "w": 16,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-0-thin-0 0": {
+   "frame": {
+    "x": 0,
+    "y": 87,
+    "w": 14,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-0-thin-3 0": {
+   "frame": {
+    "x": 14,
+    "y": 87,
+    "w": 15,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-0-thin-4 0": {
+   "frame": {
+    "x": 57,
+    "y": 162,
+    "w": 13,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-0-thin-6 0": {
+   "frame": {
+    "x": 29,
+    "y": 87,
+    "w": 14,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-0-thin-7 0": {
+   "frame": {
+    "x": 126,
+    "y": 49,
+    "w": 15,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-1-round-0 0": {
+   "frame": {
+    "x": 141,
+    "y": 49,
+    "w": 23,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-1-round-3 0": {
+   "frame": {
+    "x": 164,
+    "y": 49,
+    "w": 24,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-1-round-4 0": {
+   "frame": {
+    "x": 188,
+    "y": 49,
+    "w": 23,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-1-round-6 0": {
+   "frame": {
+    "x": 211,
+    "y": 49,
+    "w": 23,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-1-round-7 0": {
+   "frame": {
+    "x": 34,
+    "y": 49,
+    "w": 21,
+    "h": 19
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-1-thin-0 0": {
+   "frame": {
+    "x": 234,
+    "y": 49,
+    "w": 19,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-1-thin-3 0": {
+   "frame": {
+    "x": 0,
+    "y": 69,
+    "w": 20,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-1-thin-4 0": {
+   "frame": {
+    "x": 20,
+    "y": 69,
+    "w": 19,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-1-thin-6 0": {
+   "frame": {
+    "x": 39,
+    "y": 69,
+    "w": 19,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-1-thin-7 0": {
+   "frame": {
+    "x": 55,
+    "y": 49,
+    "w": 20,
+    "h": 19
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-round-0 0": {
+   "frame": {
+    "x": 102,
+    "y": 135,
+    "w": 19,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-round-0-back 0": {
+   "frame": {
+    "x": 240,
+    "y": 173,
+    "w": 5,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-round-3 0": {
+   "frame": {
+    "x": 15,
+    "y": 120,
+    "w": 20,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-round-4 0": {
+   "frame": {
+    "x": 121,
+    "y": 135,
+    "w": 19,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-round-4-back 0": {
+   "frame": {
+    "x": 245,
+    "y": 173,
+    "w": 2,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-round-6 0": {
+   "frame": {
+    "x": 35,
+    "y": 120,
+    "w": 19,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-round-7 0": {
+   "frame": {
+    "x": 54,
+    "y": 120,
+    "w": 17,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-thin-0 0": {
+   "frame": {
+    "x": 140,
+    "y": 135,
+    "w": 15,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-thin-0-back 0": {
+   "frame": {
+    "x": 247,
+    "y": 173,
+    "w": 4,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-thin-3 0": {
+   "frame": {
+    "x": 71,
+    "y": 120,
+    "w": 16,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-thin-4 0": {
+   "frame": {
+    "x": 155,
+    "y": 135,
+    "w": 15,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-thin-4-back 0": {
+   "frame": {
+    "x": 251,
+    "y": 173,
+    "w": 1,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-thin-6 0": {
+   "frame": {
+    "x": 87,
+    "y": 120,
+    "w": 15,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-thin-7 0": {
+   "frame": {
+    "x": 102,
+    "y": 120,
+    "w": 16,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "hair-short-round-0 0": {
+   "frame": {
+    "x": 206,
+    "y": 149,
+    "w": 17,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "hair-short-round-3 0": {
+   "frame": {
+    "x": 170,
+    "y": 135,
+    "w": 17,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-short-round-4 0": {
+   "frame": {
+    "x": 146,
+    "y": 149,
+    "w": 17,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-short-round-6 0": {
+   "frame": {
+    "x": 187,
+    "y": 135,
+    "w": 17,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-short-round-7 0": {
+   "frame": {
+    "x": 118,
+    "y": 120,
+    "w": 17,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "hair-short-thin-0 0": {
+   "frame": {
+    "x": 223,
+    "y": 149,
+    "w": 13,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "hair-short-thin-3 0": {
+   "frame": {
+    "x": 204,
+    "y": 135,
+    "w": 13,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-short-thin-4 0": {
+   "frame": {
+    "x": 163,
+    "y": 149,
+    "w": 13,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-short-thin-6 0": {
+   "frame": {
+    "x": 217,
+    "y": 135,
+    "w": 13,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-short-thin-7 0": {
+   "frame": {
+    "x": 135,
+    "y": 120,
+    "w": 16,
+    "h": 15
+   },
+   "duration": 100
+  }
+ },
+ "meta": {
+  "app": "pixel-engine images",
+  "version": "1",
+  "image": "hair.png",
+  "format": "I8",
+  "size": {
+   "w": 254,
+   "h": 180
+  },
+  "palette": "game",
+  "frameTags": [
+   {
+    "name": "hair-long-round-0",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-long-round-0-back",
+    "from": 1,
+    "to": 1,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-long-round-3",
+    "from": 2,
+    "to": 2,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-long-round-4",
+    "from": 3,
+    "to": 3,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-long-round-4-back",
+    "from": 4,
+    "to": 4,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-long-round-6",
+    "from": 5,
+    "to": 5,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-long-round-7",
+    "from": 6,
+    "to": 6,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-long-thin-0",
+    "from": 7,
+    "to": 7,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-long-thin-0-back",
+    "from": 8,
+    "to": 8,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-long-thin-3",
+    "from": 9,
+    "to": 9,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-long-thin-4",
+    "from": 10,
+    "to": 10,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-long-thin-4-back",
+    "from": 11,
+    "to": 11,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-long-thin-6",
+    "from": 12,
+    "to": 12,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-long-thin-7",
+    "from": 13,
+    "to": 13,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-0",
+    "from": 14,
+    "to": 14,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-0-back",
+    "from": 15,
+    "to": 15,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-0-left",
+    "from": 16,
+    "to": 16,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-0-left-back",
+    "from": 17,
+    "to": 17,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-3",
+    "from": 18,
+    "to": 18,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-3-left",
+    "from": 19,
+    "to": 19,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-4",
+    "from": 20,
+    "to": 20,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-4-back",
+    "from": 21,
+    "to": 21,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-6",
+    "from": 22,
+    "to": 22,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-7",
+    "from": 23,
+    "to": 23,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-7-back",
+    "from": 24,
+    "to": 24,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-7-left",
+    "from": 25,
+    "to": 25,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-7-left-back",
+    "from": 26,
+    "to": 26,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-0",
+    "from": 27,
+    "to": 27,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-0-back",
+    "from": 28,
+    "to": 28,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-0-left",
+    "from": 29,
+    "to": 29,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-0-left-back",
+    "from": 30,
+    "to": 30,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-3",
+    "from": 31,
+    "to": 31,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-3-left",
+    "from": 32,
+    "to": 32,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-4",
+    "from": 33,
+    "to": 33,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-4-back",
+    "from": 34,
+    "to": 34,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-6",
+    "from": 35,
+    "to": 35,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-7",
+    "from": 36,
+    "to": 36,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-7-back",
+    "from": 37,
+    "to": 37,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-7-left",
+    "from": 38,
+    "to": 38,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-7-left-back",
+    "from": 39,
+    "to": 39,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-round-0",
+    "from": 40,
+    "to": 40,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-round-3",
+    "from": 41,
+    "to": 41,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-round-4",
+    "from": 42,
+    "to": 42,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-round-6",
+    "from": 43,
+    "to": 43,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-round-7",
+    "from": 44,
+    "to": 44,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-thin-0",
+    "from": 45,
+    "to": 45,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-thin-3",
+    "from": 46,
+    "to": 46,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-thin-4",
+    "from": 47,
+    "to": 47,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-thin-6",
+    "from": 48,
+    "to": 48,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-thin-7",
+    "from": 49,
+    "to": 49,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-round-0",
+    "from": 50,
+    "to": 50,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-round-0-back",
+    "from": 51,
+    "to": 51,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-round-3",
+    "from": 52,
+    "to": 52,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-round-4",
+    "from": 53,
+    "to": 53,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-round-4-back",
+    "from": 54,
+    "to": 54,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-round-6",
+    "from": 55,
+    "to": 55,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-round-7",
+    "from": 56,
+    "to": 56,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-thin-0",
+    "from": 57,
+    "to": 57,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-thin-0-back",
+    "from": 58,
+    "to": 58,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-thin-3",
+    "from": 59,
+    "to": 59,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-thin-4",
+    "from": 60,
+    "to": 60,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-thin-4-back",
+    "from": 61,
+    "to": 61,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-thin-6",
+    "from": 62,
+    "to": 62,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-thin-7",
+    "from": 63,
+    "to": 63,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-0-round-0",
+    "from": 64,
+    "to": 64,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-0-round-3",
+    "from": 65,
+    "to": 65,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-0-round-4",
+    "from": 66,
+    "to": 66,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-0-round-6",
+    "from": 67,
+    "to": 67,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-0-round-7",
+    "from": 68,
+    "to": 68,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-0-thin-0",
+    "from": 69,
+    "to": 69,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-0-thin-3",
+    "from": 70,
+    "to": 70,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-0-thin-4",
+    "from": 71,
+    "to": 71,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-0-thin-6",
+    "from": 72,
+    "to": 72,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-0-thin-7",
+    "from": 73,
+    "to": 73,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-0",
+    "from": 74,
+    "to": 74,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-0-left",
+    "from": 75,
+    "to": 75,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-3",
+    "from": 76,
+    "to": 76,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-3-left",
+    "from": 77,
+    "to": 77,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-4",
+    "from": 78,
+    "to": 78,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-6",
+    "from": 79,
+    "to": 79,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-7",
+    "from": 80,
+    "to": 80,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-7-left",
+    "from": 81,
+    "to": 81,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-0",
+    "from": 82,
+    "to": 82,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-0-left",
+    "from": 83,
+    "to": 83,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-3",
+    "from": 84,
+    "to": 84,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-3-left",
+    "from": 85,
+    "to": 85,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-4",
+    "from": 86,
+    "to": 86,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-6",
+    "from": 87,
+    "to": 87,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-7",
+    "from": 88,
+    "to": 88,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-7-left",
+    "from": 89,
+    "to": 89,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-2-round-0",
+    "from": 90,
+    "to": 90,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-2-round-3",
+    "from": 91,
+    "to": 91,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-2-round-4",
+    "from": 92,
+    "to": 92,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-2-round-6",
+    "from": 93,
+    "to": 93,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-2-round-7",
+    "from": 94,
+    "to": 94,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-2-thin-0",
+    "from": 95,
+    "to": 95,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-2-thin-3",
+    "from": 96,
+    "to": 96,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-2-thin-4",
+    "from": 97,
+    "to": 97,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-2-thin-6",
+    "from": 98,
+    "to": 98,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-2-thin-7",
+    "from": 99,
+    "to": 99,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-round-0",
+    "from": 100,
+    "to": 100,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-round-0-back",
+    "from": 101,
+    "to": 101,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-round-3",
+    "from": 102,
+    "to": 102,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-round-4",
+    "from": 103,
+    "to": 103,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-round-6",
+    "from": 104,
+    "to": 104,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-round-7",
+    "from": 105,
+    "to": 105,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-thin-0",
+    "from": 106,
+    "to": 106,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-thin-0-back",
+    "from": 107,
+    "to": 107,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-thin-3",
+    "from": 108,
+    "to": 108,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-thin-4",
+    "from": 109,
+    "to": 109,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-thin-6",
+    "from": 110,
+    "to": 110,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-thin-7",
+    "from": 111,
+    "to": 111,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-round-0",
+    "from": 112,
+    "to": 112,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-round-0-back",
+    "from": 113,
+    "to": 113,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-round-3",
+    "from": 114,
+    "to": 114,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-round-4",
+    "from": 115,
+    "to": 115,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-round-4-back",
+    "from": 116,
+    "to": 116,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-round-6",
+    "from": 117,
+    "to": 117,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-round-7",
+    "from": 118,
+    "to": 118,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-thin-0",
+    "from": 119,
+    "to": 119,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-thin-0-back",
+    "from": 120,
+    "to": 120,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-thin-3",
+    "from": 121,
+    "to": 121,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-thin-4",
+    "from": 122,
+    "to": 122,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-thin-4-back",
+    "from": 123,
+    "to": 123,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-thin-6",
+    "from": 124,
+    "to": 124,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-thin-7",
+    "from": 125,
+    "to": 125,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-round-0",
+    "from": 126,
+    "to": 126,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-round-0-back",
+    "from": 127,
+    "to": 127,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-round-3",
+    "from": 128,
+    "to": 128,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-round-4",
+    "from": 129,
+    "to": 129,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-round-4-back",
+    "from": 130,
+    "to": 130,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-round-6",
+    "from": 131,
+    "to": 131,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-round-7",
+    "from": 132,
+    "to": 132,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-thin-0",
+    "from": 133,
+    "to": 133,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-thin-0-back",
+    "from": 134,
+    "to": 134,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-thin-3",
+    "from": 135,
+    "to": 135,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-thin-4",
+    "from": 136,
+    "to": 136,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-thin-4-back",
+    "from": 137,
+    "to": 137,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-thin-6",
+    "from": 138,
+    "to": 138,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-thin-7",
+    "from": 139,
+    "to": 139,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-round-0",
+    "from": 140,
+    "to": 140,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-round-3",
+    "from": 141,
+    "to": 141,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-round-4",
+    "from": 142,
+    "to": 142,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-round-6",
+    "from": 143,
+    "to": 143,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-round-7",
+    "from": 144,
+    "to": 144,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-thin-0",
+    "from": 145,
+    "to": 145,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-thin-3",
+    "from": 146,
+    "to": 146,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-thin-4",
+    "from": 147,
+    "to": 147,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-thin-6",
+    "from": 148,
+    "to": 148,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-thin-7",
+    "from": 149,
+    "to": 149,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-round-0",
+    "from": 150,
+    "to": 150,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-round-3",
+    "from": 151,
+    "to": 151,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-round-4",
+    "from": 152,
+    "to": 152,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-round-6",
+    "from": 153,
+    "to": 153,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-round-7",
+    "from": 154,
+    "to": 154,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-thin-0",
+    "from": 155,
+    "to": 155,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-thin-3",
+    "from": 156,
+    "to": 156,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-thin-4",
+    "from": 157,
+    "to": 157,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-thin-6",
+    "from": 158,
+    "to": 158,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-thin-7",
+    "from": 159,
+    "to": 159,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-round-0",
+    "from": 160,
+    "to": 160,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-round-0-back",
+    "from": 161,
+    "to": 161,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-round-3",
+    "from": 162,
+    "to": 162,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-round-4",
+    "from": 163,
+    "to": 163,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-round-4-back",
+    "from": 164,
+    "to": 164,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-round-6",
+    "from": 165,
+    "to": 165,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-round-7",
+    "from": 166,
+    "to": 166,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-thin-0",
+    "from": 167,
+    "to": 167,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-thin-0-back",
+    "from": 168,
+    "to": 168,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-thin-3",
+    "from": 169,
+    "to": 169,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-thin-4",
+    "from": 170,
+    "to": 170,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-thin-4-back",
+    "from": 171,
+    "to": 171,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-thin-6",
+    "from": 172,
+    "to": 172,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-thin-7",
+    "from": 173,
+    "to": 173,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-short-round-0",
+    "from": 174,
+    "to": 174,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-short-round-3",
+    "from": 175,
+    "to": 175,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-short-round-4",
+    "from": 176,
+    "to": 176,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-short-round-6",
+    "from": 177,
+    "to": 177,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-short-round-7",
+    "from": 178,
+    "to": 178,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-short-thin-0",
+    "from": 179,
+    "to": 179,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-short-thin-3",
+    "from": 180,
+    "to": 180,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-short-thin-4",
+    "from": 181,
+    "to": 181,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-short-thin-6",
+    "from": 182,
+    "to": 182,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-short-thin-7",
+    "from": 183,
+    "to": 183,
+    "direction": "forward"
+   }
+  ],
+  "slices": [
+   {
+    "name": "hair-long-round-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-long-round-0-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 5,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-long-round-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-long-round-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-long-round-4-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 5,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-long-round-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-long-round-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-long-thin-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-long-thin-0-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 5,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-long-thin-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-long-thin-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-long-thin-4-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 5,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-long-thin-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-long-thin-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-0-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-0-left/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-0-left-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-3-left/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-4-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": -1,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-7-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 2,
+       "y": -2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-7-left/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-round-7-left-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 2,
+       "y": -2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-0-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-0-left/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-0-left-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-3-left/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-4-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": -1,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-7-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 2,
+       "y": -2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-7-left/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-0-thin-7-left-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 2,
+       "y": -2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-round-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 11,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-round-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 11,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-round-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-round-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-round-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-thin-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-thin-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-thin-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-thin-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-1-thin-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 18,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-round-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-round-0-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 1,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-round-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-round-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-round-4-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-round-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-round-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-thin-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-thin-0-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 1,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-thin-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-thin-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-thin-4-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-thin-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-loose-2-thin-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-0-round-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-0-round-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-0-round-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 1,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-0-round-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 1,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-0-round-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-0-thin-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-0-thin-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-0-thin-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 1,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-0-thin-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 1,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-0-thin-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-0-left/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-3-left/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-round-7-left/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-0-left/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-3-left/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-1-thin-7-left/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-2-round-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 15,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-2-round-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 15,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-2-round-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 15,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-2-round-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 15,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-2-round-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 15,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-2-thin-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 15,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-2-thin-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 15,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-2-thin-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 15,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-2-thin-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 15,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-2-thin-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 15,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-round-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-round-0-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-round-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-round-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-round-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-round-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-thin-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-thin-0-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-thin-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-thin-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-thin-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-0-thin-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-round-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 12,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-round-0-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -3,
+       "y": 1,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-round-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 12,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-round-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-round-4-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-round-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-round-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-thin-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-thin-0-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -2,
+       "y": 1,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-thin-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-thin-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-thin-4-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-thin-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-thin-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-round-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-round-0-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-round-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-round-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-round-4-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 1,
+       "y": -1,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-round-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-round-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-thin-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-thin-0-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-thin-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-thin-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-thin-4-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 1,
+       "y": -1,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-thin-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-thin-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-round-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-round-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-round-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-round-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-round-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-thin-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-thin-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-thin-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-thin-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-thin-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-round-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 12,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-round-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 12,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-round-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 11,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-round-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 11,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-round-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-thin-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-thin-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-thin-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-thin-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-thin-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 20,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-round-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-round-0-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-round-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-round-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-round-4-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-round-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-round-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-thin-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-thin-0-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-thin-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-thin-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-thin-4-back/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 3,
+       "y": 2,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-thin-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-thin-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 16,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-short-round-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 19,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-short-round-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 19,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-short-round-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 19,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-short-round-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 19,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-short-round-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 19,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-short-thin-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 19,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-short-thin-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 19,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-short-thin-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 19,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-short-thin-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 19,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-short-thin-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 19,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   }
+  ],
+  "names": {
+   "1": "grey",
+   "2": "grey+",
+   "3": "grey-"
+  },
+  "images": {
+   "hair-long-round-0": {
+    "fps": 0,
+    "data": {
+     "name": "Long hair"
+    }
+   },
+   "hair-long-round-0-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-long-round-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-long-round-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-long-round-4-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-long-round-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-long-round-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-long-thin-0": {
+    "fps": 0,
+    "data": {
+     "name": "Long hair"
+    }
+   },
+   "hair-long-thin-0-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-long-thin-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-long-thin-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-long-thin-4-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-long-thin-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-long-thin-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-round-0": {
+    "fps": 0,
+    "data": {
+     "name": "Long wavy side part"
+    }
+   },
+   "hair-recipe-hair-loose-0-round-0-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-round-0-left": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-round-0-left-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-round-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-round-3-left": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-round-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-round-4-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-round-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-round-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-round-7-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-round-7-left": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-round-7-left-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-thin-0": {
+    "fps": 0,
+    "data": {
+     "name": "Long wavy side part"
+    }
+   },
+   "hair-recipe-hair-loose-0-thin-0-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-thin-0-left": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-thin-0-left-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-thin-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-thin-3-left": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-thin-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-thin-4-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-thin-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-thin-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-thin-7-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-thin-7-left": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-0-thin-7-left-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-1-round-0": {
+    "fps": 0,
+    "data": {
+     "name": "Tight curl mop"
+    }
+   },
+   "hair-recipe-hair-loose-1-round-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-1-round-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-1-round-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-1-round-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-1-thin-0": {
+    "fps": 0,
+    "data": {
+     "name": "Tight curl mop"
+    }
+   },
+   "hair-recipe-hair-loose-1-thin-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-1-thin-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-1-thin-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-1-thin-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-2-round-0": {
+    "fps": 0,
+    "data": {
+     "name": "Centre part tucked bob"
+    }
+   },
+   "hair-recipe-hair-loose-2-round-0-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-2-round-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-2-round-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-2-round-4-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-2-round-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-2-round-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-2-thin-0": {
+    "fps": 0,
+    "data": {
+     "name": "Centre part tucked bob"
+    }
+   },
+   "hair-recipe-hair-loose-2-thin-0-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-2-thin-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-2-thin-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-2-thin-4-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-2-thin-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-loose-2-thin-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-0-round-0": {
+    "fps": 0,
+    "data": {
+     "name": "Mohawk"
+    }
+   },
+   "hair-recipe-hair-short-0-round-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-0-round-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-0-round-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-0-round-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-0-thin-0": {
+    "fps": 0,
+    "data": {
+     "name": "Mohawk"
+    }
+   },
+   "hair-recipe-hair-short-0-thin-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-0-thin-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-0-thin-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-0-thin-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-1-round-0": {
+    "fps": 0,
+    "data": {
+     "name": "Side parting"
+    }
+   },
+   "hair-recipe-hair-short-1-round-0-left": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-1-round-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-1-round-3-left": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-1-round-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-1-round-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-1-round-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-1-round-7-left": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-1-thin-0": {
+    "fps": 0,
+    "data": {
+     "name": "Side parting"
+    }
+   },
+   "hair-recipe-hair-short-1-thin-0-left": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-1-thin-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-1-thin-3-left": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-1-thin-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-1-thin-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-1-thin-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-1-thin-7-left": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-2-round-0": {
+    "fps": 0,
+    "data": {
+     "name": "Buzz cut"
+    }
+   },
+   "hair-recipe-hair-short-2-round-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-2-round-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-2-round-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-2-round-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-2-thin-0": {
+    "fps": 0,
+    "data": {
+     "name": "Buzz cut"
+    }
+   },
+   "hair-recipe-hair-short-2-thin-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-2-thin-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-2-thin-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-2-thin-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-0-round-0": {
+    "fps": 0,
+    "data": {
+     "name": "High ponytail"
+    }
+   },
+   "hair-recipe-hair-tied-0-round-0-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-0-round-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-0-round-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-0-round-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-0-round-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-0-thin-0": {
+    "fps": 0,
+    "data": {
+     "name": "High ponytail"
+    }
+   },
+   "hair-recipe-hair-tied-0-thin-0-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-0-thin-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-0-thin-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-0-thin-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-0-thin-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-1-round-0": {
+    "fps": 0,
+    "data": {
+     "name": "Pigtails"
+    }
+   },
+   "hair-recipe-hair-tied-1-round-0-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-1-round-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-1-round-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-1-round-4-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-1-round-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-1-round-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-1-thin-0": {
+    "fps": 0,
+    "data": {
+     "name": "Pigtails"
+    }
+   },
+   "hair-recipe-hair-tied-1-thin-0-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-1-thin-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-1-thin-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-1-thin-4-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-1-thin-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-1-thin-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-2-round-0": {
+    "fps": 0,
+    "data": {
+     "name": "Long braid"
+    }
+   },
+   "hair-recipe-hair-tied-2-round-0-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-2-round-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-2-round-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-2-round-4-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-2-round-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-2-round-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-2-thin-0": {
+    "fps": 0,
+    "data": {
+     "name": "Long braid"
+    }
+   },
+   "hair-recipe-hair-tied-2-thin-0-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-2-thin-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-2-thin-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-2-thin-4-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-2-thin-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-tied-2-thin-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-0-round-0": {
+    "fps": 0,
+    "data": {
+     "name": "Top bun"
+    }
+   },
+   "hair-recipe-hairstyles-0-round-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-0-round-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-0-round-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-0-round-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-0-thin-0": {
+    "fps": 0,
+    "data": {
+     "name": "Top bun"
+    }
+   },
+   "hair-recipe-hairstyles-0-thin-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-0-thin-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-0-thin-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-0-thin-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-1-round-0": {
+    "fps": 0,
+    "data": {
+     "name": "Curly afro"
+    }
+   },
+   "hair-recipe-hairstyles-1-round-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-1-round-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-1-round-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-1-round-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-1-thin-0": {
+    "fps": 0,
+    "data": {
+     "name": "Curly afro"
+    }
+   },
+   "hair-recipe-hairstyles-1-thin-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-1-thin-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-1-thin-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-1-thin-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-2-round-0": {
+    "fps": 0,
+    "data": {
+     "name": "Fringe bob"
+    }
+   },
+   "hair-recipe-hairstyles-2-round-0-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-2-round-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-2-round-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-2-round-4-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-2-round-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-2-round-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-2-thin-0": {
+    "fps": 0,
+    "data": {
+     "name": "Fringe bob"
+    }
+   },
+   "hair-recipe-hairstyles-2-thin-0-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-2-thin-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-2-thin-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-2-thin-4-back": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-2-thin-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hairstyles-2-thin-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-short-round-0": {
+    "fps": 0,
+    "data": {
+     "name": "Short hair"
+    }
+   },
+   "hair-short-round-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-short-round-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-short-round-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-short-round-7": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-short-thin-0": {
+    "fps": 0,
+    "data": {
+     "name": "Short hair"
+    }
+   },
+   "hair-short-thin-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-short-thin-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-short-thin-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-short-thin-7": {
+    "fps": 0,
+    "data": {}
+   }
+  }
+ }
+}

@@ -12,8 +12,9 @@ import { encodePngInBrowser } from '../../shared/png.ts';
 import { label, pixelCanvas } from '../../shared/pixel-ui.ts';
 import { h, nameTag, topBar, word } from '../../shared/shell.ts';
 import { TOOLS, toolHref, type ToolId } from '../../shared/tools.ts';
+import { middleOf, SPRITES } from '../../engine/character/body-sprites.ts';
 import {
-  colorOfName, hexOfColor, NAME, pack, readSheet, setEditorColors, splitName, MAX_COLORS,
+  colorOfName, cropped, footOf, paintedBox, hexOfColor, NAME, pack, readSheet, setEditorColors, splitName, MAX_COLORS,
   type Img, type PaletteId, type RawSheet, type SheetColor,
 } from '../../engine/core/images.ts';
 import {
@@ -48,9 +49,9 @@ interface Edit { name: string; palette: PaletteId; colors: SheetColor[]; images:
 const GRID: Record<string, number> = { icons: 9 };
 /** Sheets a tool keeps its pixels in: it names their images and keeps their frames (a prop's views), so here they are only painted. */
 const OWNER: Record<string, ToolId> = { parts: 'parts', props: 'props', walls: 'walls' };
-const ORDER = ['icons', 'items', 'wear', 'faces', 'textures', 'parts', 'props', 'walls'];
+const ORDER = ['icons', 'items', 'wear', 'hair', 'faces', 'textures', 'parts', 'props', 'walls'];
 const SHEET_WORDS: Record<string, [string, string]> = {
-  icons: ['Icons', 'Symbole'], items: ['Items', 'Dinge'], wear: ['Wear', 'Kleidung'], faces: ['Faces', 'Gesichter'],
+  icons: ['Icons', 'Symbole'], items: ['Items', 'Dinge'], wear: ['Wear', 'Kleidung'], hair: ['Hair', 'Haare'], faces: ['Faces', 'Gesichter'],
   textures: ['Textures', 'Texturen'], parts: ['Parts', 'Teile'], props: ['Props', 'Requisiten'], walls: ['Walls', 'Wände'],
 };
 const sheetWords = (name: string) => (SHEET_WORDS[name] ? L(...SHEET_WORDS[name]) : name);
@@ -64,6 +65,16 @@ for (const raw of GAME_RAW) {
   edits[raw.name] = { name: raw.name, palette: s.palette, colors, images: s.images };
 }
 for (const raw of ENGINE_RAW) if (!edits[raw.name]) edits[raw.name] = { name: raw.name, palette: raw.atlas.meta.palette, colors: [{ hex: '#000000' }], images: {} };
+/** Sheets whose images their code reads at the size they have: never cropped. */
+const FIXED = new Set(['icons', 'textures', 'faces', 'reference']);
+/** Empty pixels kept round a sprite while it is painted, to paint into; saving crops them off. */
+const MARGIN = 4;
+/** An image's pivot, where it is placed by: a body sprite's its middle (body-sprites.ts), any other's its foot. */
+const pivotOf = (sheet: string, img: Img) => (sheet === SPRITES ? middleOf(img) : footOf(img));
+/** A sprite as it is painted: cropped round its pixels, with the margin, reaching its pivot; a fixed sheet's image as it is. */
+const roomy = (sheet: string, img: Img) => (FIXED.has(sheet) ? img : cropped(img, MARGIN, pivotOf(sheet, img), true));
+for (const [name, images] of [...Object.entries(engineImages), ...Object.values(edits).map((e) => [e.name, e.images] as const)])
+  for (const [n, img] of Object.entries(images)) images[n] = roomy(name, img);
 const sheetNames = () => Object.keys(edits).sort((a, b) => ((ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99)) || (a < b ? -1 : 1));
 
 /** What is shown of a sheet: the engine's images, the game's laid over. */
@@ -120,7 +131,19 @@ const undo = history(() => ({ sheet: sheetName, image: imageName, all: Object.fr
   imageName = v.image;
   render();
 });
-const changed = () => { undo.commit(); render(); };
+/** After an edit the open sheet's sprites get their margin back, grown where they were painted into it; a selection moves along. */
+function regrow(): void {
+  const e = edit();
+  for (const [n, img] of Object.entries(e.images)) {
+    const now = roomy(e.name, img);
+    if (now === img) continue;
+    e.images[n] = now;
+    const [a, b] = [pivotOf(e.name, img), pivotOf(e.name, now)];
+    if (sel?.of === `${e.name}/${n}`) Object.assign(sel, { x: sel.x + b.x - a.x, y: sel.y + b.y - a.y });
+    if (lifted?.img === img) lifted = null;
+  }
+}
+const changed = () => { regrow(); undo.commit(); render(); };
 
 const edit = () => edits[sheetName];
 const current = (): Img | undefined => shownOf(sheetName)[imageName];
@@ -156,7 +179,8 @@ const setSaved = (v: boolean | null) => status.replaceChildren(...(v ? [iconPict
 async function saveNow(): Promise<boolean> {
   for (const e of changedSheets()) {
     try {
-      const packed = pack(e.name, e.palette, Object.values(e.images), { grid: GRID[e.name] });
+      // Saved cropped to their pixels: the margin is only for painting.
+      const packed = pack(e.name, e.palette, Object.values(e.images).map((i) => (FIXED.has(e.name) ? i : cropped(i, 0, pivotOf(e.name, i)))), { grid: GRID[e.name] });
       if (!(await saveSheetToProject(e.name, await encodePngInBrowser(packed), packed.atlas))) return false;
       saved.set(e.name, JSON.stringify(snap(e)));
     } catch (error) {
@@ -192,7 +216,10 @@ const list = library({
   key: 'pixel-images',
   items: () => sheetNames().filter((s) => filter === 'all' || filter === s).flatMap((s) =>
     Object.values(shownOf(s)).sort((a, b) => (a.name < b.name ? -1 : 1)).map((img) => ({
-      id: `${s}/${img.name}`, picture: thumb(img, Math.max(1, Math.min(S, Math.floor(52 / Math.max(img.w, img.h))))),
+      id: `${s}/${img.name}`, picture: (() => {
+        const t = FIXED.has(s) ? img : cropped(img); // as saved: without the margin to paint into
+        return thumb(t, Math.max(1, Math.min(S, Math.floor(52 / Math.max(t.w, t.h)))));
+      })(),
       words: img.name, find: sheetWords(s), mark: img.from === 'game' && engineImages[s]?.[img.name] ? 'pencil' : undefined,
     }))),
   selected: () => `${sheetName}/${imageName}`,
@@ -464,7 +491,20 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     g.lineTo((f * img.w - left + l.x1 + 0.5) * cell, (l.y1 + 0.5) * cell);
     g.stroke();
   }
-  for (const [n, p] of Object.entries(img.points)) {
+  // What saving crops off (images.ts cropped): dimmed round the painted pixels.
+  const painted = !FIXED.has(sheetName) && paintedBox(img);
+  if (painted) {
+    g.fillStyle = '#26201a40';
+    for (const f of fs) {
+      const x = (f * img.w - left) * cell, [a, b] = [painted.x0 * cell, (painted.x1 + 1) * cell], [c, d] = [painted.y0 * cell, (painted.y1 + 1) * cell];
+      g.fillRect(x, 0, img.w * cell, c);
+      g.fillRect(x, d, img.w * cell, img.h * cell - d);
+      g.fillRect(x, c, a, d - c);
+      g.fillRect(x + b, c, img.w * cell - b, d - c);
+    }
+  }
+  // The pivot always, set or not.
+  for (const [n, p] of Object.entries({ ...img.points, foot: pivotOf(sheetName, img) })) {
     g.strokeStyle = n === 'foot' ? '#d9412b' : '#2f3b6e';
     g.lineWidth = 2;
     for (const f of fs) g.strokeRect((f * img.w - left + p.x) * cell + 1, p.y * cell + 1, cell - 2, cell - 2);
@@ -962,9 +1002,9 @@ function besideTools(img: Img): Node {
   const all = variants(img.name, Object.keys(shownOf(sheetName)));
   const on = prefs.beside === 'none' || (typeof prefs.beside === 'number' && all.has(prefs.beside)) ? prefs.beside : null;
   const own = img.name.split('-');
-  /** The name part whose variants' values all pass: weights are the builds, types the head shapes, directions view numbers. */
+  /** The name part whose variants' values all pass: weights are the builds, types the head shapes, directions the drawn views' numbers. */
   const partWhere = (test: (v: string) => boolean) => [...all].find(([at, names]) => [own[at], ...names.map((n) => n.split('-')[at])].every(test))?.[0];
-  const weight = partWhere((v) => BUILDS.some((b) => b.id === v)), direction = partWhere((v) => /^\d+$/.test(v));
+  const weight = partWhere((v) => BUILDS.some((b) => b.id === v)), direction = partWhere((v) => ['0', '3', '4', '6', '7'].includes(v));
   const type = partWhere((v) => (HEAD_SHAPES as readonly string[]).includes(v));
   return opener(L('What lies beside it to paint', 'Was daneben gemalt wird'), { icon: 'sidebar', pressed: on !== null }, (close) => {
     // Every option always shows; one this image does not have is greyed.

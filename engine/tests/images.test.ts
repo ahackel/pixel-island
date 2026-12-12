@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateSync, inflateSync } from 'node:zlib';
 import { decodePng, encodePng } from '../shared/png.ts';
-import { colorOfName, imgFromRows, pack, picture, rawOf, readSheet, swapped, cells } from '../engine/core/images.ts';
+import { blankImg, colorOfName, cropped, framed, imgFromRows, pack, picture, rawOf, readSheet, swapped, cells } from '../engine/core/images.ts';
 import { PALETTE } from '../engine/core/palette.ts';
 
 const inflate = (b: Uint8Array) => new Uint8Array(inflateSync(b));
@@ -53,4 +53,18 @@ test('the palette is 62 colours besides transparent, and the UI and icons use on
   // The UI's colours too, but the see-through ones and `track`, which takes the palette's free slot.
   for (const [name, hex] of Object.entries(C)) if (hex.length === 7 && name !== 'track') assert.ok(colors.has(hex), `C.${name}: ${hex}`);
   for (const [name, hex] of Object.entries(EDITOR_COLORS)) assert.ok(colors.has(hex), `icon ${name}: ${hex}`);
+});
+
+test('cropping keeps an image where it stands; framing lays it back at its old size', () => {
+  const img = blankImg('a', 10, 8, 2, 'game');
+  img.px[3 * 20 + 4] = 1; // frame 0 (4, 3)
+  img.px[5 * 20 + 10 + 6] = 1; // frame 1 (6, 5)
+  img.data = { x: 7, y: 9 };
+  const c = cropped(img);
+  assert.deepEqual([c.w, c.h, c.points.foot, c.data], [3, 3, { x: 1, y: 4 }, { x: 11, y: 12 }]);
+  assert.equal(c.px[0], 1);
+  const m = cropped(img, 2);
+  assert.deepEqual([m.w, m.h, m.points.foot], [7, 7, { x: 3, y: 6 }]);
+  const back = framed(c, 10, 8);
+  assert.deepEqual([...back.px], [...img.px]);
 });
