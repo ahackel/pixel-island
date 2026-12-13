@@ -85,7 +85,7 @@ const shownOf = (sheet: string): Record<string, Img> => ({ ...engineImages[sheet
 // ---- what is picked, and undo ----
 
 const PREFS = 'pixel-images-ui';
-let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; side?: 'assets' | 'figure'; figure?: { type?: Partial<BodyType>; skin?: PaletteKey; hair?: PaletteKey }; beside?: Beside | 'none' | null; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean } } = {};
+let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; guides?: Record<string, Guides>; side?: 'assets' | 'figure'; figure?: { type?: Partial<BodyType>; skin?: PaletteKey; hair?: PaletteKey }; beside?: Beside | 'none' | null; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean } } = {};
 try { prefs = JSON.parse(localStorage.getItem(PREFS) ?? '{}'); } catch { /* none */ }
 const keepPrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch { /* not kept */ } };
 
@@ -516,6 +516,11 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
       g.fillRect(x + b, c, img.w * cell - b, d - c);
     }
   }
+  // The guide lines, from the pivot: a row's top edge, a column's left edge.
+  const piv = pivotOf(sheetName, img), guides = guidesOf();
+  g.fillStyle = GUIDE;
+  for (const r of guides.rows) g.fillRect(0, (piv.y + r) * cell - 1, grid.width, 2);
+  for (const c of guides.cols) for (const f of fs) g.fillRect((f * img.w - left + piv.x + c) * cell - 1, 0, 2, grid.height);
   // The pivot always, set or not.
   for (const [n, p] of Object.entries({ ...img.points, foot: pivotOf(sheetName, img) })) {
     g.strokeStyle = n === 'foot' ? '#d9412b' : '#2f3b6e';
@@ -1135,6 +1140,89 @@ function besideTools(img: Img): Node {
   });
 }
 
+/** Guide lines of a sheet, in pixels from each image's pivot: rows (a horizontal line at a row's top edge) and columns. */
+type Guides = { rows: number[]; cols: number[] };
+const GUIDE = '#00a2ffcc';
+const guidesOf = (): Guides => prefs.guides?.[sheetName] ?? { rows: [], cols: [] };
+/**
+ * The panes with a ruler at their top and left, numbered in pixels from each image's pivot. As in Photoshop, a drag from the
+ * top ruler places a horizontal guide line through every pane and one from the left ruler a vertical line; a line's mark on
+ * the other ruler is dragged to move it, and a line let go outside the canvas is taken away.
+ */
+function ruled(panes: HTMLElement, shown: { img: Img; el: HTMLElement }[], cell: number): HTMLElement {
+  const topBar = h('canvas', { class: 'imgview__ruler imgview__ruler--top' }), left = h('canvas', { class: 'imgview__ruler imgview__ruler--left' });
+  const line = h('div', { class: 'imgview__guide', hidden: '' });
+  const out = h('div', { class: 'imgview__ruled' }, h('div'), topBar, left, panes, line);
+  const canvasOf = (el: HTMLElement) => (el.querySelector('.imgview__canvas') ?? el) as HTMLElement;
+  const box = (el: Element) => el.getBoundingClientRect();
+  /** Where a row's top edge or a column's left edge of a pane lies, in the page's pixels. */
+  const yOf = (r: number) => box(canvasOf(shown[0].el)).top + (pivotOf(sheetName, shown[0].img).y + r) * cell;
+  const xOf = (p: { img: Img; el: HTMLElement }, c: number) => box(canvasOf(p.el)).left + (pivotOf(sheetName, p.img).x + c) * cell;
+  const draw = () => {
+    const g = guidesOf();
+    for (const [bar, across] of [[topBar, true], [left, false]] as const) {
+      const r = box(bar), ctx = bar.getContext('2d')!;
+      bar.width = r.width; bar.height = r.height;
+      ctx.fillStyle = '#f2e6c9'; ctx.fillRect(0, 0, r.width, r.height);
+      ctx.fillStyle = '#261c1c'; ctx.font = '9px monospace'; ctx.textBaseline = 'top';
+      // The pixel scale: each pane's own from its pivot along the top, the shared rows down the left.
+      const scales = across ? shown.map((p) => ({ at: (c: number) => xOf(p, c) - r.left, from: -pivotOf(sheetName, p.img).x, to: p.img.w - pivotOf(sheetName, p.img).x }))
+        : [{ at: (n: number) => yOf(n) - r.top, from: -pivotOf(sheetName, shown[0].img).y, to: Math.max(...shown.map((p) => p.img.h)) - pivotOf(sheetName, shown[0].img).y }];
+      for (const sc of scales) for (let n = sc.from; n <= sc.to; n++) {
+        // Every tenth pixel numbered, its tick across the whole ruler; the others all one short tick.
+        const at = Math.round(sc.at(n)), big = n % 10 === 0, len = big ? (across ? r.height : r.width) : 3;
+        if (across) ctx.fillRect(at, r.height - len, 1, len); else ctx.fillRect(r.width - len, at, len, 1);
+        if (!big) continue;
+        if (across) ctx.fillText(String(n), at + 2, 1);
+        else { ctx.save(); ctx.translate(1, at + 2); ctx.rotate(Math.PI / 2); ctx.fillText(String(n), 0, -9); ctx.restore(); }
+      }
+      // The marks of the lines one moves from this ruler: vertical lines on the top one, horizontal on the left.
+      ctx.fillStyle = '#00a2ff';
+      if (across) for (const c of g.cols) for (const p of shown) ctx.fillRect(Math.round(xOf(p, c) - r.left) - 1, 0, 2, r.height);
+      else for (const n of g.rows) ctx.fillRect(0, Math.round(yOf(n) - r.top) - 1, r.width, 2);
+    }
+  };
+  requestAnimationFrame(draw);
+  const at = (ev: PointerEvent, axis: 'rows' | 'cols') => {
+    if (axis === 'rows') return { n: Math.round((ev.clientY - box(canvasOf(shown[0].el)).top) / cell) - pivotOf(sheetName, shown[0].img).y, pane: shown[0] };
+    const pane = shown.find((p) => ev.clientX < box(canvasOf(p.el)).right) ?? shown[shown.length - 1];
+    return { n: Math.round((ev.clientX - box(canvasOf(pane.el)).left) / cell) - pivotOf(sheetName, pane.img).x, pane };
+  };
+  /** A press on a ruler: on a mark it takes that line, anywhere else it starts a new line of the ruler's own kind. */
+  const drag = (bar: HTMLElement, made: 'rows' | 'cols', marked: 'rows' | 'cols') => bar.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const g = guidesOf(), hit = at(e, marked).n, axis = g[marked].includes(hit) ? marked : made;
+    const list = axis === marked ? g[axis].filter((n) => n !== hit) : g[axis];
+    let n = at(e, axis).n;
+    const within = (ev: PointerEvent, el: Element, by: number) => { const r = box(el); return ev.clientX >= r.left - by && ev.clientX <= r.right + by && ev.clientY >= r.top - by && ev.clientY <= r.bottom + by; };
+    const kept = (ev: PointerEvent) => within(ev, panes, 24) || within(ev, bar, 0);
+    const show = (ev: PointerEvent) => {
+      const a = at(ev, axis), o = box(out);
+      n = a.n;
+      line.hidden = false;
+      line.classList.toggle('imgview__guide--off', !kept(ev));
+      line.style.cssText = axis === 'rows' ? `left:0;right:0;top:${yOf(n) - o.top - 1}px;height:2px` : `top:0;bottom:0;left:${xOf(a.pane, n) - o.left - 1}px;width:2px`;
+    };
+    bar.setPointerCapture(e.pointerId);
+    show(e);
+    const up = (ev: PointerEvent) => {
+      bar.removeEventListener('pointermove', show);
+      bar.removeEventListener('pointerup', up);
+      line.hidden = true;
+      // A press on the ruler that never reached the canvas places nothing.
+      const placed = kept(ev) && !(axis === made && within(ev, bar, 0));
+      prefs.guides = { ...prefs.guides, [sheetName]: { ...g, [axis]: placed ? [...new Set([...list, n])].sort((a, b) => a - b) : list } };
+      keepPrefs();
+      renderCanvas();
+    };
+    bar.addEventListener('pointermove', show);
+    bar.addEventListener('pointerup', up);
+  });
+  drag(topBar, 'rows', 'cols');
+  drag(left, 'cols', 'rows');
+  return out;
+}
+
 let renderCanvas = () => {};
 function render(): void {
   if (!current()) imageName = Object.keys(shownOf(sheetName)).sort()[0] ?? '';
@@ -1156,8 +1244,15 @@ function render(): void {
     const open = current()!, all = besides(open), cell = cellSize(all);
     // One frame each (variants, or None): the paused preview's, else the first.
     const only = (i: Img) => (layered(sheetName, i) ? layer : oneFrame(all) ? (playing ? 0 : frame % i.frames) : undefined);
-    const panes = all.length > 1 ? h('div', { class: 'imgview__strip' }, ...all.map((i) => canvasOf(i, cell, i.name, only(i)))) : canvasOf(open, cell, undefined, only(open));
-    scroller.replaceChildren(h('div', { class: 'imgview__pair' }, panes, prefs.tiled ? tiled(open) : ''));
+    // Variants side by side are lined up by their pivots, so a guide line runs straight through them all.
+    const top = Math.max(...all.map((i) => pivotOf(sheetName, i).y));
+    const shown = all.map((i) => {
+      const el = all.length > 1 ? canvasOf(i, cell, i.name, only(i)) : canvasOf(open, cell, undefined, only(open));
+      el.style.marginTop = `${(top - pivotOf(sheetName, i).y) * cell}px`;
+      return { img: i, el };
+    });
+    const panes = all.length > 1 ? h('div', { class: 'imgview__strip' }, ...shown.map((p) => p.el)) : shown[0].el;
+    scroller.replaceChildren(h('div', { class: 'imgview__pair' }, ruled(panes, shown, cell), prefs.tiled ? tiled(open) : ''));
   };
   renderCanvas();
   paletteSlot.replaceChildren(palette());
