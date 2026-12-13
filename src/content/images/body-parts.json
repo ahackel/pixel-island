@@ -128,7 +128,7 @@
   },
   "forearmL-slim-4-idle 0": {
    "frame": {
-    "x": 96,
+    "x": 120,
     "y": 111,
     "w": 3,
     "h": 8
@@ -137,7 +137,7 @@
   },
   "forearmL-slim-4-walk 0": {
    "frame": {
-    "x": 99,
+    "x": 123,
     "y": 111,
     "w": 3,
     "h": 8
@@ -146,7 +146,7 @@
   },
   "forearmL-slim-4-walk 1": {
    "frame": {
-    "x": 102,
+    "x": 126,
     "y": 111,
     "w": 3,
     "h": 8
@@ -155,7 +155,7 @@
   },
   "forearmL-slim-4-walk 2": {
    "frame": {
-    "x": 105,
+    "x": 129,
     "y": 111,
     "w": 3,
     "h": 8
@@ -164,7 +164,7 @@
   },
   "forearmL-slim-4-walk 3": {
    "frame": {
-    "x": 108,
+    "x": 132,
     "y": 111,
     "w": 3,
     "h": 8
@@ -173,7 +173,7 @@
   },
   "forearmL-slim-4-walk 4": {
    "frame": {
-    "x": 111,
+    "x": 135,
     "y": 111,
     "w": 3,
     "h": 8
@@ -182,7 +182,7 @@
   },
   "forearmL-slim-4-walk 5": {
    "frame": {
-    "x": 114,
+    "x": 138,
     "y": 111,
     "w": 3,
     "h": 8
@@ -191,7 +191,7 @@
   },
   "forearmL-slim-6-idle 0": {
    "frame": {
-    "x": 117,
+    "x": 141,
     "y": 111,
     "w": 3,
     "h": 8
@@ -200,7 +200,7 @@
   },
   "forearmL-slim-6-walk 0": {
    "frame": {
-    "x": 120,
+    "x": 144,
     "y": 111,
     "w": 3,
     "h": 8
@@ -209,7 +209,7 @@
   },
   "forearmL-slim-6-walk 1": {
    "frame": {
-    "x": 123,
+    "x": 147,
     "y": 111,
     "w": 3,
     "h": 8
@@ -218,7 +218,7 @@
   },
   "forearmL-slim-6-walk 2": {
    "frame": {
-    "x": 126,
+    "x": 150,
     "y": 111,
     "w": 3,
     "h": 8
@@ -227,7 +227,7 @@
   },
   "forearmL-slim-6-walk 3": {
    "frame": {
-    "x": 129,
+    "x": 153,
     "y": 111,
     "w": 3,
     "h": 8
@@ -236,7 +236,7 @@
   },
   "forearmL-slim-6-walk 4": {
    "frame": {
-    "x": 132,
+    "x": 156,
     "y": 111,
     "w": 3,
     "h": 8
@@ -245,7 +245,7 @@
   },
   "forearmL-slim-6-walk 5": {
    "frame": {
-    "x": 135,
+    "x": 159,
     "y": 111,
     "w": 3,
     "h": 8
@@ -443,7 +443,7 @@
   },
   "forearmL-sturdy-4-idle 0": {
    "frame": {
-    "x": 138,
+    "x": 162,
     "y": 111,
     "w": 3,
     "h": 8
@@ -452,7 +452,7 @@
   },
   "forearmL-sturdy-4-walk 0": {
    "frame": {
-    "x": 141,
+    "x": 165,
     "y": 111,
     "w": 3,
     "h": 8
@@ -461,7 +461,7 @@
   },
   "forearmL-sturdy-4-walk 1": {
    "frame": {
-    "x": 144,
+    "x": 168,
     "y": 111,
     "w": 3,
     "h": 8
@@ -470,7 +470,7 @@
   },
   "forearmL-sturdy-4-walk 2": {
    "frame": {
-    "x": 147,
+    "x": 171,
     "y": 111,
     "w": 3,
     "h": 8
@@ -479,7 +479,7 @@
   },
   "forearmL-sturdy-4-walk 3": {
    "frame": {
-    "x": 150,
+    "x": 174,
     "y": 111,
     "w": 3,
     "h": 8
@@ -488,7 +488,7 @@
   },
   "forearmL-sturdy-4-walk 4": {
    "frame": {
-    "x": 153,
+    "x": 177,
     "y": 111,
     "w": 3,
     "h": 8
@@ -497,7 +497,7 @@
   },
   "forearmL-sturdy-4-walk 5": {
    "frame": {
-    "x": 156,
+    "x": 180,
     "y": 111,
     "w": 3,
     "h": 8
@@ -506,7 +506,7 @@
   },
   "forearmL-sturdy-6-idle 0": {
    "frame": {
-    "x": 159,
+    "x": 183,
     "y": 111,
     "w": 3,
     "h": 8
@@ -515,7 +515,7 @@
   },
   "forearmL-sturdy-6-walk 0": {
    "frame": {
-    "x": 162,
+    "x": 186,
     "y": 111,
     "w": 3,
     "h": 8
@@ -524,7 +524,7 @@
   },
   "forearmL-sturdy-6-walk 1": {
    "frame": {
-    "x": 165,
+    "x": 189,
     "y": 111,
     "w": 3,
     "h": 8
@@ -533,7 +533,7 @@
   },
   "forearmL-sturdy-6-walk 2": {
    "frame": {
-    "x": 168,
+    "x": 192,
     "y": 111,
     "w": 3,
     "h": 8
@@ -542,7 +542,7 @@
   },
   "forearmL-sturdy-6-walk 3": {
    "frame": {
-    "x": 171,
+    "x": 195,
     "y": 111,
     "w": 3,
     "h": 8
@@ -551,7 +551,7 @@
   },
   "forearmL-sturdy-6-walk 4": {
    "frame": {
-    "x": 174,
+    "x": 198,
     "y": 111,
     "w": 3,
     "h": 8
@@ -560,7 +560,7 @@
   },
   "forearmL-sturdy-6-walk 5": {
    "frame": {
-    "x": 177,
+    "x": 201,
     "y": 111,
     "w": 3,
     "h": 8
@@ -740,7 +740,7 @@
   },
   "forearmL-thin-4-walk 0": {
    "frame": {
-    "x": 180,
+    "x": 204,
     "y": 111,
     "w": 2,
     "h": 8
@@ -749,7 +749,7 @@
   },
   "forearmL-thin-4-walk 1": {
    "frame": {
-    "x": 182,
+    "x": 206,
     "y": 111,
     "w": 2,
     "h": 8
@@ -758,7 +758,7 @@
   },
   "forearmL-thin-4-walk 2": {
    "frame": {
-    "x": 184,
+    "x": 208,
     "y": 111,
     "w": 2,
     "h": 8
@@ -767,7 +767,7 @@
   },
   "forearmL-thin-4-walk 3": {
    "frame": {
-    "x": 186,
+    "x": 210,
     "y": 111,
     "w": 2,
     "h": 8
@@ -776,7 +776,7 @@
   },
   "forearmL-thin-4-walk 4": {
    "frame": {
-    "x": 188,
+    "x": 212,
     "y": 111,
     "w": 2,
     "h": 8
@@ -785,7 +785,7 @@
   },
   "forearmL-thin-4-walk 5": {
    "frame": {
-    "x": 190,
+    "x": 214,
     "y": 111,
     "w": 2,
     "h": 8
@@ -794,7 +794,7 @@
   },
   "forearmL-thin-6-walk 0": {
    "frame": {
-    "x": 192,
+    "x": 216,
     "y": 111,
     "w": 2,
     "h": 8
@@ -803,7 +803,7 @@
   },
   "forearmL-thin-6-walk 1": {
    "frame": {
-    "x": 194,
+    "x": 218,
     "y": 111,
     "w": 2,
     "h": 8
@@ -812,7 +812,7 @@
   },
   "forearmL-thin-6-walk 2": {
    "frame": {
-    "x": 196,
+    "x": 220,
     "y": 111,
     "w": 2,
     "h": 8
@@ -821,7 +821,7 @@
   },
   "forearmL-thin-6-walk 3": {
    "frame": {
-    "x": 198,
+    "x": 222,
     "y": 111,
     "w": 2,
     "h": 8
@@ -830,7 +830,7 @@
   },
   "forearmL-thin-6-walk 4": {
    "frame": {
-    "x": 200,
+    "x": 224,
     "y": 111,
     "w": 2,
     "h": 8
@@ -839,7 +839,7 @@
   },
   "forearmL-thin-6-walk 5": {
    "frame": {
-    "x": 202,
+    "x": 226,
     "y": 111,
     "w": 2,
     "h": 8
@@ -1028,7 +1028,7 @@
   },
   "forearmR-slim-4-idle 0": {
    "frame": {
-    "x": 204,
+    "x": 228,
     "y": 111,
     "w": 3,
     "h": 8
@@ -1037,7 +1037,7 @@
   },
   "forearmR-slim-4-walk 0": {
    "frame": {
-    "x": 207,
+    "x": 231,
     "y": 111,
     "w": 3,
     "h": 8
@@ -1046,7 +1046,7 @@
   },
   "forearmR-slim-4-walk 1": {
    "frame": {
-    "x": 210,
+    "x": 234,
     "y": 111,
     "w": 3,
     "h": 8
@@ -1055,7 +1055,7 @@
   },
   "forearmR-slim-4-walk 2": {
    "frame": {
-    "x": 213,
+    "x": 237,
     "y": 111,
     "w": 3,
     "h": 8
@@ -1064,7 +1064,7 @@
   },
   "forearmR-slim-4-walk 3": {
    "frame": {
-    "x": 216,
+    "x": 240,
     "y": 111,
     "w": 3,
     "h": 8
@@ -1073,7 +1073,7 @@
   },
   "forearmR-slim-4-walk 4": {
    "frame": {
-    "x": 219,
+    "x": 243,
     "y": 111,
     "w": 3,
     "h": 8
@@ -1082,7 +1082,7 @@
   },
   "forearmR-slim-4-walk 5": {
    "frame": {
-    "x": 222,
+    "x": 246,
     "y": 111,
     "w": 3,
     "h": 8
@@ -1091,7 +1091,7 @@
   },
   "forearmR-slim-6-idle 0": {
    "frame": {
-    "x": 225,
+    "x": 249,
     "y": 111,
     "w": 3,
     "h": 8
@@ -1100,8 +1100,8 @@
   },
   "forearmR-slim-6-walk 0": {
    "frame": {
-    "x": 228,
-    "y": 111,
+    "x": 0,
+    "y": 120,
     "w": 3,
     "h": 8
    },
@@ -1109,8 +1109,8 @@
   },
   "forearmR-slim-6-walk 1": {
    "frame": {
-    "x": 231,
-    "y": 111,
+    "x": 3,
+    "y": 120,
     "w": 3,
     "h": 8
    },
@@ -1118,8 +1118,8 @@
   },
   "forearmR-slim-6-walk 2": {
    "frame": {
-    "x": 234,
-    "y": 111,
+    "x": 6,
+    "y": 120,
     "w": 3,
     "h": 8
    },
@@ -1127,8 +1127,8 @@
   },
   "forearmR-slim-6-walk 3": {
    "frame": {
-    "x": 237,
-    "y": 111,
+    "x": 9,
+    "y": 120,
     "w": 3,
     "h": 8
    },
@@ -1136,8 +1136,8 @@
   },
   "forearmR-slim-6-walk 4": {
    "frame": {
-    "x": 240,
-    "y": 111,
+    "x": 12,
+    "y": 120,
     "w": 3,
     "h": 8
    },
@@ -1145,8 +1145,8 @@
   },
   "forearmR-slim-6-walk 5": {
    "frame": {
-    "x": 243,
-    "y": 111,
+    "x": 15,
+    "y": 120,
     "w": 3,
     "h": 8
    },
@@ -1343,69 +1343,6 @@
   },
   "forearmR-sturdy-4-idle 0": {
    "frame": {
-    "x": 246,
-    "y": 111,
-    "w": 3,
-    "h": 8
-   },
-   "duration": 100
-  },
-  "forearmR-sturdy-4-walk 0": {
-   "frame": {
-    "x": 0,
-    "y": 120,
-    "w": 3,
-    "h": 8
-   },
-   "duration": 100
-  },
-  "forearmR-sturdy-4-walk 1": {
-   "frame": {
-    "x": 3,
-    "y": 120,
-    "w": 3,
-    "h": 8
-   },
-   "duration": 100
-  },
-  "forearmR-sturdy-4-walk 2": {
-   "frame": {
-    "x": 6,
-    "y": 120,
-    "w": 3,
-    "h": 8
-   },
-   "duration": 100
-  },
-  "forearmR-sturdy-4-walk 3": {
-   "frame": {
-    "x": 9,
-    "y": 120,
-    "w": 3,
-    "h": 8
-   },
-   "duration": 100
-  },
-  "forearmR-sturdy-4-walk 4": {
-   "frame": {
-    "x": 12,
-    "y": 120,
-    "w": 3,
-    "h": 8
-   },
-   "duration": 100
-  },
-  "forearmR-sturdy-4-walk 5": {
-   "frame": {
-    "x": 15,
-    "y": 120,
-    "w": 3,
-    "h": 8
-   },
-   "duration": 100
-  },
-  "forearmR-sturdy-6-idle 0": {
-   "frame": {
     "x": 18,
     "y": 120,
     "w": 3,
@@ -1413,7 +1350,7 @@
    },
    "duration": 100
   },
-  "forearmR-sturdy-6-walk 0": {
+  "forearmR-sturdy-4-walk 0": {
    "frame": {
     "x": 21,
     "y": 120,
@@ -1422,7 +1359,7 @@
    },
    "duration": 100
   },
-  "forearmR-sturdy-6-walk 1": {
+  "forearmR-sturdy-4-walk 1": {
    "frame": {
     "x": 24,
     "y": 120,
@@ -1431,7 +1368,7 @@
    },
    "duration": 100
   },
-  "forearmR-sturdy-6-walk 2": {
+  "forearmR-sturdy-4-walk 2": {
    "frame": {
     "x": 27,
     "y": 120,
@@ -1440,7 +1377,7 @@
    },
    "duration": 100
   },
-  "forearmR-sturdy-6-walk 3": {
+  "forearmR-sturdy-4-walk 3": {
    "frame": {
     "x": 30,
     "y": 120,
@@ -1449,7 +1386,7 @@
    },
    "duration": 100
   },
-  "forearmR-sturdy-6-walk 4": {
+  "forearmR-sturdy-4-walk 4": {
    "frame": {
     "x": 33,
     "y": 120,
@@ -1458,9 +1395,72 @@
    },
    "duration": 100
   },
-  "forearmR-sturdy-6-walk 5": {
+  "forearmR-sturdy-4-walk 5": {
    "frame": {
     "x": 36,
+    "y": 120,
+    "w": 3,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "forearmR-sturdy-6-idle 0": {
+   "frame": {
+    "x": 39,
+    "y": 120,
+    "w": 3,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "forearmR-sturdy-6-walk 0": {
+   "frame": {
+    "x": 42,
+    "y": 120,
+    "w": 3,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "forearmR-sturdy-6-walk 1": {
+   "frame": {
+    "x": 45,
+    "y": 120,
+    "w": 3,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "forearmR-sturdy-6-walk 2": {
+   "frame": {
+    "x": 48,
+    "y": 120,
+    "w": 3,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "forearmR-sturdy-6-walk 3": {
+   "frame": {
+    "x": 51,
+    "y": 120,
+    "w": 3,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "forearmR-sturdy-6-walk 4": {
+   "frame": {
+    "x": 54,
+    "y": 120,
+    "w": 3,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "forearmR-sturdy-6-walk 5": {
+   "frame": {
+    "x": 57,
     "y": 120,
     "w": 3,
     "h": 8
@@ -1640,7 +1640,7 @@
   },
   "forearmR-thin-4-walk 0": {
    "frame": {
-    "x": 39,
+    "x": 60,
     "y": 120,
     "w": 2,
     "h": 8
@@ -1649,7 +1649,7 @@
   },
   "forearmR-thin-4-walk 1": {
    "frame": {
-    "x": 41,
+    "x": 62,
     "y": 120,
     "w": 2,
     "h": 8
@@ -1658,7 +1658,7 @@
   },
   "forearmR-thin-4-walk 2": {
    "frame": {
-    "x": 43,
+    "x": 64,
     "y": 120,
     "w": 2,
     "h": 8
@@ -1667,7 +1667,7 @@
   },
   "forearmR-thin-4-walk 3": {
    "frame": {
-    "x": 45,
+    "x": 66,
     "y": 120,
     "w": 2,
     "h": 8
@@ -1676,7 +1676,7 @@
   },
   "forearmR-thin-4-walk 4": {
    "frame": {
-    "x": 47,
+    "x": 68,
     "y": 120,
     "w": 2,
     "h": 8
@@ -1685,7 +1685,7 @@
   },
   "forearmR-thin-4-walk 5": {
    "frame": {
-    "x": 49,
+    "x": 70,
     "y": 120,
     "w": 2,
     "h": 8
@@ -1694,7 +1694,7 @@
   },
   "forearmR-thin-6-walk 0": {
    "frame": {
-    "x": 51,
+    "x": 72,
     "y": 120,
     "w": 2,
     "h": 8
@@ -1703,7 +1703,7 @@
   },
   "forearmR-thin-6-walk 1": {
    "frame": {
-    "x": 53,
+    "x": 74,
     "y": 120,
     "w": 2,
     "h": 8
@@ -1712,7 +1712,7 @@
   },
   "forearmR-thin-6-walk 2": {
    "frame": {
-    "x": 55,
+    "x": 76,
     "y": 120,
     "w": 2,
     "h": 8
@@ -1721,7 +1721,7 @@
   },
   "forearmR-thin-6-walk 3": {
    "frame": {
-    "x": 57,
+    "x": 78,
     "y": 120,
     "w": 2,
     "h": 8
@@ -1730,7 +1730,7 @@
   },
   "forearmR-thin-6-walk 4": {
    "frame": {
-    "x": 59,
+    "x": 80,
     "y": 120,
     "w": 2,
     "h": 8
@@ -1739,7 +1739,7 @@
   },
   "forearmR-thin-6-walk 5": {
    "frame": {
-    "x": 61,
+    "x": 82,
     "y": 120,
     "w": 2,
     "h": 8
@@ -2063,7 +2063,7 @@
   },
   "shinL-slim-3-walk 0": {
    "frame": {
-    "x": 63,
+    "x": 84,
     "y": 120,
     "w": 12,
     "h": 8
@@ -2072,7 +2072,7 @@
   },
   "shinL-slim-3-walk 1": {
    "frame": {
-    "x": 75,
+    "x": 96,
     "y": 120,
     "w": 12,
     "h": 8
@@ -2081,7 +2081,7 @@
   },
   "shinL-slim-3-walk 2": {
    "frame": {
-    "x": 87,
+    "x": 108,
     "y": 120,
     "w": 12,
     "h": 8
@@ -2090,7 +2090,7 @@
   },
   "shinL-slim-3-walk 3": {
    "frame": {
-    "x": 99,
+    "x": 120,
     "y": 120,
     "w": 12,
     "h": 8
@@ -2099,7 +2099,7 @@
   },
   "shinL-slim-3-walk 4": {
    "frame": {
-    "x": 111,
+    "x": 132,
     "y": 120,
     "w": 12,
     "h": 8
@@ -2108,7 +2108,7 @@
   },
   "shinL-slim-3-walk 5": {
    "frame": {
-    "x": 123,
+    "x": 144,
     "y": 120,
     "w": 12,
     "h": 8
@@ -2378,54 +2378,54 @@
   },
   "shinL-sturdy-3-walk 0": {
    "frame": {
-    "x": 135,
+    "x": 156,
     "y": 120,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
   },
   "shinL-sturdy-3-walk 1": {
    "frame": {
-    "x": 147,
+    "x": 169,
     "y": 120,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
   },
   "shinL-sturdy-3-walk 2": {
    "frame": {
-    "x": 159,
+    "x": 182,
     "y": 120,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
   },
   "shinL-sturdy-3-walk 3": {
    "frame": {
-    "x": 171,
+    "x": 195,
     "y": 120,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
   },
   "shinL-sturdy-3-walk 4": {
    "frame": {
-    "x": 183,
+    "x": 208,
     "y": 120,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
   },
   "shinL-sturdy-3-walk 5": {
    "frame": {
-    "x": 195,
+    "x": 221,
     "y": 120,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
@@ -2443,52 +2443,52 @@
    "frame": {
     "x": 156,
     "y": 84,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinL-sturdy-4-walk 1": {
    "frame": {
-    "x": 160,
+    "x": 161,
     "y": 84,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinL-sturdy-4-walk 2": {
    "frame": {
-    "x": 164,
+    "x": 166,
     "y": 84,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinL-sturdy-4-walk 3": {
    "frame": {
-    "x": 168,
+    "x": 171,
     "y": 84,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinL-sturdy-4-walk 4": {
    "frame": {
-    "x": 172,
+    "x": 176,
     "y": 84,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinL-sturdy-4-walk 5": {
    "frame": {
-    "x": 176,
+    "x": 181,
     "y": 84,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
@@ -2504,54 +2504,54 @@
   },
   "shinL-sturdy-6-walk 0": {
    "frame": {
-    "x": 180,
+    "x": 186,
     "y": 84,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinL-sturdy-6-walk 1": {
    "frame": {
-    "x": 184,
+    "x": 191,
     "y": 84,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinL-sturdy-6-walk 2": {
    "frame": {
-    "x": 188,
+    "x": 196,
     "y": 84,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinL-sturdy-6-walk 3": {
    "frame": {
-    "x": 192,
+    "x": 201,
     "y": 84,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinL-sturdy-6-walk 4": {
    "frame": {
-    "x": 196,
+    "x": 206,
     "y": 84,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinL-sturdy-6-walk 5": {
    "frame": {
-    "x": 200,
+    "x": 211,
     "y": 84,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
@@ -3217,52 +3217,52 @@
    "frame": {
     "x": 77,
     "y": 136,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
   },
   "shinR-sturdy-0-walk 1": {
    "frame": {
-    "x": 89,
+    "x": 90,
     "y": 136,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
   },
   "shinR-sturdy-0-walk 2": {
    "frame": {
-    "x": 101,
+    "x": 103,
     "y": 136,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
   },
   "shinR-sturdy-0-walk 3": {
    "frame": {
-    "x": 113,
+    "x": 116,
     "y": 136,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
   },
   "shinR-sturdy-0-walk 4": {
    "frame": {
-    "x": 125,
+    "x": 129,
     "y": 136,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
   },
   "shinR-sturdy-0-walk 5": {
    "frame": {
-    "x": 137,
+    "x": 142,
     "y": 136,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
@@ -3278,54 +3278,54 @@
   },
   "shinR-sturdy-3-walk 0": {
    "frame": {
-    "x": 149,
+    "x": 155,
     "y": 136,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
   },
   "shinR-sturdy-3-walk 1": {
    "frame": {
-    "x": 161,
+    "x": 168,
     "y": 136,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
   },
   "shinR-sturdy-3-walk 2": {
    "frame": {
-    "x": 173,
+    "x": 181,
     "y": 136,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
   },
   "shinR-sturdy-3-walk 3": {
    "frame": {
-    "x": 185,
+    "x": 194,
     "y": 136,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
   },
   "shinR-sturdy-3-walk 4": {
    "frame": {
-    "x": 197,
+    "x": 207,
     "y": 136,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
   },
   "shinR-sturdy-3-walk 5": {
    "frame": {
-    "x": 209,
+    "x": 220,
     "y": 136,
-    "w": 12,
+    "w": 13,
     "h": 8
    },
    "duration": 100
@@ -3343,52 +3343,52 @@
    "frame": {
     "x": 84,
     "y": 102,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinR-sturdy-4-walk 1": {
    "frame": {
-    "x": 88,
+    "x": 89,
     "y": 102,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinR-sturdy-4-walk 2": {
    "frame": {
-    "x": 92,
+    "x": 94,
     "y": 102,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinR-sturdy-4-walk 3": {
    "frame": {
-    "x": 96,
+    "x": 99,
     "y": 102,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinR-sturdy-4-walk 4": {
    "frame": {
-    "x": 100,
+    "x": 104,
     "y": 102,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinR-sturdy-4-walk 5": {
    "frame": {
-    "x": 104,
+    "x": 109,
     "y": 102,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
@@ -3404,54 +3404,54 @@
   },
   "shinR-sturdy-6-walk 0": {
    "frame": {
-    "x": 108,
+    "x": 114,
     "y": 102,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinR-sturdy-6-walk 1": {
    "frame": {
-    "x": 112,
+    "x": 119,
     "y": 102,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinR-sturdy-6-walk 2": {
    "frame": {
-    "x": 116,
+    "x": 124,
     "y": 102,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinR-sturdy-6-walk 3": {
    "frame": {
-    "x": 120,
+    "x": 129,
     "y": 102,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinR-sturdy-6-walk 4": {
    "frame": {
-    "x": 124,
+    "x": 134,
     "y": 102,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
   },
   "shinR-sturdy-6-walk 5": {
    "frame": {
-    "x": 128,
+    "x": 139,
     "y": 102,
-    "w": 4,
+    "w": 5,
     "h": 9
    },
    "duration": 100
@@ -3467,54 +3467,54 @@
   },
   "shinR-sturdy-7-walk 0": {
    "frame": {
-    "x": 132,
+    "x": 144,
     "y": 102,
-    "w": 14,
+    "w": 15,
     "h": 9
    },
    "duration": 100
   },
   "shinR-sturdy-7-walk 1": {
    "frame": {
-    "x": 146,
+    "x": 159,
     "y": 102,
-    "w": 14,
+    "w": 15,
     "h": 9
    },
    "duration": 100
   },
   "shinR-sturdy-7-walk 2": {
    "frame": {
-    "x": 160,
+    "x": 174,
     "y": 102,
-    "w": 14,
+    "w": 15,
     "h": 9
    },
    "duration": 100
   },
   "shinR-sturdy-7-walk 3": {
    "frame": {
-    "x": 174,
+    "x": 189,
     "y": 102,
-    "w": 14,
+    "w": 15,
     "h": 9
    },
    "duration": 100
   },
   "shinR-sturdy-7-walk 4": {
    "frame": {
-    "x": 188,
+    "x": 204,
     "y": 102,
-    "w": 14,
+    "w": 15,
     "h": 9
    },
    "duration": 100
   },
   "shinR-sturdy-7-walk 5": {
    "frame": {
-    "x": 202,
+    "x": 219,
     "y": 102,
-    "w": 14,
+    "w": 15,
     "h": 9
    },
    "duration": 100
@@ -3629,60 +3629,6 @@
   },
   "shinR-thin-4-walk 0": {
    "frame": {
-    "x": 216,
-    "y": 102,
-    "w": 4,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "shinR-thin-4-walk 1": {
-   "frame": {
-    "x": 220,
-    "y": 102,
-    "w": 4,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "shinR-thin-4-walk 2": {
-   "frame": {
-    "x": 224,
-    "y": 102,
-    "w": 4,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "shinR-thin-4-walk 3": {
-   "frame": {
-    "x": 228,
-    "y": 102,
-    "w": 4,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "shinR-thin-4-walk 4": {
-   "frame": {
-    "x": 232,
-    "y": 102,
-    "w": 4,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "shinR-thin-4-walk 5": {
-   "frame": {
-    "x": 236,
-    "y": 102,
-    "w": 4,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "shinR-thin-6-walk 0": {
-   "frame": {
     "x": 0,
     "y": 111,
     "w": 4,
@@ -3690,7 +3636,7 @@
    },
    "duration": 100
   },
-  "shinR-thin-6-walk 1": {
+  "shinR-thin-4-walk 1": {
    "frame": {
     "x": 4,
     "y": 111,
@@ -3699,7 +3645,7 @@
    },
    "duration": 100
   },
-  "shinR-thin-6-walk 2": {
+  "shinR-thin-4-walk 2": {
    "frame": {
     "x": 8,
     "y": 111,
@@ -3708,7 +3654,7 @@
    },
    "duration": 100
   },
-  "shinR-thin-6-walk 3": {
+  "shinR-thin-4-walk 3": {
    "frame": {
     "x": 12,
     "y": 111,
@@ -3717,7 +3663,7 @@
    },
    "duration": 100
   },
-  "shinR-thin-6-walk 4": {
+  "shinR-thin-4-walk 4": {
    "frame": {
     "x": 16,
     "y": 111,
@@ -3726,7 +3672,7 @@
    },
    "duration": 100
   },
-  "shinR-thin-6-walk 5": {
+  "shinR-thin-4-walk 5": {
    "frame": {
     "x": 20,
     "y": 111,
@@ -3735,25 +3681,61 @@
    },
    "duration": 100
   },
-  "shinR-thin-7-walk 0": {
+  "shinR-thin-6-walk 0": {
    "frame": {
     "x": 24,
     "y": 111,
-    "w": 12,
+    "w": 4,
     "h": 9
    },
    "duration": 100
   },
-  "shinR-thin-7-walk 1": {
+  "shinR-thin-6-walk 1": {
+   "frame": {
+    "x": 28,
+    "y": 111,
+    "w": 4,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "shinR-thin-6-walk 2": {
+   "frame": {
+    "x": 32,
+    "y": 111,
+    "w": 4,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "shinR-thin-6-walk 3": {
    "frame": {
     "x": 36,
     "y": 111,
-    "w": 12,
+    "w": 4,
     "h": 9
    },
    "duration": 100
   },
-  "shinR-thin-7-walk 2": {
+  "shinR-thin-6-walk 4": {
+   "frame": {
+    "x": 40,
+    "y": 111,
+    "w": 4,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "shinR-thin-6-walk 5": {
+   "frame": {
+    "x": 44,
+    "y": 111,
+    "w": 4,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "shinR-thin-7-walk 0": {
    "frame": {
     "x": 48,
     "y": 111,
@@ -3762,7 +3744,7 @@
    },
    "duration": 100
   },
-  "shinR-thin-7-walk 3": {
+  "shinR-thin-7-walk 1": {
    "frame": {
     "x": 60,
     "y": 111,
@@ -3771,7 +3753,7 @@
    },
    "duration": 100
   },
-  "shinR-thin-7-walk 4": {
+  "shinR-thin-7-walk 2": {
    "frame": {
     "x": 72,
     "y": 111,
@@ -3780,9 +3762,27 @@
    },
    "duration": 100
   },
-  "shinR-thin-7-walk 5": {
+  "shinR-thin-7-walk 3": {
    "frame": {
     "x": 84,
+    "y": 111,
+    "w": 12,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "shinR-thin-7-walk 4": {
+   "frame": {
+    "x": 96,
+    "y": 111,
+    "w": 12,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "shinR-thin-7-walk 5": {
+   "frame": {
+    "x": 108,
     "y": 111,
     "w": 12,
     "h": 9
@@ -4243,52 +4243,52 @@
    "frame": {
     "x": 0,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighL-sturdy-4-walk 1": {
    "frame": {
-    "x": 4,
+    "x": 5,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighL-sturdy-4-walk 2": {
    "frame": {
-    "x": 8,
+    "x": 10,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighL-sturdy-4-walk 3": {
    "frame": {
-    "x": 12,
+    "x": 15,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighL-sturdy-4-walk 4": {
    "frame": {
-    "x": 16,
+    "x": 20,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighL-sturdy-4-walk 5": {
    "frame": {
-    "x": 20,
+    "x": 25,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
@@ -4304,54 +4304,54 @@
   },
   "thighL-sturdy-6-walk 0": {
    "frame": {
-    "x": 24,
+    "x": 30,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighL-sturdy-6-walk 1": {
    "frame": {
-    "x": 28,
+    "x": 35,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighL-sturdy-6-walk 2": {
    "frame": {
-    "x": 32,
+    "x": 40,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighL-sturdy-6-walk 3": {
    "frame": {
-    "x": 36,
+    "x": 45,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighL-sturdy-6-walk 4": {
    "frame": {
-    "x": 40,
+    "x": 50,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighL-sturdy-6-walk 5": {
    "frame": {
-    "x": 44,
+    "x": 55,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
@@ -4583,7 +4583,7 @@
   },
   "thighL-thin-6-walk 0": {
    "frame": {
-    "x": 48,
+    "x": 60,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4592,7 +4592,7 @@
   },
   "thighL-thin-6-walk 1": {
    "frame": {
-    "x": 52,
+    "x": 64,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4601,7 +4601,7 @@
   },
   "thighL-thin-6-walk 2": {
    "frame": {
-    "x": 56,
+    "x": 68,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4610,7 +4610,7 @@
   },
   "thighL-thin-6-walk 3": {
    "frame": {
-    "x": 60,
+    "x": 72,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4619,7 +4619,7 @@
   },
   "thighL-thin-6-walk 4": {
    "frame": {
-    "x": 64,
+    "x": 76,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4628,7 +4628,7 @@
   },
   "thighL-thin-6-walk 5": {
    "frame": {
-    "x": 68,
+    "x": 80,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4826,7 +4826,7 @@
   },
   "thighR-slim-4-walk 0": {
    "frame": {
-    "x": 72,
+    "x": 84,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4835,7 +4835,7 @@
   },
   "thighR-slim-4-walk 1": {
    "frame": {
-    "x": 76,
+    "x": 88,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4844,7 +4844,7 @@
   },
   "thighR-slim-4-walk 2": {
    "frame": {
-    "x": 80,
+    "x": 92,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4853,7 +4853,7 @@
   },
   "thighR-slim-4-walk 3": {
    "frame": {
-    "x": 84,
+    "x": 96,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4862,7 +4862,7 @@
   },
   "thighR-slim-4-walk 4": {
    "frame": {
-    "x": 88,
+    "x": 100,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4871,7 +4871,7 @@
   },
   "thighR-slim-4-walk 5": {
    "frame": {
-    "x": 92,
+    "x": 104,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4889,7 +4889,7 @@
   },
   "thighR-slim-6-walk 0": {
    "frame": {
-    "x": 96,
+    "x": 108,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4898,7 +4898,7 @@
   },
   "thighR-slim-6-walk 1": {
    "frame": {
-    "x": 100,
+    "x": 112,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4907,7 +4907,7 @@
   },
   "thighR-slim-6-walk 2": {
    "frame": {
-    "x": 104,
+    "x": 116,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4916,7 +4916,7 @@
   },
   "thighR-slim-6-walk 3": {
    "frame": {
-    "x": 108,
+    "x": 120,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4925,7 +4925,7 @@
   },
   "thighR-slim-6-walk 4": {
    "frame": {
-    "x": 112,
+    "x": 124,
     "y": 152,
     "w": 4,
     "h": 8
@@ -4934,7 +4934,7 @@
   },
   "thighR-slim-6-walk 5": {
    "frame": {
-    "x": 116,
+    "x": 128,
     "y": 152,
     "w": 4,
     "h": 8
@@ -5017,52 +5017,52 @@
    "frame": {
     "x": 217,
     "y": 168,
-    "w": 5,
+    "w": 6,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-0-walk 1": {
    "frame": {
-    "x": 222,
+    "x": 223,
     "y": 168,
-    "w": 5,
+    "w": 6,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-0-walk 2": {
    "frame": {
-    "x": 227,
+    "x": 229,
     "y": 168,
-    "w": 5,
+    "w": 6,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-0-walk 3": {
    "frame": {
-    "x": 232,
+    "x": 235,
     "y": 168,
-    "w": 5,
+    "w": 6,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-0-walk 4": {
    "frame": {
-    "x": 237,
+    "x": 241,
     "y": 168,
-    "w": 5,
+    "w": 6,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-0-walk 5": {
    "frame": {
-    "x": 242,
+    "x": 247,
     "y": 168,
-    "w": 5,
+    "w": 6,
     "h": 7
    },
    "duration": 100
@@ -5080,59 +5080,59 @@
    "frame": {
     "x": 0,
     "y": 175,
-    "w": 5,
+    "w": 6,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-3-walk 1": {
    "frame": {
-    "x": 5,
+    "x": 6,
     "y": 175,
-    "w": 5,
+    "w": 6,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-3-walk 2": {
    "frame": {
-    "x": 10,
+    "x": 12,
     "y": 175,
-    "w": 5,
+    "w": 6,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-3-walk 3": {
    "frame": {
-    "x": 15,
+    "x": 18,
     "y": 175,
-    "w": 5,
+    "w": 6,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-3-walk 4": {
    "frame": {
-    "x": 20,
+    "x": 24,
     "y": 175,
-    "w": 5,
+    "w": 6,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-3-walk 5": {
    "frame": {
-    "x": 25,
+    "x": 30,
     "y": 175,
-    "w": 5,
+    "w": 6,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-4-idle 0": {
    "frame": {
-    "x": 30,
+    "x": 36,
     "y": 175,
     "w": 5,
     "h": 7
@@ -5141,61 +5141,61 @@
   },
   "thighR-sturdy-4-walk 0": {
    "frame": {
-    "x": 120,
+    "x": 132,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighR-sturdy-4-walk 1": {
    "frame": {
-    "x": 124,
+    "x": 137,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighR-sturdy-4-walk 2": {
    "frame": {
-    "x": 128,
+    "x": 142,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighR-sturdy-4-walk 3": {
    "frame": {
-    "x": 132,
+    "x": 147,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighR-sturdy-4-walk 4": {
    "frame": {
-    "x": 136,
+    "x": 152,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighR-sturdy-4-walk 5": {
    "frame": {
-    "x": 140,
+    "x": 157,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighR-sturdy-6-idle 0": {
    "frame": {
-    "x": 35,
+    "x": 41,
     "y": 175,
     "w": 5,
     "h": 7
@@ -5204,54 +5204,54 @@
   },
   "thighR-sturdy-6-walk 0": {
    "frame": {
-    "x": 144,
+    "x": 162,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighR-sturdy-6-walk 1": {
    "frame": {
-    "x": 148,
+    "x": 167,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighR-sturdy-6-walk 2": {
    "frame": {
-    "x": 152,
+    "x": 172,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighR-sturdy-6-walk 3": {
    "frame": {
-    "x": 156,
+    "x": 177,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighR-sturdy-6-walk 4": {
    "frame": {
-    "x": 160,
+    "x": 182,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
   },
   "thighR-sturdy-6-walk 5": {
    "frame": {
-    "x": 164,
+    "x": 187,
     "y": 152,
-    "w": 4,
+    "w": 5,
     "h": 8
    },
    "duration": 100
@@ -5267,54 +5267,54 @@
   },
   "thighR-sturdy-7-walk 0": {
    "frame": {
-    "x": 40,
+    "x": 46,
     "y": 175,
-    "w": 6,
+    "w": 7,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-7-walk 1": {
    "frame": {
-    "x": 46,
+    "x": 53,
     "y": 175,
-    "w": 6,
+    "w": 7,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-7-walk 2": {
    "frame": {
-    "x": 52,
+    "x": 60,
     "y": 175,
-    "w": 6,
+    "w": 7,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-7-walk 3": {
    "frame": {
-    "x": 58,
+    "x": 67,
     "y": 175,
-    "w": 6,
+    "w": 7,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-7-walk 4": {
    "frame": {
-    "x": 64,
+    "x": 74,
     "y": 175,
-    "w": 6,
+    "w": 7,
     "h": 7
    },
    "duration": 100
   },
   "thighR-sturdy-7-walk 5": {
    "frame": {
-    "x": 70,
+    "x": 81,
     "y": 175,
-    "w": 6,
+    "w": 7,
     "h": 7
    },
    "duration": 100
@@ -5429,7 +5429,7 @@
   },
   "thighR-thin-4-walk 0": {
    "frame": {
-    "x": 168,
+    "x": 192,
     "y": 152,
     "w": 4,
     "h": 8
@@ -5438,7 +5438,7 @@
   },
   "thighR-thin-4-walk 1": {
    "frame": {
-    "x": 172,
+    "x": 196,
     "y": 152,
     "w": 4,
     "h": 8
@@ -5447,7 +5447,7 @@
   },
   "thighR-thin-4-walk 2": {
    "frame": {
-    "x": 176,
+    "x": 200,
     "y": 152,
     "w": 4,
     "h": 8
@@ -5456,7 +5456,7 @@
   },
   "thighR-thin-4-walk 3": {
    "frame": {
-    "x": 180,
+    "x": 204,
     "y": 152,
     "w": 4,
     "h": 8
@@ -5465,7 +5465,7 @@
   },
   "thighR-thin-4-walk 4": {
    "frame": {
-    "x": 184,
+    "x": 208,
     "y": 152,
     "w": 4,
     "h": 8
@@ -5474,7 +5474,7 @@
   },
   "thighR-thin-4-walk 5": {
    "frame": {
-    "x": 188,
+    "x": 212,
     "y": 152,
     "w": 4,
     "h": 8
@@ -5483,7 +5483,7 @@
   },
   "thighR-thin-6-walk 0": {
    "frame": {
-    "x": 76,
+    "x": 88,
     "y": 175,
     "w": 3,
     "h": 7
@@ -5492,7 +5492,7 @@
   },
   "thighR-thin-6-walk 1": {
    "frame": {
-    "x": 79,
+    "x": 91,
     "y": 175,
     "w": 3,
     "h": 7
@@ -5501,7 +5501,7 @@
   },
   "thighR-thin-6-walk 2": {
    "frame": {
-    "x": 82,
+    "x": 94,
     "y": 175,
     "w": 3,
     "h": 7
@@ -5510,7 +5510,7 @@
   },
   "thighR-thin-6-walk 3": {
    "frame": {
-    "x": 85,
+    "x": 97,
     "y": 175,
     "w": 3,
     "h": 7
@@ -5519,7 +5519,7 @@
   },
   "thighR-thin-6-walk 4": {
    "frame": {
-    "x": 88,
+    "x": 100,
     "y": 175,
     "w": 3,
     "h": 7
@@ -5528,7 +5528,7 @@
   },
   "thighR-thin-6-walk 5": {
    "frame": {
-    "x": 91,
+    "x": 103,
     "y": 175,
     "w": 3,
     "h": 7
@@ -5537,7 +5537,7 @@
   },
   "thighR-thin-7-walk 0": {
    "frame": {
-    "x": 94,
+    "x": 106,
     "y": 175,
     "w": 5,
     "h": 7
@@ -5546,7 +5546,7 @@
   },
   "thighR-thin-7-walk 1": {
    "frame": {
-    "x": 99,
+    "x": 111,
     "y": 175,
     "w": 5,
     "h": 7
@@ -5555,7 +5555,7 @@
   },
   "thighR-thin-7-walk 2": {
    "frame": {
-    "x": 104,
+    "x": 116,
     "y": 175,
     "w": 5,
     "h": 7
@@ -5564,7 +5564,7 @@
   },
   "thighR-thin-7-walk 3": {
    "frame": {
-    "x": 109,
+    "x": 121,
     "y": 175,
     "w": 5,
     "h": 7
@@ -5573,7 +5573,7 @@
   },
   "thighR-thin-7-walk 4": {
    "frame": {
-    "x": 114,
+    "x": 126,
     "y": 175,
     "w": 5,
     "h": 7
@@ -5582,7 +5582,7 @@
   },
   "thighR-thin-7-walk 5": {
    "frame": {
-    "x": 119,
+    "x": 131,
     "y": 175,
     "w": 5,
     "h": 7
@@ -5870,7 +5870,7 @@
   },
   "upperArmL-slim-0-walk 0": {
    "frame": {
-    "x": 124,
+    "x": 136,
     "y": 175,
     "w": 6,
     "h": 7
@@ -5879,7 +5879,7 @@
   },
   "upperArmL-slim-0-walk 1": {
    "frame": {
-    "x": 130,
+    "x": 142,
     "y": 175,
     "w": 6,
     "h": 7
@@ -5888,7 +5888,7 @@
   },
   "upperArmL-slim-0-walk 2": {
    "frame": {
-    "x": 136,
+    "x": 148,
     "y": 175,
     "w": 6,
     "h": 7
@@ -5897,7 +5897,7 @@
   },
   "upperArmL-slim-0-walk 3": {
    "frame": {
-    "x": 142,
+    "x": 154,
     "y": 175,
     "w": 6,
     "h": 7
@@ -5906,7 +5906,7 @@
   },
   "upperArmL-slim-0-walk 4": {
    "frame": {
-    "x": 148,
+    "x": 160,
     "y": 175,
     "w": 6,
     "h": 7
@@ -5915,7 +5915,7 @@
   },
   "upperArmL-slim-0-walk 5": {
    "frame": {
-    "x": 154,
+    "x": 166,
     "y": 175,
     "w": 6,
     "h": 7
@@ -5933,7 +5933,7 @@
   },
   "upperArmL-slim-3-walk 0": {
    "frame": {
-    "x": 160,
+    "x": 172,
     "y": 175,
     "w": 5,
     "h": 7
@@ -5942,7 +5942,7 @@
   },
   "upperArmL-slim-3-walk 1": {
    "frame": {
-    "x": 165,
+    "x": 177,
     "y": 175,
     "w": 5,
     "h": 7
@@ -5951,7 +5951,7 @@
   },
   "upperArmL-slim-3-walk 2": {
    "frame": {
-    "x": 170,
+    "x": 182,
     "y": 175,
     "w": 5,
     "h": 7
@@ -5960,7 +5960,7 @@
   },
   "upperArmL-slim-3-walk 3": {
    "frame": {
-    "x": 175,
+    "x": 187,
     "y": 175,
     "w": 5,
     "h": 7
@@ -5969,7 +5969,7 @@
   },
   "upperArmL-slim-3-walk 4": {
    "frame": {
-    "x": 180,
+    "x": 192,
     "y": 175,
     "w": 5,
     "h": 7
@@ -5978,7 +5978,7 @@
   },
   "upperArmL-slim-3-walk 5": {
    "frame": {
-    "x": 185,
+    "x": 197,
     "y": 175,
     "w": 5,
     "h": 7
@@ -5996,7 +5996,7 @@
   },
   "upperArmL-slim-4-walk 0": {
    "frame": {
-    "x": 190,
+    "x": 202,
     "y": 175,
     "w": 3,
     "h": 7
@@ -6005,7 +6005,7 @@
   },
   "upperArmL-slim-4-walk 1": {
    "frame": {
-    "x": 193,
+    "x": 205,
     "y": 175,
     "w": 3,
     "h": 7
@@ -6014,7 +6014,7 @@
   },
   "upperArmL-slim-4-walk 2": {
    "frame": {
-    "x": 196,
+    "x": 208,
     "y": 175,
     "w": 3,
     "h": 7
@@ -6023,7 +6023,7 @@
   },
   "upperArmL-slim-4-walk 3": {
    "frame": {
-    "x": 199,
+    "x": 211,
     "y": 175,
     "w": 3,
     "h": 7
@@ -6032,7 +6032,7 @@
   },
   "upperArmL-slim-4-walk 4": {
    "frame": {
-    "x": 202,
+    "x": 214,
     "y": 175,
     "w": 3,
     "h": 7
@@ -6041,7 +6041,7 @@
   },
   "upperArmL-slim-4-walk 5": {
    "frame": {
-    "x": 205,
+    "x": 217,
     "y": 175,
     "w": 3,
     "h": 7
@@ -6059,7 +6059,7 @@
   },
   "upperArmL-slim-6-walk 0": {
    "frame": {
-    "x": 192,
+    "x": 216,
     "y": 152,
     "w": 3,
     "h": 8
@@ -6068,7 +6068,7 @@
   },
   "upperArmL-slim-6-walk 1": {
    "frame": {
-    "x": 195,
+    "x": 219,
     "y": 152,
     "w": 3,
     "h": 8
@@ -6077,7 +6077,7 @@
   },
   "upperArmL-slim-6-walk 2": {
    "frame": {
-    "x": 198,
+    "x": 222,
     "y": 152,
     "w": 3,
     "h": 8
@@ -6086,7 +6086,7 @@
   },
   "upperArmL-slim-6-walk 3": {
    "frame": {
-    "x": 201,
+    "x": 225,
     "y": 152,
     "w": 3,
     "h": 8
@@ -6095,7 +6095,7 @@
   },
   "upperArmL-slim-6-walk 4": {
    "frame": {
-    "x": 204,
+    "x": 228,
     "y": 152,
     "w": 3,
     "h": 8
@@ -6104,7 +6104,7 @@
   },
   "upperArmL-slim-6-walk 5": {
    "frame": {
-    "x": 207,
+    "x": 231,
     "y": 152,
     "w": 3,
     "h": 8
@@ -6185,7 +6185,7 @@
   },
   "upperArmL-sturdy-0-walk 0": {
    "frame": {
-    "x": 208,
+    "x": 220,
     "y": 175,
     "w": 6,
     "h": 7
@@ -6194,7 +6194,7 @@
   },
   "upperArmL-sturdy-0-walk 1": {
    "frame": {
-    "x": 214,
+    "x": 226,
     "y": 175,
     "w": 6,
     "h": 7
@@ -6203,7 +6203,7 @@
   },
   "upperArmL-sturdy-0-walk 2": {
    "frame": {
-    "x": 220,
+    "x": 232,
     "y": 175,
     "w": 6,
     "h": 7
@@ -6212,7 +6212,7 @@
   },
   "upperArmL-sturdy-0-walk 3": {
    "frame": {
-    "x": 226,
+    "x": 238,
     "y": 175,
     "w": 6,
     "h": 7
@@ -6221,7 +6221,7 @@
   },
   "upperArmL-sturdy-0-walk 4": {
    "frame": {
-    "x": 232,
+    "x": 244,
     "y": 175,
     "w": 6,
     "h": 7
@@ -6230,7 +6230,7 @@
   },
   "upperArmL-sturdy-0-walk 5": {
    "frame": {
-    "x": 238,
+    "x": 250,
     "y": 175,
     "w": 6,
     "h": 7
@@ -6374,7 +6374,7 @@
   },
   "upperArmL-sturdy-6-walk 0": {
    "frame": {
-    "x": 210,
+    "x": 234,
     "y": 152,
     "w": 3,
     "h": 8
@@ -6383,7 +6383,7 @@
   },
   "upperArmL-sturdy-6-walk 1": {
    "frame": {
-    "x": 213,
+    "x": 237,
     "y": 152,
     "w": 3,
     "h": 8
@@ -6392,7 +6392,7 @@
   },
   "upperArmL-sturdy-6-walk 2": {
    "frame": {
-    "x": 216,
+    "x": 240,
     "y": 152,
     "w": 3,
     "h": 8
@@ -6401,7 +6401,7 @@
   },
   "upperArmL-sturdy-6-walk 3": {
    "frame": {
-    "x": 219,
+    "x": 243,
     "y": 152,
     "w": 3,
     "h": 8
@@ -6410,7 +6410,7 @@
   },
   "upperArmL-sturdy-6-walk 4": {
    "frame": {
-    "x": 222,
+    "x": 246,
     "y": 152,
     "w": 3,
     "h": 8
@@ -6419,7 +6419,7 @@
   },
   "upperArmL-sturdy-6-walk 5": {
    "frame": {
-    "x": 225,
+    "x": 249,
     "y": 152,
     "w": 3,
     "h": 8
@@ -7666,7 +7666,7 @@
   "image": "body-parts.png",
   "format": "I8",
   "size": {
-   "w": 255,
+   "w": 256,
    "h": 208
   },
   "palette": "game",
@@ -10333,7 +10333,7 @@
      {
       "frame": 0,
       "bounds": {
-       "x": 2,
+       "x": 3,
        "y": 4,
        "w": 1,
        "h": 1
@@ -10697,7 +10697,7 @@
      {
       "frame": 0,
       "bounds": {
-       "x": 2,
+       "x": 3,
        "y": 4,
        "w": 1,
        "h": 1
@@ -11019,7 +11019,7 @@
      {
       "frame": 0,
       "bounds": {
-       "x": 2,
+       "x": 3,
        "y": 4,
        "w": 1,
        "h": 1
@@ -11313,7 +11313,7 @@
      {
       "frame": 0,
       "bounds": {
-       "x": 2,
+       "x": 3,
        "y": 3,
        "w": 1,
        "h": 1
@@ -11397,7 +11397,7 @@
      {
       "frame": 0,
       "bounds": {
-       "x": 2,
+       "x": 3,
        "y": 4,
        "w": 1,
        "h": 1
@@ -13323,7 +13323,7 @@
     "fps": 0,
     "data": {
      "parts": "shin,foot",
-     "x": 18,
+     "x": 17,
      "y": 37
     }
    },
@@ -13539,7 +13539,7 @@
     "fps": 0,
     "data": {
      "parts": "shin,foot",
-     "x": 18,
+     "x": 17,
      "y": 37
     }
    },
@@ -13723,7 +13723,7 @@
     "fps": 0,
     "data": {
      "parts": "thigh",
-     "x": 18,
+     "x": 17,
      "y": 32
     }
    },
@@ -13891,7 +13891,7 @@
     "fps": 0,
     "data": {
      "parts": "thigh",
-     "x": 12,
+     "x": 11,
      "y": 33
     }
    },
@@ -13939,7 +13939,7 @@
     "fps": 0,
     "data": {
      "parts": "thigh",
-     "x": 18,
+     "x": 17,
      "y": 32
     }
    },

@@ -151,6 +151,9 @@ export const paintedPlace = (img: Img, t: BodyType, view: Facing): [number, numb
   const at = spriteAt(img), m = middleOf(img), [hx, hy] = (standOf(t, view)?.h ?? [0, 0]).map(Math.round);
   return [B.x + at.x + m.x - hx, B.y + at.y + m.y - hy];
 };
+/** Clips drawn with another clip's limb sprites while they have none of their own. */
+const LIMBS_OF: Record<string, string> = { run: 'walk' };
+
 /** How far the puppet's head is to be moved to lie on the head sprite: the sprite's move from standing less the puppet's own. */
 function headMove(t: BodyType, view: Facing, now: Baked, pose: Pose, still: Pose): [number, number] {
   const stand = standOf(t, view);
@@ -290,7 +293,9 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   const t = on ? typeOfLook(look) : null;
   const { drawn: view, mirror } = FACING_VIEWS[facing];
   const frame = t ? bakedAt(t, view, clip, n) : undefined;
-  const have = t && frame ? GROUPS.filter((g) => hasGroup(find, g, t, view, clip)) : [];
+  // A clip without limb sprites of its own borrows another's (the run the walk's), moved with the pelvis frame by frame.
+  const borrowed = t && frame && LIMBS_OF[clip] && !GROUPS.some((g) => !g.anchor && hasGroup(find, g, t, view, clip)) ? LIMBS_OF[clip] : clip;
+  const have = t && frame ? GROUPS.filter((g) => hasGroup(find, g, t, view, borrowed)) : [];
   // A nose sprite takes the place of the face's own nose.
   if (have.some((g) => g.id === 'nose')) look = withoutNose(look);
   const groups = new Set(have.map((g) => g.id));
@@ -332,9 +337,14 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   let headDone = false;
   for (const letter of frame.o) {
     if (letter === 'h') headDone = true;
-    const p = PIECES.find((x) => x.letter === letter)!, img = groups.has(p.group) ? find(spriteName(p, t, view, clip)) : undefined;
+    const p = PIECES.find((x) => x.letter === letter)!, img = groups.has(p.group) ? find(spriteName(p, t, view, borrowed)) : undefined;
     if (!img) continue;
-    const sprite = picture(img, p.anchor ? 0 : Math.min(n, img.frames - 1)), at = spriteTopLeft(p, img, t, clip, n, view), skin = BODY_PARTS.indexOf(p.parts[0]);
+    const at = spriteTopLeft(p, img, t, clip, n, view);
+    if (!p.anchor && borrowed !== clip) {
+      const own = bakedAt(t, view, borrowed, n);
+      if (own) { at.x += Math.round(frame.p[0] - own.p[0]); at.y += Math.round(frame.p[1] - own.p[1]); }
+    }
+    const sprite = picture(img, p.anchor ? 0 : Math.min(n, img.frames - 1)), skin = BODY_PARTS.indexOf(p.parts[0]);
     const wear = p.side && clothOn(strips, p, frame);
     for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
       const hex = sprite.get(x, y), X = at.x + x, Y = at.y + y;
