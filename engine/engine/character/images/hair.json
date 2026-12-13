@@ -2,25 +2,34 @@
  "frames": {
   "hair-long-0 0": {
    "frame": {
-    "x": 218,
-    "y": 0,
+    "x": 66,
+    "y": 49,
     "w": 19,
-    "h": 20
+    "h": 21
    },
    "duration": 100
   },
-  "hair-long-0-back 0": {
+  "hair-long-0 1": {
    "frame": {
-    "x": 71,
-    "y": 93,
-    "w": 14,
-    "h": 8
+    "x": 85,
+    "y": 49,
+    "w": 19,
+    "h": 21
    },
    "duration": 100
   },
   "hair-long-3 0": {
    "frame": {
-    "x": 53,
+    "x": 176,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-long-3 1": {
+   "frame": {
+    "x": 193,
     "y": 0,
     "w": 17,
     "h": 23
@@ -29,25 +38,34 @@
   },
   "hair-long-4 0": {
    "frame": {
-    "x": 237,
-    "y": 0,
+    "x": 104,
+    "y": 49,
     "w": 19,
-    "h": 20
+    "h": 21
    },
    "duration": 100
   },
-  "hair-long-4-back 0": {
+  "hair-long-4 1": {
    "frame": {
-    "x": 85,
-    "y": 93,
-    "w": 15,
-    "h": 8
+    "x": 123,
+    "y": 49,
+    "w": 19,
+    "h": 21
    },
    "duration": 100
   },
   "hair-long-6 0": {
    "frame": {
-    "x": 70,
+    "x": 210,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-long-6 1": {
+   "frame": {
+    "x": 227,
     "y": 0,
     "w": 17,
     "h": 23
@@ -56,8 +74,17 @@
   },
   "hair-long-7 0": {
    "frame": {
-    "x": 0,
-    "y": 26,
+    "x": 142,
+    "y": 49,
+    "w": 18,
+    "h": 20
+   },
+   "duration": 100
+  },
+  "hair-long-7 1": {
+   "frame": {
+    "x": 160,
+    "y": 49,
     "w": 18,
     "h": 20
    },
@@ -65,44 +92,53 @@
   },
   "hair-recipe-hair-loose-0-0 0": {
    "frame": {
-    "x": 179,
-    "y": 0,
+    "x": 0,
+    "y": 26,
     "w": 19,
-    "h": 21
+    "h": 23
    },
    "duration": 100
   },
-  "hair-recipe-hair-loose-0-0-back 0": {
+  "hair-recipe-hair-loose-0-0 1": {
    "frame": {
-    "x": 33,
-    "y": 93,
-    "w": 17,
-    "h": 9
+    "x": 19,
+    "y": 26,
+    "w": 19,
+    "h": 23
    },
    "duration": 100
   },
   "hair-recipe-hair-loose-0-0-left 0": {
    "frame": {
-    "x": 198,
-    "y": 0,
+    "x": 38,
+    "y": 26,
     "w": 20,
-    "h": 21
+    "h": 23
    },
    "duration": 100
   },
-  "hair-recipe-hair-loose-0-0-left-back 0": {
+  "hair-recipe-hair-loose-0-0-left 1": {
    "frame": {
-    "x": 50,
-    "y": 93,
-    "w": 18,
-    "h": 9
+    "x": 58,
+    "y": 26,
+    "w": 20,
+    "h": 23
    },
    "duration": 100
   },
   "hair-recipe-hair-loose-0-3 0": {
    "frame": {
-    "x": 87,
-    "y": 0,
+    "x": 78,
+    "y": 26,
+    "w": 20,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-3 1": {
+   "frame": {
+    "x": 98,
+    "y": 26,
     "w": 20,
     "h": 23
    },
@@ -110,8 +146,17 @@
   },
   "hair-recipe-hair-loose-0-3-left 0": {
    "frame": {
-    "x": 107,
-    "y": 0,
+    "x": 118,
+    "y": 26,
+    "w": 20,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-3-left 1": {
+   "frame": {
+    "x": 138,
+    "y": 26,
     "w": 20,
     "h": 23
    },
@@ -119,26 +164,35 @@
   },
   "hair-recipe-hair-loose-0-4 0": {
    "frame": {
-    "x": 18,
+    "x": 158,
     "y": 26,
     "w": 19,
-    "h": 20
+    "h": 23
    },
    "duration": 100
   },
-  "hair-recipe-hair-loose-0-4-back 0": {
+  "hair-recipe-hair-loose-0-4 1": {
    "frame": {
-    "x": 167,
-    "y": 93,
+    "x": 177,
+    "y": 26,
     "w": 19,
-    "h": 6
+    "h": 23
    },
    "duration": 100
   },
   "hair-recipe-hair-loose-0-6 0": {
    "frame": {
-    "x": 127,
-    "y": 0,
+    "x": 196,
+    "y": 26,
+    "w": 19,
+    "h": 23
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-0-6 1": {
+   "frame": {
+    "x": 215,
+    "y": 26,
     "w": 19,
     "h": 23
    },
@@ -146,44 +200,53 @@
   },
   "hair-recipe-hair-loose-0-7 0": {
    "frame": {
-    "x": 146,
-    "y": 0,
+    "x": 0,
+    "y": 49,
     "w": 17,
     "h": 23
    },
    "duration": 100
   },
-  "hair-recipe-hair-loose-0-7-back 0": {
+  "hair-recipe-hair-loose-0-7 1": {
    "frame": {
-    "x": 218,
-    "y": 93,
-    "w": 2,
-    "h": 2
+    "x": 17,
+    "y": 49,
+    "w": 17,
+    "h": 23
    },
    "duration": 100
   },
   "hair-recipe-hair-loose-0-7-left 0": {
    "frame": {
-    "x": 163,
-    "y": 0,
+    "x": 34,
+    "y": 49,
     "w": 16,
     "h": 23
    },
    "duration": 100
   },
-  "hair-recipe-hair-loose-0-7-left-back 0": {
+  "hair-recipe-hair-loose-0-7-left 1": {
    "frame": {
-    "x": 220,
-    "y": 93,
-    "w": 2,
-    "h": 2
+    "x": 50,
+    "y": 49,
+    "w": 16,
+    "h": 23
    },
    "duration": 100
   },
   "hair-recipe-hair-loose-1-0 0": {
    "frame": {
-    "x": 72,
-    "y": 46,
+    "x": 0,
+    "y": 107,
+    "w": 21,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-1-0 1": {
+   "frame": {
+    "x": 21,
+    "y": 107,
     "w": 21,
     "h": 16
    },
@@ -191,8 +254,17 @@
   },
   "hair-recipe-hair-loose-1-3 0": {
    "frame": {
-    "x": 93,
-    "y": 46,
+    "x": 42,
+    "y": 107,
+    "w": 22,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-1-3 1": {
+   "frame": {
+    "x": 64,
+    "y": 107,
     "w": 22,
     "h": 16
    },
@@ -200,8 +272,17 @@
   },
   "hair-recipe-hair-loose-1-4 0": {
    "frame": {
-    "x": 115,
-    "y": 46,
+    "x": 86,
+    "y": 107,
+    "w": 21,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-1-4 1": {
+   "frame": {
+    "x": 107,
+    "y": 107,
     "w": 21,
     "h": 16
    },
@@ -209,8 +290,17 @@
   },
   "hair-recipe-hair-loose-1-6 0": {
    "frame": {
-    "x": 136,
-    "y": 46,
+    "x": 128,
+    "y": 107,
+    "w": 21,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-1-6 1": {
+   "frame": {
+    "x": 149,
+    "y": 107,
     "w": 21,
     "h": 16
    },
@@ -218,8 +308,17 @@
   },
   "hair-recipe-hair-loose-1-7 0": {
    "frame": {
-    "x": 157,
-    "y": 46,
+    "x": 170,
+    "y": 107,
+    "w": 19,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-1-7 1": {
+   "frame": {
+    "x": 189,
+    "y": 107,
     "w": 19,
     "h": 16
    },
@@ -227,26 +326,35 @@
   },
   "hair-recipe-hair-loose-2-0 0": {
    "frame": {
-    "x": 59,
-    "y": 63,
+    "x": 208,
+    "y": 107,
     "w": 19,
-    "h": 15
+    "h": 16
    },
    "duration": 100
   },
-  "hair-recipe-hair-loose-2-0-back 0": {
+  "hair-recipe-hair-loose-2-0 1": {
    "frame": {
-    "x": 19,
-    "y": 104,
-    "w": 6,
-    "h": 1
+    "x": 227,
+    "y": 107,
+    "w": 19,
+    "h": 16
    },
    "duration": 100
   },
   "hair-recipe-hair-loose-2-3 0": {
    "frame": {
-    "x": 176,
-    "y": 46,
+    "x": 0,
+    "y": 123,
+    "w": 20,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-3 1": {
+   "frame": {
+    "x": 20,
+    "y": 123,
     "w": 20,
     "h": 16
    },
@@ -254,26 +362,35 @@
   },
   "hair-recipe-hair-loose-2-4 0": {
    "frame": {
-    "x": 151,
-    "y": 63,
+    "x": 40,
+    "y": 123,
     "w": 19,
-    "h": 14
+    "h": 16
    },
    "duration": 100
   },
-  "hair-recipe-hair-loose-2-4-back 0": {
+  "hair-recipe-hair-loose-2-4 1": {
    "frame": {
-    "x": 222,
-    "y": 93,
+    "x": 59,
+    "y": 123,
     "w": 19,
-    "h": 2
+    "h": 16
    },
    "duration": 100
   },
   "hair-recipe-hair-loose-2-6 0": {
    "frame": {
-    "x": 196,
-    "y": 46,
+    "x": 78,
+    "y": 123,
+    "w": 19,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-6 1": {
+   "frame": {
+    "x": 97,
+    "y": 123,
     "w": 19,
     "h": 16
    },
@@ -281,8 +398,17 @@
   },
   "hair-recipe-hair-loose-2-7 0": {
    "frame": {
-    "x": 215,
-    "y": 46,
+    "x": 116,
+    "y": 123,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-loose-2-7 1": {
+   "frame": {
+    "x": 132,
+    "y": 123,
     "w": 16,
     "h": 16
    },
@@ -290,8 +416,17 @@
   },
   "hair-recipe-hair-short-0-0 0": {
    "frame": {
-    "x": 100,
-    "y": 93,
+    "x": 132,
+    "y": 183,
+    "w": 13,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-0-0 1": {
+   "frame": {
+    "x": 145,
+    "y": 183,
     "w": 13,
     "h": 7
    },
@@ -299,8 +434,17 @@
   },
   "hair-recipe-hair-short-0-3 0": {
    "frame": {
-    "x": 185,
-    "y": 26,
+    "x": 218,
+    "y": 72,
+    "w": 15,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-0-3 1": {
+   "frame": {
+    "x": 233,
+    "y": 72,
     "w": 15,
     "h": 17
    },
@@ -308,8 +452,17 @@
   },
   "hair-recipe-hair-short-0-4 0": {
    "frame": {
-    "x": 113,
-    "y": 93,
+    "x": 158,
+    "y": 183,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-0-4 1": {
+   "frame": {
+    "x": 161,
+    "y": 183,
     "w": 3,
     "h": 7
    },
@@ -317,8 +470,17 @@
   },
   "hair-recipe-hair-short-0-6 0": {
    "frame": {
-    "x": 200,
-    "y": 26,
+    "x": 248,
+    "y": 72,
+    "w": 3,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-0-6 1": {
+   "frame": {
+    "x": 251,
+    "y": 72,
     "w": 3,
     "h": 17
    },
@@ -326,8 +488,17 @@
   },
   "hair-recipe-hair-short-0-7 0": {
    "frame": {
-    "x": 58,
-    "y": 26,
+    "x": 220,
+    "y": 49,
+    "w": 18,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-0-7 1": {
+   "frame": {
+    "x": 238,
+    "y": 49,
     "w": 18,
     "h": 18
    },
@@ -335,8 +506,17 @@
   },
   "hair-recipe-hair-short-1-0 0": {
    "frame": {
-    "x": 90,
-    "y": 79,
+    "x": 0,
+    "y": 170,
+    "w": 18,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-0 1": {
+   "frame": {
+    "x": 18,
+    "y": 170,
     "w": 18,
     "h": 13
    },
@@ -344,8 +524,17 @@
   },
   "hair-recipe-hair-short-1-0-left 0": {
    "frame": {
-    "x": 108,
-    "y": 79,
+    "x": 36,
+    "y": 170,
+    "w": 18,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-0-left 1": {
+   "frame": {
+    "x": 54,
+    "y": 170,
     "w": 18,
     "h": 13
    },
@@ -353,8 +542,17 @@
   },
   "hair-recipe-hair-short-1-3 0": {
    "frame": {
-    "x": 126,
-    "y": 79,
+    "x": 72,
+    "y": 170,
+    "w": 19,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-3 1": {
+   "frame": {
+    "x": 91,
+    "y": 170,
     "w": 19,
     "h": 13
    },
@@ -362,8 +560,17 @@
   },
   "hair-recipe-hair-short-1-3-left 0": {
    "frame": {
-    "x": 145,
-    "y": 79,
+    "x": 110,
+    "y": 170,
+    "w": 19,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-3-left 1": {
+   "frame": {
+    "x": 129,
+    "y": 170,
     "w": 19,
     "h": 13
    },
@@ -371,8 +578,17 @@
   },
   "hair-recipe-hair-short-1-4 0": {
    "frame": {
-    "x": 116,
-    "y": 93,
+    "x": 164,
+    "y": 183,
+    "w": 17,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-4 1": {
+   "frame": {
+    "x": 181,
+    "y": 183,
     "w": 17,
     "h": 7
    },
@@ -380,8 +596,17 @@
   },
   "hair-recipe-hair-short-1-6 0": {
    "frame": {
-    "x": 164,
-    "y": 79,
+    "x": 148,
+    "y": 170,
+    "w": 18,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-6 1": {
+   "frame": {
+    "x": 166,
+    "y": 170,
     "w": 18,
     "h": 13
    },
@@ -389,8 +614,17 @@
   },
   "hair-recipe-hair-short-1-7 0": {
    "frame": {
-    "x": 170,
-    "y": 63,
+    "x": 106,
+    "y": 155,
+    "w": 16,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-7 1": {
+   "frame": {
+    "x": 122,
+    "y": 155,
     "w": 16,
     "h": 14
    },
@@ -398,8 +632,17 @@
   },
   "hair-recipe-hair-short-1-7-left 0": {
    "frame": {
-    "x": 186,
-    "y": 63,
+    "x": 138,
+    "y": 155,
+    "w": 16,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-1-7-left 1": {
+   "frame": {
+    "x": 154,
+    "y": 155,
     "w": 16,
     "h": 14
    },
@@ -407,8 +650,17 @@
   },
   "hair-recipe-hair-short-2-0 0": {
    "frame": {
-    "x": 186,
-    "y": 93,
+    "x": 0,
+    "y": 195,
+    "w": 14,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-0 1": {
+   "frame": {
+    "x": 14,
+    "y": 195,
     "w": 14,
     "h": 6
    },
@@ -416,8 +668,17 @@
   },
   "hair-recipe-hair-short-2-3 0": {
    "frame": {
-    "x": 232,
-    "y": 79,
+    "x": 34,
+    "y": 183,
+    "w": 16,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-3 1": {
+   "frame": {
+    "x": 50,
+    "y": 183,
     "w": 16,
     "h": 11
    },
@@ -425,8 +686,17 @@
   },
   "hair-recipe-hair-short-2-4 0": {
    "frame": {
-    "x": 200,
-    "y": 93,
+    "x": 28,
+    "y": 195,
+    "w": 15,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-4 1": {
+   "frame": {
+    "x": 43,
+    "y": 195,
     "w": 15,
     "h": 6
    },
@@ -434,8 +704,17 @@
   },
   "hair-recipe-hair-short-2-6 0": {
    "frame": {
-    "x": 0,
-    "y": 93,
+    "x": 66,
+    "y": 183,
+    "w": 16,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-6 1": {
+   "frame": {
+    "x": 82,
+    "y": 183,
     "w": 16,
     "h": 11
    },
@@ -443,8 +722,17 @@
   },
   "hair-recipe-hair-short-2-7 0": {
    "frame": {
-    "x": 199,
-    "y": 79,
+    "x": 218,
+    "y": 170,
+    "w": 14,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-7 1": {
+   "frame": {
+    "x": 232,
+    "y": 170,
     "w": 14,
     "h": 12
    },
@@ -452,26 +740,35 @@
   },
   "hair-recipe-hair-tied-0-0 0": {
    "frame": {
-    "x": 202,
-    "y": 63,
+    "x": 0,
+    "y": 90,
     "w": 18,
-    "h": 14
+    "h": 17
    },
    "duration": 100
   },
-  "hair-recipe-hair-tied-0-0-back 0": {
+  "hair-recipe-hair-tied-0-0 1": {
    "frame": {
-    "x": 215,
-    "y": 93,
-    "w": 3,
-    "h": 3
+    "x": 18,
+    "y": 90,
+    "w": 18,
+    "h": 17
    },
    "duration": 100
   },
   "hair-recipe-hair-tied-0-3 0": {
    "frame": {
-    "x": 203,
-    "y": 26,
+    "x": 36,
+    "y": 90,
+    "w": 19,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-3 1": {
+   "frame": {
+    "x": 55,
+    "y": 90,
     "w": 19,
     "h": 17
    },
@@ -479,8 +776,17 @@
   },
   "hair-recipe-hair-tied-0-4 0": {
    "frame": {
-    "x": 133,
-    "y": 93,
+    "x": 198,
+    "y": 183,
+    "w": 17,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-4 1": {
+   "frame": {
+    "x": 215,
+    "y": 183,
     "w": 17,
     "h": 7
    },
@@ -488,8 +794,17 @@
   },
   "hair-recipe-hair-tied-0-6 0": {
    "frame": {
-    "x": 222,
-    "y": 26,
+    "x": 74,
+    "y": 90,
+    "w": 18,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-6 1": {
+   "frame": {
+    "x": 92,
+    "y": 90,
     "w": 18,
     "h": 17
    },
@@ -497,8 +812,17 @@
   },
   "hair-recipe-hair-tied-0-7 0": {
    "frame": {
-    "x": 0,
-    "y": 46,
+    "x": 110,
+    "y": 90,
+    "w": 17,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-0-7 1": {
+   "frame": {
+    "x": 127,
+    "y": 90,
     "w": 17,
     "h": 17
    },
@@ -506,26 +830,35 @@
   },
   "hair-recipe-hair-tied-1-0 0": {
    "frame": {
-    "x": 231,
-    "y": 46,
+    "x": 148,
+    "y": 123,
     "w": 21,
     "h": 16
    },
    "duration": 100
   },
-  "hair-recipe-hair-tied-1-0-back 0": {
+  "hair-recipe-hair-tied-1-0 1": {
    "frame": {
-    "x": 25,
-    "y": 104,
-    "w": 2,
-    "h": 1
+    "x": 169,
+    "y": 123,
+    "w": 21,
+    "h": 16
    },
    "duration": 100
   },
   "hair-recipe-hair-tied-1-3 0": {
    "frame": {
-    "x": 0,
-    "y": 63,
+    "x": 190,
+    "y": 123,
+    "w": 22,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-3 1": {
+   "frame": {
+    "x": 212,
+    "y": 123,
     "w": 22,
     "h": 16
    },
@@ -533,26 +866,35 @@
   },
   "hair-recipe-hair-tied-1-4 0": {
    "frame": {
-    "x": 220,
-    "y": 63,
+    "x": 0,
+    "y": 139,
     "w": 21,
-    "h": 14
+    "h": 16
    },
    "duration": 100
   },
-  "hair-recipe-hair-tied-1-4-back 0": {
+  "hair-recipe-hair-tied-1-4 1": {
    "frame": {
-    "x": 0,
-    "y": 104,
-    "w": 19,
-    "h": 2
+    "x": 21,
+    "y": 139,
+    "w": 21,
+    "h": 16
    },
    "duration": 100
   },
   "hair-recipe-hair-tied-1-6 0": {
    "frame": {
-    "x": 22,
-    "y": 63,
+    "x": 42,
+    "y": 139,
+    "w": 21,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-6 1": {
+   "frame": {
+    "x": 63,
+    "y": 139,
     "w": 21,
     "h": 16
    },
@@ -560,8 +902,17 @@
   },
   "hair-recipe-hair-tied-1-7 0": {
    "frame": {
-    "x": 43,
-    "y": 63,
+    "x": 84,
+    "y": 139,
+    "w": 16,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-1-7 1": {
+   "frame": {
+    "x": 100,
+    "y": 139,
     "w": 16,
     "h": 16
    },
@@ -570,24 +921,33 @@
   "hair-recipe-hair-tied-2-0 0": {
    "frame": {
     "x": 0,
-    "y": 79,
+    "y": 0,
     "w": 18,
-    "h": 14
+    "h": 26
    },
    "duration": 100
   },
-  "hair-recipe-hair-tied-2-0-back 0": {
+  "hair-recipe-hair-tied-2-0 1": {
    "frame": {
-    "x": 213,
-    "y": 79,
-    "w": 2,
-    "h": 12
+    "x": 18,
+    "y": 0,
+    "w": 18,
+    "h": 26
    },
    "duration": 100
   },
   "hair-recipe-hair-tied-2-3 0": {
    "frame": {
-    "x": 0,
+    "x": 36,
+    "y": 0,
+    "w": 19,
+    "h": 26
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-3 1": {
+   "frame": {
+    "x": 55,
     "y": 0,
     "w": 19,
     "h": 26
@@ -596,25 +956,34 @@
   },
   "hair-recipe-hair-tied-2-4 0": {
    "frame": {
-    "x": 150,
-    "y": 93,
+    "x": 74,
+    "y": 0,
     "w": 17,
-    "h": 7
+    "h": 26
    },
    "duration": 100
   },
-  "hair-recipe-hair-tied-2-4-back 0": {
+  "hair-recipe-hair-tied-2-4 1": {
    "frame": {
-    "x": 68,
-    "y": 93,
-    "w": 3,
-    "h": 9
+    "x": 91,
+    "y": 0,
+    "w": 17,
+    "h": 26
    },
    "duration": 100
   },
   "hair-recipe-hair-tied-2-6 0": {
    "frame": {
-    "x": 19,
+    "x": 108,
+    "y": 0,
+    "w": 18,
+    "h": 26
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-6 1": {
+   "frame": {
+    "x": 126,
     "y": 0,
     "w": 18,
     "h": 26
@@ -623,7 +992,16 @@
   },
   "hair-recipe-hair-tied-2-7 0": {
    "frame": {
-    "x": 37,
+    "x": 144,
+    "y": 0,
+    "w": 16,
+    "h": 26
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-tied-2-7 1": {
+   "frame": {
+    "x": 160,
     "y": 0,
     "w": 16,
     "h": 26
@@ -632,8 +1010,17 @@
   },
   "hair-recipe-hairstyles-0-0 0": {
    "frame": {
-    "x": 17,
-    "y": 46,
+    "x": 144,
+    "y": 90,
+    "w": 18,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-0-0 1": {
+   "frame": {
+    "x": 162,
+    "y": 90,
     "w": 18,
     "h": 17
    },
@@ -641,8 +1028,17 @@
   },
   "hair-recipe-hairstyles-0-3 0": {
    "frame": {
-    "x": 35,
-    "y": 46,
+    "x": 180,
+    "y": 90,
+    "w": 19,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-0-3 1": {
+   "frame": {
+    "x": 199,
+    "y": 90,
     "w": 19,
     "h": 17
    },
@@ -650,8 +1046,17 @@
   },
   "hair-recipe-hairstyles-0-4 0": {
    "frame": {
-    "x": 16,
-    "y": 93,
+    "x": 98,
+    "y": 183,
+    "w": 17,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-0-4 1": {
+   "frame": {
+    "x": 115,
+    "y": 183,
     "w": 17,
     "h": 11
    },
@@ -659,8 +1064,17 @@
   },
   "hair-recipe-hairstyles-0-6 0": {
    "frame": {
-    "x": 54,
-    "y": 46,
+    "x": 218,
+    "y": 90,
+    "w": 18,
+    "h": 17
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-0-6 1": {
+   "frame": {
+    "x": 236,
+    "y": 90,
     "w": 18,
     "h": 17
    },
@@ -668,8 +1082,17 @@
   },
   "hair-recipe-hairstyles-0-7 0": {
    "frame": {
-    "x": 76,
-    "y": 26,
+    "x": 0,
+    "y": 72,
+    "w": 16,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-0-7 1": {
+   "frame": {
+    "x": 16,
+    "y": 72,
     "w": 16,
     "h": 18
    },
@@ -677,8 +1100,17 @@
   },
   "hair-recipe-hairstyles-1-0 0": {
    "frame": {
-    "x": 92,
-    "y": 26,
+    "x": 32,
+    "y": 72,
+    "w": 23,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-1-0 1": {
+   "frame": {
+    "x": 55,
+    "y": 72,
     "w": 23,
     "h": 18
    },
@@ -686,8 +1118,17 @@
   },
   "hair-recipe-hairstyles-1-3 0": {
    "frame": {
-    "x": 115,
-    "y": 26,
+    "x": 78,
+    "y": 72,
+    "w": 24,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-1-3 1": {
+   "frame": {
+    "x": 102,
+    "y": 72,
     "w": 24,
     "h": 18
    },
@@ -695,8 +1136,17 @@
   },
   "hair-recipe-hairstyles-1-4 0": {
    "frame": {
-    "x": 139,
-    "y": 26,
+    "x": 126,
+    "y": 72,
+    "w": 23,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-1-4 1": {
+   "frame": {
+    "x": 149,
+    "y": 72,
     "w": 23,
     "h": 18
    },
@@ -704,8 +1154,17 @@
   },
   "hair-recipe-hairstyles-1-6 0": {
    "frame": {
-    "x": 162,
-    "y": 26,
+    "x": 172,
+    "y": 72,
+    "w": 23,
+    "h": 18
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-1-6 1": {
+   "frame": {
+    "x": 195,
+    "y": 72,
     "w": 23,
     "h": 18
    },
@@ -713,8 +1172,17 @@
   },
   "hair-recipe-hairstyles-1-7 0": {
    "frame": {
-    "x": 37,
-    "y": 26,
+    "x": 178,
+    "y": 49,
+    "w": 21,
+    "h": 19
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-1-7 1": {
+   "frame": {
+    "x": 199,
+    "y": 49,
     "w": 21,
     "h": 19
    },
@@ -722,26 +1190,35 @@
   },
   "hair-recipe-hairstyles-2-0 0": {
    "frame": {
-    "x": 18,
-    "y": 79,
+    "x": 116,
+    "y": 139,
     "w": 19,
-    "h": 14
+    "h": 15
    },
    "duration": 100
   },
-  "hair-recipe-hairstyles-2-0-back 0": {
+  "hair-recipe-hairstyles-2-0 1": {
    "frame": {
-    "x": 27,
-    "y": 104,
-    "w": 5,
-    "h": 1
+    "x": 135,
+    "y": 139,
+    "w": 19,
+    "h": 15
    },
    "duration": 100
   },
   "hair-recipe-hairstyles-2-3 0": {
    "frame": {
-    "x": 78,
-    "y": 63,
+    "x": 154,
+    "y": 139,
+    "w": 20,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-3 1": {
+   "frame": {
+    "x": 174,
+    "y": 139,
     "w": 20,
     "h": 15
    },
@@ -749,26 +1226,35 @@
   },
   "hair-recipe-hairstyles-2-4 0": {
    "frame": {
-    "x": 37,
-    "y": 79,
+    "x": 194,
+    "y": 139,
     "w": 19,
-    "h": 14
+    "h": 15
    },
    "duration": 100
   },
-  "hair-recipe-hairstyles-2-4-back 0": {
+  "hair-recipe-hairstyles-2-4 1": {
    "frame": {
-    "x": 32,
-    "y": 104,
-    "w": 2,
-    "h": 1
+    "x": 213,
+    "y": 139,
+    "w": 19,
+    "h": 15
    },
    "duration": 100
   },
   "hair-recipe-hairstyles-2-6 0": {
    "frame": {
-    "x": 98,
-    "y": 63,
+    "x": 0,
+    "y": 155,
+    "w": 19,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-6 1": {
+   "frame": {
+    "x": 19,
+    "y": 155,
     "w": 19,
     "h": 15
    },
@@ -776,8 +1262,17 @@
   },
   "hair-recipe-hairstyles-2-7 0": {
    "frame": {
-    "x": 117,
-    "y": 63,
+    "x": 38,
+    "y": 155,
+    "w": 17,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "hair-recipe-hairstyles-2-7 1": {
+   "frame": {
+    "x": 55,
+    "y": 155,
     "w": 17,
     "h": 15
    },
@@ -785,8 +1280,17 @@
   },
   "hair-short-0 0": {
    "frame": {
-    "x": 215,
-    "y": 79,
+    "x": 0,
+    "y": 183,
+    "w": 17,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "hair-short-0 1": {
+   "frame": {
+    "x": 17,
+    "y": 183,
     "w": 17,
     "h": 12
    },
@@ -794,8 +1298,17 @@
   },
   "hair-short-3 0": {
    "frame": {
-    "x": 56,
-    "y": 79,
+    "x": 170,
+    "y": 155,
+    "w": 17,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-short-3 1": {
+   "frame": {
+    "x": 187,
+    "y": 155,
     "w": 17,
     "h": 14
    },
@@ -803,8 +1316,17 @@
   },
   "hair-short-4 0": {
    "frame": {
-    "x": 182,
-    "y": 79,
+    "x": 184,
+    "y": 170,
+    "w": 17,
+    "h": 13
+   },
+   "duration": 100
+  },
+  "hair-short-4 1": {
+   "frame": {
+    "x": 201,
+    "y": 170,
     "w": 17,
     "h": 13
    },
@@ -812,8 +1334,17 @@
   },
   "hair-short-6 0": {
    "frame": {
-    "x": 73,
-    "y": 79,
+    "x": 204,
+    "y": 155,
+    "w": 17,
+    "h": 14
+   },
+   "duration": 100
+  },
+  "hair-short-6 1": {
+   "frame": {
+    "x": 221,
+    "y": 155,
     "w": 17,
     "h": 14
    },
@@ -821,8 +1352,17 @@
   },
   "hair-short-7 0": {
    "frame": {
-    "x": 134,
-    "y": 63,
+    "x": 72,
+    "y": 155,
+    "w": 17,
+    "h": 15
+   },
+   "duration": 100
+  },
+  "hair-short-7 1": {
+   "frame": {
+    "x": 89,
+    "y": 155,
     "w": 17,
     "h": 15
    },
@@ -836,560 +1376,464 @@
   "format": "I8",
   "size": {
    "w": 256,
-   "h": 106
+   "h": 201
   },
   "palette": "game",
   "frameTags": [
    {
     "name": "hair-long-0",
     "from": 0,
-    "to": 0,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-long-0-back",
-    "from": 1,
     "to": 1,
     "direction": "forward"
    },
    {
     "name": "hair-long-3",
     "from": 2,
-    "to": 2,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-long-4",
-    "from": 3,
     "to": 3,
     "direction": "forward"
    },
    {
-    "name": "hair-long-4-back",
+    "name": "hair-long-4",
     "from": 4,
-    "to": 4,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-long-6",
-    "from": 5,
     "to": 5,
     "direction": "forward"
    },
    {
-    "name": "hair-long-7",
+    "name": "hair-long-6",
     "from": 6,
-    "to": 6,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-loose-0-0",
-    "from": 7,
     "to": 7,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-loose-0-0-back",
+    "name": "hair-long-7",
     "from": 8,
-    "to": 8,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-loose-0-0-left",
-    "from": 9,
     "to": 9,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-loose-0-0-left-back",
+    "name": "hair-recipe-hair-loose-0-0",
     "from": 10,
-    "to": 10,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-loose-0-3",
-    "from": 11,
     "to": 11,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-loose-0-3-left",
+    "name": "hair-recipe-hair-loose-0-0-left",
     "from": 12,
-    "to": 12,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-loose-0-4",
-    "from": 13,
     "to": 13,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-loose-0-4-back",
+    "name": "hair-recipe-hair-loose-0-3",
     "from": 14,
-    "to": 14,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-loose-0-6",
-    "from": 15,
     "to": 15,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-loose-0-7",
+    "name": "hair-recipe-hair-loose-0-3-left",
     "from": 16,
-    "to": 16,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-loose-0-7-back",
-    "from": 17,
     "to": 17,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-loose-0-7-left",
+    "name": "hair-recipe-hair-loose-0-4",
     "from": 18,
-    "to": 18,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-loose-0-7-left-back",
-    "from": 19,
     "to": 19,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-loose-1-0",
+    "name": "hair-recipe-hair-loose-0-6",
     "from": 20,
-    "to": 20,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-loose-1-3",
-    "from": 21,
     "to": 21,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-loose-1-4",
+    "name": "hair-recipe-hair-loose-0-7",
     "from": 22,
-    "to": 22,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-loose-1-6",
-    "from": 23,
     "to": 23,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-loose-1-7",
+    "name": "hair-recipe-hair-loose-0-7-left",
     "from": 24,
-    "to": 24,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-loose-2-0",
-    "from": 25,
     "to": 25,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-loose-2-0-back",
+    "name": "hair-recipe-hair-loose-1-0",
     "from": 26,
-    "to": 26,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-loose-2-3",
-    "from": 27,
     "to": 27,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-loose-2-4",
+    "name": "hair-recipe-hair-loose-1-3",
     "from": 28,
-    "to": 28,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-loose-2-4-back",
-    "from": 29,
     "to": 29,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-loose-2-6",
+    "name": "hair-recipe-hair-loose-1-4",
     "from": 30,
-    "to": 30,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-loose-2-7",
-    "from": 31,
     "to": 31,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-short-0-0",
+    "name": "hair-recipe-hair-loose-1-6",
     "from": 32,
-    "to": 32,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-short-0-3",
-    "from": 33,
     "to": 33,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-short-0-4",
+    "name": "hair-recipe-hair-loose-1-7",
     "from": 34,
-    "to": 34,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-short-0-6",
-    "from": 35,
     "to": 35,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-short-0-7",
+    "name": "hair-recipe-hair-loose-2-0",
     "from": 36,
-    "to": 36,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-short-1-0",
-    "from": 37,
     "to": 37,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-short-1-0-left",
+    "name": "hair-recipe-hair-loose-2-3",
     "from": 38,
-    "to": 38,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-short-1-3",
-    "from": 39,
     "to": 39,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-short-1-3-left",
+    "name": "hair-recipe-hair-loose-2-4",
     "from": 40,
-    "to": 40,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-short-1-4",
-    "from": 41,
     "to": 41,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-short-1-6",
+    "name": "hair-recipe-hair-loose-2-6",
     "from": 42,
-    "to": 42,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-short-1-7",
-    "from": 43,
     "to": 43,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-short-1-7-left",
+    "name": "hair-recipe-hair-loose-2-7",
     "from": 44,
-    "to": 44,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-short-2-0",
-    "from": 45,
     "to": 45,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-short-2-3",
+    "name": "hair-recipe-hair-short-0-0",
     "from": 46,
-    "to": 46,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-short-2-4",
-    "from": 47,
     "to": 47,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-short-2-6",
+    "name": "hair-recipe-hair-short-0-3",
     "from": 48,
-    "to": 48,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-short-2-7",
-    "from": 49,
     "to": 49,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-tied-0-0",
+    "name": "hair-recipe-hair-short-0-4",
     "from": 50,
-    "to": 50,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-tied-0-0-back",
-    "from": 51,
     "to": 51,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-tied-0-3",
+    "name": "hair-recipe-hair-short-0-6",
     "from": 52,
-    "to": 52,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-tied-0-4",
-    "from": 53,
     "to": 53,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-tied-0-6",
+    "name": "hair-recipe-hair-short-0-7",
     "from": 54,
-    "to": 54,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-tied-0-7",
-    "from": 55,
     "to": 55,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-tied-1-0",
+    "name": "hair-recipe-hair-short-1-0",
     "from": 56,
-    "to": 56,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-tied-1-0-back",
-    "from": 57,
     "to": 57,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-tied-1-3",
+    "name": "hair-recipe-hair-short-1-0-left",
     "from": 58,
-    "to": 58,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-tied-1-4",
-    "from": 59,
     "to": 59,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-tied-1-4-back",
+    "name": "hair-recipe-hair-short-1-3",
     "from": 60,
-    "to": 60,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-tied-1-6",
-    "from": 61,
     "to": 61,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-tied-1-7",
+    "name": "hair-recipe-hair-short-1-3-left",
     "from": 62,
-    "to": 62,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-tied-2-0",
-    "from": 63,
     "to": 63,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-tied-2-0-back",
+    "name": "hair-recipe-hair-short-1-4",
     "from": 64,
-    "to": 64,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-tied-2-3",
-    "from": 65,
     "to": 65,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-tied-2-4",
+    "name": "hair-recipe-hair-short-1-6",
     "from": 66,
-    "to": 66,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-tied-2-4-back",
-    "from": 67,
     "to": 67,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hair-tied-2-6",
+    "name": "hair-recipe-hair-short-1-7",
     "from": 68,
-    "to": 68,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hair-tied-2-7",
-    "from": 69,
     "to": 69,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hairstyles-0-0",
+    "name": "hair-recipe-hair-short-1-7-left",
     "from": 70,
-    "to": 70,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hairstyles-0-3",
-    "from": 71,
     "to": 71,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hairstyles-0-4",
+    "name": "hair-recipe-hair-short-2-0",
     "from": 72,
-    "to": 72,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hairstyles-0-6",
-    "from": 73,
     "to": 73,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hairstyles-0-7",
+    "name": "hair-recipe-hair-short-2-3",
     "from": 74,
-    "to": 74,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hairstyles-1-0",
-    "from": 75,
     "to": 75,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hairstyles-1-3",
+    "name": "hair-recipe-hair-short-2-4",
     "from": 76,
-    "to": 76,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hairstyles-1-4",
-    "from": 77,
     "to": 77,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hairstyles-1-6",
+    "name": "hair-recipe-hair-short-2-6",
     "from": 78,
-    "to": 78,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hairstyles-1-7",
-    "from": 79,
     "to": 79,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hairstyles-2-0",
+    "name": "hair-recipe-hair-short-2-7",
     "from": 80,
-    "to": 80,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hairstyles-2-0-back",
-    "from": 81,
     "to": 81,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hairstyles-2-3",
+    "name": "hair-recipe-hair-tied-0-0",
     "from": 82,
-    "to": 82,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hairstyles-2-4",
-    "from": 83,
     "to": 83,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hairstyles-2-4-back",
+    "name": "hair-recipe-hair-tied-0-3",
     "from": 84,
-    "to": 84,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-recipe-hairstyles-2-6",
-    "from": 85,
     "to": 85,
     "direction": "forward"
    },
    {
-    "name": "hair-recipe-hairstyles-2-7",
+    "name": "hair-recipe-hair-tied-0-4",
     "from": 86,
-    "to": 86,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-short-0",
-    "from": 87,
     "to": 87,
     "direction": "forward"
    },
    {
-    "name": "hair-short-3",
+    "name": "hair-recipe-hair-tied-0-6",
     "from": 88,
-    "to": 88,
-    "direction": "forward"
-   },
-   {
-    "name": "hair-short-4",
-    "from": 89,
     "to": 89,
     "direction": "forward"
    },
    {
-    "name": "hair-short-6",
+    "name": "hair-recipe-hair-tied-0-7",
     "from": 90,
-    "to": 90,
+    "to": 91,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-0",
+    "from": 92,
+    "to": 93,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-3",
+    "from": 94,
+    "to": 95,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-4",
+    "from": 96,
+    "to": 97,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-6",
+    "from": 98,
+    "to": 99,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-1-7",
+    "from": 100,
+    "to": 101,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-0",
+    "from": 102,
+    "to": 103,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-3",
+    "from": 104,
+    "to": 105,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-4",
+    "from": 106,
+    "to": 107,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-6",
+    "from": 108,
+    "to": 109,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-tied-2-7",
+    "from": 110,
+    "to": 111,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-0",
+    "from": 112,
+    "to": 113,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-3",
+    "from": 114,
+    "to": 115,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-4",
+    "from": 116,
+    "to": 117,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-6",
+    "from": 118,
+    "to": 119,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-0-7",
+    "from": 120,
+    "to": 121,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-0",
+    "from": 122,
+    "to": 123,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-3",
+    "from": 124,
+    "to": 125,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-4",
+    "from": 126,
+    "to": 127,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-6",
+    "from": 128,
+    "to": 129,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-1-7",
+    "from": 130,
+    "to": 131,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-0",
+    "from": 132,
+    "to": 133,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-3",
+    "from": 134,
+    "to": 135,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-4",
+    "from": 136,
+    "to": 137,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-6",
+    "from": 138,
+    "to": 139,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hairstyles-2-7",
+    "from": 140,
+    "to": 141,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-short-0",
+    "from": 142,
+    "to": 143,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-short-3",
+    "from": 144,
+    "to": 145,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-short-4",
+    "from": 146,
+    "to": 147,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-short-6",
+    "from": 148,
+    "to": 149,
     "direction": "forward"
    },
    {
     "name": "hair-short-7",
-    "from": 91,
-    "to": 91,
+    "from": 150,
+    "to": 151,
     "direction": "forward"
    }
   ],
@@ -1402,20 +1846,6 @@
       "bounds": {
        "x": 9,
        "y": 18,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "hair-long-0-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 6,
-       "y": 5,
        "w": 1,
        "h": 1
       }
@@ -1444,20 +1874,6 @@
       "bounds": {
        "x": 9,
        "y": 18,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "hair-long-4-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 7,
-       "y": 5,
        "w": 1,
        "h": 1
       }
@@ -1507,20 +1923,6 @@
     ]
    },
    {
-    "name": "hair-recipe-hair-loose-0-0-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 9,
-       "y": 2,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
     "name": "hair-recipe-hair-loose-0-0-left/foot",
     "keys": [
      {
@@ -1528,20 +1930,6 @@
       "bounds": {
        "x": 10,
        "y": 16,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "hair-recipe-hair-loose-0-0-left-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 9,
-       "y": 2,
        "w": 1,
        "h": 1
       }
@@ -1591,20 +1979,6 @@
     ]
    },
    {
-    "name": "hair-recipe-hair-loose-0-4-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 9,
-       "y": -1,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
     "name": "hair-recipe-hair-loose-0-6/foot",
     "keys": [
      {
@@ -1633,20 +2007,6 @@
     ]
    },
    {
-    "name": "hair-recipe-hair-loose-0-7-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 2,
-       "y": -2,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
     "name": "hair-recipe-hair-loose-0-7-left/foot",
     "keys": [
      {
@@ -1654,20 +2014,6 @@
       "bounds": {
        "x": 8,
        "y": 16,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "hair-recipe-hair-loose-0-7-left-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 2,
-       "y": -2,
        "w": 1,
        "h": 1
       }
@@ -1759,20 +2105,6 @@
     ]
    },
    {
-    "name": "hair-recipe-hair-loose-2-0-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 9,
-       "y": 1,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
     "name": "hair-recipe-hair-loose-2-3/foot",
     "keys": [
      {
@@ -1794,20 +2126,6 @@
       "bounds": {
        "x": 9,
        "y": 16,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "hair-recipe-hair-loose-2-4-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 9,
-       "y": 2,
        "w": 1,
        "h": 1
       }
@@ -2109,20 +2427,6 @@
     ]
    },
    {
-    "name": "hair-recipe-hair-tied-0-0-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 7,
-       "y": 2,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
     "name": "hair-recipe-hair-tied-0-3/foot",
     "keys": [
      {
@@ -2193,20 +2497,6 @@
     ]
    },
    {
-    "name": "hair-recipe-hair-tied-1-0-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -3,
-       "y": 1,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
     "name": "hair-recipe-hair-tied-1-3/foot",
     "keys": [
      {
@@ -2228,20 +2518,6 @@
       "bounds": {
        "x": 10,
        "y": 16,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "hair-recipe-hair-tied-1-4-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 9,
-       "y": 2,
        "w": 1,
        "h": 1
       }
@@ -2291,20 +2567,6 @@
     ]
    },
    {
-    "name": "hair-recipe-hair-tied-2-0-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 6,
-       "y": 2,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
     "name": "hair-recipe-hair-tied-2-3/foot",
     "keys": [
      {
@@ -2326,20 +2588,6 @@
       "bounds": {
        "x": 8,
        "y": 16,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "hair-recipe-hair-tied-2-4-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 1,
-       "y": -1,
        "w": 1,
        "h": 1
       }
@@ -2529,20 +2777,6 @@
     ]
    },
    {
-    "name": "hair-recipe-hairstyles-2-0-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 9,
-       "y": 2,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
     "name": "hair-recipe-hairstyles-2-3/foot",
     "keys": [
      {
@@ -2564,20 +2798,6 @@
       "bounds": {
        "x": 9,
        "y": 16,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "hair-recipe-hairstyles-2-4-back/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 5,
-       "y": 2,
        "w": 1,
        "h": 1
       }
@@ -2695,19 +2915,11 @@
      "name": "Long hair"
     }
    },
-   "hair-long-0-back": {
-    "fps": 0,
-    "data": {}
-   },
    "hair-long-3": {
     "fps": 0,
     "data": {}
    },
    "hair-long-4": {
-    "fps": 0,
-    "data": {}
-   },
-   "hair-long-4-back": {
     "fps": 0,
     "data": {}
    },
@@ -2725,15 +2937,7 @@
      "name": "Long wavy side part"
     }
    },
-   "hair-recipe-hair-loose-0-0-back": {
-    "fps": 0,
-    "data": {}
-   },
    "hair-recipe-hair-loose-0-0-left": {
-    "fps": 0,
-    "data": {}
-   },
-   "hair-recipe-hair-loose-0-0-left-back": {
     "fps": 0,
     "data": {}
    },
@@ -2749,10 +2953,6 @@
     "fps": 0,
     "data": {}
    },
-   "hair-recipe-hair-loose-0-4-back": {
-    "fps": 0,
-    "data": {}
-   },
    "hair-recipe-hair-loose-0-6": {
     "fps": 0,
     "data": {}
@@ -2761,15 +2961,7 @@
     "fps": 0,
     "data": {}
    },
-   "hair-recipe-hair-loose-0-7-back": {
-    "fps": 0,
-    "data": {}
-   },
    "hair-recipe-hair-loose-0-7-left": {
-    "fps": 0,
-    "data": {}
-   },
-   "hair-recipe-hair-loose-0-7-left-back": {
     "fps": 0,
     "data": {}
    },
@@ -2801,19 +2993,11 @@
      "name": "Centre part tucked bob"
     }
    },
-   "hair-recipe-hair-loose-2-0-back": {
-    "fps": 0,
-    "data": {}
-   },
    "hair-recipe-hair-loose-2-3": {
     "fps": 0,
     "data": {}
    },
    "hair-recipe-hair-loose-2-4": {
-    "fps": 0,
-    "data": {}
-   },
-   "hair-recipe-hair-loose-2-4-back": {
     "fps": 0,
     "data": {}
    },
@@ -2909,10 +3093,6 @@
      "name": "High ponytail"
     }
    },
-   "hair-recipe-hair-tied-0-0-back": {
-    "fps": 0,
-    "data": {}
-   },
    "hair-recipe-hair-tied-0-3": {
     "fps": 0,
     "data": {}
@@ -2935,19 +3115,11 @@
      "name": "Pigtails"
     }
    },
-   "hair-recipe-hair-tied-1-0-back": {
-    "fps": 0,
-    "data": {}
-   },
    "hair-recipe-hair-tied-1-3": {
     "fps": 0,
     "data": {}
    },
    "hair-recipe-hair-tied-1-4": {
-    "fps": 0,
-    "data": {}
-   },
-   "hair-recipe-hair-tied-1-4-back": {
     "fps": 0,
     "data": {}
    },
@@ -2965,19 +3137,11 @@
      "name": "Long braid"
     }
    },
-   "hair-recipe-hair-tied-2-0-back": {
-    "fps": 0,
-    "data": {}
-   },
    "hair-recipe-hair-tied-2-3": {
     "fps": 0,
     "data": {}
    },
    "hair-recipe-hair-tied-2-4": {
-    "fps": 0,
-    "data": {}
-   },
-   "hair-recipe-hair-tied-2-4-back": {
     "fps": 0,
     "data": {}
    },
@@ -3039,19 +3203,11 @@
      "name": "Fringe bob"
     }
    },
-   "hair-recipe-hairstyles-2-0-back": {
-    "fps": 0,
-    "data": {}
-   },
    "hair-recipe-hairstyles-2-3": {
     "fps": 0,
     "data": {}
    },
    "hair-recipe-hairstyles-2-4": {
-    "fps": 0,
-    "data": {}
-   },
-   "hair-recipe-hairstyles-2-4-back": {
     "fps": 0,
     "data": {}
    },

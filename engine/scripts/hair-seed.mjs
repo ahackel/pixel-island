@@ -1,5 +1,6 @@
 // Seeds the engine's `hair` sheet (engine/character/images/hair.png, read by engine/character/hair-sheet.ts) with every
-// hairstyle as the rules draw it on the round head, to be painted over: an image per style and drawn view, in grey (HAIR_KEY)
+// hairstyle as the rules draw it on the round head, to be painted over: an image per style and drawn view (frame 0 over the
+// head, frame 1 behind the body), in grey (HAIR_KEY)
 // where the style is in its hair colour. Images the sheet already has are kept, so nothing painted is overwritten.
 // Usage: node scripts/hair-seed.mjs
 import { existsSync } from 'node:fs';
@@ -31,23 +32,25 @@ const { HAIR_KEY, HAIR_VIEWS } = await load('engine/character/hair-sheet.ts');
 const styles = [...HAIR_STYLES.map((s) => [s.id, s.make('hairBrown')]), ...CATALOG.filter((e) => e.slot === 'hair').map((e) => [e.id, e.item])];
 let added = 0;
 for (const [id, item] of styles) {
+  // [view, kind, over the head, behind the body]: the two layers of an image.
   const stamps = [
-    [0, '', item.head?.front], [0, '-back', item.headBehind?.front], [3, '', item.head?.back], [3, '-back', item.headBehind?.back],
-    ...Object.entries(HAIR_VIEWS).flatMap(([v, k]) => [[v, '', item.views?.[k]?.head], [v, '-back', item.views?.[k]?.behind]]),
-    ...[[0, 0], [3, 3], [7, 'E']].flatMap(([v, k]) => [[v, '-left', item.left?.[k]?.head], [v, '-left-back', item.left?.[k]?.behind]]),
+    [0, '', item.head?.front, item.headBehind?.front], [3, '', item.head?.back, item.headBehind?.back],
+    ...Object.entries(HAIR_VIEWS).map(([v, k]) => [v, '', item.views?.[k]?.head, item.views?.[k]?.behind]),
+    ...[[0, 0], [3, 3], [7, 'E']].map(([v, k]) => [v, '-left', item.left?.[k]?.head, item.left?.[k]?.behind]),
   ];
-  for (const [view, kind, stamp] of stamps) {
+  const blank = Array.from({ length: HEAD_FRAME.h }, () => Array(HEAD_FRAME.w).fill(null));
+  for (const [view, kind, head, behind] of stamps) {
     const name = `hair-${id}-${view}${kind}`;
-    if (!stamp || !stamp.some((row) => row.some(Boolean)) || images[name]) continue;
+    if (!head || ![head, behind].some((st) => st?.some((row) => row.some(Boolean))) || images[name]) continue;
     // The hair's own colour becomes grey; anything else it has (a band) keeps its colour.
     const legend = {}, chars = new Map();
-    const rows = stamp.map((row) => row.map((c) => {
+    const rows = (stamp) => stamp.map((row) => row.map((c) => {
       if (!c) return '.';
       const n = c.key === 'hairBrown' ? nameOfCell({ ...c, key: HAIR_KEY }) : nameOfCell(c);
       if (!chars.has(n)) { chars.set(n, String.fromCharCode(65 + chars.size)); legend[chars.get(n)] = n; }
       return chars.get(n);
     }).join(''));
-    const img = imgFromRows(name, 'game', [rows], legend);
+    const img = imgFromRows(name, 'game', [rows(head), rows(behind ?? blank)], legend);
     if (view === 0 && !kind) img.data = { name: item.name };
     images[name] = img;
     added++;

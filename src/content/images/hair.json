@@ -1,0 +1,238 @@
+{
+ "frames": {
+  "hair-recipe-hair-short-2-0 0": {
+   "frame": {
+    "x": 88,
+    "y": 0,
+    "w": 16,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-0 1": {
+   "frame": {
+    "x": 104,
+    "y": 0,
+    "w": 16,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-3 0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 15,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-3 1": {
+   "frame": {
+    "x": 15,
+    "y": 0,
+    "w": 15,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-4 0": {
+   "frame": {
+    "x": 120,
+    "y": 0,
+    "w": 17,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-4 1": {
+   "frame": {
+    "x": 137,
+    "y": 0,
+    "w": 17,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-6 0": {
+   "frame": {
+    "x": 30,
+    "y": 0,
+    "w": 15,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-6 1": {
+   "frame": {
+    "x": 45,
+    "y": 0,
+    "w": 15,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-7 0": {
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 14,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "hair-recipe-hair-short-2-7 1": {
+   "frame": {
+    "x": 74,
+    "y": 0,
+    "w": 14,
+    "h": 11
+   },
+   "duration": 100
+  }
+ },
+ "meta": {
+  "app": "pixel-engine images",
+  "version": "1",
+  "image": "hair.png",
+  "format": "I8",
+  "size": {
+   "w": 154,
+   "h": 12
+  },
+  "palette": "game",
+  "frameTags": [
+   {
+    "name": "hair-recipe-hair-short-2-0",
+    "from": 0,
+    "to": 1,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-2-3",
+    "from": 2,
+    "to": 3,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-2-4",
+    "from": 4,
+    "to": 5,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-2-6",
+    "from": 6,
+    "to": 7,
+    "direction": "forward"
+   },
+   {
+    "name": "hair-recipe-hair-short-2-7",
+    "from": 8,
+    "to": 9,
+    "direction": "forward"
+   }
+  ],
+  "slices": [
+   {
+    "name": "hair-recipe-hair-short-2-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 15,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-2-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 15,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-2-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 15,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-2-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 15,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "hair-recipe-hair-short-2-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 15,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   }
+  ],
+  "names": {
+   "1": "grey",
+   "2": "grey+",
+   "3": "grey-"
+  },
+  "images": {
+   "hair-recipe-hair-short-2-0": {
+    "fps": 0,
+    "data": {
+     "name": "Buzz cut"
+    }
+   },
+   "hair-recipe-hair-short-2-3": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-2-4": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-2-6": {
+    "fps": 0,
+    "data": {}
+   },
+   "hair-recipe-hair-short-2-7": {
+    "fps": 0,
+    "data": {}
+   }
+  }
+ }
+}
