@@ -70,11 +70,6 @@ export interface Pose {
   down?: boolean;
   /** The head turned this many eighths of a turn to the character's left (negative: right), at most one. */
   look?: number;
-  /**
-   * Follow-through: how far hair hanging below the ears lags behind the head this frame, in
-   * pixels. It drops as the body rises, lifts as it drops, and trails behind at a run.
-   */
-  hair?: Vec3;
 }
 
 // Forward and right in ground coordinates, for each drawn view. Front, back and side views keep
@@ -244,6 +239,8 @@ export interface Look {
 export interface DrawOptions {
   /** Which face to show. */
   face?: string;
+  /** The head, with its hair and hat, moved this many pixels from where the pose puts it (in the drawn view, before mirroring). */
+  headMove?: [number, number];
   /**
    * True while the tool is being swung: the holding arm follows the pose instead of the carry
    * position, and the tool turns with the forearm.
@@ -332,13 +329,15 @@ const BACK_FACINGS = new Set<Facing>([2, 3, 6]);
  * A figure lying, whatever its facing: drawn in a three-quarter view (front unless `options.lying`
  * says back), which reads best lying, and turned a quarter (`laidDown`), a whole quarter turn keeping
  * every pixel, face up or face down; mirrored so its feet point left or right on the screen, the way it looked.
+ * `stand` draws the figure standing (body-sprites.ts drawBody passes its own, so a sprite body lies down as it stands).
  */
-function lying(look: Look, pose: Pose, facing: Facing, options: DrawOptions): Sprite {
+export function lying(look: Look, pose: Pose, facing: Facing, options: DrawOptions,
+  stand: (look: Look, pose: Pose, facing: Facing) => Sprite = (l, p, f) => drawFigure(l, p, f, options)): Sprite {
   // The hat comes off: lying, its brim would stand up off the floor like a board.
   const bare = { ...look, items: look.items.filter((it) => it.slot !== 'hat') };
   // Facing away from the camera it is seen from behind, so turning a lying figure shows its back on that side.
   const back = options.lying?.back ?? BACK_FACINGS.has(facing);
-  const out = laidDown(drawFigure(bare, { ...pose, lie: false }, back ? 3 : 0, options), options.lying?.down ?? !!pose.down);
+  const out = laidDown(stand(bare, { ...pose, lie: false }, back ? 3 : 0), options.lying?.down ?? !!pose.down);
   return FEET_LEFT.has(facing) ? out.mirrored() : out;
 }
 
@@ -791,7 +790,7 @@ export function drawCharacter(look: Look, pose: Pose, facing: Facing, options: D
  */
 export function mirroredPose(pose: Pose): Pose {
   const flip = (v: Vec3): Vec3 => [-v[0], v[1], v[2]];
-  const out = { ...pose, hips: flip(pose.hips), chest: flip(pose.chest), neck: flip(pose.neck), look: pose.look ? -pose.look : pose.look, ...(pose.hair ? { hair: flip(pose.hair) } : {}) };
+  const out = { ...pose, hips: flip(pose.hips), chest: flip(pose.chest), neck: flip(pose.neck), look: pose.look ? -pose.look : pose.look };
   for (const joint of ['shoulder', 'elbow', 'hand', 'hip', 'knee', 'foot'] as const) {
     out[`${joint}L`] = flip(pose[`${joint}R`]);
     out[`${joint}R`] = flip(pose[`${joint}L`]);
@@ -1204,19 +1203,6 @@ function drawFigure(look: Look, pose: Pose, facing: Facing, options: DrawOptions
   // ---- head: rigid stamps. A wider build repeats the middle column of the head, hair and hat
   // stamps so they widen together and stay centred; the face keeps its size in the middle.
   const neck = P(pose.neck);
-  // Hair below the ears lags behind the head by whole pixels; the scalp stays put, so short hair never moves.
-  const lag = pose.hair ? { x: Math.round(P(add(pose.neck, pose.hair)).x - neck.x), y: Math.round(-pose.hair[1]) } : { x: 0, y: 0 };
-  const lagged = (stamp: Stamp): Stamp => {
-    if (!lag.x && !lag.y) return stamp;
-    const cut = skullTop(bareHead()) + 9;
-    // Rows just under the ears move less, so the hair bends instead of breaking off.
-    return stamp.map((row, y) => {
-      if (y <= cut) return row;
-      const from = stamp[Math.max(cut, y - lag.y)] ?? [];
-      const dx = y > cut + 2 ? lag.x : 0;
-      return row.map((_, x) => from[x - dx] ?? null);
-    });
-  };
   // The head turns up to an eighth either way of the body and is drawn in the view it then
   // faces: that view's own stamps, mirrored for the left-hand views.
   const headFacing = turnFacing(facing, -Math.max(-1, Math.min(1, pose.look ?? 0)));
@@ -1227,12 +1213,12 @@ function drawFigure(look: Look, pose: Pose, facing: Facing, options: DrawOptions
   // Mirroring the head moves it two pixels towards the body's front; a turned head is moved back
   // one less, so it leans a pixel the way it now looks instead of seeming to pull back.
   const nudge = flip ? -1 : 0;
-  const hx = Math.floor(neck.x) - Math.floor(extra / 2) + nudge;
+  const hx = Math.floor(neck.x) - Math.floor(extra / 2) + nudge + (options.headMove?.[0] ?? 0);
   // The neck is one row shorter than the head stamps draw it: the head sits a row lower and the
   // neck's lowest row is left out, so it still ends on the shoulders. A double chin already
   // takes up that row.
   const lift = build.chin ? 0 : 1;
-  const hy = Math.round(neck.y) + lift;
+  const hy = Math.round(neck.y) + lift + (options.headMove?.[1] ?? 0);
   // The jaw row, in the head frame; a double chin repeats it, which moves the chin and neck down.
   const JAW = 21;
   const headStamp = (stamp: Stamp): Stamp => {
@@ -1402,7 +1388,7 @@ function drawFigure(look: Look, pose: Pose, facing: Facing, options: DrawOptions
       for (const item of ordered) {
         const behind = itemBehind(item);
         as('behind');
-        if (behind) stampInto(sprite, item.slot === 'hair' ? lagged(headStamp(behind)) : headStamp(behind), HEAD_FRAME, hx, hy);
+        if (behind) stampInto(sprite, headStamp(behind), HEAD_FRAME, hx, hy);
       }
     },
   });
@@ -1452,7 +1438,7 @@ function drawFigure(look: Look, pose: Pose, facing: Facing, options: DrawOptions
         const raw = headView === 3 && item.slot === 'beard' ? beardBehind(item.head.front, look.head.back) : item === hairItem ? withEars(itemHead(item)) : itemHead(item);
         const stamp = headStamp(item.slot === 'beard' && !earsHidden() ? clear(raw) : raw);
         as(item.slot === 'hair' ? 'hair' : item.slot === 'beard' ? 'beard' : 'hat');
-        stampInto(sprite, item.slot === 'hair' ? offFace(lagged(stamp)) : stamp, HEAD_FRAME, hx, hy);
+        stampInto(sprite, item.slot === 'hair' ? offFace(stamp) : stamp, HEAD_FRAME, hx, hy);
       }
       // The features show through any beard: eyes, brows, glasses, the mouth in whatever shape the
       // mood gives it, and the nose, side on the tip on the head's outline. Freckles and blush are

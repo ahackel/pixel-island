@@ -34,6 +34,8 @@ let added = 0;
 for (const [id, item] of styles) {
   // A style renamed in the image editor keeps its name: it is found by the hair id its view 0 image keeps.
   const base = hairBase(images, id);
+  // A style already in the sheet is left as it is: a view taken out of it (an uneven style's `-left`) stays out.
+  if (images[`${base}-0`]) continue;
   // [view, kind, over the head, behind the body]: the two layers of an image.
   const stamps = [
     [0, '', item.head?.front, item.headBehind?.front], [3, '', item.head?.back, item.headBehind?.back],

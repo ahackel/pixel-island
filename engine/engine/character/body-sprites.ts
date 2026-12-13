@@ -3,8 +3,8 @@
 // order and the bones' places per frame, body-rig.json), with no mesh: the workshop bakes the rig from it (body-bake.ts).
 import { picture, sheet, type Img } from '../core/images.ts';
 import { readContent, saveContent, writeContent } from '../core/content.ts';
-import { BODY_WINDOW as B, BUILDS, drawCharacter, FACING_VIEWS, HEAD_FRAME, LIMB_CELLS, PART_COLORS, SLOTS, SPRITE_H, SPRITE_W, type DrawOptions, type Facing, type Item, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
-import { AUTHORED } from '../core/poses.ts';
+import { BODY_WINDOW as B, BUILDS, drawCharacter, FACING_VIEWS, lying, mirroredPose, project, HEAD_FRAME, LIMB_CELLS, PART_COLORS, SLOTS, SPRITE_H, SPRITE_W, type DrawOptions, type Facing, type Item, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
+import { AUTHORED, STAND } from '../core/poses.ts';
 import { DEFAULT_FACE, facesFor, headFor, viewsFor, type HeadShape, type NOSES } from './base.ts';
 import { hexOf, PALETTE, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
 import { BODY_PARTS, type BodyPart, type BodyPicture, type BodyShape } from './primitives.ts';
@@ -151,6 +151,15 @@ export const paintedPlace = (img: Img, t: BodyType, view: Facing): [number, numb
   const at = spriteAt(img), m = middleOf(img), [hx, hy] = (standOf(t, view)?.h ?? [0, 0]).map(Math.round);
   return [B.x + at.x + m.x - hx, B.y + at.y + m.y - hy];
 };
+/** How far the puppet's head is to be moved to lie on the head sprite: the sprite's move from standing less the puppet's own. */
+function headMove(t: BodyType, view: Facing, now: Baked, pose: Pose, still: Pose): [number, number] {
+  const stand = standOf(t, view);
+  if (!stand) return [0, 0];
+  const v = view === 4 ? 'S' : view === 6 ? 'N' : view === 7 ? 'E' : (view as 0 | 3);
+  const a = project(pose.neck, v), b = project(still.neck, v);
+  return [Math.round(now.h[0] - stand.h[0]) - (Math.floor(a.x) - Math.floor(b.x)), Math.round(now.h[1] - stand.h[1]) - (Math.round(a.y) - Math.round(b.y))];
+}
+
 /**
  * Where a piece's sprite lies at frame `n` of `clip`: its top left in the puppet's sprite, by the baked rig. A nose with a place in
  * the rig has its middle there, moved with the face; otherwise a sprite lies where it was painted, a rigid piece moved with its bone from where it stood.
@@ -276,7 +285,9 @@ function clothOn(items: Item[], p: Piece, frame: Baked): ((x: number, y: number)
  */
 export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOptions = {}, clip = 'idle', n = 0,
   { find = fromSheet, on = spriteBodies }: { find?: (name: string) => Img | undefined; on?: boolean } = {}): Sprite {
-  const t = on && !pose.lie ? typeOfLook(look) : null;
+  // Lying, the sprite body is drawn standing (the idle's first frame, as lying clips are not baked) and laid down, underwear and all.
+  if (on && pose.lie && typeOfLook(look)) return lying(look, pose, facing, options, (l, p, f) => drawBody(l, p, f, options, 'idle', 0, { find, on }));
+  const t = on ? typeOfLook(look) : null;
   const { drawn: view, mirror } = FACING_VIEWS[facing];
   const frame = t ? bakedAt(t, view, clip, n) : undefined;
   const have = t && frame ? GROUPS.filter((g) => hasGroup(find, g, t, view, clip)) : [];
@@ -290,6 +301,9 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   const strips = look.items;
   if (groups.has('arm') || groups.has('leg')) look = { ...look, items: look.items.map((i) => ({ ...i,
     ...(groups.has('arm') && { arm: undefined }), ...(groups.has('leg') && { leg: undefined, foot: undefined, sole: undefined, footOpen: undefined }) })) };
+  // The head sprite moves with the rig's head bone, the puppet's head with the pose's neck; they round apart by a pixel in some
+  // frames, so the puppet's head, and the hair and hat on it, is moved to where the sprite's is.
+  if (groups.has('head')) options = { ...options, headMove: headMove(t!, view, frame!, mirror ? mirroredPose(pose) : pose, mirror ? mirroredPose(STAND) : STAND) };
   const dressed = drawCharacter(look, pose, facing, options);
   if (!t || !frame || !have.length) return dressed;
   // The bare puppet tells its body from what is worn, and which part each body pixel is.
