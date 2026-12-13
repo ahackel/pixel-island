@@ -283,6 +283,9 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   // A nose sprite takes the place of the face's own nose.
   if (have.some((g) => g.id === 'nose')) look = withoutNose(look);
   const groups = new Set(have.map((g) => g.id));
+  // A head drawn from sprites faces as the body does, so the puppet does not turn its head either: hair and hats follow the head.
+  // shortcut: looking aside (`pose.look`) is dropped while the head is a sprite; turn the head sprite itself to keep it.
+  if (groups.has('head') && pose.look) pose = { ...pose, look: 0 };
   // Sleeves, trouser legs and shoes are coloured onto the limb sprites below, so the puppet leaves them off its own limbs.
   const strips = look.items;
   if (groups.has('arm') || groups.has('leg')) look = { ...look, items: look.items.map((i) => ({ ...i,

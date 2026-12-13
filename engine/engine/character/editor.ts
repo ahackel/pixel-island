@@ -147,7 +147,7 @@ export interface EditorOptions {
   done?: (s: State) => void;
   /** Instead of rolling every row: the caller's own random character. */
   random?: () => void;
-  /** What the preview plays, else the idle with a glance or a smile now and then, neat. */
+  /** What the preview plays, else the idle with a smile now and then, neat. */
   preview?: () => { clip: string; look: number; aside: boolean; worn: boolean };
   /** A value's name where the texts have none, such as any catalog piece's. */
   nameOf?: (row: Row, v: Value) => string | undefined;
@@ -182,7 +182,7 @@ export function characterEditor(start: State, options: EditorOptions = {}): Edit
   const titled = (row: Row) => row.title ?? say(row.key);
   const box = el('div', 'editor');
 
-  // The character large and neat (not yet worn by the island), idling as on the island: blinking, now and then a glance or a smile.
+  // The character large and neat (not yet worn by the island), idling as on the island: blinking, now and then a smile.
   // Dragged sideways (or the arrows below), they turn round.
   const SIZE = 56;
   // shortcut: fixed so the longest German names still fit beside it on a 1024-wide iPad; size it from the window if wider screens should get more.
@@ -191,7 +191,7 @@ export function characterEditor(start: State, options: EditorOptions = {}): Edit
   canvas.className = 'editor__preview';
   // Three-quarters from the front, looking right.
   let facing: Facing = 0;
-  let fidget: { look: number; face?: string; until: number } | null = null;
+  let fidget: { face: string; until: number } | null = null;
   let nextFidget = performance.now() + 2500;
   let shown = '';
   /** Drawn sprites by what they show; emptied when the character changes. */
@@ -206,11 +206,12 @@ export function characterEditor(start: State, options: EditorOptions = {}): Edit
         fidget = null;
         nextFidget = now + 2500 + Math.random() * 3000;
       }
-      if (!fidget && now >= nextFidget) fidget = Math.random() < 0.6 ? { look: Math.random() < 0.5 ? 1 : -1, until: now + 1500 } : { look: 0, face: 'smile', until: now + 1500 };
+      // A smile now and then; never a look aside, so what is tried on is always seen from the side it is turned to.
+      if (!fidget && now >= nextFidget) fidget = { face: 'smile', until: now + 1500 };
     }
     const blink = clip.faces?.[frame] === 'blink';
     const face = blink ? 'blink' : p ? (p.aside ? 'aside' : clip.faces?.[frame]) : fidget?.face;
-    const look = p ? p.look : fidget?.look ?? 0;
+    const look = p ? p.look : 0;
     const key = `${p?.clip}|${frame}|${facing}|${face}|${look}|${p?.worn}`;
     if (key === shown) return;
     shown = key;

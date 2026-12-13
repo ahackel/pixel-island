@@ -27,11 +27,13 @@ if (existsSync(png)) {
 
 const { CATALOG } = await load('engine/character/catalog.ts');
 const { HAIR_STYLES } = await load('engine/character/base.ts');
-const { HAIR_KEY, HAIR_VIEWS } = await load('engine/character/hair-sheet.ts');
+const { HAIR_KEY, HAIR_VIEWS, hairBase } = await load('engine/character/hair-sheet.ts');
 
 const styles = [...HAIR_STYLES.map((s) => [s.id, s.make('hairBrown')]), ...CATALOG.filter((e) => e.slot === 'hair').map((e) => [e.id, e.item])];
 let added = 0;
 for (const [id, item] of styles) {
+  // A style renamed in the image editor keeps its name: it is found by the hair id its view 0 image keeps.
+  const base = hairBase(images, id);
   // [view, kind, over the head, behind the body]: the two layers of an image.
   const stamps = [
     [0, '', item.head?.front, item.headBehind?.front], [3, '', item.head?.back, item.headBehind?.back],
@@ -40,7 +42,7 @@ for (const [id, item] of styles) {
   ];
   const blank = Array.from({ length: HEAD_FRAME.h }, () => Array(HEAD_FRAME.w).fill(null));
   for (const [view, kind, head, behind] of stamps) {
-    const name = `hair-${id}-${view}${kind}`;
+    const name = `${base}-${view}${kind}`;
     if (!head || ![head, behind].some((st) => st?.some((row) => row.some(Boolean))) || images[name]) continue;
     // The hair's own colour becomes grey; anything else it has (a band) keeps its colour.
     const legend = {}, chars = new Map();
