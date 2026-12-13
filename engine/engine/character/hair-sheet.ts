@@ -3,7 +3,7 @@
 // base.ts headItemFor), each the head frame's size
 // (puppet.ts HEAD_FRAME) round its pivot, the head's anchor (HEAD_FRAME ax, ay), so it lies on the head as the puppet lays hair.
 // Its frame 0 is the hair over the head, frame 1 what hangs behind the body (empty for none), painted together as layers.
-// `-left` (views 0, 3, 7) is an uneven style seen from the left. The name is the style's hair id (base.ts HAIR_STYLES, catalog.ts),
+// Facing left, a style is its painting mirrored. The name is the style's hair id (base.ts HAIR_STYLES, catalog.ts),
 // or a short one of its own (`hair-buzz-0`) whose view 0 image keeps the hair id as its `style` data.
 // No glob, so scripts can read it under plain Node (with scripts/hooks.mjs).
 import hairSheet from './images/hair.png?sheet';
@@ -36,8 +36,8 @@ export function paintedHair(style: string, color: PaletteKey): Item | undefined 
 export function hairOf(images: Record<string, Img>, style: string, color: PaletteKey): Item | null {
   const base = hairBase(images, style);
   /** A view's stamp over the head (layer 0) or behind the body (layer 1); undefined where it has none. */
-  const stamp = (view: number, kind = '', layer = 0): Stamp | undefined => {
-    const img = images[`${base}-${view}${kind}`];
+  const stamp = (view: number, layer = 0): Stamp | undefined => {
+    const img = images[`${base}-${view}`];
     if (!img || layer >= img.frames) return undefined;
     const rows = names(framed(img, HEAD_FRAME.w, HEAD_FRAME.h, { x: HEAD_FRAME.ax, y: HEAD_FRAME.ay }), layer).map((row) => row.map((n) => {
       const c = n ? cellOfName(n) : null;
@@ -49,21 +49,17 @@ export function hairOf(images: Record<string, Img>, style: string, color: Palett
   if (!front || !back) return null;
   const blank = (): Stamp => Array.from({ length: HEAD_FRAME.h }, () => Array(HEAD_FRAME.w).fill(null));
   /** A view's own stamp and what of it hangs behind the body. */
-  const own = (view: number, kind = '') => {
-    const h = stamp(view, kind), behind = stamp(view, kind, 1);
+  const own = (view: number) => {
+    const h = stamp(view), behind = stamp(view, 1);
     return h && { head: h, ...(behind ? { behind } : {}) };
   };
   const name = images[`${base}-0`].data.name;
-  const item: Item = { name: typeof name === 'string' ? name : style, slot: 'hair', head: { front, back } };
-  const bf = stamp(0, '', 1), bb = stamp(3, '', 1);
+  const item: Item = { name: typeof name === 'string' ? name : style, slot: 'hair', head: { front, back }, painted: true };
+  const bf = stamp(0, 1), bb = stamp(3, 1);
   if (bf || bb) item.headBehind = { front: bf ?? blank(), back: bb ?? blank() };
   for (const [view, key] of Object.entries(HAIR_VIEWS)) {
     const v = own(Number(view));
     if (v) (item.views ??= {})[key] = v;
-  }
-  for (const [view, key] of [[0, 0], [3, 3], [7, 'E']] as const) {
-    const v = own(view, '-left');
-    if (v) (item.left ??= {})[key] = v;
   }
   return item;
 }

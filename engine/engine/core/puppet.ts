@@ -141,6 +141,8 @@ export interface Item {
   slot: Slot;
   /** Hair, beard, hat: rigid on the head. */
   head?: StampPair;
+  /** Painted in an image sheet (hair-sheet.ts): drawn from its own stamps where the head is a sprite, not by the puppet's rules. */
+  painted?: boolean;
   /** Drawn behind the body when seen from the front, for long hair. */
   headBehind?: StampPair;
   /** A beard kept short, such as stubble: wear does not let it grow. */

@@ -34,17 +34,16 @@ let added = 0;
 for (const [id, item] of styles) {
   // A style renamed in the image editor keeps its name: it is found by the hair id its view 0 image keeps.
   const base = hairBase(images, id);
-  // A style already in the sheet is left as it is: a view taken out of it (an uneven style's `-left`) stays out.
+  // A style already in the sheet is left as it is.
   if (images[`${base}-0`]) continue;
-  // [view, kind, over the head, behind the body]: the two layers of an image.
+  // [view, over the head, behind the body]: the two layers of an image.
   const stamps = [
-    [0, '', item.head?.front, item.headBehind?.front], [3, '', item.head?.back, item.headBehind?.back],
-    ...Object.entries(HAIR_VIEWS).map(([v, k]) => [v, '', item.views?.[k]?.head, item.views?.[k]?.behind]),
-    ...[[0, 0], [3, 3], [7, 'E']].map(([v, k]) => [v, '-left', item.left?.[k]?.head, item.left?.[k]?.behind]),
+    [0, item.head?.front, item.headBehind?.front], [3, item.head?.back, item.headBehind?.back],
+    ...Object.entries(HAIR_VIEWS).map(([v, k]) => [v, item.views?.[k]?.head, item.views?.[k]?.behind]),
   ];
   const blank = Array.from({ length: HEAD_FRAME.h }, () => Array(HEAD_FRAME.w).fill(null));
-  for (const [view, kind, head, behind] of stamps) {
-    const name = `${base}-${view}${kind}`;
+  for (const [view, head, behind] of stamps) {
+    const name = `${base}-${view}`;
     if (!head || ![head, behind].some((st) => st?.some((row) => row.some(Boolean))) || images[name]) continue;
     // The hair's own colour becomes grey; anything else it has (a band) keeps its colour.
     const legend = {}, chars = new Map();
@@ -55,7 +54,7 @@ for (const [id, item] of styles) {
       return chars.get(n);
     }).join(''));
     const img = imgFromRows(name, 'game', [rows(head), rows(behind ?? blank)], legend);
-    if (view === 0 && !kind) img.data = { name: item.name };
+    if (Number(view) === 0) img.data = { name: item.name };
     images[name] = img;
     added++;
   }

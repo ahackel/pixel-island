@@ -304,6 +304,10 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   // The head sprite moves with the rig's head bone, the puppet's head with the pose's neck; they round apart by a pixel in some
   // frames, so the puppet's head, and the hair and hat on it, is moved to where the sprite's is.
   if (groups.has('head')) options = { ...options, headMove: headMove(t!, view, frame!, mirror ? mirroredPose(pose) : pose, mirror ? mirroredPose(STAND) : STAND) };
+  // Painted hair is drawn from its own stamps, laid at the head bone as the head sprite is, never by the puppet: what hangs behind
+  // under the body sprites, the rest over everything but the pieces in front of the head (an arm). Under a hat the puppet still draws it, tucked under the hat (no hat sprites yet).
+  const hair = groups.has('head') && !look.items.some((i) => i.slot === 'hat') ? look.items.find((i) => i.slot === 'hair' && i.painted) : undefined;
+  if (hair) look = { ...look, items: look.items.filter((i) => i !== hair) };
   const dressed = drawCharacter(look, pose, facing, options);
   if (!t || !frame || !have.length) return dressed;
   // The bare puppet tells its body from what is worn, and which part each body pixel is.
@@ -313,7 +317,19 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   // The pieces back to front, each over what is behind it.
   const N = SPRITE_W * SPRITE_H;
   let pic: BodyPicture = { tone: new Uint8Array(N), part: new Uint8Array(N), face: new Array(N).fill(null) };
+  let top: BodyPicture | undefined;
+  if (hair) {
+    const { head, behind } = hairStamps(hair, view);
+    const [hx, hy] = hairAnchor(look, mirror ? mirroredPose(pose) : pose, view, options.headMove ?? [0, 0]);
+    if (behind) layStamp(pic, behind, hx, hy);
+    // The rest over everything but what lies in front of the head.
+    top = { tone: new Uint8Array(N), part: new Uint8Array(N), face: new Array(N).fill(null) };
+    layStamp(top, head, hx, hy);
+  }
+  // Pieces after the head in the order (an arm in front) cover the hair too.
+  let headDone = false;
   for (const letter of frame.o) {
+    if (letter === 'h') headDone = true;
     const p = PIECES.find((x) => x.letter === letter)!, img = groups.has(p.group) ? find(spriteName(p, t, view, clip)) : undefined;
     if (!img) continue;
     const sprite = picture(img, p.anchor ? 0 : Math.min(n, img.frames - 1)), at = spriteTopLeft(p, img, t, clip, n, view), skin = BODY_PARTS.indexOf(p.parts[0]);
@@ -324,6 +340,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
       const px = readPixel(hex, skin), i = Y * SPRITE_W + X, dye = px.colour && look.underwear && UNDERWEAR[px.colour];
       const cell = wear && !px.colour ? wear(X, Y) : null;
       pic.tone[i] = px.tone; pic.part[i] = px.part;
+      if (top && headDone && letter !== 'h') top.tone[i] = 0;
       pic.face![i] = cell ? hexOf({ ...cell, shade: cell.shade || px.tone === 1, light: !cell.shade && px.tone === 3 })
         : dye ? PALETTE[look.underwear!][dye] : px.colour;
     }
@@ -331,6 +348,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   const [fx, fy] = rigOf().face[t.head]?.[view] ?? [0, 0];
   if (groups.has('head')) layFace(pic, faceStamp(look, options.face ?? 'neutral', view), [frame.h[0] + fx, frame.h[1] + fy]);
   if (mirror) pic = mirrored(pic);
+  if (top && mirror) top = mirrored(top);
   for (let i = 0; i < dressed.pixels.length; i++) {
     const own = dressed.pixels[i];
     const tone = TONE_NAMES[pic.tone[i]], part = BODY_PARTS[pic.part[i]] as string;
@@ -341,5 +359,33 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
       : PALETTE[part in RAMPS && part !== 'skin' ? RAMPS[part as keyof typeof RAMPS] : look.skin][tone]);
     else if (own) dressed.pixels[i] = null;
   }
+  if (top) for (let i = 0; i < top.tone.length; i++) if (top.tone[i]) dressed.pixels[i] = top.face![i];
   return dressed;
+}
+
+/** A painted hair's stamps for a drawn view (mirrored with the body for a left-hand facing). */
+function hairStamps(hair: Item, view: Facing): { head: Stamp; behind?: Stamp } {
+  const own = view === 4 ? hair.views?.S : view === 6 ? hair.views?.N : view === 7 ? hair.views?.E : undefined;
+  if (own) return own;
+  const side = view === 3 || view === 6 ? 'back' : 'front';
+  return { head: hair.head![side], behind: hair.headBehind?.[side] };
+}
+
+/**
+ * Where a hair stamp's anchor (puppet.ts HEAD_FRAME ax, ay) lies: where the puppet lays its head, moved onto the head sprite. Not
+ * widened for a broad build as the puppet's head is: the head sprite is the same for every build.
+ */
+function hairAnchor(look: Look, pose: Pose, view: Facing, move: [number, number]): [number, number] {
+  const neck = project(pose.neck, view === 4 ? 'S' : view === 6 ? 'N' : view === 7 ? 'E' : (view as 0 | 3));
+  return [Math.floor(neck.x) + move[0], Math.round(neck.y) + (look.build?.chin ? 0 : 1) + move[1]];
+}
+
+/** Paints a head-frame stamp into a body picture, its colours kept as they are. */
+function layStamp(pic: BodyPicture, stamp: Stamp, x: number, y: number): void {
+  stamp.forEach((row, r) => row.forEach((cell, c) => {
+    const X = x + c - HEAD_FRAME.ax, Y = y + r - HEAD_FRAME.ay;
+    if (!cell || X < 0 || Y < 0 || X >= SPRITE_W || Y >= SPRITE_H) return;
+    const i = Y * SPRITE_W + X;
+    pic.tone[i] = 2; pic.face![i] = hexOf(cell);
+  }));
 }

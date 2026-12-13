@@ -84,16 +84,13 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
     },
   });
   if (sheet === 'hair') {
-    // `hair-<style>-<view>`, `-left` for the left-hand facing of an uneven style.
-    const m = img.name.match(/^hair-(.+)-(\d)(-left)?$/);
+    // `hair-<style>-<view>`.
+    const m = img.name.match(/^hair-(.+)-(\d)$/);
     const item = m && hairOf(images, m[1], o.hair);
     if (!m || !item) return null;
     const look = { ...typeLook(workType, o.skin), items: [headItemFor(item, o.skin, workType.head)] };
-    const base = `hair-${m[1]}-`, view = Number(m[2]);
-    return figure(look, 'idle', (m[3] ? leftFacing(view) : view) as Facing, (f) => {
-      const { drawn, mirror } = FACING_VIEWS[f];
-      return [mirror && `${base}${drawn}-left`, `${base}${drawn}`].find((n) => n && images[n]) || undefined;
-    });
+    const base = `hair-${m[1]}-`;
+    return figure(look, 'idle', Number(m[2]) as Facing, (f) => (images[`${base}${FACING_VIEWS[f].drawn}`] ? `${base}${FACING_VIEWS[f].drawn}` : undefined));
   }
   if (sheet === 'wear' && img.name.startsWith('sprite-')) {
     let item: Item;
@@ -163,10 +160,9 @@ export function underlayOf(sheet: string, img: Img): Underlay | null {
     } }, img, full);
   }
   // A painted hairstyle (hair-sheet.ts): the bald body of its view as the game draws it, from the body sprites, under it.
-  const hair = sheet === 'hair' ? img.name.match(/^hair-.+-(\d)(-left)?$/) : null;
+  const hair = sheet === 'hair' ? img.name.match(/^hair-.+-(\d)$/) : null;
   if (hair) {
-    const view = Number(hair[1]), left = !!hair[2];
-    const at = bodyUnderHair((left ? leftFacing(view) : view) as Facing, left);
+    const at = bodyUnderHair(Number(hair[1]) as Facing);
     const full = framed(img, HEAD_FRAME.w, HEAD_FRAME.h, { x: HEAD_FRAME.ax, y: HEAD_FRAME.ay });
     return at && moved({ alpha: 0.6, draw: (ctx, x0) => {
       for (let y = 0; y < full.h; y++) for (let x = 0; x < full.w; x++) {
@@ -239,17 +235,14 @@ export function referenceFrame(facing: Facing): ((x: number, y: number) => strin
  * where the body covers it in no facing (at the anchor, the neck, it does side on). A `left` image is
  * painted as its right-hand twin, so the body is mirrored back.
  */
-function bodyUnderHair(facing: Facing, left: boolean): ((x: number, y: number) => string | null) | null {
+function bodyUnderHair(facing: Facing): ((x: number, y: number) => string | null) | null {
   const look = typeLook(DEFAULT_TYPE);
   const stamp = () => Array.from({ length: HEAD_FRAME.h }, (_, y) => Array.from({ length: HEAD_FRAME.w }, (_, x) =>
     (x === HEAD_FRAME.ax && y === 1 ? { key: 'white' as PaletteKey, shade: false } : null)));
   const own = () => ({ head: stamp() });
   const probe: Item = { name: 'probe', slot: 'hair', head: { front: stamp(), back: stamp() },
-    views: { S: own(), N: own(), E: own() }, left: { 0: own(), 3: own(), E: own() } };
-  const draw = (l: typeof look) => {
-    const s = drawBody(l, STAND, facing, {}, 'idle', 0, { on: true });
-    return left ? s.mirrored() : s;
-  };
+    views: { S: own(), N: own(), E: own() } };
+  const draw = (l: typeof look) => drawBody(l, STAND, facing, {}, 'idle', 0, { on: true });
   const bare = draw(look), marked = draw({ ...look, items: [probe] });
   for (let y = 0; y < SPRITE_H; y++) for (let x = 0; x < SPRITE_W; x++) if (bare.get(x, y) !== marked.get(x, y))
     return (fx, fy) => bare.get(fx + x - HEAD_FRAME.ax, fy + y - 1);
@@ -259,8 +252,6 @@ function bodyUnderHair(facing: Facing, left: boolean): ((x: number, y: number) =
 /** The facing each layer is seen in; a left-hand stamp (`left.*`) is that facing drawn as its right-hand twin and mirrored. */
 const LAYER_FACING: Record<string, Facing> = { front: 0, back: 3, S: 4, N: 6, E: 7 };
 const LEFT_FACING: Record<string, Facing> = { 0: 1, 3: 2, E: 5 };
-/** The left-hand facing of a drawn view's number (0, 3, 7). */
-const leftFacing = (view: number): Facing => LEFT_FACING[view === 7 ? 'E' : view];
 
 /**
  * The reference under a stamp, as a lookup in the stamp's own cells: where the stamp lands on the standing figure is found by

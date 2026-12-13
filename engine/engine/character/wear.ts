@@ -169,7 +169,8 @@ const cache = new WeakMap<Item, Map<number, Item>>();
 /** The item as it looks at a wear level. Level 0 is the item as drawn. Tools do not age. */
 export function weathered(item: Item, level: Wear): Item {
   level = Math.max(0, Math.min(WEAR_MAX, level));
-  if (!level || item.slot === 'tool') return item;
+  // Painted hair is drawn as painted: the rules below are for the procedural hair it replaces.
+  if (!level || item.slot === 'tool' || item.painted) return item;
   const known = cache.get(item) ?? new Map<number, Item>();
   cache.set(item, known);
   const hit = known.get(level);

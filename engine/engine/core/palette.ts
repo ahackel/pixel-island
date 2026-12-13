@@ -37,7 +37,7 @@ const TRIPLES = {
 const ALIASES = {
   skinA: { light: '#f6ecd2', base: '#ffcaa6', shade: '#e4b38f' },
   skinB: { light: '#e9dcb9', base: '#e4b38f', shade: '#c59a6c' },
-  skinC: { light: '#e4cb93', base: '#c59a6c', shade: '#a16c50' },
+  skinC: { light: '#ffcaa6', base: '#dea46a', shade: '#ae7c51' },
   skinD: { light: '#c0ab94', base: '#a16c50', shade: '#7d5139' },
   skinE: { light: '#c59a6c', base: '#6b3f28', shade: '#3c2f2c' },
   hairBlack: { light: '#5b5c61', base: '#3c2f2c', shade: '#261c1c' },
