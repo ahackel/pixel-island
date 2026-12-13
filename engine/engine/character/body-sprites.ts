@@ -303,7 +303,9 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     ...(groups.has('arm') && { arm: undefined }), ...(groups.has('leg') && { leg: undefined, foot: undefined, sole: undefined, footOpen: undefined }) })) };
   // The head sprite moves with the rig's head bone, the puppet's head with the pose's neck; they round apart by a pixel in some
   // frames, so the puppet's head, and the hair and hat on it, is moved to where the sprite's is.
-  if (groups.has('head')) options = { ...options, headMove: headMove(t!, view, frame!, mirror ? mirroredPose(pose) : pose, mirror ? mirroredPose(STAND) : STAND) };
+  // A broad build's double chin raises the puppet's head a row; the head sprite stays where it is, so the hat on it does too.
+  const move: [number, number] = groups.has('head') ? headMove(t!, view, frame!, mirror ? mirroredPose(pose) : pose, mirror ? mirroredPose(STAND) : STAND) : [0, 0];
+  if (groups.has('head')) options = { ...options, headMove: [move[0], move[1] + (look.build?.chin ? 1 : 0)] };
   // Painted hair is drawn from its own stamps, laid at the head bone as the head sprite is, never by the puppet: what hangs behind
   // under the body sprites, the rest over everything but the pieces in front of the head (an arm). Under a hat the puppet still draws it, tucked under the hat (no hat sprites yet).
   const hair = groups.has('head') && !look.items.some((i) => i.slot === 'hat') ? look.items.find((i) => i.slot === 'hair' && i.painted) : undefined;
@@ -320,7 +322,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   let top: BodyPicture | undefined;
   if (hair) {
     const { head, behind } = hairStamps(hair, view);
-    const [hx, hy] = hairAnchor(look, mirror ? mirroredPose(pose) : pose, view, options.headMove ?? [0, 0]);
+    const [hx, hy] = hairAnchor(mirror ? mirroredPose(pose) : pose, view, move);
     if (behind) layStamp(pic, behind, hx, hy);
     // The rest over everything but what lies in front of the head.
     top = { tone: new Uint8Array(N), part: new Uint8Array(N), face: new Array(N).fill(null) };
@@ -373,11 +375,11 @@ function hairStamps(hair: Item, view: Facing): { head: Stamp; behind?: Stamp } {
 
 /**
  * Where a hair stamp's anchor (puppet.ts HEAD_FRAME ax, ay) lies: where the puppet lays its head, moved onto the head sprite. Not
- * widened for a broad build as the puppet's head is: the head sprite is the same for every build.
+ * widened or raised for a broad build's double chin as the puppet's head is: the head sprite is the same for every build.
  */
-function hairAnchor(look: Look, pose: Pose, view: Facing, move: [number, number]): [number, number] {
+function hairAnchor(pose: Pose, view: Facing, move: [number, number]): [number, number] {
   const neck = project(pose.neck, view === 4 ? 'S' : view === 6 ? 'N' : view === 7 ? 'E' : (view as 0 | 3));
-  return [Math.floor(neck.x) + move[0], Math.round(neck.y) + (look.build?.chin ? 0 : 1) + move[1]];
+  return [Math.floor(neck.x) + move[0], Math.round(neck.y) + 1 + move[1]];
 }
 
 /** Paints a head-frame stamp into a body picture, its colours kept as they are. */
