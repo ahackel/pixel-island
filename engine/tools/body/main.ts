@@ -524,8 +524,8 @@ function typePickers(): Node[] {
     fields(
       pick('build', L('Build', 'Statur'), L('How wide the torso and how thick the limbs are', 'Wie breit der Rumpf und wie dick die Glieder sind'),
         BUILDS.map((b) => ({ id: b.id, words: ({ thin: L('Very slim', 'Sehr schlank'), slim: L('Slim', 'Schlank'), sturdy: L('Sturdy', 'Kräftig') } as Record<string, string>)[b.id] ?? b.label }))),
-      pick('frame', L('Frame', 'Körperbau'), L('A woman\'s frame has a narrower waist and a bust', 'Ein weiblicher Körperbau hat eine schmalere Taille und Brust'),
-        [{ id: 'm', words: L('Man', 'Mann') }, { id: 'f', words: L('Woman', 'Frau') }]),
+      field({ words: L('Frame', 'Körperbau') }, choice(L('A woman\'s frame has a narrower waist and a bust', 'Ein weiblicher Körperbau hat eine schmalere Taille und Brust'),
+        [{ id: 'm', icon: 'male' }, { id: 'f', icon: 'female' }], () => t.frame, (id) => setType('frame', id as BodyType['frame']), 'buttons')),
       pick('head', L('Head', 'Kopf'), L('The outline of the head', 'Der Umriss des Kopfes'),
         HEAD_SHAPES.map((id) => ({ id, words: { round: L('Round', 'Rund'), thin: L('Thin', 'Schmal') }[id] }))),
       pick('nose', L('Nose', 'Nase'), L('The nose, which shapes the head side on', 'Die Nase, die den Kopf von der Seite formt'),

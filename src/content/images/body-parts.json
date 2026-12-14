@@ -2,73 +2,73 @@
  "frames": {
   "arms-slim-0-idle 0": {
    "frame": {
-    "x": 192,
-    "y": 356,
-    "w": 13,
-    "h": 15
+    "x": 84,
+    "y": 184,
+    "w": 11,
+    "h": 13
    },
    "duration": 100
   },
   "arms-slim-0-walk 0": {
    "frame": {
     "x": 0,
-    "y": 68,
-    "w": 20,
-    "h": 16
+    "y": 30,
+    "w": 18,
+    "h": 14
    },
    "duration": 100
   },
   "arms-slim-0-walk 1": {
    "frame": {
-    "x": 20,
-    "y": 68,
-    "w": 20,
-    "h": 16
+    "x": 18,
+    "y": 30,
+    "w": 18,
+    "h": 14
    },
    "duration": 100
   },
   "arms-slim-0-walk 2": {
    "frame": {
-    "x": 40,
-    "y": 68,
-    "w": 20,
-    "h": 16
+    "x": 36,
+    "y": 30,
+    "w": 18,
+    "h": 14
    },
    "duration": 100
   },
   "arms-slim-0-walk 3": {
    "frame": {
-    "x": 60,
-    "y": 68,
-    "w": 20,
-    "h": 16
+    "x": 54,
+    "y": 30,
+    "w": 18,
+    "h": 14
    },
    "duration": 100
   },
   "arms-slim-0-walk 4": {
    "frame": {
-    "x": 80,
-    "y": 68,
-    "w": 20,
-    "h": 16
+    "x": 72,
+    "y": 30,
+    "w": 18,
+    "h": 14
    },
    "duration": 100
   },
   "arms-slim-0-walk 5": {
    "frame": {
-    "x": 100,
-    "y": 68,
-    "w": 20,
-    "h": 16
+    "x": 90,
+    "y": 30,
+    "w": 18,
+    "h": 14
    },
    "duration": 100
   },
   "arms-slim-3-idle 0": {
    "frame": {
-    "x": 205,
-    "y": 356,
-    "w": 13,
-    "h": 15
+    "x": 95,
+    "y": 184,
+    "w": 11,
+    "h": 13
    },
    "duration": 100
   },
@@ -76,1734 +76,1734 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 20,
-    "h": 17
+    "w": 18,
+    "h": 15
    },
    "duration": 100
   },
   "arms-slim-3-walk 1": {
    "frame": {
-    "x": 20,
+    "x": 18,
     "y": 0,
-    "w": 20,
-    "h": 17
+    "w": 18,
+    "h": 15
    },
    "duration": 100
   },
   "arms-slim-3-walk 2": {
    "frame": {
-    "x": 40,
+    "x": 36,
     "y": 0,
-    "w": 20,
-    "h": 17
+    "w": 18,
+    "h": 15
    },
    "duration": 100
   },
   "arms-slim-3-walk 3": {
    "frame": {
-    "x": 60,
+    "x": 54,
     "y": 0,
-    "w": 20,
-    "h": 17
+    "w": 18,
+    "h": 15
    },
    "duration": 100
   },
   "arms-slim-3-walk 4": {
    "frame": {
-    "x": 80,
+    "x": 72,
     "y": 0,
-    "w": 20,
-    "h": 17
+    "w": 18,
+    "h": 15
    },
    "duration": 100
   },
   "arms-slim-3-walk 5": {
    "frame": {
-    "x": 100,
+    "x": 90,
     "y": 0,
-    "w": 20,
-    "h": 17
+    "w": 18,
+    "h": 15
    },
    "duration": 100
   },
   "arms-slim-4-idle 0": {
    "frame": {
-    "x": 232,
-    "y": 372,
-    "w": 15,
-    "h": 14
+    "x": 7,
+    "y": 276,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "arms-slim-4-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 387,
-    "w": 15,
-    "h": 14
+    "x": 20,
+    "y": 276,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "arms-slim-4-walk 1": {
    "frame": {
-    "x": 15,
-    "y": 387,
-    "w": 15,
-    "h": 14
+    "x": 33,
+    "y": 276,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "arms-slim-4-walk 2": {
    "frame": {
-    "x": 30,
-    "y": 387,
-    "w": 15,
-    "h": 14
+    "x": 46,
+    "y": 276,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "arms-slim-4-walk 3": {
    "frame": {
-    "x": 45,
-    "y": 387,
-    "w": 15,
-    "h": 14
+    "x": 59,
+    "y": 276,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "arms-slim-4-walk 4": {
    "frame": {
-    "x": 60,
-    "y": 387,
-    "w": 15,
-    "h": 14
+    "x": 72,
+    "y": 276,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "arms-slim-4-walk 5": {
    "frame": {
-    "x": 75,
-    "y": 387,
-    "w": 15,
-    "h": 14
+    "x": 85,
+    "y": 276,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "arms-slim-6-idle 0": {
    "frame": {
-    "x": 90,
-    "y": 387,
-    "w": 15,
-    "h": 14
+    "x": 98,
+    "y": 276,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "arms-slim-6-walk 0": {
    "frame": {
-    "x": 105,
-    "y": 387,
-    "w": 15,
-    "h": 14
+    "x": 111,
+    "y": 276,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "arms-slim-6-walk 1": {
    "frame": {
-    "x": 120,
-    "y": 387,
-    "w": 15,
-    "h": 14
+    "x": 124,
+    "y": 276,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "arms-slim-6-walk 2": {
    "frame": {
-    "x": 135,
-    "y": 387,
-    "w": 15,
-    "h": 14
+    "x": 137,
+    "y": 276,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "arms-slim-6-walk 3": {
    "frame": {
     "x": 150,
-    "y": 387,
-    "w": 15,
-    "h": 14
+    "y": 276,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "arms-slim-6-walk 4": {
    "frame": {
-    "x": 165,
-    "y": 387,
-    "w": 15,
-    "h": 14
+    "x": 163,
+    "y": 276,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "arms-slim-6-walk 5": {
    "frame": {
-    "x": 180,
-    "y": 387,
-    "w": 15,
-    "h": 14
+    "x": 176,
+    "y": 276,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "arms-slim-7-idle 0": {
    "frame": {
-    "x": 120,
-    "y": 68,
-    "w": 5,
-    "h": 16
+    "x": 108,
+    "y": 30,
+    "w": 3,
+    "h": 14
    },
    "duration": 100
   },
   "arms-slim-7-walk 0": {
    "frame": {
-    "x": 120,
+    "x": 108,
     "y": 0,
-    "w": 15,
-    "h": 17
+    "w": 13,
+    "h": 15
    },
    "duration": 100
   },
   "arms-slim-7-walk 1": {
    "frame": {
-    "x": 135,
+    "x": 121,
     "y": 0,
-    "w": 15,
-    "h": 17
+    "w": 13,
+    "h": 15
    },
    "duration": 100
   },
   "arms-slim-7-walk 2": {
    "frame": {
-    "x": 150,
+    "x": 134,
     "y": 0,
-    "w": 15,
-    "h": 17
+    "w": 13,
+    "h": 15
    },
    "duration": 100
   },
   "arms-slim-7-walk 3": {
    "frame": {
-    "x": 165,
+    "x": 147,
     "y": 0,
-    "w": 15,
-    "h": 17
+    "w": 13,
+    "h": 15
    },
    "duration": 100
   },
   "arms-slim-7-walk 4": {
    "frame": {
-    "x": 180,
+    "x": 160,
     "y": 0,
-    "w": 15,
-    "h": 17
+    "w": 13,
+    "h": 15
    },
    "duration": 100
   },
   "arms-slim-7-walk 5": {
    "frame": {
-    "x": 195,
+    "x": 173,
     "y": 0,
-    "w": 15,
-    "h": 17
+    "w": 13,
+    "h": 15
    },
    "duration": 100
   },
   "arms-sturdy-0-idle 0": {
    "frame": {
-    "x": 218,
-    "y": 356,
-    "w": 15,
-    "h": 15
+    "x": 106,
+    "y": 184,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "arms-sturdy-0-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 84,
-    "w": 22,
-    "h": 16
+    "x": 111,
+    "y": 30,
+    "w": 20,
+    "h": 14
    },
    "duration": 100
   },
   "arms-sturdy-0-walk 1": {
    "frame": {
-    "x": 22,
-    "y": 84,
-    "w": 22,
-    "h": 16
+    "x": 131,
+    "y": 30,
+    "w": 20,
+    "h": 14
    },
    "duration": 100
   },
   "arms-sturdy-0-walk 2": {
    "frame": {
-    "x": 44,
-    "y": 84,
-    "w": 22,
-    "h": 16
+    "x": 151,
+    "y": 30,
+    "w": 20,
+    "h": 14
    },
    "duration": 100
   },
   "arms-sturdy-0-walk 3": {
    "frame": {
-    "x": 66,
-    "y": 84,
-    "w": 22,
-    "h": 16
+    "x": 171,
+    "y": 30,
+    "w": 20,
+    "h": 14
    },
    "duration": 100
   },
   "arms-sturdy-0-walk 4": {
    "frame": {
-    "x": 88,
-    "y": 84,
-    "w": 22,
-    "h": 16
+    "x": 191,
+    "y": 30,
+    "w": 20,
+    "h": 14
    },
    "duration": 100
   },
   "arms-sturdy-0-walk 5": {
    "frame": {
-    "x": 110,
-    "y": 84,
-    "w": 22,
-    "h": 16
+    "x": 211,
+    "y": 30,
+    "w": 20,
+    "h": 14
    },
    "duration": 100
   },
   "arms-sturdy-3-idle 0": {
    "frame": {
-    "x": 233,
-    "y": 356,
-    "w": 15,
-    "h": 15
+    "x": 119,
+    "y": 184,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "arms-sturdy-3-walk 0": {
    "frame": {
     "x": 0,
-    "y": 17,
-    "w": 22,
-    "h": 17
+    "y": 15,
+    "w": 20,
+    "h": 15
    },
    "duration": 100
   },
   "arms-sturdy-3-walk 1": {
    "frame": {
-    "x": 22,
-    "y": 17,
-    "w": 22,
-    "h": 17
+    "x": 20,
+    "y": 15,
+    "w": 20,
+    "h": 15
    },
    "duration": 100
   },
   "arms-sturdy-3-walk 2": {
    "frame": {
-    "x": 44,
-    "y": 17,
-    "w": 22,
-    "h": 17
+    "x": 40,
+    "y": 15,
+    "w": 20,
+    "h": 15
    },
    "duration": 100
   },
   "arms-sturdy-3-walk 3": {
    "frame": {
-    "x": 66,
-    "y": 17,
-    "w": 22,
-    "h": 17
+    "x": 60,
+    "y": 15,
+    "w": 20,
+    "h": 15
    },
    "duration": 100
   },
   "arms-sturdy-3-walk 4": {
    "frame": {
-    "x": 88,
-    "y": 17,
-    "w": 22,
-    "h": 17
+    "x": 80,
+    "y": 15,
+    "w": 20,
+    "h": 15
    },
    "duration": 100
   },
   "arms-sturdy-3-walk 5": {
    "frame": {
-    "x": 110,
-    "y": 17,
-    "w": 22,
-    "h": 17
+    "x": 100,
+    "y": 15,
+    "w": 20,
+    "h": 15
    },
    "duration": 100
   },
   "arms-sturdy-4-idle 0": {
    "frame": {
-    "x": 195,
-    "y": 387,
-    "w": 19,
-    "h": 14
+    "x": 189,
+    "y": 276,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "arms-sturdy-4-walk 0": {
    "frame": {
     "x": 0,
-    "y": 401,
-    "w": 19,
-    "h": 14
+    "y": 289,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "arms-sturdy-4-walk 1": {
    "frame": {
-    "x": 19,
-    "y": 401,
-    "w": 19,
-    "h": 14
+    "x": 17,
+    "y": 289,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "arms-sturdy-4-walk 2": {
    "frame": {
-    "x": 38,
-    "y": 401,
-    "w": 19,
-    "h": 14
+    "x": 34,
+    "y": 289,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "arms-sturdy-4-walk 3": {
    "frame": {
-    "x": 57,
-    "y": 401,
-    "w": 19,
-    "h": 14
+    "x": 51,
+    "y": 289,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "arms-sturdy-4-walk 4": {
    "frame": {
-    "x": 76,
-    "y": 401,
-    "w": 19,
-    "h": 14
+    "x": 68,
+    "y": 289,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "arms-sturdy-4-walk 5": {
    "frame": {
-    "x": 95,
-    "y": 401,
-    "w": 19,
-    "h": 14
+    "x": 85,
+    "y": 289,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "arms-sturdy-6-idle 0": {
    "frame": {
-    "x": 114,
-    "y": 401,
-    "w": 19,
-    "h": 14
+    "x": 102,
+    "y": 289,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "arms-sturdy-6-walk 0": {
    "frame": {
-    "x": 133,
-    "y": 401,
-    "w": 19,
-    "h": 14
+    "x": 119,
+    "y": 289,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "arms-sturdy-6-walk 1": {
    "frame": {
-    "x": 152,
-    "y": 401,
-    "w": 19,
-    "h": 14
+    "x": 136,
+    "y": 289,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "arms-sturdy-6-walk 2": {
    "frame": {
-    "x": 171,
-    "y": 401,
-    "w": 19,
-    "h": 14
+    "x": 153,
+    "y": 289,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "arms-sturdy-6-walk 3": {
    "frame": {
-    "x": 190,
-    "y": 401,
-    "w": 19,
-    "h": 14
+    "x": 170,
+    "y": 289,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "arms-sturdy-6-walk 4": {
    "frame": {
-    "x": 209,
-    "y": 401,
-    "w": 19,
-    "h": 14
+    "x": 187,
+    "y": 289,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "arms-sturdy-6-walk 5": {
    "frame": {
-    "x": 228,
-    "y": 401,
-    "w": 19,
-    "h": 14
+    "x": 204,
+    "y": 289,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "arms-sturdy-7-idle 0": {
    "frame": {
-    "x": 132,
-    "y": 84,
-    "w": 5,
-    "h": 16
+    "x": 231,
+    "y": 30,
+    "w": 3,
+    "h": 14
    },
    "duration": 100
   },
   "arms-sturdy-7-walk 0": {
    "frame": {
-    "x": 132,
-    "y": 17,
-    "w": 15,
-    "h": 17
+    "x": 120,
+    "y": 15,
+    "w": 13,
+    "h": 15
    },
    "duration": 100
   },
   "arms-sturdy-7-walk 1": {
    "frame": {
-    "x": 147,
-    "y": 17,
-    "w": 15,
-    "h": 17
+    "x": 133,
+    "y": 15,
+    "w": 13,
+    "h": 15
    },
    "duration": 100
   },
   "arms-sturdy-7-walk 2": {
    "frame": {
-    "x": 162,
-    "y": 17,
-    "w": 15,
-    "h": 17
+    "x": 146,
+    "y": 15,
+    "w": 13,
+    "h": 15
    },
    "duration": 100
   },
   "arms-sturdy-7-walk 3": {
    "frame": {
-    "x": 177,
-    "y": 17,
-    "w": 15,
-    "h": 17
+    "x": 159,
+    "y": 15,
+    "w": 13,
+    "h": 15
    },
    "duration": 100
   },
   "arms-sturdy-7-walk 4": {
    "frame": {
-    "x": 192,
-    "y": 17,
-    "w": 15,
-    "h": 17
+    "x": 172,
+    "y": 15,
+    "w": 13,
+    "h": 15
    },
    "duration": 100
   },
   "arms-sturdy-7-walk 5": {
    "frame": {
-    "x": 207,
-    "y": 17,
-    "w": 15,
-    "h": 17
+    "x": 185,
+    "y": 15,
+    "w": 13,
+    "h": 15
    },
    "duration": 100
   },
   "arms-thin-0-walk 0": {
    "frame": {
-    "x": 137,
-    "y": 84,
-    "w": 18,
-    "h": 16
+    "x": 0,
+    "y": 44,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-0-walk 1": {
    "frame": {
-    "x": 155,
-    "y": 84,
-    "w": 18,
-    "h": 16
+    "x": 16,
+    "y": 44,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-0-walk 2": {
    "frame": {
-    "x": 173,
-    "y": 84,
-    "w": 18,
-    "h": 16
+    "x": 32,
+    "y": 44,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-0-walk 3": {
    "frame": {
-    "x": 191,
-    "y": 84,
-    "w": 18,
-    "h": 16
+    "x": 48,
+    "y": 44,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-0-walk 4": {
    "frame": {
-    "x": 209,
-    "y": 84,
-    "w": 18,
-    "h": 16
+    "x": 64,
+    "y": 44,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-0-walk 5": {
    "frame": {
-    "x": 227,
-    "y": 84,
-    "w": 18,
-    "h": 16
+    "x": 80,
+    "y": 44,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-3-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 100,
-    "w": 17,
-    "h": 16
+    "x": 96,
+    "y": 44,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-3-walk 1": {
    "frame": {
-    "x": 17,
-    "y": 100,
-    "w": 17,
-    "h": 16
+    "x": 111,
+    "y": 44,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-3-walk 2": {
    "frame": {
-    "x": 34,
-    "y": 100,
-    "w": 17,
-    "h": 16
+    "x": 126,
+    "y": 44,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-3-walk 3": {
    "frame": {
-    "x": 51,
-    "y": 100,
-    "w": 17,
-    "h": 16
+    "x": 141,
+    "y": 44,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-3-walk 4": {
    "frame": {
-    "x": 68,
-    "y": 100,
-    "w": 17,
-    "h": 16
+    "x": 156,
+    "y": 44,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-3-walk 5": {
    "frame": {
-    "x": 85,
-    "y": 100,
-    "w": 17,
-    "h": 16
+    "x": 171,
+    "y": 44,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-4-walk 0": {
    "frame": {
     "x": 0,
-    "y": 415,
-    "w": 11,
-    "h": 14
+    "y": 301,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "arms-thin-4-walk 1": {
    "frame": {
-    "x": 11,
-    "y": 415,
-    "w": 11,
-    "h": 14
+    "x": 9,
+    "y": 301,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "arms-thin-4-walk 2": {
    "frame": {
-    "x": 22,
-    "y": 415,
-    "w": 11,
-    "h": 14
+    "x": 18,
+    "y": 301,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "arms-thin-4-walk 3": {
    "frame": {
-    "x": 33,
-    "y": 415,
-    "w": 11,
-    "h": 14
+    "x": 27,
+    "y": 301,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "arms-thin-4-walk 4": {
    "frame": {
-    "x": 44,
-    "y": 415,
-    "w": 11,
-    "h": 14
+    "x": 36,
+    "y": 301,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "arms-thin-4-walk 5": {
    "frame": {
-    "x": 55,
-    "y": 415,
-    "w": 11,
-    "h": 14
+    "x": 45,
+    "y": 301,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "arms-thin-6-walk 0": {
    "frame": {
-    "x": 66,
-    "y": 415,
-    "w": 11,
-    "h": 14
+    "x": 54,
+    "y": 301,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "arms-thin-6-walk 1": {
    "frame": {
-    "x": 77,
-    "y": 415,
-    "w": 11,
-    "h": 14
+    "x": 63,
+    "y": 301,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "arms-thin-6-walk 2": {
    "frame": {
-    "x": 88,
-    "y": 415,
-    "w": 11,
-    "h": 14
+    "x": 72,
+    "y": 301,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "arms-thin-6-walk 3": {
    "frame": {
-    "x": 99,
-    "y": 415,
-    "w": 11,
-    "h": 14
+    "x": 81,
+    "y": 301,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "arms-thin-6-walk 4": {
    "frame": {
-    "x": 110,
-    "y": 415,
-    "w": 11,
-    "h": 14
+    "x": 90,
+    "y": 301,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "arms-thin-6-walk 5": {
    "frame": {
-    "x": 121,
-    "y": 415,
-    "w": 11,
-    "h": 14
+    "x": 99,
+    "y": 301,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "arms-thin-7-walk 0": {
    "frame": {
-    "x": 102,
-    "y": 100,
-    "w": 15,
-    "h": 16
+    "x": 0,
+    "y": 58,
+    "w": 13,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-7-walk 1": {
    "frame": {
-    "x": 117,
-    "y": 100,
-    "w": 15,
-    "h": 16
+    "x": 13,
+    "y": 58,
+    "w": 13,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-7-walk 2": {
    "frame": {
-    "x": 132,
-    "y": 100,
-    "w": 15,
-    "h": 16
+    "x": 26,
+    "y": 58,
+    "w": 13,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-7-walk 3": {
    "frame": {
-    "x": 147,
-    "y": 100,
-    "w": 15,
-    "h": 16
+    "x": 39,
+    "y": 58,
+    "w": 13,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-7-walk 4": {
    "frame": {
-    "x": 162,
-    "y": 100,
-    "w": 15,
-    "h": 16
+    "x": 52,
+    "y": 58,
+    "w": 13,
+    "h": 14
    },
    "duration": 100
   },
   "arms-thin-7-walk 5": {
    "frame": {
-    "x": 177,
-    "y": 100,
-    "w": 15,
-    "h": 16
+    "x": 65,
+    "y": 58,
+    "w": 13,
+    "h": 14
    },
    "duration": 100
   },
   "armsMask-slim-0-idle 0": {
    "frame": {
-    "x": 0,
-    "y": 372,
-    "w": 13,
-    "h": 15
+    "x": 108,
+    "y": 301,
+    "w": 3,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-0-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 116,
-    "w": 20,
-    "h": 16
+    "x": 132,
+    "y": 184,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-slim-0-walk 1": {
    "frame": {
-    "x": 20,
-    "y": 116,
-    "w": 20,
-    "h": 16
+    "x": 142,
+    "y": 184,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-slim-0-walk 2": {
    "frame": {
-    "x": 40,
-    "y": 116,
-    "w": 20,
-    "h": 16
+    "x": 152,
+    "y": 184,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-slim-0-walk 3": {
    "frame": {
-    "x": 60,
-    "y": 116,
-    "w": 20,
-    "h": 16
+    "x": 162,
+    "y": 184,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-slim-0-walk 4": {
    "frame": {
-    "x": 80,
-    "y": 116,
-    "w": 20,
-    "h": 16
+    "x": 172,
+    "y": 184,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-slim-0-walk 5": {
    "frame": {
-    "x": 100,
-    "y": 116,
-    "w": 20,
-    "h": 16
+    "x": 182,
+    "y": 184,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-slim-3-idle 0": {
    "frame": {
-    "x": 13,
-    "y": 372,
-    "w": 13,
-    "h": 15
+    "x": 111,
+    "y": 301,
+    "w": 3,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-3-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 34,
-    "w": 20,
-    "h": 17
+    "x": 78,
+    "y": 58,
+    "w": 18,
+    "h": 14
    },
    "duration": 100
   },
   "armsMask-slim-3-walk 1": {
    "frame": {
-    "x": 20,
-    "y": 34,
-    "w": 20,
-    "h": 17
+    "x": 96,
+    "y": 58,
+    "w": 18,
+    "h": 14
    },
    "duration": 100
   },
   "armsMask-slim-3-walk 2": {
    "frame": {
-    "x": 40,
-    "y": 34,
-    "w": 20,
-    "h": 17
+    "x": 114,
+    "y": 58,
+    "w": 18,
+    "h": 14
    },
    "duration": 100
   },
   "armsMask-slim-3-walk 3": {
    "frame": {
-    "x": 60,
-    "y": 34,
-    "w": 20,
-    "h": 17
+    "x": 132,
+    "y": 58,
+    "w": 18,
+    "h": 14
    },
    "duration": 100
   },
   "armsMask-slim-3-walk 4": {
    "frame": {
-    "x": 80,
-    "y": 34,
-    "w": 20,
-    "h": 17
+    "x": 150,
+    "y": 58,
+    "w": 18,
+    "h": 14
    },
    "duration": 100
   },
   "armsMask-slim-3-walk 5": {
    "frame": {
-    "x": 100,
-    "y": 34,
-    "w": 20,
-    "h": 17
+    "x": 168,
+    "y": 58,
+    "w": 18,
+    "h": 14
    },
    "duration": 100
   },
   "armsMask-slim-4-idle 0": {
    "frame": {
-    "x": 132,
-    "y": 415,
-    "w": 15,
-    "h": 14
+    "x": 114,
+    "y": 301,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-4-walk 0": {
    "frame": {
-    "x": 147,
-    "y": 415,
-    "w": 15,
-    "h": 14
+    "x": 127,
+    "y": 301,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-4-walk 1": {
    "frame": {
-    "x": 162,
-    "y": 415,
-    "w": 15,
-    "h": 14
+    "x": 140,
+    "y": 301,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-4-walk 2": {
    "frame": {
-    "x": 177,
-    "y": 415,
-    "w": 15,
-    "h": 14
+    "x": 153,
+    "y": 301,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-4-walk 3": {
    "frame": {
-    "x": 192,
-    "y": 415,
-    "w": 15,
-    "h": 14
+    "x": 166,
+    "y": 301,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-4-walk 4": {
    "frame": {
-    "x": 207,
-    "y": 415,
-    "w": 15,
-    "h": 14
+    "x": 179,
+    "y": 301,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-4-walk 5": {
    "frame": {
-    "x": 222,
-    "y": 415,
-    "w": 15,
-    "h": 14
+    "x": 192,
+    "y": 301,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-6-idle 0": {
    "frame": {
-    "x": 237,
-    "y": 415,
-    "w": 15,
-    "h": 14
+    "x": 205,
+    "y": 301,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-6-walk 0": {
    "frame": {
     "x": 0,
-    "y": 429,
-    "w": 15,
-    "h": 14
+    "y": 313,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-6-walk 1": {
    "frame": {
-    "x": 15,
-    "y": 429,
-    "w": 15,
-    "h": 14
+    "x": 13,
+    "y": 313,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-6-walk 2": {
    "frame": {
-    "x": 30,
-    "y": 429,
-    "w": 15,
-    "h": 14
+    "x": 26,
+    "y": 313,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-6-walk 3": {
    "frame": {
-    "x": 45,
-    "y": 429,
-    "w": 15,
-    "h": 14
+    "x": 39,
+    "y": 313,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-6-walk 4": {
    "frame": {
-    "x": 60,
-    "y": 429,
-    "w": 15,
-    "h": 14
+    "x": 52,
+    "y": 313,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-6-walk 5": {
    "frame": {
-    "x": 75,
-    "y": 429,
-    "w": 15,
-    "h": 14
+    "x": 65,
+    "y": 313,
+    "w": 13,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-slim-7-idle 0": {
    "frame": {
-    "x": 120,
-    "y": 116,
-    "w": 5,
-    "h": 16
+    "x": 232,
+    "y": 325,
+    "w": 3,
+    "h": 2
    },
    "duration": 100
   },
   "armsMask-slim-7-walk 0": {
    "frame": {
-    "x": 120,
-    "y": 34,
-    "w": 15,
-    "h": 17
+    "x": 0,
+    "y": 198,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-slim-7-walk 1": {
    "frame": {
-    "x": 135,
-    "y": 34,
-    "w": 15,
-    "h": 17
+    "x": 13,
+    "y": 198,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-slim-7-walk 2": {
    "frame": {
-    "x": 150,
-    "y": 34,
-    "w": 15,
-    "h": 17
+    "x": 26,
+    "y": 198,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-slim-7-walk 3": {
    "frame": {
-    "x": 165,
-    "y": 34,
-    "w": 15,
-    "h": 17
+    "x": 39,
+    "y": 198,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-slim-7-walk 4": {
    "frame": {
-    "x": 180,
-    "y": 34,
-    "w": 15,
-    "h": 17
+    "x": 52,
+    "y": 198,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-slim-7-walk 5": {
    "frame": {
-    "x": 195,
-    "y": 34,
-    "w": 15,
-    "h": 17
+    "x": 65,
+    "y": 198,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-sturdy-0-idle 0": {
    "frame": {
-    "x": 26,
-    "y": 372,
-    "w": 15,
-    "h": 15
+    "x": 78,
+    "y": 313,
+    "w": 3,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-sturdy-0-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 132,
-    "w": 22,
-    "h": 16
+    "x": 78,
+    "y": 198,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-sturdy-0-walk 1": {
    "frame": {
-    "x": 22,
-    "y": 132,
-    "w": 22,
-    "h": 16
+    "x": 88,
+    "y": 198,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-sturdy-0-walk 2": {
    "frame": {
-    "x": 44,
-    "y": 132,
-    "w": 22,
-    "h": 16
+    "x": 98,
+    "y": 198,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-sturdy-0-walk 3": {
    "frame": {
-    "x": 66,
-    "y": 132,
-    "w": 22,
-    "h": 16
+    "x": 108,
+    "y": 198,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-sturdy-0-walk 4": {
    "frame": {
-    "x": 88,
-    "y": 132,
-    "w": 22,
-    "h": 16
+    "x": 118,
+    "y": 198,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-sturdy-0-walk 5": {
    "frame": {
-    "x": 110,
-    "y": 132,
-    "w": 22,
-    "h": 16
+    "x": 128,
+    "y": 198,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-sturdy-3-idle 0": {
    "frame": {
-    "x": 41,
-    "y": 372,
-    "w": 15,
-    "h": 15
+    "x": 81,
+    "y": 313,
+    "w": 3,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-sturdy-3-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 51,
-    "w": 22,
-    "h": 17
+    "x": 186,
+    "y": 58,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "armsMask-sturdy-3-walk 1": {
    "frame": {
-    "x": 22,
-    "y": 51,
-    "w": 22,
-    "h": 17
+    "x": 195,
+    "y": 58,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "armsMask-sturdy-3-walk 2": {
    "frame": {
-    "x": 44,
-    "y": 51,
-    "w": 22,
-    "h": 17
+    "x": 204,
+    "y": 58,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "armsMask-sturdy-3-walk 3": {
    "frame": {
-    "x": 66,
-    "y": 51,
-    "w": 22,
-    "h": 17
+    "x": 213,
+    "y": 58,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "armsMask-sturdy-3-walk 4": {
    "frame": {
-    "x": 88,
-    "y": 51,
-    "w": 22,
-    "h": 17
+    "x": 222,
+    "y": 58,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "armsMask-sturdy-3-walk 5": {
    "frame": {
-    "x": 110,
-    "y": 51,
-    "w": 22,
-    "h": 17
+    "x": 231,
+    "y": 58,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "armsMask-sturdy-4-idle 0": {
    "frame": {
-    "x": 90,
-    "y": 429,
-    "w": 19,
-    "h": 14
+    "x": 84,
+    "y": 313,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-sturdy-4-walk 0": {
    "frame": {
-    "x": 109,
-    "y": 429,
-    "w": 19,
-    "h": 14
+    "x": 101,
+    "y": 313,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-sturdy-4-walk 1": {
    "frame": {
-    "x": 128,
-    "y": 429,
-    "w": 19,
-    "h": 14
+    "x": 118,
+    "y": 313,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-sturdy-4-walk 2": {
    "frame": {
-    "x": 147,
-    "y": 429,
-    "w": 19,
-    "h": 14
+    "x": 135,
+    "y": 313,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-sturdy-4-walk 3": {
    "frame": {
-    "x": 166,
-    "y": 429,
-    "w": 19,
-    "h": 14
+    "x": 152,
+    "y": 313,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-sturdy-4-walk 4": {
    "frame": {
-    "x": 185,
-    "y": 429,
-    "w": 19,
-    "h": 14
+    "x": 169,
+    "y": 313,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-sturdy-4-walk 5": {
    "frame": {
-    "x": 204,
-    "y": 429,
-    "w": 19,
-    "h": 14
+    "x": 186,
+    "y": 313,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-sturdy-6-idle 0": {
    "frame": {
-    "x": 223,
-    "y": 429,
-    "w": 19,
-    "h": 14
+    "x": 203,
+    "y": 313,
+    "w": 17,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-sturdy-6-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 443,
-    "w": 19,
-    "h": 14
+    "x": 64,
+    "y": 325,
+    "w": 17,
+    "h": 11
    },
    "duration": 100
   },
   "armsMask-sturdy-6-walk 1": {
    "frame": {
-    "x": 19,
-    "y": 443,
-    "w": 19,
-    "h": 14
+    "x": 81,
+    "y": 325,
+    "w": 17,
+    "h": 11
    },
    "duration": 100
   },
   "armsMask-sturdy-6-walk 2": {
    "frame": {
-    "x": 38,
-    "y": 443,
-    "w": 19,
-    "h": 14
+    "x": 98,
+    "y": 325,
+    "w": 17,
+    "h": 11
    },
    "duration": 100
   },
   "armsMask-sturdy-6-walk 3": {
    "frame": {
-    "x": 57,
-    "y": 443,
-    "w": 19,
-    "h": 14
+    "x": 115,
+    "y": 325,
+    "w": 17,
+    "h": 11
    },
    "duration": 100
   },
   "armsMask-sturdy-6-walk 4": {
    "frame": {
-    "x": 76,
-    "y": 443,
-    "w": 19,
-    "h": 14
+    "x": 132,
+    "y": 325,
+    "w": 17,
+    "h": 11
    },
    "duration": 100
   },
   "armsMask-sturdy-6-walk 5": {
    "frame": {
-    "x": 95,
-    "y": 443,
-    "w": 19,
-    "h": 14
+    "x": 149,
+    "y": 325,
+    "w": 17,
+    "h": 11
    },
    "duration": 100
   },
   "armsMask-sturdy-7-idle 0": {
    "frame": {
-    "x": 132,
-    "y": 132,
-    "w": 5,
-    "h": 16
+    "x": 235,
+    "y": 325,
+    "w": 3,
+    "h": 2
    },
    "duration": 100
   },
   "armsMask-sturdy-7-walk 0": {
    "frame": {
-    "x": 132,
-    "y": 51,
-    "w": 15,
-    "h": 17
+    "x": 138,
+    "y": 198,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-sturdy-7-walk 1": {
    "frame": {
-    "x": 147,
-    "y": 51,
-    "w": 15,
-    "h": 17
+    "x": 151,
+    "y": 198,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-sturdy-7-walk 2": {
    "frame": {
-    "x": 162,
-    "y": 51,
-    "w": 15,
-    "h": 17
+    "x": 164,
+    "y": 198,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-sturdy-7-walk 3": {
    "frame": {
     "x": 177,
-    "y": 51,
-    "w": 15,
-    "h": 17
+    "y": 198,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-sturdy-7-walk 4": {
    "frame": {
-    "x": 192,
-    "y": 51,
-    "w": 15,
-    "h": 17
+    "x": 190,
+    "y": 198,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-sturdy-7-walk 5": {
    "frame": {
-    "x": 207,
-    "y": 51,
-    "w": 15,
-    "h": 17
+    "x": 203,
+    "y": 198,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-0-walk 0": {
    "frame": {
-    "x": 137,
-    "y": 132,
-    "w": 18,
-    "h": 16
+    "x": 0,
+    "y": 211,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-0-walk 1": {
    "frame": {
-    "x": 155,
-    "y": 132,
-    "w": 18,
-    "h": 16
+    "x": 10,
+    "y": 211,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-0-walk 2": {
    "frame": {
-    "x": 173,
-    "y": 132,
-    "w": 18,
-    "h": 16
+    "x": 20,
+    "y": 211,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-0-walk 3": {
    "frame": {
-    "x": 191,
-    "y": 132,
-    "w": 18,
-    "h": 16
+    "x": 30,
+    "y": 211,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-0-walk 4": {
    "frame": {
-    "x": 209,
-    "y": 132,
-    "w": 18,
-    "h": 16
+    "x": 40,
+    "y": 211,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-0-walk 5": {
    "frame": {
-    "x": 227,
-    "y": 132,
-    "w": 18,
-    "h": 16
+    "x": 50,
+    "y": 211,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-3-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 148,
-    "w": 17,
-    "h": 16
+    "x": 60,
+    "y": 211,
+    "w": 15,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-3-walk 1": {
    "frame": {
-    "x": 17,
-    "y": 148,
-    "w": 17,
-    "h": 16
+    "x": 75,
+    "y": 211,
+    "w": 15,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-3-walk 2": {
    "frame": {
-    "x": 34,
-    "y": 148,
-    "w": 17,
-    "h": 16
+    "x": 90,
+    "y": 211,
+    "w": 15,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-3-walk 3": {
    "frame": {
-    "x": 51,
-    "y": 148,
-    "w": 17,
-    "h": 16
+    "x": 105,
+    "y": 211,
+    "w": 15,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-3-walk 4": {
    "frame": {
-    "x": 68,
-    "y": 148,
-    "w": 17,
-    "h": 16
+    "x": 120,
+    "y": 211,
+    "w": 15,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-3-walk 5": {
    "frame": {
-    "x": 85,
-    "y": 148,
-    "w": 17,
-    "h": 16
+    "x": 135,
+    "y": 211,
+    "w": 15,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-4-walk 0": {
    "frame": {
-    "x": 114,
-    "y": 443,
-    "w": 11,
-    "h": 14
+    "x": 0,
+    "y": 325,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-thin-4-walk 1": {
    "frame": {
-    "x": 125,
-    "y": 443,
-    "w": 11,
-    "h": 14
+    "x": 9,
+    "y": 325,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-thin-4-walk 2": {
    "frame": {
-    "x": 136,
-    "y": 443,
-    "w": 11,
-    "h": 14
+    "x": 18,
+    "y": 325,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-thin-4-walk 3": {
    "frame": {
-    "x": 147,
-    "y": 443,
-    "w": 11,
-    "h": 14
+    "x": 27,
+    "y": 325,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-thin-4-walk 4": {
    "frame": {
-    "x": 158,
-    "y": 443,
-    "w": 11,
-    "h": 14
+    "x": 36,
+    "y": 325,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-thin-4-walk 5": {
    "frame": {
-    "x": 169,
-    "y": 443,
-    "w": 11,
-    "h": 14
+    "x": 45,
+    "y": 325,
+    "w": 9,
+    "h": 12
    },
    "duration": 100
   },
   "armsMask-thin-6-walk 0": {
    "frame": {
-    "x": 180,
-    "y": 443,
-    "w": 11,
-    "h": 14
+    "x": 166,
+    "y": 325,
+    "w": 9,
+    "h": 11
    },
    "duration": 100
   },
   "armsMask-thin-6-walk 1": {
    "frame": {
-    "x": 191,
-    "y": 443,
-    "w": 11,
-    "h": 14
+    "x": 175,
+    "y": 325,
+    "w": 9,
+    "h": 11
    },
    "duration": 100
   },
   "armsMask-thin-6-walk 2": {
    "frame": {
-    "x": 202,
-    "y": 443,
-    "w": 11,
-    "h": 14
+    "x": 184,
+    "y": 325,
+    "w": 9,
+    "h": 11
    },
    "duration": 100
   },
   "armsMask-thin-6-walk 3": {
    "frame": {
-    "x": 213,
-    "y": 443,
-    "w": 11,
-    "h": 14
+    "x": 193,
+    "y": 325,
+    "w": 9,
+    "h": 11
    },
    "duration": 100
   },
   "armsMask-thin-6-walk 4": {
    "frame": {
-    "x": 224,
-    "y": 443,
-    "w": 11,
-    "h": 14
+    "x": 202,
+    "y": 325,
+    "w": 9,
+    "h": 11
    },
    "duration": 100
   },
   "armsMask-thin-6-walk 5": {
    "frame": {
-    "x": 235,
-    "y": 443,
-    "w": 11,
-    "h": 14
+    "x": 211,
+    "y": 325,
+    "w": 9,
+    "h": 11
    },
    "duration": 100
   },
   "armsMask-thin-7-walk 0": {
    "frame": {
-    "x": 102,
-    "y": 148,
-    "w": 15,
-    "h": 16
+    "x": 150,
+    "y": 211,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-7-walk 1": {
    "frame": {
-    "x": 117,
-    "y": 148,
-    "w": 15,
-    "h": 16
+    "x": 163,
+    "y": 211,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-7-walk 2": {
    "frame": {
-    "x": 132,
-    "y": 148,
-    "w": 15,
-    "h": 16
+    "x": 176,
+    "y": 211,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-7-walk 3": {
    "frame": {
-    "x": 147,
-    "y": 148,
-    "w": 15,
-    "h": 16
+    "x": 189,
+    "y": 211,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-7-walk 4": {
    "frame": {
-    "x": 162,
-    "y": 148,
-    "w": 15,
-    "h": 16
+    "x": 202,
+    "y": 211,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "armsMask-thin-7-walk 5": {
    "frame": {
-    "x": 177,
-    "y": 148,
-    "w": 15,
-    "h": 16
+    "x": 215,
+    "y": 211,
+    "w": 13,
+    "h": 13
    },
    "duration": 100
   },
   "head-round-0 0": {
    "frame": {
-    "x": 0,
-    "y": 457,
+    "x": 240,
+    "y": 58,
     "w": 16,
     "h": 14
    },
@@ -1811,8 +1811,8 @@
   },
   "head-round-3 0": {
    "frame": {
-    "x": 16,
-    "y": 457,
+    "x": 0,
+    "y": 72,
     "w": 15,
     "h": 14
    },
@@ -1820,8 +1820,8 @@
   },
   "head-round-4 0": {
    "frame": {
-    "x": 31,
-    "y": 457,
+    "x": 15,
+    "y": 72,
     "w": 17,
     "h": 14
    },
@@ -1829,8 +1829,8 @@
   },
   "head-round-6 0": {
    "frame": {
-    "x": 48,
-    "y": 457,
+    "x": 32,
+    "y": 72,
     "w": 17,
     "h": 14
    },
@@ -1838,8 +1838,8 @@
   },
   "head-round-7 0": {
    "frame": {
-    "x": 65,
-    "y": 457,
+    "x": 49,
+    "y": 72,
     "w": 15,
     "h": 14
    },
@@ -1847,8 +1847,8 @@
   },
   "head-thin-0 0": {
    "frame": {
-    "x": 80,
-    "y": 457,
+    "x": 64,
+    "y": 72,
     "w": 14,
     "h": 14
    },
@@ -1856,8 +1856,8 @@
   },
   "head-thin-3 0": {
    "frame": {
-    "x": 94,
-    "y": 457,
+    "x": 78,
+    "y": 72,
     "w": 13,
     "h": 14
    },
@@ -1865,8 +1865,8 @@
   },
   "head-thin-4 0": {
    "frame": {
-    "x": 107,
-    "y": 457,
+    "x": 91,
+    "y": 72,
     "w": 15,
     "h": 14
    },
@@ -1874,8 +1874,8 @@
   },
   "head-thin-6 0": {
    "frame": {
-    "x": 122,
-    "y": 457,
+    "x": 106,
+    "y": 72,
     "w": 15,
     "h": 14
    },
@@ -1883,8 +1883,8 @@
   },
   "head-thin-7 0": {
    "frame": {
-    "x": 137,
-    "y": 457,
+    "x": 121,
+    "y": 72,
     "w": 13,
     "h": 14
    },
@@ -1892,1808 +1892,1808 @@
   },
   "legs-slim-0-idle 0": {
    "frame": {
-    "x": 192,
-    "y": 148,
-    "w": 12,
-    "h": 16
+    "x": 134,
+    "y": 72,
+    "w": 10,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-0-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 164,
-    "w": 18,
-    "h": 16
+    "x": 144,
+    "y": 72,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-0-walk 1": {
    "frame": {
-    "x": 18,
-    "y": 164,
-    "w": 18,
-    "h": 16
+    "x": 160,
+    "y": 72,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-0-walk 2": {
    "frame": {
-    "x": 36,
-    "y": 164,
-    "w": 18,
-    "h": 16
+    "x": 176,
+    "y": 72,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-0-walk 3": {
    "frame": {
-    "x": 54,
-    "y": 164,
-    "w": 18,
-    "h": 16
+    "x": 192,
+    "y": 72,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-0-walk 4": {
    "frame": {
-    "x": 72,
-    "y": 164,
-    "w": 18,
-    "h": 16
+    "x": 208,
+    "y": 72,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-0-walk 5": {
    "frame": {
-    "x": 90,
-    "y": 164,
-    "w": 18,
-    "h": 16
+    "x": 224,
+    "y": 72,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-3-idle 0": {
    "frame": {
-    "x": 56,
-    "y": 372,
-    "w": 12,
-    "h": 15
+    "x": 228,
+    "y": 211,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "legs-slim-3-walk 0": {
    "frame": {
-    "x": 108,
-    "y": 164,
-    "w": 18,
-    "h": 16
+    "x": 0,
+    "y": 86,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-3-walk 1": {
    "frame": {
-    "x": 126,
-    "y": 164,
-    "w": 18,
-    "h": 16
+    "x": 16,
+    "y": 86,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-3-walk 2": {
    "frame": {
-    "x": 144,
-    "y": 164,
-    "w": 18,
-    "h": 16
+    "x": 32,
+    "y": 86,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-3-walk 3": {
    "frame": {
-    "x": 162,
-    "y": 164,
-    "w": 18,
-    "h": 16
+    "x": 48,
+    "y": 86,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-3-walk 4": {
    "frame": {
-    "x": 180,
-    "y": 164,
-    "w": 18,
-    "h": 16
+    "x": 64,
+    "y": 86,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-3-walk 5": {
    "frame": {
-    "x": 198,
-    "y": 164,
-    "w": 18,
-    "h": 16
+    "x": 80,
+    "y": 86,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-4-idle 0": {
    "frame": {
-    "x": 68,
-    "y": 372,
-    "w": 11,
-    "h": 15
+    "x": 238,
+    "y": 211,
+    "w": 9,
+    "h": 13
    },
    "duration": 100
   },
   "legs-slim-4-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 180,
-    "w": 11,
-    "h": 16
+    "x": 96,
+    "y": 86,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-4-walk 1": {
    "frame": {
-    "x": 11,
-    "y": 180,
-    "w": 11,
-    "h": 16
+    "x": 105,
+    "y": 86,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-4-walk 2": {
    "frame": {
-    "x": 22,
-    "y": 180,
-    "w": 11,
-    "h": 16
+    "x": 114,
+    "y": 86,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-4-walk 3": {
    "frame": {
-    "x": 33,
-    "y": 180,
-    "w": 11,
-    "h": 16
+    "x": 123,
+    "y": 86,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-4-walk 4": {
    "frame": {
-    "x": 44,
-    "y": 180,
-    "w": 11,
-    "h": 16
+    "x": 132,
+    "y": 86,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-4-walk 5": {
    "frame": {
-    "x": 55,
-    "y": 180,
-    "w": 11,
-    "h": 16
+    "x": 141,
+    "y": 86,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-6-idle 0": {
    "frame": {
-    "x": 79,
-    "y": 372,
-    "w": 11,
-    "h": 15
+    "x": 247,
+    "y": 211,
+    "w": 9,
+    "h": 13
    },
    "duration": 100
   },
   "legs-slim-6-walk 0": {
    "frame": {
-    "x": 66,
-    "y": 180,
-    "w": 11,
-    "h": 16
+    "x": 150,
+    "y": 86,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-6-walk 1": {
    "frame": {
-    "x": 77,
-    "y": 180,
-    "w": 11,
-    "h": 16
+    "x": 159,
+    "y": 86,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-6-walk 2": {
    "frame": {
-    "x": 88,
-    "y": 180,
-    "w": 11,
-    "h": 16
+    "x": 168,
+    "y": 86,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-6-walk 3": {
    "frame": {
-    "x": 99,
-    "y": 180,
-    "w": 11,
-    "h": 16
+    "x": 177,
+    "y": 86,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-6-walk 4": {
    "frame": {
-    "x": 110,
-    "y": 180,
-    "w": 11,
-    "h": 16
+    "x": 186,
+    "y": 86,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-6-walk 5": {
    "frame": {
-    "x": 121,
-    "y": 180,
-    "w": 11,
-    "h": 16
+    "x": 195,
+    "y": 86,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-7-idle 0": {
    "frame": {
-    "x": 90,
-    "y": 372,
-    "w": 8,
-    "h": 15
+    "x": 0,
+    "y": 224,
+    "w": 6,
+    "h": 13
    },
    "duration": 100
   },
   "legs-slim-7-walk 0": {
    "frame": {
-    "x": 132,
-    "y": 180,
-    "w": 16,
-    "h": 16
+    "x": 0,
+    "y": 100,
+    "w": 14,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-7-walk 1": {
    "frame": {
-    "x": 148,
-    "y": 180,
-    "w": 16,
-    "h": 16
+    "x": 14,
+    "y": 100,
+    "w": 14,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-7-walk 2": {
    "frame": {
-    "x": 164,
-    "y": 180,
-    "w": 16,
-    "h": 16
+    "x": 28,
+    "y": 100,
+    "w": 14,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-7-walk 3": {
    "frame": {
-    "x": 180,
-    "y": 180,
-    "w": 16,
-    "h": 16
+    "x": 42,
+    "y": 100,
+    "w": 14,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-7-walk 4": {
    "frame": {
-    "x": 196,
-    "y": 180,
-    "w": 16,
-    "h": 16
+    "x": 56,
+    "y": 100,
+    "w": 14,
+    "h": 14
    },
    "duration": 100
   },
   "legs-slim-7-walk 5": {
    "frame": {
-    "x": 212,
-    "y": 180,
-    "w": 16,
-    "h": 16
+    "x": 70,
+    "y": 100,
+    "w": 14,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-0-idle 0": {
    "frame": {
-    "x": 228,
-    "y": 180,
-    "w": 12,
-    "h": 16
+    "x": 84,
+    "y": 100,
+    "w": 10,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-0-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 196,
-    "w": 18,
-    "h": 16
+    "x": 94,
+    "y": 100,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-0-walk 1": {
    "frame": {
-    "x": 18,
-    "y": 196,
-    "w": 18,
-    "h": 16
+    "x": 110,
+    "y": 100,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-0-walk 2": {
    "frame": {
-    "x": 36,
-    "y": 196,
-    "w": 18,
-    "h": 16
+    "x": 126,
+    "y": 100,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-0-walk 3": {
    "frame": {
-    "x": 54,
-    "y": 196,
-    "w": 18,
-    "h": 16
+    "x": 142,
+    "y": 100,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-0-walk 4": {
    "frame": {
-    "x": 72,
-    "y": 196,
-    "w": 18,
-    "h": 16
+    "x": 158,
+    "y": 100,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-0-walk 5": {
    "frame": {
-    "x": 90,
-    "y": 196,
-    "w": 18,
-    "h": 16
+    "x": 174,
+    "y": 100,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-3-idle 0": {
    "frame": {
-    "x": 98,
-    "y": 372,
-    "w": 12,
-    "h": 15
+    "x": 6,
+    "y": 224,
+    "w": 10,
+    "h": 13
    },
    "duration": 100
   },
   "legs-sturdy-3-walk 0": {
    "frame": {
-    "x": 108,
-    "y": 196,
-    "w": 19,
-    "h": 16
+    "x": 0,
+    "y": 114,
+    "w": 17,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-3-walk 1": {
    "frame": {
-    "x": 127,
-    "y": 196,
-    "w": 19,
-    "h": 16
+    "x": 17,
+    "y": 114,
+    "w": 17,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-3-walk 2": {
    "frame": {
-    "x": 146,
-    "y": 196,
-    "w": 19,
-    "h": 16
+    "x": 34,
+    "y": 114,
+    "w": 17,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-3-walk 3": {
    "frame": {
-    "x": 165,
-    "y": 196,
-    "w": 19,
-    "h": 16
+    "x": 51,
+    "y": 114,
+    "w": 17,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-3-walk 4": {
    "frame": {
-    "x": 184,
-    "y": 196,
-    "w": 19,
-    "h": 16
+    "x": 68,
+    "y": 114,
+    "w": 17,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-3-walk 5": {
    "frame": {
-    "x": 203,
-    "y": 196,
-    "w": 19,
-    "h": 16
+    "x": 85,
+    "y": 114,
+    "w": 17,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-4-idle 0": {
    "frame": {
-    "x": 110,
-    "y": 372,
-    "w": 13,
-    "h": 15
+    "x": 16,
+    "y": 224,
+    "w": 11,
+    "h": 13
    },
    "duration": 100
   },
   "legs-sturdy-4-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 212,
-    "w": 13,
-    "h": 16
+    "x": 102,
+    "y": 114,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-4-walk 1": {
    "frame": {
-    "x": 13,
-    "y": 212,
-    "w": 13,
-    "h": 16
+    "x": 113,
+    "y": 114,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-4-walk 2": {
    "frame": {
-    "x": 26,
-    "y": 212,
-    "w": 13,
-    "h": 16
+    "x": 124,
+    "y": 114,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-4-walk 3": {
    "frame": {
-    "x": 39,
-    "y": 212,
-    "w": 13,
-    "h": 16
+    "x": 135,
+    "y": 114,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-4-walk 4": {
    "frame": {
-    "x": 52,
-    "y": 212,
-    "w": 13,
-    "h": 16
+    "x": 146,
+    "y": 114,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-4-walk 5": {
    "frame": {
-    "x": 65,
-    "y": 212,
-    "w": 13,
-    "h": 16
+    "x": 157,
+    "y": 114,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-6-idle 0": {
    "frame": {
-    "x": 123,
-    "y": 372,
-    "w": 13,
-    "h": 15
+    "x": 27,
+    "y": 224,
+    "w": 11,
+    "h": 13
    },
    "duration": 100
   },
   "legs-sturdy-6-walk 0": {
    "frame": {
-    "x": 78,
-    "y": 212,
-    "w": 13,
-    "h": 16
+    "x": 168,
+    "y": 114,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-6-walk 1": {
    "frame": {
-    "x": 91,
-    "y": 212,
-    "w": 13,
-    "h": 16
+    "x": 179,
+    "y": 114,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-6-walk 2": {
    "frame": {
-    "x": 104,
-    "y": 212,
-    "w": 13,
-    "h": 16
+    "x": 190,
+    "y": 114,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-6-walk 3": {
    "frame": {
-    "x": 117,
-    "y": 212,
-    "w": 13,
-    "h": 16
+    "x": 201,
+    "y": 114,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-6-walk 4": {
    "frame": {
-    "x": 130,
-    "y": 212,
-    "w": 13,
-    "h": 16
+    "x": 212,
+    "y": 114,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-6-walk 5": {
    "frame": {
-    "x": 143,
-    "y": 212,
-    "w": 13,
-    "h": 16
+    "x": 223,
+    "y": 114,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-7-idle 0": {
    "frame": {
-    "x": 136,
-    "y": 372,
-    "w": 8,
-    "h": 15
+    "x": 38,
+    "y": 224,
+    "w": 6,
+    "h": 13
    },
    "duration": 100
   },
   "legs-sturdy-7-walk 0": {
    "frame": {
     "x": 0,
-    "y": 228,
-    "w": 17,
-    "h": 16
+    "y": 128,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-7-walk 1": {
    "frame": {
-    "x": 17,
-    "y": 228,
-    "w": 17,
-    "h": 16
+    "x": 15,
+    "y": 128,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-7-walk 2": {
    "frame": {
-    "x": 34,
-    "y": 228,
-    "w": 17,
-    "h": 16
+    "x": 30,
+    "y": 128,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-7-walk 3": {
    "frame": {
-    "x": 51,
-    "y": 228,
-    "w": 17,
-    "h": 16
+    "x": 45,
+    "y": 128,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-7-walk 4": {
    "frame": {
-    "x": 68,
-    "y": 228,
-    "w": 17,
-    "h": 16
+    "x": 60,
+    "y": 128,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-sturdy-7-walk 5": {
    "frame": {
-    "x": 85,
-    "y": 228,
-    "w": 17,
-    "h": 16
+    "x": 75,
+    "y": 128,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-0-walk 0": {
    "frame": {
-    "x": 102,
-    "y": 228,
-    "w": 17,
-    "h": 16
+    "x": 90,
+    "y": 128,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-0-walk 1": {
    "frame": {
-    "x": 119,
-    "y": 228,
-    "w": 17,
-    "h": 16
+    "x": 105,
+    "y": 128,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-0-walk 2": {
    "frame": {
-    "x": 136,
-    "y": 228,
-    "w": 17,
-    "h": 16
+    "x": 120,
+    "y": 128,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-0-walk 3": {
    "frame": {
-    "x": 153,
-    "y": 228,
-    "w": 17,
-    "h": 16
+    "x": 135,
+    "y": 128,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-0-walk 4": {
    "frame": {
-    "x": 170,
-    "y": 228,
-    "w": 17,
-    "h": 16
+    "x": 150,
+    "y": 128,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-0-walk 5": {
    "frame": {
-    "x": 187,
-    "y": 228,
-    "w": 17,
-    "h": 16
+    "x": 165,
+    "y": 128,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-3-walk 0": {
    "frame": {
     "x": 0,
-    "y": 244,
-    "w": 17,
-    "h": 16
+    "y": 142,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-3-walk 1": {
    "frame": {
-    "x": 17,
-    "y": 244,
-    "w": 17,
-    "h": 16
+    "x": 15,
+    "y": 142,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-3-walk 2": {
    "frame": {
-    "x": 34,
-    "y": 244,
-    "w": 17,
-    "h": 16
+    "x": 30,
+    "y": 142,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-3-walk 3": {
    "frame": {
-    "x": 51,
-    "y": 244,
-    "w": 17,
-    "h": 16
+    "x": 45,
+    "y": 142,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-3-walk 4": {
    "frame": {
-    "x": 68,
-    "y": 244,
-    "w": 17,
-    "h": 16
+    "x": 60,
+    "y": 142,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-3-walk 5": {
    "frame": {
-    "x": 85,
-    "y": 244,
-    "w": 17,
-    "h": 16
+    "x": 75,
+    "y": 142,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-4-walk 0": {
    "frame": {
-    "x": 102,
-    "y": 244,
-    "w": 9,
-    "h": 16
+    "x": 90,
+    "y": 142,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-4-walk 1": {
    "frame": {
-    "x": 111,
-    "y": 244,
-    "w": 9,
-    "h": 16
+    "x": 97,
+    "y": 142,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-4-walk 2": {
    "frame": {
-    "x": 120,
-    "y": 244,
-    "w": 9,
-    "h": 16
+    "x": 104,
+    "y": 142,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-4-walk 3": {
    "frame": {
-    "x": 129,
-    "y": 244,
-    "w": 9,
-    "h": 16
+    "x": 111,
+    "y": 142,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-4-walk 4": {
    "frame": {
-    "x": 138,
-    "y": 244,
-    "w": 9,
-    "h": 16
+    "x": 118,
+    "y": 142,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-4-walk 5": {
    "frame": {
-    "x": 147,
-    "y": 244,
-    "w": 9,
-    "h": 16
+    "x": 125,
+    "y": 142,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-6-walk 0": {
    "frame": {
-    "x": 156,
-    "y": 244,
-    "w": 9,
-    "h": 16
+    "x": 132,
+    "y": 142,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-6-walk 1": {
    "frame": {
-    "x": 165,
-    "y": 244,
-    "w": 9,
-    "h": 16
+    "x": 139,
+    "y": 142,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-6-walk 2": {
    "frame": {
-    "x": 174,
-    "y": 244,
-    "w": 9,
-    "h": 16
+    "x": 146,
+    "y": 142,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-6-walk 3": {
    "frame": {
-    "x": 183,
-    "y": 244,
-    "w": 9,
-    "h": 16
+    "x": 153,
+    "y": 142,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-6-walk 4": {
    "frame": {
-    "x": 192,
-    "y": 244,
-    "w": 9,
-    "h": 16
+    "x": 160,
+    "y": 142,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-6-walk 5": {
    "frame": {
-    "x": 201,
-    "y": 244,
-    "w": 9,
-    "h": 16
+    "x": 167,
+    "y": 142,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-7-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 260,
-    "w": 14,
-    "h": 16
+    "x": 174,
+    "y": 142,
+    "w": 12,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-7-walk 1": {
    "frame": {
-    "x": 14,
-    "y": 260,
-    "w": 14,
-    "h": 16
+    "x": 186,
+    "y": 142,
+    "w": 12,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-7-walk 2": {
    "frame": {
-    "x": 28,
-    "y": 260,
-    "w": 14,
-    "h": 16
+    "x": 198,
+    "y": 142,
+    "w": 12,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-7-walk 3": {
    "frame": {
-    "x": 42,
-    "y": 260,
-    "w": 14,
-    "h": 16
+    "x": 210,
+    "y": 142,
+    "w": 12,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-7-walk 4": {
    "frame": {
-    "x": 56,
-    "y": 260,
-    "w": 14,
-    "h": 16
+    "x": 222,
+    "y": 142,
+    "w": 12,
+    "h": 14
    },
    "duration": 100
   },
   "legs-thin-7-walk 5": {
    "frame": {
-    "x": 70,
-    "y": 260,
-    "w": 14,
-    "h": 16
+    "x": 234,
+    "y": 142,
+    "w": 12,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-slim-0-idle 0": {
    "frame": {
-    "x": 84,
-    "y": 260,
-    "w": 12,
-    "h": 16
+    "x": 44,
+    "y": 224,
+    "w": 6,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-0-walk 0": {
    "frame": {
-    "x": 96,
-    "y": 260,
-    "w": 18,
-    "h": 16
+    "x": 0,
+    "y": 156,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-slim-0-walk 1": {
    "frame": {
-    "x": 114,
-    "y": 260,
-    "w": 18,
-    "h": 16
+    "x": 16,
+    "y": 156,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-slim-0-walk 2": {
    "frame": {
-    "x": 132,
-    "y": 260,
-    "w": 18,
-    "h": 16
+    "x": 32,
+    "y": 156,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-slim-0-walk 3": {
    "frame": {
-    "x": 150,
-    "y": 260,
-    "w": 18,
-    "h": 16
+    "x": 48,
+    "y": 156,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-slim-0-walk 4": {
    "frame": {
-    "x": 168,
-    "y": 260,
-    "w": 18,
-    "h": 16
+    "x": 64,
+    "y": 156,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-slim-0-walk 5": {
    "frame": {
-    "x": 186,
-    "y": 260,
-    "w": 18,
-    "h": 16
+    "x": 80,
+    "y": 156,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-slim-3-idle 0": {
    "frame": {
-    "x": 144,
-    "y": 372,
-    "w": 12,
-    "h": 15
+    "x": 54,
+    "y": 325,
+    "w": 5,
+    "h": 12
    },
    "duration": 100
   },
   "legsMask-slim-3-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 276,
-    "w": 18,
-    "h": 16
+    "x": 50,
+    "y": 224,
+    "w": 16,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-3-walk 1": {
    "frame": {
-    "x": 18,
-    "y": 276,
-    "w": 18,
-    "h": 16
+    "x": 66,
+    "y": 224,
+    "w": 16,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-3-walk 2": {
    "frame": {
-    "x": 36,
-    "y": 276,
-    "w": 18,
-    "h": 16
+    "x": 82,
+    "y": 224,
+    "w": 16,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-3-walk 3": {
    "frame": {
-    "x": 54,
-    "y": 276,
-    "w": 18,
-    "h": 16
+    "x": 98,
+    "y": 224,
+    "w": 16,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-3-walk 4": {
    "frame": {
-    "x": 72,
-    "y": 276,
-    "w": 18,
-    "h": 16
+    "x": 114,
+    "y": 224,
+    "w": 16,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-3-walk 5": {
    "frame": {
-    "x": 90,
-    "y": 276,
-    "w": 18,
-    "h": 16
+    "x": 130,
+    "y": 224,
+    "w": 16,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-4-idle 0": {
    "frame": {
-    "x": 156,
-    "y": 372,
-    "w": 11,
-    "h": 15
+    "x": 146,
+    "y": 224,
+    "w": 9,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-4-walk 0": {
    "frame": {
-    "x": 108,
-    "y": 276,
-    "w": 11,
-    "h": 16
+    "x": 155,
+    "y": 224,
+    "w": 9,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-4-walk 1": {
    "frame": {
-    "x": 119,
-    "y": 276,
-    "w": 11,
-    "h": 16
+    "x": 164,
+    "y": 224,
+    "w": 9,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-4-walk 2": {
    "frame": {
-    "x": 130,
-    "y": 276,
-    "w": 11,
-    "h": 16
+    "x": 173,
+    "y": 224,
+    "w": 9,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-4-walk 3": {
    "frame": {
-    "x": 141,
-    "y": 276,
-    "w": 11,
-    "h": 16
+    "x": 182,
+    "y": 224,
+    "w": 9,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-4-walk 4": {
    "frame": {
-    "x": 152,
-    "y": 276,
-    "w": 11,
-    "h": 16
+    "x": 191,
+    "y": 224,
+    "w": 9,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-4-walk 5": {
    "frame": {
-    "x": 163,
-    "y": 276,
-    "w": 11,
-    "h": 16
+    "x": 200,
+    "y": 224,
+    "w": 9,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-6-idle 0": {
    "frame": {
-    "x": 167,
-    "y": 372,
-    "w": 11,
-    "h": 15
+    "x": 209,
+    "y": 224,
+    "w": 9,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-6-walk 0": {
    "frame": {
-    "x": 174,
-    "y": 276,
-    "w": 11,
-    "h": 16
+    "x": 96,
+    "y": 156,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-slim-6-walk 1": {
    "frame": {
-    "x": 185,
-    "y": 276,
-    "w": 11,
-    "h": 16
+    "x": 105,
+    "y": 156,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-slim-6-walk 2": {
    "frame": {
-    "x": 196,
-    "y": 276,
-    "w": 11,
-    "h": 16
+    "x": 114,
+    "y": 156,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-slim-6-walk 3": {
    "frame": {
-    "x": 207,
-    "y": 276,
-    "w": 11,
-    "h": 16
+    "x": 123,
+    "y": 156,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-slim-6-walk 4": {
    "frame": {
-    "x": 218,
-    "y": 276,
-    "w": 11,
-    "h": 16
+    "x": 132,
+    "y": 156,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-slim-6-walk 5": {
    "frame": {
-    "x": 229,
-    "y": 276,
-    "w": 11,
-    "h": 16
+    "x": 141,
+    "y": 156,
+    "w": 9,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-slim-7-idle 0": {
    "frame": {
-    "x": 178,
-    "y": 372,
-    "w": 8,
-    "h": 15
+    "x": 0,
+    "y": 337,
+    "w": 5,
+    "h": 1
    },
    "duration": 100
   },
   "legsMask-slim-7-walk 0": {
    "frame": {
     "x": 0,
-    "y": 292,
-    "w": 16,
-    "h": 16
+    "y": 237,
+    "w": 14,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-7-walk 1": {
    "frame": {
-    "x": 16,
-    "y": 292,
-    "w": 16,
-    "h": 16
+    "x": 14,
+    "y": 237,
+    "w": 14,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-7-walk 2": {
    "frame": {
-    "x": 32,
-    "y": 292,
-    "w": 16,
-    "h": 16
+    "x": 28,
+    "y": 237,
+    "w": 14,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-7-walk 3": {
    "frame": {
-    "x": 48,
-    "y": 292,
-    "w": 16,
-    "h": 16
+    "x": 42,
+    "y": 237,
+    "w": 14,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-7-walk 4": {
    "frame": {
-    "x": 64,
-    "y": 292,
-    "w": 16,
-    "h": 16
+    "x": 56,
+    "y": 237,
+    "w": 14,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-slim-7-walk 5": {
    "frame": {
-    "x": 80,
-    "y": 292,
-    "w": 16,
-    "h": 16
+    "x": 70,
+    "y": 237,
+    "w": 14,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-sturdy-0-idle 0": {
    "frame": {
-    "x": 96,
-    "y": 292,
-    "w": 12,
-    "h": 16
+    "x": 84,
+    "y": 237,
+    "w": 6,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-sturdy-0-walk 0": {
    "frame": {
-    "x": 108,
-    "y": 292,
-    "w": 18,
-    "h": 16
+    "x": 150,
+    "y": 156,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-0-walk 1": {
    "frame": {
-    "x": 126,
-    "y": 292,
-    "w": 18,
-    "h": 16
+    "x": 166,
+    "y": 156,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-0-walk 2": {
    "frame": {
-    "x": 144,
-    "y": 292,
-    "w": 18,
-    "h": 16
+    "x": 182,
+    "y": 156,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-0-walk 3": {
    "frame": {
-    "x": 162,
-    "y": 292,
-    "w": 18,
-    "h": 16
+    "x": 198,
+    "y": 156,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-0-walk 4": {
    "frame": {
-    "x": 180,
-    "y": 292,
-    "w": 18,
-    "h": 16
+    "x": 214,
+    "y": 156,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-0-walk 5": {
    "frame": {
-    "x": 198,
-    "y": 292,
-    "w": 18,
-    "h": 16
+    "x": 230,
+    "y": 156,
+    "w": 16,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-3-idle 0": {
    "frame": {
-    "x": 186,
-    "y": 372,
-    "w": 12,
-    "h": 15
+    "x": 59,
+    "y": 325,
+    "w": 5,
+    "h": 12
    },
    "duration": 100
   },
   "legsMask-sturdy-3-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 308,
-    "w": 19,
-    "h": 16
+    "x": 90,
+    "y": 237,
+    "w": 17,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-sturdy-3-walk 1": {
    "frame": {
-    "x": 19,
-    "y": 308,
-    "w": 19,
-    "h": 16
+    "x": 107,
+    "y": 237,
+    "w": 17,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-sturdy-3-walk 2": {
    "frame": {
-    "x": 38,
-    "y": 308,
-    "w": 19,
-    "h": 16
+    "x": 124,
+    "y": 237,
+    "w": 17,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-sturdy-3-walk 3": {
    "frame": {
-    "x": 57,
-    "y": 308,
-    "w": 19,
-    "h": 16
+    "x": 141,
+    "y": 237,
+    "w": 17,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-sturdy-3-walk 4": {
    "frame": {
-    "x": 76,
-    "y": 308,
-    "w": 19,
-    "h": 16
+    "x": 158,
+    "y": 237,
+    "w": 17,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-sturdy-3-walk 5": {
    "frame": {
-    "x": 95,
-    "y": 308,
-    "w": 19,
-    "h": 16
+    "x": 175,
+    "y": 237,
+    "w": 17,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-sturdy-4-idle 0": {
    "frame": {
-    "x": 198,
-    "y": 372,
-    "w": 13,
-    "h": 15
+    "x": 192,
+    "y": 237,
+    "w": 11,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-sturdy-4-walk 0": {
    "frame": {
-    "x": 114,
-    "y": 308,
-    "w": 13,
-    "h": 16
+    "x": 0,
+    "y": 170,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-4-walk 1": {
    "frame": {
-    "x": 127,
-    "y": 308,
-    "w": 13,
-    "h": 16
+    "x": 11,
+    "y": 170,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-4-walk 2": {
    "frame": {
-    "x": 140,
-    "y": 308,
-    "w": 13,
-    "h": 16
+    "x": 22,
+    "y": 170,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-4-walk 3": {
    "frame": {
-    "x": 153,
-    "y": 308,
-    "w": 13,
-    "h": 16
+    "x": 33,
+    "y": 170,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-4-walk 4": {
    "frame": {
-    "x": 166,
-    "y": 308,
-    "w": 13,
-    "h": 16
+    "x": 44,
+    "y": 170,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-4-walk 5": {
    "frame": {
-    "x": 179,
-    "y": 308,
-    "w": 13,
-    "h": 16
+    "x": 55,
+    "y": 170,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-6-idle 0": {
    "frame": {
-    "x": 211,
-    "y": 372,
-    "w": 13,
-    "h": 15
+    "x": 203,
+    "y": 237,
+    "w": 11,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-sturdy-6-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 324,
-    "w": 13,
-    "h": 16
+    "x": 66,
+    "y": 170,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-6-walk 1": {
    "frame": {
-    "x": 13,
-    "y": 324,
-    "w": 13,
-    "h": 16
+    "x": 77,
+    "y": 170,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-6-walk 2": {
    "frame": {
-    "x": 26,
-    "y": 324,
-    "w": 13,
-    "h": 16
+    "x": 88,
+    "y": 170,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-6-walk 3": {
    "frame": {
-    "x": 39,
-    "y": 324,
-    "w": 13,
-    "h": 16
+    "x": 99,
+    "y": 170,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-6-walk 4": {
    "frame": {
-    "x": 52,
-    "y": 324,
-    "w": 13,
-    "h": 16
+    "x": 110,
+    "y": 170,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-6-walk 5": {
    "frame": {
-    "x": 65,
-    "y": 324,
-    "w": 13,
-    "h": 16
+    "x": 121,
+    "y": 170,
+    "w": 11,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-sturdy-7-idle 0": {
    "frame": {
-    "x": 224,
-    "y": 372,
-    "w": 8,
-    "h": 15
+    "x": 5,
+    "y": 337,
+    "w": 5,
+    "h": 1
    },
    "duration": 100
   },
   "legsMask-sturdy-7-walk 0": {
    "frame": {
-    "x": 78,
-    "y": 324,
-    "w": 17,
-    "h": 16
+    "x": 0,
+    "y": 250,
+    "w": 14,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-sturdy-7-walk 1": {
    "frame": {
-    "x": 95,
-    "y": 324,
-    "w": 17,
-    "h": 16
+    "x": 14,
+    "y": 250,
+    "w": 14,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-sturdy-7-walk 2": {
    "frame": {
-    "x": 112,
-    "y": 324,
-    "w": 17,
-    "h": 16
+    "x": 28,
+    "y": 250,
+    "w": 14,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-sturdy-7-walk 3": {
    "frame": {
-    "x": 129,
-    "y": 324,
-    "w": 17,
-    "h": 16
+    "x": 42,
+    "y": 250,
+    "w": 14,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-sturdy-7-walk 4": {
    "frame": {
-    "x": 146,
-    "y": 324,
-    "w": 17,
-    "h": 16
+    "x": 56,
+    "y": 250,
+    "w": 14,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-sturdy-7-walk 5": {
    "frame": {
-    "x": 163,
-    "y": 324,
-    "w": 17,
-    "h": 16
+    "x": 70,
+    "y": 250,
+    "w": 14,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-thin-0-walk 0": {
    "frame": {
-    "x": 0,
-    "y": 340,
-    "w": 17,
-    "h": 16
+    "x": 132,
+    "y": 170,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-0-walk 1": {
    "frame": {
-    "x": 17,
-    "y": 340,
-    "w": 17,
-    "h": 16
+    "x": 147,
+    "y": 170,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-0-walk 2": {
    "frame": {
-    "x": 34,
-    "y": 340,
-    "w": 17,
-    "h": 16
+    "x": 162,
+    "y": 170,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-0-walk 3": {
    "frame": {
-    "x": 51,
-    "y": 340,
-    "w": 17,
-    "h": 16
+    "x": 177,
+    "y": 170,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-0-walk 4": {
    "frame": {
-    "x": 68,
-    "y": 340,
-    "w": 17,
-    "h": 16
+    "x": 192,
+    "y": 170,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-0-walk 5": {
    "frame": {
-    "x": 85,
-    "y": 340,
-    "w": 17,
-    "h": 16
+    "x": 207,
+    "y": 170,
+    "w": 15,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-3-walk 0": {
    "frame": {
-    "x": 102,
-    "y": 340,
-    "w": 17,
-    "h": 16
+    "x": 84,
+    "y": 250,
+    "w": 15,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-thin-3-walk 1": {
    "frame": {
-    "x": 119,
-    "y": 340,
-    "w": 17,
-    "h": 16
+    "x": 99,
+    "y": 250,
+    "w": 15,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-thin-3-walk 2": {
    "frame": {
-    "x": 136,
-    "y": 340,
-    "w": 17,
-    "h": 16
+    "x": 114,
+    "y": 250,
+    "w": 15,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-thin-3-walk 3": {
    "frame": {
-    "x": 153,
-    "y": 340,
-    "w": 17,
-    "h": 16
+    "x": 129,
+    "y": 250,
+    "w": 15,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-thin-3-walk 4": {
    "frame": {
-    "x": 170,
-    "y": 340,
-    "w": 17,
-    "h": 16
+    "x": 144,
+    "y": 250,
+    "w": 15,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-thin-3-walk 5": {
    "frame": {
-    "x": 187,
-    "y": 340,
-    "w": 17,
-    "h": 16
+    "x": 159,
+    "y": 250,
+    "w": 15,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-thin-4-walk 0": {
    "frame": {
     "x": 0,
-    "y": 356,
-    "w": 9,
-    "h": 16
+    "y": 184,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-4-walk 1": {
    "frame": {
-    "x": 9,
-    "y": 356,
-    "w": 9,
-    "h": 16
+    "x": 7,
+    "y": 184,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-4-walk 2": {
    "frame": {
-    "x": 18,
-    "y": 356,
-    "w": 9,
-    "h": 16
+    "x": 14,
+    "y": 184,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-4-walk 3": {
    "frame": {
-    "x": 27,
-    "y": 356,
-    "w": 9,
-    "h": 16
+    "x": 21,
+    "y": 184,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-4-walk 4": {
    "frame": {
-    "x": 36,
-    "y": 356,
-    "w": 9,
-    "h": 16
+    "x": 28,
+    "y": 184,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-4-walk 5": {
    "frame": {
-    "x": 45,
-    "y": 356,
-    "w": 9,
-    "h": 16
+    "x": 35,
+    "y": 184,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-6-walk 0": {
    "frame": {
-    "x": 54,
-    "y": 356,
-    "w": 9,
-    "h": 16
+    "x": 42,
+    "y": 184,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-6-walk 1": {
    "frame": {
-    "x": 63,
-    "y": 356,
-    "w": 9,
-    "h": 16
+    "x": 49,
+    "y": 184,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-6-walk 2": {
    "frame": {
-    "x": 72,
-    "y": 356,
-    "w": 9,
-    "h": 16
+    "x": 56,
+    "y": 184,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-6-walk 3": {
    "frame": {
-    "x": 81,
-    "y": 356,
-    "w": 9,
-    "h": 16
+    "x": 63,
+    "y": 184,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-6-walk 4": {
    "frame": {
-    "x": 90,
-    "y": 356,
-    "w": 9,
-    "h": 16
+    "x": 70,
+    "y": 184,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-6-walk 5": {
    "frame": {
-    "x": 99,
-    "y": 356,
-    "w": 9,
-    "h": 16
+    "x": 77,
+    "y": 184,
+    "w": 7,
+    "h": 14
    },
    "duration": 100
   },
   "legsMask-thin-7-walk 0": {
    "frame": {
-    "x": 108,
-    "y": 356,
-    "w": 14,
-    "h": 16
+    "x": 174,
+    "y": 250,
+    "w": 12,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-thin-7-walk 1": {
    "frame": {
-    "x": 122,
-    "y": 356,
-    "w": 14,
-    "h": 16
+    "x": 186,
+    "y": 250,
+    "w": 12,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-thin-7-walk 2": {
    "frame": {
-    "x": 136,
-    "y": 356,
-    "w": 14,
-    "h": 16
+    "x": 198,
+    "y": 250,
+    "w": 12,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-thin-7-walk 3": {
    "frame": {
-    "x": 150,
-    "y": 356,
-    "w": 14,
-    "h": 16
+    "x": 210,
+    "y": 250,
+    "w": 12,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-thin-7-walk 4": {
    "frame": {
-    "x": 164,
-    "y": 356,
-    "w": 14,
-    "h": 16
+    "x": 222,
+    "y": 250,
+    "w": 12,
+    "h": 13
    },
    "duration": 100
   },
   "legsMask-thin-7-walk 5": {
    "frame": {
-    "x": 178,
-    "y": 356,
-    "w": 14,
-    "h": 16
+    "x": 234,
+    "y": 250,
+    "w": 12,
+    "h": 13
    },
    "duration": 100
   },
   "nose-long-0 0": {
    "frame": {
-    "x": 186,
-    "y": 471,
+    "x": 238,
+    "y": 325,
     "w": 4,
     "h": 2
    },
@@ -3701,8 +3701,8 @@
   },
   "nose-long-4 0": {
    "frame": {
-    "x": 190,
-    "y": 471,
+    "x": 242,
+    "y": 325,
     "w": 3,
     "h": 2
    },
@@ -3710,8 +3710,8 @@
   },
   "nose-long-7 0": {
    "frame": {
-    "x": 193,
-    "y": 471,
+    "x": 245,
+    "y": 325,
     "w": 3,
     "h": 2
    },
@@ -3719,8 +3719,8 @@
   },
   "nose-small-0 0": {
    "frame": {
-    "x": 196,
-    "y": 471,
+    "x": 248,
+    "y": 325,
     "w": 1,
     "h": 2
    },
@@ -3728,8 +3728,8 @@
   },
   "nose-small-3 0": {
    "frame": {
-    "x": 174,
-    "y": 471,
+    "x": 220,
+    "y": 325,
     "w": 5,
     "h": 5
    },
@@ -3737,8 +3737,8 @@
   },
   "nose-small-4 0": {
    "frame": {
-    "x": 200,
-    "y": 471,
+    "x": 10,
+    "y": 337,
     "w": 1,
     "h": 1
    },
@@ -3746,8 +3746,8 @@
   },
   "nose-small-6 0": {
    "frame": {
-    "x": 197,
-    "y": 471,
+    "x": 249,
+    "y": 325,
     "w": 1,
     "h": 2
    },
@@ -3755,8 +3755,8 @@
   },
   "nose-small-7 0": {
    "frame": {
-    "x": 198,
-    "y": 471,
+    "x": 250,
+    "y": 325,
     "w": 2,
     "h": 2
    },
@@ -3764,8 +3764,8 @@
   },
   "nose-thick-0 0": {
    "frame": {
-    "x": 179,
-    "y": 471,
+    "x": 225,
+    "y": 325,
     "w": 2,
     "h": 3
    },
@@ -3773,8 +3773,8 @@
   },
   "nose-thick-4 0": {
    "frame": {
-    "x": 181,
-    "y": 471,
+    "x": 227,
+    "y": 325,
     "w": 3,
     "h": 3
    },
@@ -3782,8 +3782,8 @@
   },
   "nose-thick-7 0": {
    "frame": {
-    "x": 184,
-    "y": 471,
+    "x": 230,
+    "y": 325,
     "w": 2,
     "h": 3
    },
@@ -3791,8 +3791,8 @@
   },
   "torso-slim-f-0 0": {
    "frame": {
-    "x": 150,
-    "y": 457,
+    "x": 246,
+    "y": 250,
     "w": 10,
     "h": 13
    },
@@ -3800,8 +3800,8 @@
   },
   "torso-slim-f-3 0": {
    "frame": {
-    "x": 160,
-    "y": 457,
+    "x": 0,
+    "y": 263,
     "w": 9,
     "h": 13
    },
@@ -3809,8 +3809,8 @@
   },
   "torso-slim-f-4 0": {
    "frame": {
-    "x": 169,
-    "y": 457,
+    "x": 9,
+    "y": 263,
     "w": 11,
     "h": 13
    },
@@ -3818,8 +3818,8 @@
   },
   "torso-slim-f-6 0": {
    "frame": {
-    "x": 180,
-    "y": 457,
+    "x": 20,
+    "y": 263,
     "w": 11,
     "h": 13
    },
@@ -3827,8 +3827,8 @@
   },
   "torso-slim-f-7 0": {
    "frame": {
-    "x": 191,
-    "y": 457,
+    "x": 31,
+    "y": 263,
     "w": 8,
     "h": 13
    },
@@ -3836,8 +3836,8 @@
   },
   "torso-slim-m-0 0": {
    "frame": {
-    "x": 199,
-    "y": 457,
+    "x": 39,
+    "y": 263,
     "w": 7,
     "h": 13
    },
@@ -3845,8 +3845,8 @@
   },
   "torso-slim-m-3 0": {
    "frame": {
-    "x": 206,
-    "y": 457,
+    "x": 46,
+    "y": 263,
     "w": 7,
     "h": 13
    },
@@ -3854,8 +3854,8 @@
   },
   "torso-slim-m-4 0": {
    "frame": {
-    "x": 213,
-    "y": 457,
+    "x": 53,
+    "y": 263,
     "w": 9,
     "h": 13
    },
@@ -3863,8 +3863,8 @@
   },
   "torso-slim-m-6 0": {
    "frame": {
-    "x": 222,
-    "y": 457,
+    "x": 62,
+    "y": 263,
     "w": 9,
     "h": 13
    },
@@ -3872,8 +3872,8 @@
   },
   "torso-slim-m-7 0": {
    "frame": {
-    "x": 231,
-    "y": 457,
+    "x": 71,
+    "y": 263,
     "w": 7,
     "h": 13
    },
@@ -3881,8 +3881,8 @@
   },
   "torso-sturdy-f-0 0": {
    "frame": {
-    "x": 238,
-    "y": 457,
+    "x": 78,
+    "y": 263,
     "w": 11,
     "h": 13
    },
@@ -3890,8 +3890,8 @@
   },
   "torso-sturdy-f-3 0": {
    "frame": {
-    "x": 0,
-    "y": 471,
+    "x": 89,
+    "y": 263,
     "w": 11,
     "h": 13
    },
@@ -3899,8 +3899,8 @@
   },
   "torso-sturdy-f-4 0": {
    "frame": {
-    "x": 11,
-    "y": 471,
+    "x": 100,
+    "y": 263,
     "w": 13,
     "h": 13
    },
@@ -3908,8 +3908,8 @@
   },
   "torso-sturdy-f-6 0": {
    "frame": {
-    "x": 24,
-    "y": 471,
+    "x": 113,
+    "y": 263,
     "w": 13,
     "h": 13
    },
@@ -3917,8 +3917,8 @@
   },
   "torso-sturdy-f-7 0": {
    "frame": {
-    "x": 37,
-    "y": 471,
+    "x": 126,
+    "y": 263,
     "w": 10,
     "h": 13
    },
@@ -3926,8 +3926,8 @@
   },
   "torso-sturdy-m-0 0": {
    "frame": {
-    "x": 47,
-    "y": 471,
+    "x": 136,
+    "y": 263,
     "w": 11,
     "h": 13
    },
@@ -3935,8 +3935,8 @@
   },
   "torso-sturdy-m-3 0": {
    "frame": {
-    "x": 58,
-    "y": 471,
+    "x": 147,
+    "y": 263,
     "w": 11,
     "h": 13
    },
@@ -3944,8 +3944,8 @@
   },
   "torso-sturdy-m-4 0": {
    "frame": {
-    "x": 69,
-    "y": 471,
+    "x": 158,
+    "y": 263,
     "w": 13,
     "h": 13
    },
@@ -3953,8 +3953,8 @@
   },
   "torso-sturdy-m-6 0": {
    "frame": {
-    "x": 82,
-    "y": 471,
+    "x": 171,
+    "y": 263,
     "w": 13,
     "h": 13
    },
@@ -3962,8 +3962,8 @@
   },
   "torso-sturdy-m-7 0": {
    "frame": {
-    "x": 95,
-    "y": 471,
+    "x": 184,
+    "y": 263,
     "w": 9,
     "h": 13
    },
@@ -3971,8 +3971,8 @@
   },
   "torso-thin-f-0 0": {
    "frame": {
-    "x": 104,
-    "y": 471,
+    "x": 193,
+    "y": 263,
     "w": 7,
     "h": 13
    },
@@ -3980,8 +3980,8 @@
   },
   "torso-thin-f-3 0": {
    "frame": {
-    "x": 111,
-    "y": 471,
+    "x": 200,
+    "y": 263,
     "w": 7,
     "h": 13
    },
@@ -3989,8 +3989,8 @@
   },
   "torso-thin-f-4 0": {
    "frame": {
-    "x": 118,
-    "y": 471,
+    "x": 207,
+    "y": 263,
     "w": 7,
     "h": 13
    },
@@ -3998,8 +3998,8 @@
   },
   "torso-thin-f-6 0": {
    "frame": {
-    "x": 125,
-    "y": 471,
+    "x": 214,
+    "y": 263,
     "w": 7,
     "h": 13
    },
@@ -4007,8 +4007,8 @@
   },
   "torso-thin-f-7 0": {
    "frame": {
-    "x": 132,
-    "y": 471,
+    "x": 221,
+    "y": 263,
     "w": 7,
     "h": 13
    },
@@ -4016,8 +4016,8 @@
   },
   "torso-thin-m-0 0": {
    "frame": {
-    "x": 139,
-    "y": 471,
+    "x": 228,
+    "y": 263,
     "w": 7,
     "h": 13
    },
@@ -4025,8 +4025,8 @@
   },
   "torso-thin-m-3 0": {
    "frame": {
-    "x": 146,
-    "y": 471,
+    "x": 235,
+    "y": 263,
     "w": 7,
     "h": 13
    },
@@ -4034,8 +4034,8 @@
   },
   "torso-thin-m-4 0": {
    "frame": {
-    "x": 153,
-    "y": 471,
+    "x": 242,
+    "y": 263,
     "w": 7,
     "h": 13
    },
@@ -4043,8 +4043,8 @@
   },
   "torso-thin-m-6 0": {
    "frame": {
-    "x": 160,
-    "y": 471,
+    "x": 249,
+    "y": 263,
     "w": 7,
     "h": 13
    },
@@ -4052,8 +4052,8 @@
   },
   "torso-thin-m-7 0": {
    "frame": {
-    "x": 167,
-    "y": 471,
+    "x": 0,
+    "y": 276,
     "w": 7,
     "h": 13
    },
@@ -4066,8 +4066,8 @@
   "image": "body-parts.png",
   "format": "I8",
   "size": {
-   "w": 252,
-   "h": 484
+   "w": 256,
+   "h": 338
   },
   "palette": "game",
   "frameTags": [
@@ -4980,6 +4980,706 @@
   ],
   "slices": [
    {
+    "name": "arms-slim-0-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-slim-0-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-slim-3-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-slim-3-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-slim-4-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-slim-4-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-slim-6-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-slim-6-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-slim-7-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 1,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-slim-7-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-sturdy-0-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-sturdy-0-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-sturdy-3-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-sturdy-3-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-sturdy-4-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-sturdy-4-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-sturdy-6-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-sturdy-6-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-sturdy-7-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 1,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-sturdy-7-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-thin-0-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-thin-3-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-thin-4-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-thin-6-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "arms-thin-7-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-slim-0-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -3,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-slim-0-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 1,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-slim-3-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-slim-3-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 9,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-slim-4-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-slim-4-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-slim-6-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-slim-6-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-slim-7-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 1,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-slim-7-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-sturdy-0-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -4,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-sturdy-0-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 0,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-sturdy-3-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-sturdy-3-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 10,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-sturdy-4-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-sturdy-4-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-sturdy-6-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-sturdy-6-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-sturdy-7-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 1,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-sturdy-7-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-thin-0-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 2,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-thin-3-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-thin-4-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-thin-6-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "armsMask-thin-7-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
     "name": "head-round-0/foot",
     "keys": [
      {
@@ -5107,6 +5807,706 @@
    },
    {
     "name": "head-thin-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-slim-0-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-slim-0-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-slim-3-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-slim-3-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-slim-4-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-slim-4-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-slim-6-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-slim-6-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-slim-7-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 3,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-slim-7-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-sturdy-0-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-sturdy-0-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-sturdy-3-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-sturdy-3-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-sturdy-4-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-sturdy-4-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-sturdy-6-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-sturdy-6-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-sturdy-7-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 3,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-sturdy-7-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-thin-0-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-thin-3-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-thin-4-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 3,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-thin-6-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 3,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legs-thin-7-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 6,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-slim-0-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 1,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-slim-0-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-slim-3-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-slim-3-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-slim-4-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-slim-4-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-slim-6-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-slim-6-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 4,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-slim-7-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 3,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-slim-7-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-sturdy-0-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 1,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-sturdy-0-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-sturdy-3-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-sturdy-3-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 8,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-sturdy-4-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-sturdy-4-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-sturdy-6-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-sturdy-6-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 5,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-sturdy-7-idle/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 3,
+       "y": 6,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-sturdy-7-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-thin-0-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-thin-3-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 7,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-thin-4-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 3,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-thin-6-walk/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": 3,
+       "y": 7,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "legsMask-thin-7-walk/foot",
     "keys": [
      {
       "frame": 0,
@@ -5690,300 +7090,308 @@
    "arms-slim-0-idle": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 21,
+     "x": 11,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-slim-0-walk": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 21,
+     "x": 10,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-slim-3-idle": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 21,
+     "x": 11,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-slim-3-walk": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 20,
+     "x": 10,
+     "y": 21,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-slim-4-idle": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 22,
+     "x": 10,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-slim-4-walk": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 22,
+     "x": 10,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-slim-6-idle": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 22,
+     "x": 10,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-slim-6-walk": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 22,
+     "x": 10,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-slim-7-idle": {
     "fps": 0,
     "data": {
-     "x": 14,
-     "y": 21,
+     "x": 15,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-slim-7-walk": {
     "fps": 0,
     "data": {
-     "x": 12,
-     "y": 20,
+     "x": 13,
+     "y": 21,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-sturdy-0-idle": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 21,
+     "x": 10,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-sturdy-0-walk": {
     "fps": 0,
     "data": {
-     "x": 8,
-     "y": 21,
+     "x": 9,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-sturdy-3-idle": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 21,
+     "x": 10,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-sturdy-3-walk": {
     "fps": 0,
     "data": {
-     "x": 8,
-     "y": 20,
+     "x": 9,
+     "y": 21,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-sturdy-4-idle": {
     "fps": 0,
     "data": {
-     "x": 7,
-     "y": 22,
+     "x": 8,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-sturdy-4-walk": {
     "fps": 0,
     "data": {
-     "x": 7,
-     "y": 22,
+     "x": 8,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-sturdy-6-idle": {
     "fps": 0,
     "data": {
-     "x": 7,
-     "y": 22,
+     "x": 8,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-sturdy-6-walk": {
     "fps": 0,
     "data": {
-     "x": 7,
-     "y": 22,
+     "x": 8,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-sturdy-7-idle": {
     "fps": 0,
     "data": {
-     "x": 14,
-     "y": 21,
+     "x": 15,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-sturdy-7-walk": {
     "fps": 0,
     "data": {
-     "x": 12,
-     "y": 20,
+     "x": 13,
+     "y": 21,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-thin-0-walk": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 21,
+     "x": 11,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-thin-3-walk": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 21,
+     "x": 11,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-thin-4-walk": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 22,
+     "x": 12,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-thin-6-walk": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 22,
+     "x": 12,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "arms-thin-7-walk": {
     "fps": 0,
     "data": {
-     "x": 12,
-     "y": 21,
+     "x": 13,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-slim-0-idle": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 21,
+     "x": 19,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-slim-0-walk": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 21,
+     "x": 18,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-slim-3-idle": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 21,
+     "x": 11,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-slim-3-walk": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 20,
+     "x": 10,
+     "y": 21,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-slim-4-idle": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 22,
+     "x": 10,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-slim-4-walk": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 22,
+     "x": 10,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-slim-6-idle": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 22,
+     "x": 10,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-slim-6-walk": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 22,
+     "x": 10,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-slim-7-idle": {
     "fps": 0,
     "data": {
-     "x": 14,
-     "y": 21,
+     "x": 15,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-slim-7-walk": {
     "fps": 0,
     "data": {
-     "x": 12,
-     "y": 20,
+     "x": 13,
+     "y": 21,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-sturdy-0-idle": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 21,
+     "x": 20,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-sturdy-0-walk": {
     "fps": 0,
     "data": {
-     "x": 8,
-     "y": 21,
+     "x": 19,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-sturdy-3-idle": {
+    "fps": 0,
+    "data": {
+     "x": 10,
+     "y": 22,
+     "parts": "upperArm,forearm,hand,thumb"
+    }
+   },
+   "armsMask-sturdy-3-walk": {
     "fps": 0,
     "data": {
      "x": 9,
@@ -5991,99 +7399,91 @@
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
-   "armsMask-sturdy-3-walk": {
-    "fps": 0,
-    "data": {
-     "x": 8,
-     "y": 20,
-     "parts": "upperArm,forearm,hand,thumb"
-    }
-   },
    "armsMask-sturdy-4-idle": {
     "fps": 0,
     "data": {
-     "x": 7,
-     "y": 22,
+     "x": 8,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-sturdy-4-walk": {
     "fps": 0,
     "data": {
-     "x": 7,
-     "y": 22,
+     "x": 8,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-sturdy-6-idle": {
     "fps": 0,
     "data": {
-     "x": 7,
-     "y": 22,
+     "x": 8,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-sturdy-6-walk": {
     "fps": 0,
     "data": {
-     "x": 7,
-     "y": 22,
+     "x": 8,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-sturdy-7-idle": {
     "fps": 0,
     "data": {
-     "x": 14,
-     "y": 21,
+     "x": 15,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-sturdy-7-walk": {
     "fps": 0,
     "data": {
-     "x": 12,
-     "y": 20,
+     "x": 13,
+     "y": 21,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-thin-0-walk": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 21,
+     "x": 17,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-thin-3-walk": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 21,
+     "x": 11,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-thin-4-walk": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 22,
+     "x": 12,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-thin-6-walk": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 22,
+     "x": 12,
+     "y": 23,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
    "armsMask-thin-7-walk": {
     "fps": 0,
     "data": {
-     "x": 12,
-     "y": 21,
+     "x": 13,
+     "y": 22,
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
@@ -6170,400 +7570,400 @@
    "legs-slim-0-idle": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 12,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-slim-0-walk": {
     "fps": 0,
     "data": {
-     "x": 8,
-     "y": 31,
+     "x": 9,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-slim-3-idle": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 12,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-slim-3-walk": {
     "fps": 0,
     "data": {
-     "x": 8,
-     "y": 31,
+     "x": 9,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-slim-4-idle": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 12,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-slim-4-walk": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 12,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-slim-6-idle": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 12,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-slim-6-walk": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 12,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-slim-7-idle": {
     "fps": 0,
     "data": {
-     "x": 13,
-     "y": 31,
+     "x": 14,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-slim-7-walk": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 31,
+     "x": 10,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-sturdy-0-idle": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 12,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-sturdy-0-walk": {
     "fps": 0,
     "data": {
-     "x": 8,
-     "y": 31,
+     "x": 9,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-sturdy-3-idle": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 12,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-sturdy-3-walk": {
     "fps": 0,
     "data": {
-     "x": 8,
-     "y": 31,
+     "x": 9,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-sturdy-4-idle": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 31,
+     "x": 11,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-sturdy-4-walk": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 31,
+     "x": 11,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-sturdy-6-idle": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 31,
+     "x": 11,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-sturdy-6-walk": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 31,
+     "x": 11,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-sturdy-7-idle": {
     "fps": 0,
     "data": {
-     "x": 13,
-     "y": 31,
+     "x": 14,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-sturdy-7-walk": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 31,
+     "x": 10,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-thin-0-walk": {
     "fps": 0,
     "data": {
-     "x": 8,
-     "y": 31,
+     "x": 9,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-thin-3-walk": {
     "fps": 0,
     "data": {
-     "x": 8,
-     "y": 31,
+     "x": 9,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-thin-4-walk": {
     "fps": 0,
     "data": {
-     "x": 12,
-     "y": 31,
+     "x": 13,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-thin-6-walk": {
     "fps": 0,
     "data": {
-     "x": 12,
-     "y": 31,
+     "x": 13,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legs-thin-7-walk": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 31,
+     "x": 11,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-slim-0-idle": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 16,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-slim-0-walk": {
     "fps": 0,
     "data": {
-     "x": 8,
-     "y": 31,
+     "x": 9,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-slim-3-idle": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 12,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-slim-3-walk": {
     "fps": 0,
     "data": {
-     "x": 8,
-     "y": 31,
+     "x": 9,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-slim-4-idle": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 12,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-slim-4-walk": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 12,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-slim-6-idle": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 12,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-slim-6-walk": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 12,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-slim-7-idle": {
     "fps": 0,
     "data": {
-     "x": 13,
-     "y": 31,
+     "x": 14,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-slim-7-walk": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 31,
+     "x": 10,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-sturdy-0-idle": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 16,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-sturdy-0-walk": {
     "fps": 0,
     "data": {
-     "x": 8,
-     "y": 31,
+     "x": 9,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-sturdy-3-idle": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 31,
+     "x": 12,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-sturdy-3-walk": {
     "fps": 0,
     "data": {
-     "x": 8,
-     "y": 31,
+     "x": 9,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-sturdy-4-idle": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 31,
+     "x": 11,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-sturdy-4-walk": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 31,
+     "x": 11,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-sturdy-6-idle": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 31,
+     "x": 11,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-sturdy-6-walk": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 31,
+     "x": 11,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-sturdy-7-idle": {
     "fps": 0,
     "data": {
-     "x": 13,
-     "y": 31,
+     "x": 14,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-sturdy-7-walk": {
     "fps": 0,
     "data": {
-     "x": 9,
-     "y": 31,
+     "x": 10,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-thin-0-walk": {
     "fps": 0,
     "data": {
-     "x": 8,
-     "y": 31,
+     "x": 9,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-thin-3-walk": {
     "fps": 0,
     "data": {
-     "x": 8,
-     "y": 31,
+     "x": 9,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-thin-4-walk": {
     "fps": 0,
     "data": {
-     "x": 12,
-     "y": 31,
+     "x": 13,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-thin-6-walk": {
     "fps": 0,
     "data": {
-     "x": 12,
-     "y": 31,
+     "x": 13,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },
    "legsMask-thin-7-walk": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 31,
+     "x": 11,
+     "y": 32,
      "parts": "thigh,shin,foot"
     }
    },

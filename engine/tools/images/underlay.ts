@@ -4,7 +4,7 @@
 import { footOf, framed, picture, sheet, type Img, type Rect } from '../../engine/core/images.ts';
 import { BODY_WINDOW, drawCharacter, FACING_VIEWS, HEAD_FRAME, SPRITE_H, SPRITE_W, type Facing, type Item, type Look } from '../../engine/core/puppet.ts';
 
-import { DEFAULT_TYPE, drawBody, SPRITE_PIECES, SPRITES, spriteTopLeft, typeLook, type BodyType } from '../../engine/character/body-sprites.ts';
+import { bakedAt, DEFAULT_TYPE, drawBody, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { baseLook, FACE_REGIONS, HEAD_SHAPES, headItemFor, headRows, viewsFor, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
 import { hexOf, PALETTE, type Cell, type PaletteKey } from '../../engine/core/palette.ts';
@@ -24,6 +24,22 @@ import { layersOf, PARTS_FILE } from '../../engine/character/parts.ts';
 
 /** A line over the canvas, in image pixels of one frame. */
 export interface Guide { x0: number; y0: number; x1: number; y1: number; color: string }
+/**
+ * The rig's joints of a limb sprite (`legs-sturdy-0-walk`, or its mask) at a frame, as bones between them in image pixels:
+ * shoulder, elbow and wrist or hip, knee and ankle, the left limb blue and the right orange. Null for other images.
+ */
+export function bonesOf(sheet: string, img: Img): ((frame: number) => Guide[]) | null {
+  const m = sheet === SPRITES ? img.name.match(/^(arms|legs)(?:Mask)?-([a-z]+)-(\d)-([a-z]+)$/) : null;
+  const clip = m && Object.keys(AUTHORED).find((k) => k.toLowerCase() === m[4]);
+  if (!m || !clip) return null;
+  const kind = m[1] === 'arms' ? 'arm' : 'leg', at = spriteAt(img), ox = BODY_WINDOW.x + at.x + 0.5, oy = BODY_WINDOW.y + at.y + 0.5;
+  return (frame) => (['L', 'R'] as const).flatMap((side) => {
+    const js = bakedAt({ ...DEFAULT_TYPE, build: m[2] }, Number(m[3]) as Facing, clip, frame)?.j?.[`${kind}${side}`];
+    const color = side === 'L' ? '#3a7bd5' : '#e07a2e';
+    return js ? [0, 1].map((i) => ({ x0: js[i][0] - ox, y0: js[i][1] - oy, x1: js[i + 1][0] - ox, y1: js[i + 1][1] - oy, color })) : [];
+  });
+}
+
 /** The onion skin of a frame, drawn with its left edge at x (`alpha`: how strongly), and lines over every frame. */
 export interface Underlay { draw?: (ctx: CanvasRenderingContext2D, x: number, frame: number) => void; alpha?: number; guides?: Guide[] }
 
