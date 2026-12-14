@@ -187,3 +187,12 @@ export const AUTHORED: Record<string, Clip> = {
   climb: { name: 'Climb', rate: 6, frames: [...climbHalf, ...climbHalf.map(mirrored)].map(buildPose) },
   look: { name: 'Look around', rate: 3, frames: LOOK_STEPS.map(([pose]) => pose), faces: LOOK_STEPS.map(([, face]) => face) },
 };
+
+/** A clip's pose at frame `n`, between two frames where `n` has a fraction: every joint blended towards the next, looping. */
+export function poseAt(clip: Clip, n: number): Pose {
+  const fs = clip.frames, i = Math.floor(n), k = n - i, a = fs[i % fs.length];
+  if (!k) return a;
+  const b = fs[(i + 1) % fs.length], out: Record<string, unknown> = { ...(k < 0.5 ? a : b) };
+  for (const [key, v] of Object.entries(a)) if (Array.isArray(v)) out[key] = v.map((x: number, c: number) => x + (((b as unknown as Record<string, number[]>)[key][c]) - x) * k);
+  return out as unknown as Pose;
+}

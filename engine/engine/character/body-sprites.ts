@@ -8,6 +8,7 @@ import { AUTHORED, STAND } from '../core/poses.ts';
 import { DEFAULT_FACE, facesFor, headFor, viewsFor, type HeadShape, type NOSES } from './base.ts';
 import { hexOf, PALETTE, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
 import { BODY_PARTS, type BodyPart, type BodyPicture, type BodyShape } from './primitives.ts';
+import { facingOn, laidLimb, RIG_PIECES, rigPieceName, rigPieceOf, wrapAngle, type Px } from './bone-rig.ts';
 
 /** A puppet's body type: build, frame, head shape and nose. The body workshop paints a sprite set per type. */
 export interface BodyType { build: string; frame: 'm' | 'f'; head: HeadShape; nose: (typeof NOSES)[number] }
@@ -87,6 +88,16 @@ export function layerOrder(o: string): Piece[] {
     out.push(sprite(p.id));
     if (c === 't') out.push(sprite('legs'), ...(armsAfterHead ? [] : [sprite('arms')]));
     if (c === 'h' && armsAfterHead) out.push(sprite('arms'));
+  }
+  return out;
+}
+
+/** The rig's pieces back to front for a baked order, each limb's lower piece right after its upper one where the order has it before. */
+function rigOrder(o: string): Piece[] {
+  const out = [...o].map(pieceOfLetter);
+  for (const up of out.filter((p) => p.side && rigPieceOf(p.id)?.from === 0)) {
+    const low = out.find((q) => q !== up && q.group === up.group && q.side === up.side)!;
+    if (out.indexOf(low) < out.indexOf(up)) { out.splice(out.indexOf(low), 1); out.splice(out.indexOf(up) + 1, 0, low); }
   }
   return out;
 }
@@ -178,7 +189,15 @@ export async function saveRig(next: Rig): Promise<boolean> {
 /** The baked frame `n` of `clip` for a body type's build in a drawn view, or undefined where the rig has none. */
 export function bakedAt(t: BodyType, view: Facing, clip: string, n: number): Baked | undefined {
   const frames = rigOf().baked[t.build]?.[view]?.clips[clip];
-  return frames?.[n % frames.length];
+  if (!frames) return undefined;
+  const L = frames.length, i = Math.floor(n), k = n - i, a = frames[((i % L) + L) % L];
+  if (!k) return a;
+  // Between two frames (the rig's in-betweens): bones blended towards the next, looping, in the nearer frame's order.
+  const b = frames[(((i + 1) % L) + L) % L], mix = (p: [number, number], q: [number, number]): [number, number] => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
+  const j = a.j && b.j ? Object.fromEntries(Object.entries(a.j).map(([l, js]) => [l, js.map((p, x) => mix(p, b.j![l as Limb]![x]))])) : a.j;
+  // Head and pelvis move together by whole pixels from the nearer frame, so the head never parts from the torso by rounding.
+  const near = k < 0.5 ? a : b, d = mix(a.p, b.p).map((v, x) => Math.round(v - near.p[x]));
+  return { o: near.o, h: [near.h[0] + d[0], near.h[1] + d[1]], p: [near.p[0] + d[0], near.p[1] + d[1]], ...(j && { j }) };
 }
 const standOf = (t: BodyType, view: Facing) => rigOf().baked[t.build]?.[view]?.stand;
 
@@ -263,6 +282,9 @@ export function mirrored(p: BodyPicture): BodyPicture {
 /** Whether characters are drawn from the body sprites: `?sprites` in the page's address, or the wardrobe's switch. Off by default while they are painted. */
 export let spriteBodies = typeof location !== 'undefined' && new URLSearchParams(location.search).has('sprites');
 export const setSpriteBodies = (on: boolean) => void (spriteBodies = on);
+/** Whether sprite bodies lay their limbs from rig pieces on bones (bone-rig.ts) instead of limb sprites per frame: `?rig`, or the body workshop's switch. */
+export let rigBodies = typeof location !== 'undefined' && new URLSearchParams(location.search).has('rig');
+export const setRigBodies = (on: boolean) => void (rigBodies = on);
 
 const fromSheet = (name: string): Img | undefined => sheet(SPRITES).images[name];
 /** A look's body type (its head shape and nose from `kind`), or null for a skeleton. */
@@ -336,15 +358,24 @@ function clothOn(items: Item[], layer: Piece, frame: Baked): ((x: number, y: num
  * The image editor passes its own `find`.
  */
 export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOptions = {}, clip = 'idle', n = 0,
-  { find = fromSheet, on = spriteBodies }: { find?: (name: string) => Img | undefined; on?: boolean } = {}): Sprite {
+  { find = fromSheet, on = spriteBodies, rig = rigBodies, bones }: {
+    find?: (name: string) => Img | undefined; on?: boolean; rig?: boolean;
+    /**
+     * Filled per limb (`armL`) with its pieces' bones as the rig laid them, upper, lower and hand or foot, each through the middle
+     * of its painted pixels (bone-rig.ts pieceBone), in the drawn view's sprite pixels (before mirroring).
+     */
+    bones?: Partial<Record<Limb, [[number, number], [number, number]][]>>;
+  } = {}): Sprite {
   // Lying, the sprite body is drawn standing (the idle's first frame, as lying clips are not baked) and laid down, underwear and all.
-  if (on && pose.lie && typeOfLook(look)) return lying(look, pose, facing, options, (l, p, f) => drawBody(l, p, f, options, 'idle', 0, { find, on }));
+  if (on && pose.lie && typeOfLook(look)) return lying(look, pose, facing, options, (l, p, f) => drawBody(l, p, f, options, 'idle', 0, { find, on, rig }));
   const t = on ? typeOfLook(look) : null;
   const { drawn: view, mirror } = FACING_VIEWS[facing];
   const frame = t ? bakedAt(t, view, clip, n) : undefined;
   // A clip without limb sprites of its own borrows another's (the run the walk's), moved with the pelvis frame by frame.
   const borrowed = t && frame && LIMBS_OF[clip] && !GROUPS.some((g) => !g.anchor && hasGroup(find, g, t, view, clip)) ? LIMBS_OF[clip] : clip;
-  const have = t && frame ? GROUPS.filter((g) => hasGroup(find, g, t, view, borrowed)) : [];
+  // With the rig, a limb group is drawn from its rig pieces where the view has them, else by the puppet.
+  const rigged = (g: Group) => !!t && shows(g, view) && RIG_PIECES.some((r) => r.kind === g.id && find(rigPieceName(r.id, t.build, view)));
+  const have = t && frame ? GROUPS.filter((g) => (rig && !g.anchor ? rigged(g) : hasGroup(find, g, t, view, borrowed))) : [];
   // A nose sprite takes the place of the face's own nose.
   if (have.some((g) => g.id === 'nose')) look = withoutNose(look);
   const groups = new Set(have.map((g) => g.id));
@@ -384,8 +415,80 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   }
   // Pieces after the head in the order (an arm in front) cover the hair too.
   let headDone = false;
-  for (const p of layerOrder(frame.o)) {
+  /** Lays a sprite pixel of a piece at (X, Y), a tone darker where `far`. */
+  const put = (p: Piece, X: number, Y: number, hex: string, skin: number, wear: ((x: number, y: number) => Cell | null) | null, far = false) => {
+    const px = readPixel(hex, skin), i = Y * SPRITE_W + X, dye = px.colour && look.underwear && UNDERWEAR[px.colour];
+    const cell = wear && !px.colour ? wear(X, Y) : null;
+    pic.tone[i] = far ? Math.max(1, px.tone - 1) : px.tone; pic.part[i] = px.part;
+    if (top && headDone && p.id !== 'head') top.tone[i] = 0;
+    pic.face![i] = cell ? hexOf({ ...cell, shade: cell.shade || px.tone === 1, light: !cell.shade && px.tone === 3 })
+      : dye ? PALETTE[look.underwear!][dye] : px.colour;
+  };
+  // With the rig, every piece in the baked order, the limbs' from their rig pieces on the frame's joints.
+  const torsoAt = frame.o.indexOf('t');
+  /**
+   * Seen straight on, whether a limb piece lies over a unit further from the viewer than the other side's, by the joint it ends
+   * in: an upper arm or thigh by its elbow or knee, a forearm or shin by its hand or foot.
+   */
+  const swungAway = (kind: 'arm' | 'leg', lower: boolean, side: 'L' | 'R') => {
+    const seen = mirror ? mirroredPose(pose) : pose, v = view === 4 ? 'S' : 'N';
+    const end = kind === 'arm' ? (lower ? 'hand' : 'elbow') : lower ? 'foot' : 'knee';
+    const depth = (s: 'L' | 'R') => project(seen[`${end}${s}`], v).depth;
+    return depth(side) < depth(side === 'L' ? 'R' : 'L') - 1;
+  };
+  // Each limb's pieces laid once (bone-rig.ts), painted standing: from the idle's joints of the limb a piece is painted for.
+  const limbs = new Map<string, Map<string, Px[]>>();
+  const seenPose = mirror ? mirroredPose(pose) : pose;
+  const limbOf = (kind: 'arm' | 'leg', side: 'L' | 'R') => {
+    const key = kind + side, baked = frame.j?.[key as Limb];
+    if (limbs.has(key)) return limbs.get(key)!;
+    const cur = baked && outward(kind, side, baked);
+    // The shoulder or hip goes with the torso, which moves by whole pixels from where it stands (spriteTopLeft).
+    const idle = bakedAt(t, view, 'idle', 0), stand = standOf(t, view);
+    const root = idle && stand && {
+      exact: [0, 1].map((i) => frame.p[i] - idle.p[i]) as [number, number],
+      whole: [0, 1].map((i) => Math.round(frame.p[i] - stand.p[i]) - Math.round(idle.p[i] - stand.p[i])) as [number, number],
+    };
+    const laidPx = cur ? laidLimb((id) => find(rigPieceName(id, t.build, view)), kind, side, view, (s) => idle?.j?.[`${kind}${s}`], cur, {
+      end: endTurn(kind, side, key as Limb, baked), ...(bones && { bones: (bones[key as Limb] = []) }), ...(root && { root }),
+    }) : new Map<string, Px[]>();
+    limbs.set(key, laidPx);
+    return laidPx;
+  };
+  /** Seen straight on, a limb's joints moved out from the body, up to a pixel, the nearer they come to the viewer than its root. */
+  const outward = (kind: 'arm' | 'leg', side: 'L' | 'R', js: [number, number][]): [number, number][] => {
+    if (!facingOn(view) || !frame.p) return js;
+    const v = view === 4 ? 'S' : 'N', names = kind === 'arm' ? ['shoulder', 'elbow', 'hand'] : ['hip', 'knee', 'foot'];
+    const depth = (i: number) => project(seenPose[`${names[i]}${side}` as keyof Pose] as [number, number, number], v).depth, out = Math.sign(js[0][0] - frame.p[0]);
+    return js.map(([x, y], i) => [x + out * Math.min(1, Math.max(0, (depth(i) - depth(0)) / 8)), y]);
+  };
+  /**
+   * How a hand or foot turns: a hand with its forearm and a little behind its swing (from half a frame before); a foot flat while
+   * planted, turning with its shin as it lifts over the other foot (by a pixel and a bit fully).
+   */
+  const endTurn = (kind: 'arm' | 'leg', side: 'L' | 'R', key: Limb, js: [number, number][]) => {
+    if (kind === 'leg') {
+      const lift = seenPose[`foot${side}`][1] - Math.min(seenPose.footL[1], seenPose.footR[1]);
+      return { follow: Math.min(1, Math.max(0, lift - 0.3)), extra: 0 };
+    }
+    const before = bakedAt(t, view, clip, n - 0.5)?.j?.[key], at = (q: [number, number][]) => Math.atan2(q[2][1] - q[1][1], q[2][0] - q[1][0]);
+    return { follow: 1, extra: before ? Math.min(Math.PI / 6, Math.max(-Math.PI / 6, -0.8 * wrapAngle(at(js) - at(before)))) : 0 };
+  };
+  for (const p of rig && have.some((g) => !g.anchor) ? rigOrder(frame.o) : layerOrder(frame.o)) {
     if (p.id === 'head') headDone = true;
+    const r = rig && p.side ? rigPieceOf(p.id) : undefined;
+    if (r) {
+      if (!groups.has(p.group)) continue;
+      // The far limb a tone darker: at an angle the one behind the torso, seen straight on the one swung further away.
+      const skin = BODY_PARTS.indexOf(p.parts[0]), wear = clothOn(strips, p, frame);
+      const far = facingOn(view) ? swungAway(r.kind, r.from === 1, p.side!) : frame.o.indexOf(p.letter) < torsoAt;
+      // A forearm or shin brings its hand or foot, over it.
+      const laidPx = limbOf(r.kind, p.side!);
+      for (const id of r.from === 1 ? [r.id, r.kind === 'arm' ? 'hand' : 'foot'] : [r.id])
+        for (const { x, y, hex } of laidPx.get(id) ?? []) if (x >= 0 && y >= 0 && x < SPRITE_W && y < SPRITE_H) put(p, x, y, hex, skin, wear, far);
+      continue;
+    }
+    if (rig && p.side) continue;
     const img = groups.has(p.group) ? find(spriteName(p, t, view, borrowed)) : undefined;
     if (!img) continue;
     const at = spriteTopLeft(p, img, t, clip, n, view);
@@ -402,12 +505,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
       const hex = sprite.get(x, y), X = at.x + x, Y = at.y + y;
       if (!hex || X < 0 || Y < 0 || X >= SPRITE_W || Y >= SPRITE_H) continue;
       if (!p.anchor && !!cover?.get(x - mx, y - my) !== !!p.back) continue;
-      const px = readPixel(hex, skin), i = Y * SPRITE_W + X, dye = px.colour && look.underwear && UNDERWEAR[px.colour];
-      const cell = wear && !px.colour ? wear(X, Y) : null;
-      pic.tone[i] = px.tone; pic.part[i] = px.part;
-      if (top && headDone && p.id !== 'head') top.tone[i] = 0;
-      pic.face![i] = cell ? hexOf({ ...cell, shade: cell.shade || px.tone === 1, light: !cell.shade && px.tone === 3 })
-        : dye ? PALETTE[look.underwear!][dye] : px.colour;
+      put(p, X, Y, hex, skin, wear || null);
     }
   }
   const [fx, fy] = rigOf().face[t.head]?.[view] ?? [0, 0];

@@ -1154,8 +1154,8 @@
   },
   "armsMask-slim-7-idle 0": {
    "frame": {
-    "x": 232,
-    "y": 325,
+    "x": 86,
+    "y": 337,
     "w": 3,
     "h": 2
    },
@@ -1469,8 +1469,8 @@
   },
   "armsMask-sturdy-7-idle 0": {
    "frame": {
-    "x": 235,
-    "y": 325,
+    "x": 89,
+    "y": 337,
     "w": 3,
     "h": 2
    },
@@ -1797,6 +1797,141 @@
     "y": 211,
     "w": 13,
     "h": 13
+   },
+   "duration": 100
+  },
+  "foot-slim-0 0": {
+   "frame": {
+    "x": 49,
+    "y": 337,
+    "w": 4,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "foot-slim-3 0": {
+   "frame": {
+    "x": 68,
+    "y": 337,
+    "w": 6,
+    "h": 3
+   },
+   "duration": 100
+  },
+  "foot-slim-4 0": {
+   "frame": {
+    "x": 53,
+    "y": 337,
+    "w": 3,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "foot-slim-6 0": {
+   "frame": {
+    "x": 56,
+    "y": 337,
+    "w": 3,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "foot-slim-7 0": {
+   "frame": {
+    "x": 74,
+    "y": 337,
+    "w": 5,
+    "h": 3
+   },
+   "duration": 100
+  },
+  "forearm-slim-0 0": {
+   "frame": {
+    "x": 15,
+    "y": 337,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "forearm-slim-3 0": {
+   "frame": {
+    "x": 18,
+    "y": 337,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "forearm-slim-4 0": {
+   "frame": {
+    "x": 21,
+    "y": 337,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "forearm-slim-6 0": {
+   "frame": {
+    "x": 24,
+    "y": 337,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "forearm-slim-7 0": {
+   "frame": {
+    "x": 243,
+    "y": 325,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "hand-slim-0 0": {
+   "frame": {
+    "x": 59,
+    "y": 337,
+    "w": 3,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "hand-slim-3 0": {
+   "frame": {
+    "x": 62,
+    "y": 337,
+    "w": 3,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "hand-slim-4 0": {
+   "frame": {
+    "x": 38,
+    "y": 337,
+    "w": 3,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "hand-slim-6 0": {
+   "frame": {
+    "x": 41,
+    "y": 337,
+    "w": 3,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "hand-slim-7 0": {
+   "frame": {
+    "x": 65,
+    "y": 337,
+    "w": 3,
+    "h": 4
    },
    "duration": 100
   },
@@ -3044,7 +3179,7 @@
   },
   "legsMask-slim-7-idle 0": {
    "frame": {
-    "x": 0,
+    "x": 106,
     "y": 337,
     "w": 5,
     "h": 1
@@ -3359,7 +3494,7 @@
   },
   "legsMask-sturdy-7-idle 0": {
    "frame": {
-    "x": 5,
+    "x": 111,
     "y": 337,
     "w": 5,
     "h": 1
@@ -3692,8 +3827,8 @@
   },
   "nose-long-0 0": {
    "frame": {
-    "x": 238,
-    "y": 325,
+    "x": 92,
+    "y": 337,
     "w": 4,
     "h": 2
    },
@@ -3701,8 +3836,8 @@
   },
   "nose-long-4 0": {
    "frame": {
-    "x": 242,
-    "y": 325,
+    "x": 96,
+    "y": 337,
     "w": 3,
     "h": 2
    },
@@ -3710,8 +3845,8 @@
   },
   "nose-long-7 0": {
    "frame": {
-    "x": 245,
-    "y": 325,
+    "x": 99,
+    "y": 337,
     "w": 3,
     "h": 2
    },
@@ -3719,8 +3854,8 @@
   },
   "nose-small-0 0": {
    "frame": {
-    "x": 248,
-    "y": 325,
+    "x": 102,
+    "y": 337,
     "w": 1,
     "h": 2
    },
@@ -3728,8 +3863,8 @@
   },
   "nose-small-3 0": {
    "frame": {
-    "x": 220,
-    "y": 325,
+    "x": 44,
+    "y": 337,
     "w": 5,
     "h": 5
    },
@@ -3737,7 +3872,7 @@
   },
   "nose-small-4 0": {
    "frame": {
-    "x": 10,
+    "x": 116,
     "y": 337,
     "w": 1,
     "h": 1
@@ -3746,8 +3881,8 @@
   },
   "nose-small-6 0": {
    "frame": {
-    "x": 249,
-    "y": 325,
+    "x": 103,
+    "y": 337,
     "w": 1,
     "h": 2
    },
@@ -3755,8 +3890,8 @@
   },
   "nose-small-7 0": {
    "frame": {
-    "x": 250,
-    "y": 325,
+    "x": 104,
+    "y": 337,
     "w": 2,
     "h": 2
    },
@@ -3764,8 +3899,8 @@
   },
   "nose-thick-0 0": {
    "frame": {
-    "x": 225,
-    "y": 325,
+    "x": 79,
+    "y": 337,
     "w": 2,
     "h": 3
    },
@@ -3773,8 +3908,8 @@
   },
   "nose-thick-4 0": {
    "frame": {
-    "x": 227,
-    "y": 325,
+    "x": 81,
+    "y": 337,
     "w": 3,
     "h": 3
    },
@@ -3782,10 +3917,100 @@
   },
   "nose-thick-7 0": {
    "frame": {
-    "x": 230,
-    "y": 325,
+    "x": 84,
+    "y": 337,
     "w": 2,
     "h": 3
+   },
+   "duration": 100
+  },
+  "shin-slim-0 0": {
+   "frame": {
+    "x": 246,
+    "y": 325,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "shin-slim-3 0": {
+   "frame": {
+    "x": 249,
+    "y": 325,
+    "w": 5,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "shin-slim-4 0": {
+   "frame": {
+    "x": 27,
+    "y": 337,
+    "w": 4,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "shin-slim-6 0": {
+   "frame": {
+    "x": 31,
+    "y": 337,
+    "w": 4,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "shin-slim-7 0": {
+   "frame": {
+    "x": 0,
+    "y": 337,
+    "w": 4,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "thigh-slim-0 0": {
+   "frame": {
+    "x": 220,
+    "y": 325,
+    "w": 4,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "thigh-slim-3 0": {
+   "frame": {
+    "x": 224,
+    "y": 325,
+    "w": 5,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "thigh-slim-4 0": {
+   "frame": {
+    "x": 229,
+    "y": 325,
+    "w": 4,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "thigh-slim-6 0": {
+   "frame": {
+    "x": 233,
+    "y": 325,
+    "w": 4,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "thigh-slim-7 0": {
+   "frame": {
+    "x": 4,
+    "y": 337,
+    "w": 5,
+    "h": 7
    },
    "duration": 100
   },
@@ -4058,6 +4283,51 @@
     "h": 13
    },
    "duration": 100
+  },
+  "upperArm-slim-0 0": {
+   "frame": {
+    "x": 237,
+    "y": 325,
+    "w": 3,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "upperArm-slim-3 0": {
+   "frame": {
+    "x": 240,
+    "y": 325,
+    "w": 3,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "upperArm-slim-4 0": {
+   "frame": {
+    "x": 9,
+    "y": 337,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "upperArm-slim-6 0": {
+   "frame": {
+    "x": 12,
+    "y": 337,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "upperArm-slim-7 0": {
+   "frame": {
+    "x": 35,
+    "y": 337,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
   }
  },
  "meta": {
@@ -4067,7 +4337,7 @@
   "format": "I8",
   "size": {
    "w": 256,
-   "h": 338
+   "h": 344
   },
   "palette": "game",
   "frameTags": [
@@ -4372,609 +4642,789 @@
     "direction": "forward"
    },
    {
-    "name": "head-round-0",
+    "name": "foot-slim-0",
     "from": 200,
     "to": 200,
     "direction": "forward"
    },
    {
-    "name": "head-round-3",
+    "name": "foot-slim-3",
     "from": 201,
     "to": 201,
     "direction": "forward"
    },
    {
-    "name": "head-round-4",
+    "name": "foot-slim-4",
     "from": 202,
     "to": 202,
     "direction": "forward"
    },
    {
-    "name": "head-round-6",
+    "name": "foot-slim-6",
     "from": 203,
     "to": 203,
     "direction": "forward"
    },
    {
-    "name": "head-round-7",
+    "name": "foot-slim-7",
     "from": 204,
     "to": 204,
     "direction": "forward"
    },
    {
-    "name": "head-thin-0",
+    "name": "forearm-slim-0",
     "from": 205,
     "to": 205,
     "direction": "forward"
    },
    {
-    "name": "head-thin-3",
+    "name": "forearm-slim-3",
     "from": 206,
     "to": 206,
     "direction": "forward"
    },
    {
-    "name": "head-thin-4",
+    "name": "forearm-slim-4",
     "from": 207,
     "to": 207,
     "direction": "forward"
    },
    {
-    "name": "head-thin-6",
+    "name": "forearm-slim-6",
     "from": 208,
     "to": 208,
     "direction": "forward"
    },
    {
-    "name": "head-thin-7",
+    "name": "forearm-slim-7",
     "from": 209,
     "to": 209,
     "direction": "forward"
    },
    {
-    "name": "legs-slim-0-idle",
+    "name": "hand-slim-0",
     "from": 210,
     "to": 210,
     "direction": "forward"
    },
    {
-    "name": "legs-slim-0-walk",
+    "name": "hand-slim-3",
     "from": 211,
+    "to": 211,
+    "direction": "forward"
+   },
+   {
+    "name": "hand-slim-4",
+    "from": 212,
+    "to": 212,
+    "direction": "forward"
+   },
+   {
+    "name": "hand-slim-6",
+    "from": 213,
+    "to": 213,
+    "direction": "forward"
+   },
+   {
+    "name": "hand-slim-7",
+    "from": 214,
+    "to": 214,
+    "direction": "forward"
+   },
+   {
+    "name": "head-round-0",
+    "from": 215,
+    "to": 215,
+    "direction": "forward"
+   },
+   {
+    "name": "head-round-3",
+    "from": 216,
     "to": 216,
     "direction": "forward"
    },
    {
-    "name": "legs-slim-3-idle",
+    "name": "head-round-4",
     "from": 217,
     "to": 217,
     "direction": "forward"
    },
    {
-    "name": "legs-slim-3-walk",
+    "name": "head-round-6",
     "from": 218,
+    "to": 218,
+    "direction": "forward"
+   },
+   {
+    "name": "head-round-7",
+    "from": 219,
+    "to": 219,
+    "direction": "forward"
+   },
+   {
+    "name": "head-thin-0",
+    "from": 220,
+    "to": 220,
+    "direction": "forward"
+   },
+   {
+    "name": "head-thin-3",
+    "from": 221,
+    "to": 221,
+    "direction": "forward"
+   },
+   {
+    "name": "head-thin-4",
+    "from": 222,
+    "to": 222,
+    "direction": "forward"
+   },
+   {
+    "name": "head-thin-6",
+    "from": 223,
     "to": 223,
     "direction": "forward"
    },
    {
-    "name": "legs-slim-4-idle",
+    "name": "head-thin-7",
     "from": 224,
     "to": 224,
     "direction": "forward"
    },
    {
-    "name": "legs-slim-4-walk",
+    "name": "legs-slim-0-idle",
     "from": 225,
-    "to": 230,
+    "to": 225,
     "direction": "forward"
    },
    {
-    "name": "legs-slim-6-idle",
-    "from": 231,
+    "name": "legs-slim-0-walk",
+    "from": 226,
     "to": 231,
     "direction": "forward"
    },
    {
-    "name": "legs-slim-6-walk",
+    "name": "legs-slim-3-idle",
     "from": 232,
-    "to": 237,
+    "to": 232,
     "direction": "forward"
    },
    {
-    "name": "legs-slim-7-idle",
-    "from": 238,
+    "name": "legs-slim-3-walk",
+    "from": 233,
     "to": 238,
     "direction": "forward"
    },
    {
-    "name": "legs-slim-7-walk",
+    "name": "legs-slim-4-idle",
     "from": 239,
-    "to": 244,
+    "to": 239,
     "direction": "forward"
    },
    {
-    "name": "legs-sturdy-0-idle",
-    "from": 245,
+    "name": "legs-slim-4-walk",
+    "from": 240,
     "to": 245,
     "direction": "forward"
    },
    {
-    "name": "legs-sturdy-0-walk",
+    "name": "legs-slim-6-idle",
     "from": 246,
-    "to": 251,
+    "to": 246,
     "direction": "forward"
    },
    {
-    "name": "legs-sturdy-3-idle",
-    "from": 252,
+    "name": "legs-slim-6-walk",
+    "from": 247,
     "to": 252,
     "direction": "forward"
    },
    {
-    "name": "legs-sturdy-3-walk",
+    "name": "legs-slim-7-idle",
     "from": 253,
-    "to": 258,
+    "to": 253,
     "direction": "forward"
    },
    {
-    "name": "legs-sturdy-4-idle",
-    "from": 259,
+    "name": "legs-slim-7-walk",
+    "from": 254,
     "to": 259,
     "direction": "forward"
    },
    {
-    "name": "legs-sturdy-4-walk",
+    "name": "legs-sturdy-0-idle",
     "from": 260,
-    "to": 265,
+    "to": 260,
     "direction": "forward"
    },
    {
-    "name": "legs-sturdy-6-idle",
-    "from": 266,
+    "name": "legs-sturdy-0-walk",
+    "from": 261,
     "to": 266,
     "direction": "forward"
    },
    {
-    "name": "legs-sturdy-6-walk",
+    "name": "legs-sturdy-3-idle",
     "from": 267,
-    "to": 272,
+    "to": 267,
     "direction": "forward"
    },
    {
-    "name": "legs-sturdy-7-idle",
-    "from": 273,
+    "name": "legs-sturdy-3-walk",
+    "from": 268,
     "to": 273,
     "direction": "forward"
    },
    {
-    "name": "legs-sturdy-7-walk",
+    "name": "legs-sturdy-4-idle",
     "from": 274,
-    "to": 279,
+    "to": 274,
+    "direction": "forward"
+   },
+   {
+    "name": "legs-sturdy-4-walk",
+    "from": 275,
+    "to": 280,
+    "direction": "forward"
+   },
+   {
+    "name": "legs-sturdy-6-idle",
+    "from": 281,
+    "to": 281,
+    "direction": "forward"
+   },
+   {
+    "name": "legs-sturdy-6-walk",
+    "from": 282,
+    "to": 287,
+    "direction": "forward"
+   },
+   {
+    "name": "legs-sturdy-7-idle",
+    "from": 288,
+    "to": 288,
+    "direction": "forward"
+   },
+   {
+    "name": "legs-sturdy-7-walk",
+    "from": 289,
+    "to": 294,
     "direction": "forward"
    },
    {
     "name": "legs-thin-0-walk",
-    "from": 280,
-    "to": 285,
+    "from": 295,
+    "to": 300,
     "direction": "forward"
    },
    {
     "name": "legs-thin-3-walk",
-    "from": 286,
-    "to": 291,
+    "from": 301,
+    "to": 306,
     "direction": "forward"
    },
    {
     "name": "legs-thin-4-walk",
-    "from": 292,
-    "to": 297,
+    "from": 307,
+    "to": 312,
     "direction": "forward"
    },
    {
     "name": "legs-thin-6-walk",
-    "from": 298,
-    "to": 303,
+    "from": 313,
+    "to": 318,
     "direction": "forward"
    },
    {
     "name": "legs-thin-7-walk",
-    "from": 304,
-    "to": 309,
-    "direction": "forward"
-   },
-   {
-    "name": "legsMask-slim-0-idle",
-    "from": 310,
-    "to": 310,
-    "direction": "forward"
-   },
-   {
-    "name": "legsMask-slim-0-walk",
-    "from": 311,
-    "to": 316,
-    "direction": "forward"
-   },
-   {
-    "name": "legsMask-slim-3-idle",
-    "from": 317,
-    "to": 317,
-    "direction": "forward"
-   },
-   {
-    "name": "legsMask-slim-3-walk",
-    "from": 318,
-    "to": 323,
-    "direction": "forward"
-   },
-   {
-    "name": "legsMask-slim-4-idle",
-    "from": 324,
+    "from": 319,
     "to": 324,
     "direction": "forward"
    },
    {
-    "name": "legsMask-slim-4-walk",
+    "name": "legsMask-slim-0-idle",
     "from": 325,
-    "to": 330,
+    "to": 325,
     "direction": "forward"
    },
    {
-    "name": "legsMask-slim-6-idle",
-    "from": 331,
+    "name": "legsMask-slim-0-walk",
+    "from": 326,
     "to": 331,
     "direction": "forward"
    },
    {
-    "name": "legsMask-slim-6-walk",
+    "name": "legsMask-slim-3-idle",
     "from": 332,
-    "to": 337,
+    "to": 332,
     "direction": "forward"
    },
    {
-    "name": "legsMask-slim-7-idle",
-    "from": 338,
+    "name": "legsMask-slim-3-walk",
+    "from": 333,
     "to": 338,
     "direction": "forward"
    },
    {
-    "name": "legsMask-slim-7-walk",
+    "name": "legsMask-slim-4-idle",
     "from": 339,
-    "to": 344,
+    "to": 339,
     "direction": "forward"
    },
    {
-    "name": "legsMask-sturdy-0-idle",
-    "from": 345,
+    "name": "legsMask-slim-4-walk",
+    "from": 340,
     "to": 345,
     "direction": "forward"
    },
    {
-    "name": "legsMask-sturdy-0-walk",
+    "name": "legsMask-slim-6-idle",
     "from": 346,
-    "to": 351,
+    "to": 346,
     "direction": "forward"
    },
    {
-    "name": "legsMask-sturdy-3-idle",
-    "from": 352,
+    "name": "legsMask-slim-6-walk",
+    "from": 347,
     "to": 352,
     "direction": "forward"
    },
    {
-    "name": "legsMask-sturdy-3-walk",
+    "name": "legsMask-slim-7-idle",
     "from": 353,
-    "to": 358,
+    "to": 353,
     "direction": "forward"
    },
    {
-    "name": "legsMask-sturdy-4-idle",
-    "from": 359,
+    "name": "legsMask-slim-7-walk",
+    "from": 354,
     "to": 359,
     "direction": "forward"
    },
    {
-    "name": "legsMask-sturdy-4-walk",
+    "name": "legsMask-sturdy-0-idle",
     "from": 360,
-    "to": 365,
+    "to": 360,
     "direction": "forward"
    },
    {
-    "name": "legsMask-sturdy-6-idle",
-    "from": 366,
+    "name": "legsMask-sturdy-0-walk",
+    "from": 361,
     "to": 366,
     "direction": "forward"
    },
    {
-    "name": "legsMask-sturdy-6-walk",
+    "name": "legsMask-sturdy-3-idle",
     "from": 367,
-    "to": 372,
+    "to": 367,
     "direction": "forward"
    },
    {
-    "name": "legsMask-sturdy-7-idle",
-    "from": 373,
+    "name": "legsMask-sturdy-3-walk",
+    "from": 368,
     "to": 373,
     "direction": "forward"
    },
    {
-    "name": "legsMask-sturdy-7-walk",
+    "name": "legsMask-sturdy-4-idle",
     "from": 374,
-    "to": 379,
+    "to": 374,
+    "direction": "forward"
+   },
+   {
+    "name": "legsMask-sturdy-4-walk",
+    "from": 375,
+    "to": 380,
+    "direction": "forward"
+   },
+   {
+    "name": "legsMask-sturdy-6-idle",
+    "from": 381,
+    "to": 381,
+    "direction": "forward"
+   },
+   {
+    "name": "legsMask-sturdy-6-walk",
+    "from": 382,
+    "to": 387,
+    "direction": "forward"
+   },
+   {
+    "name": "legsMask-sturdy-7-idle",
+    "from": 388,
+    "to": 388,
+    "direction": "forward"
+   },
+   {
+    "name": "legsMask-sturdy-7-walk",
+    "from": 389,
+    "to": 394,
     "direction": "forward"
    },
    {
     "name": "legsMask-thin-0-walk",
-    "from": 380,
-    "to": 385,
+    "from": 395,
+    "to": 400,
     "direction": "forward"
    },
    {
     "name": "legsMask-thin-3-walk",
-    "from": 386,
-    "to": 391,
+    "from": 401,
+    "to": 406,
     "direction": "forward"
    },
    {
     "name": "legsMask-thin-4-walk",
-    "from": 392,
-    "to": 397,
-    "direction": "forward"
-   },
-   {
-    "name": "legsMask-thin-6-walk",
-    "from": 398,
-    "to": 403,
-    "direction": "forward"
-   },
-   {
-    "name": "legsMask-thin-7-walk",
-    "from": 404,
-    "to": 409,
-    "direction": "forward"
-   },
-   {
-    "name": "nose-long-0",
-    "from": 410,
-    "to": 410,
-    "direction": "forward"
-   },
-   {
-    "name": "nose-long-4",
-    "from": 411,
-    "to": 411,
-    "direction": "forward"
-   },
-   {
-    "name": "nose-long-7",
-    "from": 412,
+    "from": 407,
     "to": 412,
     "direction": "forward"
    },
    {
-    "name": "nose-small-0",
+    "name": "legsMask-thin-6-walk",
     "from": 413,
-    "to": 413,
-    "direction": "forward"
-   },
-   {
-    "name": "nose-small-3",
-    "from": 414,
-    "to": 414,
-    "direction": "forward"
-   },
-   {
-    "name": "nose-small-4",
-    "from": 415,
-    "to": 415,
-    "direction": "forward"
-   },
-   {
-    "name": "nose-small-6",
-    "from": 416,
-    "to": 416,
-    "direction": "forward"
-   },
-   {
-    "name": "nose-small-7",
-    "from": 417,
-    "to": 417,
-    "direction": "forward"
-   },
-   {
-    "name": "nose-thick-0",
-    "from": 418,
     "to": 418,
     "direction": "forward"
    },
    {
-    "name": "nose-thick-4",
+    "name": "legsMask-thin-7-walk",
     "from": 419,
-    "to": 419,
-    "direction": "forward"
-   },
-   {
-    "name": "nose-thick-7",
-    "from": 420,
-    "to": 420,
-    "direction": "forward"
-   },
-   {
-    "name": "torso-slim-f-0",
-    "from": 421,
-    "to": 421,
-    "direction": "forward"
-   },
-   {
-    "name": "torso-slim-f-3",
-    "from": 422,
-    "to": 422,
-    "direction": "forward"
-   },
-   {
-    "name": "torso-slim-f-4",
-    "from": 423,
-    "to": 423,
-    "direction": "forward"
-   },
-   {
-    "name": "torso-slim-f-6",
-    "from": 424,
     "to": 424,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-f-7",
+    "name": "nose-long-0",
     "from": 425,
     "to": 425,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-m-0",
+    "name": "nose-long-4",
     "from": 426,
     "to": 426,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-m-3",
+    "name": "nose-long-7",
     "from": 427,
     "to": 427,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-m-4",
+    "name": "nose-small-0",
     "from": 428,
     "to": 428,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-m-6",
+    "name": "nose-small-3",
     "from": 429,
     "to": 429,
     "direction": "forward"
    },
    {
-    "name": "torso-slim-m-7",
+    "name": "nose-small-4",
     "from": 430,
     "to": 430,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-f-0",
+    "name": "nose-small-6",
     "from": 431,
     "to": 431,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-f-3",
+    "name": "nose-small-7",
     "from": 432,
     "to": 432,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-f-4",
+    "name": "nose-thick-0",
     "from": 433,
     "to": 433,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-f-6",
+    "name": "nose-thick-4",
     "from": 434,
     "to": 434,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-f-7",
+    "name": "nose-thick-7",
     "from": 435,
     "to": 435,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-m-0",
+    "name": "shin-slim-0",
     "from": 436,
     "to": 436,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-m-3",
+    "name": "shin-slim-3",
     "from": 437,
     "to": 437,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-m-4",
+    "name": "shin-slim-4",
     "from": 438,
     "to": 438,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-m-6",
+    "name": "shin-slim-6",
     "from": 439,
     "to": 439,
     "direction": "forward"
    },
    {
-    "name": "torso-sturdy-m-7",
+    "name": "shin-slim-7",
     "from": 440,
     "to": 440,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-f-0",
+    "name": "thigh-slim-0",
     "from": 441,
     "to": 441,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-f-3",
+    "name": "thigh-slim-3",
     "from": 442,
     "to": 442,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-f-4",
+    "name": "thigh-slim-4",
     "from": 443,
     "to": 443,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-f-6",
+    "name": "thigh-slim-6",
     "from": 444,
     "to": 444,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-f-7",
+    "name": "thigh-slim-7",
     "from": 445,
     "to": 445,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-m-0",
+    "name": "torso-slim-f-0",
     "from": 446,
     "to": 446,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-m-3",
+    "name": "torso-slim-f-3",
     "from": 447,
     "to": 447,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-m-4",
+    "name": "torso-slim-f-4",
     "from": 448,
     "to": 448,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-m-6",
+    "name": "torso-slim-f-6",
     "from": 449,
     "to": 449,
     "direction": "forward"
    },
    {
-    "name": "torso-thin-m-7",
+    "name": "torso-slim-f-7",
     "from": 450,
     "to": 450,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-slim-m-0",
+    "from": 451,
+    "to": 451,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-slim-m-3",
+    "from": 452,
+    "to": 452,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-slim-m-4",
+    "from": 453,
+    "to": 453,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-slim-m-6",
+    "from": 454,
+    "to": 454,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-slim-m-7",
+    "from": 455,
+    "to": 455,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-sturdy-f-0",
+    "from": 456,
+    "to": 456,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-sturdy-f-3",
+    "from": 457,
+    "to": 457,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-sturdy-f-4",
+    "from": 458,
+    "to": 458,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-sturdy-f-6",
+    "from": 459,
+    "to": 459,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-sturdy-f-7",
+    "from": 460,
+    "to": 460,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-sturdy-m-0",
+    "from": 461,
+    "to": 461,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-sturdy-m-3",
+    "from": 462,
+    "to": 462,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-sturdy-m-4",
+    "from": 463,
+    "to": 463,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-sturdy-m-6",
+    "from": 464,
+    "to": 464,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-sturdy-m-7",
+    "from": 465,
+    "to": 465,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-f-0",
+    "from": 466,
+    "to": 466,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-f-3",
+    "from": 467,
+    "to": 467,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-f-4",
+    "from": 468,
+    "to": 468,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-f-6",
+    "from": 469,
+    "to": 469,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-f-7",
+    "from": 470,
+    "to": 470,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-m-0",
+    "from": 471,
+    "to": 471,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-m-3",
+    "from": 472,
+    "to": 472,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-m-4",
+    "from": 473,
+    "to": 473,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-m-6",
+    "from": 474,
+    "to": 474,
+    "direction": "forward"
+   },
+   {
+    "name": "torso-thin-m-7",
+    "from": 475,
+    "to": 475,
+    "direction": "forward"
+   },
+   {
+    "name": "upperArm-slim-0",
+    "from": 476,
+    "to": 476,
+    "direction": "forward"
+   },
+   {
+    "name": "upperArm-slim-3",
+    "from": 477,
+    "to": 477,
+    "direction": "forward"
+   },
+   {
+    "name": "upperArm-slim-4",
+    "from": 478,
+    "to": 478,
+    "direction": "forward"
+   },
+   {
+    "name": "upperArm-slim-6",
+    "from": 479,
+    "to": 479,
+    "direction": "forward"
+   },
+   {
+    "name": "upperArm-slim-7",
+    "from": 480,
+    "to": 480,
     "direction": "forward"
    }
   ],
@@ -7487,6 +7937,126 @@
      "parts": "upperArm,forearm,hand,thumb"
     }
    },
+   "foot-slim-0": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 42,
+     "side": "R"
+    }
+   },
+   "foot-slim-3": {
+    "fps": 0,
+    "data": {
+     "x": 16,
+     "y": 42,
+     "side": "R"
+    }
+   },
+   "foot-slim-4": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 41,
+     "side": "R"
+    }
+   },
+   "foot-slim-6": {
+    "fps": 0,
+    "data": {
+     "x": 17,
+     "y": 41,
+     "side": "R"
+    }
+   },
+   "foot-slim-7": {
+    "fps": 0,
+    "data": {
+     "x": 15,
+     "y": 42,
+     "side": "R"
+    }
+   },
+   "forearm-slim-0": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 27,
+     "side": "R"
+    }
+   },
+   "forearm-slim-3": {
+    "fps": 0,
+    "data": {
+     "x": 19,
+     "y": 27,
+     "side": "R"
+    }
+   },
+   "forearm-slim-4": {
+    "fps": 0,
+    "data": {
+     "x": 10,
+     "y": 26,
+     "side": "R"
+    }
+   },
+   "forearm-slim-6": {
+    "fps": 0,
+    "data": {
+     "x": 20,
+     "y": 26,
+     "side": "R"
+    }
+   },
+   "forearm-slim-7": {
+    "fps": 0,
+    "data": {
+     "x": 15,
+     "y": 27,
+     "side": "R"
+    }
+   },
+   "hand-slim-0": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 31,
+     "side": "R"
+    }
+   },
+   "hand-slim-3": {
+    "fps": 0,
+    "data": {
+     "x": 19,
+     "y": 31,
+     "side": "R"
+    }
+   },
+   "hand-slim-4": {
+    "fps": 0,
+    "data": {
+     "x": 10,
+     "y": 30,
+     "side": "R"
+    }
+   },
+   "hand-slim-6": {
+    "fps": 0,
+    "data": {
+     "x": 20,
+     "y": 30,
+     "side": "R"
+    }
+   },
+   "hand-slim-7": {
+    "fps": 0,
+    "data": {
+     "x": 15,
+     "y": 32,
+     "side": "R"
+    }
+   },
    "head-round-0": {
     "fps": 0,
     "data": {
@@ -8055,6 +8625,86 @@
      "y": 15
     }
    },
+   "shin-slim-0": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 37,
+     "side": "R"
+    }
+   },
+   "shin-slim-3": {
+    "fps": 0,
+    "data": {
+     "x": 16,
+     "y": 37,
+     "side": "R"
+    }
+   },
+   "shin-slim-4": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 37,
+     "side": "R"
+    }
+   },
+   "shin-slim-6": {
+    "fps": 0,
+    "data": {
+     "x": 17,
+     "y": 37,
+     "side": "R"
+    }
+   },
+   "shin-slim-7": {
+    "fps": 0,
+    "data": {
+     "x": 15,
+     "y": 37,
+     "side": "R"
+    }
+   },
+   "thigh-slim-0": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 33,
+     "side": "R"
+    }
+   },
+   "thigh-slim-3": {
+    "fps": 0,
+    "data": {
+     "x": 16,
+     "y": 33,
+     "side": "R"
+    }
+   },
+   "thigh-slim-4": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 32,
+     "side": "R"
+    }
+   },
+   "thigh-slim-6": {
+    "fps": 0,
+    "data": {
+     "x": 17,
+     "y": 32,
+     "side": "R"
+    }
+   },
+   "thigh-slim-7": {
+    "fps": 0,
+    "data": {
+     "x": 14,
+     "y": 34,
+     "side": "R"
+    }
+   },
    "torso-slim-f-0": {
     "fps": 0,
     "data": {
@@ -8263,6 +8913,46 @@
     "data": {
      "x": 13,
      "y": 22
+    }
+   },
+   "upperArm-slim-0": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 23,
+     "side": "R"
+    }
+   },
+   "upperArm-slim-3": {
+    "fps": 0,
+    "data": {
+     "x": 19,
+     "y": 23,
+     "side": "R"
+    }
+   },
+   "upperArm-slim-4": {
+    "fps": 0,
+    "data": {
+     "x": 10,
+     "y": 23,
+     "side": "R"
+    }
+   },
+   "upperArm-slim-6": {
+    "fps": 0,
+    "data": {
+     "x": 20,
+     "y": 23,
+     "side": "R"
+    }
+   },
+   "upperArm-slim-7": {
+    "fps": 0,
+    "data": {
+     "x": 15,
+     "y": 25,
+     "side": "R"
     }
    }
   }

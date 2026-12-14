@@ -13,7 +13,8 @@ import { label, pixelCanvas } from '../../shared/pixel-ui.ts';
 import { h, nameTag, topBar, word } from '../../shared/shell.ts';
 import { TOOLS, toolHref, type ToolId } from '../../shared/tools.ts';
 import { AUTHORED } from '../../engine/core/poses.ts';
-import { DEFAULT_TYPE, middleOf, SPRITES, type BodyType } from '../../engine/character/body-sprites.ts';
+import { RIG_PIECES, rigPieceName } from '../../engine/character/bone-rig.ts';
+import { DEFAULT_TYPE, middleOf, setRigBodies, SPRITES, type BodyType } from '../../engine/character/body-sprites.ts';
 import { HAIR_COLORS } from '../../engine/character/character.ts';
 import {
   colorOfName, cropped, footOf, framed, paintedBox, hexOfColor, NAME, pack, readSheet, setEditorColors, splitName, MAX_COLORS,
@@ -70,8 +71,9 @@ for (const raw of ENGINE_RAW) if (!edits[raw.name]) edits[raw.name] = { name: ra
 /** Sheets whose images their code reads at the size they have: never cropped. */
 const FIXED = new Set(['icons', 'textures', 'faces', 'reference']);
 const PREFS = 'pixel-images-ui';
-let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; guides?: Record<string, Guides>; side?: 'assets' | 'figure'; figure?: { type?: Partial<BodyType>; skin?: PaletteKey; hair?: PaletteKey }; beside?: Beside | 'none' | null; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean }; room?: number; ghost?: boolean; figureOpen?: boolean; bones?: boolean } = {};
+let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; guides?: Record<string, Guides>; side?: 'assets' | 'figure'; figure?: { type?: Partial<BodyType>; skin?: PaletteKey; hair?: PaletteKey; clip?: string }; beside?: Beside | 'none' | null; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean }; room?: number; ghost?: boolean; figureOpen?: boolean; bones?: boolean; rig?: boolean } = {};
 try { prefs = JSON.parse(localStorage.getItem(PREFS) ?? '{}'); } catch { /* none */ }
+setRigBodies(!!prefs.rig);
 const keepPrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch { /* not kept */ } };
 /** Empty pixels kept round a sprite while it is painted, to paint into (the room the painter sets, 0 to 8); saving crops them off. */
 const roomOf = () => Math.max(0, Math.min(8, prefs.room ?? 2));
@@ -249,7 +251,7 @@ function thumb(img: Img, scale: number, frame = 0): HTMLCanvasElement {
 const list = library({
   key: 'pixel-images',
   items: () => sheetNames().filter((s) => filter === 'all' || filter === s).flatMap((s) =>
-    Object.values(shownOf(s)).sort((a, b) => (a.name < b.name ? -1 : 1)).filter((img, _, all) => !isMask(img.name) && listedAs(img.name, all.map((i) => i.name)) === img.name).map((img) => ({
+    Object.values(shownOf(s)).filter((img) => !replaced(s, img.name)).sort((a, b) => (a.name < b.name ? -1 : 1)).filter((img, _, all) => !isMask(img.name) && listedAs(img.name, all.map((i) => i.name)) === img.name).map((img) => ({
       id: `${s}/${img.name}`, picture: (() => {
         const t = FIXED.has(s) ? img : cropped(img); // as saved: without the margin to paint into
         return pictureOf(s, t, Math.max(1, Math.min(S, Math.floor(52 / Math.max(t.w, t.h)))));
@@ -786,7 +788,7 @@ const besideAt = (name: string, kind: unknown): number | undefined =>
 function besides(img: Img): Img[] {
   const at = besideAt(img.name, prefs.beside);
   const names = at === undefined ? undefined : variants(img.name, Object.keys(shownOf(sheetName))).get(at);
-  return names ? [...names, img.name].sort().map((n) => shownOf(sheetName)[n]) : [img];
+  return names ? [...names.filter((n) => !replaced(sheetName, n)), img.name].sort().map((n) => shownOf(sheetName)[n]) : [img];
 }
 /** Whether the canvas shows one frame of each image (variants, or None) rather than all of an image's frames. */
 const oneFrame = (imgs: Img[]) => (imgs.length > 1 && !byRows()) || prefs.beside === 'none' || imgs.some((i) => layered(sheetName, i));
@@ -805,6 +807,15 @@ const byRows = () => prefs.beside === 'direction';
  * behind the body (1, hair-sheet.ts).
  */
 function layered(sheet: string, img: Img): boolean { return sheet === 'hair' && img.frames === 2; }
+/** A limb sprite (`legs-slim-0-walk`) or its mask that the rig draws from pieces instead (`thigh-slim-0`), while the Rig switch is on. */
+function replaced(sheet: string, name: string): boolean {
+  return !!pieceFor(sheet, name);
+}
+/** The rig piece that replaces a limb sprite while the Rig switch is on: the view's upper arm or thigh first. */
+function pieceFor(sheet: string, name: string): string | undefined {
+  const m = prefs.rig && sheet === SPRITES ? name.match(/^(arms|legs)(?:Mask)?-([a-z]+)-(\d)-[a-z]+$/) : null;
+  return m ? RIG_PIECES.filter((r) => `${r.kind}s` === m[1]).map((r) => rigPieceName(r.id, m[2], Number(m[3]))).find((n) => shownOf(sheet)[n]) : undefined;
+}
 /** A limb sprite (`legs-…`) has a mask (`legsMask-…`) over its pixels that lie behind the body: painted in mask mode, over the sprite, tinted. */
 // Functions, not constants: the library lists images while the module is still loading.
 function isLimb(name: string): boolean { return /^(arms|legs)(Mask)?-/.test(name); }
@@ -940,7 +951,7 @@ const figureScale = () => (figurePanel.clientWidth >= (BODY_WINDOW.w - 4) * FIGU
 let figureShownAt = FIGURE_SCALE;
 new ResizeObserver(() => { if (figureScale() !== figureShownAt) showFigure(); }).observe(figurePanel);
 /** Who the character is, as chosen in the left panel's preview. */
-const figureOptions = (): FigureOptions => ({ type: { ...DEFAULT_TYPE, ...prefs.figure?.type }, skin: prefs.figure?.skin ?? 'skinB', hair: prefs.figure?.hair ?? 'hairBrown' });
+const figureOptions = (): FigureOptions => ({ type: { ...DEFAULT_TYPE, ...prefs.figure?.type }, skin: prefs.figure?.skin ?? 'skinB', hair: prefs.figure?.hair ?? 'hairBrown', clip: prefs.figure?.clip });
 function setFigure(change: NonNullable<typeof prefs.figure>): void {
   prefs.figure = { ...prefs.figure, ...change, type: { ...prefs.figure?.type, ...change.type } };
   keepPrefs();
@@ -960,6 +971,7 @@ function figureControls(): Node[] {
       pick('head', L('Head', 'Kopf'), HEAD_SHAPES.map((id) => ({ id, words: { round: L('Round', 'Rund'), thin: L('Thin', 'Schmal') }[id] }))),
       pick('nose', L('Nose', 'Nase'), NOSES.map((id) => ({ id, words: { small: L('Small', 'Klein'), long: L('Long', 'Lang'), thick: L('Thick', 'Dick') }[id] }))),
       ...clipField(),
+      field({ words: L('Rig', 'Rig') }, toggle(L('Limbs from rig pieces turned onto their bones, not from limb sprites per frame', 'Gliedmaßen aus Rig-Teilen, auf ihre Knochen gedreht, statt aus Sprites je Bild'), { icon: 'body' }, !!prefs.rig, (on) => { prefs.rig = on; setRigBodies(on); keepPrefs(); render(); })),
     ),
   ];
 }
@@ -967,6 +979,13 @@ function figureControls(): Node[] {
 function clipField(): Node[] {
   const all = variants(imageName, Object.keys(shownOf(sheetName))), at = partWhere(imageName, all, isClip);
   const play = frames > 1 ? pixelButton(playing ? L('Stop', 'Anhalten') : L('Play', 'Abspielen'), { icon: playing ? 'pause' : 'play' }, () => { playing = !playing; render(); }) : '';
+  // A rig piece moves in any clip: the one chosen, standing clips only.
+  if (sheetName === SPRITES && RIG_PIECES.some((r) => imageName.startsWith(`${r.id}-`))) {
+    const words = L('Animation', 'Animation'), clips = Object.keys(AUTHORED).filter((k) => !AUTHORED[k].frames[0].lie);
+    const pick = choice(words, clips.map((id) => ({ id, words: AUTHORED[id].name })), () => (prefs.figure?.clip && clips.includes(prefs.figure.clip) ? prefs.figure.clip : 'walk'),
+      (id) => { frame = 0; setFigure({ clip: id }); }, 'list');
+    return [play ? h('div', { class: 'ufield' }, h('div', { style: 'justify-self:start' }, play), pick) : field({ words }, pick)];
+  }
   if (at === undefined) return play ? [field({ words: L('Animation', 'Animation') }, play)] : [];
   const swap = (v: string) => imageName.split('-').map((p, i) => (i === at ? v : p)).join('-');
   const clips = [imageName, ...all.get(at)!].map((n) => n.split('-')[at]).sort();
@@ -1026,7 +1045,20 @@ function preview(img: Img): void {
       figureOpens = name !== imageName ? name : undefined;
       canvas.style.cursor = figureOpens ? 'pointer' : 'ew-resize';
       canvas.title = L('Drag sideways to turn; click to paint the view shown', 'Seitwärts ziehen zum Drehen; klicken, um die gezeigte Ansicht zu malen');
-      figureStage.replaceChildren(h('div', { style: 'position:relative;line-height:0' }, canvas, mark), ...figureArrows);
+      // The limbs' bones over the figure while the paint area shows the open image's.
+      const bones = prefs.bones !== false && bonesOf(sheetName, img) ? fig.bones?.(f, frame) ?? [] : [];
+      const over = bones.length ? pixelCanvas(BODY_WINDOW.w * k, BODY_WINDOW.h * k, 1) : null;
+      if (over) {
+        over.canvas.style.cssText += ';position:absolute;left:0;top:0;pointer-events:none';
+        const g = over.ctx;
+        g.lineWidth = 2;
+        for (const b of bones) {
+          g.strokeStyle = g.fillStyle = b.color;
+          g.beginPath(); g.moveTo(b.x0 * k, b.y0 * k); g.lineTo(b.x1 * k, b.y1 * k); g.stroke();
+          for (const [x, y] of [[b.x0, b.y0], [b.x1, b.y1]]) { g.beginPath(); g.arc(x * k, y * k, Math.max(1.5, k / 4), 0, 2 * Math.PI); g.fill(); }
+        }
+      }
+      figureStage.replaceChildren(h('div', { style: 'position:relative;line-height:0' }, canvas, over?.canvas ?? '', mark), ...figureArrows);
     };
     showFigure();
     // The character stays put; only its options below scroll.
@@ -1062,7 +1094,7 @@ function preview(img: Img): void {
   show();
   showWindow();
   clearInterval(timer);
-  if (frames > 1 && playing) timer = window.setInterval(() => { frame = (frame + 1) % frames; if (prefs.side === 'figure' && fig) showFigure(); showWindow(); }, 1000 / Math.max(1, img.fps || 4));
+  if (frames > 1 && playing) timer = window.setInterval(() => { frame = (frame + 1) % frames; if (prefs.side === 'figure' && fig) showFigure(); showWindow(); }, 1000 / Math.max(1, img.fps || 4) / (fig?.steps ?? 1));
 }
 
 let tileSeed = 1;
@@ -1344,6 +1376,9 @@ function ruled(panes: HTMLElement, shown: { img: Img; el: HTMLElement }[], cell:
 let renderCanvas = () => {};
 function render(): void {
   if (!current()) imageName = Object.keys(shownOf(sheetName)).sort()[0] ?? '';
+  // A limb sprite the rig replaces opens as its rig piece.
+  const piece = pieceFor(sheetName, imageName);
+  if (piece) { imageName = prefs.image = piece; keepPrefs(); }
   // The selection belongs to the Select tool: another tool lets go of it.
   if (tool !== 'select') sel = lifted = null;
   renderBar();
