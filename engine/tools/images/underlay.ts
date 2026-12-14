@@ -84,6 +84,8 @@ export interface Figure {
   frames: number;
   /** Frames shown per frame of the clip: 2 where the rig adds an in-between to each (played as much faster). */
   steps?: number;
+  /** Frames of the clip a second, as the game plays it (the preview plays clips as much faster or slower than the walk). */
+  rate?: number;
   picture: (facing: Facing, frame: number) => (x: number, y: number) => string | null;
   /** The image painted for a facing, where the sheet has one. */
   nameOf: (facing: Facing) => string | undefined;
@@ -111,7 +113,7 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
     // shortcut: the rig's in-betweens (one per frame, bones and pose blended) are only in this preview, as a test; the game plays the clip's own frames.
     const length = AUTHORED[clip].frames.length, steps = (rig ?? rigBodies) && length > 1 ? 2 : 1;
     return {
-      facing, frames: length * steps, steps, nameOf,
+      facing, frames: length * steps, steps, rate: AUTHORED[clip].rate, nameOf,
       picture: (f, frame) => {
         const n = (frame / steps) % length;
         const pic = drawBody(look, poseAt(AUTHORED[clip], n), f, { face: 'neutral' }, clip, n, { ...(find && { find }), on: true, ...(rig && { rig }) });

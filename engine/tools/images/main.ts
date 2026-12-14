@@ -1094,7 +1094,7 @@ function preview(img: Img): void {
   show();
   showWindow();
   clearInterval(timer);
-  if (frames > 1 && playing) timer = window.setInterval(() => { frame = (frame + 1) % frames; if (prefs.side === 'figure' && fig) showFigure(); showWindow(); }, 1000 / Math.max(1, img.fps || 4) / (fig?.steps ?? 1));
+  if (frames > 1 && playing) timer = window.setInterval(() => { frame = (frame + 1) % frames; if (prefs.side === 'figure' && fig) showFigure(); showWindow(); }, 1000 / Math.max(1, (img.fps || 4) * (fig && fig.frames > 1 && fig.rate ? fig.rate / AUTHORED.walk.rate : 1)) / (fig?.steps ?? 1));
 }
 
 let tileSeed = 1;

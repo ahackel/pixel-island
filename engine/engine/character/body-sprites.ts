@@ -455,10 +455,11 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     limbs.set(key, laidPx);
     return laidPx;
   };
-  /** Seen straight on, a limb's joints moved out from the body, up to a pixel, the nearer they come to the viewer than its root. */
+  /** Seen straight on, a leg's joints moved out from the body, up to a pixel, the nearer they come to the viewer than its hip. */
   const outward = (kind: 'arm' | 'leg', side: 'L' | 'R', js: [number, number][]): [number, number][] => {
-    if (!facingOn(view) || !frame.p) return js;
-    const v = view === 4 ? 'S' : 'N', names = kind === 'arm' ? ['shoulder', 'elbow', 'hand'] : ['hip', 'knee', 'foot'];
+    // Legs only: arms hang beside the body, and moved out they stand off it (the painted walk keeps them where they are).
+    if (!facingOn(view) || !frame.p || kind === 'arm') return js;
+    const v = view === 4 ? 'S' : 'N', names = ['hip', 'knee', 'foot'];
     const depth = (i: number) => project(seenPose[`${names[i]}${side}` as keyof Pose] as [number, number, number], v).depth, out = Math.sign(js[0][0] - frame.p[0]);
     return js.map(([x, y], i) => [x + out * Math.min(1, Math.max(0, (depth(i) - depth(0)) / 8)), y]);
   };

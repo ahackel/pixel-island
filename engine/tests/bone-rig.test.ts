@@ -1,8 +1,9 @@
 // The rig's RotSprite: a piece laid on its own rest bone stays as painted; turned a quarter it lies across.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { laid, pieceBone, scale2x, snapped } from '../engine/character/bone-rig.ts';
+import { laid, laidPiece, pieceBone, scale2x, snapped } from '../engine/character/bone-rig.ts';
 import type { Img } from '../engine/core/images.ts';
+import { BODY_WINDOW } from '../engine/core/puppet.ts';
 
 const up8 = (g: (string | null)[][]) => scale2x(scale2x(scale2x(g)));
 // A bar one pixel wide and four long, its bone down its middle.
@@ -47,4 +48,16 @@ test("a piece's bone runs through its painted middle; a hand's carries on from t
   assert.deepEqual(pieceBone(img, [0, 0], [0, 4]), [[3, 0], [3, 4]]);
   // A hand from a wrist at the top, its rest bone pointing down: to as far down as it reaches.
   assert.deepEqual(pieceBone(img, [0, 0], [0, 4], 'hand'), [[3, 0], [3, 4.5]]);
+});
+
+test('seen straight on, a piece swung past a quarter keeps its paint on its side of the bone', () => {
+  // Paint in columns 2 and 3, right of a bone down x = 1.5 (image pixels; the body window puts the image at BODY_WINDOW).
+  const w = 5, h = 5, px = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) px[y * w + 2] = px[y * w + 3] = 1;
+  const img = { name: 'p', w, h, frames: 1, fps: 0, points: {}, data: { side: 'R' }, px, colors: [{ hex: '#000000' }, { hex: '#ffffff' }], palette: 'game', from: 'game' } as unknown as Img;
+  const rest: [[number, number], [number, number]] = [[1.5, 0], [1.5, 5]].map(([x, y]) => [x + BODY_WINDOW.x, y + BODY_WINDOW.y]) as [[number, number], [number, number]];
+  // Raised: the bone from (20.5, 20) up to (20.5, 15).
+  const right = (view: number) => laidPiece(img, rest, [20.5, 20], [20.5, 15], 'R', view).every((q) => q.x >= 20);
+  assert.ok(right(4), 'front view: still right of the bone');
+  assert.ok(!right(7), 'side view: turned round, so left of it');
 });

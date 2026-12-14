@@ -146,9 +146,13 @@ export function laidPiece(img: Img, rest: [V, V], a: V, b: V, side: 'L' | 'R', v
     const d = count ? (2 * sum) / count : 0;
     a0 = [a0[0] + d * n[0], a0[1] + d * n[1]]; b0 = [b0[0] + d * n[0], b0[1] + d * n[1]];
   }
+  // Seen straight on, a limb turned past a quarter swings towards or away from the viewer, not round in the picture: flipped end
+  // over end rather than turned, its paint stays on its side of the bone (a raised forearm's outside stays outside).
+  const over = facingOn(view) && (b[0] - a[0]) * (b0[0] - a0[0]) + (b[1] - a[1]) * (b0[1] - a0[1]) < 0;
+  const flip = (other && facingOn(view)) !== over;
   // Its own bone, carried as its pixels are.
-  if (bone) { const { to } = placing(a0, b0, a, b, other && facingOn(view)); bone.out.push(pieceBone(img, a0, b0, bone.end).map(([x, y]) => to(x, y)) as [V, V]); }
-  return laid(bigOf(img), a0, b0, a, b, other && facingOn(view));
+  if (bone) { const { to } = placing(a0, b0, a, b, flip); bone.out.push(pieceBone(img, a0, b0, bone.end).map(([x, y]) => to(x, y)) as [V, V]); }
+  return laid(bigOf(img), a0, b0, a, b, flip);
 }
 
 const angleOf = (a: V, b: V) => Math.atan2(b[1] - a[1], b[0] - a[0]);
