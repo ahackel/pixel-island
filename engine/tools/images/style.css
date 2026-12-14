@@ -23,16 +23,22 @@
 .imgview__figure .uturn--left { left: 0; }
 .imgview__figure .uturn--right { right: 0; }
 .imgview__tiled { display: flex; align-items: flex-start; gap: 8px; }
-/* Variants painted side by side, a thick line between (C.ink), each tagged with its name under its bottom left, so the rulers lie right at the canvas. */
-.imgview__strip { display: flex; align-items: flex-start; margin-bottom: 20px; }
+/*
+ * Variants painted together as one grid: side by side, or directions in rows each with its frames along it, touching, a thick line
+ * (C.ink) where they meet, as between frames, laid over the edge pixels; each tagged with its name in its top left room.
+ */
+.imgview__strip { display: flex; align-items: flex-start; }
+.imgview__strip--rows { flex-direction: column; }
 .imgview__pane { position: relative; }
-.imgview__pane + .imgview__pane > .imgview__canvas { border-left: 2px solid #261c1c; }
+.imgview__pane + .imgview__pane > .imgview__canvas::after { content: ''; position: absolute; z-index: 2; pointer-events: none; background: #261c1c; }
+.imgview__strip:not(.imgview__strip--rows) > .imgview__pane + .imgview__pane > .imgview__canvas::after { left: -1px; top: 0; bottom: 0; width: 2px; }
+.imgview__strip--rows > .imgview__pane + .imgview__pane > .imgview__canvas::after { top: -1px; left: 0; right: 0; height: 2px; }
 .imgview__tag {
-  position: absolute; left: 0; top: calc(100% + 2px);
+  position: absolute; left: 3px; top: 3px; z-index: 2;
   pointer-events: none; padding: 0 3px; border-radius: 2px; box-shadow: 0 1px 0 #00000040;
   font: 10px/14px monospace; color: #e8f1fb; background: #1d3f6ecc; white-space: nowrap;
   /* No wider than its pane: a long name is cut at its start, so the end, where variants differ, shows. */
-  max-width: 100%; box-sizing: border-box; overflow: hidden; display: flex; justify-content: flex-end;
+  max-width: calc(100% - 6px); box-sizing: border-box; overflow: hidden; display: flex; justify-content: flex-end;
 }
 /* Rulers at the canvas's top and left, numbered from the pivot: dragged from, they place guide lines through every variant (main.ts ruled). */
 .imgview__ruled { position: relative; display: grid; grid-template-columns: 14px auto; grid-template-rows: 14px auto; }

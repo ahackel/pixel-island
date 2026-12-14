@@ -16,7 +16,7 @@ import { AUTHORED } from '../../engine/core/poses.ts';
 import { DEFAULT_TYPE, middleOf, SPRITES, type BodyType } from '../../engine/character/body-sprites.ts';
 import { HAIR_COLORS } from '../../engine/character/character.ts';
 import {
-  colorOfName, cropped, footOf, paintedBox, hexOfColor, NAME, pack, readSheet, setEditorColors, splitName, MAX_COLORS,
+  colorOfName, cropped, footOf, framed, paintedBox, hexOfColor, NAME, pack, readSheet, setEditorColors, splitName, MAX_COLORS,
   type Img, type PaletteId, type RawSheet, type SheetColor,
 } from '../../engine/core/images.ts';
 import {
@@ -117,14 +117,17 @@ const owner = () => OWNER[sheetName];
 /** A sheet as plain JSON, for undo and to see whether it changed since saving. */
 const snap = (e: Edit) => ({
   colors: e.colors,
-  images: Object.fromEntries(Object.entries(e.images).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, i]) => [k, { w: i.w, h: i.h, frames: i.frames, fps: i.fps, points: i.points, data: i.data, px: Array.from(i.px) }])),
+  // As painted (roomy), not as lined up beside variants (lineUp): that room is no change.
+  images: Object.fromEntries(Object.entries(e.images).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, img]) => [k, roomy(e.name, img)] as const).map(([k, i]) => [k, { w: i.w, h: i.h, frames: i.frames, fps: i.fps, points: i.points, data: i.data, px: Array.from(i.px) }])),
 });
 const unsnap = (e: Edit, v: ReturnType<typeof snap>) => {
   e.colors.splice(0, e.colors.length, ...v.colors);
   e.images = Object.fromEntries(Object.entries(v.images).map(([k, i]) => [k, { name: k, ...i, px: Uint8Array.from(i.px), colors: e.colors, palette: e.palette, from: 'game' as const }]));
 };
-const saved = new Map(Object.values(edits).map((e) => [e.name, JSON.stringify(snap(e))]));
-const changedSheets = () => Object.values(edits).filter((e) => JSON.stringify(snap(e)) !== saved.get(e.name));
+/** A sheet as compared for unsaved changes: an image with no pixels has no size worth keeping (lineUp grows empty ones). */
+const kept = (e: Edit) => JSON.stringify(snap(e), (_, v) => (v && typeof v === 'object' && Array.isArray(v.px) && !v.px.some(Boolean) ? { ...v, w: 0, h: 0, px: [], points: {}, data: { ...v.data, x: 0, y: 0 } } : v));
+const saved = new Map(Object.values(edits).map((e) => [e.name, kept(e)]));
+const changedSheets = () => Object.values(edits).filter((e) => kept(e) !== saved.get(e.name));
 
 const undo = history(() => ({ sheet: sheetName, image: imageName, all: Object.fromEntries(Object.values(edits).map((e) => [e.name, snap(e)])) }), (v) => {
   for (const [k, s] of Object.entries(v.all)) unsnap(edits[k], s);
@@ -146,6 +149,24 @@ function regrow(): void {
   }
 }
 const changed = () => { regrow(); undo.commit(); render(); };
+/**
+ * Variants shown together, each grown with empty pixels to the same size round its pivot, the pivots at the same place: as far
+ * left, right, up and down as the farthest of them reaches. Saving crops the room off again (regrow too, after each change).
+ */
+function lineUp(imgs: Img[]): Img[] {
+  if (imgs.length < 2 || FIXED.has(sheetName)) return imgs;
+  const piv = imgs.map((i) => pivotOf(sheetName, i));
+  const [l, t] = [Math.max(...piv.map((p) => p.x)), Math.max(...piv.map((p) => p.y))];
+  const [r, b] = [Math.max(...imgs.map((i, k) => i.w - piv[k].x)), Math.max(...imgs.map((i, k) => i.h - piv[k].y))];
+  return imgs.map((img, k) => {
+    if (img.w === l + r && img.h === t + b && piv[k].x === l && piv[k].y === t) return img;
+    const grown = framed({ ...img, points: { ...img.points, foot: piv[k] } }, l + r, t + b, { x: l, y: t });
+    for (const set of [edits[sheetName]?.images, engineImages[sheetName]]) if (set?.[img.name] === img) set[img.name] = grown;
+    if (sel?.of === `${sheetName}/${img.name}`) Object.assign(sel, { x: sel.x + l - piv[k].x, y: sel.y + t - piv[k].y });
+    if (lifted?.img === img) lifted = null;
+    return grown;
+  });
+}
 
 const edit = () => edits[sheetName];
 const current = (): Img | undefined => shownOf(sheetName)[imageName];
@@ -184,7 +205,7 @@ async function saveNow(): Promise<boolean> {
       // Saved cropped to their pixels: the margin is only for painting.
       const packed = pack(e.name, e.palette, Object.values(e.images).map((i) => (FIXED.has(e.name) ? i : cropped(i, 0, pivotOf(e.name, i)))), { grid: GRID[e.name] });
       if (!(await saveSheetToProject(e.name, await encodePngInBrowser(packed), packed.atlas))) return false;
-      saved.set(e.name, JSON.stringify(snap(e)));
+      saved.set(e.name, kept(e));
     } catch (error) {
       toast(String((error as Error).message ?? error));
       return false;
@@ -722,7 +743,9 @@ function besides(img: Img): Img[] {
   return names ? [...names, img.name].sort().map((n) => shownOf(sheetName)[n]) : [img];
 }
 /** Whether the canvas shows one frame of each image (variants, or None) rather than all of an image's frames. */
-const oneFrame = (imgs: Img[]) => imgs.length > 1 || prefs.beside === 'none' || imgs.some((i) => layered(sheetName, i));
+const oneFrame = (imgs: Img[]) => (imgs.length > 1 && !byRows()) || prefs.beside === 'none' || imgs.some((i) => layered(sheetName, i));
+/** Whether variants are stacked in rows, each with all its frames along it: directions are; others lie side by side. */
+const byRows = () => prefs.beside === 'direction';
 /**
  * Whether an image's frames are layers painted together in one canvas: a hairstyle's hair over the head (0) and what hangs
  * behind the body (1, hair-sheet.ts).
@@ -1173,7 +1196,7 @@ function ruled(panes: HTMLElement, shown: { img: Img; el: HTMLElement }[], cell:
   const canvasOf = (el: HTMLElement) => (el.querySelector('.imgview__canvas') ?? el) as HTMLElement;
   const box = (el: Element) => el.getBoundingClientRect();
   /** Where a row's top edge or a column's left edge of a pane lies, in the page's pixels. */
-  const yOf = (r: number) => box(canvasOf(shown[0].el)).top + (pivotOf(sheetName, shown[0].img).y + r) * cell;
+  const yOf = (p: { img: Img; el: HTMLElement }, r: number) => box(canvasOf(p.el)).top + (pivotOf(sheetName, p.img).y + r) * cell;
   const xOf = (p: { img: Img; el: HTMLElement }, c: number) => box(canvasOf(p.el)).left + (pivotOf(sheetName, p.img).x + c) * cell;
   const draw = () => {
     const g = guidesOf();
@@ -1182,9 +1205,13 @@ function ruled(panes: HTMLElement, shown: { img: Img; el: HTMLElement }[], cell:
       bar.width = r.width; bar.height = r.height;
       ctx.fillStyle = '#f2e6c9'; ctx.fillRect(0, 0, r.width, r.height);
       ctx.fillStyle = '#261c1c'; ctx.font = '9px monospace'; ctx.textBaseline = 'top';
-      // The pixel scale: each pane's own from its pivot along the top, the shared rows down the left.
-      const scales = across ? shown.map((p) => ({ at: (c: number) => xOf(p, c) - r.left, from: -pivotOf(sheetName, p.img).x, to: p.img.w - pivotOf(sheetName, p.img).x }))
-        : [{ at: (n: number) => yOf(n) - r.top, from: -pivotOf(sheetName, shown[0].img).y, to: Math.max(...shown.map((p) => p.img.h)) - pivotOf(sheetName, shown[0].img).y }];
+      // The pixel scale: each pane's own from its pivot, along the top and down the left (lined-up panes share theirs).
+      // Along the top, every frame shown of each pane has its own.
+      const scales = shown.flatMap((p) => {
+        const piv = pivotOf(sheetName, p.img), step = p.img.w * cell, frames = Math.max(1, Math.round(box(canvasOf(p.el)).width / step));
+        return across ? Array.from({ length: frames }, (_, f) => ({ at: (c: number) => xOf(p, c) + f * step - r.left, from: -piv.x, to: p.img.w - piv.x }))
+          : [{ at: (n: number) => yOf(p, n) - r.top, from: -piv.y, to: p.img.h - piv.y }];
+      });
       for (const sc of scales) for (let n = sc.from; n <= sc.to; n++) {
         // Every tenth pixel numbered, its tick across the whole ruler; the others all one short tick.
         const at = Math.round(sc.at(n)), big = n % 10 === 0, len = big ? (across ? r.height : r.width) : 3;
@@ -1193,15 +1220,26 @@ function ruled(panes: HTMLElement, shown: { img: Img; el: HTMLElement }[], cell:
         if (across) ctx.fillText(String(n), at + 2, 1);
         else { ctx.save(); ctx.translate(1, at + 2); ctx.rotate(Math.PI / 2); ctx.fillText(String(n), 0, -9); ctx.restore(); }
       }
+      // The thick lines between frames and variants, as on the canvas, carried across the ruler.
+      ctx.fillStyle = '#261c1c';
+      const first = box(canvasOf(shown[0].el));
+      for (const p of shown) {
+        const c = box(canvasOf(p.el)), step = p.img.w * cell;
+        if (across) for (let x = c.left; x < c.right - 1; x += step) { if (x > first.left + 1) ctx.fillRect(Math.round(x - r.left) - 1, 0, 2, r.height); }
+        else if (c.top > first.top + 1) ctx.fillRect(0, Math.round(c.top - r.top) - 1, r.width, 2);
+      }
       // The marks of the lines one moves from this ruler: vertical lines on the top one, horizontal on the left.
       ctx.fillStyle = '#00a2ff';
-      if (across) for (const c of g.cols) for (const p of shown) ctx.fillRect(Math.round(xOf(p, c) - r.left) - 1, 0, 2, r.height);
-      else for (const n of g.rows) ctx.fillRect(0, Math.round(yOf(n) - r.top) - 1, r.width, 2);
+      if (across) for (const c of g.cols) for (const sc of scales) ctx.fillRect(Math.round(sc.at(c)) - 1, 0, 2, r.height);
+      else for (const n of g.rows) for (const p of shown) ctx.fillRect(0, Math.round(yOf(p, n) - r.top) - 1, r.width, 2);
     }
   };
   requestAnimationFrame(draw);
   const at = (ev: PointerEvent, axis: 'rows' | 'cols') => {
-    if (axis === 'rows') return { n: Math.round((ev.clientY - box(canvasOf(shown[0].el)).top) / cell) - pivotOf(sheetName, shown[0].img).y, pane: shown[0] };
+    if (axis === 'rows') {
+      const pane = shown.find((p) => ev.clientY < box(canvasOf(p.el)).bottom) ?? shown[shown.length - 1];
+      return { n: Math.round((ev.clientY - box(canvasOf(pane.el)).top) / cell) - pivotOf(sheetName, pane.img).y, pane };
+    }
     const pane = shown.find((p) => ev.clientX < box(canvasOf(p.el)).right) ?? shown[shown.length - 1];
     return { n: Math.round((ev.clientX - box(canvasOf(pane.el)).left) / cell) - pivotOf(sheetName, pane.img).x, pane };
   };
@@ -1218,7 +1256,7 @@ function ruled(panes: HTMLElement, shown: { img: Img; el: HTMLElement }[], cell:
       n = a.n;
       line.hidden = false;
       line.classList.toggle('imgview__guide--off', !kept(ev));
-      line.style.cssText = axis === 'rows' ? `left:0;right:0;top:${yOf(n) - o.top - 1}px;height:2px` : `top:0;bottom:0;left:${xOf(a.pane, n) - o.left - 1}px;width:2px`;
+      line.style.cssText = axis === 'rows' ? `left:0;right:0;top:${yOf(a.pane, n) - o.top - 1}px;height:2px` : `top:0;bottom:0;left:${xOf(a.pane, n) - o.left - 1}px;width:2px`;
     };
     bar.setPointerCapture(e.pointerId);
     show(e);
@@ -1258,17 +1296,13 @@ function render(): void {
   if (!paintable) ink = { ...(img.colors[1] ?? { hex: '#000000' }) };
   renderInspector(img);
   renderCanvas = () => {
-    const open = current()!, all = besides(open), cell = cellSize(all);
+    const all = lineUp(besides(current()!)), open = current()!, cell = cellSize(all);
     // One frame each (variants, or None): the paused preview's, else the first.
     const only = (i: Img) => (layered(sheetName, i) ? layer : oneFrame(all) ? (playing ? 0 : frame % i.frames) : undefined);
-    // Variants side by side are lined up by their pivots, so a guide line runs straight through them all.
-    const top = Math.max(...all.map((i) => pivotOf(sheetName, i).y));
-    const shown = all.map((i) => {
-      const el = all.length > 1 ? canvasOf(i, cell, i.name, only(i)) : canvasOf(open, cell, undefined, only(open));
-      el.style.marginTop = `${(top - pivotOf(sheetName, i).y) * cell}px`;
-      return { img: i, el };
-    });
-    const panes = all.length > 1 ? h('div', { class: 'imgview__strip' }, ...shown.map((p) => p.el)) : shown[0].el;
+    // Variants are one size with their pivots in one place (lineUp), so a guide line runs straight through them all.
+    const rows = byRows();
+    const shown = all.map((i) => ({ img: i, el: all.length > 1 ? canvasOf(i, cell, i.name, only(i)) : canvasOf(open, cell, undefined, only(open)) }));
+    const panes = all.length > 1 ? h('div', { class: `imgview__strip${rows ? ' imgview__strip--rows' : ''}` }, ...shown.map((p) => p.el)) : shown[0].el;
     scroller.replaceChildren(h('div', { class: 'imgview__pair' }, ruled(panes, shown, cell), prefs.tiled ? tiled(open) : ''));
   };
   renderCanvas();
