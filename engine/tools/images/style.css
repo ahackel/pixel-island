@@ -30,9 +30,11 @@
 .imgview__strip { display: flex; align-items: flex-start; }
 .imgview__strip--rows { flex-direction: column; }
 .imgview__pane { position: relative; }
-.imgview__pane + .imgview__pane > .imgview__canvas::after { content: ''; position: absolute; z-index: 2; pointer-events: none; background: #261c1c; }
-.imgview__strip:not(.imgview__strip--rows) > .imgview__pane + .imgview__pane > .imgview__canvas::after { left: -1px; top: 0; bottom: 0; width: 2px; }
-.imgview__strip--rows > .imgview__pane + .imgview__pane > .imgview__canvas::after { top: -1px; left: 0; right: 0; height: 2px; }
+.imgview__row { display: flex; align-items: flex-start; }
+.imgview__strip > .imgview__pane + .imgview__pane > .imgview__canvas::before, .imgview__row > .imgview__pane + .imgview__pane > .imgview__canvas::before,
+.imgview__row + .imgview__row > .imgview__pane > .imgview__canvas::after { content: ''; position: absolute; z-index: 2; pointer-events: none; background: #261c1c; }
+.imgview__strip > .imgview__pane + .imgview__pane > .imgview__canvas::before, .imgview__row > .imgview__pane + .imgview__pane > .imgview__canvas::before { left: -1px; top: 0; bottom: 0; width: 2px; }
+.imgview__row + .imgview__row > .imgview__pane > .imgview__canvas::after { top: -1px; left: 0; right: 0; height: 2px; }
 .imgview__tag {
   position: absolute; left: 3px; top: 3px; z-index: 2;
   pointer-events: none; padding: 0 3px; border-radius: 2px; box-shadow: 0 1px 0 #00000040;

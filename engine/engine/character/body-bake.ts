@@ -123,14 +123,13 @@ export function cutLimb(img: Img, g: Group, t: BodyType, view: Facing, clip: str
 }
 
 /**
- * A limb group's sprites, one per rig piece (both arms or both legs, upper and lower), laid into the group's two layers: at each
- * frame a piece goes behind the torso where the rig orders it before the torso, else in front, later pieces over earlier.
- * Both layers are kept, an empty one the size and place of the other, to paint into.
+ * A limb group's sprites, one per rig piece (both arms or both legs, upper and lower), laid into the group's sprite and its mask:
+ * at each frame a piece lies behind the torso where the rig orders it before the torso, else in front, later pieces over earlier.
  */
 export function limbLayers(pieces: [Piece, Img][], g: Group, t: BodyType, view: Facing, clip: string): Img[] {
   const frames = Math.max(1, ...pieces.map(([, img]) => img.frames)), colors: SheetColor[] = [{ hex: '#000000' }], slot = new Map<string, number>();
-  const [front, back] = piecesOf(g).map((p) => {
-    const img = blankImg(spriteName(p, t, view, clip), B.w, B.h, frames, 'game', colors);
+  const [front, back] = [0, 1].map(() => {
+    const img = blankImg('', B.w, B.h, frames, 'game', colors);
     img.data = { x: 0, y: 0, parts: g.parts.join(',') };
     return img;
   });
@@ -147,14 +146,37 @@ export function limbLayers(pieces: [Piece, Img][], g: Group, t: BodyType, view: 
       }
     }
   }
-  return sizedLikeTwin([front, back].map(cropSprite));
+  const [sprite, mask] = piecesOf(g);
+  return masked(front, back, [spriteName(sprite, t, view, clip), spriteName(mask, t, view, clip)]);
 }
-/** A limb's two layers, an empty one given the other's size and place (and both a pixel where both are empty). */
-export function sizedLikeTwin([front, back]: Img[]): Img[] {
-  const empty = (img: Img) => !img.px.some(Boolean);
-  const like = (img: Img, twin: Img): Img => (empty(img) ? { ...img, w: twin.w, h: twin.h, px: new Uint8Array(twin.w * twin.h * img.frames), data: { ...img.data, x: twin.data.x, y: twin.data.y } } : img);
-  const [f, b] = empty(front) && empty(back) ? [front, back].map((i) => like(i, { ...i, w: 1, h: 1 })) : [like(front, back), like(back, front)];
-  return [f, b];
+/**
+ * What lies in front of the torso and what behind it, as one sprite with the front over the back and a mask over the back's
+ * pixels it still shows (a back pixel under a front one never shows, so it goes). The mask holds the back's colours and lies on
+ * the sprite, the same size and place.
+ */
+export function masked(front: Img, back: Img, [spriteName, maskName]: [string, string]): Img[] {
+  const frames = Math.max(front.frames, back.frames), colors: SheetColor[] = [{ hex: '#000000' }], slot = new Map<string, number>();
+  const [sprite, mask] = [spriteName, maskName].map((name) => {
+    const img = blankImg(name, B.w, B.h, frames, 'game', colors);
+    img.data = { ...front.data, x: 0, y: 0 };
+    return img;
+  });
+  for (const [from, behind] of [[back, true], [front, false]] as const) {
+    const at = spriteAt(from);
+    for (let f = 0; f < frames; f++) for (let y = 0; y < from.h; y++) for (let x = 0; x < from.w; x++) {
+      const k = from.px[y * from.w * from.frames + Math.min(f, from.frames - 1) * from.w + x], c = from.colors[k], X = at.x + x, Y = at.y + y;
+      if (!k || !c || f >= from.frames && from.frames > 1 || X < 0 || Y < 0 || X >= B.w || Y >= B.h) continue;
+      const key = c.name ?? c.hex;
+      if (!slot.has(key)) { slot.set(key, colors.length); colors.push({ ...c }); }
+      const i = Y * B.w * frames + f * B.w + X;
+      sprite.px[i] = slot.get(key)!;
+      mask.px[i] = behind ? slot.get(key)! : 0;
+    }
+  }
+  const cut = cropSprite(sprite), dx = Number(cut.data.x) || 0, dy = Number(cut.data.y) || 0, px = new Uint8Array(cut.w * cut.h * frames);
+  for (let f = 0; f < frames; f++) for (let y = 0; y < cut.h; y++) for (let x = 0; x < cut.w; x++)
+    px[y * cut.w * frames + f * cut.w + x] = mask.px[(dy + y) * B.w * frames + f * B.w + dx + x];
+  return [cut, { ...mask, w: cut.w, h: cut.h, px, data: { ...mask.data, x: dx, y: dy } }];
 }
 
 /** How far a piece's sprite moves on the mesh from where it was painted: a rigid piece with its bone, from where it stood when made. */

@@ -69,14 +69,22 @@ for (const raw of GAME_RAW) {
 for (const raw of ENGINE_RAW) if (!edits[raw.name]) edits[raw.name] = { name: raw.name, palette: raw.atlas.meta.palette, colors: [{ hex: '#000000' }], images: {} };
 /** Sheets whose images their code reads at the size they have: never cropped. */
 const FIXED = new Set(['icons', 'textures', 'faces', 'reference']);
-/** Empty pixels kept round a sprite while it is painted, to paint into; saving crops them off. */
-const MARGIN = 4;
+const PREFS = 'pixel-images-ui';
+let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; guides?: Record<string, Guides>; side?: 'assets' | 'figure'; figure?: { type?: Partial<BodyType>; skin?: PaletteKey; hair?: PaletteKey }; beside?: Beside | 'none' | null; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean }; room?: number } = {};
+try { prefs = JSON.parse(localStorage.getItem(PREFS) ?? '{}'); } catch { /* none */ }
+const keepPrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch { /* not kept */ } };
+/** Empty pixels kept round a sprite while it is painted, to paint into (the room the painter sets, 0 to 8); saving crops them off. */
+const roomOf = () => Math.max(0, Math.min(8, prefs.room ?? 2));
 /** An image's pivot, where it is placed by: a body sprite's its middle (body-sprites.ts), any other's its foot. */
 const pivotOf = (sheet: string, img: Img) => (sheet === SPRITES ? middleOf(img) : footOf(img));
 /** A sprite as it is painted: cropped round its pixels, with the margin, reaching its pivot; a fixed sheet's image as it is. */
-const roomy = (sheet: string, img: Img) => (FIXED.has(sheet) ? img : cropped(img, MARGIN, pivotOf(sheet, img), true));
-for (const [name, images] of [...Object.entries(engineImages), ...Object.values(edits).map((e) => [e.name, e.images] as const)])
-  for (const [n, img] of Object.entries(images)) images[n] = roomy(name, img);
+const roomy = (sheet: string, img: Img) => (FIXED.has(sheet) ? img : cropped(img, roomOf(), pivotOf(sheet, img), true));
+/** Gives every image the room round it the painter set. */
+function makeRoom(): void {
+  for (const [name, images] of [...Object.entries(engineImages), ...Object.values(edits).map((e) => [e.name, e.images] as const)])
+    for (const [n, img] of Object.entries(images)) images[n] = roomy(name, img);
+}
+makeRoom();
 const sheetNames = () => Object.keys(edits).sort((a, b) => ((ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99)) || (a < b ? -1 : 1));
 
 /** What is shown of a sheet: the engine's images, the game's laid over. */
@@ -84,10 +92,6 @@ const shownOf = (sheet: string): Record<string, Img> => ({ ...engineImages[sheet
 
 // ---- what is picked, and undo ----
 
-const PREFS = 'pixel-images-ui';
-let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; guides?: Record<string, Guides>; side?: 'assets' | 'figure'; figure?: { type?: Partial<BodyType>; skin?: PaletteKey; hair?: PaletteKey }; beside?: Beside | 'none' | null; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean } } = {};
-try { prefs = JSON.parse(localStorage.getItem(PREFS) ?? '{}'); } catch { /* none */ }
-const keepPrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch { /* not kept */ } };
 
 let sheetName = prefs.sheet && edits[prefs.sheet] ? prefs.sheet : sheetNames()[0];
 let imageName = prefs.image && shownOf(sheetName)[prefs.image] ? prefs.image : Object.keys(shownOf(sheetName)).sort()[0] ?? '';
@@ -115,17 +119,17 @@ if (askedSheet && edits[askedSheet]) {
 const owner = () => OWNER[sheetName];
 
 /** A sheet as plain JSON, for undo and to see whether it changed since saving. */
-const snap = (e: Edit) => ({
+const snap = (e: Edit, tight = false) => ({
   colors: e.colors,
-  // As painted (roomy), not as lined up beside variants (lineUp): that room is no change.
-  images: Object.fromEntries(Object.entries(e.images).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, img]) => [k, roomy(e.name, img)] as const).map(([k, i]) => [k, { w: i.w, h: i.h, frames: i.frames, fps: i.fps, points: i.points, data: i.data, px: Array.from(i.px) }])),
+  // As painted (roomy), not as lined up beside variants (lineUp); `tight` without the room at all, as compared for changes.
+  images: Object.fromEntries(Object.entries(e.images).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, img]) => [k, tight && !FIXED.has(e.name) ? cropped(img, 0, pivotOf(e.name, img), true) : roomy(e.name, img)] as const).map(([k, i]) => [k, { w: i.w, h: i.h, frames: i.frames, fps: i.fps, points: i.points, data: i.data, px: Array.from(i.px) }])),
 });
 const unsnap = (e: Edit, v: ReturnType<typeof snap>) => {
   e.colors.splice(0, e.colors.length, ...v.colors);
   e.images = Object.fromEntries(Object.entries(v.images).map(([k, i]) => [k, { name: k, ...i, px: Uint8Array.from(i.px), colors: e.colors, palette: e.palette, from: 'game' as const }]));
 };
 /** A sheet as compared for unsaved changes: an image with no pixels has no size worth keeping (lineUp grows empty ones). */
-const kept = (e: Edit) => JSON.stringify(snap(e), (_, v) => (v && typeof v === 'object' && Array.isArray(v.px) && !v.px.some(Boolean) ? { ...v, w: 0, h: 0, px: [], points: {}, data: { ...v.data, x: 0, y: 0 } } : v));
+const kept = (e: Edit) => JSON.stringify(snap(e, true), (_, v) => (v && typeof v === 'object' && Array.isArray(v.px) && !v.px.some(Boolean) ? { ...v, w: 0, h: 0, px: [], points: {}, data: { ...v.data, x: 0, y: 0 } } : v));
 const saved = new Map(Object.values(edits).map((e) => [e.name, kept(e)]));
 const changedSheets = () => Object.values(edits).filter((e) => kept(e) !== saved.get(e.name));
 
@@ -154,10 +158,17 @@ const changed = () => { regrow(); undo.commit(); render(); };
  * left, right, up and down as the farthest of them reaches. Saving crops the room off again (regrow too, after each change).
  */
 function lineUp(imgs: Img[]): Img[] {
-  if (imgs.length < 2 || FIXED.has(sheetName)) return imgs;
+  const masks = sheetName === SPRITES && imgs.some((i) => isMask(i.name));
+  if ((imgs.length < 2 && !masks) || FIXED.has(sheetName)) return imgs;
   const piv = imgs.map((i) => pivotOf(sheetName, i));
-  const [l, t] = [Math.max(...piv.map((p) => p.x)), Math.max(...piv.map((p) => p.y))];
-  const [r, b] = [Math.max(...imgs.map((i, k) => i.w - piv[k].x)), Math.max(...imgs.map((i, k) => i.h - piv[k].y))];
+  // How far each reaches from its pivot, a mask as far as the sprite under it too (by their places, data x and y).
+  const reach = imgs.map((img, k) => {
+    const p = piv[k], under = isMask(img.name) ? shownOf(sheetName)[maskTwin(img.name, false)] : undefined;
+    const dx = under ? (Number(under.data.x) || 0) - (Number(img.data.x) || 0) : 0, dy = under ? (Number(under.data.y) || 0) - (Number(img.data.y) || 0) : 0;
+    return under ? { l: Math.max(p.x, p.x - dx), t: Math.max(p.y, p.y - dy), r: Math.max(img.w, dx + under.w) - p.x, b: Math.max(img.h, dy + under.h) - p.y }
+      : { l: p.x, t: p.y, r: img.w - p.x, b: img.h - p.y };
+  });
+  const [l, t, r, b] = (['l', 't', 'r', 'b'] as const).map((k) => Math.max(...reach.map((e) => e[k])));
   return imgs.map((img, k) => {
     if (img.w === l + r && img.h === t + b && piv[k].x === l && piv[k].y === t) return img;
     const grown = framed({ ...img, points: { ...img.points, foot: piv[k] } }, l + r, t + b, { x: l, y: t });
@@ -238,14 +249,14 @@ function thumb(img: Img, scale: number, frame = 0): HTMLCanvasElement {
 const list = library({
   key: 'pixel-images',
   items: () => sheetNames().filter((s) => filter === 'all' || filter === s).flatMap((s) =>
-    Object.values(shownOf(s)).sort((a, b) => (a.name < b.name ? -1 : 1)).filter((img, _, all) => !isBack(img.name) && listedAs(img.name, all.map((i) => i.name)) === img.name).map((img) => ({
+    Object.values(shownOf(s)).sort((a, b) => (a.name < b.name ? -1 : 1)).filter((img, _, all) => !isMask(img.name) && listedAs(img.name, all.map((i) => i.name)) === img.name).map((img) => ({
       id: `${s}/${img.name}`, picture: (() => {
         const t = FIXED.has(s) ? img : cropped(img); // as saved: without the margin to paint into
         return pictureOf(s, t, Math.max(1, Math.min(S, Math.floor(52 / Math.max(t.w, t.h)))));
       })(),
       words: img.name, find: sheetWords(s), mark: img.from === 'game' && engineImages[s]?.[img.name] ? 'pencil' : undefined,
     }))),
-  selected: () => `${sheetName}/${listedAs(twinOf(imageName, false), Object.keys(shownOf(sheetName)))}`,
+  selected: () => `${sheetName}/${listedAs(maskTwin(imageName, false), Object.keys(shownOf(sheetName)))}`,
   pick: (id) => {
     const at = id.indexOf('/');
     sheetName = id.slice(0, at);
@@ -581,7 +592,9 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
       }
     };
     if (flipped && v) return lay(v, dx, dy, (hex) => hex);
-    lay(img, 0, 0, (hex) => hex);
+    // A mask shows as a tint over its sprite (the underlay), whatever colour it is painted in.
+    if (sheetName === SPRITES && isMask(img.name)) { ctx.globalAlpha = 0.6; lay(img, 0, 0, () => MASK_TINT); ctx.globalAlpha = 1; }
+    else lay(img, 0, 0, (hex) => hex);
     if (v && prefs.onion !== false) { ctx.globalAlpha = 0.5; lay(v, dx, dy, (hex) => tinted(hex, prefs.tint ?? TINT)); ctx.globalAlpha = 1; }
     // Painting what hangs behind: the body over it, and the hair over the head over that.
     if (other === 0) { underlay(); ghost(0); }
@@ -744,6 +757,14 @@ function besides(img: Img): Img[] {
 }
 /** Whether the canvas shows one frame of each image (variants, or None) rather than all of an image's frames. */
 const oneFrame = (imgs: Img[]) => (imgs.length > 1 && !byRows()) || prefs.beside === 'none' || imgs.some((i) => layered(sheetName, i));
+/** A row of the grid: every clip the image is painted in (idle, walk, …), idle first, whichever of them is open. */
+function withClips(img: Img): Img[] {
+  const all = variants(img.name, Object.keys(shownOf(sheetName))), at = partWhere(img.name, all, isClip);
+  if (at === undefined) return [img];
+  const clip = (i: Img) => i.name.split('-')[at];
+  const imgs = [img, ...all.get(at)!.map((n) => shownOf(sheetName)[n])];
+  return imgs.sort((a, b) => (clip(a) === 'idle' ? -1 : clip(b) === 'idle' ? 1 : clip(a) < clip(b) ? -1 : 1));
+}
 /** Whether variants are stacked in rows, each with all its frames along it: directions are; others lie side by side. */
 const byRows = () => prefs.beside === 'direction';
 /**
@@ -751,12 +772,13 @@ const byRows = () => prefs.beside === 'direction';
  * behind the body (1, hair-sheet.ts).
  */
 function layered(sheet: string, img: Img): boolean { return sheet === 'hair' && img.frames === 2; }
-/** A limb sprite's layers are two images, what lies in front of the torso and what behind (`legs-…`, `legsBack-…`), switched like a hairstyle's layers. */
+/** A limb sprite (`legs-…`) has a mask (`legsMask-…`) over its pixels that lie behind the body: painted in mask mode, over the sprite, tinted. */
 // Functions, not constants: the library lists images while the module is still loading.
-function isLimbLayer(name: string): boolean { return /^(arms|legs)(Back)?-/.test(name); }
-function isBack(name: string): boolean { return /^(arms|legs)Back-/.test(name); }
-/** A limb layer's image in front (`back` false) or behind; any other image's name as it is. */
-function twinOf(name: string, back: boolean): string { return name.replace(/^(arms|legs)(Back)?-/, (_, g: string) => `${g}${back ? 'Back' : ''}-`); }
+function isLimb(name: string): boolean { return /^(arms|legs)(Mask)?-/.test(name); }
+function isMask(name: string): boolean { return /^(arms|legs)Mask-/.test(name); }
+/** A limb sprite's own image (`mask` false) or its mask; any other image's name as it is. */
+function maskTwin(name: string, mask: boolean): string { return name.replace(/^(arms|legs)(Mask)?-/, (_, g: string) => `${g}${mask ? 'Mask' : ''}-`); }
+const MASK_TINT = '#e0332e';
 /** The layer painted, of a layered image. */
 let layer = 0;
 /** A picture of an image: a layered one's layers drawn together, behind first. */
@@ -1296,13 +1318,18 @@ function render(): void {
   if (!paintable) ink = { ...(img.colors[1] ?? { hex: '#000000' }) };
   renderInspector(img);
   renderCanvas = () => {
-    const all = lineUp(besides(current()!)), open = current()!, cell = cellSize(all);
+    // In rows (directions) each row holds every clip of that direction, idle first.
+    const rows = byRows(), groups = rows ? besides(current()!).map(withClips) : [besides(current()!)], lined = lineUp(groups.flat());
+    let k = 0;
+    const grid = groups.map((g) => g.map(() => lined[k++]));
+    const all = lined, open = current()!, cell = cellSize(all);
     // One frame each (variants, or None): the paused preview's, else the first.
     const only = (i: Img) => (layered(sheetName, i) ? layer : oneFrame(all) ? (playing ? 0 : frame % i.frames) : undefined);
     // Variants are one size with their pivots in one place (lineUp), so a guide line runs straight through them all.
-    const rows = byRows();
     const shown = all.map((i) => ({ img: i, el: all.length > 1 ? canvasOf(i, cell, i.name, only(i)) : canvasOf(open, cell, undefined, only(open)) }));
-    const panes = all.length > 1 ? h('div', { class: `imgview__strip${rows ? ' imgview__strip--rows' : ''}` }, ...shown.map((p) => p.el)) : shown[0].el;
+    const el = (i: Img) => shown.find((p) => p.img === i)!.el;
+    const panes = all.length < 2 ? shown[0].el : rows ? h('div', { class: 'imgview__strip imgview__strip--rows' }, ...grid.map((g) => h('div', { class: 'imgview__row' }, ...g.map(el))))
+      : h('div', { class: 'imgview__strip' }, ...shown.map((p) => p.el));
     scroller.replaceChildren(h('div', { class: 'imgview__pair' }, ruled(panes, shown, cell), prefs.tiled ? tiled(open) : ''));
   };
   renderCanvas();
@@ -1318,9 +1345,11 @@ function render(): void {
     toggle(L('Grid', 'Raster'), { icon: 'grid' }, prefs.grid !== false, (on) => { prefs.grid = on; keepPrefs(); render(); }),
     toggle(L('Preview repeated, as a texture', 'Vorschau wiederholt, als Textur'), { icon: 'wall' }, !!prefs.tiled, (on) => { prefs.tiled = on; keepPrefs(); render(); }),
     layered(sheetName, img) && toggle(L('Paint what hangs behind the body', 'Malen, was hinter dem Körper hängt'), { icon: 'lower' }, layer === 1, (on) => { layer = on ? 1 : 0; render(); }),
-    sheetName === SPRITES && isLimbLayer(img.name) && toggle(L('Paint what lies behind the body', 'Malen, was hinter dem Körper liegt'), { icon: 'lower' }, isBack(img.name),
-      (on) => { imageName = prefs.image = twinOf(img.name, on); keepPrefs(); render(); }),
+    sheetName === SPRITES && isLimb(img.name) && toggle(L('Mask: paint or erase which pixels lie behind the body', 'Maske: malen oder löschen, welche Pixel hinter dem Körper liegen'), { icon: 'lower' }, isMask(img.name),
+      (on) => { imageName = prefs.image = maskTwin(img.name, on); keepPrefs(); render(); }),
     besideTools(img),
+    !FIXED.has(sheetName) && opener(L('Empty room round the image to paint into', 'Leerer Rand um das Bild zum Hineinmalen'), { icon: 'trim' }, () =>
+      numberField({ words: L('Room', 'Rand') }, roomOf(), (v) => { prefs.room = v; keepPrefs(); sel = lifted = null; makeRoom(); render(); }, { min: 0, max: 8, width: 34 })),
     compareTools(img),
     !!under && toggle(L('What it is drawn over, and its guides', 'Was darunter liegt, und Hilfslinien'), { icon: 'layers' }, prefs.under !== false, (on) => { prefs.under = on; keepPrefs(); render(); }),
   ));

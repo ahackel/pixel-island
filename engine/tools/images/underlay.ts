@@ -145,12 +145,12 @@ function moved(u: Underlay, img: Img, full: Img): Underlay {
 
 /** The onion skin and guides of an image of a sheet, or null for none. */
 export function underlayOf(sheet: string, img: Img, images: Record<string, Img> = {}): Underlay | null {
-  // A limb layer (`legs-sturdy-0-walk`): its other layer, in front of the torso or behind it, at the same frame, where it lies.
-  const limb = sheet === SPRITES ? img.name.match(/^(arms|legs)(Back)?-(.+)$/) : null;
+  // A limb sprite's mask (`legsMask-sturdy-0-walk`): the sprite it covers, at the same frame, where it lies.
+  const limb = sheet === SPRITES ? img.name.match(/^(arms|legs)Mask-(.+)$/) : null;
   if (limb) {
-    const others = [images[`${limb[1]}${limb[2] ? '' : 'Back'}-${limb[3]}`]].filter((o) => o);
+    const others = [images[`${limb[1]}-${limb[2]}`]].filter((o) => o);
     const at = (o: Img, k: 'x' | 'y') => (Number(o.data[k]) || 0) - (Number(img.data[k]) || 0);
-    return { alpha: 0.6, draw: (ctx, left, frame) => {
+    return { alpha: 1, draw: (ctx, left, frame) => {
       for (const o of others) {
         const p = picture(o, Math.min(frame, o.frames - 1)), dx = at(o, 'x'), dy = at(o, 'y');
         for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
