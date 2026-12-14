@@ -2,10 +2,10 @@
 // a whole limb sprite cut into its pieces, and the rig baked from the mesh (the pieces' order and the bones' places per frame).
 import { AUTHORED, STAND } from '../core/poses.ts';
 import { BODY_WINDOW as B, BUILDS, SPRITE_H, SPRITE_W, type Facing, type Pose } from '../core/puppet.ts';
-import { blankImg, picture, type Img } from '../core/images.ts';
+import { blankImg, picture, type Img, type SheetColor } from '../core/images.ts';
 import { anchorOnScreen, drawMeshBody, FACING_ANGLE, meshPiece, meshWarp, type Bone, type SpritePart } from './mesh-body.ts';
 import { BODY_PARTS, DEFAULT_SHAPE, type BodyPart, type BodyShape } from './primitives.ts';
-import { clipPoses, DEFAULT_TYPE, PIECES, piecesOf, readPixel, rigOf, shows, spriteAt, spriteName, typeShape, type Baked, type BodyType, type Group, type Piece, type Rig } from './body-sprites.ts';
+import { bakedAt, clipPoses, DEFAULT_TYPE, PIECES, piecesOf, readPixel, rigOf, shows, spriteAt, spriteName, typeShape, type Baked, type BodyType, type Group, type Piece, type Rig } from './body-sprites.ts';
 
 const N = SPRITE_W * SPRITE_H;
 export const DRAWN_VIEWS: Facing[] = [0, 3, 4, 6, 7];
@@ -101,7 +101,7 @@ export function cropSprite(img: Img): Img {
  * the mesh shows in front there, or, painted past the mesh, to the nearest pixel's. Every pixel lands in exactly one piece.
  */
 export function cutLimb(img: Img, g: Group, t: BodyType, view: Facing, clip: string): Img[] {
-  const pieces = piecesOf(g), poses = clipPoses(clip), shape = bakeShape(t.build), at = spriteAt(img), stride = img.w * img.frames;
+  const pieces = PIECES.filter((p) => p.group === g.id), poses = clipPoses(clip), shape = bakeShape(t.build), at = spriteAt(img), stride = img.w * img.frames;
   const out = pieces.map((p) => ({ ...img, name: spriteName(p, t, view, clip), px: new Uint8Array(img.px.length), data: { ...img.data, parts: p.parts.join(',') } }));
   for (let f = 0; f < img.frames; f++) {
     const near = depths(pieces, poses[Math.min(f, poses.length - 1)], FACING_ANGLE[view], shape);
@@ -119,7 +119,42 @@ export function cutLimb(img: Img, g: Group, t: BodyType, view: Facing, clip: str
       out[Math.max(0, k)].px[i] = img.px[i];
     }
   }
-  return out.map(cropSprite);
+  return limbLayers(pieces.map((p, k) => [p, out[k]]), g, t, view, clip);
+}
+
+/**
+ * A limb group's sprites, one per rig piece (both arms or both legs, upper and lower), laid into the group's two layers: at each
+ * frame a piece goes behind the torso where the rig orders it before the torso, else in front, later pieces over earlier.
+ * Both layers are kept, an empty one the size and place of the other, to paint into.
+ */
+export function limbLayers(pieces: [Piece, Img][], g: Group, t: BodyType, view: Facing, clip: string): Img[] {
+  const frames = Math.max(1, ...pieces.map(([, img]) => img.frames)), colors: SheetColor[] = [{ hex: '#000000' }], slot = new Map<string, number>();
+  const [front, back] = piecesOf(g).map((p) => {
+    const img = blankImg(spriteName(p, t, view, clip), B.w, B.h, frames, 'game', colors);
+    img.data = { x: 0, y: 0, parts: g.parts.join(',') };
+    return img;
+  });
+  for (let f = 0; f < frames; f++) {
+    const o = bakedAt(t, view, clip, f)?.o ?? '', torso = o.indexOf('t');
+    for (const [p, img] of [...pieces].sort(([a], [b]) => o.indexOf(a.letter) - o.indexOf(b.letter))) {
+      const to = torso >= 0 && o.indexOf(p.letter) < torso ? back : front, at = spriteAt(img), sf = Math.min(f, img.frames - 1);
+      for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
+        const c = img.colors[img.px[y * img.w * img.frames + sf * img.w + x]], X = at.x + x, Y = at.y + y;
+        if (!img.px[y * img.w * img.frames + sf * img.w + x] || !c || X < 0 || Y < 0 || X >= B.w || Y >= B.h) continue;
+        const key = c.name ?? c.hex;
+        if (!slot.has(key)) { slot.set(key, colors.length); colors.push({ ...c }); }
+        to.px[Y * B.w * frames + f * B.w + X] = slot.get(key)!;
+      }
+    }
+  }
+  return sizedLikeTwin([front, back].map(cropSprite));
+}
+/** A limb's two layers, an empty one given the other's size and place (and both a pixel where both are empty). */
+export function sizedLikeTwin([front, back]: Img[]): Img[] {
+  const empty = (img: Img) => !img.px.some(Boolean);
+  const like = (img: Img, twin: Img): Img => (empty(img) ? { ...img, w: twin.w, h: twin.h, px: new Uint8Array(twin.w * twin.h * img.frames), data: { ...img.data, x: twin.data.x, y: twin.data.y } } : img);
+  const [f, b] = empty(front) && empty(back) ? [front, back].map((i) => like(i, { ...i, w: 1, h: 1 })) : [like(front, back), like(back, front)];
+  return [f, b];
 }
 
 /** How far a piece's sprite moves on the mesh from where it was painted: a rigid piece with its bone, from where it stood when made. */
@@ -134,6 +169,7 @@ function meshMove(p: Piece, shape: BodyShape, pose: Pose, view: Facing, angle: n
  * in `shape`: the workshop's figure, turned to any angle. A piece without its image is left out.
  */
 export function spritesOn(find: (name: string) => Img | undefined, groups: Group[], t: BodyType, shape: BodyShape, clip: string, n: number, pose: Pose, view: Facing, angle: number): SpritePart[] {
+  // shortcut: a limb layer holds both limbs, so its pixels take the nearer limb's depth and the back layer can show in front of the torso here; give layers a depth of their own if the workshop's turning view needs it.
   return groups.filter((g) => shows(g, view)).flatMap(piecesOf).flatMap((p) => {
     const img = find(spriteName(p, t, view, clip));
     if (!img) return [];

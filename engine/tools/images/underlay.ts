@@ -4,7 +4,7 @@
 import { footOf, framed, picture, sheet, type Img, type Rect } from '../../engine/core/images.ts';
 import { BODY_WINDOW, drawCharacter, FACING_VIEWS, HEAD_FRAME, SPRITE_H, SPRITE_W, type Facing, type Item, type Look } from '../../engine/core/puppet.ts';
 
-import { DEFAULT_TYPE, drawBody, PIECES, SPRITES, spriteTopLeft, typeLook, type BodyType } from '../../engine/character/body-sprites.ts';
+import { DEFAULT_TYPE, drawBody, SPRITE_PIECES, SPRITES, spriteTopLeft, typeLook, type BodyType } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { baseLook, FACE_REGIONS, HEAD_SHAPES, headItemFor, headRows, viewsFor, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
 import { hexOf, PALETTE, type Cell, type PaletteKey } from '../../engine/core/palette.ts';
@@ -68,7 +68,7 @@ export interface FigureOptions { type: BodyType; skin: PaletteKey; hair: Palette
 /**
  * The character an image of a character's sprite is seen on, or null for other images: the bare body of a type and skin
  * (`o`), walking or standing, drawn from the body sprites as the game draws it, with every part that has a sprite in a
- * view drawn from it (`head-round-4`, `torso-slim-f-4`, `upperArmL-slim-0-walk`, laid on as the workshop lays them); a hairstyle
+ * view drawn from it (`head-round-4`, `torso-slim-f-4`, `legs-slim-0-walk`, laid on as the workshop lays them); a hairstyle
  * (`hair-short-0`) or a garment of the wear sheet (`sprite-shirt-0`) worn by it, from the images as they are painted.
  */
 export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o: FigureOptions): Figure | null {
@@ -97,9 +97,9 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
     try { item = compileSprite(spriteInput(img)).item; } catch { return null; }
     return figure(wear(typeLook(workType, o.skin), item), 'idle', 0, () => img.name);
   }
-  // `head-round-4`, `torso-slim-f-4`, `upperArmL-slim-0-walk`: the piece, its type, the view and, for limbs, the clip.
+  // `head-round-4`, `torso-slim-f-4`, `legs-slim-0-walk`: the piece, its type, the view and, for limbs, the clip.
   const m = sheet === SPRITES ? img.name.match(/^([a-zA-Z]+)-([a-z]+(?:-[mf])?)-(\d)(?:-([a-z]+))?$/) : null;
-  const piece = m && PIECES.find((p) => p.id === m[1]);
+  const piece = m && SPRITE_PIECES.find((p) => p.id === m[1]);
   if (!m || !piece) return null;
   const [, id, key, view, clipName] = m, group = piece.group;
   // Always sprites: where this body type has none of a piece, another type's painted one stands in for the puppet's.
@@ -144,7 +144,22 @@ function moved(u: Underlay, img: Img, full: Img): Underlay {
 }
 
 /** The onion skin and guides of an image of a sheet, or null for none. */
-export function underlayOf(sheet: string, img: Img): Underlay | null {
+export function underlayOf(sheet: string, img: Img, images: Record<string, Img> = {}): Underlay | null {
+  // A limb layer (`legs-sturdy-0-walk`): its other layer, in front of the torso or behind it, at the same frame, where it lies.
+  const limb = sheet === SPRITES ? img.name.match(/^(arms|legs)(Back)?-(.+)$/) : null;
+  if (limb) {
+    const others = [images[`${limb[1]}${limb[2] ? '' : 'Back'}-${limb[3]}`]].filter((o) => o);
+    const at = (o: Img, k: 'x' | 'y') => (Number(o.data[k]) || 0) - (Number(img.data[k]) || 0);
+    return { alpha: 0.6, draw: (ctx, left, frame) => {
+      for (const o of others) {
+        const p = picture(o, Math.min(frame, o.frames - 1)), dx = at(o, 'x'), dy = at(o, 'y');
+        for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+          const c = p.get(x, y), ix = x + dx, iy = y + dy;
+          if (c && ix >= 0 && iy >= 0 && ix < img.w && iy < img.h) { ctx.fillStyle = c; ctx.fillRect(left + ix, iy, 1, 1); }
+        }
+      }
+    } };
+  }
   if (sheet === 'wear' && img.name.startsWith('sprite-')) {
     // The model's grids: front then back, over the standing body.
     const full = framed(img, BODY_WINDOW.w, BODY_WINDOW.h);

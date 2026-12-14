@@ -38,7 +38,7 @@ export const shows = (g: Group, view: Facing) => !g.views || g.views.includes(vi
  * apart (the mesh bones' own sides), so the near arm can pass in front of the torso while the far one stays behind it.
  * `letter` names a piece in the rig's baked order.
  */
-export interface Piece { id: string; group: string; parts: BodyPart[]; side?: 'L' | 'R'; letter: string; anchor?: 'head' | 'pelvis' }
+export interface Piece { id: string; group: string; parts: BodyPart[]; side?: 'L' | 'R'; letter: string; anchor?: 'head' | 'pelvis'; back?: boolean }
 export const PIECES: Piece[] = [
   { id: 'head', group: 'head', parts: ['head', 'ear'], letter: 'h', anchor: 'head' },
   { id: 'nose', group: 'nose', parts: ['nose'], letter: 'n', anchor: 'head' },
@@ -53,7 +53,39 @@ export const PIECES: Piece[] = [
     ];
   }),
 ];
-export const piecesOf = (g: Group) => PIECES.filter((p) => p.group === g.id);
+/**
+ * What sprites are painted in: head, nose and torso whole, and each limb group's both limbs together in two layers, what lies in
+ * front of the torso (`legs-slim-0-walk`) and what behind it (`legsBack-slim-0-walk`); the painter puts each pixel in its layer.
+ */
+export const SPRITE_PIECES: Piece[] = [
+  ...PIECES.filter((p) => p.anchor),
+  ...GROUPS.filter((g) => !g.anchor).flatMap((g): Piece[] => [
+    { id: `${g.id}s`, group: g.id, parts: g.parts, letter: '' },
+    { id: `${g.id}sBack`, group: g.id, parts: g.parts, letter: '', back: true },
+  ]),
+];
+export const piecesOf = (g: Group) => SPRITE_PIECES.filter((p) => p.group === g.id);
+/** The rig's piece a letter of a baked order names. */
+const pieceOfLetter = (c: string) => PIECES.find((p) => p.letter === c)!;
+/**
+ * The sprites back to front for a baked order: the limbs behind the torso first (legs, then arms over them), then head, torso and
+ * nose as the rig orders them, the legs in front right after the torso and the arms in front after that, or after the head where
+ * the rig has the nearer arm start in front of it. Arms are always over legs.
+ */
+export function layerOrder(o: string): Piece[] {
+  const t = o.indexOf('t'), h = o.indexOf('h'), sprite = (id: string) => SPRITE_PIECES.find((p) => p.id === id)!;
+  const firstArm = [...o].findIndex((c, i) => i > t && pieceOfLetter(c).group === 'arm');
+  const armsAfterHead = h > t && firstArm > h;
+  const out = [sprite('legsBack'), sprite('armsBack')];
+  for (const c of o) {
+    const p = pieceOfLetter(c);
+    if (!p.anchor) continue;
+    out.push(sprite(p.id));
+    if (c === 't') out.push(sprite('legs'), ...(armsAfterHead ? [] : [sprite('arms')]));
+    if (c === 'h' && armsAfterHead) out.push(sprite('arms'));
+  }
+  return out;
+}
 
 /**
  * What a body type sets on the shape, as a start the sliders still change: the puppet's builds as torso width and limb
@@ -87,11 +119,11 @@ export const clipPoses = (clip: string): Pose[] => {
   const frames = AUTHORED[clip].frames;
   return frames.every((p) => p === frames[0]) ? [frames[0]] : frames;
 };
-/** A piece's sprite of a body type: `head-round-4`, `torso-slim-f-4`, `upperArmL-slim-0-walk`. */
+/** A piece's sprite of a body type: `head-round-4`, `torso-slim-f-4`, `armsBack-slim-0-walk`. */
 export const spriteName = (p: Piece, t: BodyType, view: Facing, clip: string) => `${p.id}-${typeKey(p.group, t)}-${view}${p.anchor ? '' : `-${clip.toLowerCase()}`}`;
-/** Whether a group of a body type has every piece painted in a view (and clip): limbs are drawn all from sprites or all by the puppet. */
+/** Whether a group of a body type is painted in a view (and clip), in either layer: limbs are drawn all from sprites or all by the puppet. */
 export const hasGroup = (find: (name: string) => Img | undefined, g: Group, t: BodyType, view: Facing, clip: string) =>
-  shows(g, view) && piecesOf(g).every((p) => find(spriteName(p, t, view, clip)));
+  shows(g, view) && piecesOf(g).some((p) => find(spriteName(p, t, view, clip)));
 /** Where a sprite's top left lies in the body window (its data `x`, `y`): sprites are cut to what is painted. */
 /** A sprite's pivot: its `foot` point, by default its middle (a nose lies by its middle). */
 export const middleOf = (img: Img) => img.points.foot ?? { x: Math.floor(img.w / 2), y: Math.floor(img.h / 2) };
@@ -259,18 +291,31 @@ export const withoutNose = (look: Look): Look => ({
 const UNDERWEAR: Record<string, 'base' | 'shade'> = { [PALETTE.cream.light]: 'base', [PALETTE.bone.base]: 'shade' };
 
 /**
- * What a limb piece wears at a sprite pixel, from the worn items' strips (later items over earlier, as the puppet lays them):
- * the pixel's place along the limb is its projection onto the piece's bone between the baked joints, the upper piece the
- * strip's first half and the lower its second; the hand bare, past a leg's ankle the shoe. Null where it is bare, or the frame has no joints.
+ * What a limb sprite wears at a sprite pixel, from the worn items' strips (later items over earlier, as the puppet lays them):
+ * the pixel belongs to the nearest bone between the baked joints of the rig pieces the frame lays in the sprite's layer (all the
+ * group's where it lays none there), and its place along the limb is its projection onto that bone, the upper bone the strip's first half and the lower its second; the hand bare, past a leg's ankle
+ * the shoe. Null where it is bare, or the frame has no joints.
  */
-function clothOn(items: Item[], p: Piece, frame: Baked): ((x: number, y: number) => Cell | null) | null {
-  const leg = p.group === 'leg', js = frame.j?.[`${leg ? 'leg' : 'arm'}${p.side!}`], lower = p.parts.length > 1;
-  if (!js) return null;
-  const [a, b] = lower ? [js[1], js[2]] : [js[0], js[1]], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+function clothOn(items: Item[], layer: Piece, frame: Baked): ((x: number, y: number) => Cell | null) | null {
+  const leg = layer.group === 'leg', kind = leg ? 'leg' : 'arm', t = frame.o.indexOf('t');
+  const boneOf = (p: Piece) => {
+    const js = frame.j?.[`${kind}${p.side!}`], lower = p.parts.length > 1;
+    return js ? [{ a: lower ? js[1] : js[0], b: lower ? js[2] : js[1], lower }] : [];
+  };
+  const all = PIECES.filter((p) => p.group === layer.group), mine = all.filter((p) => (frame.o.indexOf(p.letter) < t) === !!layer.back);
+  const bones = (mine.length ? mine : all).flatMap(boneOf);
+  if (!bones.length) return null;
+  const far = (x: number, y: number, { a, b }: (typeof bones)[number]) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+    const k = l2 ? Math.min(1, Math.max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / l2)) : 0;
+    return (x - a[0] - k * dx) ** 2 + (y - a[1] - k * dy) ** 2;
+  };
   // Topmost first: the puppet's slot order, reversed.
   const top = [...SLOTS].reverse().flatMap((slot) => items.filter((i) => i.slot === slot));
-  const kind = leg ? 'leg' : 'arm', foot = leg ? top.find((i) => i.foot)?.foot ?? null : null;
+  const foot = leg ? top.find((i) => i.foot)?.foot ?? null : null;
   return (x, y) => {
+    const { a, b, lower } = bones.reduce((m, o) => (far(x + 0.5, y + 0.5, o) < far(x + 0.5, y + 0.5, m) ? o : m));
+    const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
     // A bone seen end on: the middle of it.
     const along = l2 < 0.25 ? 0.5 : ((x + 0.5 - a[0]) * dx + (y + 0.5 - a[1]) * dy) / l2;
     // The hand is skin from a pixel before the hand point, as the puppet draws it; past the ankle is the shoe.
@@ -335,9 +380,9 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   }
   // Pieces after the head in the order (an arm in front) cover the hair too.
   let headDone = false;
-  for (const letter of frame.o) {
-    if (letter === 'h') headDone = true;
-    const p = PIECES.find((x) => x.letter === letter)!, img = groups.has(p.group) ? find(spriteName(p, t, view, borrowed)) : undefined;
+  for (const p of layerOrder(frame.o)) {
+    if (p.id === 'head') headDone = true;
+    const img = groups.has(p.group) ? find(spriteName(p, t, view, borrowed)) : undefined;
     if (!img) continue;
     const at = spriteTopLeft(p, img, t, clip, n, view);
     if (!p.anchor && borrowed !== clip) {
@@ -345,14 +390,14 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
       if (own) { at.x += Math.round(frame.p[0] - own.p[0]); at.y += Math.round(frame.p[1] - own.p[1]); }
     }
     const sprite = picture(img, p.anchor ? 0 : Math.min(n, img.frames - 1)), skin = BODY_PARTS.indexOf(p.parts[0]);
-    const wear = p.side && clothOn(strips, p, frame);
+    const wear = !p.anchor && clothOn(strips, p, frame);
     for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
       const hex = sprite.get(x, y), X = at.x + x, Y = at.y + y;
       if (!hex || X < 0 || Y < 0 || X >= SPRITE_W || Y >= SPRITE_H) continue;
       const px = readPixel(hex, skin), i = Y * SPRITE_W + X, dye = px.colour && look.underwear && UNDERWEAR[px.colour];
       const cell = wear && !px.colour ? wear(X, Y) : null;
       pic.tone[i] = px.tone; pic.part[i] = px.part;
-      if (top && headDone && letter !== 'h') top.tone[i] = 0;
+      if (top && headDone && p.id !== 'head') top.tone[i] = 0;
       pic.face![i] = cell ? hexOf({ ...cell, shade: cell.shade || px.tone === 1, light: !cell.shade && px.tone === 3 })
         : dye ? PALETTE[look.underwear!][dye] : px.colour;
     }

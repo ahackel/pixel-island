@@ -217,14 +217,14 @@ function thumb(img: Img, scale: number, frame = 0): HTMLCanvasElement {
 const list = library({
   key: 'pixel-images',
   items: () => sheetNames().filter((s) => filter === 'all' || filter === s).flatMap((s) =>
-    Object.values(shownOf(s)).sort((a, b) => (a.name < b.name ? -1 : 1)).filter((img, _, all) => listedAs(img.name, all.map((i) => i.name)) === img.name).map((img) => ({
+    Object.values(shownOf(s)).sort((a, b) => (a.name < b.name ? -1 : 1)).filter((img, _, all) => !isBack(img.name) && listedAs(img.name, all.map((i) => i.name)) === img.name).map((img) => ({
       id: `${s}/${img.name}`, picture: (() => {
         const t = FIXED.has(s) ? img : cropped(img); // as saved: without the margin to paint into
         return pictureOf(s, t, Math.max(1, Math.min(S, Math.floor(52 / Math.max(t.w, t.h)))));
       })(),
       words: img.name, find: sheetWords(s), mark: img.from === 'game' && engineImages[s]?.[img.name] ? 'pencil' : undefined,
     }))),
-  selected: () => `${sheetName}/${listedAs(imageName, Object.keys(shownOf(sheetName)))}`,
+  selected: () => `${sheetName}/${listedAs(twinOf(imageName, false), Object.keys(shownOf(sheetName)))}`,
   pick: (id) => {
     const at = id.indexOf('/');
     sheetName = id.slice(0, at);
@@ -486,7 +486,7 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
   const { canvas, ctx } = pixelCanvas(vw, img.h, cell);
   // Each pixel shows a 2×2 checker where it is empty, so an empty pixel reads as one.
   canvas.style.background = `repeating-conic-gradient(${C.track} 0 25%, ${C.paper} 0 50%) 0 0 / ${cell}px ${cell}px`;
-  const under = underlayOf(sheetName, img);
+  const under = underlayOf(sheetName, img, shownOf(sheetName));
   const grid = h('canvas', { width: String(vw * cell), height: String(img.h * cell), style: 'position:absolute;left:0;top:0;pointer-events:none' });
   const g = grid.getContext('2d')!;
   g.fillStyle = '#0000001a';
@@ -728,6 +728,12 @@ const oneFrame = (imgs: Img[]) => imgs.length > 1 || prefs.beside === 'none' || 
  * behind the body (1, hair-sheet.ts).
  */
 function layered(sheet: string, img: Img): boolean { return sheet === 'hair' && img.frames === 2; }
+/** A limb sprite's layers are two images, what lies in front of the torso and what behind (`legs-…`, `legsBack-…`), switched like a hairstyle's layers. */
+// Functions, not constants: the library lists images while the module is still loading.
+function isLimbLayer(name: string): boolean { return /^(arms|legs)(Back)?-/.test(name); }
+function isBack(name: string): boolean { return /^(arms|legs)Back-/.test(name); }
+/** A limb layer's image in front (`back` false) or behind; any other image's name as it is. */
+function twinOf(name: string, back: boolean): string { return name.replace(/^(arms|legs)(Back)?-/, (_, g: string) => `${g}${back ? 'Back' : ''}-`); }
 /** The layer painted, of a layered image. */
 let layer = 0;
 /** A picture of an image: a layered one's layers drawn together, behind first. */
@@ -866,8 +872,19 @@ function figureControls(): Node[] {
       pick('build', L('Build', 'Statur'), BUILDS.map((b) => ({ id: b.id, words: ({ thin: L('Very slim', 'Sehr schlank'), slim: L('Slim', 'Schlank'), sturdy: L('Sturdy', 'Kräftig') } as Record<string, string>)[b.id] ?? b.label }))),
       pick('head', L('Head', 'Kopf'), HEAD_SHAPES.map((id) => ({ id, words: { round: L('Round', 'Rund'), thin: L('Thin', 'Schmal') }[id] }))),
       pick('nose', L('Nose', 'Nase'), NOSES.map((id) => ({ id, words: { small: L('Small', 'Klein'), long: L('Long', 'Lang'), thick: L('Thick', 'Dick') }[id] }))),
+      ...clipField(),
     ),
   ];
+}
+/** For a sprite painted per clip (`legs-sturdy-0-walk`), which clip's image is open; the library lists only one of them. */
+function clipField(): Node[] {
+  const all = variants(imageName, Object.keys(shownOf(sheetName))), at = partWhere(imageName, all, isClip);
+  if (at === undefined) return [];
+  const swap = (v: string) => imageName.split('-').map((p, i) => (i === at ? v : p)).join('-');
+  const clips = [imageName, ...all.get(at)!].map((n) => n.split('-')[at]).sort();
+  const words = L('Animation', 'Animation');
+  return [field({ words }, choice(words, clips.map((id) => ({ id, words: AUTHORED[Object.keys(AUTHORED).find((k) => k.toLowerCase() === id)!].name })),
+    () => imageName.split('-')[at], (id) => { imageName = prefs.image = swap(id); keepPrefs(); render(); }, 'list'))];
 }
 /** A figure (underlay.ts) in a facing at a frame, `scale` screen pixels a pixel. */
 function figureCanvas(fig: Figure, facing: Facing, n: number, scale: number) {
@@ -1262,11 +1279,13 @@ function render(): void {
   gizmo.draw();
   toolSlot.replaceChildren(...TOOL_LIST.map(([id, icon, en, de, key]) => pixelButton(`${L(en, de)} (${key})`, { icon, flat: true, pressed: tool === id }, () => { tool = id; render(); })));
   previewSlot.replaceChildren(...preview(img));
-  const under = underlayOf(sheetName, img);
+  const under = underlayOf(sheetName, img, shownOf(sheetName));
   viewSlot.replaceChildren(viewTools(
     toggle(L('Grid', 'Raster'), { icon: 'grid' }, prefs.grid !== false, (on) => { prefs.grid = on; keepPrefs(); render(); }),
     toggle(L('Preview repeated, as a texture', 'Vorschau wiederholt, als Textur'), { icon: 'wall' }, !!prefs.tiled, (on) => { prefs.tiled = on; keepPrefs(); render(); }),
     layered(sheetName, img) && toggle(L('Paint what hangs behind the body', 'Malen, was hinter dem Körper hängt'), { icon: 'lower' }, layer === 1, (on) => { layer = on ? 1 : 0; render(); }),
+    sheetName === SPRITES && isLimbLayer(img.name) && toggle(L('Paint what lies behind the body', 'Malen, was hinter dem Körper liegt'), { icon: 'lower' }, isBack(img.name),
+      (on) => { imageName = prefs.image = twinOf(img.name, on); keepPrefs(); render(); }),
     besideTools(img),
     compareTools(img),
     !!under && toggle(L('What it is drawn over, and its guides', 'Was darunter liegt, und Hilfslinien'), { icon: 'layers' }, prefs.under !== false, (on) => { prefs.under = on; keepPrefs(); render(); }),

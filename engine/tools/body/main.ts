@@ -250,7 +250,7 @@ prefs.sprites = prefs.sprites.filter((id) => GROUPS.some((g) => g.id === id));
 const spriteImgs = new Map<string, Img>(Object.entries(gameRawSheet(SPRITES) ? imageSheet(SPRITES).images : {}));
 /** Bumped when sprites are made, so pictures drawn before are drawn again. */
 let spritesMade = 0;
-// Kept per body type and piece: `head-round-4`, `torso-slim-f-4`, `upperArmL-slim-0-walk`.
+// Kept per body type and piece: `head-round-4`, `torso-slim-f-4`, `legs-slim-0-walk`.
 /** A group's sprites for a view, a piece each: the mesh part rendered in its ramps, standing or in every frame of `clip`, a limb cut into its pieces. */
 function renderSprite(g: Group, view: Facing, clip: string): Img[] {
   const poses = g.anchor ? [STAND] : clipPoses(clip);
