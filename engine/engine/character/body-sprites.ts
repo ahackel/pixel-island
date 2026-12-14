@@ -8,7 +8,7 @@ import { AUTHORED, STAND } from '../core/poses.ts';
 import { DEFAULT_FACE, facesFor, headFor, viewsFor, type HeadShape, type NOSES } from './base.ts';
 import { hexOf, PALETTE, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
 import { BODY_PARTS, type BodyPart, type BodyPicture, type BodyShape } from './primitives.ts';
-import { facingOn, laidLimb, RIG_PIECES, rigPieceName, rigPieceOf, wrapAngle, type Px } from './bone-rig.ts';
+import { facingOn, laidImage, laidLimb, RIG_PIECES, TURN_STEP, rigPieceName, rigPieceOf, wrapAngle, type Px } from './bone-rig.ts';
 
 /** A puppet's body type: build, frame, head shape and nose. The body workshop paints a sprite set per type. */
 export interface BodyType { build: string; frame: 'm' | 'f'; head: HeadShape; nose: (typeof NOSES)[number] }
@@ -194,10 +194,37 @@ export function bakedAt(t: BodyType, view: Facing, clip: string, n: number): Bak
   if (!k) return a;
   // Between two frames (the rig's in-betweens): bones blended towards the next, looping, in the nearer frame's order.
   const b = frames[(((i + 1) % L) + L) % L], mix = (p: [number, number], q: [number, number]): [number, number] => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
-  const j = a.j && b.j ? Object.fromEntries(Object.entries(a.j).map(([l, js]) => [l, js.map((p, x) => mix(p, b.j![l as Limb]![x]))])) : a.j;
   // Head and pelvis move together by whole pixels from the nearer frame, so the head never parts from the torso by rounding.
-  const near = k < 0.5 ? a : b, d = mix(a.p, b.p).map((v, x) => Math.round(v - near.p[x]));
-  return { o: near.o, h: [near.h[0] + d[0], near.h[1] + d[1]], p: [near.p[0] + d[0], near.p[1] + d[1]], ...(j && { j }) };
+  const near = k < 0.5 ? a : b, m = mix(a.p, b.p), d = m.map((v, x) => Math.round(v - near.p[x])), p: [number, number] = [near.p[0] + d[0], near.p[1] + d[1]];
+  // The arms ride on the torso, so they go with the pelvis's whole pixels too; the legs keep their blend (feet stay planted).
+  const j = a.j && b.j ? Object.fromEntries(Object.entries(a.j).map(([l, js]) => [l, js.map((q, x) => {
+    const at = mix(q, b.j![l as Limb]![x]);
+    return l.startsWith('arm') ? [at[0] + p[0] - m[0], at[1] + p[1] - m[1]] : at;
+  })])) : a.j;
+  return { o: near.o, h: [near.h[0] + d[0], near.h[1] + d[1]], p, ...(j && { j }) };
+}
+/**
+ * The spine's turn from upright as a drawn view sees it, hips to chest (clockwise leans right): `exact`, and `drawn` in whole turn
+ * steps towards upright, as the rig turns the torso (a walk's slight lean stays upright).
+ */
+export function leanOf(pose: Pose, view: Facing): { exact: number; drawn: number } {
+  const v = view === 4 ? 'S' : view === 6 ? 'N' : view === 7 ? 'E' : (view as 0 | 3), hips = project(pose.hips, v), chest = project(pose.chest, v);
+  const exact = Math.atan2(chest.x - hips.x, hips.y - chest.y);
+  return { exact, drawn: Math.trunc(exact / TURN_STEP) * TURN_STEP };
+}
+/** A baked frame with the head and the arms (by their shoulders) swung on the pelvis from the pose's lean to the torso's drawn one. */
+export function upright(f: Baked, pose: Pose, view: Facing): Baked {
+  const { exact, drawn } = leanOf(pose, view), d = drawn - exact, [c, s] = [Math.cos(d), Math.sin(d)];
+  if (!d) return f;
+  const moved = ([x, y]: [number, number]): [number, number] => [f.p[0] + (x - f.p[0]) * c - (y - f.p[1]) * s, f.p[1] + (x - f.p[0]) * s + (y - f.p[1]) * c];
+  const j = f.j && { ...f.j };
+  for (const k of ['armL', 'armR'] as const) {
+    const js = j?.[k];
+    if (!js) continue;
+    const [sx, sy] = moved(js[0]), dx = sx - js[0][0], dy = sy - js[0][1];
+    j![k] = js.map(([x, y]) => [x + dx, y + dy]);
+  }
+  return { ...f, h: moved(f.h), ...(j && { j }) };
 }
 const standOf = (t: BodyType, view: Facing) => rigOf().baked[t.build]?.[view]?.stand;
 
@@ -222,8 +249,8 @@ function headMove(t: BodyType, view: Facing, now: Baked, pose: Pose, still: Pose
  * Where a piece's sprite lies at frame `n` of `clip`: its top left in the puppet's sprite, by the baked rig. A nose with a place in
  * the rig has its middle there, moved with the face; otherwise a sprite lies where it was painted, a rigid piece moved with its bone from where it stood.
  */
-export function spriteTopLeft(p: Piece, img: Img, t: BodyType, clip: string, n: number, view: Facing): { x: number; y: number } {
-  const now = bakedAt(t, view, clip, n), stand = standOf(t, view);
+export function spriteTopLeft(p: Piece, img: Img, t: BodyType, clip: string, n: number, view: Facing, frame?: Baked): { x: number; y: number } {
+  const now = frame ?? bakedAt(t, view, clip, n), stand = standOf(t, view);
   const place = p.id === 'nose' ? rigOf().nose[t.head]?.[view] : undefined;
   // The nose goes with the face where the face is moved.
   const [fx, fy] = p.id === 'nose' ? rigOf().face[t.head]?.[view] ?? [0, 0] : [0, 0];
@@ -370,7 +397,8 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   if (on && pose.lie && typeOfLook(look)) return lying(look, pose, facing, options, (l, p, f) => drawBody(l, p, f, options, 'idle', 0, { find, on, rig }));
   const t = on ? typeOfLook(look) : null;
   const { drawn: view, mirror } = FACING_VIEWS[facing];
-  const frame = t ? bakedAt(t, view, clip, n) : undefined;
+  // With the rig the torso stands straighter than the pose leans, so the head and arms come with it.
+  const baked = t ? bakedAt(t, view, clip, n) : undefined, frame = baked && rig ? upright(baked, pose, view) : baked;
   // A clip without limb sprites of its own borrows another's (the run the walk's), moved with the pelvis frame by frame.
   const borrowed = t && frame && LIMBS_OF[clip] && !GROUPS.some((g) => !g.anchor && hasGroup(find, g, t, view, clip)) ? LIMBS_OF[clip] : clip;
   // With the rig, a limb group is drawn from its rig pieces where the view has them, else by the puppet.
@@ -442,9 +470,15 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   const limbOf = (kind: 'arm' | 'leg', side: 'L' | 'R') => {
     const key = kind + side, baked = frame.j?.[key as Limb];
     if (limbs.has(key)) return limbs.get(key)!;
-    const cur = baked && outward(kind, side, baked);
     // The shoulder or hip goes with the torso, which moves by whole pixels from where it stands (spriteTopLeft).
     const idle = bakedAt(t, view, 'idle', 0), stand = standOf(t, view);
+    const cur = baked && [...outward(kind, side, baked)], rest = idle?.j?.[key as Limb];
+    // An arm hangs from the torso as drawn, which keeps its shape: the shoulder where it stands, moved with the pelvis and turned
+    // with the torso, never drifting the baked fraction of a pixel that would round it against the torso (and the head) now and then.
+    if (cur && rest && idle && kind === 'arm') {
+      const l = leanOf(seenPose, view).drawn, [c, s] = [Math.cos(l), Math.sin(l)], x = rest[0][0] - idle.p[0], y = rest[0][1] - idle.p[1];
+      cur[0] = [frame.p[0] + x * c - y * s, frame.p[1] + x * s + y * c];
+    }
     const root = idle && stand && {
       exact: [0, 1].map((i) => frame.p[i] - idle.p[i]) as [number, number],
       whole: [0, 1].map((i) => Math.round(frame.p[i] - stand.p[i]) - Math.round(idle.p[i] - stand.p[i])) as [number, number],
@@ -492,12 +526,21 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     if (rig && p.side) continue;
     const img = groups.has(p.group) ? find(spriteName(p, t, view, borrowed)) : undefined;
     if (!img) continue;
-    const at = spriteTopLeft(p, img, t, clip, n, view);
+    const at = spriteTopLeft(p, img, t, clip, n, view, frame);
     if (!p.anchor && borrowed !== clip) {
       const own = bakedAt(t, view, borrowed, n);
       if (own) { at.x += Math.round(frame.p[0] - own.p[0]); at.y += Math.round(frame.p[1] - own.p[1]); }
     }
     const f = p.anchor ? 0 : Math.min(n, img.frames - 1), sprite = picture(img, f), skin = BODY_PARTS.indexOf(p.parts[0]);
+    // With the rig, the torso turns on the pelvis with the pose's lean as this view sees it, by whole turn steps (the head rides
+    // on the neck the rig moves: the poses never tilt it).
+    const lean = rig && p.id === 'torso' ? leanOf(seenPose, view).drawn : 0;
+    if (lean) {
+      const a: [number, number] = [frame.p[0], frame.p[1]], a0: [number, number] = [a[0] - at.x, a[1] - at.y];
+      for (const q of laidImage(img, a0, [a0[0], a0[1] - 10], a, [a[0] + 10 * Math.sin(lean), a[1] - 10 * Math.cos(lean)]))
+        if (q.x >= 0 && q.y >= 0 && q.x < SPRITE_W && q.y < SPRITE_H) put(p, q.x, q.y, q.hex, skin, null);
+      continue;
+    }
     const wear = !p.anchor && clothOn(strips, p, frame);
     // A limb's pixels behind the torso are those its mask covers, laid where the mask lies against the sprite.
     const mask = p.anchor ? undefined : find(spriteName(maskOf(p), t, view, borrowed));

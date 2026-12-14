@@ -4,7 +4,7 @@
 import { footOf, framed, picture, sheet, type Img, type Rect } from '../../engine/core/images.ts';
 import { BODY_WINDOW, drawCharacter, FACING_VIEWS, HEAD_FRAME, SPRITE_H, SPRITE_W, type Facing, type Item, type Look } from '../../engine/core/puppet.ts';
 
-import { bakedAt, DEFAULT_TYPE, drawBody, rigBodies, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType, type Limb } from '../../engine/character/body-sprites.ts';
+import { bakedAt, DEFAULT_TYPE, drawBody, rigBodies, upright, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType, type Limb } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, poseAt, STAND } from '../../engine/core/poses.ts';
 import { baseLook, FACE_REGIONS, HEAD_SHAPES, headItemFor, headRows, viewsFor, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
 import { hexOf, PALETTE, type Cell, type PaletteKey } from '../../engine/core/palette.ts';
@@ -120,8 +120,10 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
         return (x, y) => pic.get(x + bx, y + by);
       },
       bones: (f, frame) => {
-        const n = (frame / steps) % length, { drawn, mirror } = FACING_VIEWS[f], baked = bakedAt(type, drawn as Facing, clip, n), j = baked?.j;
-        if (!baked || !j) return [];
+        const n = (frame / steps) % length, { drawn, mirror } = FACING_VIEWS[f], raw = bakedAt(type, drawn as Facing, clip, n), j = raw?.j;
+        if (!raw || !j) return [];
+        // The head where the rig draws it, on the torso as it is turned.
+        const baked = rig ?? rigBodies ? upright(raw, poseAt(AUTHORED[clip], n), drawn as Facing) : raw;
         // With the rig, each piece's own bone through its middle, as drawn (hands and feet turned as they are): from drawing the frame.
         const laid: Parameters<typeof drawBody>[6] & {} = { ...(find && { find }), on: true, rig: !!(rig ?? rigBodies), bones: {} };
         const pic = drawBody(look, poseAt(AUTHORED[clip], n), f, { face: 'neutral' }, clip, n, laid);
@@ -231,6 +233,19 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
           const c = p.get(x, y), ix = x + dx, iy = y + dy;
           if (c && ix >= 0 && iy >= 0 && ix < img.w && iy < img.h) { ctx.fillStyle = c; ctx.fillRect(left + ix, iy, 1, 1); }
         }
+      }
+    } };
+  }
+  // A rig piece (`thigh-slim-0`): the body standing as the rig draws it in the piece's view, the piece among the others.
+  const rp = sheet === SPRITES ? img.name.match(/^([a-zA-Z]+)-([a-z]+)-(\d)$/) : null;
+  if (rp && RIG_PIECES.some((r) => r.id === rp[1])) {
+    const body = drawBody(typeLook({ ...DEFAULT_TYPE, build: rp[2] }), poseAt(AUTHORED.idle, 0), Number(rp[3]) as Facing, { face: 'neutral' }, 'idle', 0,
+      { find: (n) => images[n], on: true, rig: true });
+    const { x: ox, y: oy } = spriteAt(img);
+    return { alpha: 0.5, draw: (ctx, left) => {
+      for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
+        const c = body.get(BODY_WINDOW.x + ox + x, BODY_WINDOW.y + oy + y);
+        if (c) { ctx.fillStyle = c; ctx.fillRect(left + x, y, 1, 1); }
       }
     } };
   }

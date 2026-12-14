@@ -14,7 +14,7 @@ import { h, nameTag, topBar, word } from '../../shared/shell.ts';
 import { TOOLS, toolHref, type ToolId } from '../../shared/tools.ts';
 import { AUTHORED } from '../../engine/core/poses.ts';
 import { RIG_PIECES, rigPieceName } from '../../engine/character/bone-rig.ts';
-import { DEFAULT_TYPE, middleOf, setRigBodies, SPRITES, type BodyType } from '../../engine/character/body-sprites.ts';
+import { DEFAULT_TYPE, middleOf, setRigBodies, spriteAt, SPRITES, type BodyType } from '../../engine/character/body-sprites.ts';
 import { HAIR_COLORS } from '../../engine/character/character.ts';
 import {
   colorOfName, cropped, footOf, framed, paintedBox, hexOfColor, NAME, pack, readSheet, setEditorColors, splitName, MAX_COLORS,
@@ -80,7 +80,14 @@ const roomOf = () => Math.max(0, Math.min(8, prefs.room ?? 2));
 /** An image's pivot, where it is placed by: a body sprite's its middle (body-sprites.ts), any other's its foot. */
 const pivotOf = (sheet: string, img: Img) => (sheet === SPRITES ? middleOf(img) : footOf(img));
 /** A sprite as it is painted: cropped round its pixels, with the margin, reaching its pivot; a fixed sheet's image as it is. */
-const roomy = (sheet: string, img: Img) => (FIXED.has(sheet) ? img : cropped(img, roomOf(), pivotOf(sheet, img), true));
+const roomy = (sheet: string, img: Img) => (FIXED.has(sheet) ? img : inBody(sheet, img) ?? cropped(img, roomOf(), pivotOf(sheet, img), true));
+/** A rig piece (`thigh-slim-0`) painted in the whole body window where it lies standing, the body under it (underlay.ts); null for others or paint outside the window. */
+function inBody(sheet: string, img: Img): Img | null {
+  if (sheet !== SPRITES || !RIG_PIECES.some((r) => img.name.startsWith(`${r.id}-`))) return null;
+  const { x, y } = spriteAt(img), b = paintedBox(img), foot = footOf(img);
+  if (b && (x + b.x0 < 0 || y + b.y0 < 0 || x + b.x1 >= BODY_WINDOW.w || y + b.y1 >= BODY_WINDOW.h)) return null;
+  return framed(img, BODY_WINDOW.w, BODY_WINDOW.h, { x: foot.x + x, y: foot.y + y });
+}
 /** Gives every image the room round it the painter set. */
 function makeRoom(): void {
   for (const [name, images] of [...Object.entries(engineImages), ...Object.values(edits).map((e) => [e.name, e.images] as const)])

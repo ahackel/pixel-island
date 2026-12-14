@@ -25,7 +25,7 @@ export const rigPieceName = (id: string, build: string, view: number) => `${id}-
 /** The rig piece a body piece (`thighL`, puppet pieces of body-sprites.ts) is drawn with; a forearm or shin brings its hand or foot. */
 export const rigPieceOf = (pieceId: string) => RIG_PIECES.find((r) => pieceId === `${r.id}L` || pieceId === `${r.id}R`);
 /** How far a piece turns at most between steps: a 32nd of a turn. */
-const TURN_STEP = (2 * Math.PI) / 32;
+export const TURN_STEP = (2 * Math.PI) / 32;
 
 type Grid = (string | null)[][];
 const UP = 8;
@@ -75,6 +75,9 @@ export function laid(g: Grid, a0: V, b0: V, a: V, b: V, flip = false): Px[] {
   }
   return out;
 }
+
+/** An image's first frame laid with its rest bone `a0`→`b0` (image pixels) on `a`→`b` (as `laid`): the torso turned on its pelvis. */
+export const laidImage = (img: Img, a0: V, b0: V, a: V, b: V): Px[] => laid(bigOf(img), a0, b0, a, b);
 
 /** How `laid` moves a point: `to` from rest to screen, `from` back. */
 function placing(a0: V, b0: V, a: V, b: V, flip: boolean): { to: (x: number, y: number) => V; from: (x: number, y: number) => V } {
