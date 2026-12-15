@@ -137,15 +137,17 @@ export function restIn(img: Img, rest: [V, V]): [V, V] {
  * A rig piece's pixels on its bone `a`→`b` (rig pixels) for a limb's `side`, from its rest bone (rig pixels, its painted side's);
  * seen straight on, the other side's limb is the piece mirrored.
  */
-export function laidPiece(img: Img, rest: [V, V], a: V, b: V, side: 'L' | 'R', view: number, shift = true, bone?: { end?: 'hand' | 'foot'; out: [V, V][] }): Px[] {
+export function laidPiece(img: Img, rest: [V, V], a: V, b: V, side: 'L' | 'R', view: number, shift = true, bone?: { end?: 'hand' | 'foot'; out: [V, V][] }, like = img): Px[] {
   let [a0, b0] = restIn(img, rest);
   const other = paintedSide(img) !== side;
   if (shift && other && !facingOn(view)) {
     // The other side's limb, seen at an angle: the piece as painted, but lying as far the other way of its bone as it lies off it
-    // (a bone along an arm's outer edge stays along the outer edge, not out past it).
-    const l = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]) || 1, n: V = [-(b0[1] - a0[1]) / l, (b0[0] - a0[0]) / l], p = picture(img, 0);
+    // (a bone along an arm's outer edge stays along the outer edge, not out past it); by `like`'s pixels, which a garment's piece
+    // passes as the body piece under it, so the two go the same way.
+    const l = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]) || 1, n: V = [-(b0[1] - a0[1]) / l, (b0[0] - a0[0]) / l], p = picture(like, 0);
+    const [l0] = restIn(like, rest);
     let sum = 0, count = 0;
-    for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.get(x, y)) { sum += (x + 0.5 - a0[0]) * n[0] + (y + 0.5 - a0[1]) * n[1]; count++; }
+    for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.get(x, y)) { sum += (x + 0.5 - l0[0]) * n[0] + (y + 0.5 - l0[1]) * n[1]; count++; }
     const d = count ? (2 * sum) / count : 0;
     a0 = [a0[0] + d * n[0], a0[1] + d * n[1]]; b0 = [b0[0] + d * n[0], b0[1] + d * n[1]];
   }
@@ -188,6 +190,8 @@ export interface LimbOptions {
   bones?: [V, V][];
   /** The body's move from rest (the torso's, exact and in whole pixels as the torso is drawn), which the shoulder or hip goes with. */
   root?: { exact: V; whole: V };
+  /** The piece a far limb is shifted by (see laidPiece), where it is not the one laid: a garment's goes by the body's. */
+  like?: (id: string) => Img | undefined;
 }
 /**
  * A limb's pieces on a frame's joints `cur` (shoulder, elbow, wrist or hip, knee, ankle; rig pixels), each from its painted rest
@@ -205,7 +209,7 @@ export function laidLimb(find: (id: string) => Img | undefined, kind: 'arm' | 'l
     const start = joint ?? cur[r.from];
     if (r.from < 2) {
       const [a, b] = snapped(js[r.from], js[r.from + 1], start, cur[r.from + 1], r.from === 0 ? o.root : undefined, own[r.from]);
-      out.set(r.id, laidPiece(img, [js[r.from], js[r.from + 1]], a, b, side, view, true, bone));
+      out.set(r.id, laidPiece(img, [js[r.from], js[r.from + 1]], a, b, side, view, true, bone, o.like?.(r.id) ?? img));
       joint = b;
     } else {
       // A hand or foot: on its wrist or ankle by whole pixels, its rest bone the lower piece's way, turned by `end` in steps.

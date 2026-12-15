@@ -4,7 +4,8 @@
 import { footOf, framed, picture, sheet, type Img, type Rect } from '../../engine/core/images.ts';
 import { BODY_WINDOW, drawCharacter, FACING_VIEWS, HEAD_FRAME, SPRITE_H, SPRITE_W, type Facing, type Item, type Look } from '../../engine/core/puppet.ts';
 
-import { bakedAt, DEFAULT_TYPE, drawBody, rigBodies, upright, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType, type Limb } from '../../engine/character/body-sprites.ts';
+import { heldFrame, type Held } from '../../engine/character/held.ts';
+import { bakedAt, DEFAULT_TYPE, drawBody, rigBodies, upright, type Baked, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType, type Limb } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, poseAt, STAND } from '../../engine/core/poses.ts';
 import { baseLook, FACE_REGIONS, HEAD_SHAPES, headItemFor, headRows, viewsFor, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
 import { hexOf, PALETTE, type Cell, type PaletteKey } from '../../engine/core/palette.ts';
@@ -14,7 +15,8 @@ import { generatedViews, propKind, PROPS_FILE } from '../../engine/world/prop.ts
 import { edgeKindOf, wallKinds, WALLS_FILE } from '../../engine/world/building/walls.ts';
 import { freezeWall } from '../../engine/world/building/pieces/painted-wall.ts';
 import { LEVEL_PX } from '../../engine/world/terrain.ts';
-import { CATALOG } from '../../engine/character/catalog.ts';
+import { CATALOG, entryById } from '../../engine/character/catalog.ts';
+import { CLOTHES, clothName, PART_KEY } from '../../engine/character/garments.ts';
 import { hairOf } from '../../engine/character/hair-sheet.ts';
 import { compileSprite } from '../../engine/character/items.ts';
 import { spriteInput } from '../../engine/character/wear-sheet.ts';
@@ -93,6 +95,8 @@ export interface Figure {
   box?: (frame: number) => Rect;
   /** The limbs' bones in a facing at a frame, in the figure's pixels (a pixel's left top edge at its x, y). */
   bones?: (facing: Facing, frame: number) => Guide[];
+  /** With the rig: picked up by the neck (held.ts), where its neck stands (figure pixels), its standing frame and how it hangs. */
+  hold?: { neck: (facing: Facing) => [number, number]; rest: (facing: Facing) => Baked | undefined; picture: (facing: Facing, h: Held) => (x: number, y: number) => string | null };
 }
 
 /** Who the character is: body type, skin and hair colour. */
@@ -109,14 +113,26 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
   if (!(HEAD_SHAPES as readonly string[]).includes(workType.head)) workType.head = 'round';
   const { x: bx, y: by } = BODY_WINDOW;
   /** The figure of a look in a clip, its body parts drawn from sprites found by `find`. */
-  const figure = (look: Look, clip: string, facing: Facing, nameOf: Figure['nameOf'], find?: (name: string) => Img | undefined, rig?: boolean, type = workType): Figure => {
-    // shortcut: the rig's in-betweens (one per frame, bones and pose blended) are only in this preview, as a test; the game plays the clip's own frames.
+  const figure = (look: Look, clip: string, facing: Facing, nameOf: Figure['nameOf'], find?: (name: string) => Img | undefined, rig?: boolean, type = workType,
+    findCloth?: (name: string) => Img | undefined): Figure => {
+    // With the rig an in-between after each frame (bones and pose blended), as the game plays it (actor.ts).
     const length = AUTHORED[clip].frames.length, steps = (rig ?? rigBodies) && length > 1 ? 2 : 1;
     return {
       facing, frames: length * steps, steps, rate: AUTHORED[clip].rate, nameOf,
+      ...((rig ?? rigBodies) && { hold: {
+        neck: (f: Facing) => { const { drawn, mirror } = FACING_VIEWS[f], h = bakedAt(type, drawn as Facing, 'idle', 0)?.h ?? [bx + 16, by + 20]; return [(mirror ? SPRITE_W - h[0] : h[0]) - bx, h[1] - by] as [number, number]; },
+        rest: (f: Facing) => bakedAt(type, FACING_VIEWS[f].drawn as Facing, 'idle', 0),
+        picture: (f: Facing, h: Held) => {
+          const rest = bakedAt(type, FACING_VIEWS[f].drawn as Facing, 'idle', 0);
+          if (!rest) return () => null;
+          const pic = drawBody(look, poseAt(AUTHORED.idle, 0), f, { face: 'neutral' }, 'idle', 0, { ...(find && { find }), ...(findCloth && { findCloth }), on: true, rig: true, held: heldFrame(h, rest, FACING_VIEWS[f].drawn as Facing) });
+          const [ox, oy] = h.pos.map(Math.round);
+          return (x: number, y: number) => pic.get(x + bx - ox, y + by - oy);
+        },
+      } }),
       picture: (f, frame) => {
         const n = (frame / steps) % length;
-        const pic = drawBody(look, poseAt(AUTHORED[clip], n), f, { face: 'neutral' }, clip, n, { ...(find && { find }), on: true, ...(rig && { rig }) });
+        const pic = drawBody(look, poseAt(AUTHORED[clip], n), f, { face: 'neutral' }, clip, n, { ...(find && { find }), ...(findCloth && { findCloth }), on: true, ...(rig && { rig }) });
         return (x, y) => pic.get(x + bx, y + by);
       },
       bones: (f, frame) => {
@@ -125,7 +141,7 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
         // The head where the rig draws it, on the torso as it is turned.
         const baked = rig ?? rigBodies ? upright(raw, poseAt(AUTHORED[clip], n), drawn as Facing) : raw;
         // With the rig, each piece's own bone through its middle, as drawn (hands and feet turned as they are): from drawing the frame.
-        const laid: Parameters<typeof drawBody>[6] & {} = { ...(find && { find }), on: true, rig: !!(rig ?? rigBodies), bones: {} };
+        const laid: Parameters<typeof drawBody>[6] & {} = { ...(find && { find }), ...(findCloth && { findCloth }), on: true, rig: !!(rig ?? rigBodies), bones: {} };
         const pic = drawBody(look, poseAt(AUTHORED[clip], n), f, { face: 'neutral' }, clip, n, laid);
         // Mirrored facings: pixel x lies at SPRITE_W - x (body-sprites.ts mirrored), a point X at SPRITE_W + 1 - X.
         const at = ([x, y]: [number, number]): [number, number] => [(mirror ? SPRITE_W + 1 - x : x) - bx, y - by];
@@ -163,6 +179,22 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
     let item: Item;
     try { item = compileSprite(spriteInput(img)).item; } catch { return null; }
     return figure(wear(typeLook(workType, o.skin), item), 'idle', 0, () => img.name);
+  }
+  // A cloth part (`thigh-on-thigh-slim-4`, garments.ts): worn alone, in its own grey, walking.
+  const part = sheet === CLOTHES ? img.name.match(/^([a-z]+)-on-/) : null, body = part && clothBody(img.name);
+  if (part && body) {
+    const clip = o.clip && AUTHORED[o.clip] && !AUTHORED[o.clip].frames[0].lie ? o.clip : 'walk';
+    const item: Item = { name: part[1], slot: 'bottom', parts: { ids: [part[1]], color: PART_KEY as PaletteKey } };
+    const nameOf = (f: Facing) => { const n = img.name.replace(/-\d$/, `-${FACING_VIEWS[f].drawn}`); return !FACING_VIEWS[f].mirror && images[n] ? n : undefined; };
+    return figure({ ...typeLook(body.type, o.skin), items: [item] }, clip, body.view, nameOf, undefined, true, body.type, (n) => images[n]);
+  }
+  // A garment (`recipe-tops-0-f-4`, garments.ts): worn by the slim body of its frame, moving with the rig, as painted.
+  const cm = sheet === CLOTHES ? img.name.match(/^(.+)-([mf])-(\d)$/) : null, entry = cm && entryById(cm[1]);
+  if (cm && entry) {
+    const type: BodyType = { ...workType, build: 'slim', frame: cm[2] as 'm' | 'f' }, name = (f: Facing) => clothName(cm[1], type.frame, FACING_VIEWS[f].drawn);
+    const clip = o.clip && AUTHORED[o.clip] && !AUTHORED[o.clip].frames[0].lie ? o.clip : 'walk';
+    return figure({ ...typeLook(type, o.skin), items: [entry.item] }, clip, Number(cm[3]) as Facing, (f) => (!FACING_VIEWS[f].mirror && images[name(f)] ? name(f) : undefined),
+      undefined, true, type, (n) => images[n]);
   }
   // A rig piece (`thigh-slim-0`): the body walking with the rig, whatever the preview's switch says.
   const rp = sheet === SPRITES ? img.name.match(/^([a-zA-Z]+)-([a-z]+)-(\d)$/) : null;
@@ -219,6 +251,16 @@ function moved(u: Underlay, img: Img, full: Img): Underlay {
   };
 }
 
+/**
+ * The body a clothes image is painted on: a garment's (`recipe-tops-0-f-4`) the slim one of its frame, a part's
+ * (`waist-on-torso-slim-f-4`, `thigh-on-thigh-slim-4`) that of the body piece it lies on; and its drawn view.
+ */
+function clothBody(name: string): { type: BodyType; view: Facing } | null {
+  const on = name.match(/-on-[a-zA-Z]+-([a-z]+)(?:-([mf]))?-(\d)$/), whole = name.match(/-([mf])-(\d)$/);
+  if (on) return { type: { ...DEFAULT_TYPE, build: on[1], frame: (on[2] as 'm' | 'f' | undefined) ?? 'm' }, view: Number(on[3]) as Facing };
+  return whole ? { type: { ...DEFAULT_TYPE, frame: whole[1] as 'm' | 'f' }, view: Number(whole[2]) as Facing } : null;
+}
+
 /** The onion skin and guides of an image of a sheet, or null for none. */
 export function underlayOf(sheet: string, img: Img, images: Record<string, Img> = {}): Underlay | null {
   // A limb sprite's mask (`legsMask-sturdy-0-walk`): the sprite it covers, at the same frame, where it lies.
@@ -236,11 +278,13 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
       }
     } };
   }
-  // A rig piece (`thigh-slim-0`): the body standing as the rig draws it in the piece's view, the piece among the others.
-  const rp = sheet === SPRITES ? img.name.match(/^([a-zA-Z]+)-([a-z]+)-(\d)$/) : null;
-  if (rp && RIG_PIECES.some((r) => r.id === rp[1])) {
-    const body = drawBody(typeLook({ ...DEFAULT_TYPE, build: rp[2] }), poseAt(AUTHORED.idle, 0), Number(rp[3]) as Facing, { face: 'neutral' }, 'idle', 0,
-      { find: (n) => images[n], on: true, rig: true });
+  // A rig piece (`thigh-slim-0`): the body standing as the rig draws it in the piece's view, the piece among the others; a
+  // garment (`recipe-tops-0-f-4`): the bare slim body of its frame standing in its view.
+  const rp = sheet === SPRITES ? img.name.match(/^([a-zA-Z]+)-([a-z]+)-(\d)$/) : null, cloth = sheet === CLOTHES ? clothBody(img.name) : null;
+  if ((rp && RIG_PIECES.some((r) => r.id === rp[1])) || cloth) {
+    const body = rp ? drawBody(typeLook({ ...DEFAULT_TYPE, build: rp[2] }), poseAt(AUTHORED.idle, 0), Number(rp[3]) as Facing, { face: 'neutral' }, 'idle', 0,
+      { find: (n) => images[n], on: true, rig: true })
+      : drawBody(typeLook(cloth!.type), poseAt(AUTHORED.idle, 0), cloth!.view, { face: 'neutral' }, 'idle', 0, { on: true, rig: true });
     const { x: ox, y: oy } = spriteAt(img);
     return { alpha: 0.5, draw: (ctx, left) => {
       for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {

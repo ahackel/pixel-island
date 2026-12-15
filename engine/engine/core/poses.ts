@@ -73,10 +73,11 @@ const mirrored = (spec: PoseSpec): PoseSpec => ({
 // trail the legs: they are still on their way back when the legs pass. Knees give on the step and
 // fold as the free leg passes. Strides are kept short, as in hand-drawn walks this size: wider
 // swings turn the shins into long slanted runs, and a foot kicked up behind reads as a broken leg.
+// The arm swinging forward swings a little out too, the further forward the more.
 const walkHalf: PoseSpec[] = [
-  { legR: { swing: 24, bend: 8 }, legL: { swing: -20, bend: 16 }, armL: { swing: 32, bend: 40 }, armR: { swing: -26, bend: 12 }, lean: 6 },
-  { bob: -1, legR: { swing: 12, bend: 22 }, legL: { swing: -20, bend: 20 }, armL: { swing: 22, bend: 34 }, armR: { swing: -20, bend: 12 }, lean: 7 },
-  { legR: { swing: -4, bend: 6 }, legL: { swing: 16, bend: 50 }, armL: { swing: 4, bend: 22 }, armR: { swing: -2, bend: 16 }, lean: 6 },
+  { legR: { swing: 24, bend: 8 }, legL: { swing: -20, bend: 16 }, armL: { swing: 32, bend: 40, out: 10 }, armR: { swing: -26, bend: 12 }, lean: 6 },
+  { bob: -1, legR: { swing: 12, bend: 22 }, legL: { swing: -20, bend: 20 }, armL: { swing: 22, bend: 34, out: 7 }, armR: { swing: -20, bend: 12 }, lean: 7 },
+  { legR: { swing: -4, bend: 6 }, legL: { swing: 16, bend: 50 }, armL: { swing: 4, bend: 22, out: 1 }, armR: { swing: -2, bend: 16 }, lean: 6 },
 ];
 
 // Carry: both forearms held out in front, hands together at the waist, as under a box. The legs
@@ -129,9 +130,11 @@ const waveFrames: Pose[] = [-0.6, 0.6, 1.8, 0.6].map((sway) => {
   return { ...pose, elbowL: elbow, handL: add(elbow, [-sway, 4.4, 0.6]) };
 });
 
-// Sit: on the floor, legs straight out in front, hands resting on the thighs. Lie: on the back,
+// Sit: on the floor, legs straight out in front, arms straight and spread a little, the hands on the ground beside the hips
+// (a wider spread lifts them off it: the arms are short). Lie: on the back,
 // arms at the sides; the renderer lays the figure down. Both only blink.
-const SIT = buildPose({ bob: -9, legL: { swing: 90, out: 4 }, legR: { swing: 90, out: 4 }, armL: { swing: 35, bend: 25 }, armR: { swing: 35, bend: 25 } });
+const SIT_ARMS = { armL: { swing: -10, out: 20 }, armR: { swing: -10, out: 20 } };
+const SIT = buildPose({ bob: -9, legL: { swing: 90, out: 4 }, legR: { swing: 90, out: 4 }, ...SIT_ARMS });
 const LIE: Pose = { ...buildPose({ armL: { swing: 0, out: 8 }, armR: { swing: 0, out: 8 }, legL: { swing: 0, out: 3 }, legR: { swing: 0, out: 3 } }), lie: true };
 const LIE_DOWN: Pose = { ...LIE, down: true };
 // Sitting down: bend the knees into a crouch leaning forward, drop onto the seat with the knees
@@ -141,8 +144,29 @@ const SIT_DOWN = [
   { bob: -1, lean: 10, legL: { swing: 25, bend: 45 }, legR: { swing: 25, bend: 45 }, armL: { swing: 20, bend: 10 }, armR: { swing: 20, bend: 10 } },
   { bob: -2.5, lean: 20, legL: { swing: 50, bend: 90 }, legR: { swing: 50, bend: 90 }, armL: { swing: 40, bend: 20 }, armR: { swing: 40, bend: 20 } },
   { bob: -6, lean: 12, legL: { swing: 95, bend: 120 }, legR: { swing: 95, bend: 120 }, armL: { swing: 30, bend: 20 }, armR: { swing: 30, bend: 20 } },
-  { bob: -9, lean: 4, legL: { swing: 100, bend: 70, out: 4 }, legR: { swing: 100, bend: 70, out: 4 }, armL: { swing: 35, bend: 25 }, armR: { swing: 35, bend: 25 } },
+  { bob: -9, lean: 4, legL: { swing: 100, bend: 70, out: 4 }, legR: { swing: 100, bend: 70, out: 4 }, ...SIT_ARMS },
 ].map(buildPose);
+// Lying down from sitting: hands back to the floor, onto the elbows, then flat on the back, the arms along the sides (the
+// game then lays the upright figure down, `lie`). Sitting up is the same played backwards.
+const legsOut = { legL: { swing: 90, out: 4 }, legR: { swing: 90, out: 4 } };
+const LIE_BACK = [
+  { bob: -9, lean: -20, ...legsOut, armL: { swing: -30, bend: 10, out: 4 }, armR: { swing: -30, bend: 10, out: 4 } },
+  { bob: -9, lean: -45, ...legsOut, armL: { swing: -60, bend: 40, out: 4 }, armR: { swing: -60, bend: 40, out: 4 } },
+  { bob: -9, lean: -70, ...legsOut, armL: { swing: 30, bend: 10, out: 6 }, armR: { swing: 30, bend: 10, out: 6 } },
+  { bob: -9, lean: -88, ...legsOut, armL: { swing: 80, out: 6 }, armR: { swing: 80, out: 6 } },
+].map(buildPose);
+
+// Jump on the spot: down into a crouch with the arms back, pushed up with the arms swinging forward, the knees drawn up at
+// the top, down again into the crouch. Each bob on the ground keeps the feet on it.
+const JUMP = [
+  { bob: -2.3, lean: 10, legL: { swing: 40, bend: 80 }, legR: { swing: 40, bend: 80 }, armL: { swing: -40, bend: 20 }, armR: { swing: -40, bend: 20 } },
+  { legL: { swing: 5, bend: 10 }, legR: { swing: 5, bend: 10 }, armL: { swing: 70, bend: 20 }, armR: { swing: 70, bend: 20 } },
+  { bob: 4, legL: { swing: 10, bend: 30 }, legR: { swing: 10, bend: 30 }, armL: { swing: 120, bend: 20 }, armR: { swing: 120, bend: 20 } },
+  { bob: 5, legL: { swing: 25, bend: 55 }, legR: { swing: 25, bend: 55 }, armL: { swing: 110, bend: 30 }, armR: { swing: 110, bend: 30 } },
+  { bob: 3, legL: { swing: 10, bend: 20 }, legR: { swing: 10, bend: 20 }, armL: { swing: 60, bend: 20 }, armR: { swing: 60, bend: 20 } },
+  { bob: -2.3, lean: 10, legL: { swing: 40, bend: 80 }, legR: { swing: 40, bend: 80 }, armL: { swing: 10, bend: 20 }, armR: { swing: 10, bend: 20 } },
+].map(buildPose);
+
 const resting = (pose: Pose): Pick<Clip, 'rate' | 'frames' | 'faces'> => ({
   rate: 5,
   frames: Array<Pose>(15).fill(pose),
@@ -182,8 +206,9 @@ export const AUTHORED: Record<string, Clip> = {
   lie: { name: 'Lie', ...resting(LIE) },
   lieFace: { name: 'Lie face-down', ...resting(LIE_DOWN) },
   // Lying down from sitting and sitting up again: straight from one to the other, held a moment.
-  lieDown: { name: 'Lie down', rate: 6, frames: [LIE] },
-  sitUp: { name: 'Sit up', rate: 6, frames: [LIE] },
+  lieDown: { name: 'Lie down', rate: 6, frames: LIE_BACK },
+  sitUp: { name: 'Sit up', rate: 6, frames: [...LIE_BACK].reverse() },
+  jump: { name: 'Jump', rate: 10, frames: JUMP },
   climb: { name: 'Climb', rate: 6, frames: [...climbHalf, ...climbHalf.map(mirrored)].map(buildPose) },
   look: { name: 'Look around', rate: 3, frames: LOOK_STEPS.map(([pose]) => pose), faces: LOOK_STEPS.map(([, face]) => face) },
 };

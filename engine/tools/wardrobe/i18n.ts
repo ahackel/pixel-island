@@ -62,6 +62,7 @@ const en = {
   'clip.lieDown': 'Lie down',
   'clip.sitUp': 'Sit up',
   'clip.look': 'Look',
+  'clip.jump': 'Jump',
 
   'ground': 'Ground',
   'ground.sand': 'Sand',
@@ -214,6 +215,7 @@ const de: Record<Key, string> = {
   'clip.lieDown': 'Hinlegen',
   'clip.sitUp': 'Aufsetzen',
   'clip.look': 'Schauen',
+  'clip.jump': 'Springen',
 
   'ground': 'Boden',
   'ground.sand': 'Sand',

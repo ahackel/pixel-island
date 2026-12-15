@@ -14,7 +14,8 @@ import { h, nameTag, topBar, word } from '../../shared/shell.ts';
 import { TOOLS, toolHref, type ToolId } from '../../shared/tools.ts';
 import { AUTHORED } from '../../engine/core/poses.ts';
 import { RIG_PIECES, rigPieceName } from '../../engine/character/bone-rig.ts';
-import { DEFAULT_TYPE, middleOf, setRigBodies, spriteAt, SPRITES, type BodyType } from '../../engine/character/body-sprites.ts';
+import { CLOTHES } from '../../engine/character/garments.ts';
+import { DEFAULT_TYPE, middleOf, spriteAt, SPRITES, type BodyType } from '../../engine/character/body-sprites.ts';
 import { HAIR_COLORS } from '../../engine/character/character.ts';
 import {
   colorOfName, cropped, footOf, framed, paintedBox, hexOfColor, NAME, pack, readSheet, setEditorColors, splitName, MAX_COLORS,
@@ -26,10 +27,11 @@ import {
 } from '../../ui/components.ts';
 import { C, EDITOR_COLORS, S } from '../../ui/theme.ts';
 import { bonesOf, figureOf, underlayOf, type Figure, type FigureOptions } from './underlay.ts';
+import { holdUp, letGo, stood, swing, type Held } from '../../engine/character/held.ts';
 import { PALETTE, SKIN_KEYS, TRIPLE_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
 import { h01 } from '../../engine/world/faces.ts';
 import { roundBrush } from '../../shared/brush.ts';
-import { BODY_WINDOW, BUILDS, turnFacing, type Facing } from '../../engine/core/puppet.ts';
+import { BODY_WINDOW, BUILDS, FACING_VIEWS, turnFacing, type Facing } from '../../engine/core/puppet.ts';
 import { HEAD_SHAPES, NOSES } from '../../engine/character/base.ts';
 
 setEditorColors(EDITOR_COLORS);
@@ -55,7 +57,7 @@ const OWNER: Record<string, ToolId> = { parts: 'parts', props: 'props', walls: '
 const ORDER = ['icons', 'items', 'wear', 'hair', 'faces', 'textures', 'parts', 'props', 'walls'];
 const SHEET_WORDS: Record<string, [string, string]> = {
   icons: ['Icons', 'Symbole'], items: ['Items', 'Dinge'], wear: ['Wear', 'Kleidung'], hair: ['Hair', 'Haare'], faces: ['Faces', 'Gesichter'],
-  textures: ['Textures', 'Texturen'], parts: ['Parts', 'Teile'], props: ['Props', 'Requisiten'], walls: ['Walls', 'Wände'],
+  textures: ['Textures', 'Texturen'], parts: ['Parts', 'Teile'], props: ['Props', 'Requisiten'], walls: ['Walls', 'Wände'], clothes: ['Clothes', 'Kleider'],
 };
 const sheetWords = (name: string) => (SHEET_WORDS[name] ? L(...SHEET_WORDS[name]) : name);
 
@@ -71,9 +73,8 @@ for (const raw of ENGINE_RAW) if (!edits[raw.name]) edits[raw.name] = { name: ra
 /** Sheets whose images their code reads at the size they have: never cropped. */
 const FIXED = new Set(['icons', 'textures', 'faces', 'reference']);
 const PREFS = 'pixel-images-ui';
-let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; guides?: Record<string, Guides>; side?: 'assets' | 'figure'; figure?: { type?: Partial<BodyType>; skin?: PaletteKey; hair?: PaletteKey; clip?: string }; beside?: Beside | 'none' | null; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean }; room?: number; ghost?: boolean; figureOpen?: boolean; bones?: boolean; rig?: boolean } = {};
+let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; guides?: Record<string, Guides>; side?: 'assets' | 'figure'; figure?: { type?: Partial<BodyType>; skin?: PaletteKey; hair?: PaletteKey; clip?: string }; beside?: Beside | 'none' | null; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean }; room?: number; ghost?: boolean; figureOpen?: boolean; bones?: boolean } = {};
 try { prefs = JSON.parse(localStorage.getItem(PREFS) ?? '{}'); } catch { /* none */ }
-setRigBodies(!!prefs.rig);
 const keepPrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch { /* not kept */ } };
 /** Empty pixels kept round a sprite while it is painted, to paint into (the room the painter sets, 0 to 8); saving crops them off. */
 const roomOf = () => Math.max(0, Math.min(8, prefs.room ?? 2));
@@ -81,9 +82,11 @@ const roomOf = () => Math.max(0, Math.min(8, prefs.room ?? 2));
 const pivotOf = (sheet: string, img: Img) => (sheet === SPRITES ? middleOf(img) : footOf(img));
 /** A sprite as it is painted: cropped round its pixels, with the margin, reaching its pivot; a fixed sheet's image as it is. */
 const roomy = (sheet: string, img: Img) => (FIXED.has(sheet) ? img : inBody(sheet, img) ?? cropped(img, roomOf(), pivotOf(sheet, img), true));
-/** A rig piece (`thigh-slim-0`) painted in the whole body window where it lies standing, the body under it (underlay.ts); null for others or paint outside the window. */
+/** Whether an image moves with the rig in any clip: a rig piece (`thigh-slim-0`) or a garment (`recipe-tops-0-f-4`, garments.ts). */
+const rigged = (sheet: string, name: string) => (sheet === SPRITES && RIG_PIECES.some((r) => name.startsWith(`${r.id}-`))) || sheet === CLOTHES;
+/** A rig piece or garment painted in the whole body window where it lies standing, the body under it (underlay.ts); null for others or paint outside the window. */
 function inBody(sheet: string, img: Img): Img | null {
-  if (sheet !== SPRITES || !RIG_PIECES.some((r) => img.name.startsWith(`${r.id}-`))) return null;
+  if (!rigged(sheet, img.name)) return null;
   const { x, y } = spriteAt(img), b = paintedBox(img), foot = footOf(img);
   if (b && (x + b.x0 < 0 || y + b.y0 < 0 || x + b.x1 >= BODY_WINDOW.w || y + b.y1 >= BODY_WINDOW.h)) return null;
   return framed(img, BODY_WINDOW.w, BODY_WINDOW.h, { x: foot.x + x, y: foot.y + y });
@@ -818,9 +821,9 @@ function layered(sheet: string, img: Img): boolean { return sheet === 'hair' && 
 function replaced(sheet: string, name: string): boolean {
   return !!pieceFor(sheet, name);
 }
-/** The rig piece that replaces a limb sprite while the Rig switch is on: the view's upper arm or thigh first. */
+/** The rig piece that replaces a limb sprite (the rig draws every clip): the view's upper arm or thigh first. */
 function pieceFor(sheet: string, name: string): string | undefined {
-  const m = prefs.rig && sheet === SPRITES ? name.match(/^(arms|legs)(?:Mask)?-([a-z]+)-(\d)-[a-z]+$/) : null;
+  const m = sheet === SPRITES ? name.match(/^(arms|legs)(?:Mask)?-([a-z]+)-(\d)-[a-z]+$/) : null;
   return m ? RIG_PIECES.filter((r) => `${r.kind}s` === m[1]).map((r) => rigPieceName(r.id, m[2], Number(m[3]))).find((n) => shownOf(sheet)[n]) : undefined;
 }
 /** A limb sprite (`legs-…`) has a mask (`legsMask-…`) over its pixels that lie behind the body: painted in mask mode, over the sprite, tinted. */
@@ -978,7 +981,6 @@ function figureControls(): Node[] {
       pick('head', L('Head', 'Kopf'), HEAD_SHAPES.map((id) => ({ id, words: { round: L('Round', 'Rund'), thin: L('Thin', 'Schmal') }[id] }))),
       pick('nose', L('Nose', 'Nase'), NOSES.map((id) => ({ id, words: { small: L('Small', 'Klein'), long: L('Long', 'Lang'), thick: L('Thick', 'Dick') }[id] }))),
       ...clipField(),
-      field({ words: L('Rig', 'Rig') }, toggle(L('Limbs from rig pieces turned onto their bones, not from limb sprites per frame', 'Gliedmaßen aus Rig-Teilen, auf ihre Knochen gedreht, statt aus Sprites je Bild'), { icon: 'body' }, !!prefs.rig, (on) => { prefs.rig = on; setRigBodies(on); keepPrefs(); render(); })),
     ),
   ];
 }
@@ -986,8 +988,8 @@ function figureControls(): Node[] {
 function clipField(): Node[] {
   const all = variants(imageName, Object.keys(shownOf(sheetName))), at = partWhere(imageName, all, isClip);
   const play = frames > 1 ? pixelButton(playing ? L('Stop', 'Anhalten') : L('Play', 'Abspielen'), { icon: playing ? 'pause' : 'play' }, () => { playing = !playing; render(); }) : '';
-  // A rig piece moves in any clip: the one chosen, standing clips only.
-  if (sheetName === SPRITES && RIG_PIECES.some((r) => imageName.startsWith(`${r.id}-`))) {
+  // A rig piece or garment moves in any clip: the one chosen, standing clips only.
+  if (rigged(sheetName, imageName)) {
     const words = L('Animation', 'Animation'), clips = Object.keys(AUTHORED).filter((k) => !AUTHORED[k].frames[0].lie);
     const pick = choice(words, clips.map((id) => ({ id, words: AUTHORED[id].name })), () => (prefs.figure?.clip && clips.includes(prefs.figure.clip) ? prefs.figure.clip : 'walk'),
       (id) => { frame = 0; setFigure({ clip: id }); }, 'list');
@@ -1003,8 +1005,8 @@ function clipField(): Node[] {
   return [play ? h('div', { class: 'ufield' }, h('div', { style: 'justify-self:start' }, play), pick) : field({ words }, pick)];
 }
 /** A figure (underlay.ts) in a facing at a frame, `scale` screen pixels a pixel. */
-function figureCanvas(fig: Figure, facing: Facing, n: number, scale: number) {
-  const { w, h: hh } = BODY_WINDOW, out = pixelCanvas(w, hh, scale), get = fig.picture(facing, n);
+function figureCanvas(fig: Figure, facing: Facing, n: number, scale: number, get = fig.picture(facing, n)) {
+  const { w, h: hh } = BODY_WINDOW, out = pixelCanvas(w, hh, scale);
   for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) {
     const c = get(x, y);
     if (c) { out.ctx.fillStyle = c; out.ctx.fillRect(x, y, 1, 1); }
@@ -1026,8 +1028,63 @@ const figureArrows = turnView(figureStage, (step) => {
 }, { left: L('Turn left', 'Nach links drehen'), right: L('Turn right', 'Nach rechts drehen') });
 let figureDown = 0;
 figureStage.addEventListener('pointerdown', (e) => { figureDown = e.clientX; });
+/**
+ * A rigged figure picked up by the back of its neck (held.ts): pressed on and moved, it hangs from the pointer, swinging and
+ * kicking; let go, it falls, rights itself and lands, and stands there (`figureAt`, its move from the middle) until another image opens.
+ */
+let carried: { h: Held; fig: Figure; id: number; at: [number, number]; from: [number, number]; up: boolean; last: number } | null = null;
+let figureAt: [number, number] = [0, 0];
+/** The figure pixel under a pointer, from the stage's canvas. */
+const figurePixel = (e: PointerEvent): [number, number] | null => {
+  const c = figureStage.querySelector('canvas');
+  if (!c) return null;
+  const r = c.getBoundingClientRect(), k = r.width / BODY_WINDOW.w;
+  return [(e.clientX - r.left) / k, (e.clientY - r.top) / k];
+};
+let pressed: { id: number; at: [number, number]; fig: Figure } | null = null;
+figureStage.addEventListener('pointerdown', (e) => {
+  const fig = shownFigure, at = figurePixel(e);
+  if (!fig?.hold || !figureFacing || !at || carried || (e.target as HTMLElement).closest('button')) return;
+  const get = fig.picture(figureFacing.facing, frame);
+  if (!get(Math.floor(at[0] - figureAt[0]), Math.floor(at[1] - figureAt[1]))) return;
+  // On the body: no turning; a press that does not move still opens the view's image (click).
+  e.stopImmediatePropagation();
+  figureDown = e.clientX;
+  pressed = { id: e.pointerId, at, fig };
+  figureStage.setPointerCapture(e.pointerId);
+}, true);
+figureStage.addEventListener('pointermove', (e) => {
+  const at = figurePixel(e);
+  if (!at) return;
+  if (carried && carried.id === e.pointerId && !carried.up) { carried.at = at; return; }
+  if (!pressed || pressed.id !== e.pointerId || Math.hypot(at[0] - pressed.at[0], at[1] - pressed.at[1]) < 2) return;
+  carried = { h: holdUp([...figureAt]), fig: pressed.fig, id: e.pointerId, at, from: pressed.fig.hold!.neck(figureFacing!.facing), up: false, last: performance.now() };
+  pressed = null;
+  figureStage.style.cursor = 'grabbing';
+  requestAnimationFrame(carry);
+}, true);
+const release = (e: PointerEvent) => {
+  if (pressed?.id === e.pointerId) pressed = null;
+  if (carried?.id === e.pointerId && !carried.up) { carried.up = true; letGo(carried.h); figureStage.style.cursor = ''; }
+};
+figureStage.addEventListener('pointerup', release, true);
+figureStage.addEventListener('pointercancel', release, true);
+/** A step of the figure held or falling, drawn; on until it has stood up again. */
+function carry(now: number): void {
+  if (!carried || !figureFacing || carried.fig !== shownFigure) { carried = null; return; }
+  const c = carried, f = figureFacing.facing, dt = Math.min(0.05, (now - c.last) / 1000), rest = c.fig.hold!.rest(f);
+  c.last = now;
+  if (!rest) { carried = null; return; }
+  // The neck under the pointer, kept where the body stays in the picture.
+  const hand: [number, number] = [Math.max(-14, Math.min(14, c.at[0] - c.from[0])), Math.max(-c.from[1] + 1, Math.min(2, c.at[1] - c.from[1]))];
+  swing(c.h, c.up ? null : hand, dt, rest, FACING_VIEWS[f].mirror);
+  if (stood(c.h)) { figureAt = [Math.round(c.h.pos[0]), 0]; carried = null; showFigure(); return; }
+  showFigure();
+  requestAnimationFrame(carry);
+}
+let shownFigure: Figure | null = null;
 figureStage.addEventListener('click', (e) => {
-  if (Math.abs(e.clientX - figureDown) > 4 || (e.target as HTMLElement).closest('button') || !figureOpens) return;
+  if (carried || Math.abs(e.clientX - figureDown) > 4 || (e.target as HTMLElement).closest('button') || !figureOpens) return;
   imageName = prefs.image = figureOpens;
   keepPrefs();
   render();
@@ -1040,20 +1097,23 @@ function preview(img: Img): void {
   frames = Math.max(img.frames, fig?.frames ?? 1);
   frame %= frames;
   // The figure starts in the open image's facing and keeps a turn while that image stays open.
-  if (fig && figureFacing?.of !== img.name) figureFacing = { of: img.name, facing: fig.facing };
+  if (fig && figureFacing?.of !== img.name) { figureFacing = { of: img.name, facing: fig.facing }; figureAt = [0, 0]; }
+  shownFigure = fig;
   const show = () => {
     if (prefs.side !== 'figure') return;
     if (!fig) return figurePanel.replaceChildren(words(L('This image is not worn by a character', 'Dieses Bild trägt keine Figur')));
     showFigure = () => {
-      const f = figureFacing!.facing, { canvas } = figureCanvas(fig, f, frame, figureShownAt = figureScale()), name = fig.nameOf(f), k = figureShownAt;
+      const f = figureFacing!.facing, held = carried?.fig === fig && fig.hold ? fig.hold.picture(f, carried.h) : null, plain = fig.picture(f, frame);
+      const { canvas } = figureCanvas(fig, f, frame, figureShownAt = figureScale(), held ?? ((x, y) => plain(x - figureAt[0], y - figureAt[1])));
+      const name = fig.nameOf(f), k = figureShownAt;
       // In the open image's own facing, a frame round where a body part lies, just outside its pixels.
-      const b = f === fig.facing && fig.box?.(frame);
-      const mark = b ? h('div', { style: `position:absolute;pointer-events:none;outline:1px solid ${C.ink};left:${b.x * k}px;top:${b.y * k}px;width:${b.w * k}px;height:${b.h * k}px` }) : '';
+      const b = !held && f === fig.facing && fig.box?.(frame);
+      const mark = b ? h('div', { style: `position:absolute;pointer-events:none;outline:1px solid ${C.ink};left:${(b.x + figureAt[0]) * k}px;top:${(b.y + figureAt[1]) * k}px;width:${b.w * k}px;height:${b.h * k}px` }) : '';
       figureOpens = name !== imageName ? name : undefined;
       canvas.style.cursor = figureOpens ? 'pointer' : 'ew-resize';
       canvas.title = L('Drag sideways to turn; click to paint the view shown', 'Seitwärts ziehen zum Drehen; klicken, um die gezeigte Ansicht zu malen');
       // The limbs' bones over the figure while the paint area shows the open image's.
-      const bones = prefs.bones !== false && bonesOf(sheetName, img) ? fig.bones?.(f, frame) ?? [] : [];
+      const bones = !held && prefs.bones !== false && bonesOf(sheetName, img) ? (fig.bones?.(f, frame) ?? []).map((b) => ({ ...b, x0: b.x0 + figureAt[0], x1: b.x1 + figureAt[0] })) : [];
       const over = bones.length ? pixelCanvas(BODY_WINDOW.w * k, BODY_WINDOW.h * k, 1) : null;
       if (over) {
         over.canvas.style.cssText += ';position:absolute;left:0;top:0;pointer-events:none';
@@ -1216,6 +1276,13 @@ function settingsOptions(img: Img): Node[] {
       else delete data.glow;
       changed();
     })),
+    // A garment's skirt hangs below the hips as one piece over both legs (data `skirt`, garments.ts).
+    ...(sheetName !== CLOTHES ? [] : [field({ words: L('Skirt', 'Rock') }, toggle(L('Below the hips it hangs over both legs, its hem widening as they swing', 'Unter der Hüfte hängt es über beiden Beinen, der Saum weitet sich mit ihrem Schwung'), { icon: 'lower', flat: true }, img.data.skirt === true, (on) => {
+      const data = own()!.data;
+      if (on) data.skirt = true;
+      else delete data.skirt;
+      changed();
+    }))]),
   ];
   const unused = e.colors.map((_, i) => i).filter((i) => i && !usedSlots(e).has(i));
   if (unused.length) rows.push(pixelButton(L(`Remove ${unused.length} unused colours`, `${unused.length} ungenutzte Farben entfernen`), { icon: 'trash', words: L('Unused', 'Ungenutzte') }, () => {
@@ -1227,7 +1294,7 @@ function settingsOptions(img: Img): Node[] {
   }));
   if (img.from !== 'game') rows.push(h('p', { class: 'opts__tip' }, L('Painting makes the game’s own copy of this engine image.', 'Malen legt eine eigene Kopie dieses Engine-Bildes im Spiel an.')));
   if (mine) rows.push(h('p', { class: 'opts__tip' }, L(`${word(mine)} names this image and keeps its frames; paint it here.`, `${word(mine)} benennt dieses Bild und bestimmt seine Bilder; hier wird es gemalt.`)));
-  const data = Object.entries(img.data).filter(([k]) => k !== 'glow').map(([k, v]) => typeof v === 'string' || typeof v === 'number'
+  const data = Object.entries(img.data).filter(([k]) => k !== 'glow' && k !== 'skirt').map(([k, v]) => typeof v === 'string' || typeof v === 'number'
     ? textField(k, String(v), () => {}, { done: (s) => { own()!.data[k] = typeof v === 'number' && s.trim() !== '' && !isNaN(+s) ? +s : s; changed(); }, width: 80 })
     : field({ words: k }, words(JSON.stringify(v))));
   if (data.length) rows.push(h('span', { class: 'opts__label' }, L('Data', 'Daten')), ...data);

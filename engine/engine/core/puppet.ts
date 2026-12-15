@@ -139,6 +139,12 @@ export interface StampPair {
 export interface Item {
   name: string;
   slot: Slot;
+  /** Its wardrobe id (catalog.ts), which names its painted garment (garments.ts). */
+  cloth?: string;
+  /** The colours swapped from its own, which its painted garment takes too. */
+  swap?: Partial<Record<PaletteKey, PaletteKey>>;
+  /** Made of shared cloth parts (garments.ts), each painted once on a body piece, drawn in `color`: `waist`, `thigh`, `shin`. */
+  parts?: { ids: string[]; color: PaletteKey };
   /** Hair, beard, hat: rigid on the head. */
   head?: StampPair;
   /** Painted in an image sheet (hair-sheet.ts): drawn from its own stamps where the head is a sprite, not by the puppet's rules. */
@@ -252,6 +258,8 @@ export interface DrawOptions {
   parts?: boolean;
   /** How a lying pose lies; by default on the back, in the three-quarter front view. */
   lying?: Lying;
+  /** The arms and hands left out, for a body that draws its own (body-sprites.ts): what is worn shows whole where they were. */
+  noArms?: boolean;
 }
 
 /**
@@ -1166,7 +1174,7 @@ function drawFigure(look: Look, pose: Pose, facing: Facing, options: DrawOptions
         }
       },
     });
-    layers.push({
+    if (!options.noArms) layers.push({
       depth: armDepth,
       draw: () => {
         as(s === working ? 'workArm' : 'freeArm');
@@ -1183,7 +1191,7 @@ function drawFigure(look: Look, pose: Pose, facing: Facing, options: DrawOptions
         sprite.drawingNearArm = false;
       },
     });
-    layers.push({
+    if (!options.noArms) layers.push({
       depth: armDepth + 0.002,
       draw: () => {
         as(s === working ? 'workArm' : 'freeArm');

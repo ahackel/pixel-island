@@ -1,6 +1,6 @@
 // A character walking around a world: position in metres, facing, which clip plays, and the
 // sprite for the current frame. Movement slides along whatever blocks it.
-import { AUTHORED, STAND, type Clip } from '../core/poses.ts';
+import { AUTHORED, poseAt, STAND, type Clip } from '../core/poses.ts';
 import { drawBody } from '../character/body-sprites.ts';
 import { CHARACTER_ORIGIN as FEET, FACING_RING, handsOn, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Look, type Lying, type Sprite } from '../core/puppet.ts';
 import { SHADOW } from '../core/palette.ts';
@@ -426,14 +426,16 @@ export class Actor {
   thing(world: World, ms: number): Thing {
     const clip: Clip = AUTHORED[this.frozen?.clip ?? this.clip];
     // A clip started from an event's time can begin a moment after this frame's time; never count back.
-    const n = this.frozen ? this.frozen.frame : Math.floor((Math.max(0, ms - this.started) / 1000) * clip.rate) % clip.frames.length;
+    // Half frames too: the rig draws an in-between after each frame, bones and pose blended (drawBody keeps whole frames without it).
+    const n = this.frozen ? this.frozen.frame : (Math.floor((Math.max(0, ms - this.started) / 1000) * clip.rate * 2) / 2) % clip.frames.length;
+    const i = Math.floor(n);
     const fidget = this.frozen ? null : this.fidgetAt(ms);
     // Blinking goes on through a fidget.
-    const face = this.frozen ? clip.faces?.[n] === 'blink' ? undefined : clip.faces?.[n] : this.asleep ? 'blink' : ms < this.talkUntil ? talkFace(ms) : clip.faces?.[n] === 'blink' ? 'blink' : (fidget?.face ?? clip.faces?.[n]);
+    const face = this.frozen ? clip.faces?.[i] === 'blink' ? undefined : clip.faces?.[i] : this.asleep ? 'blink' : ms < this.talkUntil ? talkFace(ms) : clip.faces?.[i] === 'blink' ? 'blink' : (fidget?.face ?? clip.faces?.[i]);
     const look = fidget?.look ?? 0;
     const facing = fidget?.glance ? turnFacing(this.facing, fidget.glance) : this.facing;
     const key = `${this.frozen?.clip ?? this.clip}|${n}|${facing}|${face}|${look}|${!!this.carrying}|${!!this.lies.back}|${!!this.lies.down}`;
-    const pose = look ? { ...STAND, look } : clip.frames[n];
+    const pose = look ? { ...STAND, look } : poseAt(clip, n);
     const body = cached('character', `${idOf(this.look)}|${key}`, () => {
       // Hands full, the tool is put away.
       const worn = this.carrying ? { ...this.look, items: this.look.items.filter((it) => it.slot !== 'tool') } : this.look;

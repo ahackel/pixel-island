@@ -108,7 +108,12 @@ function colorsOf(item: Item): PaletteKey[] {
 /** A copy of an item with some palette entries replaced by others. Shading is kept. */
 export function recolor(item: Item, swap: Partial<Record<PaletteKey, PaletteKey>>): Item {
   if (!Object.keys(swap).length) return item;
-  return mapCells(item, (c) => (c && swap[c.key] ? { ...c, key: swap[c.key]! } : c));
+  // The swap from its own colours, for its painted garment: earlier swaps carried on, and its own colours this one swaps.
+  const prev = item.swap ?? {}, all: Partial<Record<PaletteKey, PaletteKey>> = {};
+  for (const [k, v] of Object.entries(prev) as [PaletteKey, PaletteKey][]) all[k] = swap[v] ?? v;
+  for (const [k, v] of Object.entries(swap) as [PaletteKey, PaletteKey][]) if (!(k in prev)) all[k] ??= v;
+  const parts = item.parts && { ...item.parts, color: swap[item.parts.color] ?? item.parts.color };
+  return { ...mapCells(item, (c) => (c && swap[c.key] ? { ...c, key: swap[c.key]! } : c)), swap: all, ...(parts && { parts }) };
 }
 
 function build(): Entry[] {
@@ -166,6 +171,14 @@ function build(): Entry[] {
   for (const entry of entries) {
     const item = editedItem(entry.id, entry.item);
     if (item !== entry.item) Object.assign(entry, { item, original: entry.item, colors: colorsOf(item) });
+  }
+  // Each item knows its id, which names its painted garment (garments.ts).
+  for (const entry of entries) { entry.item.cloth = entry.id; if (entry.original) entry.original.cloth = entry.id; }
+  // Trousers and shorts are made of the shared cloth parts, as long as their legs reach (garments.ts).
+  // shortcut: bottoms only, as a test of the parts; tops, skirts and details follow once it holds.
+  for (const entry of entries) {
+    const legs = entry.item.leg?.filter(Boolean).length ?? 0, color = entry.colors[0] ?? entry.item.leg?.find(Boolean)?.key;
+    if (entry.slot === 'bottom' && legs >= 2 && color) entry.item.parts = { ids: legs >= 6 ? ['waist', 'thigh', 'shin'] : ['waist', 'thigh'], color };
   }
   return entries;
 }
