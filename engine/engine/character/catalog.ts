@@ -189,4 +189,4 @@ export const entryById = (id: string | null | undefined): Entry | undefined => C
 /** Colours offered for clothing and hats. */
 export const CLOTH_KEYS = (Object.keys(PALETTE) as PaletteKey[]).filter(
   (key) => !SKIN_KEYS.includes(key) && !FIXED_KEYS.includes(key) && !key.startsWith('hair') && !PLANT_KEYS.includes(key) && !ANIMAL_KEYS.includes(key) && !FIRE_KEYS.includes(key),
-);
+).map((key): PaletteKey => (key === 'black' ? 'hairBlack' : key)); // black hair's dark grey, which has room for a shade

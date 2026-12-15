@@ -18,7 +18,7 @@ import { CLOTHES } from '../../engine/character/garments.ts';
 import { DEFAULT_TYPE, middleOf, spriteAt, SPRITES, type BodyType } from '../../engine/character/body-sprites.ts';
 import { HAIR_COLORS } from '../../engine/character/character.ts';
 import {
-  colorOfName, cropped, footOf, framed, paintedBox, hexOfColor, NAME, pack, readSheet, setEditorColors, splitName, MAX_COLORS,
+  colorOfName, cropped, footOf, framed, sheet as sheet_, paintedBox, hexOfColor, NAME, pack, readSheet, setEditorColors, splitName, MAX_COLORS,
   type Img, type PaletteId, type RawSheet, type SheetColor,
 } from '../../engine/core/images.ts';
 import {
@@ -78,8 +78,8 @@ try { prefs = JSON.parse(localStorage.getItem(PREFS) ?? '{}'); } catch { /* none
 const keepPrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch { /* not kept */ } };
 /** Empty pixels kept round a sprite while it is painted, to paint into (the room the painter sets, 0 to 8); saving crops them off. */
 const roomOf = () => Math.max(0, Math.min(8, prefs.room ?? 2));
-/** An image's pivot, where it is placed by: a body sprite's its middle (body-sprites.ts), any other's its foot. */
-const pivotOf = (sheet: string, img: Img) => (sheet === SPRITES ? middleOf(img) : footOf(img));
+/** An image's pivot, where it is placed by: a rig piece's or cloth's the body window's corner (where they lie standing), any other body sprite's its middle (body-sprites.ts), any other's its foot. */
+const pivotOf = (sheet: string, img: Img) => (rigged(sheet, img.name) ? { x: -spriteAt(img).x, y: -spriteAt(img).y } : sheet === SPRITES ? middleOf(img) : footOf(img));
 /** A sprite as it is painted: cropped round its pixels, with the margin, reaching its pivot; a fixed sheet's image as it is. */
 const roomy = (sheet: string, img: Img) => (FIXED.has(sheet) ? img : inBody(sheet, img) ?? cropped(img, roomOf(), pivotOf(sheet, img), true));
 /** Whether an image moves with the rig in any clip: a rig piece (`thigh-slim-0`) or a garment (`recipe-tops-0-f-4`, garments.ts). */
@@ -89,6 +89,17 @@ function inBody(sheet: string, img: Img): Img | null {
   if (!rigged(sheet, img.name)) return null;
   const { x, y } = spriteAt(img), b = paintedBox(img), foot = footOf(img);
   if (b && (x + b.x0 < 0 || y + b.y0 < 0 || x + b.x1 >= BODY_WINDOW.w || y + b.y1 >= BODY_WINDOW.h)) return null;
+  // A rig piece round its paint, a cloth part (`thigh-on-thigh-slim-4`) round the body piece it lies on too, with the room;
+  // a garment in the whole window.
+  const on = sheet === CLOTHES ? sheet_(SPRITES).images[img.name.split('-on-')[1] ?? ''] : undefined, ob = on && paintedBox(on);
+  const boxes = b && (sheet === SPRITES || on) ? [{ x0: x + b.x0, y0: y + b.y0, x1: x + b.x1, y1: y + b.y1 }] : [];
+  if (on && ob) { const o = spriteAt(on); boxes.push({ x0: o.x + ob.x0, y0: o.y + ob.y0, x1: o.x + ob.x1, y1: o.y + ob.y1 }); }
+  if (boxes.length) {
+    const r = roomOf();
+    const x0 = Math.max(0, Math.min(...boxes.map((q) => q.x0)) - r), y0 = Math.max(0, Math.min(...boxes.map((q) => q.y0)) - r);
+    const x1 = Math.min(BODY_WINDOW.w - 1, Math.max(...boxes.map((q) => q.x1)) + r), y1 = Math.min(BODY_WINDOW.h - 1, Math.max(...boxes.map((q) => q.y1)) + r);
+    return framed(img, x1 - x0 + 1, y1 - y0 + 1, { x: foot.x + x - x0, y: foot.y + y - y0 });
+  }
   return framed(img, BODY_WINDOW.w, BODY_WINDOW.h, { x: foot.x + x, y: foot.y + y });
 }
 /** Gives every image the room round it the painter set. */
@@ -810,8 +821,8 @@ function withClips(img: Img): Img[] {
   const imgs = [img, ...all.get(at)!.map((n) => shownOf(sheetName)[n])];
   return imgs.sort((a, b) => (clip(a) === 'idle' ? -1 : clip(b) === 'idle' ? 1 : clip(a) < clip(b) ? -1 : 1));
 }
-/** Whether variants are stacked in rows, each with all its frames along it: directions are; others lie side by side. */
-const byRows = () => prefs.beside === 'direction';
+/** Whether variants are stacked in rows, each with all its frames along it: directions with frames are; others lie side by side. */
+const byRows = () => prefs.beside === 'direction' && besides(current()!).some((i) => i.frames > 1 || withClips(i).length > 1);
 /**
  * Whether an image's frames are layers painted together in one canvas: a hairstyle's hair over the head (0) and what hangs
  * behind the body (1, hair-sheet.ts).
