@@ -287,7 +287,7 @@ function thumb(img: Img, scale: number, frame = 0): HTMLCanvasElement {
 
 // Fit to the tile (52 px inside), at most S a pixel, like icons.
 /** A garment set's name in the library. */
-const SET_WORDS: Record<string, [string, string]> = { trousers: ['Trousers', 'Hose'], top: ['Top', 'Oberteil'], shirt: ['Shirt', 'Hemd'], shoes: ['Shoes', 'Schuhe'] };
+const SET_WORDS: Record<string, [string, string]> = { trousers: ['Trousers', 'Hose'], top: ['Top', 'Oberteil'], shirt: ['Shirt', 'Hemd'], top2: ['Top 2', 'Oberteil 2'], shoes: ['Shoes', 'Schuhe'] };
 const list = library({
   key: 'pixel-images',
   items: () => sheetNames().filter((s) => filter === 'all' || filter === s).flatMap((s) =>

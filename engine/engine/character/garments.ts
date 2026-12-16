@@ -125,11 +125,11 @@ const PALETTE_KEYS = Object.keys(PALETTE) as PaletteKey[];
 /** The body piece each part is painted on. */
 export const PART_ON: Record<string, string> = { waist: 'torso', thigh: 'thigh', shin: 'shin', torso: 'torso', shoulders: 'torso', upperArm: 'upperArm', forearm: 'forearm', foot: 'foot', boot: 'shin' };
 /** A set's parts, front first as the rig draws them (the torso over the legs, a shin over its thigh). */
-export const PART_SETS: Record<string, string[]> = { trousers: ['waist', 'shin', 'thigh'], top: ['torso', 'shoulders', 'forearm', 'upperArm'], shirt: ['torso', 'shoulders', 'forearm', 'upperArm'], shoes: ['foot', 'boot'] };
+export const PART_SETS: Record<string, string[]> = { trousers: ['waist', 'shin', 'thigh'], top: ['torso', 'shoulders', 'forearm', 'upperArm'], shirt: ['torso', 'shoulders', 'forearm', 'upperArm'], top2: ['torso', 'shoulders', 'forearm', 'upperArm'], shoes: ['foot', 'boot'] };
 /** The slot a set is worn in. */
-export const SET_SLOT: Record<string, 'top' | 'bottom' | 'shoes'> = { trousers: 'bottom', top: 'top', shirt: 'top', shoes: 'shoes' };
+export const SET_SLOT: Record<string, 'top' | 'bottom' | 'shoes'> = { trousers: 'bottom', top: 'top', shirt: 'top', top2: 'top', shoes: 'shoes' };
 /** The limb a set's `length` runs down, upper part first: trouser legs, sleeves. */
-const LENGTH_PARTS: Record<string, [string, string]> = { trousers: ['thigh', 'shin'], top: ['upperArm', 'forearm'], shirt: ['upperArm', 'forearm'] };
+const LENGTH_PARTS: Record<string, [string, string]> = { trousers: ['thigh', 'shin'], top: ['upperArm', 'forearm'], shirt: ['upperArm', 'forearm'], top2: ['upperArm', 'forearm'] };
 /** A t-shirt's sleeve length: half the upper arm. */
 export const SLEEVE_SHORT = 0.4;
 /** An ankle boot's height: part of the shin. */
