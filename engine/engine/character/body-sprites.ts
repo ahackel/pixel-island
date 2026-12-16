@@ -525,7 +525,9 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   const partFind = fittedCloth(findCloth, find), dressedFind = (name: string) => (parted.length ? dressedImg(find(name), name, parted, partFind) : find(name));
   if (parted.length) look = { ...look, items: look.items.filter((i) => !i.parts) };
   const wornKeys = parted.flatMap((i) => [i.parts!.color, ...(i.parts!.accent ? [i.parts!.accent] : [])]);
-  const clothHex = new Set(wornKeys.flatMap((c) => (['light', 'base', 'shade'] as const).map((k) => tagged(PALETTE[c][k], c))));
+  // Each worn colour's tones, ranked by the slot worn in: where pieces overlap, boots over trousers, a top over both.
+  const clothHex = new Map(parted.flatMap((i, rank) => [i.parts!.color, ...(i.parts!.accent ? [i.parts!.accent] : [])]
+    .flatMap((c) => (['light', 'base', 'shade'] as const).map((k) => [tagged(PALETTE[c as PaletteKey][k], c), rank] as const))));
   const wornTones = new Map<string, string>();
   for (const c of wornKeys) rampDown(c, wornTones);
   const worn = rig && t ? [...look.items].sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot))

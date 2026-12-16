@@ -192,8 +192,8 @@ export interface LimbOptions {
   root?: { exact: V; whole: V };
   /** The piece a far limb is shifted by (see laidPiece), where it is not the one laid: a garment's goes by the body's. */
   like?: (id: string) => Img | undefined;
-  /** Colours that win where pieces overlap (cloth pasted on a piece, so a trouser leg covers the foot). */
-  over?: Set<string>;
+  /** Colours that win where pieces overlap (cloth pasted on a piece, so a trouser leg covers the foot), the higher ranked first. */
+  over?: Map<string, number>;
 }
 /**
  * A limb's pieces on a frame's joints `cur` (shoulder, elbow, wrist or hip, knee, ankle; rig pixels), each from its painted rest
@@ -229,7 +229,8 @@ export function laidLimb(find: (id: string) => Img | undefined, kind: 'arm' | 'l
   for (const [i, m] of sets.entries()) for (const [key, p] of m) {
     const all = sets.filter((o) => o.has(key));
     if (all.length < 2) continue;
-    const win = all.find((m) => over?.has(m.get(key)!.hex)) ?? [...all].reverse().find((m) => inside(m, p.x, p.y));
+    const rank = (m: Map<string, Px>) => over?.get(m.get(key)!.hex) ?? -1, top = all.reduce((a, b) => (rank(b) > rank(a) ? b : a));
+    const win = rank(top) >= 0 ? top : [...all].reverse().find((m) => inside(m, p.x, p.y));
     if (win && win !== m) sets[i].get(key)!.hex = win.get(key)!.hex;
   }
   return out;

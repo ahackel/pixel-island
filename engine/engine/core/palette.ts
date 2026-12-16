@@ -44,7 +44,14 @@ const ALIASES = {
   hairBrown: { light: '#a16c50', base: '#7d5139', shade: '#6b3f28' },
   hairBlond: { light: '#f6e4b4', base: '#eac057', shade: '#b99442' },
   hairRed: { light: '#ec8132', base: '#d04b32', shade: '#9e3b38' },
-  hairGrey: { light: '#bfbfbf', base: '#9ca5b8', shade: '#7f89a2' },
+  hairGrey: { light: '#bfbfbf', base: '#808080', shade: '#5b5c61' },
+  hairDarkBrown: { light: '#7e6453', base: '#6b3f28', shade: '#3c2f2c' },
+  hairLightBrown: { light: '#e4b38f', base: '#a16c50', shade: '#7d5139' },
+  hairDarkBlond: { light: '#e4cb93', base: '#c59a6c', shade: '#8b6b36' },
+  hairPlatinum: { light: '#f6ecd2', base: '#e9dcb9', shade: '#cdbc7e' },
+  hairGinger: { light: '#feba7f', base: '#ec8132', shade: '#945831' },
+  hairAuburn: { light: '#d04b32', base: '#9e3b38', shade: '#6b3f28' },
+  hairSilver: { light: '#ffffff', base: '#bfbfbf', shade: '#808080' },
   white: { light: '#ffffff', base: '#ffffff', shade: '#bfbfbf' },
   bone: { light: '#e9dcb9', base: '#e4cb93', shade: '#c59a6c' },
   straw: { light: '#f6e4b4', base: '#eac057', shade: '#c59a6c' },
@@ -109,7 +116,7 @@ export const PALETTE_KEYS = Object.keys(PALETTE) as PaletteKey[];
 export const FIXED_KEYS: PaletteKey[] = ['ink', 'mouth', 'tooth', 'blush'];
 export const PAINT_KEYS = PALETTE_KEYS.filter((k) => !FIXED_KEYS.includes(k));
 export const SKIN_KEYS: PaletteKey[] = ['skinA', 'skinB', 'skinC', 'skinD', 'skinE'];
-export const HAIR_KEYS: PaletteKey[] = ['hairBlack', 'hairBrown', 'hairBlond', 'hairRed', 'hairGrey'];
+export const HAIR_KEYS: PaletteKey[] = ['hairBlack', 'hairDarkBrown', 'hairBrown', 'hairLightBrown', 'hairDarkBlond', 'hairBlond', 'hairPlatinum', 'hairGinger', 'hairAuburn', 'hairGrey', 'hairSilver'];
 /** Colours meant for animals only. They are left out of the clothing colour choices. */
 export const ANIMAL_KEYS: PaletteKey[] = ['piglet'];
 /** Colours meant for plants, rocks and driftwood. They are left out of the clothing colour choices too. */

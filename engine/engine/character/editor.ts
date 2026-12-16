@@ -47,7 +47,8 @@ const ids = (slot: string, all = false) => CATALOG.filter((e) => e.slot === slot
 const colorRow = (slot: WornSlot, n = 0): Row => {
   const entry = (s: State) => entryById(s.worn[slot]);
   const mine = (s: State) => entry(s)?.colors[n] ?? (n && entry(s)?.item.parts ? ACCENT_KEY : undefined);
-  const own = (s: State) => entry(s)?.colors[n] ?? (n ? entry(s)?.item.parts?.color : undefined);
+  // Shown as the offered colours show it: black as black hair's dark grey (CLOTH_KEYS).
+  const own = (s: State) => { const k = entry(s)?.colors[n] ?? (n ? entry(s)?.item.parts?.color : undefined); return k === 'black' ? 'hairBlack' : k; };
   return {
     key: n ? 'char.color2' : 'char.color',
     values: [null, ...CLOTH_KEYS],
@@ -114,7 +115,7 @@ const TABS: Tab[] = [
     wornRow('char.bottom', 'bottom', true), colorRow('bottom'), colorRow('bottom', 1),
     { key: 'char.underwear', values: [null, ...CLOTH_KEYS], get: (s) => s.underwear ?? null, set: (s, v) => { if (v) s.underwear = v as PaletteKey; else delete s.underwear; },
       none: 0.5, unset: 'char.own', swatches: true, shown: (s) => !s.skeleton && (!s.worn.top || !s.worn.bottom) },
-    { ...wornRow('char.shoes', 'shoes', true, 0.3), full: true }, { ...colorRow('shoes'), full: true },
+    wornRow('char.shoes', 'shoes', true, 0.3), colorRow('shoes'), colorRow('shoes', 1),
     wornRow('char.hat', 'hat', true, 0.3), { ...colorRow('hat'), full: true },
   ] },
   { key: 'char.tool', icon: 'tool', full: true, rows: [wornRow('char.tool', 'tool', true, 0.5, true), colorRow('tool')] },

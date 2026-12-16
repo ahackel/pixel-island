@@ -46,7 +46,9 @@ export interface State {
   skeleton?: boolean;
 }
 
-export const HAIR_COLORS: PaletteKey[] = [...HAIR_KEYS, 'white', 'pink', 'teal', 'purple'];
+export const HAIR_COLORS: PaletteKey[] = [...HAIR_KEYS, 'pink', 'teal', 'purple', 'blue'];
+/** Hair colours no longer offered, read back as their nearest: the old tomato red as ginger, white as silver. */
+const OLD_HAIR: Partial<Record<string, PaletteKey>> = { hairRed: 'hairGinger', white: 'hairSilver' };
 export const GROUNDS = [
   { id: 'sand', color: '#e9d9a0' },
   { id: 'grass', color: '#8fcf78' },
@@ -98,8 +100,8 @@ export function cleanState(input: unknown): State {
     if (typeof saved.wear === 'number' && saved.wear >= 0 && saved.wear <= WEAR_MAX) state.wear = saved.wear;
     if ((MOODS as readonly string[]).includes(saved.mood as string)) state.mood = saved.mood!;
     if (saved.hair === null || hairExists(saved.hair)) state.hair = saved.hair ?? null;
-    if (saved.hairColor && saved.hairColor in PALETTE) state.hairColor = saved.hairColor;
-    if (saved.beardColor && saved.beardColor in PALETTE) state.beardColor = saved.beardColor;
+    if (saved.hairColor && saved.hairColor in PALETTE) state.hairColor = OLD_HAIR[saved.hairColor] ?? saved.hairColor;
+    if (saved.beardColor && saved.beardColor in PALETTE) state.beardColor = OLD_HAIR[saved.beardColor] ?? saved.beardColor;
     // Older saves kept it as the bottom's colour while no bottom was worn.
     const under = saved.underwear ?? (saved.worn?.bottom ? undefined : saved.colors?.bottom?.white);
     if (under && under in PALETTE) state.underwear = under;
