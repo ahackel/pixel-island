@@ -355,17 +355,17 @@
   "en": "Long vest",
   "de": "Lange Weste"
  },
- "char.top.parts-top2-0": {
-  "en": "Top 2 (tank top)",
-  "de": "Oberteil 2 (Trägertop)"
+ "char.top.parts-sweater-0": {
+  "en": "Sweater vest",
+  "de": "Pullunder"
  },
- "char.top.parts-top2-1": {
-  "en": "Top 2 (T-shirt)",
-  "de": "Oberteil 2 (T-Shirt)"
+ "char.top.parts-sweater-1": {
+  "en": "Short-sleeved sweater",
+  "de": "Kurzarmpullover"
  },
- "char.top.parts-top2-2": {
-  "en": "Top 2 (pullover)",
-  "de": "Oberteil 2 (Pullover)"
+ "char.top.parts-sweater-2": {
+  "en": "Sweater",
+  "de": "Pullover"
  },
  "char.shoes.recipe-everyday-6": {
   "en": "Shoes",

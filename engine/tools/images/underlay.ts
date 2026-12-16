@@ -4,8 +4,7 @@
 import { footOf, framed, picture, type Img, type Rect } from '../../engine/core/images.ts';
 import { BODY_WINDOW, drawCharacter, FACING_VIEWS, HEAD_FRAME, SPRITE_H, SPRITE_W, type Facing, type Item, type Look } from '../../engine/core/puppet.ts';
 
-import { heldFrame, type Held } from '../../engine/character/held.ts';
-import { bakedAt, DEFAULT_TYPE, drawBody, rigBodies, upright, type Baked, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType, type Limb } from '../../engine/character/body-sprites.ts';
+import { bakedAt, DEFAULT_TYPE, drawBody, rigBodies, upright, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType, type Limb } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, poseAt, STAND } from '../../engine/core/poses.ts';
 import { baseLook, FACE_REGIONS, HEAD_SHAPES, headItemFor, headRows, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
 import { hexOf, PALETTE, type PaletteKey } from '../../engine/core/palette.ts';
@@ -94,8 +93,6 @@ export interface Figure {
   box?: (frame: number) => Rect;
   /** The limbs' bones in a facing at a frame, in the figure's pixels (a pixel's left top edge at its x, y). */
   bones?: (facing: Facing, frame: number) => Guide[];
-  /** With the rig: picked up by the neck (held.ts), where its neck stands (figure pixels), its standing frame and how it hangs. */
-  hold?: { neck: (facing: Facing) => [number, number]; rest: (facing: Facing) => Baked | undefined; picture: (facing: Facing, h: Held) => (x: number, y: number) => string | null };
 }
 
 /** Who the character is: body type, skin and hair colour. */
@@ -122,17 +119,6 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
     const length = AUTHORED[clip].frames.length, steps = (rig ?? rigBodies) && length > 1 ? 2 : 1;
     return {
       facing, frames: length * steps, steps, rate: AUTHORED[clip].rate, nameOf,
-      ...((rig ?? rigBodies) && { hold: {
-        neck: (f: Facing) => { const { drawn, mirror } = FACING_VIEWS[f], h = bakedAt(type, drawn as Facing, 'idle', 0)?.h ?? [bx + 16, by + 20]; return [(mirror ? SPRITE_W - h[0] : h[0]) - bx, h[1] - by] as [number, number]; },
-        rest: (f: Facing) => bakedAt(type, FACING_VIEWS[f].drawn as Facing, 'idle', 0),
-        picture: (f: Facing, h: Held) => {
-          const rest = bakedAt(type, FACING_VIEWS[f].drawn as Facing, 'idle', 0);
-          if (!rest) return () => null;
-          const pic = drawBody(look, poseAt(AUTHORED.idle, 0), f, { face: 'neutral' }, 'idle', 0, { ...(find && { find }), ...(findCloth && { findCloth }), on: true, rig: true, held: heldFrame(h, rest, FACING_VIEWS[f].drawn as Facing) });
-          const [ox, oy] = h.pos.map(Math.round);
-          return (x: number, y: number) => pic.get(x + bx - ox, y + by - oy);
-        },
-      } }),
       picture: (f, frame) => {
         const n = (frame / steps) % length;
         const pic = drawBody(look, poseAt(AUTHORED[clip], n), f, { face: 'neutral' }, clip, n, { ...(find && { find }), ...(findCloth && { findCloth }), on: true, ...(rig && { rig }) });

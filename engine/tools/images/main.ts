@@ -28,11 +28,10 @@ import {
 } from '../../ui/components.ts';
 import { C, EDITOR_COLORS, S } from '../../ui/theme.ts';
 import { bonesOf, figureOf, underlayOf, type Figure, type FigureOptions } from './underlay.ts';
-import { holdUp, letGo, stood, swing, type Held } from '../../engine/character/held.ts';
 import { PALETTE, SKIN_KEYS, TRIPLE_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
 import { h01 } from '../../engine/world/faces.ts';
 import { roundBrush } from '../../shared/brush.ts';
-import { BODY_WINDOW, BUILDS, FACING_VIEWS, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Item } from '../../engine/core/puppet.ts';
+import { BODY_WINDOW, BUILDS, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Item } from '../../engine/core/puppet.ts';
 import { HEAD_SHAPES, NOSES } from '../../engine/character/base.ts';
 
 setEditorColors(EDITOR_COLORS);
@@ -287,7 +286,7 @@ function thumb(img: Img, scale: number, frame = 0): HTMLCanvasElement {
 
 // Fit to the tile (52 px inside), at most S a pixel, like icons.
 /** A garment set's name in the library. */
-const SET_WORDS: Record<string, [string, string]> = { trousers: ['Trousers', 'Hose'], top: ['Top', 'Oberteil'], shirt: ['Shirt', 'Hemd'], top2: ['Top 2', 'Oberteil 2'], shoes: ['Shoes', 'Schuhe'] };
+const SET_WORDS: Record<string, [string, string]> = { trousers: ['Trousers', 'Hose'], top: ['Top', 'Oberteil'], shirt: ['Shirt', 'Hemd'], sweater: ['Sweater', 'Pullover'], shoes: ['Shoes', 'Schuhe'] };
 const list = library({
   key: 'pixel-images',
   items: () => sheetNames().filter((s) => filter === 'all' || filter === s).flatMap((s) =>
@@ -537,12 +536,6 @@ scroller.addEventListener('pointerdown', (e) => {
   if (!pinchDist) undo.revert();
   pinchDist = spread();
 }, true);
-// Off the panes the preview plays the open image again.
-scroller.addEventListener('pointerleave', () => {
-  if (previewing === undefined || !current()) return;
-  previewing = undefined;
-  preview(current()!);
-});
 scroller.addEventListener('pointermove', (e) => {
   if (!touches.has(e.pointerId)) return;
   touches.set(e.pointerId, [e.clientX, e.clientY]);
@@ -711,6 +704,8 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
   /** Dragging with the select tool: a new box, or the selected pixels by the offset they were grabbed at. */
   let picking: { grab: P | null } | null = null;
   const clamp = ([x, y]: P): P => [Math.max(left, Math.min(left + vw - 1, x)), Math.max(0, Math.min(img.h - 1, y))];
+  const locked = layersOf(img).some((l) => l.on && prefs.hidden?.includes(l.id));
+  if (locked) { canvas.style.cursor = 'not-allowed'; canvas.title = L('This layer is hidden, so it cannot be painted', 'Diese Ebene ist ausgeblendet und kann nicht bemalt werden'); }
   canvas.addEventListener('pointerdown', (e) => {
     const p = at(e);
     if (!inside(p)) return;
@@ -720,6 +715,8 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
       keepPrefs();
       if (tool === 'settings') return render();
     }
+    // A hidden layer is locked: nothing is painted, filled, moved or set on it (Alt still picks a colour).
+    if (locked && !e.altKey && tool !== 'settings') return;
     if (tool === 'select' && !e.altKey) {
       const b = selOf();
       canvas.setPointerCapture(e.pointerId);
@@ -779,11 +776,6 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
   ghostDraws.add(drawSel);
   const showGhost = (g: typeof ghostAt) => { ghostAt = g; for (const d of ghostDraws) d(); };
   canvas.addEventListener('pointerleave', () => { hover = null; showGhost(null); });
-  canvas.addEventListener('pointerenter', () => {
-    if (!of || of === previewing || ghostDraws.size < 2) return;
-    previewing = of;
-    preview(shownOf(sheetName)[of] ?? img);
-  });
   canvas.addEventListener('pointermove', (e) => {
     const pt = at(e), f = Math.floor(pt[0] / img.w);
     if (brushed()) hover = pt;
@@ -826,7 +818,8 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
   });
   canvas.style.touchAction = 'none';
   wrap.append(canvas, grid, box);
-  return of === undefined ? wrap : h('div', { class: 'imgview__pane' }, wrap, h('div', { class: 'imgview__tag', 'data-image': img.name }, of));
+  return of === undefined ? wrap : h('div', { class: 'imgview__pane' }, wrap, Object.assign(h('button', { class: 'imgview__tag', 'data-image': img.name, title: L('Show this view on the character', 'Diese Ansicht an der Figur zeigen') }, of),
+    { onclick: () => preview(shownOf(sheetName)[img.name] ?? img) }));
 }
 /** What can lie beside an image: its variants by weight, head shape or direction. */
 type Beside = 'weight' | 'types' | 'direction';
@@ -944,8 +937,6 @@ let playing = true;
 /** Where the pointer is over a pane, from its frame's pivot, and that frame's place on screen: marked in the frames of its row and column (they line up). */
 let ghostAt: { at: P; x: number; y: number } | null = null;
 const ghostDraws = new Set<() => void>();
-/** The pane under the pointer, whose animation and facing the preview plays; none for the open image. */
-let previewing: string | undefined;
 /** The preview's frame, kept across images so a view opened from the row shows the same frame. */
 let frame = 0;
 /** Under the canvas of a body part: its five views on the puppet, at the preview's frame; a click on a view opens its image. */
@@ -1103,63 +1094,8 @@ const figureArrows = turnView(figureStage, (step) => {
 }, { left: L('Turn left', 'Nach links drehen'), right: L('Turn right', 'Nach rechts drehen') });
 let figureDown = 0;
 figureStage.addEventListener('pointerdown', (e) => { figureDown = e.clientX; });
-/**
- * A rigged figure picked up by the back of its neck (held.ts): pressed on and moved, it hangs from the pointer, swinging and
- * kicking; let go, it falls, rights itself and lands, and stands there (`figureAt`, its move from the middle) until another image opens.
- */
-let carried: { h: Held; fig: Figure; id: number; at: [number, number]; from: [number, number]; up: boolean; last: number } | null = null;
-let figureAt: [number, number] = [0, 0];
-/** The figure pixel under a pointer, from the stage's canvas. */
-const figurePixel = (e: PointerEvent): [number, number] | null => {
-  const c = figureStage.querySelector('canvas');
-  if (!c) return null;
-  const r = c.getBoundingClientRect(), k = r.width / BODY_WINDOW.w;
-  return [(e.clientX - r.left) / k, (e.clientY - r.top) / k];
-};
-let pressed: { id: number; at: [number, number]; fig: Figure } | null = null;
-figureStage.addEventListener('pointerdown', (e) => {
-  const fig = shownFigure, at = figurePixel(e);
-  if (!fig?.hold || !figureFacing || !at || carried || (e.target as HTMLElement).closest('button')) return;
-  const get = fig.picture(figureFacing.facing, frame);
-  if (!get(Math.floor(at[0] - figureAt[0]), Math.floor(at[1] - figureAt[1]))) return;
-  // On the body: no turning; a press that does not move still opens the view's image (click).
-  e.stopImmediatePropagation();
-  figureDown = e.clientX;
-  pressed = { id: e.pointerId, at, fig };
-  figureStage.setPointerCapture(e.pointerId);
-}, true);
-figureStage.addEventListener('pointermove', (e) => {
-  const at = figurePixel(e);
-  if (!at) return;
-  if (carried && carried.id === e.pointerId && !carried.up) { carried.at = at; return; }
-  if (!pressed || pressed.id !== e.pointerId || Math.hypot(at[0] - pressed.at[0], at[1] - pressed.at[1]) < 2) return;
-  carried = { h: holdUp([...figureAt]), fig: pressed.fig, id: e.pointerId, at, from: pressed.fig.hold!.neck(figureFacing!.facing), up: false, last: performance.now() };
-  pressed = null;
-  figureStage.style.cursor = 'grabbing';
-  requestAnimationFrame(carry);
-}, true);
-const release = (e: PointerEvent) => {
-  if (pressed?.id === e.pointerId) pressed = null;
-  if (carried?.id === e.pointerId && !carried.up) { carried.up = true; letGo(carried.h); figureStage.style.cursor = ''; }
-};
-figureStage.addEventListener('pointerup', release, true);
-figureStage.addEventListener('pointercancel', release, true);
-/** A step of the figure held or falling, drawn; on until it has stood up again. */
-function carry(now: number): void {
-  if (!carried || !figureFacing || carried.fig !== shownFigure) { carried = null; return; }
-  const c = carried, f = figureFacing.facing, dt = Math.min(0.05, (now - c.last) / 1000), rest = c.fig.hold!.rest(f);
-  c.last = now;
-  if (!rest) { carried = null; return; }
-  // The neck under the pointer, kept where the body stays in the picture.
-  const hand: [number, number] = [Math.max(-14, Math.min(14, c.at[0] - c.from[0])), Math.max(-c.from[1] + 1, Math.min(2, c.at[1] - c.from[1]))];
-  swing(c.h, c.up ? null : hand, dt, rest, FACING_VIEWS[f].mirror);
-  if (stood(c.h)) { figureAt = [Math.round(c.h.pos[0]), 0]; carried = null; showFigure(); return; }
-  showFigure();
-  requestAnimationFrame(carry);
-}
-let shownFigure: Figure | null = null;
 figureStage.addEventListener('click', (e) => {
-  if (carried || Math.abs(e.clientX - figureDown) > 4 || (e.target as HTMLElement).closest('button') || !figureOpens) return;
+  if (Math.abs(e.clientX - figureDown) > 4 || (e.target as HTMLElement).closest('button') || !figureOpens) return;
   imageName = prefs.image = figureOpens;
   keepPrefs();
   render();
@@ -1172,25 +1108,24 @@ function preview(img: Img): void {
   frames = Math.max(img.frames, fig?.frames ?? 1);
   frame %= frames;
   // The figure starts in the open image's facing and keeps a turn while that image stays open.
-  if (fig && figureFacing?.of !== img.name) { figureFacing = { of: img.name, facing: fig.facing }; figureAt = [0, 0]; }
-  shownFigure = fig;
+  if (fig && figureFacing?.of !== img.name) { figureFacing = { of: img.name, facing: fig.facing }; }
   const show = () => {
     if (prefs.side !== 'figure') return;
     if (!fig) return figurePanel.replaceChildren(words(L('This image is not worn by a character', 'Dieses Bild trägt keine Figur')));
     showFigure = () => {
-      const f = figureFacing!.facing, held = carried?.fig === fig && fig.hold ? fig.hold.picture(f, carried.h) : null, plain = fig.picture(f, frame);
-      const { canvas } = figureCanvas(fig, f, frame, figureShownAt = figureScale(), held ?? ((x, y) => plain(x - figureAt[0], y - figureAt[1])));
+      const f = figureFacing!.facing;
+      const { canvas } = figureCanvas(fig, f, frame, figureShownAt = figureScale(), fig.picture(f, frame));
       const name = fig.nameOf(f), k = figureShownAt;
       // In the open image's own facing, a frame round where a body part lies, just outside its pixels.
-      const b = !held && f === fig.facing && fig.box?.(frame);
-      const mark = b ? h('div', { style: `position:absolute;pointer-events:none;outline:1px solid ${C.ink};left:${(b.x + figureAt[0]) * k}px;top:${(b.y + figureAt[1]) * k}px;width:${b.w * k}px;height:${b.h * k}px` }) : '';
+      const b = f === fig.facing && fig.box?.(frame);
+      const mark = b ? h('div', { style: `position:absolute;pointer-events:none;outline:1px solid ${C.ink};left:${b.x * k}px;top:${b.y * k}px;width:${b.w * k}px;height:${b.h * k}px` }) : '';
       figureOpens = name !== imageName ? name : undefined;
       // The paint area of the view the character shows has its tag lit.
       for (const t of document.querySelectorAll<HTMLElement>('.imgview__tag')) t.classList.toggle('imgview__tag--shown', t.dataset.image === name);
       canvas.style.cursor = figureOpens ? 'pointer' : 'ew-resize';
       canvas.title = L('Drag sideways to turn; click to paint the view shown', 'Seitwärts ziehen zum Drehen; klicken, um die gezeigte Ansicht zu malen');
       // The limbs' bones over the figure while the paint area shows the open image's.
-      const bones = !held && prefs.bones !== false && bonesOf(sheetName, img) ? (fig.bones?.(f, frame) ?? []).map((b) => ({ ...b, x0: b.x0 + figureAt[0], x1: b.x1 + figureAt[0] })) : [];
+      const bones = prefs.bones !== false && bonesOf(sheetName, img) ? fig.bones?.(f, frame) ?? [] : [];
       const over = bones.length ? pixelCanvas(BODY_WINDOW.w * k, BODY_WINDOW.h * k, 1) : null;
       if (over) {
         over.canvas.style.cssText += ';position:absolute;left:0;top:0;pointer-events:none';
@@ -1625,7 +1560,6 @@ function render(): void {
   gizmo.el.hidden = !brushed();
   gizmo.draw();
   toolSlot.replaceChildren(...TOOL_LIST.map(([id, icon, en, de, key]) => pixelButton(`${L(en, de)} (${key})`, { icon, flat: true, pressed: tool === id }, () => { tool = id; render(); })));
-  previewing = undefined;
   preview(img);
   viewSlot.replaceChildren(viewTools(
     toggle(L('Grid', 'Raster'), { icon: 'grid' }, prefs.grid !== false, (on) => { prefs.grid = on; keepPrefs(); render(); }),

@@ -196,10 +196,10 @@ function build(): Entry[] {
     if (entry.slot === 'top' && /^recipe-(tops|everyday)-\d+$/.test(entry.id) && entry.colors[0])
       entry.item.parts = { set: shirt === undefined ? 'top' : 'shirt', color: entry.colors[0], ...accent, length: shirt ?? (arms === 0 ? 0 : arms <= 5 ? SLEEVE_SHORT : 1) };
   }
-  // A second plain top of its own parts, one item per sleeve length, made from the first top's items.
+  // A sweater of its own parts, one item per sleeve length, made from the first top's items.
   for (const length of [0, SLEEVE_SHORT, 1]) {
-    const from = entries.find((e) => e.item.parts?.set === 'top' && e.item.parts.length === length), id = `parts-top2-${[0, SLEEVE_SHORT, 1].indexOf(length)}`;
-    if (from) entries.push({ ...from, id, label: `Top 2 (${from.label})`, item: { ...from.item, cloth: id, parts: { ...from.item.parts!, set: 'top2' } }, original: undefined });
+    const from = entries.find((e) => e.item.parts?.set === 'top' && e.item.parts.length === length), id = `parts-sweater-${[0, SLEEVE_SHORT, 1].indexOf(length)}`;
+    if (from) entries.push({ ...from, id, label: `Sweater (${from.label})`, item: { ...from.item, cloth: id, parts: { ...from.item.parts!, set: 'sweater' } }, original: undefined });
   }
   // Shoes and boots of the shared parts, as high as their legs reach: shoes, ankle boots, knee-high boots.
   // shortcut: sandals, flip-flops and foot wraps become shoes too until an open foot is painted.
