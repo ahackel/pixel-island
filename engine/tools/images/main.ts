@@ -638,15 +638,17 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     }
     ctx.globalAlpha = 1;
   };
+  // The image's own layers hidden in the layers list (a part, a hair frame): not shown, as the others are not.
+  const ownHidden = new Set(layersOf(img).filter((l) => l.img.name === img.name && prefs.hidden?.includes(l.id)).map((l) => l.frame));
   const redraw = () => {
     ctx.clearRect(0, 0, vw, img.h);
     if (other === 1) ghost(1);
     if (other !== 0) underlay();
     const v = variantOf(img), [dx, dy] = v ? offsetOf(img, v) : [0, 0];
-    /** Every frame of `src` laid on the canvas `ox`, `oy` along, each pixel's colour through `paint`. */
-    const lay = (src: Img, ox: number, oy: number, paint: (hex: string) => string) => {
+    /** Every frame of `src` laid on the canvas `ox`, `oy` along, each pixel's colour through `paint`; none of the frames `skip`. */
+    const lay = (src: Img, ox: number, oy: number, paint: (hex: string) => string, skip?: Set<number>) => {
       const sw = src.w * src.frames;
-      for (const f of fs) for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) {
+      for (const f of fs) if (!skip?.has(f)) for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) {
         const i = src.px[y * sw + (f % src.frames) * src.w + x], X = x + ox, Y = y + oy;
         if (!i || X < 0 || Y < 0 || X >= img.w || Y >= img.h) continue;
         ctx.fillStyle = paint(hexOfColor(src.palette, src.colors[i] ?? { hex: '#ff00ff' }));
@@ -656,7 +658,7 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     if (flipped && v) return lay(v, dx, dy, (hex) => hex);
     // A mask shows as a tint over its sprite (the underlay), whatever colour it is painted in.
     if (sheetName === SPRITES && isMask(img.name)) { ctx.globalAlpha = 0.6; lay(img, 0, 0, () => MASK_TINT); ctx.globalAlpha = 1; }
-    else lay(img, 0, 0, (hex) => hex);
+    else lay(img, 0, 0, (hex) => hex, ownHidden);
     if (v && prefs.onion !== false) { ctx.globalAlpha = 0.5; lay(v, dx, dy, (hex) => tinted(hex, prefs.tint ?? TINT)); ctx.globalAlpha = 1; }
     // Painting what hangs behind: the body over it, and the hair over the head over that.
     if (other === 0) { underlay(); ghost(0); }

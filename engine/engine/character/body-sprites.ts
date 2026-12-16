@@ -575,8 +575,12 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   // Pieces after the head in the order (an arm in front) cover the hair too.
   let headDone = false, torsoDone = false, owner = '';
   /** Lays a sprite pixel of a piece at (X, Y), a tone darker where `far`. */
+  // Where a near arm's cloth part lies: the torso's bare skin does not cover it (a sleeve's shoulder over a tank top's cut-out).
+  const sleeve = new Uint8Array(N);
   const put = (p: Piece, X: number, Y: number, hex: string, skin: number, wear: ((x: number, y: number) => Cell | null) | null, far = false) => {
     const px = readPixel(hex, skin), i = Y * SPRITE_W + X, under = px.colour && !px.cloth ? UNDERWEAR[px.colour] : undefined;
+    if (p.id === 'torso' && !px.cloth && sleeve[i]) return;
+    sleeve[i] = px.cloth && !far && p.group === 'arm' ? 1 : 0;
     const dye = under && !pants && look.underwear && under;
     const cell = under && pants ? { ...pants, shade: under === 'shade' } : wear && !px.colour ? wear(X, Y) : null;
     const out = hp && p.anchor === 'head' ? hp : pic;
