@@ -355,6 +355,18 @@
   "en": "Long vest",
   "de": "Lange Weste"
  },
+ "char.shoes.recipe-everyday-6": {
+  "en": "Shoes",
+  "de": "Schuhe"
+ },
+ "char.shoes.recipe-footwear-1": {
+  "en": "Ankle boots",
+  "de": "Stiefeletten"
+ },
+ "char.shoes.recipe-footwear-0": {
+  "en": "Boots",
+  "de": "Stiefel"
+ },
  "char.bottom.recipe-bottoms-0": {
   "en": "Trousers",
   "de": "Hose"

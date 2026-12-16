@@ -14,7 +14,7 @@ import { h, nameTag, topBar, word } from '../../shared/shell.ts';
 import { TOOLS, toolHref, type ToolId } from '../../shared/tools.ts';
 import { AUTHORED, poseAt } from '../../engine/core/poses.ts';
 import { RIG_PIECES, rigPieceName } from '../../engine/character/bone-rig.ts';
-import { ACCENT_KEY, CLOTHES, PART_KEY, PART_SETS, partOf, partSibling, SET_SLOT, SLEEVE_SHORT } from '../../engine/character/garments.ts';
+import { ACCENT_KEY, BOOT_ANKLE, CLOTHES, PART_KEY, PART_SETS, partOf, partSibling, SET_SLOT, SLEEVE_SHORT } from '../../engine/character/garments.ts';
 import { CLOTH_KEYS } from '../../engine/character/catalog.ts';
 import { DEFAULT_TYPE, drawBody, middleOf, spriteAt, SPRITES, typeLook, type BodyType } from '../../engine/character/body-sprites.ts';
 import { HAIR_COLORS } from '../../engine/character/character.ts';
@@ -287,7 +287,7 @@ function thumb(img: Img, scale: number, frame = 0): HTMLCanvasElement {
 
 // Fit to the tile (52 px inside), at most S a pixel, like icons.
 /** A garment set's name in the library. */
-const SET_WORDS: Record<string, [string, string]> = { trousers: ['Trousers', 'Hose'], top: ['Top', 'Oberteil'], shirt: ['Shirt', 'Hemd'] };
+const SET_WORDS: Record<string, [string, string]> = { trousers: ['Trousers', 'Hose'], top: ['Top', 'Oberteil'], shirt: ['Shirt', 'Hemd'], shoes: ['Shoes', 'Schuhe'] };
 const list = library({
   key: 'pixel-images',
   items: () => sheetNames().filter((s) => filter === 'all' || filter === s).flatMap((s) =>
@@ -1041,8 +1041,9 @@ function figureControls(): Node[] {
       // The trim, painted in its own colour (garments.ts ACCENT_KEY), shown in it by default so it stands out.
       choice(L('Accent colour', 'Akzentfarbe'), [ACCENT_KEY as PaletteKey, ...CLOTH_KEYS.filter((k) => k !== ACCENT_KEY)].map((k) => ({ id: k, color: PALETTE[k].base })), () => o.accent ?? ACCENT_KEY, (k) => setFigure({ accent: k as PaletteKey }), 'colors'),
       ...(() => {
-        const top = SET_SLOT[partOf(imageName)!.set] === 'top', words = top ? L('Sleeves', 'Ärmel') : L('Length', 'Länge');
-        const lengths = top ? [{ id: '0', words: L('None', 'Keine') }, { id: String(SLEEVE_SHORT), words: L('Short', 'Kurz') }, { id: '1', words: L('Long', 'Lang') }]
+        const slot = SET_SLOT[partOf(imageName)!.set], top = slot === 'top';
+        const words = top ? L('Sleeves', 'Ärmel') : slot === 'shoes' ? L('Height', 'Höhe') : L('Length', 'Länge');
+        const lengths = slot === 'shoes' ? [{ id: '0', words: L('Shoe', 'Schuh') }, { id: String(BOOT_ANKLE), words: L('Ankle', 'Knöchel') }, { id: '1', words: L('Knee', 'Knie') }] : top ? [{ id: '0', words: L('None', 'Keine') }, { id: String(SLEEVE_SHORT), words: L('Short', 'Kurz') }, { id: '1', words: L('Long', 'Lang') }]
           : [{ id: '0.3', words: L('Short', 'Kurz') }, { id: '0.6', words: L('Medium', 'Mittel') }, { id: '1', words: L('Long', 'Lang') }];
         return [fields(field({ words }, choice(words, lengths, () => String(o.length ?? 1), (id) => setFigure({ length: Number(id) }), 'list')))];
       })(),
@@ -1390,7 +1391,7 @@ function renderInspector(img: Img): void {
 /** The facings' names, by facing number, for the tags over the paint areas. */
 const VIEW_WORDS: [string, string][] = [['Front right', 'Vorne rechts'], ['Front left', 'Vorne links'], ['Back left', 'Hinten links'], ['Back right', 'Hinten rechts'], ['Front', 'Vorne'], ['Left', 'Links'], ['Back', 'Hinten'], ['Right', 'Rechts']];
 /** A layer's name in the layers list. */
-const LAYER_WORDS: Record<string, [string, string]> = { torso: ['Torso', 'Rumpf'], shoulders: ['Shoulders', 'Schultern'], upperArm: ['Upper arm', 'Oberarm'], forearm: ['Forearm', 'Unterarm'], waist: ['Waist', 'Bund'], thigh: ['Thigh', 'Oberschenkel'], shin: ['Shin', 'Unterschenkel'], front: ['Front', 'Vorne'], behind: ['Behind', 'Hinten'] };
+const LAYER_WORDS: Record<string, [string, string]> = { foot: ['Foot', 'Fuß'], boot: ['Shaft', 'Schaft'], torso: ['Torso', 'Rumpf'], shoulders: ['Shoulders', 'Schultern'], upperArm: ['Upper arm', 'Oberarm'], forearm: ['Forearm', 'Unterarm'], waist: ['Waist', 'Bund'], thigh: ['Thigh', 'Oberschenkel'], shin: ['Shin', 'Unterschenkel'], front: ['Front', 'Vorne'], behind: ['Behind', 'Hinten'] };
 /** A layer's name at length, where the short one leaves it unclear. */
 const LAYER_TITLES: Record<string, [string, string]> = { front: ['Over the head', 'Über dem Kopf'], behind: ['Behind the body', 'Hinter dem Körper'] };
 /**

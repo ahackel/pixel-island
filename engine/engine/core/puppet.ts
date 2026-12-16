@@ -213,7 +213,7 @@ export interface Build {
 export const BUILDS: Build[] = [
   { id: 'thin', label: 'Very slim', torso: 7, arm: 2, leg: 3 },
   { id: 'slim', label: 'Slim', torso: 9, arm: 3, leg: 4 },
-  { id: 'sturdy', label: 'Sturdy', torso: 11, arm: 4, leg: 5, head: 2, straight: true, chin: true },
+  { id: 'sturdy', label: 'Sturdy', torso: 11, arm: 4, leg: 5, straight: true },
 ];
 
 export interface Look {

@@ -133,9 +133,9 @@ export function partsSeed(build = 'slim', have: Record<string, Img> = sheet(CLOT
     out.push(img);
   };
   for (const view of DRAWN_VIEWS) {
-    for (const [set, piece] of [['trousers', 'thigh'], ['trousers', 'shin'], ['top', 'upperArm'], ['top', 'forearm']]) {
+    for (const [set, piece, part] of [['trousers', 'thigh'], ['trousers', 'shin'], ['top', 'upperArm'], ['top', 'forearm'], ['shoes', 'foot'], ['shoes', 'shin', 'boot']]) {
       const src = body[rigPieceName(piece, build, view)];
-      if (src) make(partName(set, piece, src.name), src, () => true);
+      if (src) make(partName(set, part ?? piece, src.name), src, () => true);
     }
     for (const frame of ['m', 'f']) {
       const src = body[`torso-${build}-${frame}-${view}`];

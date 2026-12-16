@@ -8,7 +8,7 @@ import { AUTHORED, STAND } from '../core/poses.ts';
 import { DEFAULT_FACE, facesFor, headFor, viewsFor, type HeadShape, type NOSES } from './base.ts';
 import { BLACK, darker, hexOf, PALETTE, TRIPLE_KEYS, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
 import { BODY_PARTS, type BodyPart, type BodyPicture, type BodyShape } from './primitives.ts';
-import { blankOwners, clothHex as tagged, clothKey, clothName, cutCloth, dressedImg, fromClothes, swappedImg, type Owners } from './garments.ts';
+import { blankOwners, clothHex as tagged, clothKey, clothName, fittedCloth, cutCloth, dressedImg, fromClothes, swappedImg, type Owners } from './garments.ts';
 import { facingOn, laid, laidImage, laidLimb, paintedSide, RIG_PIECES, scale2x, TURN_STEP, rigPieceName, rigPieceOf, wrapAngle, type Px } from './bone-rig.ts';
 
 /** A puppet's body type: build, frame, head shape and nose. The body workshop paints a sprite set per type. */
@@ -522,7 +522,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   // Painted garments, laid by the rig over the body pieces they lie on (garments.ts), bottom slot first; nothing else draws their items.
   // Items made of shared cloth parts: pasted onto the body pieces' images before they are laid (garments.ts dressedImg).
   const parted = rig && t ? [...look.items].filter((i) => i.parts).sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot)) : [];
-  const dressedFind = (name: string) => (parted.length ? dressedImg(find(name), name, parted, findCloth) : find(name));
+  const partFind = fittedCloth(findCloth, find), dressedFind = (name: string) => (parted.length ? dressedImg(find(name), name, parted, partFind) : find(name));
   if (parted.length) look = { ...look, items: look.items.filter((i) => !i.parts) };
   const wornKeys = parted.flatMap((i) => [i.parts!.color, ...(i.parts!.accent ? [i.parts!.accent] : [])]);
   const clothHex = new Set(wornKeys.flatMap((c) => (['light', 'base', 'shade'] as const).map((k) => tagged(PALETTE[c][k], c))));

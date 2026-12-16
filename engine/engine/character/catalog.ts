@@ -4,7 +4,7 @@ import { spriteInput, WEAR } from './wear-sheet.ts';
 import shellFile from './data/shell-hair.json' with { type: 'json' };
 import { JOB_ITEMS } from './jobs.ts';
 import { editedItem } from './parts.ts';
-import { ACCENT_KEY, SLEEVE_SHORT } from './garments.ts';
+import { ACCENT_KEY, BOOT_ANKLE, SLEEVE_SHORT } from './garments.ts';
 import { ANIMAL_KEYS, FIRE_KEYS, FIXED_KEYS, PALETTE, PLANT_KEYS, SKIN_KEYS, type Cell, type PaletteKey } from '../core/palette.ts';
 import type { Item, Slot, Stamp, StampPair } from '../core/puppet.ts';
 
@@ -195,6 +195,13 @@ function build(): Entry[] {
     const shirt = SHIRTS[entry.id];
     if (entry.slot === 'top' && /^recipe-(tops|everyday)-\d+$/.test(entry.id) && entry.colors[0])
       entry.item.parts = { set: shirt === undefined ? 'top' : 'shirt', color: entry.colors[0], ...accent, length: shirt ?? (arms === 0 ? 0 : arms <= 5 ? SLEEVE_SHORT : 1) };
+  }
+  // Shoes and boots of the shared parts, as high as their legs reach: shoes, ankle boots, knee-high boots.
+  // shortcut: sandals, flip-flops and foot wraps become shoes too until an open foot is painted.
+  for (const entry of entries) {
+    const legs = entry.item.leg?.filter(Boolean).length ?? 0;
+    if (entry.slot === 'shoes' && !entry.id.startsWith('job-') && entry.colors[0])
+      entry.item.parts = { set: 'shoes', color: entry.colors[0], ...(entry.colors[1] && { accent: entry.colors[1] }), length: legs === 0 ? 0 : legs <= 3 ? BOOT_ANKLE : 1 };
   }
   // One garment per set and length is offered; the others only differ in colour.
   const lengths = new Set<string>();

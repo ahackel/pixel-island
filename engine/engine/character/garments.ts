@@ -123,15 +123,17 @@ export const clothHex = (hex: string, key: string): string => {
 export const clothKey = (hex: string): PaletteKey | undefined => PALETTE_KEYS[parseInt(hex.slice(7, 9), 16)];
 const PALETTE_KEYS = Object.keys(PALETTE) as PaletteKey[];
 /** The body piece each part is painted on. */
-export const PART_ON: Record<string, string> = { waist: 'torso', thigh: 'thigh', shin: 'shin', torso: 'torso', shoulders: 'torso', upperArm: 'upperArm', forearm: 'forearm' };
+export const PART_ON: Record<string, string> = { waist: 'torso', thigh: 'thigh', shin: 'shin', torso: 'torso', shoulders: 'torso', upperArm: 'upperArm', forearm: 'forearm', foot: 'foot', boot: 'shin' };
 /** A set's parts, front first as the rig draws them (the torso over the legs, a shin over its thigh). */
-export const PART_SETS: Record<string, string[]> = { trousers: ['waist', 'shin', 'thigh'], top: ['torso', 'shoulders', 'forearm', 'upperArm'], shirt: ['torso', 'shoulders', 'forearm', 'upperArm'] };
+export const PART_SETS: Record<string, string[]> = { trousers: ['waist', 'shin', 'thigh'], top: ['torso', 'shoulders', 'forearm', 'upperArm'], shirt: ['torso', 'shoulders', 'forearm', 'upperArm'], shoes: ['foot', 'boot'] };
 /** The slot a set is worn in. */
-export const SET_SLOT: Record<string, 'top' | 'bottom'> = { trousers: 'bottom', top: 'top', shirt: 'top' };
+export const SET_SLOT: Record<string, 'top' | 'bottom' | 'shoes'> = { trousers: 'bottom', top: 'top', shirt: 'top', shoes: 'shoes' };
 /** The limb a set's `length` runs down, upper part first: trouser legs, sleeves. */
 const LENGTH_PARTS: Record<string, [string, string]> = { trousers: ['thigh', 'shin'], top: ['upperArm', 'forearm'], shirt: ['upperArm', 'forearm'] };
 /** A t-shirt's sleeve length: half the upper arm. */
 export const SLEEVE_SHORT = 0.4;
+/** An ankle boot's height: part of the shin. */
+export const BOOT_ANKLE = 0.4;
 /** A set's part's image on a body piece's image (`thigh-slim-4`). */
 export const partName = (set: string, part: string, body: string) => `${set}-${part}-${body.slice(body.indexOf('-') + 1)}`;
 /** A part's image's set, part and the body piece image it lies on; null for any other image. */
@@ -161,12 +163,84 @@ function hemAt(set: string, id: string, body: string, length = 1, findCloth: (na
   // A hem the thigh's cloth reaches: none on the shin, whose few rows above it would stick out at the bent knee.
   return id === limb[1] && hem <= (Number(thigh.data.y) || 0) + tb.y1 + 1 ? -Infinity : hem;
 }
-/** A part with only its rows above the body window's row `cut`. */
-function cutAt(img: Img, cut: number): Img {
-  const end = Math.max(0, cut - (Number(img.data.y) || 0));
-  if (end >= img.h) return img;
-  const px = img.px.slice();
-  px.fill(0, end * img.w * img.frames);
+/** The build parts are painted for first; another build's part not painted yet is fitted from its (`fittedCloth`). */
+const FIT_FROM = 'slim';
+/** Each image's painted span on each body window row: [first x, last x] or null. */
+function rowSpans(img: Img): ([number, number] | null)[] {
+  const x0 = Number(img.data.x) || 0, stride = img.w * img.frames;
+  return Array.from({ length: img.h }, (_, y) => {
+    let a = -1, b = -1;
+    for (let x = 0; x < img.w; x++) if (img.px[y * stride + x]) { if (a < 0) a = x; b = x; }
+    return a < 0 ? null : [x0 + a, x0 + b];
+  });
+}
+const fitCache = new WeakMap<Img, WeakMap<Img, Img>>();
+/**
+ * A part painted on one body piece (`from`) laid on another (`to`, the same piece of another build): each row stretched or
+ * squeezed so the piece's span on it lands on the other's, and what lies beside the piece beside it as far again.
+ */
+export function fitPart(part: Img, from: Img, to: Img): Img {
+  const byTo = fitCache.get(part) ?? new WeakMap<Img, Img>();
+  fitCache.set(part, byTo);
+  const hit = byTo.get(to);
+  if (hit) return hit;
+  const py = Number(part.data.y) || 0, px0 = Number(part.data.x) || 0, fy = Number(from.data.y) || 0, ty = Number(to.data.y) || 0;
+  const fs = rowSpans(from), ts = rowSpans(to), stride = part.w * part.frames;
+  /** A piece's span on a body window row, or the nearest row's that has one. */
+  const span = (spans: ([number, number] | null)[], y0: number, y: number): [number, number] | null => {
+    for (let d = 0; d < spans.length; d++) for (const r of [y - y0 - d, y - y0 + d]) if (spans[r]) return spans[r];
+    return null;
+  };
+  const out: { x: number; y: number; c: number }[] = [];
+  for (let y = 0; y < part.h; y++) {
+    const Y = py + y, f = span(fs, fy, Y), t = span(ts, ty, Y);
+    for (let x = 0; x < part.w; x++) {
+      const c = part.px[y * stride + x];
+      if (!c) continue;
+      const X = px0 + x;
+      if (!f || !t) { out.push({ x: X, y: Y, c }); continue; }
+      // Inside the span stretched to the other's; beside it moved with its nearer edge.
+      const s = X < f[0] ? [X - f[0] + t[0]] : X > f[1] ? [X - f[1] + t[1]]
+        : [...Array(t[1] - t[0] + 1).keys()].map((k) => t[0] + k).filter((tx) => Math.floor(f[0] + ((tx - t[0] + 0.5) * (f[1] - f[0] + 1)) / (t[1] - t[0] + 1)) === X);
+      for (const tx of s) out.push({ x: tx, y: Y, c });
+    }
+  }
+  if (!out.length) return part;
+  const x0 = Math.min(...out.map((p) => p.x)), y0 = Math.min(...out.map((p) => p.y));
+  const w = Math.max(1, Math.max(...out.map((p) => p.x)) - x0 + 1), h = Math.max(1, Math.max(...out.map((p) => p.y)) - y0 + 1), px = new Uint8Array(w * h);
+  for (const p of out) px[(p.y - y0) * w + p.x - x0] = p.c;
+  const img: Img = { ...part, name: part.name, w, h, frames: 1, fps: 0, px, points: {}, data: { ...part.data, x: x0, y: y0 } };
+  byTo.set(to, img);
+  return img;
+}
+/**
+ * A cloth part lookup that fits a part from `FIT_FROM`'s where its own build's is not painted (`find` the body pieces): the
+ * painted one always wins.
+ */
+export function fittedCloth(findCloth: (name: string) => Img | undefined, find: (name: string) => Img | undefined): (name: string) => Img | undefined {
+  return (name) => {
+    const own = findCloth(name), p = own ? null : partOf(name);
+    if (own || !p) return own;
+    const [piece, build, ...rest] = p.body.split('-');
+    if (build === FIT_FROM) return undefined;
+    const slimBody = [piece, FIT_FROM, ...rest].join('-'), part = findCloth(partName(p.set, p.part, slimBody)), from = find(slimBody), to = find(p.body);
+    return part && from && to ? fitPart(part, from, to) : undefined;
+  };
+}
+/** The body window's row a boot's shaft starts at for its height (`length`: 0 none, 1 the whole shin part, standing). */
+function shaftFrom(set: string, id: string, body: string, length = 1, findCloth: (name: string) => Img | undefined): number {
+  const img = id === 'boot' ? findCloth(partName(set, id, body)) : undefined, b = img && paintedBox(img);
+  if (!b) return -Infinity;
+  const top = (Number(img.data.y) || 0) + b.y0, bottom = (Number(img.data.y) || 0) + b.y1 + 1;
+  return bottom - Math.round((bottom - top) * length);
+}
+/** A part with only its rows from the body window's row `from` to above `cut`. */
+function cutAt(img: Img, cut: number, from = -Infinity): Img {
+  const y = Number(img.data.y) || 0, start = Math.max(0, Math.min(img.h, from - y)), end = Math.max(0, cut - y);
+  if (end >= img.h && start <= 0) return img;
+  const px = img.px.slice(), stride = img.w * img.frames;
+  px.fill(0, Math.min(end, img.h) * stride);
+  px.fill(0, 0, start * stride);
   return { ...img, px };
 }
 const dressedCache = new WeakMap<Img, Map<string, { parts: Img[]; img: Img }>>();
@@ -178,14 +252,14 @@ export function dressedImg(base: Img | undefined, body: string, items: { parts?:
   if (!base) return base;
   const piece = body.split('-')[0];
   const found = items.flatMap(({ parts: p }) => (p ? PART_SETS[p.set] ?? [] : []).filter((id) => PART_ON[id] === piece)
-    .map((id) => ({ img: findCloth(partName(p!.set, id, body)), color: p!.color, accent: p!.accent ?? p!.color, cut: hemAt(p!.set, id, body, p!.length, findCloth) })))
-    .filter((o): o is { img: Img; color: string; accent: string; cut: number } => !!o.img);
+    .map((id) => ({ img: findCloth(partName(p!.set, id, body)), color: p!.color, accent: p!.accent ?? p!.color, cut: hemAt(p!.set, id, body, p!.length, findCloth), from: shaftFrom(p!.set, id, body, p!.length, findCloth) })))
+    .filter((o): o is { img: Img; color: string; accent: string; cut: number; from: number } => !!o.img);
   if (!found.length) return base;
-  const key = found.map((o) => `${o.img.name}:${o.color}:${o.accent}:${o.cut}`).join('|'), byKey = dressedCache.get(base) ?? new Map<string, { parts: Img[]; img: Img }>();
+  const key = found.map((o) => `${o.img.name}:${o.color}:${o.accent}:${o.cut}:${o.from}`).join('|'), byKey = dressedCache.get(base) ?? new Map<string, { parts: Img[]; img: Img }>();
   dressedCache.set(base, byKey);
   const hit = byKey.get(key);
   if (hit && hit.parts.every((p, k) => p === found[k].img)) return hit.img;
-  const layers = [base, ...found.map((o) => cutAt(swappedImg(o.img, { [PART_KEY]: o.color, [ACCENT_KEY]: o.accent }), o.cut))];
+  const layers = [base, ...found.map((o) => cutAt(swappedImg(o.img, { [PART_KEY]: o.color, [ACCENT_KEY]: o.accent }), o.cut, o.from))];
   const at = (i: Img) => [Number(i.data.x) || 0, Number(i.data.y) || 0];
   const x0 = Math.min(...layers.map((i) => at(i)[0])), y0 = Math.min(...layers.map((i) => at(i)[1]));
   const w = Math.max(...layers.map((i) => at(i)[0] + i.w)) - x0, h = Math.max(...layers.map((i) => at(i)[1] + i.h)) - y0;
