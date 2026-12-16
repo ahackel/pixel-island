@@ -115,9 +115,9 @@ export async function seedClothes(): Promise<number | false> {
 }
 
 /**
- * First drafts of the shared cloth parts (garments.ts partName) for a build, to be painted over: `thigh` and `shin` the body's
- * rig pieces' shapes, `waist` the torso from a row above its briefs down, all in the part colour by the body's tones. Images
- * the sheet has are kept.
+ * First drafts of the shared cloth parts (garments.ts partName) for a build, to be painted over: the limb parts the body's rig
+ * pieces' shapes, `waist` the torso from a row above its briefs down, a top's `torso` from its top down over that row, all in the
+ * part colour by the body's tones. Images the sheet has are kept.
  */
 export function partsSeed(build = 'slim', have: Record<string, Img> = sheet(CLOTHES).images): Img[] {
   const body = sheet('body-parts').images, out: Img[] = [];
@@ -133,9 +133,9 @@ export function partsSeed(build = 'slim', have: Record<string, Img> = sheet(CLOT
     out.push(img);
   };
   for (const view of DRAWN_VIEWS) {
-    for (const piece of ['thigh', 'shin']) {
+    for (const [set, piece] of [['trousers', 'thigh'], ['trousers', 'shin'], ['top', 'upperArm'], ['top', 'forearm']]) {
       const src = body[rigPieceName(piece, build, view)];
-      if (src) make(partName('trousers', piece, src.name), src, () => true);
+      if (src) make(partName(set, piece, src.name), src, () => true);
     }
     for (const frame of ['m', 'f']) {
       const src = body[`torso-${build}-${frame}-${view}`];
@@ -147,6 +147,8 @@ export function partsSeed(build = 'slim', have: Record<string, Img> = sheet(CLOT
         if (n === 'bone' || n === 'cream+') top = Math.min(top, y);
       }
       make(partName('trousers', 'waist', src.name), src, (_, y) => y >= top - 1);
+      // The top: the torso down over the waistband's first row.
+      make(partName('top', 'torso', src.name), src, (_, y) => y <= top);
     }
   }
   return out;

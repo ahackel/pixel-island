@@ -16,7 +16,7 @@ import { edgeKindOf, wallKinds, WALLS_FILE } from '../../engine/world/building/w
 import { freezeWall } from '../../engine/world/building/pieces/painted-wall.ts';
 import { LEVEL_PX } from '../../engine/world/terrain.ts';
 import { CATALOG, entryById } from '../../engine/character/catalog.ts';
-import { CLOTHES, clothName, PART_KEY, PART_SETS, partOf, partSibling } from '../../engine/character/garments.ts';
+import { CLOTHES, clothName, PART_KEY, PART_SETS, partOf, partSibling, SET_SLOT } from '../../engine/character/garments.ts';
 import { hairOf } from '../../engine/character/hair-sheet.ts';
 import { compileSprite } from '../../engine/character/items.ts';
 import { spriteInput } from '../../engine/character/wear-sheet.ts';
@@ -190,7 +190,7 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
   const part = sheet === CLOTHES ? partOf(img.name) : null, body = part && clothBody(img.name, o.type.frame);
   if (part && body) {
     const clip = o.clip && AUTHORED[o.clip] && !AUTHORED[o.clip].frames[0].lie ? o.clip : 'walk';
-    const item: Item = { name: part.set, slot: 'bottom', parts: { set: part.set, color: o.cloth ?? (PART_KEY as PaletteKey), length: o.length ?? 1 } };
+    const item: Item = { name: part.set, slot: SET_SLOT[part.set], parts: { set: part.set, color: o.cloth ?? (PART_KEY as PaletteKey), length: o.length ?? 1 } };
     const nameOf = (f: Facing) => { const n = img.name.replace(/-\d$/, `-${FACING_VIEWS[f].drawn}`); return !FACING_VIEWS[f].mirror && images[n] ? n : undefined; };
     return figure({ ...typeLook(body.type, o.skin), items: [item] }, clip, body.view, nameOf, undefined, true, body.type, (n) => (o.hidden?.includes(partOf(n)?.part ?? '') ? undefined : images[n]));
   }

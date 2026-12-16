@@ -4,6 +4,7 @@ import { spriteInput, WEAR } from './wear-sheet.ts';
 import shellFile from './data/shell-hair.json' with { type: 'json' };
 import { JOB_ITEMS } from './jobs.ts';
 import { editedItem } from './parts.ts';
+import { SLEEVE_SHORT } from './garments.ts';
 import { ANIMAL_KEYS, FIRE_KEYS, FIXED_KEYS, PALETTE, PLANT_KEYS, SKIN_KEYS, type Cell, type PaletteKey } from '../core/palette.ts';
 import type { Item, Slot, Stamp, StampPair } from '../core/puppet.ts';
 
@@ -176,19 +177,23 @@ function build(): Entry[] {
   }
   // Each item knows its id, which names its painted garment (garments.ts).
   for (const entry of entries) { entry.item.cloth = entry.id; if (entry.original) entry.original.cloth = entry.id; }
-  // Trousers and shorts are made of the shared cloth parts, as long as their legs reach (garments.ts).
-  // shortcut: bottoms only, as a test of the parts; tops, skirts and details follow once it holds.
+  // Trousers and shorts are made of the shared cloth parts, as long as their legs reach (garments.ts), and so are the plain tops,
+  // as tank top, t-shirt or pullover by their sleeves.
+  // shortcut: plain tops and bottoms only; dresses, jackets, skirts and details keep their own pictures until they have parts.
   for (const entry of entries) {
     const legs = entry.item.leg?.filter(Boolean).length ?? 0, color = entry.colors[0] ?? entry.item.leg?.find(Boolean)?.key;
     if (entry.slot === 'bottom' && legs >= 2 && color) entry.item.parts = { set: 'trousers', color, length: legs / (entry.item.leg?.length || 10) };
+    const arms = entry.item.arm?.filter(Boolean).length ?? 0;
+    if (entry.slot === 'top' && /^recipe-(tops|everyday)-\d+$/.test(entry.id) && entry.colors[0])
+      entry.item.parts = { set: 'top', color: entry.colors[0], length: arms === 0 ? 0 : arms <= 5 ? SLEEVE_SHORT : 1 };
   }
-  // One pair of trousers per length is offered; the others only differ in colour.
-  const lengths = new Set<number>();
+  // One garment per set and length is offered; the others only differ in colour.
+  const lengths = new Set<string>();
   for (const entry of entries) {
-    const length = entry.item.parts?.length;
-    if (length === undefined || entry.id.startsWith('job-')) continue;
-    if (lengths.has(length)) entry.hidden = true;
-    lengths.add(length);
+    const p = entry.item.parts, key = p && `${p.set}:${p.length}`;
+    if (!key || entry.id.startsWith('job-')) continue;
+    if (lengths.has(key)) entry.hidden = true;
+    lengths.add(key);
   }
   return entries;
 }

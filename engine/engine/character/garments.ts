@@ -113,10 +113,15 @@ export const PART_KEY = 'neutral';
  */
 export const CLOTH_TAG = 'ff';
 /** The body piece each part is painted on. */
-export const PART_ON: Record<string, string> = { waist: 'torso', thigh: 'thigh', shin: 'shin' };
-/** The garment sets, each with its parts. */
+export const PART_ON: Record<string, string> = { waist: 'torso', thigh: 'thigh', shin: 'shin', torso: 'torso', upperArm: 'upperArm', forearm: 'forearm' };
 /** A set's parts, front first as the rig draws them (the torso over the legs, a shin over its thigh). */
-export const PART_SETS: Record<string, string[]> = { trousers: ['waist', 'shin', 'thigh'] };
+export const PART_SETS: Record<string, string[]> = { trousers: ['waist', 'shin', 'thigh'], top: ['torso', 'forearm', 'upperArm'] };
+/** The slot a set is worn in. */
+export const SET_SLOT: Record<string, 'top' | 'bottom'> = { trousers: 'bottom', top: 'top' };
+/** The limb a set's `length` runs down, upper part first: trouser legs, sleeves. */
+const LENGTH_PARTS: Record<string, [string, string]> = { trousers: ['thigh', 'shin'], top: ['upperArm', 'forearm'] };
+/** A t-shirt's sleeve length: half the upper arm. */
+export const SLEEVE_SHORT = 0.4;
 /** A set's part's image on a body piece's image (`thigh-slim-4`). */
 export const partName = (set: string, part: string, body: string) => `${set}-${part}-${body.slice(body.indexOf('-') + 1)}`;
 /** A part's image's set, part and the body piece image it lies on; null for any other image. */
@@ -131,17 +136,18 @@ export function partSibling(name: string, part: string, frame: 'm' | 'f' = 'm'):
 }
 
 /**
- * The body window's row a leg part ends above for a garment's length (0 at the top of the thigh part, 1 at the bottom of the
- * shin part, standing): one row for both, so the hem runs straight across where the pieces overlap at the knee. Infinity for whole.
+ * The body window's row a limb part ends above for a garment's length (0 at the top of the upper part, a thigh's, 1 at the bottom
+ * of the lower, a shin's, standing): one row for both, so the hem runs straight across where the pieces overlap. Infinity for whole.
  */
 function hemAt(set: string, id: string, body: string, length = 1, findCloth: (name: string) => Img | undefined): number {
-  if (length >= 1 || (id !== 'thigh' && id !== 'shin')) return Infinity;
-  const [thigh, shin] = (['thigh', 'shin'] as const).map((p) => findCloth(partName(set, p, body)));
+  const limb = LENGTH_PARTS[set];
+  if (length >= 1 || !limb?.includes(id)) return Infinity;
+  const [thigh, shin] = limb.map((p) => findCloth(partName(set, p, body)));
   const tb = thigh && paintedBox(thigh), sb = shin && paintedBox(shin);
   if (!tb || !sb) return Infinity;
   const top = (Number(thigh.data.y) || 0) + tb.y0, bottom = (Number(shin.data.y) || 0) + sb.y1 + 1, hem = top + Math.round((bottom - top) * length);
   // A hem the thigh's cloth reaches: none on the shin, whose few rows above it would stick out at the bent knee.
-  return id === 'shin' && hem <= (Number(thigh.data.y) || 0) + tb.y1 + 1 ? -Infinity : hem;
+  return id === limb[1] && hem <= (Number(thigh.data.y) || 0) + tb.y1 + 1 ? -Infinity : hem;
 }
 /** A part with only its rows above the body window's row `cut`. */
 function cutAt(img: Img, cut: number): Img {

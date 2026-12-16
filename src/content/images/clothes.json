@@ -92,7 +92,7 @@
   },
   "job-keeper-vest-f-0 0": {
    "frame": {
-    "x": 51,
+    "x": 133,
     "y": 142,
     "w": 11,
     "h": 10
@@ -101,7 +101,7 @@
   },
   "job-keeper-vest-f-3 0": {
    "frame": {
-    "x": 62,
+    "x": 144,
     "y": 142,
     "w": 11,
     "h": 10
@@ -110,7 +110,7 @@
   },
   "job-keeper-vest-f-4 0": {
    "frame": {
-    "x": 91,
+    "x": 173,
     "y": 173,
     "w": 13,
     "h": 9
@@ -119,7 +119,7 @@
   },
   "job-keeper-vest-f-6 0": {
    "frame": {
-    "x": 104,
+    "x": 186,
     "y": 173,
     "w": 13,
     "h": 9
@@ -128,7 +128,7 @@
   },
   "job-keeper-vest-f-7 0": {
    "frame": {
-    "x": 117,
+    "x": 199,
     "y": 173,
     "w": 8,
     "h": 9
@@ -137,7 +137,7 @@
   },
   "job-keeper-vest-m-0 0": {
    "frame": {
-    "x": 73,
+    "x": 155,
     "y": 142,
     "w": 11,
     "h": 10
@@ -146,7 +146,7 @@
   },
   "job-keeper-vest-m-3 0": {
    "frame": {
-    "x": 84,
+    "x": 166,
     "y": 142,
     "w": 11,
     "h": 10
@@ -155,7 +155,7 @@
   },
   "job-keeper-vest-m-4 0": {
    "frame": {
-    "x": 125,
+    "x": 207,
     "y": 173,
     "w": 13,
     "h": 9
@@ -164,7 +164,7 @@
   },
   "job-keeper-vest-m-6 0": {
    "frame": {
-    "x": 138,
+    "x": 220,
     "y": 173,
     "w": 13,
     "h": 9
@@ -173,7 +173,7 @@
   },
   "job-keeper-vest-m-7 0": {
    "frame": {
-    "x": 151,
+    "x": 233,
     "y": 173,
     "w": 7,
     "h": 9
@@ -182,7 +182,7 @@
   },
   "job-overalls-f-0 0": {
    "frame": {
-    "x": 95,
+    "x": 177,
     "y": 142,
     "w": 11,
     "h": 10
@@ -191,7 +191,7 @@
   },
   "job-overalls-f-3 0": {
    "frame": {
-    "x": 106,
+    "x": 188,
     "y": 142,
     "w": 11,
     "h": 10
@@ -200,7 +200,7 @@
   },
   "job-overalls-f-4 0": {
    "frame": {
-    "x": 158,
+    "x": 240,
     "y": 173,
     "w": 13,
     "h": 9
@@ -209,8 +209,8 @@
   },
   "job-overalls-f-6 0": {
    "frame": {
-    "x": 171,
-    "y": 173,
+    "x": 0,
+    "y": 183,
     "w": 13,
     "h": 9
    },
@@ -218,8 +218,8 @@
   },
   "job-overalls-f-7 0": {
    "frame": {
-    "x": 184,
-    "y": 173,
+    "x": 13,
+    "y": 183,
     "w": 8,
     "h": 9
    },
@@ -227,7 +227,7 @@
   },
   "job-overalls-m-0 0": {
    "frame": {
-    "x": 117,
+    "x": 199,
     "y": 142,
     "w": 11,
     "h": 10
@@ -236,7 +236,7 @@
   },
   "job-overalls-m-3 0": {
    "frame": {
-    "x": 128,
+    "x": 210,
     "y": 142,
     "w": 11,
     "h": 10
@@ -245,8 +245,8 @@
   },
   "job-overalls-m-4 0": {
    "frame": {
-    "x": 192,
-    "y": 173,
+    "x": 21,
+    "y": 183,
     "w": 13,
     "h": 9
    },
@@ -254,8 +254,8 @@
   },
   "job-overalls-m-6 0": {
    "frame": {
-    "x": 205,
-    "y": 173,
+    "x": 34,
+    "y": 183,
     "w": 13,
     "h": 9
    },
@@ -263,8 +263,8 @@
   },
   "job-overalls-m-7 0": {
    "frame": {
-    "x": 218,
-    "y": 173,
+    "x": 47,
+    "y": 183,
     "w": 7,
     "h": 9
    },
@@ -785,7 +785,7 @@
   },
   "recipe-bottoms-1-m-4 0": {
    "frame": {
-    "x": 139,
+    "x": 221,
     "y": 142,
     "w": 9,
     "h": 10
@@ -794,7 +794,7 @@
   },
   "recipe-bottoms-1-m-6 0": {
    "frame": {
-    "x": 148,
+    "x": 230,
     "y": 142,
     "w": 9,
     "h": 10
@@ -812,7 +812,7 @@
   },
   "recipe-bottoms-3-f-0 0": {
    "frame": {
-    "x": 157,
+    "x": 239,
     "y": 142,
     "w": 11,
     "h": 10
@@ -821,8 +821,8 @@
   },
   "recipe-bottoms-3-f-3 0": {
    "frame": {
-    "x": 168,
-    "y": 142,
+    "x": 0,
+    "y": 153,
     "w": 11,
     "h": 10
    },
@@ -830,8 +830,8 @@
   },
   "recipe-bottoms-3-f-4 0": {
    "frame": {
-    "x": 179,
-    "y": 142,
+    "x": 11,
+    "y": 153,
     "w": 13,
     "h": 10
    },
@@ -839,8 +839,8 @@
   },
   "recipe-bottoms-3-f-6 0": {
    "frame": {
-    "x": 192,
-    "y": 142,
+    "x": 24,
+    "y": 153,
     "w": 13,
     "h": 10
    },
@@ -848,8 +848,8 @@
   },
   "recipe-bottoms-3-f-7 0": {
    "frame": {
-    "x": 205,
-    "y": 142,
+    "x": 37,
+    "y": 153,
     "w": 9,
     "h": 10
    },
@@ -857,8 +857,8 @@
   },
   "recipe-bottoms-3-m-0 0": {
    "frame": {
-    "x": 214,
-    "y": 142,
+    "x": 46,
+    "y": 153,
     "w": 11,
     "h": 10
    },
@@ -866,8 +866,8 @@
   },
   "recipe-bottoms-3-m-3 0": {
    "frame": {
-    "x": 225,
-    "y": 142,
+    "x": 57,
+    "y": 153,
     "w": 11,
     "h": 10
    },
@@ -875,8 +875,8 @@
   },
   "recipe-bottoms-3-m-4 0": {
    "frame": {
-    "x": 236,
-    "y": 142,
+    "x": 68,
+    "y": 153,
     "w": 13,
     "h": 10
    },
@@ -884,7 +884,7 @@
   },
   "recipe-bottoms-3-m-6 0": {
    "frame": {
-    "x": 0,
+    "x": 81,
     "y": 153,
     "w": 13,
     "h": 10
@@ -893,7 +893,7 @@
   },
   "recipe-bottoms-3-m-7 0": {
    "frame": {
-    "x": 13,
+    "x": 94,
     "y": 153,
     "w": 9,
     "h": 10
@@ -947,7 +947,7 @@
   },
   "recipe-bottoms-5-m-0 0": {
    "frame": {
-    "x": 100,
+    "x": 207,
     "y": 201,
     "w": 8,
     "h": 5
@@ -956,7 +956,7 @@
   },
   "recipe-bottoms-5-m-3 0": {
    "frame": {
-    "x": 108,
+    "x": 215,
     "y": 201,
     "w": 7,
     "h": 5
@@ -965,7 +965,7 @@
   },
   "recipe-bottoms-5-m-4 0": {
    "frame": {
-    "x": 115,
+    "x": 222,
     "y": 201,
     "w": 9,
     "h": 5
@@ -974,7 +974,7 @@
   },
   "recipe-bottoms-5-m-6 0": {
    "frame": {
-    "x": 124,
+    "x": 231,
     "y": 201,
     "w": 9,
     "h": 5
@@ -983,7 +983,7 @@
   },
   "recipe-bottoms-5-m-7 0": {
    "frame": {
-    "x": 133,
+    "x": 240,
     "y": 201,
     "w": 7,
     "h": 5
@@ -1217,8 +1217,8 @@
   },
   "recipe-everyday-4-m-0 0": {
    "frame": {
-    "x": 225,
-    "y": 173,
+    "x": 54,
+    "y": 183,
     "w": 9,
     "h": 9
    },
@@ -1226,8 +1226,8 @@
   },
   "recipe-everyday-4-m-3 0": {
    "frame": {
-    "x": 234,
-    "y": 173,
+    "x": 63,
+    "y": 183,
     "w": 9,
     "h": 9
    },
@@ -1235,7 +1235,7 @@
   },
   "recipe-everyday-4-m-4 0": {
    "frame": {
-    "x": 115,
+    "x": 190,
     "y": 192,
     "w": 9,
     "h": 8
@@ -1244,7 +1244,7 @@
   },
   "recipe-everyday-4-m-6 0": {
    "frame": {
-    "x": 124,
+    "x": 199,
     "y": 192,
     "w": 9,
     "h": 8
@@ -1253,8 +1253,8 @@
   },
   "recipe-everyday-4-m-7 0": {
    "frame": {
-    "x": 243,
-    "y": 173,
+    "x": 72,
+    "y": 183,
     "w": 7,
     "h": 9
    },
@@ -1262,7 +1262,7 @@
   },
   "recipe-everyday-5-f-0 0": {
    "frame": {
-    "x": 22,
+    "x": 103,
     "y": 153,
     "w": 11,
     "h": 10
@@ -1271,7 +1271,7 @@
   },
   "recipe-everyday-5-f-3 0": {
    "frame": {
-    "x": 33,
+    "x": 114,
     "y": 153,
     "w": 11,
     "h": 10
@@ -1280,7 +1280,7 @@
   },
   "recipe-everyday-5-f-4 0": {
    "frame": {
-    "x": 44,
+    "x": 125,
     "y": 153,
     "w": 13,
     "h": 10
@@ -1289,7 +1289,7 @@
   },
   "recipe-everyday-5-f-6 0": {
    "frame": {
-    "x": 57,
+    "x": 138,
     "y": 153,
     "w": 13,
     "h": 10
@@ -1298,7 +1298,7 @@
   },
   "recipe-everyday-5-f-7 0": {
    "frame": {
-    "x": 70,
+    "x": 151,
     "y": 153,
     "w": 9,
     "h": 10
@@ -1307,7 +1307,7 @@
   },
   "recipe-everyday-5-m-0 0": {
    "frame": {
-    "x": 79,
+    "x": 160,
     "y": 153,
     "w": 11,
     "h": 10
@@ -1316,7 +1316,7 @@
   },
   "recipe-everyday-5-m-3 0": {
    "frame": {
-    "x": 90,
+    "x": 171,
     "y": 153,
     "w": 11,
     "h": 10
@@ -1325,7 +1325,7 @@
   },
   "recipe-everyday-5-m-4 0": {
    "frame": {
-    "x": 101,
+    "x": 182,
     "y": 153,
     "w": 13,
     "h": 10
@@ -1334,7 +1334,7 @@
   },
   "recipe-everyday-5-m-6 0": {
    "frame": {
-    "x": 114,
+    "x": 195,
     "y": 153,
     "w": 13,
     "h": 10
@@ -1343,7 +1343,7 @@
   },
   "recipe-everyday-5-m-7 0": {
    "frame": {
-    "x": 127,
+    "x": 208,
     "y": 153,
     "w": 9,
     "h": 10
@@ -1352,7 +1352,7 @@
   },
   "recipe-tops-0-f-0 0": {
    "frame": {
-    "x": 136,
+    "x": 217,
     "y": 153,
     "w": 11,
     "h": 10
@@ -1361,7 +1361,7 @@
   },
   "recipe-tops-0-f-3 0": {
    "frame": {
-    "x": 147,
+    "x": 228,
     "y": 153,
     "w": 11,
     "h": 10
@@ -1370,7 +1370,7 @@
   },
   "recipe-tops-0-f-4 0": {
    "frame": {
-    "x": 0,
+    "x": 79,
     "y": 183,
     "w": 13,
     "h": 9
@@ -1379,7 +1379,7 @@
   },
   "recipe-tops-0-f-6 0": {
    "frame": {
-    "x": 13,
+    "x": 92,
     "y": 183,
     "w": 13,
     "h": 9
@@ -1388,7 +1388,7 @@
   },
   "recipe-tops-0-f-7 0": {
    "frame": {
-    "x": 26,
+    "x": 105,
     "y": 183,
     "w": 8,
     "h": 9
@@ -1397,7 +1397,7 @@
   },
   "recipe-tops-0-m-0 0": {
    "frame": {
-    "x": 158,
+    "x": 239,
     "y": 153,
     "w": 11,
     "h": 10
@@ -1406,8 +1406,8 @@
   },
   "recipe-tops-0-m-3 0": {
    "frame": {
-    "x": 169,
-    "y": 153,
+    "x": 0,
+    "y": 163,
     "w": 11,
     "h": 10
    },
@@ -1415,7 +1415,7 @@
   },
   "recipe-tops-0-m-4 0": {
    "frame": {
-    "x": 34,
+    "x": 113,
     "y": 183,
     "w": 13,
     "h": 9
@@ -1424,7 +1424,7 @@
   },
   "recipe-tops-0-m-6 0": {
    "frame": {
-    "x": 47,
+    "x": 126,
     "y": 183,
     "w": 13,
     "h": 9
@@ -1433,7 +1433,7 @@
   },
   "recipe-tops-0-m-7 0": {
    "frame": {
-    "x": 60,
+    "x": 139,
     "y": 183,
     "w": 7,
     "h": 9
@@ -1442,7 +1442,7 @@
   },
   "recipe-tops-1-f-0 0": {
    "frame": {
-    "x": 67,
+    "x": 146,
     "y": 183,
     "w": 7,
     "h": 9
@@ -1451,7 +1451,7 @@
   },
   "recipe-tops-1-f-3 0": {
    "frame": {
-    "x": 74,
+    "x": 153,
     "y": 183,
     "w": 7,
     "h": 9
@@ -1460,7 +1460,7 @@
   },
   "recipe-tops-1-f-4 0": {
    "frame": {
-    "x": 81,
+    "x": 160,
     "y": 183,
     "w": 11,
     "h": 9
@@ -1469,7 +1469,7 @@
   },
   "recipe-tops-1-f-6 0": {
    "frame": {
-    "x": 92,
+    "x": 171,
     "y": 183,
     "w": 11,
     "h": 9
@@ -1478,7 +1478,7 @@
   },
   "recipe-tops-1-f-7 0": {
    "frame": {
-    "x": 103,
+    "x": 182,
     "y": 183,
     "w": 8,
     "h": 9
@@ -1487,7 +1487,7 @@
   },
   "recipe-tops-1-m-0 0": {
    "frame": {
-    "x": 111,
+    "x": 190,
     "y": 183,
     "w": 7,
     "h": 9
@@ -1496,7 +1496,7 @@
   },
   "recipe-tops-1-m-3 0": {
    "frame": {
-    "x": 118,
+    "x": 197,
     "y": 183,
     "w": 6,
     "h": 9
@@ -1505,7 +1505,7 @@
   },
   "recipe-tops-1-m-4 0": {
    "frame": {
-    "x": 124,
+    "x": 203,
     "y": 183,
     "w": 9,
     "h": 9
@@ -1514,7 +1514,7 @@
   },
   "recipe-tops-1-m-6 0": {
    "frame": {
-    "x": 133,
+    "x": 212,
     "y": 183,
     "w": 9,
     "h": 9
@@ -1523,7 +1523,7 @@
   },
   "recipe-tops-1-m-7 0": {
    "frame": {
-    "x": 142,
+    "x": 221,
     "y": 183,
     "w": 7,
     "h": 9
@@ -1802,8 +1802,8 @@
   },
   "sprite-casual-0-f-0 0": {
    "frame": {
-    "x": 180,
-    "y": 153,
+    "x": 11,
+    "y": 163,
     "w": 11,
     "h": 10
    },
@@ -1811,8 +1811,8 @@
   },
   "sprite-casual-0-f-3 0": {
    "frame": {
-    "x": 191,
-    "y": 153,
+    "x": 22,
+    "y": 163,
     "w": 11,
     "h": 10
    },
@@ -1820,7 +1820,7 @@
   },
   "sprite-casual-0-f-4 0": {
    "frame": {
-    "x": 149,
+    "x": 228,
     "y": 183,
     "w": 13,
     "h": 9
@@ -1829,7 +1829,7 @@
   },
   "sprite-casual-0-f-6 0": {
    "frame": {
-    "x": 162,
+    "x": 241,
     "y": 183,
     "w": 13,
     "h": 9
@@ -1838,8 +1838,8 @@
   },
   "sprite-casual-0-f-7 0": {
    "frame": {
-    "x": 175,
-    "y": 183,
+    "x": 0,
+    "y": 192,
     "w": 8,
     "h": 9
    },
@@ -1847,8 +1847,8 @@
   },
   "sprite-casual-0-m-0 0": {
    "frame": {
-    "x": 202,
-    "y": 153,
+    "x": 33,
+    "y": 163,
     "w": 11,
     "h": 10
    },
@@ -1856,8 +1856,8 @@
   },
   "sprite-casual-0-m-3 0": {
    "frame": {
-    "x": 213,
-    "y": 153,
+    "x": 44,
+    "y": 163,
     "w": 11,
     "h": 10
    },
@@ -1865,8 +1865,8 @@
   },
   "sprite-casual-0-m-4 0": {
    "frame": {
-    "x": 183,
-    "y": 183,
+    "x": 8,
+    "y": 192,
     "w": 13,
     "h": 9
    },
@@ -1874,8 +1874,8 @@
   },
   "sprite-casual-0-m-6 0": {
    "frame": {
-    "x": 196,
-    "y": 183,
+    "x": 21,
+    "y": 192,
     "w": 13,
     "h": 9
    },
@@ -1883,8 +1883,8 @@
   },
   "sprite-casual-0-m-7 0": {
    "frame": {
-    "x": 209,
-    "y": 183,
+    "x": 34,
+    "y": 192,
     "w": 7,
     "h": 9
    },
@@ -1892,8 +1892,8 @@
   },
   "sprite-casual-1-f-0 0": {
    "frame": {
-    "x": 224,
-    "y": 153,
+    "x": 55,
+    "y": 163,
     "w": 12,
     "h": 10
    },
@@ -1901,8 +1901,8 @@
   },
   "sprite-casual-1-f-3 0": {
    "frame": {
-    "x": 236,
-    "y": 153,
+    "x": 67,
+    "y": 163,
     "w": 12,
     "h": 10
    },
@@ -1910,7 +1910,7 @@
   },
   "sprite-casual-1-f-4 0": {
    "frame": {
-    "x": 0,
+    "x": 79,
     "y": 163,
     "w": 13,
     "h": 10
@@ -1919,7 +1919,7 @@
   },
   "sprite-casual-1-f-6 0": {
    "frame": {
-    "x": 13,
+    "x": 92,
     "y": 163,
     "w": 13,
     "h": 10
@@ -1937,7 +1937,7 @@
   },
   "sprite-casual-1-m-0 0": {
    "frame": {
-    "x": 26,
+    "x": 105,
     "y": 163,
     "w": 12,
     "h": 10
@@ -1946,7 +1946,7 @@
   },
   "sprite-casual-1-m-3 0": {
    "frame": {
-    "x": 38,
+    "x": 117,
     "y": 163,
     "w": 12,
     "h": 10
@@ -1955,7 +1955,7 @@
   },
   "sprite-casual-1-m-4 0": {
    "frame": {
-    "x": 50,
+    "x": 129,
     "y": 163,
     "w": 13,
     "h": 10
@@ -1964,7 +1964,7 @@
   },
   "sprite-casual-1-m-6 0": {
    "frame": {
-    "x": 63,
+    "x": 142,
     "y": 163,
     "w": 13,
     "h": 10
@@ -1982,7 +1982,7 @@
   },
   "sprite-casual-2-f-0 0": {
    "frame": {
-    "x": 76,
+    "x": 155,
     "y": 163,
     "w": 11,
     "h": 10
@@ -1991,7 +1991,7 @@
   },
   "sprite-casual-2-f-3 0": {
    "frame": {
-    "x": 87,
+    "x": 166,
     "y": 163,
     "w": 11,
     "h": 10
@@ -2000,8 +2000,8 @@
   },
   "sprite-casual-2-f-4 0": {
    "frame": {
-    "x": 216,
-    "y": 183,
+    "x": 41,
+    "y": 192,
     "w": 13,
     "h": 9
    },
@@ -2009,8 +2009,8 @@
   },
   "sprite-casual-2-f-6 0": {
    "frame": {
-    "x": 229,
-    "y": 183,
+    "x": 54,
+    "y": 192,
     "w": 13,
     "h": 9
    },
@@ -2018,8 +2018,8 @@
   },
   "sprite-casual-2-f-7 0": {
    "frame": {
-    "x": 242,
-    "y": 183,
+    "x": 67,
+    "y": 192,
     "w": 8,
     "h": 9
    },
@@ -2027,7 +2027,7 @@
   },
   "sprite-casual-2-m-0 0": {
    "frame": {
-    "x": 98,
+    "x": 177,
     "y": 163,
     "w": 11,
     "h": 10
@@ -2036,7 +2036,7 @@
   },
   "sprite-casual-2-m-3 0": {
    "frame": {
-    "x": 109,
+    "x": 188,
     "y": 163,
     "w": 11,
     "h": 10
@@ -2045,7 +2045,7 @@
   },
   "sprite-casual-2-m-4 0": {
    "frame": {
-    "x": 0,
+    "x": 75,
     "y": 192,
     "w": 13,
     "h": 9
@@ -2054,7 +2054,7 @@
   },
   "sprite-casual-2-m-6 0": {
    "frame": {
-    "x": 13,
+    "x": 88,
     "y": 192,
     "w": 13,
     "h": 9
@@ -2063,7 +2063,7 @@
   },
   "sprite-casual-2-m-7 0": {
    "frame": {
-    "x": 26,
+    "x": 101,
     "y": 192,
     "w": 7,
     "h": 9
@@ -2702,7 +2702,7 @@
   },
   "sprite-formal-1-f-0 0": {
    "frame": {
-    "x": 120,
+    "x": 199,
     "y": 163,
     "w": 12,
     "h": 10
@@ -2711,7 +2711,7 @@
   },
   "sprite-formal-1-f-3 0": {
    "frame": {
-    "x": 132,
+    "x": 211,
     "y": 163,
     "w": 12,
     "h": 10
@@ -2720,7 +2720,7 @@
   },
   "sprite-formal-1-f-4 0": {
    "frame": {
-    "x": 144,
+    "x": 223,
     "y": 163,
     "w": 13,
     "h": 10
@@ -2729,7 +2729,7 @@
   },
   "sprite-formal-1-f-6 0": {
    "frame": {
-    "x": 157,
+    "x": 236,
     "y": 163,
     "w": 13,
     "h": 10
@@ -2747,8 +2747,8 @@
   },
   "sprite-formal-1-m-0 0": {
    "frame": {
-    "x": 170,
-    "y": 163,
+    "x": 0,
+    "y": 173,
     "w": 12,
     "h": 10
    },
@@ -2756,8 +2756,8 @@
   },
   "sprite-formal-1-m-3 0": {
    "frame": {
-    "x": 182,
-    "y": 163,
+    "x": 12,
+    "y": 173,
     "w": 12,
     "h": 10
    },
@@ -2765,8 +2765,8 @@
   },
   "sprite-formal-1-m-4 0": {
    "frame": {
-    "x": 194,
-    "y": 163,
+    "x": 24,
+    "y": 173,
     "w": 13,
     "h": 10
    },
@@ -2774,8 +2774,8 @@
   },
   "sprite-formal-1-m-6 0": {
    "frame": {
-    "x": 207,
-    "y": 163,
+    "x": 37,
+    "y": 173,
     "w": 13,
     "h": 10
    },
@@ -2792,8 +2792,8 @@
   },
   "sprite-formal-2-f-0 0": {
    "frame": {
-    "x": 220,
-    "y": 163,
+    "x": 50,
+    "y": 173,
     "w": 12,
     "h": 10
    },
@@ -2801,8 +2801,8 @@
   },
   "sprite-formal-2-f-3 0": {
    "frame": {
-    "x": 232,
-    "y": 163,
+    "x": 62,
+    "y": 173,
     "w": 12,
     "h": 10
    },
@@ -2810,7 +2810,7 @@
   },
   "sprite-formal-2-f-4 0": {
    "frame": {
-    "x": 0,
+    "x": 74,
     "y": 173,
     "w": 13,
     "h": 10
@@ -2819,7 +2819,7 @@
   },
   "sprite-formal-2-f-6 0": {
    "frame": {
-    "x": 13,
+    "x": 87,
     "y": 173,
     "w": 13,
     "h": 10
@@ -2828,7 +2828,7 @@
   },
   "sprite-formal-2-f-7 0": {
    "frame": {
-    "x": 26,
+    "x": 100,
     "y": 173,
     "w": 8,
     "h": 10
@@ -2837,7 +2837,7 @@
   },
   "sprite-formal-2-m-0 0": {
    "frame": {
-    "x": 34,
+    "x": 108,
     "y": 173,
     "w": 12,
     "h": 10
@@ -2846,7 +2846,7 @@
   },
   "sprite-formal-2-m-3 0": {
    "frame": {
-    "x": 46,
+    "x": 120,
     "y": 173,
     "w": 12,
     "h": 10
@@ -2855,7 +2855,7 @@
   },
   "sprite-formal-2-m-4 0": {
    "frame": {
-    "x": 58,
+    "x": 132,
     "y": 173,
     "w": 13,
     "h": 10
@@ -2864,7 +2864,7 @@
   },
   "sprite-formal-2-m-6 0": {
    "frame": {
-    "x": 71,
+    "x": 145,
     "y": 173,
     "w": 13,
     "h": 10
@@ -2873,7 +2873,7 @@
   },
   "sprite-formal-2-m-7 0": {
    "frame": {
-    "x": 84,
+    "x": 158,
     "y": 173,
     "w": 7,
     "h": 10
@@ -3062,7 +3062,7 @@
   },
   "sprite-leafskirt-2-f-0 0": {
    "frame": {
-    "x": 133,
+    "x": 208,
     "y": 192,
     "w": 10,
     "h": 8
@@ -3071,7 +3071,7 @@
   },
   "sprite-leafskirt-2-f-3 0": {
    "frame": {
-    "x": 143,
+    "x": 218,
     "y": 192,
     "w": 8,
     "h": 8
@@ -3080,7 +3080,7 @@
   },
   "sprite-leafskirt-2-f-4 0": {
    "frame": {
-    "x": 151,
+    "x": 226,
     "y": 192,
     "w": 12,
     "h": 8
@@ -3089,7 +3089,7 @@
   },
   "sprite-leafskirt-2-f-6 0": {
    "frame": {
-    "x": 163,
+    "x": 238,
     "y": 192,
     "w": 12,
     "h": 8
@@ -3098,8 +3098,8 @@
   },
   "sprite-leafskirt-2-f-7 0": {
    "frame": {
-    "x": 175,
-    "y": 192,
+    "x": 0,
+    "y": 201,
     "w": 7,
     "h": 8
    },
@@ -3107,8 +3107,8 @@
   },
   "sprite-leafskirt-2-m-0 0": {
    "frame": {
-    "x": 182,
-    "y": 192,
+    "x": 7,
+    "y": 201,
     "w": 10,
     "h": 8
    },
@@ -3116,8 +3116,8 @@
   },
   "sprite-leafskirt-2-m-3 0": {
    "frame": {
-    "x": 192,
-    "y": 192,
+    "x": 17,
+    "y": 201,
     "w": 8,
     "h": 8
    },
@@ -3125,8 +3125,8 @@
   },
   "sprite-leafskirt-2-m-4 0": {
    "frame": {
-    "x": 200,
-    "y": 192,
+    "x": 25,
+    "y": 201,
     "w": 12,
     "h": 8
    },
@@ -3134,8 +3134,8 @@
   },
   "sprite-leafskirt-2-m-6 0": {
    "frame": {
-    "x": 212,
-    "y": 192,
+    "x": 37,
+    "y": 201,
     "w": 12,
     "h": 8
    },
@@ -3143,8 +3143,8 @@
   },
   "sprite-leafskirt-2-m-7 0": {
    "frame": {
-    "x": 224,
-    "y": 192,
+    "x": 49,
+    "y": 201,
     "w": 7,
     "h": 8
    },
@@ -3152,8 +3152,8 @@
   },
   "sprite-vest-0-f-0 0": {
    "frame": {
-    "x": 240,
-    "y": 192,
+    "x": 71,
+    "y": 201,
     "w": 6,
     "h": 7
    },
@@ -3161,8 +3161,8 @@
   },
   "sprite-vest-0-f-3 0": {
    "frame": {
-    "x": 246,
-    "y": 192,
+    "x": 77,
+    "y": 201,
     "w": 6,
     "h": 7
    },
@@ -3170,7 +3170,7 @@
   },
   "sprite-vest-0-f-4 0": {
    "frame": {
-    "x": 0,
+    "x": 83,
     "y": 201,
     "w": 11,
     "h": 7
@@ -3179,7 +3179,7 @@
   },
   "sprite-vest-0-f-6 0": {
    "frame": {
-    "x": 11,
+    "x": 94,
     "y": 201,
     "w": 11,
     "h": 7
@@ -3188,7 +3188,7 @@
   },
   "sprite-vest-0-f-7 0": {
    "frame": {
-    "x": 22,
+    "x": 105,
     "y": 201,
     "w": 7,
     "h": 7
@@ -3197,7 +3197,7 @@
   },
   "sprite-vest-0-m-0 0": {
    "frame": {
-    "x": 29,
+    "x": 112,
     "y": 201,
     "w": 7,
     "h": 7
@@ -3206,7 +3206,7 @@
   },
   "sprite-vest-0-m-3 0": {
    "frame": {
-    "x": 36,
+    "x": 119,
     "y": 201,
     "w": 6,
     "h": 7
@@ -3215,7 +3215,7 @@
   },
   "sprite-vest-0-m-4 0": {
    "frame": {
-    "x": 42,
+    "x": 125,
     "y": 201,
     "w": 9,
     "h": 7
@@ -3224,7 +3224,7 @@
   },
   "sprite-vest-0-m-6 0": {
    "frame": {
-    "x": 51,
+    "x": 134,
     "y": 201,
     "w": 9,
     "h": 7
@@ -3233,7 +3233,7 @@
   },
   "sprite-vest-0-m-7 0": {
    "frame": {
-    "x": 60,
+    "x": 143,
     "y": 201,
     "w": 7,
     "h": 7
@@ -3242,7 +3242,7 @@
   },
   "sprite-vest-1-f-0 0": {
    "frame": {
-    "x": 33,
+    "x": 108,
     "y": 192,
     "w": 7,
     "h": 9
@@ -3251,7 +3251,7 @@
   },
   "sprite-vest-1-f-3 0": {
    "frame": {
-    "x": 40,
+    "x": 115,
     "y": 192,
     "w": 7,
     "h": 9
@@ -3260,7 +3260,7 @@
   },
   "sprite-vest-1-f-4 0": {
    "frame": {
-    "x": 47,
+    "x": 122,
     "y": 192,
     "w": 11,
     "h": 9
@@ -3269,7 +3269,7 @@
   },
   "sprite-vest-1-f-6 0": {
    "frame": {
-    "x": 58,
+    "x": 133,
     "y": 192,
     "w": 11,
     "h": 9
@@ -3278,7 +3278,7 @@
   },
   "sprite-vest-1-f-7 0": {
    "frame": {
-    "x": 69,
+    "x": 144,
     "y": 192,
     "w": 8,
     "h": 9
@@ -3287,7 +3287,7 @@
   },
   "sprite-vest-1-m-0 0": {
    "frame": {
-    "x": 77,
+    "x": 152,
     "y": 192,
     "w": 7,
     "h": 9
@@ -3296,7 +3296,7 @@
   },
   "sprite-vest-1-m-3 0": {
    "frame": {
-    "x": 84,
+    "x": 159,
     "y": 192,
     "w": 6,
     "h": 9
@@ -3305,7 +3305,7 @@
   },
   "sprite-vest-1-m-4 0": {
    "frame": {
-    "x": 90,
+    "x": 165,
     "y": 192,
     "w": 9,
     "h": 9
@@ -3314,7 +3314,7 @@
   },
   "sprite-vest-1-m-6 0": {
    "frame": {
-    "x": 99,
+    "x": 174,
     "y": 192,
     "w": 9,
     "h": 9
@@ -3323,16 +3323,196 @@
   },
   "sprite-vest-1-m-7 0": {
    "frame": {
-    "x": 108,
+    "x": 183,
     "y": 192,
     "w": 7,
     "h": 9
    },
    "duration": 100
   },
+  "top-forearm-slim-0 0": {
+   "frame": {
+    "x": 175,
+    "y": 201,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "top-forearm-slim-3 0": {
+   "frame": {
+    "x": 178,
+    "y": 201,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "top-forearm-slim-4 0": {
+   "frame": {
+    "x": 181,
+    "y": 201,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "top-forearm-slim-6 0": {
+   "frame": {
+    "x": 184,
+    "y": 201,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "top-forearm-slim-7 0": {
+   "frame": {
+    "x": 150,
+    "y": 201,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-torso-slim-f-0 0": {
+   "frame": {
+    "x": 51,
+    "y": 142,
+    "w": 10,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-torso-slim-f-3 0": {
+   "frame": {
+    "x": 61,
+    "y": 142,
+    "w": 9,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-torso-slim-f-4 0": {
+   "frame": {
+    "x": 70,
+    "y": 142,
+    "w": 11,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-torso-slim-f-6 0": {
+   "frame": {
+    "x": 81,
+    "y": 142,
+    "w": 11,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-torso-slim-f-7 0": {
+   "frame": {
+    "x": 92,
+    "y": 142,
+    "w": 8,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-torso-slim-m-0 0": {
+   "frame": {
+    "x": 100,
+    "y": 142,
+    "w": 8,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-torso-slim-m-3 0": {
+   "frame": {
+    "x": 165,
+    "y": 173,
+    "w": 8,
+    "h": 10
+   },
+   "duration": 100
+  },
+  "top-torso-slim-m-4 0": {
+   "frame": {
+    "x": 108,
+    "y": 142,
+    "w": 9,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-torso-slim-m-6 0": {
+   "frame": {
+    "x": 117,
+    "y": 142,
+    "w": 9,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-torso-slim-m-7 0": {
+   "frame": {
+    "x": 126,
+    "y": 142,
+    "w": 7,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-upperArm-slim-0 0": {
+   "frame": {
+    "x": 56,
+    "y": 201,
+    "w": 3,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "top-upperArm-slim-3 0": {
+   "frame": {
+    "x": 59,
+    "y": 201,
+    "w": 3,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "top-upperArm-slim-4 0": {
+   "frame": {
+    "x": 153,
+    "y": 201,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-upperArm-slim-6 0": {
+   "frame": {
+    "x": 156,
+    "y": 201,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-upperArm-slim-7 0": {
+   "frame": {
+    "x": 159,
+    "y": 201,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
   "trousers-shin-slim-0 0": {
    "frame": {
-    "x": 80,
+    "x": 187,
     "y": 201,
     "w": 4,
     "h": 6
@@ -3341,7 +3521,7 @@
   },
   "trousers-shin-slim-3 0": {
    "frame": {
-    "x": 84,
+    "x": 191,
     "y": 201,
     "w": 4,
     "h": 6
@@ -3350,7 +3530,7 @@
   },
   "trousers-shin-slim-4 0": {
    "frame": {
-    "x": 88,
+    "x": 195,
     "y": 201,
     "w": 4,
     "h": 6
@@ -3359,7 +3539,7 @@
   },
   "trousers-shin-slim-6 0": {
    "frame": {
-    "x": 92,
+    "x": 199,
     "y": 201,
     "w": 4,
     "h": 6
@@ -3368,7 +3548,7 @@
   },
   "trousers-shin-slim-7 0": {
    "frame": {
-    "x": 96,
+    "x": 203,
     "y": 201,
     "w": 4,
     "h": 6
@@ -3377,8 +3557,8 @@
   },
   "trousers-thigh-slim-0 0": {
    "frame": {
-    "x": 231,
-    "y": 192,
+    "x": 62,
+    "y": 201,
     "w": 4,
     "h": 8
    },
@@ -3386,8 +3566,8 @@
   },
   "trousers-thigh-slim-3 0": {
    "frame": {
-    "x": 235,
-    "y": 192,
+    "x": 66,
+    "y": 201,
     "w": 5,
     "h": 8
    },
@@ -3395,7 +3575,7 @@
   },
   "trousers-thigh-slim-4 0": {
    "frame": {
-    "x": 67,
+    "x": 162,
     "y": 201,
     "w": 4,
     "h": 7
@@ -3404,7 +3584,7 @@
   },
   "trousers-thigh-slim-6 0": {
    "frame": {
-    "x": 71,
+    "x": 166,
     "y": 201,
     "w": 4,
     "h": 7
@@ -3413,7 +3593,7 @@
   },
   "trousers-thigh-slim-7 0": {
    "frame": {
-    "x": 75,
+    "x": 170,
     "y": 201,
     "w": 5,
     "h": 7
@@ -3422,7 +3602,7 @@
   },
   "trousers-waist-slim-f-0 0": {
    "frame": {
-    "x": 140,
+    "x": 247,
     "y": 201,
     "w": 8,
     "h": 4
@@ -3431,8 +3611,8 @@
   },
   "trousers-waist-slim-f-3 0": {
    "frame": {
-    "x": 148,
-    "y": 201,
+    "x": 0,
+    "y": 209,
     "w": 9,
     "h": 4
    },
@@ -3440,8 +3620,8 @@
   },
   "trousers-waist-slim-f-4 0": {
    "frame": {
-    "x": 157,
-    "y": 201,
+    "x": 9,
+    "y": 209,
     "w": 11,
     "h": 4
    },
@@ -3449,8 +3629,8 @@
   },
   "trousers-waist-slim-f-6 0": {
    "frame": {
-    "x": 168,
-    "y": 201,
+    "x": 20,
+    "y": 209,
     "w": 11,
     "h": 4
    },
@@ -3458,8 +3638,8 @@
   },
   "trousers-waist-slim-f-7 0": {
    "frame": {
-    "x": 179,
-    "y": 201,
+    "x": 31,
+    "y": 209,
     "w": 7,
     "h": 4
    },
@@ -3467,8 +3647,8 @@
   },
   "trousers-waist-slim-m-0 0": {
    "frame": {
-    "x": 186,
-    "y": 201,
+    "x": 38,
+    "y": 209,
     "w": 8,
     "h": 4
    },
@@ -3476,8 +3656,8 @@
   },
   "trousers-waist-slim-m-3 0": {
    "frame": {
-    "x": 194,
-    "y": 201,
+    "x": 46,
+    "y": 209,
     "w": 8,
     "h": 4
    },
@@ -3485,8 +3665,8 @@
   },
   "trousers-waist-slim-m-4 0": {
    "frame": {
-    "x": 202,
-    "y": 201,
+    "x": 54,
+    "y": 209,
     "w": 9,
     "h": 4
    },
@@ -3494,8 +3674,8 @@
   },
   "trousers-waist-slim-m-6 0": {
    "frame": {
-    "x": 211,
-    "y": 201,
+    "x": 63,
+    "y": 209,
     "w": 9,
     "h": 4
    },
@@ -3503,8 +3683,8 @@
   },
   "trousers-waist-slim-m-7 0": {
    "frame": {
-    "x": 220,
-    "y": 201,
+    "x": 72,
+    "y": 209,
     "w": 7,
     "h": 4
    },
@@ -3518,7 +3698,7 @@
   "format": "I8",
   "size": {
    "w": 256,
-   "h": 208
+   "h": 213
   },
   "palette": "game",
   "frameTags": [
@@ -5743,123 +5923,243 @@
     "direction": "forward"
    },
    {
-    "name": "trousers-shin-slim-0",
+    "name": "top-forearm-slim-0",
     "from": 370,
     "to": 370,
     "direction": "forward"
    },
    {
-    "name": "trousers-shin-slim-3",
+    "name": "top-forearm-slim-3",
     "from": 371,
     "to": 371,
     "direction": "forward"
    },
    {
-    "name": "trousers-shin-slim-4",
+    "name": "top-forearm-slim-4",
     "from": 372,
     "to": 372,
     "direction": "forward"
    },
    {
-    "name": "trousers-shin-slim-6",
+    "name": "top-forearm-slim-6",
     "from": 373,
     "to": 373,
     "direction": "forward"
    },
    {
-    "name": "trousers-shin-slim-7",
+    "name": "top-forearm-slim-7",
     "from": 374,
     "to": 374,
     "direction": "forward"
    },
    {
-    "name": "trousers-thigh-slim-0",
+    "name": "top-torso-slim-f-0",
     "from": 375,
     "to": 375,
     "direction": "forward"
    },
    {
-    "name": "trousers-thigh-slim-3",
+    "name": "top-torso-slim-f-3",
     "from": 376,
     "to": 376,
     "direction": "forward"
    },
    {
-    "name": "trousers-thigh-slim-4",
+    "name": "top-torso-slim-f-4",
     "from": 377,
     "to": 377,
     "direction": "forward"
    },
    {
-    "name": "trousers-thigh-slim-6",
+    "name": "top-torso-slim-f-6",
     "from": 378,
     "to": 378,
     "direction": "forward"
    },
    {
-    "name": "trousers-thigh-slim-7",
+    "name": "top-torso-slim-f-7",
     "from": 379,
     "to": 379,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-f-0",
+    "name": "top-torso-slim-m-0",
     "from": 380,
     "to": 380,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-f-3",
+    "name": "top-torso-slim-m-3",
     "from": 381,
     "to": 381,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-f-4",
+    "name": "top-torso-slim-m-4",
     "from": 382,
     "to": 382,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-f-6",
+    "name": "top-torso-slim-m-6",
     "from": 383,
     "to": 383,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-f-7",
+    "name": "top-torso-slim-m-7",
     "from": 384,
     "to": 384,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-m-0",
+    "name": "top-upperArm-slim-0",
     "from": 385,
     "to": 385,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-m-3",
+    "name": "top-upperArm-slim-3",
     "from": 386,
     "to": 386,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-m-4",
+    "name": "top-upperArm-slim-4",
     "from": 387,
     "to": 387,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-m-6",
+    "name": "top-upperArm-slim-6",
     "from": 388,
     "to": 388,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-m-7",
+    "name": "top-upperArm-slim-7",
     "from": 389,
     "to": 389,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-shin-slim-0",
+    "from": 390,
+    "to": 390,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-shin-slim-3",
+    "from": 391,
+    "to": 391,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-shin-slim-4",
+    "from": 392,
+    "to": 392,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-shin-slim-6",
+    "from": 393,
+    "to": 393,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-shin-slim-7",
+    "from": 394,
+    "to": 394,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-thigh-slim-0",
+    "from": 395,
+    "to": 395,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-thigh-slim-3",
+    "from": 396,
+    "to": 396,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-thigh-slim-4",
+    "from": 397,
+    "to": 397,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-thigh-slim-6",
+    "from": 398,
+    "to": 398,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-thigh-slim-7",
+    "from": 399,
+    "to": 399,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-waist-slim-f-0",
+    "from": 400,
+    "to": 400,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-waist-slim-f-3",
+    "from": 401,
+    "to": 401,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-waist-slim-f-4",
+    "from": 402,
+    "to": 402,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-waist-slim-f-6",
+    "from": 403,
+    "to": 403,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-waist-slim-f-7",
+    "from": 404,
+    "to": 404,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-waist-slim-m-0",
+    "from": 405,
+    "to": 405,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-waist-slim-m-3",
+    "from": 406,
+    "to": 406,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-waist-slim-m-4",
+    "from": 407,
+    "to": 407,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-waist-slim-m-6",
+    "from": 408,
+    "to": 408,
+    "direction": "forward"
+   },
+   {
+    "name": "trousers-waist-slim-m-7",
+    "from": 409,
+    "to": 409,
     "direction": "forward"
    }
   ],
@@ -11045,6 +11345,286 @@
     ]
    },
    {
+    "name": "top-forearm-slim-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -11,
+       "y": -27,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-forearm-slim-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -19,
+       "y": -27,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-forearm-slim-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -10,
+       "y": -26,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-forearm-slim-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -20,
+       "y": -26,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-forearm-slim-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -15,
+       "y": -27,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-torso-slim-f-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -12,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-torso-slim-f-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -12,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-torso-slim-f-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -11,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-torso-slim-f-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -11,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-torso-slim-f-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -13,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-torso-slim-m-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -13,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-torso-slim-m-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -13,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-torso-slim-m-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -12,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-torso-slim-m-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -12,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-torso-slim-m-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -13,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-upperArm-slim-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -11,
+       "y": -23,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-upperArm-slim-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -19,
+       "y": -23,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-upperArm-slim-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -10,
+       "y": -23,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-upperArm-slim-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -20,
+       "y": -23,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-upperArm-slim-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -15,
+       "y": -24,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
     "name": "trousers-shin-slim-0/foot",
     "keys": [
      {
@@ -11357,9 +11937,9 @@
    "29": "sage-",
    "30": "leaf",
    "31": "leaf-",
-   "32": "pink",
-   "33": "pink-",
-   "34": "neutral",
+   "32": "neutral",
+   "33": "pink",
+   "34": "pink-",
    "35": "black"
   },
   "images": {
@@ -14151,6 +14731,156 @@
     "data": {
      "x": 13,
      "y": 23
+    }
+   },
+   "top-forearm-slim-0": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 27,
+     "side": "R"
+    }
+   },
+   "top-forearm-slim-3": {
+    "fps": 0,
+    "data": {
+     "x": 19,
+     "y": 27,
+     "side": "R"
+    }
+   },
+   "top-forearm-slim-4": {
+    "fps": 0,
+    "data": {
+     "x": 10,
+     "y": 26,
+     "side": "R"
+    }
+   },
+   "top-forearm-slim-6": {
+    "fps": 0,
+    "data": {
+     "x": 20,
+     "y": 26,
+     "side": "R"
+    }
+   },
+   "top-forearm-slim-7": {
+    "fps": 0,
+    "data": {
+     "x": 15,
+     "y": 27,
+     "side": "R"
+    }
+   },
+   "top-torso-slim-f-0": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 22
+    }
+   },
+   "top-torso-slim-f-3": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 22
+    }
+   },
+   "top-torso-slim-f-4": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 22
+    }
+   },
+   "top-torso-slim-f-6": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 22
+    }
+   },
+   "top-torso-slim-f-7": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 22
+    }
+   },
+   "top-torso-slim-m-0": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 22
+    }
+   },
+   "top-torso-slim-m-3": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 22
+    }
+   },
+   "top-torso-slim-m-4": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 22
+    }
+   },
+   "top-torso-slim-m-6": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 22
+    }
+   },
+   "top-torso-slim-m-7": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 22
+    }
+   },
+   "top-upperArm-slim-0": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 23,
+     "side": "R"
+    }
+   },
+   "top-upperArm-slim-3": {
+    "fps": 0,
+    "data": {
+     "x": 19,
+     "y": 23,
+     "side": "R"
+    }
+   },
+   "top-upperArm-slim-4": {
+    "fps": 0,
+    "data": {
+     "x": 10,
+     "y": 23,
+     "side": "R"
+    }
+   },
+   "top-upperArm-slim-6": {
+    "fps": 0,
+    "data": {
+     "x": 20,
+     "y": 23,
+     "side": "R"
+    }
+   },
+   "top-upperArm-slim-7": {
+    "fps": 0,
+    "data": {
+     "x": 15,
+     "y": 24,
+     "side": "R"
     }
    },
    "trousers-shin-slim-0": {
