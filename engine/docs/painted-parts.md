@@ -82,6 +82,7 @@ whether to go on.
    **Done:** `python3 engine/scripts/reference.py <turnaround>` (from the game's root, needs Pillow) writes the game's
    `reference` sheet. The parts editor's eye button lays it over the figure, and the image editor shows it under a
    part's stamp, lined up where that stamp sits on the standing figure. Left-hand stamps (`left.*`) get the mirrored facing.
+   **Removed since:** the `reference` sheet, its script and everything that showed or took from it (the eye button, Take from reference).
 
 1. **Paint what is paintable now** (content only). Paint over the long hair (every layer, `headBehind` and the
    left-hand ones too), the tank top's and the shorts' torso stamps, and the faces if they need it, with the target

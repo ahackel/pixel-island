@@ -12,17 +12,18 @@ import { encodePngInBrowser } from '../../shared/png.ts';
 import { label, pixelCanvas } from '../../shared/pixel-ui.ts';
 import { h, nameTag, topBar, word } from '../../shared/shell.ts';
 import { TOOLS, toolHref, type ToolId } from '../../shared/tools.ts';
-import { AUTHORED } from '../../engine/core/poses.ts';
+import { AUTHORED, poseAt } from '../../engine/core/poses.ts';
 import { RIG_PIECES, rigPieceName } from '../../engine/character/bone-rig.ts';
-import { CLOTHES } from '../../engine/character/garments.ts';
-import { DEFAULT_TYPE, middleOf, spriteAt, SPRITES, type BodyType } from '../../engine/character/body-sprites.ts';
+import { CLOTHES, PART_KEY, PART_SETS, partOf, partSibling } from '../../engine/character/garments.ts';
+import { CLOTH_KEYS } from '../../engine/character/catalog.ts';
+import { DEFAULT_TYPE, drawBody, middleOf, spriteAt, SPRITES, typeLook, type BodyType } from '../../engine/character/body-sprites.ts';
 import { HAIR_COLORS } from '../../engine/character/character.ts';
 import {
   colorOfName, cropped, footOf, framed, sheet as sheet_, paintedBox, hexOfColor, NAME, pack, readSheet, setEditorColors, splitName, MAX_COLORS,
   type Img, type PaletteId, type RawSheet, type SheetColor,
 } from '../../engine/core/images.ts';
 import {
-  brushGizmo, caps, choice, colorPicker, confirmDialog, field, fields, filterToggles, iconPicture, library, numberField, opener, pixelButton, turnView,
+  brushGizmo, caps, choice, panelTabs, colorPicker, confirmDialog, field, fields, filterToggles, iconPicture, library, numberField, opener, pixelButton, turnView,
   section, swatchGrid, textField, toast, toggle, viewTools, workspace, type Option,
 } from '../../ui/components.ts';
 import { C, EDITOR_COLORS, S } from '../../ui/theme.ts';
@@ -31,7 +32,7 @@ import { holdUp, letGo, stood, swing, type Held } from '../../engine/character/h
 import { PALETTE, SKIN_KEYS, TRIPLE_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
 import { h01 } from '../../engine/world/faces.ts';
 import { roundBrush } from '../../shared/brush.ts';
-import { BODY_WINDOW, BUILDS, FACING_VIEWS, turnFacing, type Facing } from '../../engine/core/puppet.ts';
+import { BODY_WINDOW, BUILDS, FACING_VIEWS, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Item } from '../../engine/core/puppet.ts';
 import { HEAD_SHAPES, NOSES } from '../../engine/character/base.ts';
 
 setEditorColors(EDITOR_COLORS);
@@ -71,9 +72,9 @@ for (const raw of GAME_RAW) {
 }
 for (const raw of ENGINE_RAW) if (!edits[raw.name]) edits[raw.name] = { name: raw.name, palette: raw.atlas.meta.palette, colors: [{ hex: '#000000' }], images: {} };
 /** Sheets whose images their code reads at the size they have: never cropped. */
-const FIXED = new Set(['icons', 'textures', 'faces', 'reference']);
+const FIXED = new Set(['icons', 'textures', 'faces']);
 const PREFS = 'pixel-images-ui';
-let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; guides?: Record<string, Guides>; side?: 'assets' | 'figure'; figure?: { type?: Partial<BodyType>; skin?: PaletteKey; hair?: PaletteKey; clip?: string }; beside?: Beside | 'none' | null; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean }; room?: number; ghost?: boolean; figureOpen?: boolean; bones?: boolean } = {};
+let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; guides?: Record<string, Guides>; side?: 'assets' | 'figure'; figure?: { type?: Partial<BodyType>; skin?: PaletteKey; hair?: PaletteKey; clip?: string; cloth?: PaletteKey; length?: number }; beside?: Beside | 'none' | null; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean }; room?: number; ghost?: boolean; figureOpen?: boolean; bones?: boolean; right?: 'layers' | 'inspector'; hidden?: string[] } = {};
 try { prefs = JSON.parse(localStorage.getItem(PREFS) ?? '{}'); } catch { /* none */ }
 const keepPrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch { /* not kept */ } };
 /** Empty pixels kept round a sprite while it is painted, to paint into (the room the painter sets, 0 to 8); saving crops them off. */
@@ -89,11 +90,15 @@ function inBody(sheet: string, img: Img): Img | null {
   if (!rigged(sheet, img.name)) return null;
   const { x, y } = spriteAt(img), b = paintedBox(img), foot = footOf(img);
   if (b && (x + b.x0 < 0 || y + b.y0 < 0 || x + b.x1 >= BODY_WINDOW.w || y + b.y1 >= BODY_WINDOW.h)) return null;
-  // A rig piece round its paint, a cloth part (`thigh-on-thigh-slim-4`) round the body piece it lies on too, with the room;
-  // a garment in the whole window.
-  const on = sheet === CLOTHES ? sheet_(SPRITES).images[img.name.split('-on-')[1] ?? ''] : undefined, ob = on && paintedBox(on);
-  const boxes = b && (sheet === SPRITES || on) ? [{ x0: x + b.x0, y0: y + b.y0, x1: x + b.x1, y1: y + b.y1 }] : [];
-  if (on && ob) { const o = spriteAt(on); boxes.push({ x0: o.x + ob.x0, y0: o.y + ob.y0, x1: o.x + ob.x1, y1: o.y + ob.y1 }); }
+  // A rig piece round its paint; a cloth part (`trousers-thigh-slim-4`) round its whole garment in its view, every part of it and
+  // the body pieces they lie on, so all are painted in one frame; with the room. A garment in the whole window.
+  const part = sheet === CLOTHES ? partOf(img.name) : null;
+  const boxOf = (i: Img | undefined) => { const q = i && paintedBox(i), o = i && spriteAt(i); return q && o ? [{ x0: o.x + q.x0, y0: o.y + q.y0, x1: o.x + q.x1, y1: o.y + q.y1 }] : []; };
+  const boxes = b && (sheet === SPRITES || part) ? [{ x0: x + b.x0, y0: y + b.y0, x1: x + b.x1, y1: y + b.y1 }] : [];
+  if (part) for (const sib of PART_SETS[part.set]) for (const f of ['m', 'f'] as const) {
+    const name = partSibling(img.name, sib, f)!, other = partOf(name)!;
+    boxes.push(...boxOf(sheet_(CLOTHES).images[name]), ...boxOf(sheet_(SPRITES).images[other.body]));
+  }
   if (boxes.length) {
     const r = roomOf();
     const x0 = Math.max(0, Math.min(...boxes.map((q) => q.x0)) - r), y0 = Math.max(0, Math.min(...boxes.map((q) => q.y0)) - r);
@@ -175,7 +180,16 @@ function regrow(): void {
     if (lifted?.img === img) lifted = null;
   }
 }
-const changed = () => { regrow(); undo.commit(); render(); };
+/**
+ * Painting changes an image's pixels in place, and the drawing caches go by the image object (garments, rig pieces, swaps), so
+ * the edited image becomes a new object sharing its pixels before the preview draws it again.
+ */
+const renewed = (name: string) => { const e = edit(), i = e.images[name]; if (i) e.images[name] = { ...i }; };
+let previewSoon = 0;
+const painted = new Set<string>();
+/** The preview redrawn with a stroke's pixels while it is painted, at most once a frame. */
+const paintPreview = (name: string) => { painted.add(name); previewSoon ||= requestAnimationFrame(() => { previewSoon = 0; renewed(name); if (current()) preview(current()!); }); };
+const changed = () => { for (const n of painted.add(imageName)) renewed(n); painted.clear(); regrow(); undo.commit(); render(); };
 /**
  * Variants shown together, each grown with empty pixels to the same size round its pivot, the pivots at the same place: as far
  * left, right, up and down as the farthest of them reaches. Saving crops the room off again (regrow too, after each change).
@@ -194,7 +208,10 @@ function lineUp(imgs: Img[]): Img[] {
   const [l, t, r, b] = (['l', 't', 'r', 'b'] as const).map((k) => Math.max(...reach.map((e) => e[k])));
   return imgs.map((img, k) => {
     if (img.w === l + r && img.h === t + b && piv[k].x === l && piv[k].y === t) return img;
-    const grown = framed({ ...img, points: { ...img.points, foot: piv[k] } }, l + r, t + b, { x: l, y: t });
+    const moved = framed({ ...img, points: { ...img.points, foot: piv[k] } }, l + r, t + b, { x: l, y: t });
+    // A rig piece or cloth is placed by its data (pivotOf): its own foot point, if any, moves with it, and it gains none.
+    const { foot, ...rest } = moved.points, own = img.points.foot;
+    const grown = rigged(sheetName, img.name) ? { ...moved, points: own ? { ...rest, foot: { x: own.x + l - piv[k].x, y: own.y + t - piv[k].y } } : rest } : moved;
     for (const set of [edits[sheetName]?.images, engineImages[sheetName]]) if (set?.[img.name] === img) set[img.name] = grown;
     if (sel?.of === `${sheetName}/${img.name}`) Object.assign(sel, { x: sel.x + l - piv[k].x, y: sel.y + t - piv[k].y });
     if (lifted?.img === img) lifted = null;
@@ -269,15 +286,19 @@ function thumb(img: Img, scale: number, frame = 0): HTMLCanvasElement {
 }
 
 // Fit to the tile (52 px inside), at most S a pixel, like icons.
+/** A garment set's name in the library. */
+const SET_WORDS: Record<string, [string, string]> = { trousers: ['Trousers', 'Hose'] };
 const list = library({
   key: 'pixel-images',
   items: () => sheetNames().filter((s) => filter === 'all' || filter === s).flatMap((s) =>
     Object.values(shownOf(s)).filter((img) => !replaced(s, img.name)).sort((a, b) => (a.name < b.name ? -1 : 1)).filter((img, _, all) => !isMask(img.name) && listedAs(img.name, all.map((i) => i.name)) === img.name).map((img) => ({
       id: `${s}/${img.name}`, picture: (() => {
+        const set = s === CLOTHES ? partOf(img.name)?.set : undefined;
+        if (set) return setPicture(set);
         const t = FIXED.has(s) ? img : cropped(img); // as saved: without the margin to paint into
         return pictureOf(s, t, Math.max(1, Math.min(S, Math.floor(52 / Math.max(t.w, t.h)))));
       })(),
-      words: img.name, find: sheetWords(s), mark: img.from === 'game' && engineImages[s]?.[img.name] ? 'pencil' : undefined,
+      words: s === CLOTHES && SET_WORDS[partOf(img.name)?.set ?? ''] ? L(...SET_WORDS[partOf(img.name)!.set]) : img.name, find: sheetWords(s), mark: img.from === 'game' && engineImages[s]?.[img.name] ? 'pencil' : undefined,
     }))),
   selected: () => `${sheetName}/${listedAs(maskTwin(imageName, false), Object.keys(shownOf(sheetName)))}`,
   pick: (id) => {
@@ -320,25 +341,27 @@ const view = h('div', { class: 'imgview' },
   win,
   viewSlot);
 const inspector = h('div', { class: 'opts__body' });
+/** The right panel shows the open image's layers or the chosen tool's options. */
+const rightTabs = h('div', { class: 'imgview__tabs' });
 /** The left panel shows the assets, or the character the open sprite is seen on and who that is. */
 const sideTabs = h('div', { class: 'imgview__tabs' });
 const figurePanel = h('div', { class: 'imgview__side' });
 function showSide(): void {
   const on = prefs.side === 'figure' ? 'figure' : 'assets';
-  sideTabs.replaceChildren(choice(L('What the panel shows', 'Was das Feld zeigt'), [{ id: 'assets', icon: 'box', words: L('Assets', 'Bilder') }, { id: 'figure', icon: 'person', words: L('Preview on a character', 'Vorschau an einer Figur') }],
-    () => on, (id) => { prefs.side = id as 'assets' | 'figure'; keepPrefs(); showSide(); render(); }, 'buttons'));
+  sideTabs.replaceChildren(panelTabs(L('What the panel shows', 'Was das Feld zeigt'), [{ id: 'assets', icon: 'box', words: L('Assets', 'Bilder') }, { id: 'figure', icon: 'person', words: L('Preview on a character', 'Vorschau an einer Figur') }],
+    () => on, (id) => { prefs.side = id as 'assets' | 'figure'; keepPrefs(); showSide(); render(); }));
   list.style.display = on === 'assets' ? '' : 'none';
   figurePanel.style.display = on === 'figure' ? '' : 'none';
 }
 document.title = word('images');
-document.body.append(h('div', { class: 'shell' }, barSlot, workspace({ key: 'pixel-images', left: [sideTabs, list, figurePanel], centre: [view], right: [inspector], leftWidth: 290, rightWidth: 260 })));
+document.body.append(h('div', { class: 'shell' }, barSlot, workspace({ key: 'pixel-images', left: [sideTabs, list, figurePanel], centre: [view], right: [rightTabs, inspector], leftWidth: 290, rightWidth: 260 })));
 showSide();
 
 function renderBar(): void {
   const img = current();
   const mine = owner();
   name.set(img?.name ?? '', L('name', 'Name'));
-  const { bar } = topBar({
+  const { bar, undo: u, redo: r } = topBar({
     tool: 'images', title: word('images'), sidebar: true, inspector: true,
     about: [
       L('Every image of the game: icons, items, wear, faces and textures, and the pixels the props, walls and parts tools keep. Pick one on the left, paint its frames in the middle, set its colours, points and data on the right.',
@@ -380,6 +403,8 @@ function renderBar(): void {
     extra: mine ? pixelButton(L(`Back to ${word(mine)}`, `Zurück zu ${word(mine)}`), { icon: TOOLS.find((t) => t.id === mine)!.icon, words: word(mine), flat: true, lit: true }, () => { location.href = toolHref(mine); }) : undefined,
     relabel: render,
   });
+  u!.disabled = !undo.canUndo();
+  r!.disabled = !undo.canRedo();
   barSlot.replaceChildren(bar);
 }
 
@@ -545,7 +570,7 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
   const { canvas, ctx } = pixelCanvas(vw, img.h, cell);
   // Each pixel shows a 2×2 checker where it is empty, so an empty pixel reads as one.
   canvas.style.background = `repeating-conic-gradient(${C.track} 0 25%, ${C.paper} 0 50%) 0 0 / ${cell}px ${cell}px`;
-  const under = underlayOf(sheetName, img, shownOf(sheetName));
+  const under = underlayOf(sheetName, img, shownOf(sheetName), prefs.figure?.type?.frame ?? 'm', prefs.hidden);
   const grid = h('canvas', { width: String(vw * cell), height: String(img.h * cell), style: 'position:absolute;left:0;top:0;pointer-events:none' });
   const g = grid.getContext('2d')!;
   g.fillStyle = '#0000001a';
@@ -599,10 +624,12 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     for (const f of fs) g.fillRect((f * img.w - left + img.w / 2) * cell - 1, 0, 2, grid.height);
   }
   const underlay = () => {
-    if (under?.draw && prefs.under !== false) { ctx.globalAlpha = under.alpha ?? 0.3; for (const f of fs) under.draw(ctx, f * img.w - left, f); ctx.globalAlpha = 1; }
+    // With the body hidden, the other layers of the image still show.
+    const bare = prefs.under === false;
+    if (under?.draw && (!bare || under.layers)) { ctx.globalAlpha = under.alpha ?? 0.3; for (const f of fs) under.draw(ctx, f * img.w - left, f, bare); ctx.globalAlpha = 1; }
   };
   // A layered image's other layer, faded, where the game draws it: behind the body (1) or over it (0); -1 for none.
-  const other = layered(sheetName, img) && fs.length === 1 ? 1 - fs[0] : -1;
+  const other = layered(sheetName, img) && fs.length === 1 && !prefs.hidden?.includes(fs[0] ? 'front' : 'behind') ? 1 - fs[0] : -1;
   const ghost = (f: number) => {
     ctx.globalAlpha = 0.4;
     for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
@@ -743,6 +770,7 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     from = last = p;
     base = target.px.slice();
     set(target, p);
+    paintPreview(target.name);
     img = target;
     redraw();
   });
@@ -780,6 +808,7 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     if (tool === 'draw') { for (const q of lineCells(last, p)) set(target, q); last = p; }
     else { target.px.set(base); for (const q of tool === 'line' ? lineCells(from, p) : boxCells(from, p, tool === 'ellipse')) set(target, q); }
     redraw();
+    paintPreview(target.name);
   });
   canvas.addEventListener('pointerup', (e) => {
     if (picking) {
@@ -795,7 +824,7 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
   });
   canvas.style.touchAction = 'none';
   wrap.append(canvas, grid, box);
-  return of === undefined ? wrap : h('div', { class: 'imgview__pane' }, wrap, h('div', { class: 'imgview__tag' }, of));
+  return of === undefined ? wrap : h('div', { class: 'imgview__pane' }, wrap, h('div', { class: 'imgview__tag', 'data-image': img.name }, of));
 }
 /** What can lie beside an image: its variants by weight, head shape or direction. */
 type Beside = 'weight' | 'types' | 'direction';
@@ -847,6 +876,18 @@ const MASK_TINT = '#e0332e';
 /** The layer painted, of a layered image. */
 let layer = 0;
 /** A picture of an image: a layered one's layers drawn together, behind first. */
+/** A garment set's tile: the whole garment as the standing body wears it (where it differs from the bare body), from the images as they are painted. */
+function setPicture(set: string): HTMLCanvasElement {
+  const item: Item = { name: set, slot: 'bottom', parts: { set, color: PART_KEY as PaletteKey } };
+  const draw = (items: Item[]) => drawBody({ ...typeLook(DEFAULT_TYPE), items }, poseAt(AUTHORED.idle, 0), 4, { face: 'neutral' }, 'idle', 0, { findCloth: (n) => shownOf(CLOTHES)[n], rig: true });
+  const bare = draw([]), worn = draw([item]), px: { x: number; y: number; hex: string }[] = [];
+  for (let y = 0; y < SPRITE_H; y++) for (let x = 0; x < SPRITE_W; x++) { const hex = worn.get(x, y); if (hex && hex !== bare.get(x, y)) px.push({ x, y, hex }); }
+  const x0 = Math.min(...px.map((p) => p.x)), y0 = Math.min(...px.map((p) => p.y)), w = Math.max(1, Math.max(...px.map((p) => p.x)) - x0 + 1), hh = Math.max(1, Math.max(...px.map((p) => p.y)) - y0 + 1);
+  const scale = Math.max(1, Math.min(S, Math.floor(52 / Math.max(w, hh))));
+  const c = Object.assign(document.createElement('canvas'), { width: w * scale, height: hh * scale }), g = c.getContext('2d')!;
+  for (const p of px) { g.fillStyle = p.hex; g.fillRect((p.x - x0) * scale, (p.y - y0) * scale, scale, scale); }
+  return c;
+}
 function pictureOf(sheet: string, img: Img, scale: number, frame = 0): HTMLCanvasElement {
   if (!layered(sheet, img)) return thumb(img, scale, frame);
   const c = thumb(img, scale, 1);
@@ -930,6 +971,9 @@ function isClip(v: string): boolean { return Object.keys(AUTHORED).some((k) => k
  * sprite shows once, not once per view and clip.
  */
 function listedAs(name: string, names: string[]): string {
+  // A cloth part: its set's first image, so a garment shows once.
+  const set = partOf(name)?.set;
+  if (set) return names.filter((n) => partOf(n)?.set === set).sort()[0] ?? name;
   const all = variants(name, names), own = name.split('-');
   const loose = [partWhere(name, all, isView), partWhere(name, all, isClip)].filter((i) => i !== undefined);
   const same = (n: string) => n.split('-').length === own.length && n.split('-').every((p, i) => loose.includes(i) || p === own[i]);
@@ -972,9 +1016,12 @@ const figureScale = () => (figurePanel.clientWidth >= (BODY_WINDOW.w - 4) * FIGU
 let figureShownAt = FIGURE_SCALE;
 new ResizeObserver(() => { if (figureScale() !== figureShownAt) showFigure(); }).observe(figurePanel);
 /** Who the character is, as chosen in the left panel's preview. */
-const figureOptions = (): FigureOptions => ({ type: { ...DEFAULT_TYPE, ...prefs.figure?.type }, skin: prefs.figure?.skin ?? 'skinB', hair: prefs.figure?.hair ?? 'hairBrown', clip: prefs.figure?.clip });
+const figureOptions = (): FigureOptions => ({ type: { ...DEFAULT_TYPE, ...prefs.figure?.type }, skin: prefs.figure?.skin ?? 'skinB', hair: prefs.figure?.hair ?? 'hairBrown', clip: prefs.figure?.clip, cloth: prefs.figure?.cloth, length: prefs.figure?.length, hidden: prefs.hidden });
 function setFigure(change: NonNullable<typeof prefs.figure>): void {
   prefs.figure = { ...prefs.figure, ...change, type: { ...prefs.figure?.type, ...change.type } };
+  // A waist painted for one frame follows to the other's.
+  const part = sheetName === CLOTHES ? partOf(imageName) : null, frame = change.type?.frame;
+  if (part && frame && /-[mf]-\d$/.test(imageName)) imageName = prefs.image = partSibling(imageName, part.part, frame)!;
   keepPrefs();
   render();
 }
@@ -986,6 +1033,12 @@ function figureControls(): Node[] {
   return [
     choice(L('Skin', 'Haut'), SKIN_KEYS.map((k) => ({ id: k, color: PALETTE[k].base })), () => o.skin, (k) => setFigure({ skin: k as PaletteKey }), 'colors'),
     choice(L('Hair colour', 'Haarfarbe'), HAIR_COLORS.map((k) => ({ id: k, color: PALETTE[k].base })), () => o.hair, (k) => setFigure({ hair: k as PaletteKey }), 'colors'),
+    // A garment set: worn in a colour of the character screen's, and as long as asked.
+    ...(sheetName === CLOTHES && partOf(imageName) ? [
+      choice(L('Garment colour', 'Kleiderfarbe'), [PART_KEY as PaletteKey, ...CLOTH_KEYS.filter((k) => k !== PART_KEY)].map((k) => ({ id: k, color: PALETTE[k].base })), () => o.cloth ?? PART_KEY, (k) => setFigure({ cloth: k as PaletteKey }), 'colors'),
+      fields(field({ words: L('Length', 'Länge') }, choice(L('Length', 'Länge'), [{ id: '0.3', words: L('Short', 'Kurz') }, { id: '0.6', words: L('Medium', 'Mittel') }, { id: '1', words: L('Long', 'Lang') }],
+        () => String(o.length ?? 1), (id) => setFigure({ length: Number(id) }), 'list'))),
+    ] : []),
     fields(
       field({ words: L('Gender', 'Geschlecht') }, choice(L('Gender', 'Geschlecht'), [{ id: 'm', icon: 'male' }, { id: 'f', icon: 'female' }], () => o.type.frame, (id) => setFigure({ type: { frame: id as 'm' | 'f' } }), 'buttons')),
       pick('build', L('Build', 'Statur'), BUILDS.map((b) => ({ id: b.id, words: ({ thin: L('Very slim', 'Sehr schlank'), slim: L('Slim', 'Schlank'), sturdy: L('Sturdy', 'Kräftig') } as Record<string, string>)[b.id] ?? b.label }))),
@@ -1029,6 +1082,8 @@ function figureCanvas(fig: Figure, facing: Facing, n: number, scale: number, get
  * (not a drag) opens the image painted for the facing shown.
  */
 const figureStage = h('div', { class: 'imgview__figure' });
+// The picture is redrawn every frame inside this; the arrows stay put, so a click on one is never cut off by a redraw.
+const figureHolder = h('div', { style: 'position:relative;line-height:0' });
 let figureFacing: { of: string; facing: Facing } | null = null;
 let showFigure = () => {};
 let figureOpens: string | undefined;
@@ -1121,6 +1176,8 @@ function preview(img: Img): void {
       const b = !held && f === fig.facing && fig.box?.(frame);
       const mark = b ? h('div', { style: `position:absolute;pointer-events:none;outline:1px solid ${C.ink};left:${(b.x + figureAt[0]) * k}px;top:${(b.y + figureAt[1]) * k}px;width:${b.w * k}px;height:${b.h * k}px` }) : '';
       figureOpens = name !== imageName ? name : undefined;
+      // The paint area of the view the character shows has its tag lit.
+      for (const t of document.querySelectorAll<HTMLElement>('.imgview__tag')) t.classList.toggle('imgview__tag--shown', t.dataset.image === name);
       canvas.style.cursor = figureOpens ? 'pointer' : 'ew-resize';
       canvas.title = L('Drag sideways to turn; click to paint the view shown', 'Seitwärts ziehen zum Drehen; klicken, um die gezeigte Ansicht zu malen');
       // The limbs' bones over the figure while the paint area shows the open image's.
@@ -1136,7 +1193,8 @@ function preview(img: Img): void {
           for (const [x, y] of [[b.x0, b.y0], [b.x1, b.y1]]) { g.beginPath(); g.arc(x * k, y * k, Math.max(1.5, k / 4), 0, 2 * Math.PI); g.fill(); }
         }
       }
-      figureStage.replaceChildren(h('div', { style: 'position:relative;line-height:0' }, canvas, over?.canvas ?? '', mark), ...figureArrows);
+      figureHolder.replaceChildren(canvas, over?.canvas ?? '', mark);
+      if (figureHolder.parentNode !== figureStage) figureStage.replaceChildren(figureHolder, ...figureArrows);
     };
     showFigure();
     // The character stays put; only its options below scroll.
@@ -1313,11 +1371,65 @@ function settingsOptions(img: Img): Node[] {
 }
 
 function renderInspector(img: Img): void {
-  const [, icon, en, de, key] = TOOL_LIST.find(([id]) => id === tool)!;
-  inspector.replaceChildren(
+  const [, icon, en, de, key] = TOOL_LIST.find(([id]) => id === tool)!, on = prefs.right ?? 'inspector';
+  rightTabs.replaceChildren(panelTabs(L('What the panel shows', 'Was das Feld zeigt'), [{ id: 'layers', icon: 'layers', words: L('Layers', 'Ebenen') }, { id: 'inspector', icon, words: L('Inspector', 'Inspektor') }],
+    () => on, (id) => { prefs.right = id as 'layers' | 'inspector'; keepPrefs(); renderInspector(img); }));
+  inspector.replaceChildren(...(on === 'layers' ? layerRows(img) : [
     h('div', { class: 'opts__head', title: `${L(en, de)} (${key})` }, iconPicture(icon), label(caps(L(en, de)), C.ink, S)),
     ...toolOptions(img),
-  );
+  ]));
+}
+/** The facings' names, by facing number, for the tags over the paint areas. */
+const VIEW_WORDS: [string, string][] = [['Front right', 'Vorne rechts'], ['Front left', 'Vorne links'], ['Back left', 'Hinten links'], ['Back right', 'Hinten rechts'], ['Front', 'Vorne'], ['Left', 'Links'], ['Back', 'Hinten'], ['Right', 'Rechts']];
+/** A layer's name in the layers list. */
+const LAYER_WORDS: Record<string, [string, string]> = { waist: ['Waist', 'Bund'], thigh: ['Thigh', 'Oberschenkel'], shin: ['Shin', 'Unterschenkel'], front: ['Front', 'Vorne'], behind: ['Behind', 'Hinten'] };
+/** A layer's name at length, where the short one leaves it unclear. */
+const LAYER_TITLES: Record<string, [string, string]> = { front: ['Over the head', 'Über dem Kopf'], behind: ['Behind the body', 'Hinter dem Körper'] };
+/**
+ * An image's layers, front first: a garment's parts (each its own image, in the view open; a waist in the figure's frame) or a
+ * hairstyle's two frames. None for other images.
+ */
+function layersOf(img: Img): { id: string; img: Img; frame: number; on: boolean }[] {
+  const part = sheetName === CLOTHES ? partOf(img.name) : null;
+  if (part) return PART_SETS[part.set].map((id) => ({ id, img: shownOf(sheetName)[partSibling(img.name, id, prefs.figure?.type?.frame ?? 'm')!], frame: 0, on: id === part.part })).filter((l) => l.img);
+  return layered(sheetName, img) ? ['front', 'behind'].map((id, frame) => ({ id, img, frame, on: frame === layer })) : [];
+}
+/** Paints into an image's n-th layer (keys 1, 2, 3…): opens that part, or that frame of a hairstyle. */
+function pickLayer(n: number): boolean {
+  const l = current() && layersOf(current()!)[n];
+  if (!l) return false;
+  imageName = prefs.image = l.img.name;
+  layer = l.frame;
+  keepPrefs();
+  render();
+  return true;
+}
+/**
+ * The layers list: each layer's eye (shown on the canvas and the character, or not), name and picture, the one painted lit; the
+ * body under them last. An image without layers lists only what it is drawn over (and its guides), where it has that.
+ */
+function layerRows(img: Img): Node[] {
+  const ls = layersOf(img), hidden = new Set(prefs.hidden ?? []);
+  const under = !ls.length && underlayOf(sheetName, img, shownOf(sheetName), prefs.figure?.type?.frame ?? 'm', prefs.hidden);
+  if (!ls.length && !under) return [words(L('This image has no layers', 'Dieses Bild hat keine Ebenen'))];
+  const show = (id: string) => (on: boolean) => { prefs.hidden = on ? [...hidden].filter((x) => x !== id) : [...hidden, id]; keepPrefs(); render(); };
+  // An eye as a bare icon, open or closed, that shows or hides its layer.
+  const eye = (title: string, on: boolean, set: (on: boolean) => void) =>
+    Object.assign(h('button', { class: 'imgview__eye', title, 'aria-label': title, 'aria-pressed': String(on) }, iconPicture(on ? 'eye' : 'eyeClosed')), { onclick: (e: MouseEvent) => { e.stopPropagation(); set(!on); } });
+  return [h('div', { class: 'imgview__layers' },
+    ...ls.map((l, i) => {
+      const t = cropped(l.img), pic = thumb(t, Math.max(1, Math.floor(30 / Math.max(t.w, t.h))), l.frame);
+      const name = `${i + 1} ${L(...(LAYER_WORDS[l.id] ?? [l.id, l.id]))}`;
+      // The whole row picks the layer, lit while it is the one painted; the eye only shows or hides it.
+      const row = h('div', { class: `imgview__layer${l.on ? ' imgview__layer--on' : ''}`, role: 'button', tabindex: '0', 'aria-pressed': String(l.on), title: LAYER_TITLES[l.id] ? L(...LAYER_TITLES[l.id]) : name },
+        eye(L(`Show ${name}`, `${name} zeigen`), !hidden.has(l.id), show(l.id)),
+        h('div', { style: 'width:30px;height:30px;flex-shrink:0;display:flex;align-items:center;justify-content:center' }, pic),
+        words(name));
+      return Object.assign(row, { onclick: () => pickLayer(i), onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickLayer(i); } } });
+    }),
+    h('div', { class: 'imgview__layer imgview__layer--fixed' },
+      eye(L('Show what it is drawn over, and its guides', 'Zeigen, was darunter liegt, und Hilfslinien'), prefs.under !== false, (on) => { prefs.under = on; keepPrefs(); render(); }),
+      h('div', { style: 'width:30px;flex-shrink:0' }), words(ls.length ? L('Body', 'Körper') : L('Underneath', 'Darunter'))))];
 }
 
 /**
@@ -1488,7 +1600,10 @@ function render(): void {
     // One frame each (variants, or None): the paused preview's, else the first.
     const only = (i: Img) => (layered(sheetName, i) ? layer : oneFrame(all) ? (playing ? 0 : frame % i.frames) : undefined);
     // Variants are one size with their pivots in one place (lineUp), so a guide line runs straight through them all.
-    const shown = all.map((i) => ({ img: i, el: all.length > 1 ? canvasOf(i, cell, i.name, only(i)) : canvasOf(open, cell, undefined, only(open)) }));
+    // Directions of one image (`thigh-slim-0` … `-7`) are tagged by the view they show, others by name.
+    const stem = (n: string) => n.replace(/-[0-7]$/, ''), byView = all.every((i) => /-[0-7]$/.test(i.name) && stem(i.name) === stem(all[0].name));
+    const tagOf = (i: Img) => (byView ? L(...VIEW_WORDS[Number(i.name.slice(-1))]) : i.name);
+    const shown = all.map((i) => ({ img: i, el: all.length > 1 ? canvasOf(i, cell, tagOf(i), only(i)) : canvasOf(open, cell, undefined, only(open)) }));
     const el = (i: Img) => shown.find((p) => p.img === i)!.el;
     const panes = all.length < 2 ? shown[0].el : rows ? h('div', { class: 'imgview__strip imgview__strip--rows' }, ...grid.map((g) => h('div', { class: 'imgview__row' }, ...g.map(el))))
       : h('div', { class: 'imgview__strip' }, ...shown.map((p) => p.el));
@@ -1503,12 +1618,10 @@ function render(): void {
   toolSlot.replaceChildren(...TOOL_LIST.map(([id, icon, en, de, key]) => pixelButton(`${L(en, de)} (${key})`, { icon, flat: true, pressed: tool === id }, () => { tool = id; render(); })));
   previewing = undefined;
   preview(img);
-  const under = underlayOf(sheetName, img, shownOf(sheetName));
   viewSlot.replaceChildren(viewTools(
     toggle(L('Grid', 'Raster'), { icon: 'grid' }, prefs.grid !== false, (on) => { prefs.grid = on; keepPrefs(); render(); }),
     toggle(L('Mark the pointer\'s spot in its row and column', 'Die Stelle des Zeigers in Zeile und Spalte markieren'), { icon: 'pointer' }, prefs.ghost !== false, (on) => { prefs.ghost = on; keepPrefs(); render(); }),
     toggle(L('Preview repeated, as a texture', 'Vorschau wiederholt, als Textur'), { icon: 'wall' }, !!prefs.tiled, (on) => { prefs.tiled = on; keepPrefs(); render(); }),
-    layered(sheetName, img) && toggle(L('Paint what hangs behind the body', 'Malen, was hinter dem Körper hängt'), { icon: 'lower' }, layer === 1, (on) => { layer = on ? 1 : 0; render(); }),
     sheetName === SPRITES && isLimb(img.name) && toggle(L('Mask: paint or erase which pixels lie behind the body', 'Maske: malen oder löschen, welche Pixel hinter dem Körper liegen'), { icon: 'lower' }, isMask(img.name),
       (on) => { imageName = prefs.image = maskTwin(img.name, on); keepPrefs(); render(); }),
     besideTools(img),
@@ -1516,7 +1629,6 @@ function render(): void {
       numberField({ words: L('Room', 'Rand') }, roomOf(), (v) => { prefs.room = v; keepPrefs(); sel = lifted = null; makeRoom(); render(); }, { min: 0, max: 8, width: 34 })),
     compareTools(img),
     !!bonesOf(sheetName, img) && toggle(L("The limb's joints and bones", 'Gelenke und Knochen der Gliedmaße'), { icon: 'body' }, prefs.bones !== false, (on) => { prefs.bones = on; keepPrefs(); render(); }),
-    !!under && toggle(L('What it is drawn over, and its guides', 'Was darunter liegt, und Hilfslinien'), { icon: 'layers' }, prefs.under !== false, (on) => { prefs.under = on; keepPrefs(); render(); }),
   ));
 }
 addEventListener('keyup', (e) => { if (e.key === '\\' && flipped) { flipped = false; renderCanvas(); } });
@@ -1534,6 +1646,7 @@ addEventListener('keydown', (e) => {
   if (t) { tool = t[0]; render(); }
   else if (k === 'e') pickInk(null);
   else if (k === 'm') { prefs.mirror = !prefs.mirror; keepPrefs(); render(); }
+  else if (/^[1-9]$/.test(e.key) && pickLayer(Number(e.key) - 1)) return;
   else if (e.key === '[') stepTone(-1);
   else if (e.key === ']') stepTone(1);
   else if (e.key === ',') stepFrame(-1);

@@ -192,6 +192,8 @@ export interface LimbOptions {
   root?: { exact: V; whole: V };
   /** The piece a far limb is shifted by (see laidPiece), where it is not the one laid: a garment's goes by the body's. */
   like?: (id: string) => Img | undefined;
+  /** Colours that win where pieces overlap (cloth pasted on a piece, so a trouser leg covers the foot). */
+  over?: Set<string>;
 }
 /**
  * A limb's pieces on a frame's joints `cur` (shoulder, elbow, wrist or hip, knee, ankle; rig pixels), each from its painted rest
@@ -222,12 +224,12 @@ export function laidLimb(find: (id: string) => Img | undefined, kind: 'arm' | 'l
   // The bones joined: each starts where the one above it ends (the hand's or foot's at the end of the forearm's or shin's).
   o.bones?.forEach((b, k, all) => { if (k) b[0] = all[k - 1][1]; });
   // Where pieces overlap: the colour of the last whose inside the pixel is.
-  const sets = [...out.values()].map((px) => new Map(px.map((p) => [`${p.x},${p.y}`, p])));
+  const sets = [...out.values()].map((px) => new Map(px.map((p) => [`${p.x},${p.y}`, p]))), over = o.over;
   const inside = (m: Map<string, Px>, x: number, y: number) => [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => m.has(`${x + dx},${y + dy}`));
   for (const [i, m] of sets.entries()) for (const [key, p] of m) {
     const all = sets.filter((o) => o.has(key));
     if (all.length < 2) continue;
-    const win = [...all].reverse().find((o) => inside(o, p.x, p.y));
+    const win = all.find((m) => over?.has(m.get(key)!.hex)) ?? [...all].reverse().find((m) => inside(m, p.x, p.y));
     if (win && win !== m) sets[i].get(key)!.hex = win.get(key)!.hex;
   }
   return out;

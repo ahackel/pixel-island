@@ -12,7 +12,6 @@ import { PALETTE, PALETTE_KEYS, SKIN_KEYS, type PaletteKey, type Tone } from '..
 import { BODY_WINDOW as B, BUILDS, drawCharacter, PART_COLORS, FACING_NAMES, FACING_VIEWS, SPRITE_W, type Facing, type Pose } from '../../engine/core/puppet.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { HEAD_SHAPES, NOSES } from '../../engine/character/base.ts';
-import { referenceFrame } from '../images/underlay.ts';
 import { clipPoses, DEFAULT_TYPE, paintedPlace, rigOf, saveRig, shows, faceStamp, GROUPS, mirrored, noseColour, withoutNose, RAMPS, spriteName as nameOf, SPRITES, hasGroup, piecesOf, typeKey, typeLook, typeShape, type BodyType, type Group, type Piece } from '../../engine/character/body-sprites.ts';
 import { bakeRig, cropSprite, cutLimb, deriveSprite, spritesOn } from '../../engine/character/body-bake.ts';
 import { drawMeshBody, FACING_ANGLE, meshFaces, meshShading } from '../../engine/character/mesh-body.ts';
@@ -31,9 +30,9 @@ type Generator = 'primitives' | 'mesh';
 /** `angle`: where the viewer stands round the body, in degrees (mesh-body.ts); the primitives and the puppet take the nearest facing. */
 /** `template`: how strongly the mesh itself shows over its pixels, 0 not at all. */
 /** `face`: the mood whose face the mesh and the puppet wear, '' for none. `sprites`: the part groups drawn from their painted sprites. */
-interface Prefs { part: string; advanced: boolean; clip: string; generator: Generator; angle: number; template: number; reference: number; puppet: number; type: BodyType; face: string; spin: boolean; smooth: boolean; shape: BodyShape; colour: Colour; skin: PaletteKey; compare: boolean; play: boolean; zoom: number; sprites: string[] }
+interface Prefs { part: string; advanced: boolean; clip: string; generator: Generator; angle: number; template: number; puppet: number; type: BodyType; face: string; spin: boolean; smooth: boolean; shape: BodyShape; colour: Colour; skin: PaletteKey; compare: boolean; play: boolean; zoom: number; sprites: string[] }
 const PREFS_KEY = 'pixel-body-tool';
-const prefs: Prefs = { part: 'head', advanced: false, clip: 'walk', generator: 'mesh', angle: 45, template: 0.5, reference: 0, puppet: 0, type: { ...DEFAULT_TYPE }, face: 'neutral', spin: false, smooth: true, shape: structuredClone(DEFAULT_SHAPE), colour: 'grey', skin: 'skinB', compare: true, play: true, zoom: 6, sprites: [], ...readLocal<Partial<Prefs>>(PREFS_KEY, {}) };
+const prefs: Prefs = { part: 'head', advanced: false, clip: 'walk', generator: 'mesh', angle: 45, template: 0.5, puppet: 0, type: { ...DEFAULT_TYPE }, face: 'neutral', spin: false, smooth: true, shape: structuredClone(DEFAULT_SHAPE), colour: 'grey', skin: 'skinB', compare: true, play: true, zoom: 6, sprites: [], ...readLocal<Partial<Prefs>>(PREFS_KEY, {}) };
 // A head shape since removed is round again.
 if (!(HEAD_SHAPES as readonly string[]).includes(prefs.type.head)) prefs.type.head = 'round';
 // Saved shapes from before a field was added take it from the default, one level down too.
@@ -94,7 +93,7 @@ function change(edit: (s: BodyShape) => void): void {
 const GREY: Record<Tone, string> = { shade: '#4d4d4d', base: '#8c8c8c', light: '#cfcfcf' };
 // A colour of its own per part, in the same three tones, to see where one part ends and the next begins.
 const PART_KEYS = BODY_PARTS.map((_, i) => PALETTE_KEYS[(i * 5 + 4) % PALETTE_KEYS.length]);
-// Hair in the reference's near-black brown: no palette triple has it, so it is built from three palette colours.
+// Hair in a near-black brown: no palette triple has it, so it is built from three palette colours.
 const WORN: Partial<Record<BodyPart, Record<Tone, string>>> = { shirt: PALETTE.white, shorts: PALETTE.blue, hair: { shade: PALETTE.black.base, base: PALETTE.hairBlack.base, light: PALETTE.brown.base } };
 function colourOf(p: BodyPicture, x: number, y: number): string | null {
   const tone = toneAt(p, x, y);
@@ -180,13 +179,6 @@ function drawFigures(): void {
   const pose = AUTHORED[prefs.clip].frames[whole];
   const p = body(prefs.clip, whole, facing(), undefined, prefs.angle);
   paint(ctx, (x, y) => colourOf(p, x, y), 0, 0);
-  // The reference turnaround over the figure, in the facing nearest the angle, to compare against.
-  const ref = prefs.reference > 0 ? referenceFrame(facing()) : null;
-  if (ref) {
-    ctx.globalAlpha = prefs.reference;
-    paint(ctx, (x, y) => ref(x - B.x, y - B.y), 0, 0);
-    ctx.globalAlpha = 1;
-  }
   const s = drawCharacter(ruleLook(), pose, facing(), { face: prefs.face || undefined });
   // The puppet over the figure too, to see where they differ.
   if (prefs.compare && prefs.puppet > 0) {
@@ -585,8 +577,6 @@ function panel(): Node[] {
             () => prefs.face, (id) => { prefs.face = id; savePrefs(); cache = new Map(); dirty = sheetDirty = true; }, 'list')),
           field({ words: L('Template', 'Vorlage') }, slider(L('How strongly the mesh itself shows over its pixels', 'Wie stark das Netz selbst über seinen Pixeln zu sehen ist'), prefs.template,
             (v) => { prefs.template = v; savePrefs(); dirty = true; }, 60, (v) => `${Math.round(v * 100)}%`)),
-          ...(referenceFrame(4) ? [field({ words: L('Reference', 'Referenz') }, slider(L('How strongly the reference turnaround shows over the figure, in the facing nearest the angle', 'Wie stark die Referenz über der Figur zu sehen ist, in der Richtung nächst dem Winkel'), prefs.reference,
-            (v) => { prefs.reference = v; savePrefs(); dirty = true; }, 60, (v) => `${Math.round(v * 100)}%`))] : []),
           ...(prefs.compare ? [field({ words: L('Puppet', 'Puppe') }, slider(L('How strongly the puppet\'s rule body shows over the figure, in the facing nearest the angle', 'Wie stark der Regelkörper der Puppe über der Figur zu sehen ist, in der Richtung nächst dem Winkel'), prefs.puppet,
             (v) => { prefs.puppet = v; savePrefs(); dirty = true; }, 60, (v) => `${Math.round(v * 100)}%`))] : []),
           num(L('Spread', 'Abstand'), L('How far apart shoulders and hips are, of the puppet\'s spacing', 'Wie weit Schultern und Hüften auseinander sind, vom Abstand der Puppe'), prefs.shape.spread, 0.5, 1.2, (n, v) => (n.spread = v), 0.05),

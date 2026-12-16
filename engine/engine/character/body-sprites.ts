@@ -6,9 +6,9 @@ import { readContent, saveContent, writeContent } from '../core/content.ts';
 import { BODY_WINDOW as B, BUILDS, drawCharacter, FACING_VIEWS, lying, mirroredPose, project, HEAD_FRAME, LIMB_CELLS, TORSO_FRAME, PART_COLORS, SLOTS, SPRITE_H, SPRITE_W, type DrawOptions, type Facing, type Item, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
 import { AUTHORED, STAND } from '../core/poses.ts';
 import { DEFAULT_FACE, facesFor, headFor, viewsFor, type HeadShape, type NOSES } from './base.ts';
-import { BLACK, darker, hexOf, PALETTE, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
+import { BLACK, darker, hexOf, PALETTE, TRIPLE_KEYS, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
 import { BODY_PARTS, type BodyPart, type BodyPicture, type BodyShape } from './primitives.ts';
-import { blankOwners, clothName, cutCloth, dressedImg, fromClothes, swappedImg, type Owners } from './garments.ts';
+import { blankOwners, CLOTH_TAG, clothName, cutCloth, dressedImg, fromClothes, swappedImg, type Owners } from './garments.ts';
 import { facingOn, laid, laidImage, laidLimb, paintedSide, RIG_PIECES, scale2x, TURN_STEP, rigPieceName, rigPieceOf, wrapAngle, type Px } from './bone-rig.ts';
 
 /** A puppet's body type: build, frame, head shape and nose. The body workshop paints a sprite set per type. */
@@ -288,7 +288,9 @@ export function spriteTopLeft(p: Piece, img: Img, t: BodyType, clip: string, n: 
 }
 
 /** What a sprite pixel says: a stored ramp colour reads back as its part and tone, any other colour is kept as it is. */
-export function readPixel(hex: string, skin: number): { tone: number; part: number; colour: string | null } {
+export function readPixel(hex: string, skin: number): { tone: number; part: number; colour: string | null; cloth?: boolean } {
+  // A cloth part pasted on the piece (garments.ts CLOTH_TAG): its colour as it is, whatever the body's own colours mean.
+  if (hex.length === 9) return { tone: 2, part: skin, colour: hex.slice(0, 7).toLowerCase(), cloth: true };
   const r = READ.get(hex.toLowerCase());
   return r ? { tone: r.tone, part: r.m === 'skin' ? skin : BODY_PARTS.indexOf(r.m as BodyPart), colour: null } : { tone: 2, part: skin, colour: hex.toLowerCase() };
 }
@@ -351,6 +353,21 @@ export const COVERS: Record<string, string[]> = {
   arm: [PART_COLORS.workArm, PART_COLORS.freeArm, PART_COLORS.behind], leg: [PART_COLORS.legs],
 };
 const TONE_NAMES = [null, 'shade', 'base', 'light'] as const;
+const farTones = new Map<string, string>();
+for (const t of ['light', 'base', 'shade'] as const) for (const k of TRIPLE_KEYS) farTones.set(PALETTE[k][t].toLowerCase(), PALETTE[k][t === 'light' ? 'base' : 'shade']);
+farTones.set(BLACK, BLACK);
+/** A colour's tones one down its own ramp, its shade kept: what a far limb shows of it. */
+const rampDown = (k: PaletteKey, into = new Map<string, string>()) => {
+  const { light, base, shade } = PALETTE[k];
+  into.set(shade.toLowerCase(), shade).set(base.toLowerCase(), shade);
+  if (light !== base) into.set(light.toLowerCase(), base);
+  return into;
+};
+/**
+ * A colour on the far limb: a tone down its ramp as the body's skin is, a shade (and the outline) kept as it is. A hex several
+ * colours share (one's shade, another's base) goes by the colours worn (`worn`), then by the palette's first.
+ */
+const farTone = (hex: string, worn?: Map<string, string>): string => worn?.get(hex.toLowerCase()) ?? farTones.get(hex.toLowerCase()) ?? darker(hex);
 
 /** A nose's colour: the skin's tone warmed towards the blush, as the puppet warms its nose and ears. */
 export const noseColour = (skin: PaletteKey, tone: Tone): string => hexOf({ key: skin, shade: tone === 'shade', light: tone === 'light', flush: true });
@@ -507,6 +524,9 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   const parted = rig && t ? [...look.items].filter((i) => i.parts).sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot)) : [];
   const dressedFind = (name: string) => (parted.length ? dressedImg(find(name), name, parted, findCloth) : find(name));
   if (parted.length) look = { ...look, items: look.items.filter((i) => !i.parts) };
+  const clothHex = new Set(parted.flatMap((i) => (['light', 'base', 'shade'] as const).map((k) => PALETTE[i.parts!.color][k] + CLOTH_TAG)));
+  const wornTones = new Map<string, string>();
+  for (const i of parted) rampDown(i.parts!.color, wornTones);
   const worn = rig && t ? [...look.items].sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot))
     .flatMap((item) => { const pieces = clothPieces(item, t, view, find, findCloth); return pieces ? [{ item, pieces }] : []; }) : [];
   if (worn.length) look = { ...look, items: look.items.filter((i) => !worn.some((w) => w.item === i)) };
@@ -556,7 +576,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   let headDone = false, torsoDone = false, owner = '';
   /** Lays a sprite pixel of a piece at (X, Y), a tone darker where `far`. */
   const put = (p: Piece, X: number, Y: number, hex: string, skin: number, wear: ((x: number, y: number) => Cell | null) | null, far = false) => {
-    const px = readPixel(hex, skin), i = Y * SPRITE_W + X, under = px.colour ? UNDERWEAR[px.colour] : undefined;
+    const px = readPixel(hex, skin), i = Y * SPRITE_W + X, under = px.colour && !px.cloth ? UNDERWEAR[px.colour] : undefined;
     const dye = under && !pants && look.underwear && under;
     const cell = under && pants ? { ...pants, shade: under === 'shade' } : wear && !px.colour ? wear(X, Y) : null;
     const out = hp && p.anchor === 'head' ? hp : pic;
@@ -565,7 +585,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     if (owners && out === pic) { owners.top[i] = owner; owners.all[i].push(owner); if (p.id === 'torso') owners.torso[i] = 1; }
     out.tone[i] = far ? Math.max(1, px.tone - 1) : px.tone; out.part[i] = px.part;
     out.face![i] = cell ? hexOf({ ...cell, shade: cell.shade || px.tone === 1, light: !cell.shade && px.tone === 3 })
-      : dye ? PALETTE[look.underwear!][dye] : far && px.colour && px.colour !== BLACK ? darker(px.colour) : px.colour;
+      : dye ? PALETTE[look.underwear!][dye] : far && px.colour ? farTone(px.colour, wornTones) : px.colour;
   };
   // Per pixel, the worn garment (1 the lowest) whose torso piece lies there: a leg never covers a higher garment there (a top's
   // hem stays over the trousers' legs and the bare thigh).
@@ -578,7 +598,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     if (torso) onTorso[i] = rank;
     if (headDone) ahead[i] = 1;
     front[i] = torsoDone && p.side ? 1 : 0;
-    pic.tone[i] ||= 2; pic.part[i] = BODY_PARTS.indexOf('torso'); pic.face![i] = far && hex !== BLACK ? darker(hex) : hex;
+    pic.tone[i] ||= 2; pic.part[i] = BODY_PARTS.indexOf('torso'); pic.face![i] = far ? farTone(hex, wornTones) : hex;
   };
   // With the rig, every piece in the baked order, the limbs' from their rig pieces on the frame's joints.
   const torsoAt = frame.o.indexOf('t');
@@ -619,7 +639,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     const end = cur ? endTurn(kind, side, key as Limb, baked) : undefined, restOf = (s: 'L' | 'R') => idle?.j?.[`${kind}${s}`];
     const laidPx = {
       body: cur ? laidLimb((id) => dressedFind(rigPieceName(id, t.build, view)), kind, side, view, restOf, cur, {
-        end, ...(bones && { bones: (bones[key as Limb] = []) }), ...(root && { root }),
+        end, ...(bones && { bones: (bones[key as Limb] = []) }), ...(root && { root }), over: clothHex,
       }) : new Map<string, Px[]>(),
       // Garment pieces on the same bones from the same rest.
       cloth: cur ? worn.map((w) => laidLimb((id) => w.pieces.get(id), kind, side, view, restOf, cur, { end, ...(root && { root }), like: (id) => find(rigPieceName(id, t.build, view)) })) : [],

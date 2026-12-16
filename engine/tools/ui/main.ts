@@ -1,7 +1,7 @@
 // The component overview: every pixel component of engine/ui once, on the page's plain ground, under its name. A component
 // is defined in ui/components.ts and nowhere else; a new one shows up here or it does not exist yet.
 import { drawRows, label, speechBubble } from '../../shared/pixel-ui.ts';
-import { brushGizmo, sidebarButton, bar, box, nameList, choice, filterToggles, colorField, colorPicker, confirmDialog, library, swatchGrid, formDialog, previewFrame, tileGrid, toast, toggle, dialog, field, fields, header, hud, numberField, iconPicture, menu, searchField, sidePanel, turnView, viewTools, workspace, panelPicture, pixelButton, rangeSlider, section, slider, slot, swatch, textField, type Option } from '../../ui/components.ts';
+import { brushGizmo, panelTabs, sidebarButton, bar, box, nameList, choice, filterToggles, colorField, colorPicker, confirmDialog, library, swatchGrid, formDialog, previewFrame, tileGrid, toast, toggle, dialog, field, fields, header, hud, numberField, iconPicture, menu, searchField, sidePanel, turnView, viewTools, workspace, panelPicture, pixelButton, rangeSlider, section, slider, slot, swatch, textField, type Option } from '../../ui/components.ts';
 import { iconRows } from '../../ui/icons.ts';
 import { TOOLS, toolHref } from '../../shared/tools.ts';
 import { uiPage } from '../../ui/page.ts';
@@ -10,6 +10,8 @@ import { C, PAINT, S } from '../../ui/theme.ts';
 const main = uiPage('ui');
 const noop = () => {};
 const div = (css: string) => Object.assign(document.createElement('div'), { style: css });
+/** A component shown at the top of a strip of panel, as panel tabs sit. */
+const onPanel = (n: Node) => { const d = div(`min-width:200px;width:max-content;padding:8px 8px 24px;background:${C.panel}`); d.append(n); return d; };
 
 // Demo state.
 let value = 0.4;
@@ -76,6 +78,8 @@ const COMPONENTS: [string, (() => HTMLElement)[]][] = [
   ['name list', [() => { let on = ['gate']; const names = ['gate', 'well', 'tree1', 'tree2', 'stone1', 'stone2', 'stone3', 'house', 'bridge', 'pond', 'tower']; const list = nameList({ label: 'Markers', icon: 'pin', names: () => names, selected: () => on, pick: (picked) => { on = picked; list.redraw(); }, rename: (from, to) => { names[names.indexOf(from)] = to; on = on.map((n) => (n === from ? to : n)); } }); return Object.assign(list, { style: 'width: 200px; height: 200px' }); }]],
   ['search field', [() => Object.assign(searchField('Search', noop), { style: 'width: 200px; display: block' })]],
   ['library', [() => { const { panel, body } = sidePanel('left', 'pixel-ui-library', 220); panel.style.height = '240px'; const shelf = library({ key: 'pixel-ui-library', items: () => icons.map((o) => ({ id: o.id, icon: o.icon, words: o.id })), selected: () => picked.shelf, pick: (id) => { picked.shelf = id; shelf.redraw(); } }); body.append(shelf); return panel; }]],
+  ['panel tabs', [() => onPanel(panelTabs('Panel', [{ id: 'a', icon: 'box', words: 'Assets' }, { id: 'b', icon: 'person', words: 'Preview' }], () => 'a', noop)),
+    () => onPanel(panelTabs('Panel', [{ id: 'a', words: 'Layers' }, { id: 'b', words: 'Inspector' }], () => 'b', noop))]],
   ['side panel button', [() => sidebarButton('Side panel'), () => sidebarButton('Inspector', 'right')]],
   ['side panel', [() => { const { panel, body } = sidePanel('left', 'pixel-ui-demo', 150); panel.style.height = '120px'; body.append(searchField('Search', noop)); return panel; }]],
   ['workspace', [() => Object.assign(workspace({ key: 'pixel-ui-workspace', left: [searchField('Search', noop)], centre: [panelPicture(30, 20)], right: [pixelButton('Button', { icon: 'sun' }, noop)], leftWidth: 120, rightWidth: 90 }), { style: 'height: 140px; width: 420px' })]],

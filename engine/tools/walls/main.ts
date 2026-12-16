@@ -20,7 +20,7 @@ import { blankGrid, toArt } from '../../engine/core/stamp.ts';
 import { editPixels } from '../images/link.ts';
 import { download, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
 import { h, history, nameTag, savePicture, snapButton, topBar, undoKeys, word } from '../../shared/shell.ts';
-import { choice, library, numberField, pixelButton, toggle, viewTools, type Library, type Option, confirmDialog, workspace } from '../../ui/components.ts';
+import { choice, library, panelTabs, numberField, pixelButton, toggle, viewTools, type Library, type Option, confirmDialog, workspace } from '../../ui/components.ts';
 import { currentLang } from '../../shared/lang.ts';
 
 const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
@@ -238,7 +238,7 @@ function render(): void {
     pixelButton(L('Zoom in', 'Vergrößern'), { icon: 'zoomin' }, () => zoom(1)),
     pixelButton(L('Zoom out', 'Verkleinern'), { icon: 'zoomout' }, () => zoom(-1)),
     toggle(L('Thatch roof on the hut', 'Strohdach auf der Hütte'), { icon: 'roof' }, prefs.roof, (on) => { prefs.roof = on; savePrefs(); benchDirty = true; render(); }));
-  tabSlot.replaceChildren(choice(L('Sections', 'Bereiche'), TABS, () => prefs.tab, (id) => { prefs.tab = id as Tab; savePrefs(); render(); }, 'buttons'));
+  tabSlot.replaceChildren(panelTabs(L('Sections', 'Bereiche'), TABS, () => prefs.tab, (id) => { prefs.tab = id as Tab; savePrefs(); render(); }));
   const scroll = panel.scrollTop;
   panel.replaceChildren(...panelFor(prefs.tab));
   panel.scrollTop = scroll;

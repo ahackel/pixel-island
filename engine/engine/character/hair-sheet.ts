@@ -1,4 +1,4 @@
-// Hairstyles painted by hand: the `hair` sheet (images/hair.png), painted in grey and drawn in a character's hair colour.
+// Hairstyles painted by hand: the `hair` sheet (images/hair.png), painted in neutral grey and drawn in a character's hair colour.
 // An image `hair-<name>-<view>` per drawn view (0, 3, 4, 6, 7) for the round head (another head shape's is refitted from it,
 // base.ts headItemFor), each the head frame's size
 // (puppet.ts HEAD_FRAME) round its pivot, the head's anchor (HEAD_FRAME ax, ay), so it lies on the head as the puppet lays hair.
@@ -14,7 +14,7 @@ import { HEAD_FRAME, type Item, type Stamp } from '../core/puppet.ts';
 /** The painted hairstyles: the `hair` sheet. */
 export const HAIR = sheet('hair', hairSheet);
 /** The colour hair is painted in, which a character's hair colour takes the place of. */
-export const HAIR_KEY: PaletteKey = 'grey';
+export const HAIR_KEY: PaletteKey = 'neutral';
 /** The drawn views an item keeps its own stamps for, by the view's number. */
 export const HAIR_VIEWS = { 4: 'S', 6: 'N', 7: 'E' } as const;
 

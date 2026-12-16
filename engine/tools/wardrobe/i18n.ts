@@ -367,8 +367,8 @@ const deItems: Record<string, string> = {
   'recipe-beard-0': 'Schiff|brüchigen|bart',
   'recipe-beard-1': 'Langer Zottel|bart',
   'recipe-beard-2': 'Wilder Rausche|bart',
-  'recipe-bottoms-0': 'Lange marineblaue Hose',
-  'recipe-bottoms-1': 'Hoch|gekrempelte hellbraune Hose',
+  'recipe-bottoms-0': 'Lange Hose',
+  'recipe-bottoms-1': 'Hoch|gekrempelte Hose',
   'recipe-bottoms-3': 'Gestreifter Wickel|rock',
   'recipe-bottoms-5': 'Creme|farbener Slip',
   'recipe-everyday-hats-0': 'Matrosen|mütze',
@@ -413,7 +413,8 @@ const deItems: Record<string, string> = {
 };
 
 const STRINGS: Record<Lang, Record<Key, string>> = { en, de };
-const ITEMS: Record<Lang, Record<string, string>> = { en: {}, de: deItems };
+// English names over the model's (data/): trousers whose colour is chosen, not part of the name.
+const ITEMS: Record<Lang, Record<string, string>> = { en: { 'recipe-bottoms-0': 'Long trousers', 'recipe-bottoms-1': 'Rolled-up trousers' }, de: deItems };
 /** The text for a key in the current language. `{name}` placeholders are filled from `values`. */
 export function t(key: Key, values: Record<string, string | number> = {}): string {
   return fill(STRINGS[currentLang()][key] ?? en[key] ?? key, values);

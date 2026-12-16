@@ -1,28 +1,27 @@
 // What the image editor shows faintly under an image while it is painted (an onion skin), and lines to help: for wardrobe
 // items the bare body standing, front and back; for faces the head of the view; for props and walls the rule-drawn picture
 // they were frozen from (and a wall's foot and height); for parts the layer as the rules made it.
-import { footOf, framed, picture, sheet, type Img, type Rect } from '../../engine/core/images.ts';
+import { footOf, framed, picture, type Img, type Rect } from '../../engine/core/images.ts';
 import { BODY_WINDOW, drawCharacter, FACING_VIEWS, HEAD_FRAME, SPRITE_H, SPRITE_W, type Facing, type Item, type Look } from '../../engine/core/puppet.ts';
 
 import { heldFrame, type Held } from '../../engine/character/held.ts';
 import { bakedAt, DEFAULT_TYPE, drawBody, rigBodies, upright, type Baked, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType, type Limb } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, poseAt, STAND } from '../../engine/core/poses.ts';
-import { baseLook, FACE_REGIONS, HEAD_SHAPES, headItemFor, headRows, viewsFor, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
-import { hexOf, PALETTE, type Cell, type PaletteKey } from '../../engine/core/palette.ts';
+import { baseLook, FACE_REGIONS, HEAD_SHAPES, headItemFor, headRows, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
+import { hexOf, PALETTE, type PaletteKey } from '../../engine/core/palette.ts';
 import { artImages } from '../../engine/core/content.ts';
-import { cellForHex, freeze, gridsOf, type Art, type Grid } from '../../engine/core/stamp.ts';
+import { freeze, gridsOf, type Art, type Grid } from '../../engine/core/stamp.ts';
 import { generatedViews, propKind, PROPS_FILE } from '../../engine/world/prop.ts';
 import { edgeKindOf, wallKinds, WALLS_FILE } from '../../engine/world/building/walls.ts';
 import { freezeWall } from '../../engine/world/building/pieces/painted-wall.ts';
 import { LEVEL_PX } from '../../engine/world/terrain.ts';
 import { CATALOG, entryById } from '../../engine/character/catalog.ts';
-import { CLOTHES, clothName, PART_KEY } from '../../engine/character/garments.ts';
+import { CLOTHES, clothName, PART_KEY, PART_SETS, partOf, partSibling } from '../../engine/character/garments.ts';
 import { hairOf } from '../../engine/character/hair-sheet.ts';
 import { compileSprite } from '../../engine/character/items.ts';
 import { spriteInput } from '../../engine/character/wear-sheet.ts';
-import { copyItem } from '../../engine/character/parts.ts';
 import { paintedSide, pieceBone, restIn, RIG_PIECES } from '../../engine/character/bone-rig.ts';
-import { bodyEntries, withBody } from '../../engine/character/body.ts';
+import { bodyEntries } from '../../engine/character/body.ts';
 import { layersOf, PARTS_FILE } from '../../engine/character/parts.ts';
 
 /** A line over the canvas, in image pixels of one frame. */
@@ -54,7 +53,7 @@ export function bonesOf(sheet: string, img: Img): ((frame: number) => Guide[]) |
 }
 
 /** The onion skin of a frame, drawn with its left edge at x (`alpha`: how strongly), and lines over every frame. */
-export interface Underlay { draw?: (ctx: CanvasRenderingContext2D, x: number, frame: number) => void; alpha?: number; guides?: Guide[] }
+export interface Underlay { draw?: (ctx: CanvasRenderingContext2D, x: number, frame: number, bare?: boolean) => void; alpha?: number; guides?: Guide[]; /** Draws without the body too (`bare`): the other layers, while the body is hidden. */ layers?: boolean }
 
 /** Grids drawn with each one's cell (x, y) at (x + dx, y + dy) of the frame, inside the image. */
 function gridUnder(grids: (Grid | null | undefined)[], img: Img, dx = 0, dy = 0): Underlay['draw'] {
@@ -100,7 +99,11 @@ export interface Figure {
 }
 
 /** Who the character is: body type, skin and hair colour. */
-export interface FigureOptions { type: BodyType; skin: PaletteKey; hair: PaletteKey; /** The clip a rig piece is seen moving in (walk by default). */ clip?: string }
+export interface FigureOptions {
+  type: BodyType; skin: PaletteKey; hair: PaletteKey; /** The clip a rig piece is seen moving in (walk by default). */ clip?: string;
+  /** A cloth part's garment's colour (its own grey by default) and how far down the legs it reaches (all the way by default). */ cloth?: PaletteKey; length?: number;
+  /** Layers left out (the image editor's eyes): a garment's parts by name (`thigh`), a hairstyle's `front` or `behind`. */ hidden?: string[];
+}
 
 /**
  * The character an image of a character's sprite is seen on, or null for other images: the bare body of a type and skin
@@ -169,6 +172,9 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
   if (sheet === 'hair') {
     // `hair-<style>-<view>`.
     const m = img.name.match(/^hair-(.+)-(\d)$/);
+    // A hidden layer's frame left empty in every view of the style.
+    const gone = ['front', 'behind'].map((id, f) => (o.hidden?.includes(id) ? f : -1)).filter((f) => f >= 0);
+    if (m && gone.length) images = Object.fromEntries(Object.entries(images).map(([n, i]) => [n, n.startsWith(`hair-${m[1]}-`) ? withoutFrames(i, gone) : i]));
     const item = m && hairOf(images, m[1], o.hair);
     if (!m || !item) return null;
     const look = { ...typeLook(workType, o.skin), items: [headItemFor(item, o.skin, workType.head)] };
@@ -180,13 +186,13 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
     try { item = compileSprite(spriteInput(img)).item; } catch { return null; }
     return figure(wear(typeLook(workType, o.skin), item), 'idle', 0, () => img.name);
   }
-  // A cloth part (`thigh-on-thigh-slim-4`, garments.ts): worn alone, in its own grey, walking.
-  const part = sheet === CLOTHES ? img.name.match(/^([a-z]+)-on-/) : null, body = part && clothBody(img.name);
+  // A cloth part (`trousers-thigh-slim-4`, garments.ts): its whole set worn, as in the game, in the colour and length asked, walking.
+  const part = sheet === CLOTHES ? partOf(img.name) : null, body = part && clothBody(img.name, o.type.frame);
   if (part && body) {
     const clip = o.clip && AUTHORED[o.clip] && !AUTHORED[o.clip].frames[0].lie ? o.clip : 'walk';
-    const item: Item = { name: part[1], slot: 'bottom', parts: { ids: [part[1]], color: PART_KEY as PaletteKey } };
+    const item: Item = { name: part.set, slot: 'bottom', parts: { set: part.set, color: o.cloth ?? (PART_KEY as PaletteKey), length: o.length ?? 1 } };
     const nameOf = (f: Facing) => { const n = img.name.replace(/-\d$/, `-${FACING_VIEWS[f].drawn}`); return !FACING_VIEWS[f].mirror && images[n] ? n : undefined; };
-    return figure({ ...typeLook(body.type, o.skin), items: [item] }, clip, body.view, nameOf, undefined, true, body.type, (n) => images[n]);
+    return figure({ ...typeLook(body.type, o.skin), items: [item] }, clip, body.view, nameOf, undefined, true, body.type, (n) => (o.hidden?.includes(partOf(n)?.part ?? '') ? undefined : images[n]));
   }
   // A garment (`recipe-tops-0-f-4`, garments.ts): worn by the slim body of its frame, moving with the rig, as painted.
   const cm = sheet === CLOTHES ? img.name.match(/^(.+)-([mf])-(\d)$/) : null, entry = cm && entryById(cm[1]);
@@ -253,16 +259,22 @@ function moved(u: Underlay, img: Img, full: Img): Underlay {
 
 /**
  * The body a clothes image is painted on: a garment's (`recipe-tops-0-f-4`) the slim one of its frame, a part's
- * (`waist-on-torso-slim-f-4`, `thigh-on-thigh-slim-4`) that of the body piece it lies on; and its drawn view.
+ * (`trousers-waist-slim-f-4`, `trousers-thigh-slim-4`) that of the body piece it lies on; and its drawn view.
  */
-function clothBody(name: string): { type: BodyType; view: Facing } | null {
-  const on = name.match(/-on-[a-zA-Z]+-([a-z]+)(?:-([mf]))?-(\d)$/), whole = name.match(/-([mf])-(\d)$/);
-  if (on) return { type: { ...DEFAULT_TYPE, build: on[1], frame: (on[2] as 'm' | 'f' | undefined) ?? 'm' }, view: Number(on[3]) as Facing };
+function clothBody(name: string, frame: 'm' | 'f' = 'm'): { type: BodyType; view: Facing } | null {
+  const on = partOf(name)?.body.match(/^[a-zA-Z]+-([a-z]+)(?:-([mf]))?-(\d)$/), whole = name.match(/-([mf])-(\d)$/);
+  if (on) return { type: { ...DEFAULT_TYPE, build: on[1], frame: (on[2] as 'm' | 'f' | undefined) ?? frame }, view: Number(on[3]) as Facing };
   return whole ? { type: { ...DEFAULT_TYPE, frame: whole[1] as 'm' | 'f' }, view: Number(whole[2]) as Facing } : null;
 }
 
 /** The onion skin and guides of an image of a sheet, or null for none. */
-export function underlayOf(sheet: string, img: Img, images: Record<string, Img> = {}): Underlay | null {
+/** An image with some of its frames emptied. */
+function withoutFrames(img: Img, frames: number[]): Img {
+  const px = img.px.slice(), stride = img.w * img.frames;
+  for (const f of frames) for (let y = 0; y < img.h; y++) px.fill(0, y * stride + f * img.w, y * stride + (f + 1) * img.w);
+  return { ...img, px };
+}
+export function underlayOf(sheet: string, img: Img, images: Record<string, Img> = {}, frame: 'm' | 'f' = 'm', hidden: string[] = []): Underlay | null {
   // A limb sprite's mask (`legsMask-sturdy-0-walk`): the sprite it covers, at the same frame, where it lies.
   const limb = sheet === SPRITES ? img.name.match(/^(arms|legs)Mask-(.+)$/) : null;
   if (limb) {
@@ -279,17 +291,30 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
     } };
   }
   // A rig piece (`thigh-slim-0`): the body standing as the rig draws it in the piece's view, the piece among the others; a
-  // garment (`recipe-tops-0-f-4`): the bare slim body of its frame standing in its view.
-  const rp = sheet === SPRITES ? img.name.match(/^([a-zA-Z]+)-([a-z]+)-(\d)$/) : null, cloth = sheet === CLOTHES ? clothBody(img.name) : null;
+  // garment (`recipe-tops-0-f-4`): the bare slim body of its frame standing in its view; a cloth part (`trousers-thigh-slim-4`)
+  // the body of `frame` with the other parts of its garment over it, stronger.
+  const rp = sheet === SPRITES ? img.name.match(/^([a-zA-Z]+)-([a-z]+)-(\d)$/) : null, cloth = sheet === CLOTHES ? clothBody(img.name, frame) : null;
+  const part = sheet === CLOTHES ? partOf(img.name) : null;
+  const siblings = part ? PART_SETS[part.set].filter((p) => p !== part.part && !hidden.includes(p)).map((p) => images[partSibling(img.name, p, cloth?.type.frame)!]).filter((i): i is Img => !!i) : [];
   if ((rp && RIG_PIECES.some((r) => r.id === rp[1])) || cloth) {
     const body = rp ? drawBody(typeLook({ ...DEFAULT_TYPE, build: rp[2] }), poseAt(AUTHORED.idle, 0), Number(rp[3]) as Facing, { face: 'neutral' }, 'idle', 0,
       { find: (n) => images[n], on: true, rig: true })
       : drawBody(typeLook(cloth!.type), poseAt(AUTHORED.idle, 0), cloth!.view, { face: 'neutral' }, 'idle', 0, { on: true, rig: true });
     const { x: ox, y: oy } = spriteAt(img);
-    return { alpha: 0.5, draw: (ctx, left) => {
-      for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
+    return { alpha: siblings.length ? 0.35 : 0.5, layers: siblings.length > 0, draw: (ctx, left, _frame, bare) => {
+      if (!bare) for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
         const c = body.get(BODY_WINDOW.x + ox + x, BODY_WINDOW.y + oy + y);
         if (c) { ctx.fillStyle = c; ctx.fillRect(left + x, y, 1, 1); }
+      }
+      if (!siblings.length) return;
+      // The other parts as they look, back first, so the canvas shows the whole garment.
+      ctx.globalAlpha = 1;
+      for (const s of [...siblings].reverse()) {
+        const p = picture(s, 0), { x: sx, y: sy } = spriteAt(s);
+        for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+          const c = p.get(x, y), ix = sx - ox + x, iy = sy - oy + y;
+          if (c && ix >= 0 && iy >= 0 && ix < img.w && iy < img.h) { ctx.fillStyle = c; ctx.fillRect(left + ix, iy, 1, 1); }
+        }
       }
     } };
   }
@@ -356,7 +381,7 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
     };
   }
   if (sheet === 'parts') {
-    // [item id, layer key]: the reference where the layer lands on the figure, else the layer as the rules made it.
+    // [item id, layer key]: the layer as the rules made it.
     const [id, key] = pathOf(PARTS_FILE, img.name) ?? [];
     const e = [...bodyEntries(), ...CATALOG].find((x) => x.id === id);
     const original = e && (e.original ?? e.item);
@@ -364,17 +389,9 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
     if (!original || !g?.[0]) return null;
     // A layer's pivot is its top left (parts.ts editedItem).
     const full = framed(img, g[0].length, g.length, { x: 0, y: 0 });
-    return moved({ draw: referenceUnder(original, key, g) ?? gridUnder([g], full) }, img, full);
+    return moved({ draw: gridUnder([g], full) }, img, full);
   }
   return null;
-}
-
-/** The reference turnaround's frame of a facing (the game's `reference` sheet, engine/scripts/reference.py), in body-window pixels. */
-export function referenceFrame(facing: Facing): ((x: number, y: number) => string | null) | null {
-  const img = sheet('reference').images.reference;
-  if (!img || img.frames < 8) return null;
-  const p = picture(img, facing);
-  return (x, y) => (x >= 0 && y >= 0 && x < p.w && y < p.h ? p.get(x, y) : null);
 }
 
 /**
@@ -397,122 +414,3 @@ function bodyUnderHair(facing: Facing): ((x: number, y: number) => string | null
   return null;
 }
 
-/** The facing each layer is seen in; a left-hand stamp (`left.*`) is that facing drawn as its right-hand twin and mirrored. */
-const LAYER_FACING: Record<string, Facing> = { front: 0, back: 3, S: 4, N: 6, E: 7 };
-const LEFT_FACING: Record<string, Facing> = { 0: 1, 3: 2, E: 5 };
-
-/**
- * The reference under a stamp, as a lookup in the stamp's own cells: where the stamp lands on the standing figure is found by
- * trying every offset and keeping the one where most of its cells show in their own colour.
- */
-const layerFacing = (key: string): Facing | undefined => {
-  const parts = key.split('.');
-  return parts[0] === 'left' ? LEFT_FACING[parts[1]] : LAYER_FACING[parts[0] === 'views' ? parts[1] : parts[parts.length - 1]];
-};
-function referenceAt(item: Item, key: string, stamp: Grid): ((x: number, y: number) => string | null) | null {
-  const left = key.startsWith('left.');
-  const facing = layerFacing(key);
-  const frame = facing === undefined ? null : referenceFrame(facing);
-  if (!frame || facing === undefined || !stamp[0]?.length) return null;
-  // Mirrored about the character's centre line, as Sprite.mirrored does: column x becomes SPRITE_W - x.
-  const ref = left ? (x: number, y: number) => frame(SPRITE_W - 2 * BODY_WINDOW.x - x, y) : frame;
-  const bare = { ...baseLook('skinC'), views: viewsFor('skinC') };
-  const drawn = drawCharacter(item.name === 'Body' ? withBody(bare, item) : wear(bare, item), STAND, facing);
-  const figure = left ? drawn.mirrored() : drawn;
-  const cells = stamp.flatMap((row, y) => row.flatMap((c, x) => (c ? [{ x, y, hex: hexOf(c).toLowerCase() }] : [])));
-  let best = { n: 0, dx: 0, dy: 0 };
-  for (let dy = -stamp.length; dy < SPRITE_H; dy++) for (let dx = -stamp[0].length; dx < SPRITE_W; dx++) {
-    let n = 0;
-    for (const c of cells) if (figure.get(c.x + dx, c.y + dy)?.toLowerCase() === c.hex) n++;
-    if (n > best.n) best = { n, dx, dy };
-  }
-  if (best.n < cells.length / 4) return null; // not found on the figure: nothing to line up with
-  return (x, y) => ref(x + best.dx - BODY_WINDOW.x, y + best.dy - BODY_WINDOW.y);
-}
-
-function referenceUnder(item: Item, key: string, stamp: Grid): Underlay['draw'] | null {
-  const at = referenceAt(item, key, stamp);
-  return at && ((ctx, left) => {
-    for (let y = 0; y < stamp.length; y++) for (let x = 0; x < stamp[0].length; x++) {
-      const c = at(x, y);
-      if (c) { ctx.fillStyle = c; ctx.fillRect(left + x, y, 1, 1); }
-    }
-  });
-}
-
-const isSkin = (c: Cell | null) => !!c && c.key.startsWith('skin');
-/** The reference's hair colours in a facing: keys of eight or more cells on the head (the frame's top 15 rows), not skin. */
-function hairKeys(facing: Facing): Set<string> {
-  const frame = referenceFrame(facing)!;
-  const count = new Map<string, number>();
-  for (let y = 0; y < 15; y++) for (let x = 0; x < BODY_WINDOW.w; x++) {
-    const c = cellForHex(frame(x, y));
-    if (c && !isSkin(c)) count.set(c.key, (count.get(c.key) ?? 0) + 1);
-  }
-  return new Set([...count].filter(([, n]) => n >= 8).map(([k]) => k));
-}
-const luma = (hex: string) => 2 * parseInt(hex.slice(1, 3), 16) + 4 * parseInt(hex.slice(3, 5), 16) + parseInt(hex.slice(5, 7), 16);
-
-/**
- * An item with its stamps taken from the reference, lined up as the underlay is, in the layer's own main colour and toned by
- * how light the reference is there (the darkest quarter shade, the lightest sixth light), so it stays recolourable. A layer
- * where too little is found (under a tenth of its pixels) stays as it was.
- * - a body takes the reference's skin inside its own shape;
- * - a torso layer takes what is not skin inside its own shape, in whole pieces that lie on it (a top: that reach its first
- *   rows, so it does not take the shorts below a bare midriff);
- * - a head layer takes the reference's colours that lie mostly under it (each a tenth of its cells or more), wherever
- *   they reach in the stamp, in whole pieces that touch it. Specks under five pixels go.
- */
-export function takeFromReference(item: Item, original: Item): Item {
-  const out = copyItem(item);
-  const body = item.name === 'Body';
-  for (const layer of layersOf(out)) {
-    const was = layer.get(original);
-    const at = was && referenceAt(original, layer.key, was);
-    if (!was || !at) continue;
-    const ref = (x: number, y: number) => cellForHex(at(x, y));
-    const torso = layer.key.startsWith('torso.');
-    let wanted: (x: number, y: number) => boolean;
-    if (body) wanted = (x, y) => !!was[y][x] && isSkin(ref(x, y));
-    else if (torso) {
-      const hair = hairKeys(layerFacing(layer.key)!);
-      wanted = (x, y) => !!was[y][x] && !!ref(x, y) && !isSkin(ref(x, y)) && !hair.has(ref(x, y)!.key);
-    }
-    else {
-      const count = new Map<string, number>();
-      const n = was.flat().filter(Boolean).length;
-      was.forEach((row, y) => row.forEach((c, x) => { const r = ref(x, y); if (c && r && !isSkin(r)) count.set(r.key, (count.get(r.key) ?? 0) + 1); }));
-      const family = new Set([...count].filter(([, k]) => k >= n / 10).map(([key]) => key));
-      wanted = (x, y) => family.has(ref(x, y)?.key ?? '');
-    }
-    const main = [...was.flat().reduce((m, c) => (c ? m.set(c.key, (m.get(c.key) ?? 0) + 1) : m), new Map<string, number>())].sort((a, b) => b[1] - a[1])[0]?.[0];
-    if (!main) continue;
-    const first = was.findIndex((row) => row.some(Boolean));
-    const anchor = (x: number, y: number) => !!was[y][x] && (body || item.slot !== 'top' || !torso || y <= first + 2);
-    // Whole pieces only.
-    const keep = was.map((row) => row.map(() => false));
-    const seen = was.map((row) => row.map(() => false));
-    was.forEach((row, y) => row.forEach((_, x) => {
-      if (seen[y][x] || !wanted(x, y)) return;
-      const piece: [number, number][] = [[x, y]];
-      seen[y][x] = true;
-      for (let i = 0; i < piece.length; i++) {
-        const [px, py] = piece[i];
-        for (const [nx, ny] of [[px + 1, py], [px - 1, py], [px, py + 1], [px, py - 1]]) {
-          if (ny >= 0 && ny < was.length && nx >= 0 && nx < row.length && !seen[ny][nx] && wanted(nx, ny)) { seen[ny][nx] = true; piece.push([nx, ny]); }
-        }
-      }
-      if ((piece.length >= 5 || body) && piece.some(([px, py]) => anchor(px, py))) for (const [px, py] of piece) keep[py][px] = true;
-    }));
-    // Found too little of it: the layer stays as it was.
-    const kept = keep.flat().filter(Boolean).length;
-    if (!body && kept < was.flat().filter(Boolean).length / 10) continue;
-    // Shade the darkest quarter of what was taken, light the lightest sixth, by how light the reference is there.
-    const lumas = keep.flatMap((row, y) => row.flatMap((k, x) => (k ? [luma(at(x, y)!)] : []))).sort((a, b) => a - b);
-    const [dark, bright] = [lumas[Math.floor(lumas.length / 4)], lumas[Math.floor((lumas.length * 5) / 6)]];
-    const tone = (h: string): Cell => ({ key: main as Cell['key'], shade: luma(h) < dark, light: luma(h) > bright });
-    // A body keeps its own pixels where the reference shows no skin (under clothes and hair).
-    layer.set(out, was.map((row, y) => row.map((c, x) => (keep[y][x] ? tone(at(x, y)!) : body ? c : null))));
-  }
-  return out;
-}

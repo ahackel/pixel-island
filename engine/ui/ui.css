@@ -46,6 +46,11 @@ canvas { image-rendering: pixelated; }
 .ufields { display: grid; grid-template-columns: max-content max-content; align-items: center; gap: 8px 12px; }
 .ufields > .ufield { display: contents; }
 .ugroup { position: relative; display: block; line-height: 0; }
+.uside .utabs { margin-inline: -12px; padding-inline: 12px; }
+.utabs { display: flex; gap: var(--line); border-bottom: var(--line) solid var(--edge); line-height: 0; }
+.utabs__tab { padding: 0; border: 0; background: none; cursor: pointer; margin-bottom: calc(-1 * var(--line)); line-height: 0; }
+.utabs__tab[aria-selected='true'] { cursor: default; }
+.utabs__tab:focus-visible { outline: 2px solid #ec8132; outline-offset: 1px; }
 .ugroup__seg { position: absolute; top: 0; bottom: 4px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 4px; }
 .ugroup__seg:active { background: #2b1d1222; }
 .unumber { position: relative; display: block; line-height: 0; }

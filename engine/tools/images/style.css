@@ -14,7 +14,7 @@
 /* The canvas and, when asked, the image repeated as a texture beside it. */
 .imgview__pair { display: flex; align-items: flex-start; gap: 24px; }
 /* The left panel's tabs, and its preview: the character, turned by a drag or its arrows (ui.css .uturn), then who it is. */
-.imgview__tabs { padding: 8px 8px 0; }
+.imgview__tabs { padding: 0 0 8px; }
 .imgview__side { padding: 8px; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px; }
 .imgview__side > .imgview__figure { flex-shrink: 0; }
 .imgview__figopts { flex: 1; min-height: 0; overflow-y: auto; }
@@ -35,6 +35,16 @@
 .imgview__row + .imgview__row > .imgview__pane > .imgview__canvas::after { content: ''; position: absolute; z-index: 2; pointer-events: none; background: #261c1c; }
 .imgview__strip > .imgview__pane + .imgview__pane > .imgview__canvas::before, .imgview__row > .imgview__pane + .imgview__pane > .imgview__canvas::before { left: -1px; top: 0; bottom: 0; width: 2px; }
 .imgview__row + .imgview__row > .imgview__pane > .imgview__canvas::after { top: -1px; left: 0; right: 0; height: 2px; }
+/* The layers list spans the panel; a row's highlight reaches its edges. */
+.imgview__layers { align-self: stretch; display: flex; flex-direction: column; gap: 2px; margin-inline: -12px; }
+.imgview__layer { display: flex; align-items: center; gap: 6px; padding: 3px 12px; cursor: pointer; }
+.imgview__layer:hover { background: #0000000f; }
+.imgview__layer--on, .imgview__layer--on:hover { background: #ec8132; }
+.imgview__layer--fixed { cursor: default; background: none !important; }
+.imgview__layer:focus-visible { outline: 2px solid #ec8132; outline-offset: 1px; }
+.imgview__eye { all: unset; cursor: pointer; line-height: 0; flex-shrink: 0; }
+.imgview__eye:focus-visible { outline: 2px solid #ec8132; outline-offset: 2px; }
+.imgview__tag.imgview__tag--shown { background: #ec8132; color: #fff; }
 .imgview__tag {
   position: absolute; left: 3px; top: 3px; z-index: 2;
   pointer-events: none; padding: 0 3px; border-radius: 2px; box-shadow: 0 1px 0 #00000040;

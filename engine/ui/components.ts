@@ -421,6 +421,42 @@ export function choice(label: string, options: Option[], get: () => string | nul
   return self;
 }
 
+/** The line under panel tabs: the shadow colour over the panel, solid, so where tabs and line overlap it stays one colour. */
+const TAB_LINE = '#afa58b';
+/**
+ * Tabs at the top of a panel: a row of tabs on a line, the chosen one joined to the panel below it like a card's tab, the
+ * others set back. An icon or words on each; `pick` is called with the tab's id.
+ */
+export function panelTabs(label: string, options: Option[], get: () => string | null, pick: (id: string) => void): HTMLElement {
+  const row = el('div', 'utabs');
+  row.setAttribute('role', 'tablist');
+  row.ariaLabel = label;
+  row.style.setProperty('--line', `${S}px`);
+  row.style.setProperty('--edge', TAB_LINE);
+  for (const o of options) {
+    const on = o.id === get(), w = o.icon || !o.words ? 15 : 10 + textWidth(caps(o.words));
+    const { canvas, ctx } = pixelCanvas(w, 14, S);
+    // Its last row lies over the line: the chosen tab open there into the panel, the others behind the line.
+    ctx.fillStyle = TAB_LINE;
+    if (on) {
+      ctx.fillRect(1, 0, w - 2, 1); ctx.fillRect(0, 1, 1, 13); ctx.fillRect(w - 1, 1, 1, 13);
+      ctx.fillStyle = C.panel;
+      ctx.fillRect(1, 1, w - 2, 13);
+    } else { rounded(ctx, 1, 2, w - 2, 12, C.track); ctx.fillStyle = TAB_LINE; ctx.fillRect(0, 13, w, 1); }
+    const y = on ? 3 : 4;
+    if (o.icon) drawRows(ctx, iconRows(o.icon), Math.floor((w - 9) / 2), y, PAINT);
+    else if (o.words) text(ctx, caps(o.words), 5, y + 2, on ? C.ink : C.shadow);
+    const b = el('button', 'utabs__tab');
+    b.title = b.ariaLabel = o.words ?? o.icon ?? o.id;
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(on));
+    b.addEventListener('click', () => { if (!on) pick(o.id); });
+    b.append(canvas);
+    row.append(b);
+  }
+  return row;
+}
+
 // ------------------------------------------------------------------ colours
 
 /**
@@ -1114,8 +1150,8 @@ export function previewFrame(content: Node, options: { tag?: Node; tools?: Node[
 }
 
 /**
- * Turning a preview: a left and a right arrow at its sides, and a sideways drag on it, each `turn(1)` or `turn(-1)` (the right
- * arrow is +1; a drag to the right turns the other way, as the wardrobe's does), and the arrow keys outside text fields. Call
+ * Turning a preview: a left and a right arrow at its sides, and a sideways drag on it, each `turn(1)` or `turn(-1)` (the left
+ * arrow, the left arrow key and a drag to the left are +1, so all three turn the same way), and the arrow keys outside text fields. Call
  * it once for the preview's own element and put the two arrows it returns into that element, which must be positioned.
  */
 export function turnView(view: HTMLElement, turn: (step: 1 | -1) => void, words: { left: string; right: string } = { left: 'Turn left', right: 'Turn right' }): HTMLElement[] {
@@ -1140,10 +1176,10 @@ export function turnView(view: HTMLElement, turn: (step: 1 | -1) => void, words:
   view.addEventListener('pointercancel', end);
   addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement || e.metaKey || e.ctrlKey || !view.isConnected) return;
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') turn(e.key === 'ArrowRight' ? 1 : -1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') turn(e.key === 'ArrowRight' ? -1 : 1);
   });
   const arrow = (side: 'left' | 'right', step: 1 | -1) => Object.assign(pixelButton(words[side], { icon: side }, () => turn(step)), { className: `pbtn uturn uturn--${side}` });
-  return [arrow('left', -1), arrow('right', 1)];
+  return [arrow('left', 1), arrow('right', -1)];
 }
 
 /** The options of a preview as a column of buttons floating at its top right, as in the scene editor (toggles, a choice as `list`). */

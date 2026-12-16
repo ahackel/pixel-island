@@ -36,7 +36,7 @@ const TEXTS: Record<string, { en: string; de?: string }> = TEXT;
 /** An editor text in the current language, else in English, else its id. */
 const say = (id: string) => (TEXTS[id]?.[currentLang()] || TEXTS[id]?.en) ?? id;
 
-const ids = (slot: string, all = false) => CATALOG.filter((e) => e.slot === slot && (all || !e.id.startsWith('job-'))).map((e) => e.id);
+const ids = (slot: string, all = false) => CATALOG.filter((e) => e.slot === slot && (all || (!e.id.startsWith('job-') && !e.hidden))).map((e) => e.id);
 /** The palette colour a piece's `n`th own colour is swapped for, or null for its own. */
 const colorRow = (slot: WornSlot, n = 0): Row => {
   const own = (s: State) => entryById(s.worn[slot])?.colors[n];

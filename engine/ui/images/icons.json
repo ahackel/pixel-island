@@ -146,8 +146,8 @@
   },
   "down 0": {
    "frame": {
-    "x": 0,
-    "y": 9,
+    "x": 144,
+    "y": 0,
     "w": 9,
     "h": 9
    },
@@ -155,8 +155,8 @@
   },
   "download 0": {
    "frame": {
-    "x": 9,
-    "y": 9,
+    "x": 153,
+    "y": 0,
     "w": 9,
     "h": 9
    },
@@ -164,8 +164,8 @@
   },
   "driftwood 0": {
    "frame": {
-    "x": 18,
-    "y": 9,
+    "x": 162,
+    "y": 0,
     "w": 9,
     "h": 9
    },
@@ -173,8 +173,8 @@
   },
   "dusk 0": {
    "frame": {
-    "x": 27,
-    "y": 9,
+    "x": 171,
+    "y": 0,
     "w": 9,
     "h": 9
    },
@@ -182,8 +182,8 @@
   },
   "ear 0": {
    "frame": {
-    "x": 36,
-    "y": 9,
+    "x": 180,
+    "y": 0,
     "w": 9,
     "h": 9
    },
@@ -191,8 +191,8 @@
   },
   "ellipse 0": {
    "frame": {
-    "x": 45,
-    "y": 9,
+    "x": 189,
+    "y": 0,
     "w": 9,
     "h": 9
    },
@@ -200,8 +200,8 @@
   },
   "en 0": {
    "frame": {
-    "x": 54,
-    "y": 9,
+    "x": 198,
+    "y": 0,
     "w": 9,
     "h": 9
    },
@@ -209,8 +209,8 @@
   },
   "eraser 0": {
    "frame": {
-    "x": 63,
-    "y": 9,
+    "x": 207,
+    "y": 0,
     "w": 9,
     "h": 9
    },
@@ -218,8 +218,17 @@
   },
   "eye 0": {
    "frame": {
-    "x": 72,
-    "y": 9,
+    "x": 216,
+    "y": 0,
+    "w": 9,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "eyeClosed 0": {
+   "frame": {
+    "x": 225,
+    "y": 0,
     "w": 9,
     "h": 9
    },
@@ -227,8 +236,8 @@
   },
   "face 0": {
    "frame": {
-    "x": 81,
-    "y": 9,
+    "x": 234,
+    "y": 0,
     "w": 9,
     "h": 9
    },
@@ -236,8 +245,8 @@
   },
   "female 0": {
    "frame": {
-    "x": 90,
-    "y": 9,
+    "x": 243,
+    "y": 0,
     "w": 9,
     "h": 9
    },
@@ -245,7 +254,7 @@
   },
   "flag 0": {
    "frame": {
-    "x": 99,
+    "x": 0,
     "y": 9,
     "w": 9,
     "h": 9
@@ -254,7 +263,7 @@
   },
   "flat 0": {
    "frame": {
-    "x": 108,
+    "x": 9,
     "y": 9,
     "w": 9,
     "h": 9
@@ -263,7 +272,7 @@
   },
   "flip 0": {
    "frame": {
-    "x": 117,
+    "x": 18,
     "y": 9,
     "w": 9,
     "h": 9
@@ -272,7 +281,7 @@
   },
   "flipv 0": {
    "frame": {
-    "x": 126,
+    "x": 27,
     "y": 9,
     "w": 9,
     "h": 9
@@ -281,7 +290,7 @@
   },
   "freeze 0": {
    "frame": {
-    "x": 135,
+    "x": 36,
     "y": 9,
     "w": 9,
     "h": 9
@@ -290,8 +299,8 @@
   },
   "gauge 0": {
    "frame": {
-    "x": 0,
-    "y": 18,
+    "x": 45,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -299,8 +308,8 @@
   },
   "grass 0": {
    "frame": {
-    "x": 9,
-    "y": 18,
+    "x": 54,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -308,8 +317,8 @@
   },
   "grid 0": {
    "frame": {
-    "x": 18,
-    "y": 18,
+    "x": 63,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -317,8 +326,8 @@
   },
   "hair 0": {
    "frame": {
-    "x": 27,
-    "y": 18,
+    "x": 72,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -326,8 +335,8 @@
   },
   "hammer 0": {
    "frame": {
-    "x": 36,
-    "y": 18,
+    "x": 81,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -335,8 +344,8 @@
   },
   "hand 0": {
    "frame": {
-    "x": 45,
-    "y": 18,
+    "x": 90,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -344,8 +353,8 @@
   },
   "height 0": {
    "frame": {
-    "x": 54,
-    "y": 18,
+    "x": 99,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -353,8 +362,8 @@
   },
   "home 0": {
    "frame": {
-    "x": 63,
-    "y": 18,
+    "x": 108,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -362,8 +371,8 @@
   },
   "info 0": {
    "frame": {
-    "x": 72,
-    "y": 18,
+    "x": 117,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -371,8 +380,8 @@
   },
   "inspector 0": {
    "frame": {
-    "x": 81,
-    "y": 18,
+    "x": 126,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -380,8 +389,8 @@
   },
   "ladder 0": {
    "frame": {
-    "x": 90,
-    "y": 18,
+    "x": 135,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -389,8 +398,8 @@
   },
   "layers 0": {
    "frame": {
-    "x": 99,
-    "y": 18,
+    "x": 144,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -398,8 +407,8 @@
   },
   "leaf 0": {
    "frame": {
-    "x": 108,
-    "y": 18,
+    "x": 153,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -407,8 +416,8 @@
   },
   "left 0": {
    "frame": {
-    "x": 117,
-    "y": 18,
+    "x": 162,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -416,8 +425,8 @@
   },
   "line 0": {
    "frame": {
-    "x": 126,
-    "y": 18,
+    "x": 171,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -425,8 +434,8 @@
   },
   "link 0": {
    "frame": {
-    "x": 135,
-    "y": 18,
+    "x": 180,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -434,8 +443,8 @@
   },
   "lock 0": {
    "frame": {
-    "x": 0,
-    "y": 27,
+    "x": 189,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -443,8 +452,8 @@
   },
   "lower 0": {
    "frame": {
-    "x": 9,
-    "y": 27,
+    "x": 198,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -452,8 +461,8 @@
   },
   "male 0": {
    "frame": {
-    "x": 18,
-    "y": 27,
+    "x": 207,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -461,8 +470,8 @@
   },
   "menu 0": {
    "frame": {
-    "x": 27,
-    "y": 27,
+    "x": 216,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -470,8 +479,8 @@
   },
   "mirror 0": {
    "frame": {
-    "x": 36,
-    "y": 27,
+    "x": 225,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -479,8 +488,8 @@
   },
   "missing 0": {
    "frame": {
-    "x": 45,
-    "y": 27,
+    "x": 234,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -488,8 +497,8 @@
   },
   "moon 0": {
    "frame": {
-    "x": 54,
-    "y": 27,
+    "x": 243,
+    "y": 9,
     "w": 9,
     "h": 9
    },
@@ -497,8 +506,8 @@
   },
   "more 0": {
    "frame": {
-    "x": 63,
-    "y": 27,
+    "x": 0,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -506,8 +515,8 @@
   },
   "mountain 0": {
    "frame": {
-    "x": 72,
-    "y": 27,
+    "x": 9,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -515,8 +524,8 @@
   },
   "palette 0": {
    "frame": {
-    "x": 81,
-    "y": 27,
+    "x": 18,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -524,8 +533,8 @@
   },
   "palm 0": {
    "frame": {
-    "x": 90,
-    "y": 27,
+    "x": 27,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -533,8 +542,8 @@
   },
   "pause 0": {
    "frame": {
-    "x": 99,
-    "y": 27,
+    "x": 36,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -542,8 +551,8 @@
   },
   "paw 0": {
    "frame": {
-    "x": 108,
-    "y": 27,
+    "x": 45,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -551,8 +560,8 @@
   },
   "pencil 0": {
    "frame": {
-    "x": 117,
-    "y": 27,
+    "x": 54,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -560,8 +569,8 @@
   },
   "person 0": {
    "frame": {
-    "x": 126,
-    "y": 27,
+    "x": 63,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -569,8 +578,8 @@
   },
   "pickaxe 0": {
    "frame": {
-    "x": 135,
-    "y": 27,
+    "x": 72,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -578,8 +587,8 @@
   },
   "pin 0": {
    "frame": {
-    "x": 0,
-    "y": 36,
+    "x": 81,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -587,8 +596,8 @@
   },
   "pipette 0": {
    "frame": {
-    "x": 9,
-    "y": 36,
+    "x": 90,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -596,8 +605,8 @@
   },
   "play 0": {
    "frame": {
-    "x": 18,
-    "y": 36,
+    "x": 99,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -605,8 +614,8 @@
   },
   "plus 0": {
    "frame": {
-    "x": 27,
-    "y": 36,
+    "x": 108,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -614,8 +623,8 @@
   },
   "pointer 0": {
    "frame": {
-    "x": 36,
-    "y": 36,
+    "x": 117,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -623,8 +632,8 @@
   },
   "raise 0": {
    "frame": {
-    "x": 45,
-    "y": 36,
+    "x": 126,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -632,8 +641,8 @@
   },
   "rect 0": {
    "frame": {
-    "x": 54,
-    "y": 36,
+    "x": 135,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -641,8 +650,8 @@
   },
   "rectfill 0": {
    "frame": {
-    "x": 63,
-    "y": 36,
+    "x": 144,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -650,8 +659,8 @@
   },
   "redo 0": {
    "frame": {
-    "x": 72,
-    "y": 36,
+    "x": 153,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -659,8 +668,8 @@
   },
   "reset 0": {
    "frame": {
-    "x": 81,
-    "y": 36,
+    "x": 162,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -668,8 +677,8 @@
   },
   "right 0": {
    "frame": {
-    "x": 90,
-    "y": 36,
+    "x": 171,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -677,8 +686,8 @@
   },
   "rock 0": {
    "frame": {
-    "x": 99,
-    "y": 36,
+    "x": 180,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -686,8 +695,8 @@
   },
   "roof 0": {
    "frame": {
-    "x": 108,
-    "y": 36,
+    "x": 189,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -695,8 +704,8 @@
   },
   "save 0": {
    "frame": {
-    "x": 117,
-    "y": 36,
+    "x": 198,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -704,8 +713,8 @@
   },
   "scissors 0": {
    "frame": {
-    "x": 126,
-    "y": 36,
+    "x": 207,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -713,8 +722,8 @@
   },
   "search 0": {
    "frame": {
-    "x": 135,
-    "y": 36,
+    "x": 216,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -722,8 +731,8 @@
   },
   "select 0": {
    "frame": {
-    "x": 0,
-    "y": 45,
+    "x": 225,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -731,8 +740,8 @@
   },
   "shapes 0": {
    "frame": {
-    "x": 9,
-    "y": 45,
+    "x": 234,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -740,8 +749,8 @@
   },
   "shell 0": {
    "frame": {
-    "x": 18,
-    "y": 45,
+    "x": 243,
+    "y": 18,
     "w": 9,
     "h": 9
    },
@@ -749,8 +758,8 @@
   },
   "sidebar 0": {
    "frame": {
-    "x": 27,
-    "y": 45,
+    "x": 0,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -758,8 +767,8 @@
   },
   "sliders 0": {
    "frame": {
-    "x": 36,
-    "y": 45,
+    "x": 9,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -767,8 +776,8 @@
   },
   "slope 0": {
    "frame": {
-    "x": 45,
-    "y": 45,
+    "x": 18,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -776,8 +785,8 @@
   },
   "smooth 0": {
    "frame": {
-    "x": 54,
-    "y": 45,
+    "x": 27,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -785,8 +794,8 @@
   },
   "sparks 0": {
    "frame": {
-    "x": 63,
-    "y": 45,
+    "x": 36,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -794,8 +803,8 @@
   },
   "spots 0": {
    "frame": {
-    "x": 72,
-    "y": 45,
+    "x": 45,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -803,8 +812,8 @@
   },
   "sprout 0": {
    "frame": {
-    "x": 81,
-    "y": 45,
+    "x": 54,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -812,8 +821,8 @@
   },
   "steps 0": {
    "frame": {
-    "x": 90,
-    "y": 45,
+    "x": 63,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -821,8 +830,8 @@
   },
   "storm 0": {
    "frame": {
-    "x": 99,
-    "y": 45,
+    "x": 72,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -830,8 +839,8 @@
   },
   "sun 0": {
    "frame": {
-    "x": 108,
-    "y": 45,
+    "x": 81,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -839,8 +848,8 @@
   },
   "tail 0": {
    "frame": {
-    "x": 117,
-    "y": 45,
+    "x": 90,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -848,8 +857,8 @@
   },
   "tool 0": {
    "frame": {
-    "x": 126,
-    "y": 45,
+    "x": 99,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -857,8 +866,8 @@
   },
   "trash 0": {
    "frame": {
-    "x": 135,
-    "y": 45,
+    "x": 108,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -866,8 +875,8 @@
   },
   "trim 0": {
    "frame": {
-    "x": 0,
-    "y": 54,
+    "x": 117,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -875,8 +884,8 @@
   },
   "turnleft 0": {
    "frame": {
-    "x": 9,
-    "y": 54,
+    "x": 126,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -884,8 +893,8 @@
   },
   "turnright 0": {
    "frame": {
-    "x": 18,
-    "y": 54,
+    "x": 135,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -893,8 +902,8 @@
   },
   "undo 0": {
    "frame": {
-    "x": 27,
-    "y": 54,
+    "x": 144,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -902,8 +911,8 @@
   },
   "unlock 0": {
    "frame": {
-    "x": 36,
-    "y": 54,
+    "x": 153,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -911,8 +920,8 @@
   },
   "up 0": {
    "frame": {
-    "x": 45,
-    "y": 54,
+    "x": 162,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -920,8 +929,8 @@
   },
   "upload 0": {
    "frame": {
-    "x": 54,
-    "y": 54,
+    "x": 171,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -929,8 +938,8 @@
   },
   "wall 0": {
    "frame": {
-    "x": 63,
-    "y": 54,
+    "x": 180,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -938,8 +947,8 @@
   },
   "water 0": {
    "frame": {
-    "x": 72,
-    "y": 54,
+    "x": 189,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -947,8 +956,8 @@
   },
   "zoomin 0": {
    "frame": {
-    "x": 81,
-    "y": 54,
+    "x": 198,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -956,8 +965,8 @@
   },
   "zoomout 0": {
    "frame": {
-    "x": 90,
-    "y": 54,
+    "x": 207,
+    "y": 27,
     "w": 9,
     "h": 9
    },
@@ -970,8 +979,8 @@
   "image": "icons.png",
   "format": "I8",
   "size": {
-   "w": 144,
-   "h": 63
+   "w": 252,
+   "h": 36
   },
   "palette": "game",
   "frameTags": [
@@ -1126,495 +1135,501 @@
     "direction": "forward"
    },
    {
-    "name": "face",
+    "name": "eyeClosed",
     "from": 25,
     "to": 25,
     "direction": "forward"
    },
    {
-    "name": "female",
+    "name": "face",
     "from": 26,
     "to": 26,
     "direction": "forward"
    },
    {
-    "name": "flag",
+    "name": "female",
     "from": 27,
     "to": 27,
     "direction": "forward"
    },
    {
-    "name": "flat",
+    "name": "flag",
     "from": 28,
     "to": 28,
     "direction": "forward"
    },
    {
-    "name": "flip",
+    "name": "flat",
     "from": 29,
     "to": 29,
     "direction": "forward"
    },
    {
-    "name": "flipv",
+    "name": "flip",
     "from": 30,
     "to": 30,
     "direction": "forward"
    },
    {
-    "name": "freeze",
+    "name": "flipv",
     "from": 31,
     "to": 31,
     "direction": "forward"
    },
    {
-    "name": "gauge",
+    "name": "freeze",
     "from": 32,
     "to": 32,
     "direction": "forward"
    },
    {
-    "name": "grass",
+    "name": "gauge",
     "from": 33,
     "to": 33,
     "direction": "forward"
    },
    {
-    "name": "grid",
+    "name": "grass",
     "from": 34,
     "to": 34,
     "direction": "forward"
    },
    {
-    "name": "hair",
+    "name": "grid",
     "from": 35,
     "to": 35,
     "direction": "forward"
    },
    {
-    "name": "hammer",
+    "name": "hair",
     "from": 36,
     "to": 36,
     "direction": "forward"
    },
    {
-    "name": "hand",
+    "name": "hammer",
     "from": 37,
     "to": 37,
     "direction": "forward"
    },
    {
-    "name": "height",
+    "name": "hand",
     "from": 38,
     "to": 38,
     "direction": "forward"
    },
    {
-    "name": "home",
+    "name": "height",
     "from": 39,
     "to": 39,
     "direction": "forward"
    },
    {
-    "name": "info",
+    "name": "home",
     "from": 40,
     "to": 40,
     "direction": "forward"
    },
    {
-    "name": "inspector",
+    "name": "info",
     "from": 41,
     "to": 41,
     "direction": "forward"
    },
    {
-    "name": "ladder",
+    "name": "inspector",
     "from": 42,
     "to": 42,
     "direction": "forward"
    },
    {
-    "name": "layers",
+    "name": "ladder",
     "from": 43,
     "to": 43,
     "direction": "forward"
    },
    {
-    "name": "leaf",
+    "name": "layers",
     "from": 44,
     "to": 44,
     "direction": "forward"
    },
    {
-    "name": "left",
+    "name": "leaf",
     "from": 45,
     "to": 45,
     "direction": "forward"
    },
    {
-    "name": "line",
+    "name": "left",
     "from": 46,
     "to": 46,
     "direction": "forward"
    },
    {
-    "name": "link",
+    "name": "line",
     "from": 47,
     "to": 47,
     "direction": "forward"
    },
    {
-    "name": "lock",
+    "name": "link",
     "from": 48,
     "to": 48,
     "direction": "forward"
    },
    {
-    "name": "lower",
+    "name": "lock",
     "from": 49,
     "to": 49,
     "direction": "forward"
    },
    {
-    "name": "male",
+    "name": "lower",
     "from": 50,
     "to": 50,
     "direction": "forward"
    },
    {
-    "name": "menu",
+    "name": "male",
     "from": 51,
     "to": 51,
     "direction": "forward"
    },
    {
-    "name": "mirror",
+    "name": "menu",
     "from": 52,
     "to": 52,
     "direction": "forward"
    },
    {
-    "name": "missing",
+    "name": "mirror",
     "from": 53,
     "to": 53,
     "direction": "forward"
    },
    {
-    "name": "moon",
+    "name": "missing",
     "from": 54,
     "to": 54,
     "direction": "forward"
    },
    {
-    "name": "more",
+    "name": "moon",
     "from": 55,
     "to": 55,
     "direction": "forward"
    },
    {
-    "name": "mountain",
+    "name": "more",
     "from": 56,
     "to": 56,
     "direction": "forward"
    },
    {
-    "name": "palette",
+    "name": "mountain",
     "from": 57,
     "to": 57,
     "direction": "forward"
    },
    {
-    "name": "palm",
+    "name": "palette",
     "from": 58,
     "to": 58,
     "direction": "forward"
    },
    {
-    "name": "pause",
+    "name": "palm",
     "from": 59,
     "to": 59,
     "direction": "forward"
    },
    {
-    "name": "paw",
+    "name": "pause",
     "from": 60,
     "to": 60,
     "direction": "forward"
    },
    {
-    "name": "pencil",
+    "name": "paw",
     "from": 61,
     "to": 61,
     "direction": "forward"
    },
    {
-    "name": "person",
+    "name": "pencil",
     "from": 62,
     "to": 62,
     "direction": "forward"
    },
    {
-    "name": "pickaxe",
+    "name": "person",
     "from": 63,
     "to": 63,
     "direction": "forward"
    },
    {
-    "name": "pin",
+    "name": "pickaxe",
     "from": 64,
     "to": 64,
     "direction": "forward"
    },
    {
-    "name": "pipette",
+    "name": "pin",
     "from": 65,
     "to": 65,
     "direction": "forward"
    },
    {
-    "name": "play",
+    "name": "pipette",
     "from": 66,
     "to": 66,
     "direction": "forward"
    },
    {
-    "name": "plus",
+    "name": "play",
     "from": 67,
     "to": 67,
     "direction": "forward"
    },
    {
-    "name": "pointer",
+    "name": "plus",
     "from": 68,
     "to": 68,
     "direction": "forward"
    },
    {
-    "name": "raise",
+    "name": "pointer",
     "from": 69,
     "to": 69,
     "direction": "forward"
    },
    {
-    "name": "rect",
+    "name": "raise",
     "from": 70,
     "to": 70,
     "direction": "forward"
    },
    {
-    "name": "rectfill",
+    "name": "rect",
     "from": 71,
     "to": 71,
     "direction": "forward"
    },
    {
-    "name": "redo",
+    "name": "rectfill",
     "from": 72,
     "to": 72,
     "direction": "forward"
    },
    {
-    "name": "reset",
+    "name": "redo",
     "from": 73,
     "to": 73,
     "direction": "forward"
    },
    {
-    "name": "right",
+    "name": "reset",
     "from": 74,
     "to": 74,
     "direction": "forward"
    },
    {
-    "name": "rock",
+    "name": "right",
     "from": 75,
     "to": 75,
     "direction": "forward"
    },
    {
-    "name": "roof",
+    "name": "rock",
     "from": 76,
     "to": 76,
     "direction": "forward"
    },
    {
-    "name": "save",
+    "name": "roof",
     "from": 77,
     "to": 77,
     "direction": "forward"
    },
    {
-    "name": "scissors",
+    "name": "save",
     "from": 78,
     "to": 78,
     "direction": "forward"
    },
    {
-    "name": "search",
+    "name": "scissors",
     "from": 79,
     "to": 79,
     "direction": "forward"
    },
    {
-    "name": "select",
+    "name": "search",
     "from": 80,
     "to": 80,
     "direction": "forward"
    },
    {
-    "name": "shapes",
+    "name": "select",
     "from": 81,
     "to": 81,
     "direction": "forward"
    },
    {
-    "name": "shell",
+    "name": "shapes",
     "from": 82,
     "to": 82,
     "direction": "forward"
    },
    {
-    "name": "sidebar",
+    "name": "shell",
     "from": 83,
     "to": 83,
     "direction": "forward"
    },
    {
-    "name": "sliders",
+    "name": "sidebar",
     "from": 84,
     "to": 84,
     "direction": "forward"
    },
    {
-    "name": "slope",
+    "name": "sliders",
     "from": 85,
     "to": 85,
     "direction": "forward"
    },
    {
-    "name": "smooth",
+    "name": "slope",
     "from": 86,
     "to": 86,
     "direction": "forward"
    },
    {
-    "name": "sparks",
+    "name": "smooth",
     "from": 87,
     "to": 87,
     "direction": "forward"
    },
    {
-    "name": "spots",
+    "name": "sparks",
     "from": 88,
     "to": 88,
     "direction": "forward"
    },
    {
-    "name": "sprout",
+    "name": "spots",
     "from": 89,
     "to": 89,
     "direction": "forward"
    },
    {
-    "name": "steps",
+    "name": "sprout",
     "from": 90,
     "to": 90,
     "direction": "forward"
    },
    {
-    "name": "storm",
+    "name": "steps",
     "from": 91,
     "to": 91,
     "direction": "forward"
    },
    {
-    "name": "sun",
+    "name": "storm",
     "from": 92,
     "to": 92,
     "direction": "forward"
    },
    {
-    "name": "tail",
+    "name": "sun",
     "from": 93,
     "to": 93,
     "direction": "forward"
    },
    {
-    "name": "tool",
+    "name": "tail",
     "from": 94,
     "to": 94,
     "direction": "forward"
    },
    {
-    "name": "trash",
+    "name": "tool",
     "from": 95,
     "to": 95,
     "direction": "forward"
    },
    {
-    "name": "trim",
+    "name": "trash",
     "from": 96,
     "to": 96,
     "direction": "forward"
    },
    {
-    "name": "turnleft",
+    "name": "trim",
     "from": 97,
     "to": 97,
     "direction": "forward"
    },
    {
-    "name": "turnright",
+    "name": "turnleft",
     "from": 98,
     "to": 98,
     "direction": "forward"
    },
    {
-    "name": "undo",
+    "name": "turnright",
     "from": 99,
     "to": 99,
     "direction": "forward"
    },
    {
-    "name": "unlock",
+    "name": "undo",
     "from": 100,
     "to": 100,
     "direction": "forward"
    },
    {
-    "name": "up",
+    "name": "unlock",
     "from": 101,
     "to": 101,
     "direction": "forward"
    },
    {
-    "name": "upload",
+    "name": "up",
     "from": 102,
     "to": 102,
     "direction": "forward"
    },
    {
-    "name": "wall",
+    "name": "upload",
     "from": 103,
     "to": 103,
     "direction": "forward"
    },
    {
-    "name": "water",
+    "name": "wall",
     "from": 104,
     "to": 104,
     "direction": "forward"
    },
    {
-    "name": "zoomin",
+    "name": "water",
     "from": 105,
     "to": 105,
     "direction": "forward"
    },
    {
-    "name": "zoomout",
+    "name": "zoomin",
     "from": 106,
     "to": 106,
+    "direction": "forward"
+   },
+   {
+    "name": "zoomout",
+    "from": 107,
+    "to": 107,
     "direction": "forward"
    }
   ],
@@ -1730,6 +1745,10 @@
     "data": {}
    },
    "eye": {
+    "fps": 0,
+    "data": {}
+   },
+   "eyeClosed": {
     "fps": 0,
     "data": {}
    },

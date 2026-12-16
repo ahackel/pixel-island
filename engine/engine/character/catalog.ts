@@ -21,6 +21,8 @@ export interface Entry {
   colors: PaletteKey[];
   /** The item as the rules made it, when it was polished by hand in the parts editor. */
   original?: Item;
+  /** Not offered to choose: the same as another but for its colour, which is chosen anyway (trousers of one length). */
+  hidden?: boolean;
 }
 
 const recipeFiles = import.meta.glob<unknown[]>('./data/recipe-*.json', { eager: true, import: 'default' });
@@ -178,7 +180,15 @@ function build(): Entry[] {
   // shortcut: bottoms only, as a test of the parts; tops, skirts and details follow once it holds.
   for (const entry of entries) {
     const legs = entry.item.leg?.filter(Boolean).length ?? 0, color = entry.colors[0] ?? entry.item.leg?.find(Boolean)?.key;
-    if (entry.slot === 'bottom' && legs >= 2 && color) entry.item.parts = { ids: legs >= 6 ? ['waist', 'thigh', 'shin'] : ['waist', 'thigh'], color };
+    if (entry.slot === 'bottom' && legs >= 2 && color) entry.item.parts = { set: 'trousers', color, length: legs / (entry.item.leg?.length || 10) };
+  }
+  // One pair of trousers per length is offered; the others only differ in colour.
+  const lengths = new Set<number>();
+  for (const entry of entries) {
+    const length = entry.item.parts?.length;
+    if (length === undefined || entry.id.startsWith('job-')) continue;
+    if (lengths.has(length)) entry.hidden = true;
+    lengths.add(length);
   }
   return entries;
 }

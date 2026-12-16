@@ -3,7 +3,7 @@
 // A tool only declares its tabs, preview rows and what Shuffle does.
 import './ui.css';
 import { currentLang, LANGS, setLang, type Lang } from './lang.ts';
-import { choice, field, header, sidebarButton, slider as pixelSlider, textField, section as pixelSection, toggle as pixelToggle, pixelButton, type Option as Pick } from '../ui/components.ts';
+import { choice, field, panelTabs, header, sidebarButton, slider as pixelSlider, textField, section as pixelSection, toggle as pixelToggle, pixelButton, type Option as Pick } from '../ui/components.ts';
 import { TOOLS, toolHref, type ToolId } from './tools.ts';
 import { textWidth } from './pixel-font.ts';
 
@@ -300,10 +300,10 @@ export function toggle(label: string, pressed: boolean, flip: () => void): HTMLB
   return pixelButton(label, { words: brief(label), pressed }, flip);
 }
 
-/** Tabs: the pixel `choice` of icon buttons (words where the library has no icon yet), then the tab's tools. */
+/** Tabs: the kit's panel tabs (icons, words where the library has no icon yet), then the tab's tools. */
 export function tabs<T extends string>(label: string, list: Option<T>[], current: T, choose: (id: T) => void, _locked: ReadonlySet<T> = new Set(), tools: Node[] = []): HTMLElement {
-  const wrap = h('div', { class: 'urow' }, segmented(label, list, current, choose), ...tools);
-  return wrap;
+  const top = panelTabs(label, list.map(asPick), () => current, (id) => choose(id as T));
+  return tools.length ? h('div', {}, top, h('div', { class: 'urow' }, ...tools)) : top;
 }
 
 // ------------------------------------------------------------------ undo
