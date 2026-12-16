@@ -5,7 +5,7 @@
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, HAIR_STYLES, HEAD_SHAPES, NOSES } from './base.ts';
 import { CATALOG, CLOTH_KEYS, entryById } from './catalog.ts';
 import { ACCENT_KEY } from './garments.ts';
-import { HAIR_COLORS, lookOf, type State, type WornSlot } from './character.ts';
+import { characterCode, HAIR_COLORS, lookOf, stateFromCode, type State, type WornSlot } from './character.ts';
 import TEXT from './editor-text.json' with { type: 'json' };
 import { PALETTE, SHADOW, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
 import { AUTHORED, STAND } from '../core/poses.ts';
@@ -13,7 +13,7 @@ import { BUILDS, CHARACTER_ORIGIN, SPRITE_H, SPRITE_W, turnFacing, type Facing, 
 import { withSunShadow } from '../world/island.ts';
 import { drawBody } from './body-sprites.ts';
 import { C, caps, pixelButton, S, turnView, type Icon } from '../../shared/game-ui.ts';
-import { choice } from '../../ui/components.ts';
+import { choice, formDialog, textField, toast } from '../../ui/components.ts';
 import { currentLang } from '../../shared/lang.ts';
 import { textWidth } from '../../shared/pixel-font.ts';
 import { label, panel, pixelCanvas } from '../../shared/pixel-ui.ts';
@@ -24,12 +24,13 @@ export type Value = string | number | boolean | null;
  * A choice. `key` names it and its values (`<key>.<value>`) in editor-text.json, unless `title` and `nameOf` do.
  * `none`: how often a roll leaves it at its first value (none, no, own colours). `unset`: what null is called.
  * `swatches`: picked from colour squares, not stepped through; `own` is the colour null stands for.
- * `full`: only in the wardrobe. `shown`: only while it means something (a second colour, the glasses' frame).
+ * `full`: only in the wardrobe. `play`: the values offered outside it, if fewer. `shown`: only while it means something (a second
+ * colour, the glasses' frame).
  */
 export interface Row {
   key: string; values: readonly Value[]; get(s: State): Value; set(s: State, v: Value): void;
   none?: number; unset?: string; swatches?: true; own?(s: State): Value; icon?(v: Value): Icon;
-  full?: true; shown?(s: State): boolean; title?: string; nameOf?(v: Value): string;
+  full?: true; play?: readonly Value[]; shown?(s: State): boolean; title?: string; nameOf?(v: Value): string;
   /** Drawn in the row before it, after its choice, with no name of its own (a garment's second colour beside its first). */
   beside?: true;
 }
@@ -41,14 +42,18 @@ const say = (id: string) => (TEXTS[id]?.[currentLang()] || TEXTS[id]?.en) ?? id;
 
 const ids = (slot: string, all = false) => CATALOG.filter((e) => e.slot === slot && (all || (!e.id.startsWith('job-') && !e.hidden))).map((e) => e.id);
 /**
- * The palette colour a piece's `n`th own colour is swapped for, or null for its own. A garment of parts always has a second: its
- * trim, swapped under its own colour or, with none, under ACCENT_KEY (catalog.ts recolor), and its own the garment's colour.
+ * The palette colour a piece's `n`th own colour is swapped for, or null for its own; a second colour's null is none, the first
+ * colour (character.ts inColors). A garment of parts always has a second: its trim, swapped under its own colour or, with none,
+ * under ACCENT_KEY (catalog.ts recolor).
  */
 const colorRow = (slot: WornSlot, n = 0): Row => {
   const entry = (s: State) => entryById(s.worn[slot]);
   const mine = (s: State) => entry(s)?.colors[n] ?? (n && entry(s)?.item.parts ? ACCENT_KEY : undefined);
-  // Shown as the offered colours show it: black as black hair's dark grey (CLOTH_KEYS).
-  const own = (s: State) => { const k = entry(s)?.colors[n] ?? (n ? entry(s)?.item.parts?.color : undefined); return k === 'black' ? 'hairBlack' : k; };
+  // What null stands for: its own colour, a second's the first as chosen; shown as the offered colours show it, black as black hair's dark grey (CLOTH_KEYS).
+  const own = (s: State) => {
+    const first = entry(s)?.colors[0] ?? entry(s)?.item.parts?.color, k = n ? (first && s.colors[slot]?.[first]) ?? first : first;
+    return k === 'black' ? 'hairBlack' : k;
+  };
   return {
     key: n ? 'char.color2' : 'char.color',
     values: [null, ...CLOTH_KEYS],
@@ -57,23 +62,26 @@ const colorRow = (slot: WornSlot, n = 0): Row => {
       const key = mine(s);
       const next = { ...s.colors[slot] };
       if (!key) return;
-      // Picking the piece's own colour is the same as no swap.
-      if (v && v !== own(s)) next[key] = v as PaletteKey;
+      // Picking the piece's own colour is the same as no swap; a second colour is kept as picked, null following the first.
+      if (v && (n || v !== own(s))) next[key] = v as PaletteKey;
       else delete next[key];
       if (Object.keys(next).length) s.colors[slot] = next;
       else delete s.colors[slot];
     },
     none: 0.5,
-    unset: 'char.own',
+    unset: n ? 'char.none' : 'char.own',
     swatches: true,
     own: (s) => own(s) ?? null,
     shown: (s: State) => !!mine(s),
     ...(n ? { beside: true as const } : {}),
   };
 };
+/** Clothes outside the wardrobe: only those of the hand-painted parts (garments.ts); hats and beards as they are. */
+const PAINTED_SLOTS: readonly WornSlot[] = ['top', 'bottom', 'shoes'];
 const wornRow = (key: string, slot: WornSlot, optional: boolean, none = 0, all = false): Row => ({
   key,
   values: [...(optional ? [null] : []), ...ids(slot, all)],
+  ...(PAINTED_SLOTS.includes(slot) && { play: [...(optional ? [null] : []), ...ids(slot, all).filter((id) => entryById(id)?.item.parts)] }),
   get: (s) => s.worn[slot],
   // A new piece starts in its own colours.
   set: (s, v) => { s.worn[slot] = v as string | null; delete s.colors[slot]; },
@@ -87,7 +95,8 @@ const TABS: Tab[] = [
     flag('char.skeleton', (s) => !!s.skeleton, (s, on) => (s.skeleton = on || undefined), 0, true),
     { key: 'char.skin', values: SKIN_KEYS, get: (s) => s.skin, set: (s, v) => (s.skin = v as never), swatches: true, shown: (s) => !s.skeleton },
     { key: 'char.figure', values: ['m', 'f'], get: (s) => s.frame, set: (s, v) => (s.frame = v as 'm' | 'f'), icon: (v) => (v === 'f' ? 'female' : 'male') },
-    { key: 'char.build', values: BUILDS.map((b) => b.id), get: (s) => s.build, set: (s, v) => (s.build = v as string) },
+    // shortcut: only the slim build outside the wardrobe until the others' clothes are painted; drop `full` then.
+    { key: 'char.build', values: BUILDS.map((b) => b.id), get: (s) => s.build, set: (s, v) => (s.build = v as string), full: true },
     { key: 'char.head', values: HEAD_SHAPES, get: (s) => s.face.shape ?? 'round', set: (s, v) => (s.face.shape = v as never) },
   ] },
   { key: 'char.face', icon: 'face', rows: [
@@ -96,12 +105,11 @@ const TABS: Tab[] = [
     { key: 'char.eyeColor', values: ['ink', ...EYE_COLORS.filter((c) => c)], get: (s) => s.face.eyeColor ?? 'ink', set: (s, v) => (s.face.eyeColor = v === 'ink' ? null : (v as PaletteKey)), swatches: true, full: true },
     { key: 'char.brows', values: BROWS, get: (s) => s.face.brows, set: (s, v) => (s.face.brows = v as never) },
     { key: 'char.nose', values: NOSES, get: (s) => s.face.nose ?? 'small', set: (s, v) => (s.face.nose = v as never) },
-    flag('char.blush', (s) => s.face.blush, (s, on) => (s.face.blush = on), 0.4, true),
     flag('char.freckles', (s) => s.face.freckles, (s, on) => (s.face.freckles = on), 0.7),
     flag('char.lashes', (s) => s.face.lashes, (s, on) => (s.face.lashes = on), 0.5, true),
     flag('char.glasses', (s) => s.face.glasses, (s, on) => (s.face.glasses = on), 0.8),
     { key: 'char.glassesStyle', values: GLASSES_STYLES, get: (s) => s.face.glassesStyle ?? GLASSES_STYLES[0], set: (s, v) => (s.face.glassesStyle = v as string), nameOf: (v) => String(v), shown: (s) => s.face.glasses },
-    { key: 'char.glassesColor', values: GLASSES_COLORS, get: (s) => s.face.glassesColor ?? 'black', set: (s, v) => (s.face.glassesColor = v as PaletteKey), swatches: true, full: true, shown: (s) => s.face.glasses },
+    { key: 'char.glassesColor', values: GLASSES_COLORS, get: (s) => s.face.glassesColor ?? 'black', set: (s, v) => (s.face.glassesColor = v as PaletteKey), swatches: true, shown: (s) => s.face.glasses },
   ] },
   { key: 'char.hair', icon: 'hair', rows: [
     { key: 'char.hairStyle', values: [null, ...HAIR_STYLES.map((h) => h.id), ...ids('hair')], get: (s) => s.hair, set: (s, v) => (s.hair = v as string | null), none: 0.1 },
@@ -173,10 +181,17 @@ const hex = (k: Value) => PALETTE[k as PaletteKey]?.base ?? C.paper;
 /** The editor, starting from `start` (copied, unless `options.state` gives the character to edit in place). */
 export function characterEditor(start: State, options: EditorOptions = {}): Editor {
   const copy: State = structuredClone(start);
-  if (!options.full) copy.worn.tool = null;
   const cur = options.state ?? (() => copy);
   const tabs = [...TABS.filter((tb) => options.full || !tb.full), ...(options.tabs ?? [])]
-    .map((tb) => ({ ...tb, rows: tb.rows.filter((r) => options.full || !r.full) }));
+    .map((tb) => ({ ...tb, rows: tb.rows.filter((r) => options.full || !r.full).map((r) => (!options.full && r.play ? { ...r, values: r.play } : r)) }));
+  /** Outside the wardrobe: nothing in the hands, the slim build, and only what is offered here worn (else the first that is). */
+  const offered = (s: State) => {
+    if (options.full) return;
+    s.worn.tool = null;
+    s.build = 'slim';
+    for (const r of tabs.flatMap((tb) => tb.rows)) if (r.play && !r.values.includes(r.get(s))) r.set(s, r.values.find((v) => v !== null) ?? null);
+  };
+  offered(cur());
   const named = (row: Row, v: Value): string => {
     if (row.nameOf) return row.nameOf(v);
     if (v === null) return say(row.unset ?? 'char.none');
@@ -275,14 +290,16 @@ export function characterEditor(start: State, options: EditorOptions = {}): Edit
     return line;
   };
   const pickEl = (row: Row) => {
-    const options = row.values.filter((v) => !row.swatches || v !== null).map((v) => ({
+    // A bar of colours shows null as the colour it stands for, but a second colour's none (the first's) as a cell of its own.
+    const noneCell = row.swatches && row.unset === 'char.none';
+    const options = row.values.filter((v) => !row.swatches || v !== null || noneCell).map((v) => ({
       id: String(v),
-      ...(row.swatches ? { color: hex(v) } : row.icon ? { icon: row.icon(v) } : { words: named(row, v) }),
+      ...(v === null && noneCell ? { icon: 'close' as Icon } : row.swatches ? { color: hex(v) } : row.icon ? { icon: row.icon(v) } : { words: named(row, v) }),
     }));
     const at = (id: string) => row.values.find((v) => String(v) === id) as Value;
     const pick = choice(titled(row), options, () => {
-      const v = row.get(cur()) ?? (row.swatches ? row.own?.(cur()) ?? null : null);
-      return v === null || v === undefined ? null : String(v);
+      const v = row.get(cur()) ?? (row.swatches && !noneCell ? row.own?.(cur()) ?? null : null);
+      return v === null || v === undefined ? (noneCell ? 'null' : null) : String(v);
     }, (id) => { row.set(cur(), at(id)); changed(); }, row.swatches ? 'colors' : 'arrows', BAR_W);
     pick.redraw();
     return pick;
@@ -329,6 +346,22 @@ export function characterEditor(start: State, options: EditorOptions = {}): Edit
     canvas.classList.remove('editor__hop');
     void canvas.offsetWidth;
     canvas.classList.add('editor__hop');
+  }));
+  // The character as a code: copied to share it, another pasted in its place to make that character.
+  end.append(pixelButton(say('char.code'), { icon: 'link' }, async () => {
+    const code = await characterCode(cur());
+    let typed = code;
+    void navigator.clipboard?.writeText(code).then(() => toast(say('char.codeCopied')), () => {});
+    formDialog(say('char.code'), [textField(say('char.code'), code, (v) => (typed = v), { width: 120 })], async () => {
+      if (typed.trim() === code) return;
+      const next = await stateFromCode(typed);
+      if (!next) return toast(say('char.codeBad'));
+      offered(next);
+      const s = cur();
+      for (const k of Object.keys(s)) delete (s as unknown as Record<string, unknown>)[k];
+      Object.assign(s, next);
+      changed();
+    });
   }));
   if (options.done) end.append(pixelButton(say('char.start'), { words: say('char.start') }, () => options.done!(structuredClone(cur()))));
   const side = el('div', 'editor__side');

@@ -147,7 +147,7 @@ const en = {
   'foot.rules': 'Rules do the rest. The condition ages clothing, shoes, hats and hair, so no item needs a ragged version. A beard seen from behind is worked out from its front view, hair tucks under hats, clothing follows the build, beards take the hair colour unless they get their own, and colours can be swapped.',
   'foot.base': 'The body, faces, builds and the first two hairstyles are drawn by rule from parts written by the model and corrected by looking at the result.',
 
-  'palette.skinA': 'Fair', 'palette.skinB': 'Light', 'palette.skinC': 'Tan', 'palette.skinD': 'Brown', 'palette.skinE': 'Dark',
+  'palette.skinA': 'Fair', 'palette.skinB': 'Light', 'palette.skinC': 'Tan', 'palette.skinD': 'Brown', 'palette.skinE': 'Dark', 'palette.skinOlive': 'Olive', 'palette.skinBronze': 'Bronze', 'palette.skinUmber': 'Umber', 'palette.skinEbony': 'Ebony',
   'palette.hairBlack': 'Black', 'palette.hairBrown': 'Brown', 'palette.hairBlond': 'Blond', 'palette.hairRed': 'Red', 'palette.hairGrey': 'Grey',
   'palette.white': 'White', 'palette.cream': 'Cream', 'palette.red': 'Red', 'palette.orange': 'Orange', 'palette.yellow': 'Yellow',
   'palette.leaf': 'Leaf green', 'palette.green': 'Green', 'palette.teal': 'Teal', 'palette.blue': 'Blue', 'palette.navy': 'Navy',
@@ -300,7 +300,7 @@ const de: Record<Key, string> = {
   'foot.rules': 'Den Rest erledigen Regeln. Der Zustand lässt Kleidung, Schuhe, Hüte und Haare altern, sodass kein Teil eine zerlumpte Fassung braucht. Die Rückansicht eines Bartes wird aus der Vorderansicht abgeleitet, Haare verschwinden unter Hüten, Kleidung passt sich der Statur an, Bärte übernehmen die Haarfarbe, wenn sie keine eigene haben, und Farben lassen sich tauschen.',
   'foot.base': 'Körper, Gesichter, Staturen und die ersten beiden Frisuren werden nach Regeln aus Teilen gezeichnet, die das Modell geschrieben hat und die anhand des Ergebnisses korrigiert wurden.',
 
-  'palette.skinA': 'Hell', 'palette.skinB': 'Leicht gebräunt', 'palette.skinC': 'Gebräunt', 'palette.skinD': 'Braun', 'palette.skinE': 'Dunkel',
+  'palette.skinA': 'Hell', 'palette.skinB': 'Leicht gebräunt', 'palette.skinC': 'Gebräunt', 'palette.skinD': 'Braun', 'palette.skinE': 'Dunkel', 'palette.skinOlive': 'Oliv', 'palette.skinBronze': 'Bronze', 'palette.skinUmber': 'Umbra', 'palette.skinEbony': 'Ebenholz',
   'palette.hairBlack': 'Schwarz', 'palette.hairBrown': 'Braun', 'palette.hairBlond': 'Blond', 'palette.hairRed': 'Rot', 'palette.hairGrey': 'Grau',
   'palette.white': 'Weiß', 'palette.cream': 'Creme', 'palette.red': 'Rot', 'palette.orange': 'Orange', 'palette.yellow': 'Gelb',
   'palette.leaf': 'Blattgrün', 'palette.green': 'Grün', 'palette.teal': 'Türkis', 'palette.blue': 'Blau', 'palette.navy': 'Marineblau',

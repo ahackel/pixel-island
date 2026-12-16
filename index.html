@@ -19,7 +19,8 @@
           box.addEventListener('click', function () { box.remove(); });
           document.body.appendChild(box);
         }
-        addEventListener('error', function (ev) { show(ev.error || ev.message); });
+        // A resize redrawn in the next frame (the text fields' ResizeObserver) is reported as an error but harms nothing.
+        addEventListener('error', function (ev) { if (!/ResizeObserver loop/.test(ev.message)) show(ev.error || ev.message); });
         addEventListener('unhandledrejection', function (ev) { show(ev.reason); });
       })();
     </script>

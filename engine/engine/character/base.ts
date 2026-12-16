@@ -184,7 +184,6 @@ export interface FaceOptions {
   eyes: (typeof EYE_SHAPES)[number];
   eyeColor: PaletteKey | null;
   brows: (typeof BROWS)[number];
-  blush: boolean;
   freckles: boolean;
   glasses: boolean;
   /** Which glasses: a style painted in the faces sheet (`GLASSES_STYLES`). Missing in older saves, which means the first. */
@@ -199,7 +198,7 @@ export interface FaceOptions {
 export const GLASSES_COLORS: PaletteKey[] = ['black', 'brown', 'steel', 'straw', 'red', 'blue', 'green', 'pink', 'white'];
 
 export const DEFAULT_FACE: FaceOptions = {
-  eyes: 'round', eyeColor: null, brows: 'none', blush: true, freckles: false, glasses: false, lashes: false,
+  eyes: 'round', eyeColor: null, brows: 'none', freckles: false, glasses: false, lashes: false,
 };
 
 // Straight front and back views: the head seen face on or from behind, symmetric about stamp
@@ -371,7 +370,7 @@ export function faceRows(o: FaceOptions, mood: Mood, blink: boolean, aside: bool
       put(8, top, 'I');
       put(16, top, 'I');
     }
-    frontRules(o, put, view === 'front');
+    frontRules(o, put);
   }
   place(FACE_SHAPES.brows[view][o.brows][browState(mood)], FACE_REGIONS.brows[view]);
   if (o.glasses) place(FACE_SHAPES.glasses[view][o.glassesStyle ?? ''] ?? FACE_SHAPES.glasses[view][GLASSES_STYLES[0]], FACE_REGIONS.glasses[view]);
@@ -383,12 +382,8 @@ export function faceRows(o: FaceOptions, mood: Mood, blink: boolean, aside: bool
 
 type Put = (x: number, y: number, ch: string) => void;
 
-/** Blush and freckles in the diagonal and face-on views. */
-function frontRules(o: FaceOptions, put: Put, south: boolean): void {
-  if (o.blush) {
-    put(south ? 8 : 7, 15, 'B');
-    put(16, 15, 'B');
-  }
+/** Freckles in the diagonal and face-on views. */
+function frontRules(o: FaceOptions, put: Put): void {
   if (o.freckles) for (const [x, y] of [[6, 15], [8, 16], [8, 14], [17, 15], [16, 16]]) put(x, y, '%');
 }
 
@@ -417,9 +412,8 @@ function frontNose(o: FaceOptions, put: Put, south: boolean): void {
 }
 
 
-/** Blush and freckles side on. */
+/** Freckles side on. */
 function sideRules(o: FaceOptions, put: Put): void {
-  if (o.blush) put(15, 15, 'B');
   if (o.freckles) for (const [x, y] of [[14, 15], [16, 15], [13, 16]]) put(x, y, '%');
 }
 

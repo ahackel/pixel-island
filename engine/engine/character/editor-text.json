@@ -103,6 +103,18 @@
   "en": "Start",
   "de": "Los"
  },
+ "char.code": {
+  "en": "Character code",
+  "de": "Figurencode"
+ },
+ "char.codeCopied": {
+  "en": "Code copied. Paste another to load it.",
+  "de": "Code kopiert. Einen anderen einfügen, um ihn zu laden."
+ },
+ "char.codeBad": {
+  "en": "That is not a character code",
+  "de": "Das ist kein Figurencode"
+ },
  "char.own": {
   "en": "Original",
   "de": "Original"
@@ -490,10 +502,6 @@
  "char.eyeColor": {
   "en": "Eye colour",
   "de": "Augenfarbe"
- },
- "char.blush": {
-  "en": "Blush",
-  "de": "Wangen"
  },
  "char.lashes": {
   "en": "Lashes",

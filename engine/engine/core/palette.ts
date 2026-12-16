@@ -40,6 +40,10 @@ const ALIASES = {
   skinC: { light: '#ffcaa6', base: '#dea46a', shade: '#ae7c51' },
   skinD: { light: '#c0ab94', base: '#a16c50', shade: '#7d5139' },
   skinE: { light: '#c59a6c', base: '#6b3f28', shade: '#3c2f2c' },
+  skinOlive: { light: '#e4cb93', base: '#c59a6c', shade: '#8b6b36' },
+  skinBronze: { light: '#dea46a', base: '#ae7c51', shade: '#7d5139' },
+  skinUmber: { light: '#a16c50', base: '#7d5139', shade: '#6b3f28' },
+  skinEbony: { light: '#7e6453', base: '#5f4f43', shade: '#3c2f2c' },
   hairBlack: { light: '#5b5c61', base: '#3c2f2c', shade: '#261c1c' },
   hairBrown: { light: '#a16c50', base: '#7d5139', shade: '#6b3f28' },
   hairBlond: { light: '#f6e4b4', base: '#eac057', shade: '#b99442' },
@@ -115,7 +119,7 @@ export const PALETTE_KEYS = Object.keys(PALETTE) as PaletteKey[];
 /** The face colours with one fixed meaning, and every other colour: the ones things can be painted in. */
 export const FIXED_KEYS: PaletteKey[] = ['ink', 'mouth', 'tooth', 'blush'];
 export const PAINT_KEYS = PALETTE_KEYS.filter((k) => !FIXED_KEYS.includes(k));
-export const SKIN_KEYS: PaletteKey[] = ['skinA', 'skinB', 'skinC', 'skinD', 'skinE'];
+export const SKIN_KEYS: PaletteKey[] = ['skinA', 'skinB', 'skinC', 'skinOlive', 'skinBronze', 'skinD', 'skinUmber', 'skinE', 'skinEbony'];
 export const HAIR_KEYS: PaletteKey[] = ['hairBlack', 'hairDarkBrown', 'hairBrown', 'hairLightBrown', 'hairDarkBlond', 'hairBlond', 'hairPlatinum', 'hairGinger', 'hairAuburn', 'hairGrey', 'hairSilver'];
 /** Colours meant for animals only. They are left out of the clothing colour choices. */
 export const ANIMAL_KEYS: PaletteKey[] = ['piglet'];

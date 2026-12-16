@@ -13,6 +13,7 @@ import { readContent, writeContent } from '../core/content.ts';
 import { BONE, boneHead, PELVIS, RIBS, skullFaces } from './skeleton.ts';
 import { paintedBody } from './body.ts';
 import { paintedHair } from './hair-sheet.ts';
+import { ACCENT_KEY } from './garments.ts';
 import { spriteTorso } from './body-sprites.ts';
 import { WEAR_MAX, weathered, type Wear } from './wear.ts';
 
@@ -88,6 +89,32 @@ export const skeletonState = (): State => ({ ...defaultState(), skeleton: true, 
 
 const hairExists = (id: unknown) => HAIR_STYLES.some((s) => s.id === id) || entryById(id as string)?.slot === 'hair';
 
+/** What of `v` differs from `d`, field by field one level down (the face, what is worn), so a code keeps only what was chosen. */
+function differing(v: Record<string, unknown>, d: Record<string, unknown>): Record<string, unknown> {
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const nested = (a: unknown, b: unknown) => a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a);
+  return Object.fromEntries(Object.entries(v).filter(([k, x]) => !same(x, d[k]))
+    .map(([k, x]) => [k, nested(x, d[k]) && k !== 'colors' ? differing(x as Record<string, unknown>, d[k] as Record<string, unknown>) : x]));
+}
+const piped = async (bytes: Uint8Array<ArrayBuffer>, stream: CompressionStream | DecompressionStream) =>
+  new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+/** A character as a code to copy and paste (`stateFromCode`): what differs from the default, as JSON deflated, in base64url. */
+export async function characterCode(s: State): Promise<string> {
+  const json = JSON.stringify(differing(s as unknown as Record<string, unknown>, defaultState() as unknown as Record<string, unknown>));
+  const bytes = await piped(new TextEncoder().encode(json), new CompressionStream('deflate-raw'));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+/** The character a code (`characterCode`) stands for, checked as a saved one is; null if it is no code at all. */
+export async function stateFromCode(code: string): Promise<State | null> {
+  try {
+    const bytes = Uint8Array.from(atob(code.trim().replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+    const saved: unknown = JSON.parse(new TextDecoder().decode(await piped(bytes, new DecompressionStream('deflate-raw'))));
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? cleanState(saved) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** A character from storage or a file, checked field by field; anything unknown keeps the default. */
 export function cleanState(input: unknown): State {
   const state = defaultState();
@@ -112,7 +139,7 @@ export function cleanState(input: unknown): State {
       if (EYE_COLORS.includes(face.eyeColor)) state.face.eyeColor = face.eyeColor;
       if ((BROWS as readonly string[]).includes(face.brows)) state.face.brows = face.brows;
       if ((NOSES as readonly string[]).includes(face.nose ?? '')) state.face.nose = face.nose;
-      for (const key of ['blush', 'freckles', 'glasses', 'lashes'] as const) state.face[key] = !!face[key];
+      for (const key of ['freckles', 'glasses', 'lashes'] as const) if (key in face) state.face[key] = !!face[key];
       if (face.glassesColor && GLASSES_COLORS.includes(face.glassesColor)) state.face.glassesColor = face.glassesColor;
       if (GLASSES_STYLES.includes(face.glassesStyle ?? '')) state.face.glassesStyle = face.glassesStyle;
     }
@@ -133,6 +160,12 @@ export function cleanState(input: unknown): State {
 
 // ------------------------------------------------------------------ look
 
+/** A worn piece in its chosen colours; its second colour, unless one is chosen, the first's (editor.ts colorRow's none). */
+function inColors(entry: Entry, swap: Partial<Record<PaletteKey, PaletteKey>>): Item {
+  const first = entry.colors[0] ?? entry.item.parts?.color, second = entry.colors[1] ?? (entry.item.parts ? ACCENT_KEY : undefined);
+  const main = first && (swap[first] ?? first);
+  return recolor(entry.item, second && main && !swap[second] ? { ...swap, [second]: main } : swap);
+}
 /** Hair and beards are drawn in one colour: the hair colour, or the beard's own when it has one. */
 const inHairColor = (entry: Entry, color: PaletteKey): Item =>
   entry.colors.length ? recolor(entry.item, { [entry.colors[0]]: color }) : entry.item;
@@ -148,7 +181,7 @@ function hairItem(source: State): Item | null {
 function wornItem(source: State, slot: WornSlot): Item | null {
   const entry = entryById(source.worn[slot]);
   if (!entry) return null;
-  return slot === 'beard' ? inHairColor(entry, source.beardColor ?? source.hairColor) : recolor(entry.item, source.colors[slot] ?? {});
+  return slot === 'beard' ? inHairColor(entry, source.beardColor ?? source.hairColor) : inColors(entry, source.colors[slot] ?? {});
 }
 
 /** A character in a fixed outfit of catalogue items, for the pictures that show one for scale or for show. */
