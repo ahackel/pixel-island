@@ -4,6 +4,7 @@
 // tab of its own for the preview, and keeps the character itself (`state`). Laid out for an iPad on its side.
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, HAIR_STYLES, HEAD_SHAPES, NOSES } from './base.ts';
 import { CATALOG, CLOTH_KEYS, entryById } from './catalog.ts';
+import { ACCENT_KEY } from './garments.ts';
 import { HAIR_COLORS, lookOf, type State, type WornSlot } from './character.ts';
 import TEXT from './editor-text.json' with { type: 'json' };
 import { PALETTE, SHADOW, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
@@ -29,6 +30,8 @@ export interface Row {
   key: string; values: readonly Value[]; get(s: State): Value; set(s: State, v: Value): void;
   none?: number; unset?: string; swatches?: true; own?(s: State): Value; icon?(v: Value): Icon;
   full?: true; shown?(s: State): boolean; title?: string; nameOf?(v: Value): string;
+  /** Drawn in the row before it, after its choice, with no name of its own (a garment's second colour beside its first). */
+  beside?: true;
 }
 export interface Tab { key: string; icon: Icon; rows: Row[]; full?: true; title?: string }
 
@@ -37,20 +40,25 @@ const TEXTS: Record<string, { en: string; de?: string }> = TEXT;
 const say = (id: string) => (TEXTS[id]?.[currentLang()] || TEXTS[id]?.en) ?? id;
 
 const ids = (slot: string, all = false) => CATALOG.filter((e) => e.slot === slot && (all || (!e.id.startsWith('job-') && !e.hidden))).map((e) => e.id);
-/** The palette colour a piece's `n`th own colour is swapped for, or null for its own. */
+/**
+ * The palette colour a piece's `n`th own colour is swapped for, or null for its own. A garment of parts always has a second: its
+ * trim, swapped under its own colour or, with none, under ACCENT_KEY (catalog.ts recolor), and its own the garment's colour.
+ */
 const colorRow = (slot: WornSlot, n = 0): Row => {
-  const own = (s: State) => entryById(s.worn[slot])?.colors[n];
+  const entry = (s: State) => entryById(s.worn[slot]);
+  const mine = (s: State) => entry(s)?.colors[n] ?? (n && entry(s)?.item.parts ? ACCENT_KEY : undefined);
+  const own = (s: State) => entry(s)?.colors[n] ?? (n ? entry(s)?.item.parts?.color : undefined);
   return {
     key: n ? 'char.color2' : 'char.color',
     values: [null, ...CLOTH_KEYS],
-    get: (s) => s.colors[slot]?.[own(s) ?? 'white'] ?? null,
+    get: (s) => s.colors[slot]?.[mine(s) ?? 'white'] ?? null,
     set: (s, v) => {
-      const mine = own(s);
+      const key = mine(s);
       const next = { ...s.colors[slot] };
-      if (!mine) return;
+      if (!key) return;
       // Picking the piece's own colour is the same as no swap.
-      if (v && v !== mine) next[mine] = v as PaletteKey;
-      else delete next[mine];
+      if (v && v !== own(s)) next[key] = v as PaletteKey;
+      else delete next[key];
       if (Object.keys(next).length) s.colors[slot] = next;
       else delete s.colors[slot];
     },
@@ -58,7 +66,8 @@ const colorRow = (slot: WornSlot, n = 0): Row => {
     unset: 'char.own',
     swatches: true,
     own: (s) => own(s) ?? null,
-    ...(n ? { full: true as const, shown: (s: State) => !!own(s) } : { shown: (s: State) => !!own(s) }),
+    shown: (s: State) => !!mine(s),
+    ...(n ? { beside: true as const } : {}),
   };
 };
 const wornRow = (key: string, slot: WornSlot, optional: boolean, none = 0, all = false): Row => ({
@@ -252,13 +261,19 @@ export function characterEditor(start: State, options: EditorOptions = {}): Edit
 
   // One row: its name on the left; then arrows either side of what is chosen, or a bar of colours.
   const all = tabs.flatMap((tab) => tab.rows);
-  const NAME_W = Math.max(...all.map((r) => textWidth(caps(titled(r)))));
+  const NAME_W = Math.max(...[...all.map(titled), say('char.colors')].map((t) => textWidth(caps(t))));
   const VALUE_W = 8 + Math.max(...all.filter((r) => !r.swatches).flatMap((r) => r.values.map((v) => textWidth(caps(named(r, v))))));
   /** A choice's box and a colour bar: room for an arrow at each end and the longest name between. */
   const BAR_W = 11 + VALUE_W + 11;
-  const rowEl = (row: Row) => {
+  /** A row's line, named `title`, and what follows it beside its choice. */
+  const rowEl = (row: Row, title = titled(row), beside: Row[] = []) => {
     const line = el('div', 'editor__row');
-    line.append(label(caps(titled(row)), C.paper, S));
+    const picks = el('div', 'editor__picks');
+    line.append(label(caps(title), C.paper, S), picks);
+    picks.append(pickEl(row), ...beside.map(pickEl));
+    return line;
+  };
+  const pickEl = (row: Row) => {
     const options = row.values.filter((v) => !row.swatches || v !== null).map((v) => ({
       id: String(v),
       ...(row.swatches ? { color: hex(v) } : row.icon ? { icon: row.icon(v) } : { words: named(row, v) }),
@@ -268,10 +283,8 @@ export function characterEditor(start: State, options: EditorOptions = {}): Edit
       const v = row.get(cur()) ?? (row.swatches ? row.own?.(cur()) ?? null : null);
       return v === null || v === undefined ? null : String(v);
     }, (id) => { row.set(cur(), at(id)); changed(); }, row.swatches ? 'colors' : 'arrows', BAR_W);
-    const draw = pick.redraw;
-    line.append(pick);
-    draw();
-    return line;
+    pick.redraw();
+    return pick;
   };
 
   const tabsBox = el('div', 'editor__tabs');
@@ -285,7 +298,14 @@ export function characterEditor(start: State, options: EditorOptions = {}): Edit
       return b;
     }));
     // A row that means nothing now (a second colour the piece has not got) is left out.
-    rowsBox.replaceChildren(...tabs[tab].rows.filter((r) => r.shown?.(cur()) ?? true).map(rowEl));
+    const rows = tabs[tab].rows.filter((r) => r.shown?.(cur()) ?? true);
+    rowsBox.replaceChildren(...rows.flatMap((r, i) => {
+      if (r.beside && i > 0) return [];
+      let end = i + 1;
+      while (rows[end]?.beside) end++;
+      const beside = rows.slice(i + 1, end);
+      return [rowEl(r, beside.length ? say('char.colors') : titled(r), beside)];
+    }));
   };
   // A change can change other rows (a new top drops its colour), so the whole tab is drawn again, and the character.
   const refresh = () => {

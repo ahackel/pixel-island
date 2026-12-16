@@ -407,15 +407,15 @@ const deItems: Record<string, string> = {
   'recipe-shoes-2': 'Fuß|wickel aus Stoff',
   'recipe-tops-0': 'Schlichtes T-Shirt',
   'recipe-tops-1': 'Tank|top',
-  'recipe-tops-2': 'Lange Tunika',
-  'recipe-tops-3': 'Kariertes Hemd',
-  'recipe-tops-4': 'Offenes Hemd',
+  'recipe-tops-2': 'Bluse',
+  'recipe-tops-3': 'Hemd',
+  'recipe-tops-4': 'Polo|hemd',
 };
 
 const STRINGS: Record<Lang, Record<Key, string>> = { en, de };
 // English names over the model's (data/): trousers and tops whose colour is chosen, not part of the name.
 const ITEMS: Record<Lang, Record<string, string>> = {
-  en: { 'recipe-bottoms-0': 'Long trousers', 'recipe-bottoms-1': 'Rolled-up trousers', 'recipe-everyday-0': 'T-shirt', 'recipe-everyday-1': 'Pullover', 'recipe-tops-1': 'Tank top' },
+  en: { 'recipe-bottoms-0': 'Long trousers', 'recipe-bottoms-1': 'Rolled-up trousers', 'recipe-everyday-0': 'T-shirt', 'recipe-everyday-1': 'Pullover', 'recipe-tops-1': 'Tank top', 'recipe-tops-2': 'Blouse', 'recipe-tops-3': 'Shirt', 'recipe-tops-4': 'Polo shirt' },
   de: deItems,
 };
 /** The text for a key in the current language. `{name}` placeholders are filled from `values`. */

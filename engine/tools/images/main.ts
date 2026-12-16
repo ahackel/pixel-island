@@ -14,7 +14,7 @@ import { h, nameTag, topBar, word } from '../../shared/shell.ts';
 import { TOOLS, toolHref, type ToolId } from '../../shared/tools.ts';
 import { AUTHORED, poseAt } from '../../engine/core/poses.ts';
 import { RIG_PIECES, rigPieceName } from '../../engine/character/bone-rig.ts';
-import { CLOTHES, PART_KEY, PART_SETS, partOf, partSibling, SET_SLOT, SLEEVE_SHORT } from '../../engine/character/garments.ts';
+import { ACCENT_KEY, CLOTHES, PART_KEY, PART_SETS, partOf, partSibling, SET_SLOT, SLEEVE_SHORT } from '../../engine/character/garments.ts';
 import { CLOTH_KEYS } from '../../engine/character/catalog.ts';
 import { DEFAULT_TYPE, drawBody, middleOf, spriteAt, SPRITES, typeLook, type BodyType } from '../../engine/character/body-sprites.ts';
 import { HAIR_COLORS } from '../../engine/character/character.ts';
@@ -74,7 +74,7 @@ for (const raw of ENGINE_RAW) if (!edits[raw.name]) edits[raw.name] = { name: ra
 /** Sheets whose images their code reads at the size they have: never cropped. */
 const FIXED = new Set(['icons', 'textures', 'faces']);
 const PREFS = 'pixel-images-ui';
-let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; guides?: Record<string, Guides>; side?: 'assets' | 'figure'; figure?: { type?: Partial<BodyType>; skin?: PaletteKey; hair?: PaletteKey; clip?: string; cloth?: PaletteKey; length?: number }; beside?: Beside | 'none' | null; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean }; room?: number; ghost?: boolean; figureOpen?: boolean; bones?: boolean; right?: 'layers' | 'inspector'; hidden?: string[] } = {};
+let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; guides?: Record<string, Guides>; side?: 'assets' | 'figure'; figure?: { type?: Partial<BodyType>; skin?: PaletteKey; hair?: PaletteKey; clip?: string; cloth?: PaletteKey; accent?: PaletteKey; length?: number }; beside?: Beside | 'none' | null; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean }; room?: number; ghost?: boolean; figureOpen?: boolean; bones?: boolean; right?: 'layers' | 'inspector'; hidden?: string[] } = {};
 try { prefs = JSON.parse(localStorage.getItem(PREFS) ?? '{}'); } catch { /* none */ }
 const keepPrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch { /* not kept */ } };
 /** Empty pixels kept round a sprite while it is painted, to paint into (the room the painter sets, 0 to 8); saving crops them off. */
@@ -287,7 +287,7 @@ function thumb(img: Img, scale: number, frame = 0): HTMLCanvasElement {
 
 // Fit to the tile (52 px inside), at most S a pixel, like icons.
 /** A garment set's name in the library. */
-const SET_WORDS: Record<string, [string, string]> = { trousers: ['Trousers', 'Hose'], top: ['Top', 'Oberteil'] };
+const SET_WORDS: Record<string, [string, string]> = { trousers: ['Trousers', 'Hose'], top: ['Top', 'Oberteil'], shirt: ['Shirt', 'Hemd'] };
 const list = library({
   key: 'pixel-images',
   items: () => sheetNames().filter((s) => filter === 'all' || filter === s).flatMap((s) =>
@@ -1018,7 +1018,7 @@ const figureScale = () => (figurePanel.clientWidth >= (BODY_WINDOW.w - 4) * FIGU
 let figureShownAt = FIGURE_SCALE;
 new ResizeObserver(() => { if (figureScale() !== figureShownAt) showFigure(); }).observe(figurePanel);
 /** Who the character is, as chosen in the left panel's preview. */
-const figureOptions = (): FigureOptions => ({ type: { ...DEFAULT_TYPE, ...prefs.figure?.type }, skin: prefs.figure?.skin ?? 'skinB', hair: prefs.figure?.hair ?? 'hairBrown', clip: prefs.figure?.clip, cloth: prefs.figure?.cloth, length: prefs.figure?.length, hidden: prefs.hidden });
+const figureOptions = (): FigureOptions => ({ type: { ...DEFAULT_TYPE, ...prefs.figure?.type }, skin: prefs.figure?.skin ?? 'skinB', hair: prefs.figure?.hair ?? 'hairBrown', clip: prefs.figure?.clip, cloth: prefs.figure?.cloth, accent: prefs.figure?.accent, length: prefs.figure?.length, hidden: prefs.hidden });
 function setFigure(change: NonNullable<typeof prefs.figure>): void {
   prefs.figure = { ...prefs.figure, ...change, type: { ...prefs.figure?.type, ...change.type } };
   // A waist painted for one frame follows to the other's.
@@ -1038,8 +1038,10 @@ function figureControls(): Node[] {
     // A garment set: worn in a colour of the character screen's, and as long as asked.
     ...(sheetName === CLOTHES && partOf(imageName) ? [
       choice(L('Garment colour', 'Kleiderfarbe'), [PART_KEY as PaletteKey, ...CLOTH_KEYS.filter((k) => k !== PART_KEY)].map((k) => ({ id: k, color: PALETTE[k].base })), () => o.cloth ?? PART_KEY, (k) => setFigure({ cloth: k as PaletteKey }), 'colors'),
+      // The trim, painted in its own colour (garments.ts ACCENT_KEY), shown in it by default so it stands out.
+      choice(L('Accent colour', 'Akzentfarbe'), [ACCENT_KEY as PaletteKey, ...CLOTH_KEYS.filter((k) => k !== ACCENT_KEY)].map((k) => ({ id: k, color: PALETTE[k].base })), () => o.accent ?? ACCENT_KEY, (k) => setFigure({ accent: k as PaletteKey }), 'colors'),
       ...(() => {
-        const top = partOf(imageName)!.set === 'top', words = top ? L('Sleeves', 'Ärmel') : L('Length', 'Länge');
+        const top = SET_SLOT[partOf(imageName)!.set] === 'top', words = top ? L('Sleeves', 'Ärmel') : L('Length', 'Länge');
         const lengths = top ? [{ id: '0', words: L('None', 'Keine') }, { id: String(SLEEVE_SHORT), words: L('Short', 'Kurz') }, { id: '1', words: L('Long', 'Lang') }]
           : [{ id: '0.3', words: L('Short', 'Kurz') }, { id: '0.6', words: L('Medium', 'Mittel') }, { id: '1', words: L('Long', 'Lang') }];
         return [fields(field({ words }, choice(words, lengths, () => String(o.length ?? 1), (id) => setFigure({ length: Number(id) }), 'list')))];
@@ -1388,7 +1390,7 @@ function renderInspector(img: Img): void {
 /** The facings' names, by facing number, for the tags over the paint areas. */
 const VIEW_WORDS: [string, string][] = [['Front right', 'Vorne rechts'], ['Front left', 'Vorne links'], ['Back left', 'Hinten links'], ['Back right', 'Hinten rechts'], ['Front', 'Vorne'], ['Left', 'Links'], ['Back', 'Hinten'], ['Right', 'Rechts']];
 /** A layer's name in the layers list. */
-const LAYER_WORDS: Record<string, [string, string]> = { torso: ['Torso', 'Rumpf'], upperArm: ['Upper arm', 'Oberarm'], forearm: ['Forearm', 'Unterarm'], waist: ['Waist', 'Bund'], thigh: ['Thigh', 'Oberschenkel'], shin: ['Shin', 'Unterschenkel'], front: ['Front', 'Vorne'], behind: ['Behind', 'Hinten'] };
+const LAYER_WORDS: Record<string, [string, string]> = { torso: ['Torso', 'Rumpf'], shoulders: ['Shoulders', 'Schultern'], upperArm: ['Upper arm', 'Oberarm'], forearm: ['Forearm', 'Unterarm'], waist: ['Waist', 'Bund'], thigh: ['Thigh', 'Oberschenkel'], shin: ['Shin', 'Unterschenkel'], front: ['Front', 'Vorne'], behind: ['Behind', 'Hinten'] };
 /** A layer's name at length, where the short one leaves it unclear. */
 const LAYER_TITLES: Record<string, [string, string]> = { front: ['Over the head', 'Über dem Kopf'], behind: ['Behind the body', 'Hinter dem Körper'] };
 /**

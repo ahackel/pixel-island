@@ -143,8 +143,8 @@ export interface Item {
   cloth?: string;
   /** The colours swapped from its own, which its painted garment takes too. */
   swap?: Partial<Record<PaletteKey, PaletteKey>>;
-  /** Made of a set of cloth parts (garments.ts `PART_SETS`), each painted once on a body piece, drawn in `color`, down the legs to `length` (0 to 1). */
-  parts?: { set: string; color: PaletteKey; length?: number };
+  /** Made of a set of cloth parts (garments.ts `PART_SETS`), each painted once on a body piece, drawn in `color` (its trim in `accent`), down the limb to `length` (0 to 1). */
+  parts?: { set: string; color: PaletteKey; accent?: PaletteKey; length?: number };
   /** Hair, beard, hat: rigid on the head. */
   head?: StampPair;
   /** Painted in an image sheet (hair-sheet.ts): drawn from its own stamps where the head is a sprite, not by the puppet's rules. */

@@ -284,11 +284,11 @@
   "de": "Kurzer Bart"
  },
  "char.top.recipe-everyday-0": {
-  "en": "Polo shirt",
-  "de": "Poloshirt"
+  "en": "T-shirt",
+  "de": "T-Shirt"
  },
  "char.top.recipe-everyday-1": {
-  "en": "Jumper",
+  "en": "Pullover",
   "de": "Pullover"
  },
  "char.top.recipe-tops-0": {
@@ -297,19 +297,19 @@
  },
  "char.top.recipe-tops-1": {
   "en": "Tank top",
-  "de": "Trägershirt"
+  "de": "Trägertop"
  },
  "char.top.recipe-tops-2": {
-  "en": "Tunic",
-  "de": "Tunika"
+  "en": "Blouse",
+  "de": "Bluse"
  },
  "char.top.recipe-tops-3": {
-  "en": "Checked shirt",
-  "de": "Karohemd"
+  "en": "Shirt",
+  "de": "Hemd"
  },
  "char.top.recipe-tops-4": {
-  "en": "Open shirt",
-  "de": "Offenes Hemd"
+  "en": "Polo shirt",
+  "de": "Poloshirt"
  },
  "char.top.sprite-casual-0": {
   "en": "Sailor shirt",
@@ -490,6 +490,10 @@
  "char.color2": {
   "en": "2nd colour",
   "de": "2. Farbe"
+ },
+ "char.colors": {
+  "en": "Colours",
+  "de": "Farben"
  },
  "char.tool": {
   "en": "In hand",

@@ -107,19 +107,21 @@ export function cutCloth(img: Img, owners: Owners, near: { arm: 'L' | 'R'; leg: 
 
 /** The colour parts are painted in, swapped for the garment's. */
 export const PART_KEY = 'neutral';
+/** The colour a part's trim is painted in (cuffs, collars, stripes), swapped for the garment's accent, or its colour without one. */
+export const ACCENT_KEY = 'pink';
 /**
  * Pasted onto a body piece, a cloth part's colours carry this on their hex (`#8a5ec1ff`): the body's own pixels are read by
  * colour as skin and the like (body-sprites.ts readPixel), and a cloth colour can be one of those.
  */
 export const CLOTH_TAG = 'ff';
 /** The body piece each part is painted on. */
-export const PART_ON: Record<string, string> = { waist: 'torso', thigh: 'thigh', shin: 'shin', torso: 'torso', upperArm: 'upperArm', forearm: 'forearm' };
+export const PART_ON: Record<string, string> = { waist: 'torso', thigh: 'thigh', shin: 'shin', torso: 'torso', shoulders: 'torso', upperArm: 'upperArm', forearm: 'forearm' };
 /** A set's parts, front first as the rig draws them (the torso over the legs, a shin over its thigh). */
-export const PART_SETS: Record<string, string[]> = { trousers: ['waist', 'shin', 'thigh'], top: ['torso', 'forearm', 'upperArm'] };
+export const PART_SETS: Record<string, string[]> = { trousers: ['waist', 'shin', 'thigh'], top: ['torso', 'shoulders', 'forearm', 'upperArm'], shirt: ['torso', 'shoulders', 'forearm', 'upperArm'] };
 /** The slot a set is worn in. */
-export const SET_SLOT: Record<string, 'top' | 'bottom'> = { trousers: 'bottom', top: 'top' };
+export const SET_SLOT: Record<string, 'top' | 'bottom'> = { trousers: 'bottom', top: 'top', shirt: 'top' };
 /** The limb a set's `length` runs down, upper part first: trouser legs, sleeves. */
-const LENGTH_PARTS: Record<string, [string, string]> = { trousers: ['thigh', 'shin'], top: ['upperArm', 'forearm'] };
+const LENGTH_PARTS: Record<string, [string, string]> = { trousers: ['thigh', 'shin'], top: ['upperArm', 'forearm'], shirt: ['upperArm', 'forearm'] };
 /** A t-shirt's sleeve length: half the upper arm. */
 export const SLEEVE_SHORT = 0.4;
 /** A set's part's image on a body piece's image (`thigh-slim-4`). */
@@ -140,6 +142,8 @@ export function partSibling(name: string, part: string, frame: 'm' | 'f' = 'm'):
  * of the lower, a shin's, standing): one row for both, so the hem runs straight across where the pieces overlap. Infinity for whole.
  */
 function hemAt(set: string, id: string, body: string, length = 1, findCloth: (name: string) => Img | undefined): number {
+  // A top's shoulders: on the torso, so they stay put as the arms swing, and only with sleeves (a tank top has none).
+  if (id === 'shoulders') return length > 0 ? Infinity : -Infinity;
   const limb = LENGTH_PARTS[set];
   if (length >= 1 || !limb?.includes(id)) return Infinity;
   const [thigh, shin] = limb.map((p) => findCloth(partName(set, p, body)));
@@ -162,18 +166,18 @@ const dressedCache = new WeakMap<Img, Map<string, { parts: Img[]; img: Img }>>()
  * A body piece's image (`base`, named `body`) with the worn items' parts on it, in the items' order, each in its item's colour;
  * the image itself where none lies on it. Kept while the images are the same, so the rig's upscaling is kept too.
  */
-export function dressedImg(base: Img | undefined, body: string, items: { parts?: { set: string; color: string; length?: number } }[], findCloth: (name: string) => Img | undefined): Img | undefined {
+export function dressedImg(base: Img | undefined, body: string, items: { parts?: { set: string; color: string; accent?: string; length?: number } }[], findCloth: (name: string) => Img | undefined): Img | undefined {
   if (!base) return base;
   const piece = body.split('-')[0];
   const found = items.flatMap(({ parts: p }) => (p ? PART_SETS[p.set] ?? [] : []).filter((id) => PART_ON[id] === piece)
-    .map((id) => ({ img: findCloth(partName(p!.set, id, body)), color: p!.color, cut: hemAt(p!.set, id, body, p!.length, findCloth) })))
-    .filter((o): o is { img: Img; color: string; cut: number } => !!o.img);
+    .map((id) => ({ img: findCloth(partName(p!.set, id, body)), color: p!.color, accent: p!.accent ?? p!.color, cut: hemAt(p!.set, id, body, p!.length, findCloth) })))
+    .filter((o): o is { img: Img; color: string; accent: string; cut: number } => !!o.img);
   if (!found.length) return base;
-  const key = found.map((o) => `${o.img.name}:${o.color}:${o.cut}`).join('|'), byKey = dressedCache.get(base) ?? new Map<string, { parts: Img[]; img: Img }>();
+  const key = found.map((o) => `${o.img.name}:${o.color}:${o.accent}:${o.cut}`).join('|'), byKey = dressedCache.get(base) ?? new Map<string, { parts: Img[]; img: Img }>();
   dressedCache.set(base, byKey);
   const hit = byKey.get(key);
   if (hit && hit.parts.every((p, k) => p === found[k].img)) return hit.img;
-  const layers = [base, ...found.map((o) => cutAt(swappedImg(o.img, { [PART_KEY]: o.color }), o.cut))];
+  const layers = [base, ...found.map((o) => cutAt(swappedImg(o.img, { [PART_KEY]: o.color, [ACCENT_KEY]: o.accent }), o.cut))];
   const at = (i: Img) => [Number(i.data.x) || 0, Number(i.data.y) || 0];
   const x0 = Math.min(...layers.map((i) => at(i)[0])), y0 = Math.min(...layers.map((i) => at(i)[1]));
   const w = Math.max(...layers.map((i) => at(i)[0] + i.w)) - x0, h = Math.max(...layers.map((i) => at(i)[1] + i.h)) - y0;

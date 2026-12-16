@@ -524,9 +524,10 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   const parted = rig && t ? [...look.items].filter((i) => i.parts).sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot)) : [];
   const dressedFind = (name: string) => (parted.length ? dressedImg(find(name), name, parted, findCloth) : find(name));
   if (parted.length) look = { ...look, items: look.items.filter((i) => !i.parts) };
-  const clothHex = new Set(parted.flatMap((i) => (['light', 'base', 'shade'] as const).map((k) => PALETTE[i.parts!.color][k] + CLOTH_TAG)));
+  const wornKeys = parted.flatMap((i) => [i.parts!.color, ...(i.parts!.accent ? [i.parts!.accent] : [])]);
+  const clothHex = new Set(wornKeys.flatMap((c) => (['light', 'base', 'shade'] as const).map((k) => PALETTE[c][k] + CLOTH_TAG)));
   const wornTones = new Map<string, string>();
-  for (const i of parted) rampDown(i.parts!.color, wornTones);
+  for (const c of wornKeys) rampDown(c, wornTones);
   const worn = rig && t ? [...look.items].sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot))
     .flatMap((item) => { const pieces = clothPieces(item, t, view, find, findCloth); return pieces ? [{ item, pieces }] : []; }) : [];
   if (worn.length) look = { ...look, items: look.items.filter((i) => !worn.some((w) => w.item === i)) };

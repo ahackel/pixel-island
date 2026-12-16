@@ -4,7 +4,7 @@ import { spriteInput, WEAR } from './wear-sheet.ts';
 import shellFile from './data/shell-hair.json' with { type: 'json' };
 import { JOB_ITEMS } from './jobs.ts';
 import { editedItem } from './parts.ts';
-import { SLEEVE_SHORT } from './garments.ts';
+import { ACCENT_KEY, SLEEVE_SHORT } from './garments.ts';
 import { ANIMAL_KEYS, FIRE_KEYS, FIXED_KEYS, PALETTE, PLANT_KEYS, SKIN_KEYS, type Cell, type PaletteKey } from '../core/palette.ts';
 import type { Item, Slot, Stamp, StampPair } from '../core/puppet.ts';
 
@@ -115,9 +115,14 @@ export function recolor(item: Item, swap: Partial<Record<PaletteKey, PaletteKey>
   const prev = item.swap ?? {}, all: Partial<Record<PaletteKey, PaletteKey>> = {};
   for (const [k, v] of Object.entries(prev) as [PaletteKey, PaletteKey][]) all[k] = swap[v] ?? v;
   for (const [k, v] of Object.entries(swap) as [PaletteKey, PaletteKey][]) if (!(k in prev)) all[k] ??= v;
-  const parts = item.parts && { ...item.parts, color: swap[item.parts.color] ?? item.parts.color };
+  // A garment of parts without a second colour takes a trim chosen apart under ACCENT_KEY (editor.ts colorRow).
+  const accent = item.parts && (item.parts.accent ? swap[item.parts.accent] ?? item.parts.accent : swap[ACCENT_KEY]);
+  const parts = item.parts && { ...item.parts, color: swap[item.parts.color] ?? item.parts.color, ...(accent && { accent }) };
   return { ...mapCells(item, (c) => (c && swap[c.key] ? { ...c, key: swap[c.key]! } : c)), swap: all, ...(parts && { parts }) };
 }
+
+/** The catalogue's buttoned shirts and their sleeves: the shirt, the polo shirt, the sleeveless blouse. */
+const SHIRTS: Record<string, number> = { 'recipe-tops-3': 1, 'recipe-tops-4': SLEEVE_SHORT, 'recipe-tops-2': 0 };
 
 function build(): Entry[] {
   const entries: Entry[] = [];
@@ -182,10 +187,14 @@ function build(): Entry[] {
   // shortcut: plain tops and bottoms only; dresses, jackets, skirts and details keep their own pictures until they have parts.
   for (const entry of entries) {
     const legs = entry.item.leg?.filter(Boolean).length ?? 0, color = entry.colors[0] ?? entry.item.leg?.find(Boolean)?.key;
-    if (entry.slot === 'bottom' && legs >= 2 && color) entry.item.parts = { set: 'trousers', color, length: legs / (entry.item.leg?.length || 10) };
+    // Its second colour, if any, the trim's (garments.ts ACCENT_KEY): a player's colour choice swaps it too (recolor).
+    const accent = entry.colors[1] ? { accent: entry.colors[1] } : {};
+    if (entry.slot === 'bottom' && legs >= 2 && color) entry.item.parts = { set: 'trousers', color, ...accent, length: legs / (entry.item.leg?.length || 10) };
     const arms = entry.item.arm?.filter(Boolean).length ?? 0;
+    // Buttoned shirts by their sleeves (SHIRTS), the rest plain tops by theirs.
+    const shirt = SHIRTS[entry.id];
     if (entry.slot === 'top' && /^recipe-(tops|everyday)-\d+$/.test(entry.id) && entry.colors[0])
-      entry.item.parts = { set: 'top', color: entry.colors[0], length: arms === 0 ? 0 : arms <= 5 ? SLEEVE_SHORT : 1 };
+      entry.item.parts = { set: shirt === undefined ? 'top' : 'shirt', color: entry.colors[0], ...accent, length: shirt ?? (arms === 0 ? 0 : arms <= 5 ? SLEEVE_SHORT : 1) };
   }
   // One garment per set and length is offered; the others only differ in colour.
   const lengths = new Set<string>();

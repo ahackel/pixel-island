@@ -12,4 +12,5 @@
 /* As tall as the longest tab, so switching tabs does not move the buttons. */
 .editor .editor__rows { display: flex; flex-direction: column; gap: 8px; min-height: 336px; }
 .editor .editor__row { display: grid; grid-template-columns: var(--name-w) auto; gap: 12px; align-items: center; }
+.editor .editor__picks { display: flex; gap: 8px; align-items: center; }
 /* The two halves of a choice's box, over its picture: tapped, one steps back, the other on. */
