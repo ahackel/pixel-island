@@ -4,7 +4,8 @@
 // The rig moves it (body-sprites.ts drawBody): `cutCloth` gives each pixel to the body piece under it standing (a pixel off the
 // body to the nearest), and what lies on the near limb becomes that limb's pieces, laid on its bones as the body's rig pieces
 // are, for both limbs as they are. With data `skirt`, what hangs below the hips is one piece over both legs.
-import { hexOfColor, paintedBox, sheet, swapped, type Img } from '../core/images.ts';
+import { hexOfColor, paintedBox, sheet, splitName, swapped, type Img } from '../core/images.ts';
+import { PALETTE, type PaletteKey } from '../core/palette.ts';
 import { BODY_WINDOW as B, SPRITE_W, SPRITE_H } from '../core/puppet.ts';
 
 export const CLOTHES = 'clothes';
@@ -110,10 +111,17 @@ export const PART_KEY = 'neutral';
 /** The colour a part's trim is painted in (cuffs, collars, stripes), swapped for the garment's accent, or its colour without one. */
 export const ACCENT_KEY = 'pink';
 /**
- * Pasted onto a body piece, a cloth part's colours carry this on their hex (`#8a5ec1ff`): the body's own pixels are read by
- * colour as skin and the like (body-sprites.ts readPixel), and a cloth colour can be one of those.
+ * Pasted onto a body piece, a cloth part's colour carries its palette colour's place on its hex (`#8a5ec10f`): the body's own
+ * pixels are read by colour as skin and the like (body-sprites.ts readPixel), and a cloth colour can be one of those; and one hex
+ * can be several colours' (grey's base is navy's light), so a far limb's darker tone is found down the right one.
  */
-export const CLOTH_TAG = 'ff';
+export const clothHex = (hex: string, key: string): string => {
+  const n = PALETTE_KEYS.indexOf(key as PaletteKey);
+  return hex + (n < 0 ? 'ff' : n.toString(16).padStart(2, '0'));
+};
+/** The palette colour a cloth hex (`clothHex`) was painted in, if it was one. */
+export const clothKey = (hex: string): PaletteKey | undefined => PALETTE_KEYS[parseInt(hex.slice(7, 9), 16)];
+const PALETTE_KEYS = Object.keys(PALETTE) as PaletteKey[];
 /** The body piece each part is painted on. */
 export const PART_ON: Record<string, string> = { waist: 'torso', thigh: 'thigh', shin: 'shin', torso: 'torso', shoulders: 'torso', upperArm: 'upperArm', forearm: 'forearm' };
 /** A set's parts, front first as the rig draws them (the torso over the legs, a shin over its thigh). */
@@ -187,7 +195,7 @@ export function dressedImg(base: Img | undefined, body: string, items: { parts?:
     for (let y = 0; y < l.h; y++) for (let x = 0; x < l.w; x++) {
       const c = l.px[y * stride + x];
       if (!c) continue;
-      const sc = l.colors[c], hex = l === base ? hexOfColor(l.palette, sc) : hexOfColor(l.palette, sc) + CLOTH_TAG;
+      const sc = l.colors[c], hex = l === base ? hexOfColor(l.palette, sc) : clothHex(hexOfColor(l.palette, sc), splitName(sc.name ?? '').key);
       let k = slot.get(hex);
       if (k === undefined) { k = colors.length; slot.set(hex, k); colors.push(sc.name && l === base ? { hex, name: sc.name } : { hex }); }
       px[(ly - y0 + y) * w + lx - x0 + x] = k;
