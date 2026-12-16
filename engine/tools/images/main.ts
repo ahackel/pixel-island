@@ -845,8 +845,8 @@ function withClips(img: Img): Img[] {
   const imgs = [img, ...all.get(at)!.map((n) => shownOf(sheetName)[n])];
   return imgs.sort((a, b) => (clip(a) === 'idle' ? -1 : clip(b) === 'idle' ? 1 : clip(a) < clip(b) ? -1 : 1));
 }
-/** Whether variants are stacked in rows, each with all its frames along it: directions with frames are; others lie side by side. */
-const byRows = () => prefs.beside === 'direction' && besides(current()!).some((i) => i.frames > 1 || withClips(i).length > 1);
+/** Whether variants are stacked in rows, each with all its frames along it: directions with frames are (layers are one canvas); others lie side by side. */
+const byRows = () => prefs.beside === 'direction' && besides(current()!).some((i) => (i.frames > 1 && !layered(sheetName, i)) || withClips(i).length > 1);
 /**
  * Whether an image's frames are layers painted together in one canvas: a hairstyle's hair over the head (0) and what hangs
  * behind the body (1, hair-sheet.ts).

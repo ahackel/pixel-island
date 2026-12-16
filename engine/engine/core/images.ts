@@ -243,8 +243,8 @@ export function paintedBox(img: Img): { x0: number; y0: number; x1: number; y1: 
  * stands where it stood; it may lie outside the image. An empty image is kept as it is.
  */
 export function cropped(img: Img, margin = 0, pivot = footOf(img), withPivot = false): Img {
-  const b = paintedBox(img);
-  if (!b) return img;
+  // Nothing painted (a beard's back view): just its pivot.
+  const b = paintedBox(img) ?? { x0: pivot.x, y0: pivot.y, x1: pivot.x, y1: pivot.y };
   let [x0, y0, x1, y1] = [b.x0 - margin, b.y0 - margin, b.x1 + margin, b.y1 + margin];
   if (withPivot) [x0, y0, x1, y1] = [Math.min(x0, pivot.x), Math.min(y0, pivot.y), Math.max(x1, pivot.x), Math.max(y1, pivot.y)];
   if (!x0 && !y0 && x1 === img.w - 1 && y1 === img.h - 1) return img;

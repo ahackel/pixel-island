@@ -5,7 +5,7 @@ import {
   baseLook, beardFor, BROWS, DEFAULT_FACE, EYE_COLORS, EYE_SHAPES, facesFor, GLASSES_COLORS, GLASSES_STYLES, viewsFor, HAIR_STYLES, HEAD_SHAPES, headFor, headItemFor, MOODS, NOSES, UNDERSHORTS, UNDERTOP, wear,
   type FaceOptions, type Mood,
 } from './base.ts';
-import { CATALOG, entryById, recolor, type Entry } from './catalog.ts';
+import { CATALOG, entryById, OLD_BEARDS, recolor, type Entry } from './catalog.ts';
 import { HAIR_KEYS, PALETTE, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
 import { BUILDS, type Item, type Look, type Slot } from '../core/puppet.ts';
 import { newId } from '../../shared/files.ts';
@@ -144,7 +144,7 @@ export function cleanState(input: unknown): State {
       if (GLASSES_STYLES.includes(face.glassesStyle ?? '')) state.face.glassesStyle = face.glassesStyle;
     }
     for (const slot of WORN_SLOTS) {
-      const id = saved.worn?.[slot];
+      const id = saved.worn?.[slot] && (OLD_BEARDS[saved.worn[slot]!] ?? saved.worn[slot]);
       if (id === null || entryById(id)?.slot === slot) state.worn[slot] = id ?? null;
       const swap = saved.colors?.[slot];
       const clean = Object.entries(swap ?? {}).filter(([from, to]) => from in PALETTE && to && to in PALETTE);
@@ -181,7 +181,9 @@ function hairItem(source: State): Item | null {
 function wornItem(source: State, slot: WornSlot): Item | null {
   const entry = entryById(source.worn[slot]);
   if (!entry) return null;
-  return slot === 'beard' ? inHairColor(entry, source.beardColor ?? source.hairColor) : inColors(entry, source.colors[slot] ?? {});
+  if (slot !== 'beard') return inColors(entry, source.colors[slot] ?? {});
+  const color = source.beardColor ?? source.hairColor;
+  return paintedHair(entry.id, color, 'beard') ?? inHairColor(entry, color);
 }
 
 /** A character in a fixed outfit of catalogue items, for the pictures that show one for scale or for show. */

@@ -260,6 +260,8 @@ export interface DrawOptions {
   lying?: Lying;
   /** The arms and hands left out, for a body that draws its own (body-sprites.ts): what is worn shows whole where they were. */
   noArms?: boolean;
+  /** Each head item's stamp on the head frame as this view draws it, for scripts (scripts/hair-seed.mjs). */
+  seen?: (item: Item, stamp: Stamp) => void;
 }
 
 /**
@@ -1445,8 +1447,12 @@ function drawFigure(look: Look, pose: Pose, facing: Facing, options: DrawOptions
       for (const item of ordered) {
         // From straight behind a beard does not show.
         if (!item.head) continue;
-        const raw = headView === 3 && item.slot === 'beard' ? beardBehind(item.head.front, look.head.back) : item === hairItem ? withEars(itemHead(item)) : itemHead(item);
-        const stamp = headStamp(item.slot === 'beard' && !earsHidden() ? clear(raw) : raw);
+        // A painted beard keeps its own back view.
+        const raw = headView === 3 && item.slot === 'beard' && !item.painted ? beardBehind(item.head.front, look.head.back) : item === hairItem ? withEars(itemHead(item)) : itemHead(item);
+        // shortcut: ear masking is legacy, for beards drawn by rule; a painted one is drawn as painted. Drop it with the rule beards.
+        const drawn = item.slot === 'beard' && !item.painted && !earsHidden() ? clear(raw) : raw;
+        options.seen?.(item, drawn);
+        const stamp = headStamp(drawn);
         as(item.slot === 'hair' ? 'hair' : item.slot === 'beard' ? 'beard' : 'hat');
         stampInto(sprite, item.slot === 'hair' ? offFace(stamp) : stamp, HEAD_FRAME, hx, hy);
       }

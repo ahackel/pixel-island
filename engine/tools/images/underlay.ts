@@ -6,7 +6,7 @@ import { BODY_WINDOW, drawCharacter, FACING_VIEWS, HEAD_FRAME, SPRITE_H, SPRITE_
 
 import { bakedAt, DEFAULT_TYPE, drawBody, rigBodies, upright, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType, type Limb } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, poseAt, STAND } from '../../engine/core/poses.ts';
-import { baseLook, FACE_REGIONS, HEAD_SHAPES, headItemFor, headRows, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
+import { baseLook, beardFor, FACE_REGIONS, HEAD_SHAPES, headItemFor, headRows, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
 import { hexOf, PALETTE, type PaletteKey } from '../../engine/core/palette.ts';
 import { artImages } from '../../engine/core/content.ts';
 import { freeze, gridsOf, type Art, type Grid } from '../../engine/core/stamp.ts';
@@ -156,16 +156,17 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
     };
   };
   if (sheet === 'hair') {
-    // `hair-<style>-<view>`.
-    const m = img.name.match(/^hair-(.+)-(\d)$/);
+    // `hair-<style>-<view>`, or a beard's `beard-<name>-<view>` (worn on the bald head).
+    const m = img.name.match(/^(hair|beard)-(.+)-(\d)$/);
+    const base = m ? `${m[1]}-${m[2]}-` : '';
     // A hidden layer's frame left empty in every view of the style.
     const gone = ['front', 'behind'].map((id, f) => (o.hidden?.includes(id) ? f : -1)).filter((f) => f >= 0);
-    if (m && gone.length) images = Object.fromEntries(Object.entries(images).map(([n, i]) => [n, n.startsWith(`hair-${m[1]}-`) ? withoutFrames(i, gone) : i]));
-    const item = m && hairOf(images, m[1], o.hair);
+    if (m && gone.length) images = Object.fromEntries(Object.entries(images).map(([n, i]) => [n, n.startsWith(base) ? withoutFrames(i, gone) : i]));
+    const beard = m?.[1] === 'beard';
+    const item = m && hairOf(images, beard ? `beard-${m[2]}` : m[2], o.hair, beard ? 'beard' : 'hair');
     if (!m || !item) return null;
-    const look = { ...typeLook(workType, o.skin), items: [headItemFor(item, o.skin, workType.head)] };
-    const base = `hair-${m[1]}-`;
-    return figure(look, 'idle', Number(m[2]) as Facing, (f) => (images[`${base}${FACING_VIEWS[f].drawn}`] ? `${base}${FACING_VIEWS[f].drawn}` : undefined));
+    const look = { ...typeLook(workType, o.skin), items: [headItemFor(beard ? beardFor(item, o.skin, workType.head) : item, o.skin, workType.head)] };
+    return figure(look, 'idle', Number(m[3]) as Facing, (f) => (images[`${base}${FACING_VIEWS[f].drawn}`] ? `${base}${FACING_VIEWS[f].drawn}` : undefined));
   }
   if (sheet === 'wear' && img.name.startsWith('sprite-')) {
     let item: Item;
@@ -319,7 +320,7 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
     } }, img, full);
   }
   // A painted hairstyle (hair-sheet.ts): the bald body of its view as the game draws it, from the body sprites, under it.
-  const hair = sheet === 'hair' ? img.name.match(/^hair-.+-(\d)$/) : null;
+  const hair = sheet === 'hair' ? img.name.match(/^(?:hair|beard)-.+-(\d)$/) : null;
   if (hair) {
     const at = bodyUnderHair(Number(hair[1]) as Facing);
     const full = framed(img, HEAD_FRAME.w, HEAD_FRAME.h, { x: HEAD_FRAME.ax, y: HEAD_FRAME.ay });

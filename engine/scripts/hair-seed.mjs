@@ -59,6 +59,34 @@ for (const [id, item] of styles) {
     added++;
   }
 }
+// Beards (`<beard id>-<view>`): each view as the puppet draws it now on the game's default man's round head, the beard's own colour
+// in grey. Bald, as in the game, where painted hair is not the puppet's: so the rule beard's ear masking is painted in.
+const { drawCharacter } = await load('engine/core/puppet.ts');
+const { AUTHORED, poseAt } = await load('engine/core/poses.ts');
+const { wear } = await load('engine/character/base.ts');
+const { defaultState, lookOf } = await load('engine/character/character.ts');
+for (const entry of CATALOG.filter((e) => e.slot === 'beard')) {
+  // Stubble tints the skin (a cell's mix), which painted pixels cannot: it stays drawn by rule.
+  if (images[`${entry.id}-0`] || entry.item.head?.front.flat().some((c) => c?.mix)) continue;
+  const seen = {};
+  for (const view of [0, 3, 4, 6, 7]) {
+    const bald = { ...defaultState(), hair: null, frame: 'm', worn: { ...defaultState().worn, beard: null, hat: null } };
+    drawCharacter(wear(lookOf(bald), entry.item), poseAt(AUTHORED.idle, 0), view, { seen: (item, stamp) => { if (item.slot === 'beard') seen[view] = stamp; } });
+  }
+  for (const [view, stamp] of Object.entries(seen)) {
+    const legend = {}, chars = new Map();
+    const lines = stamp.map((row) => row.map((c) => {
+      if (!c) return '.';
+      const n = nameOfCell(c.key === entry.colors[0] ? { ...c, key: HAIR_KEY } : c);
+      if (!chars.has(n)) { chars.set(n, String.fromCharCode(65 + chars.size)); legend[chars.get(n)] = n; }
+      return chars.get(n);
+    }).join(''));
+    const img = imgFromRows(`${entry.id}-${view}`, 'game', [lines], legend);
+    if (view === '0') img.data = { name: entry.label };
+    images[img.name] = img;
+    added++;
+  }
+}
 delete images['hair-placeholder'];
 // Pivot on the head's anchor, then cropped as the image editor saves it. An image with no pivot yet is a whole head frame.
 for (const [n, img] of Object.entries(images)) images[n] = img.points.foot ? img : cropped(img, 0, { x: HEAD_FRAME.ax, y: HEAD_FRAME.ay });

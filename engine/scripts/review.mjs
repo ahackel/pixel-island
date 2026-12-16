@@ -16,7 +16,7 @@ const { AUTHORED, STAND } = await load('engine/core/poses.ts');
 const CHARACTERS = [
   {},
   { state: { frame: 'f', skin: 'skinC', hair: 'recipe-hair-loose-0', hairColor: 'hairBlack' }, worn: { hat: 'sprite-cap-0', tool: null, top: 'sprite-dresses-0', bottom: null } },
-  { state: { build: 'sturdy', skin: 'skinA', hair: 'recipe-hair-tied-0', hairColor: 'hairRed' }, worn: { hat: 'recipe-everyday-hats-0', tool: 'sprite-axe-0', beard: 'base-beard-short' } },
+  { state: { build: 'sturdy', skin: 'skinA', hair: 'recipe-hair-tied-0', hairColor: 'hairRed' }, worn: { hat: 'recipe-everyday-hats-0', tool: 'sprite-axe-0', beard: 'beard-short' } },
 ];
 // The body window and a margin, so swung tools still show.
 const CELL = { w: 40, h: 56 };

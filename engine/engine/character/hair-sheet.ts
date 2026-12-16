@@ -5,6 +5,7 @@
 // Its frame 0 is the hair over the head, frame 1 what hangs behind the body (empty for none), painted together as layers.
 // Facing left, a style is its painting mirrored. The name is the style's hair id (base.ts HAIR_STYLES, catalog.ts),
 // or a short one of its own (`hair-buzz-0`) whose view 0 image keeps the hair id as its `style` data.
+// Beards are painted here too, the same way: an image `<beard id>-<view>` (`beard-goatee-0`), with no frame behind the body.
 // No glob, so scripts can read it under plain Node (with scripts/hooks.mjs).
 import hairSheet from './images/hair.png?sheet';
 import { cellOfName, framed, names, sheet, type Img } from '../core/images.ts';
@@ -25,16 +26,19 @@ export function hairBase(images: Record<string, Img>, style: string): string {
 }
 
 const cache = new Map<string, Item | null>();
-/** A painted hairstyle for the round head in a colour; undefined when it is not painted. */
-export function paintedHair(style: string, color: PaletteKey): Item | undefined {
-  const id = `${style}|${color}`;
-  if (!cache.has(id)) cache.set(id, hairOf(HAIR.images, style, color));
+/** A painted hairstyle (or beard, by its id) for the round head in a colour; undefined when it is not painted. */
+export function paintedHair(style: string, color: PaletteKey, slot: 'hair' | 'beard' = 'hair'): Item | undefined {
+  const id = `${slot}|${style}|${color}`;
+  if (!cache.has(id)) cache.set(id, hairOf(HAIR.images, style, color, slot));
   return cache.get(id) ?? undefined;
 }
 
-/** A hairstyle for the round head in a colour from a hair sheet's images (the image editor's, while they are painted); null when not painted. */
-export function hairOf(images: Record<string, Img>, style: string, color: PaletteKey): Item | null {
-  const base = hairBase(images, style);
+/**
+ * A hairstyle (or beard, by its id) for the round head in a colour from a hair sheet's images (the image editor's, while they are
+ * painted); null when not painted.
+ */
+export function hairOf(images: Record<string, Img>, style: string, color: PaletteKey, slot: 'hair' | 'beard' = 'hair'): Item | null {
+  const base = slot === 'beard' ? style : hairBase(images, style);
   /** A view's stamp over the head (layer 0) or behind the body (layer 1); undefined where it has none. */
   const stamp = (view: number, layer = 0): Stamp | undefined => {
     const img = images[`${base}-${view}`];
@@ -54,7 +58,7 @@ export function hairOf(images: Record<string, Img>, style: string, color: Palett
     return h && { head: h, ...(behind ? { behind } : {}) };
   };
   const name = images[`${base}-0`].data.name;
-  const item: Item = { name: typeof name === 'string' ? name : style, slot: 'hair', head: { front, back }, painted: true };
+  const item: Item = { name: typeof name === 'string' ? name : style, slot, head: { front, back }, painted: true };
   const bf = stamp(0, 1), bb = stamp(3, 1);
   if (bf || bb) item.headBehind = { front: bf ?? blank(), back: bb ?? blank() };
   for (const [view, key] of Object.entries(HAIR_VIEWS)) {

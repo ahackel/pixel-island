@@ -251,47 +251,51 @@
   "en": "Fringe bob",
   "de": "Pony-Bob"
  },
- "char.beard.recipe-beard-0": {
+ "char.beard.beard-castaway": {
   "en": "Castaway",
   "de": "Wildbart"
  },
- "char.beard.recipe-beard-1": {
+ "char.beard.beard-straggly": {
   "en": "Straggly",
   "de": "Zottelbart"
  },
- "char.beard.recipe-beard-2": {
+ "char.beard.beard-bushy": {
   "en": "Bushy",
   "de": "Buschbart"
  },
- "char.beard.sprite-beard-0": {
+ "char.beard.beard-full": {
   "en": "Full beard",
   "de": "Vollbart"
  },
- "char.beard.sprite-beard-1": {
+ "char.beard.beard-long": {
   "en": "Very long",
   "de": "Sehr lang"
  },
- "char.beard.sprite-beard-2": {
+ "char.beard.beard-wild": {
   "en": "Wild",
   "de": "Wild"
  },
- "char.beard.base-beard-stubble": {
+ "char.beard.beard-stubble": {
   "en": "Stubble",
   "de": "Stoppeln"
  },
- "char.beard.base-beard-moustache": {
+ "char.beard.beard-moustache": {
   "en": "Moustache",
   "de": "Schnurrbart"
  },
- "char.beard.base-beard-goatee": {
+ "char.beard.beard-goatee": {
   "en": "Goatee",
   "de": "Spitzbart"
  },
- "char.beard.base-beard-chinstrap": {
+ "char.beard.beard-sideburns": {
+  "en": "Sideburns",
+  "de": "Koteletten"
+ },
+ "char.beard.beard-chinstrap": {
   "en": "Chin strap",
   "de": "Kinnbart"
  },
- "char.beard.base-beard-short": {
+ "char.beard.beard-short": {
   "en": "Short beard",
   "de": "Kurzer Bart"
  },

@@ -146,8 +146,9 @@ function build(): Entry[] {
         const front = tidyBeard(item.head.front);
         item.head = { front, back: beardFromBehind(front) };
       }
+      const id = `${format}-${set}-${index}`;
       entries.push({
-        id: `${format}-${set}-${index}`,
+        id: OLD_BEARDS[id] ?? id,
         label: sentence(item.name),
         slot: item.slot,
         format: format === 'sprite' ? 'paint' : 'recipe',
@@ -173,7 +174,7 @@ function build(): Entry[] {
   }
   // Beards drawn by hand, for the everyday shapes the model did not make.
   for (const style of BEARD_STYLES) {
-    entries.push({ id: `base-beard-${style.id}`, label: style.label, slot: 'beard', format: 'paint', island: false, item: style.item, colors: colorsOf(style.item) });
+    entries.push({ id: `beard-${style.id}`, label: style.label, slot: 'beard', format: 'paint', island: false, item: style.item, colors: colorsOf(style.item) });
   }
   // Parts polished by hand in the parts editor (the project's parts.json), laid over what the rules made.
   for (const entry of entries) {
@@ -218,6 +219,13 @@ function build(): Entry[] {
   }
   return entries;
 }
+
+/** Beards by their old ids, from before every beard was named `beard-<name>` (character.ts reads saves with it). */
+export const OLD_BEARDS: Record<string, string> = {
+  'recipe-beard-0': 'beard-castaway', 'recipe-beard-1': 'beard-straggly', 'recipe-beard-2': 'beard-bushy',
+  'sprite-beard-0': 'beard-full', 'sprite-beard-1': 'beard-long', 'sprite-beard-2': 'beard-wild',
+  ...Object.fromEntries(BEARD_STYLES.map((s) => [`base-beard-${s.id}`, `beard-${s.id}`])),
+};
 
 export const CATALOG: Entry[] = build();
 export const entryById = (id: string | null | undefined): Entry | undefined => CATALOG.find((e) => e.id === id);

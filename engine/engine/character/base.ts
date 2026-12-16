@@ -649,7 +649,7 @@ export function beardFor(item: Item, skin: PaletteKey, shape: HeadShape = 'round
   const front = fittedBeard(item.head.front, round.front, worn.front);
   const side = item.views?.E;
   const views = side ? { ...item.views, E: { ...side, head: fittedBeard(side.head, sideHead(skin), sideHead(skin, shape)) } } : item.views;
-  return { ...item, head: { front, back: beardFromBehind(front) }, ...(views ? { views } : {}) };
+  return { ...item, head: { front, back: item.painted ? item.head.back : beardFromBehind(front) }, ...(views ? { views } : {}) };
 }
 
 /** How strongly stubble and shaved hair tint the skin. */
@@ -729,6 +729,25 @@ const BEARD_ROWS: Record<string, { label: string; rows: string[]; side: string[]
       '..........HHHHHHh....',
       '..........hHHHHh.....',
       '...........hhhh......',
+    ],
+  },
+  sideburns: {
+    label: 'Sideburns',
+    side: [
+      '..........HH.........',
+      '..........HH.........',
+      '..........HH.........',
+      '..........HHH........',
+      '..........HHH........',
+      '...........HH........',
+    ],
+    rows: [
+      '...HH................',
+      '...HH................',
+      '...HH................',
+      '...HHH...........H...',
+      '...HHH...........H...',
+      '....HH...............',
     ],
   },
   chinstrap: {
