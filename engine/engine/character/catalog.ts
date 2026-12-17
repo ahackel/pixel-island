@@ -202,6 +202,11 @@ function build(): Entry[] {
     const from = entries.find((e) => e.item.parts?.set === 'top' && e.item.parts.length === length), id = `parts-sweater-${[0, SLEEVE_SHORT, 1].indexOf(length)}`;
     if (from) entries.push({ ...from, id, label: `Sweater (${from.label})`, item: { ...from.item, cloth: id, parts: { ...from.item.parts!, set: 'sweater' } }, original: undefined });
   }
+  // A hoodie the same way, from the shirt's items.
+  for (const length of [0, SLEEVE_SHORT, 1]) {
+    const from = entries.find((e) => e.item.parts?.set === 'shirt' && e.item.parts.length === length), id = `parts-hoodie-${[0, SLEEVE_SHORT, 1].indexOf(length)}`;
+    if (from) entries.push({ ...from, id, label: `Hoodie (${from.label})`, item: { ...from.item, cloth: id, parts: { ...from.item.parts!, set: 'hoodie' } }, original: undefined });
+  }
   // Shoes and boots of the shared parts, as high as their legs reach: shoes, ankle boots, knee-high boots.
   // shortcut: sandals, flip-flops and foot wraps become shoes too until an open foot is painted.
   for (const entry of entries) {

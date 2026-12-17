@@ -1,14 +1,17 @@
 /* The image editor's middle (main.ts): the canvas scrolling under panels that float over it, as in the scene editor. */
 .uwork:has(> .imgview) { position: relative; padding: 0; }
 .imgview { position: absolute; inset: 0; }
-/* Room round the canvas for the palette above, the tools below and the view's buttons beside it. */
-.imgview__scroll { position: absolute; inset: 0; overflow: auto; touch-action: pan-x pan-y; display: grid; place-items: safe center; padding: 132px 72px 88px; }
+/* The canvas pans in room main.ts gives it (PAN_ROOM): a margin almost the view's size on every side, no scroll bars. */
+.imgview__scroll { position: absolute; inset: 0; overflow: auto; touch-action: pan-x pan-y; display: grid; place-items: safe center; scrollbar-width: none; }
+.imgview__scroll > * { margin: var(--pan-y, 0px) var(--pan-x, 0px); }
 .imgview__canvas { position: relative; line-height: 0; }
 /* The compared variant's window, dragged by its bar. */
 .imgview__win { position: absolute; z-index: 5; }
+/* The character window: at the view's lower left, on the palette's line. */
+.imgview__figwin { left: 12px; bottom: 12px; }
 .imgview__grip { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 0 8px; cursor: grab; touch-action: none; }
 .toolwrap--top .toolbar { align-items: center; }
-/* The palette leaves the top corners free: the brush size sits in the left one. */
+/* The tools leave the top corners free: the brush size sits in the left one. */
 .imgview .toolwrap--top { max-width: calc(100% - 132px); }
 @media (max-width: 699px) { .uwork:has(> .imgview) { height: 70vh; } }
 /* The canvas and, when asked, the image repeated as a texture beside it. */
@@ -17,7 +20,6 @@
 .imgview__tabs { padding: 0 0 8px; }
 .imgview__side { padding: 8px; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px; }
 .imgview__side > .imgview__figure { flex-shrink: 0; }
-.imgview__figopts { flex: 1; min-height: 0; overflow-y: auto; }
 .imgview__figure { position: relative; display: flex; justify-content: center; padding-bottom: 8px; cursor: ew-resize; user-select: none; }
 .imgview__figure .uturn { bottom: 0; }
 .imgview__figure .uturn--left { left: 0; }

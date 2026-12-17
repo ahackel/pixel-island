@@ -8,7 +8,7 @@ import { AUTHORED, STAND } from '../core/poses.ts';
 import { DEFAULT_FACE, facesFor, headFor, viewsFor, type HeadShape, type NOSES } from './base.ts';
 import { BLACK, darker, hexOf, PALETTE, TRIPLE_KEYS, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
 import { BODY_PARTS, type BodyPart, type BodyPicture, type BodyShape } from './primitives.ts';
-import { blankOwners, clothHex as tagged, clothKey, clothName, fittedCloth, cutCloth, dressedImg, fromClothes, swappedImg, type Owners } from './garments.ts';
+import { blankOwners, clothHex as tagged, clothKey, clothName, fittedCloth, cutCloth, dressedImg, fromClothes, PART_ON, swappedImg, type Owners } from './garments.ts';
 import { facingOn, laid, laidImage, laidLimb, paintedSide, RIG_PIECES, scale2x, TURN_STEP, rigPieceName, rigPieceOf, wrapAngle, type Px } from './bone-rig.ts';
 
 /** A puppet's body type: build, frame, head shape and nose. The body workshop paints a sprite set per type. */
@@ -101,6 +101,18 @@ function rigOrder(o: string): Piece[] {
     if (out.indexOf(low) < out.indexOf(up)) { out.splice(out.indexOf(low), 1); out.splice(out.indexOf(up) + 1, 0, low); }
   }
   return out;
+}
+
+/**
+ * A garment's parts front first as the rig lays them in a view, standing (the image editor's layers): by the piece each lies on, the
+ * nearer limb's for an arm or leg, and on one piece the part laid last (garments.ts dressedImg) first.
+ */
+export function partsFrontFirst(parts: string[], t: BodyType, view: Facing): string[] {
+  const o = bakedAt(t, view, 'idle', 0)?.o;
+  if (!o) return parts;
+  const order = rigOrder(o);
+  const depth = (part: string) => Math.max(-1, ...order.flatMap((p, i) => (p.parts.includes(PART_ON[part] as BodyPart) ? [i] : [])));
+  return parts.map((p, k) => ({ p, k, d: depth(p) })).sort((a, b) => b.d - a.d || b.k - a.k).map((x) => x.p);
 }
 
 /**

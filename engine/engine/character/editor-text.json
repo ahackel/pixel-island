@@ -383,6 +383,18 @@
   "en": "Sweater",
   "de": "Pullover"
  },
+ "char.top.parts-hoodie-0": {
+  "en": "Sleeveless hoodie",
+  "de": "Ärmelloser Hoodie"
+ },
+ "char.top.parts-hoodie-1": {
+  "en": "Short-sleeved hoodie",
+  "de": "Kurzarm-Hoodie"
+ },
+ "char.top.parts-hoodie-2": {
+  "en": "Hoodie",
+  "de": "Hoodie"
+ },
  "char.shoes.recipe-everyday-6": {
   "en": "Shoes",
   "de": "Schuhe"

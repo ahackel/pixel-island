@@ -46,8 +46,10 @@ canvas { image-rendering: pixelated; }
 .ufields { display: grid; grid-template-columns: max-content max-content; align-items: center; gap: 8px 12px; }
 .ufields > .ufield { display: contents; }
 .ugroup { position: relative; display: block; line-height: 0; }
-.uside .utabs { margin-inline: -12px; padding-inline: 12px; }
-.utabs { display: flex; gap: var(--line); border-bottom: var(--line) solid var(--edge); line-height: 0; }
+/* Behind the tabs, the panel is the line's colour from its top edge and side to side (the panel's own top padding dropped: its scroll body would clip a band reaching into it). */
+.uside:has(.utabs) { padding-top: 0; }
+.uside .utabs { margin-inline: -12px; padding: 8px 12px 0; }
+.utabs { display: flex; gap: var(--line); border-bottom: var(--line) solid var(--edge); background: var(--edge); line-height: 0; }
 .utabs__tab { padding: 0; border: 0; background: none; cursor: pointer; margin-bottom: calc(-1 * var(--line)); line-height: 0; }
 .utabs__tab[aria-selected='true'] { cursor: default; }
 .utabs__tab:focus-visible { outline: 2px solid #ec8132; outline-offset: 1px; }

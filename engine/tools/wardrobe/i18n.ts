@@ -387,6 +387,9 @@ const deItems: Record<string, string> = {
   'parts-sweater-0': 'Pullunder',
   'parts-sweater-1': 'Kurzarmpullover',
   'parts-sweater-2': 'Pullover',
+  'parts-hoodie-0': 'Ärmelloser Hoodie',
+  'parts-hoodie-1': 'Kurzarm-Hoodie',
+  'parts-hoodie-2': 'Hoodie',
   'recipe-footwear-2': 'Gelbe Gummi|stiefel',
   'recipe-footwear-3': 'Wander|stiefel',
   'recipe-footwear-4': 'Stoff|turn|schuhe',
@@ -419,7 +422,7 @@ const deItems: Record<string, string> = {
 const STRINGS: Record<Lang, Record<Key, string>> = { en, de };
 // English names over the model's (data/): trousers and tops whose colour is chosen, not part of the name.
 const ITEMS: Record<Lang, Record<string, string>> = {
-  en: { 'recipe-bottoms-0': 'Long trousers', 'recipe-bottoms-1': 'Rolled-up trousers', 'recipe-everyday-0': 'T-shirt', 'recipe-everyday-1': 'Pullover', 'recipe-tops-1': 'Tank top', 'recipe-tops-2': 'Blouse', 'recipe-tops-3': 'Shirt', 'recipe-tops-4': 'Polo shirt', 'recipe-everyday-6': 'Shoes', 'recipe-footwear-0': 'Boots', 'recipe-footwear-1': 'Ankle boots', 'parts-sweater-0': 'Sweater vest', 'parts-sweater-1': 'Short-sleeved sweater', 'parts-sweater-2': 'Sweater' },
+  en: { 'recipe-bottoms-0': 'Long trousers', 'recipe-bottoms-1': 'Rolled-up trousers', 'recipe-everyday-0': 'T-shirt', 'recipe-everyday-1': 'Pullover', 'recipe-tops-1': 'Tank top', 'recipe-tops-2': 'Blouse', 'recipe-tops-3': 'Shirt', 'recipe-tops-4': 'Polo shirt', 'recipe-everyday-6': 'Shoes', 'recipe-footwear-0': 'Boots', 'recipe-footwear-1': 'Ankle boots', 'parts-sweater-0': 'Sweater vest', 'parts-sweater-1': 'Short-sleeved sweater', 'parts-sweater-2': 'Sweater', 'parts-hoodie-0': 'Sleeveless hoodie', 'parts-hoodie-1': 'Short-sleeved hoodie', 'parts-hoodie-2': 'Hoodie' },
   de: deItems,
 };
 /** The text for a key in the current language. `{name}` placeholders are filled from `values`. */

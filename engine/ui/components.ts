@@ -437,15 +437,12 @@ export function panelTabs(label: string, options: Option[], get: () => string | 
     const on = o.id === get(), w = o.icon || !o.words ? 15 : 10 + textWidth(caps(o.words));
     const { canvas, ctx } = pixelCanvas(w, 14, S);
     // Its last row lies over the line: the chosen tab open there into the panel, the others behind the line.
-    ctx.fillStyle = TAB_LINE;
-    if (on) {
-      ctx.fillRect(1, 0, w - 2, 1); ctx.fillRect(0, 1, 1, 13); ctx.fillRect(w - 1, 1, 1, 13);
-      ctx.fillStyle = C.panel;
-      ctx.fillRect(1, 1, w - 2, 13);
-    } else { rounded(ctx, 1, 2, w - 2, 12, C.track); ctx.fillStyle = TAB_LINE; ctx.fillRect(0, 13, w, 1); }
+    // The chosen tab is the panel's colour to its very edge, its corners cut; the others dark like the line.
+    if (on) { ctx.fillStyle = C.panel; ctx.fillRect(1, 0, w - 2, 1); ctx.fillRect(0, 1, w, 13); }
+    else rounded(ctx, 1, 2, w - 2, 12, TAB_LINE);
     const y = on ? 3 : 4;
     if (o.icon) drawRows(ctx, iconRows(o.icon), Math.floor((w - 9) / 2), y, PAINT);
-    else if (o.words) text(ctx, caps(o.words), 5, y + 2, on ? C.ink : C.shadow);
+    else if (o.words) text(ctx, caps(o.words), 5, y + 2, C.ink);
     const b = el('button', 'utabs__tab');
     b.title = b.ariaLabel = o.words ?? o.icon ?? o.id;
     b.setAttribute('role', 'tab');
@@ -1002,7 +999,8 @@ export function filterToggles(options: Option[], get: () => string, pick: (id: s
 }
 
 /** What a tile shows: a picture or an icon, and optionally a few words and a small mark (an icon) in the corner. */
-export interface Tile { id: string; picture?: Node; icon?: string; words?: string; mark?: string }
+/** `picture` may be a function, drawn only when the tile shows (a library's search hides the rest). */
+export interface Tile { id: string; picture?: Node | (() => Node); icon?: string; words?: string; mark?: string }
 
 /** A wrapping grid of tiles to pick one from (a library of things); the picked one is lit. Tooltips say the words in full. */
 export function tileGrid(tiles: Tile[], selected: string | null, pick: (id: string) => void): HTMLElement {
@@ -1013,7 +1011,7 @@ export function tileGrid(tiles: Tile[], selected: string | null, pick: (id: stri
     b.dataset.id = t.id;
     b.setAttribute('aria-pressed', String(t.id === selected));
     const inner = el('span', 'utile__in');
-    inner.append(t.picture ?? (t.icon ? iconPicture(t.icon) : document.createTextNode('')));
+    inner.append((typeof t.picture === 'function' ? t.picture() : t.picture) ?? (t.icon ? iconPicture(t.icon) : document.createTextNode('')));
     if (t.words && !t.picture && !t.icon) inner.append(label_(caps(t.words), C.ink, S));
     if (t.mark) { const m = el('span', 'utile__mark'); m.append(iconPicture(t.mark, S / 2)); inner.append(m); }
     b.append(inner);
