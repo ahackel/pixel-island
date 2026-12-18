@@ -629,8 +629,10 @@ const nameOf = (n: Name): HTMLElement => {
 
 /** A row: what it is called on the left, its control on the right. Put rows in `fields` and all names and controls line up. */
 export function field(name: Name, control: Node): HTMLElement {
-  const row = el('div', 'ufield');
-  row.append(nameOf(name), control);
+  const row = el('div', 'ufield'), label = nameOf(name);
+  // A number field's label scrubs it too, as in Figma.
+  if (control instanceof HTMLElement && 'scrubBy' in control) (control as ReturnType<typeof numberField>).scrubBy(label as HTMLElement);
+  row.append(label, control);
   return row;
 }
 
@@ -828,10 +830,12 @@ export function menu(label: string, items: { icon: string; label: string; on: ()
 }
 
 /**
- * A number in a pixel panel: drag the name (icon or words) on its left sideways to change the value, or tap the number
- * and type. One drag step is `PER` pixels of the picture; the value stays within `min` to `max`, in steps of `step`.
+ * A number in a pixel panel, as Figma's inspector fields: drag its name (icon or words), or the label of the `field` it sits in,
+ * sideways to change the value, or tap the number to type one in place, in the pixel font: all of it selected, up and down
+ * step it (ten steps with shift), Enter or leaving keeps it, Escape drops it. One drag step is `PER` pixels of the picture; the
+ * value stays within `min` to `max`, in steps of `step`.
  */
-export function numberField(name: Name, value: number, change: (value: number) => void, options: { min?: number; max?: number; step?: number; width?: number } = {}): HTMLElement {
+export function numberField(name: Name, value: number, change: (value: number) => void, options: { min?: number; max?: number; step?: number; width?: number } = {}): HTMLElement & { scrubBy: (handle: HTMLElement) => void } {
   const { min = 0, max = 100, step = 1, width = 40 } = options;
   const PER = 2;
   // To the step's decimal places, so float noise (0.1 * 3) never shows or gets stored.
@@ -839,41 +843,71 @@ export function numberField(name: Name, value: number, change: (value: number) =
   const clean = (v: number) => Number(v.toFixed(places));
   const handleW = name.icon ? 13 : 8 + textWidth(caps(name.words ?? ''));
   const tip = name.tip ?? name.words ?? name.icon ?? '';
+  const fit = (v: number) => clean(Math.min(max, Math.max(min, Math.round(v / step) * step)));
+  const input = Object.assign(el('input', 'unumber__input'), { spellcheck: false, inputMode: 'decimal' });
+  input.setAttribute('aria-label', tip);
+  const editing = () => document.activeElement === input;
   const { canvas, ctx } = pixelCanvas(width, 14, S);
   const paint = () => {
     ctx.clearRect(0, 0, width, 14);
-    panel(ctx, 0, 0, width, 13, C.paper, C.shadow);
+    panel(ctx, 0, 0, width, 13, editing() ? C.track : C.paper, C.shadow);
     if (name.icon) drawRows(ctx, iconRows(name.icon), 2, 2, C.ink);
     else text(ctx, caps(name.words ?? ''), 4, 4, C.ink);
-    const n = String(clean(value));
-    text(ctx, n, width - 4 - textWidth(n), 4, C.ink);
+    const n = editing() ? input.value : String(clean(value)), x = width - 4 - textWidth(n);
+    if (editing()) {
+      // The selection and the caret, drawn here as in a text field (inputWell): the input itself is invisible.
+      const [from, to] = [input.selectionStart ?? n.length, input.selectionEnd ?? n.length];
+      const at = (i: number) => x + textWidth(n.slice(0, i)) + (i ? 1 : 0);
+      ctx.fillStyle = to > from ? C.lit : C.ink;
+      if (to > from) ctx.fillRect(at(from) - 1, 2, at(to) - at(from) + 1, 9);
+      else if (Math.floor(Date.now() / 500) % 2 === 0) ctx.fillRect(at(from) - 1, 3, 1, 7);
+    }
+    text(ctx, n, x, 4, C.ink);
   };
-  const fit = (v: number) => clean(Math.min(max, Math.max(min, Math.round(v / step) * step)));
   const set = (v: number) => { if (v === value) return; value = v; paint(); change(v); };
 
-  const wrap = el('span', 'unumber');
-  const grab = el('span', 'unumber__grab');
+  const wrap = Object.assign(el('span', 'unumber'), { scrubBy: (handle: HTMLElement) => {
+    handle.classList.add('unumber__grab');
+    // Followed on the window, not the handle: a change often redraws the panel, replacing this field mid-drag.
+    handle.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const from = { x: e.clientX, value };
+      const move = (m: PointerEvent) => set(fit(from.value + Math.round((m.clientX - from.x) / S / PER) * step));
+      const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', up);
+      addEventListener('pointercancel', up);
+    });
+  } });
+  const grab = el('span', 'unumber__grab unumber__name');
   grab.style.width = `${handleW * S}px`;
   grab.title = tip;
-  let from: { x: number; value: number } | null = null;
-  grab.addEventListener('pointerdown', (e) => { grab.setPointerCapture(e.pointerId); from = { x: e.clientX, value }; });
-  grab.addEventListener('pointermove', (e) => from && set(fit(from.value + Math.round((e.clientX - from.x) / S / PER) * step)));
-  grab.addEventListener('pointerup', () => { from = null; });
+  wrap.scrubBy(grab);
 
-  const typed = el('button', 'unumber__value');
-  typed.style.left = `${handleW * S}px`;
-  typed.setAttribute('aria-label', tip);
-  typed.addEventListener('click', () => {
-    const input = Object.assign(el('input', 'unumber__input'), { type: 'number', value: String(clean(value)) });
-    input.style.left = `${handleW * S}px`;
-    input.addEventListener('blur', () => { const v = Number(input.value); input.remove(); if (input.value !== '' && !Number.isNaN(v)) set(fit(v)); });
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = ''; input.blur(); } });
-    wrap.append(input);
-    input.select();
+  input.style.left = `${handleW * S}px`;
+  let blink: number | undefined, dropped = false;
+  input.addEventListener('focus', () => { dropped = false; input.value = String(clean(value)); input.select(); paint(); blink = window.setInterval(paint, 500); });
+  input.addEventListener('blur', () => {
+    window.clearInterval(blink);
+    const v = Number(input.value);
+    if (!dropped && input.value.trim() !== '' && !Number.isNaN(v)) set(fit(v));
+    paint();
   });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') input.blur();
+    else if (e.key === 'Escape') { dropped = true; input.blur(); }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const v = fit((Number(input.value) || value) + (e.key === 'ArrowUp' ? 1 : -1) * step * (e.shiftKey ? 10 : 1));
+      set(v);
+      input.value = String(v);
+      input.select();
+    }
+  });
+  for (const type of ['input', 'keyup', 'click', 'select'] as const) input.addEventListener(type, paint);
 
   paint();
-  wrap.append(canvas, grab, typed);
+  wrap.append(canvas, grab, input);
   return wrap;
 }
 

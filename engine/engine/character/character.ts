@@ -265,8 +265,10 @@ export function pickCharacter(id: string | null): void {
 }
 
 /** The characters saved in the project (characters.json; the changes of this visit, saved or not). */
-export function loadRoster(): Saved[] {
-  const list = readContent<unknown>(ROSTER_KEY, []);
+export const loadRoster = (): Saved[] => cleanRoster(readContent<unknown>(ROSTER_KEY, []));
+
+/** Characters read back (a file, a device's storage), checked one by one; anything else is dropped. */
+export function cleanRoster(list: unknown): Saved[] {
   if (!Array.isArray(list)) return [];
   return list
     .filter((c) => c && typeof c.name === 'string' && typeof c.id === 'string')
@@ -285,4 +287,41 @@ export function readCharacterFile(text: string): Saved {
   const data = JSON.parse(text);
   if (data?.type !== FILE_TYPE || typeof data.name !== 'string') throw new Error('not a character file');
   return { id: newId(), name: data.name.slice(0, 40), state: cleanState(data.state) };
+}
+
+// ------------------------------------------------------------------ presets
+
+/** The slots worn as presets outside the wardrobe. */
+export const PRESET_SLOTS = ['top', 'bottom', 'shoes', 'hat'] as const;
+export type PresetSlot = (typeof PRESET_SLOTS)[number];
+/** A garment kept by name in the wardrobe: a catalogue piece in chosen colours. Outside the wardrobe clothes are picked only from these. */
+export interface Preset { id: string; name: string; slot: PresetSlot; item: string; colors: Partial<Record<PaletteKey, PaletteKey>> }
+
+/** The presets: the project's presets.json. */
+export const PRESETS_KEY = 'presets.json';
+
+/** The presets saved in the project, checked one by one (a piece no longer in the catalogue drops its preset). */
+export function loadPresets(): Preset[] {
+  const list = readContent<unknown>(PRESETS_KEY, []);
+  if (!Array.isArray(list)) return [];
+  return list.filter((p) => p && typeof p.id === 'string' && typeof p.name === 'string' && PRESET_SLOTS.includes(p.slot) && entryById(p.item)?.slot === p.slot)
+    .map((p) => ({ id: p.id, name: p.name.slice(0, 40), slot: p.slot, item: p.item,
+      colors: Object.fromEntries(Object.entries(p.colors ?? {}).filter(([from, to]) => from in PALETTE && typeof to === 'string' && to in PALETTE)) }));
+}
+/** Changes the presets (in memory until saved to the project). */
+export const savePresets = (list: Preset[]): boolean => writeContent(PRESETS_KEY, list);
+
+/** A preset of what `s` wears in its slot. */
+export const presetOf = (s: State, slot: PresetSlot, name: string): Preset => ({ id: newId(), name, slot, item: s.worn[slot]!, colors: { ...s.colors[slot] } });
+/** Puts a preset on, in its colours. */
+export function wearPreset(s: State, p: Preset): void {
+  s.worn[p.slot] = p.item;
+  if (Object.keys(p.colors).length) s.colors[p.slot] = { ...p.colors };
+  else delete s.colors[p.slot];
+}
+/** The preset `s` wears in a slot: its piece in just its colours. */
+export function presetWorn(s: State, slot: PresetSlot, list: Preset[]): Preset | undefined {
+  const mine = s.colors[slot] ?? {}, n = Object.keys(mine).length;
+  return list.find((p) => p.slot === slot && p.item === s.worn[slot] && Object.keys(p.colors).length === n
+    && Object.entries(p.colors).every(([from, to]) => mine[from as PaletteKey] === to));
 }

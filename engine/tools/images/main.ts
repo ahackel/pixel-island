@@ -32,7 +32,7 @@ import { PALETTE, SKIN_KEYS, TRIPLE_KEYS, type PaletteKey } from '../../engine/c
 import { h01 } from '../../engine/world/faces.ts';
 import { roundBrush } from '../../shared/brush.ts';
 import { BODY_WINDOW, BUILDS, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Item } from '../../engine/core/puppet.ts';
-import { HEAD_SHAPES, NOSES } from '../../engine/character/base.ts';
+import { BROW_STATES, EYE_COLORS, EYE_STATES, FACE_VIEWS, HEAD_SHAPES, MOODS, NOSES } from '../../engine/character/base.ts';
 
 setEditorColors(EDITOR_COLORS);
 const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
@@ -73,7 +73,7 @@ for (const raw of ENGINE_RAW) if (!edits[raw.name]) edits[raw.name] = { name: ra
 /** Sheets whose images their code reads at the size they have: never cropped. */
 const FIXED = new Set(['icons', 'textures', 'faces']);
 const PREFS = 'pixel-images-ui';
-let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; guides?: Record<string, Guides>; side?: 'assets' | 'layers' | 'figure'; figureWin?: boolean; figure?: { type?: Partial<BodyType>; skin?: PaletteKey; hair?: PaletteKey; clip?: string; cloth?: PaletteKey; accent?: PaletteKey; length?: number }; beside?: Beside | 'none' | null; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean }; room?: number; ghost?: boolean; bones?: boolean; hidden?: string[] } = {};
+let prefs: { sheet?: string; image?: string; zoom?: number; filter?: string; grid?: boolean; under?: boolean; mirror?: boolean; tiled?: boolean; guides?: Record<string, Guides>; side?: 'assets' | 'layers' | 'figure'; figureWin?: boolean; figure?: { type?: Partial<BodyType>; skin?: PaletteKey; hair?: PaletteKey; clip?: string; cloth?: PaletteKey; accent?: PaletteKey; length?: number; eyes?: PaletteKey }; beside?: Beside | 'none' | null; size?: number; compare?: { at: number; value: string } | null; tint?: string; onion?: boolean; window?: { x: number; y: number; open: boolean }; room?: number; ghost?: boolean; bones?: boolean; hidden?: string[] } = {};
 try { prefs = JSON.parse(localStorage.getItem(PREFS) ?? '{}'); } catch { /* none */ }
 const keepPrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch { /* not kept */ } };
 /** Empty pixels kept round a sprite while it is painted, to paint into (the room the painter sets, 0 to 8); saving crops them off. */
@@ -236,8 +236,8 @@ function lineUp(imgs: Img[]): Img[] {
 const edit = () => edits[sheetName];
 const current = (): Img | undefined => shownOf(sheetName)[imageName];
 /** The image to paint: the game's own copy, made from the engine's when it has none yet (it then overrides it). */
-function own(): Img | undefined {
-  const e = edit(), img = current();
+function own(img = current()): Img | undefined {
+  const e = edit();
   if (!img) return;
   if (img.from === 'game') return img;
   const copy = adopt(e, img, img.name);
@@ -483,8 +483,19 @@ interface Box { x: number; y: number; w: number; h: number }
 let sel: (Box & { of: string }) | null = null;
 /** The selected pixels while they float: stamped over `under` (the image without them) wherever the box goes. */
 let lifted: { img: Img; px: Uint8Array; under: Uint8Array } | null = null;
-/** What was copied, kept across images and sheets. */
-let clip: { w: number; h: number; px: Uint8Array } | null = null;
+/** What was copied, with its colours, so it pastes into any image of any sheet; also on the system clipboard as text (`CLIP`). */
+let clip: { w: number; h: number; px: Uint8Array; colors: SheetColor[] } | null = null;
+/** The mark of copied pixels on the system clipboard, so another tab, or this one after a reload, pastes them. */
+const CLIP = 'pixel-engine/pixels';
+const clipText = () => (clip ? JSON.stringify({ [CLIP]: 1, w: clip.w, h: clip.h, px: [...clip.px], colors: clip.colors }) : '');
+/** Copied pixels read back from the clipboard's text; null when it holds something else. */
+function clipOf(text: string): typeof clip {
+  try {
+    const o = JSON.parse(text);
+    if (o?.[CLIP] !== 1 || !(o.w > 0) || !(o.h > 0) || o.px?.length !== o.w * o.h || !Array.isArray(o.colors)) return null;
+    return { w: o.w, h: o.h, px: Uint8Array.from(o.px, (v: number) => (v > 0 && v < o.colors.length ? v : 0)), colors: o.colors };
+  } catch { return null; }
+}
 const selOf = () => (sel && sel.of === `${sheetName}/${imageName}` ? sel : null);
 function region(img: Img, b: Box): Uint8Array {
   const stride = img.w * img.frames, out = new Uint8Array(b.w * b.h);
@@ -507,7 +518,7 @@ function lift(img: Img, b: Box): void {
 }
 function copySel(): void {
   const b = selOf(), img = current();
-  if (b && img) clip = { w: b.w, h: b.h, px: lifted?.img === img ? lifted.px.slice() : region(img, b) };
+  if (b && img) clip = { w: b.w, h: b.h, px: lifted?.img === img ? lifted.px.slice() : region(img, b), colors: img.colors.map((c) => ({ ...c })) };
   // Paste can act now.
   render();
 }
@@ -523,9 +534,11 @@ function paste(): void {
   const img = own();
   if (!clip || !img) return;
   const at = selOf() ?? { x: 0, y: 0 };
+  // Into this sheet's own colours, added where it lacks them.
+  const remap = clip.colors.map((c, i) => (i ? slotOf(edit(), c) : 0)), px = clip.px.map((v) => remap[v] ?? 0);
   sel = { x: at.x, y: at.y, w: clip.w, h: clip.h, of: `${sheetName}/${img.name}` };
-  lifted = { img, px: clip.px.slice(), under: img.px.slice() };
-  stamp(img, sel, clip.px);
+  lifted = { img, px: px.slice(), under: img.px.slice() };
+  stamp(img, sel, px);
   tool = 'select';
   changed();
 }
@@ -734,7 +747,11 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     if (flipped && v) return lay(v, dx, dy, (hex) => hex);
     // A mask shows as a tint over its sprite (the underlay), whatever colour it is painted in.
     if (sheetName === SPRITES && isMask(img.name)) { ctx.globalAlpha = 0.6; lay(img, 0, 0, () => MASK_TINT); ctx.globalAlpha = 1; }
-    else lay(img, 0, 0, (hex) => hex, ownHidden);
+    // See-through hair as the game draws it: the hair over the head (frame 0) at its opacity, what hangs behind solid.
+    else if (opacityOf(img) < 1) {
+      ctx.globalAlpha = opacityOf(img); lay(img, 0, 0, (hex) => hex, new Set([...ownHidden, 1])); ctx.globalAlpha = 1;
+      lay(img, 0, 0, (hex) => hex, new Set([...ownHidden, 0]));
+    } else lay(img, 0, 0, (hex) => hex, ownHidden);
     if (v && prefs.onion !== false) { ctx.globalAlpha = 0.5; lay(v, dx, dy, (hex) => tinted(hex, prefs.tint ?? TINT)); ctx.globalAlpha = 1; }
     // Painting what hangs behind: the body over it, and the hair over the head over that.
     if (other === 0) { underlay(); ghost(0); }
@@ -785,7 +802,15 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
   // The tone tool moves each pixel one tone along its palette triple from what it was before the stroke, so going over it again does not step further.
   let step: 1 | -1 = 1;
   const tonedSlot = (t: Img, slot: number) => { const c = slot && toned(t.colors[slot], step); return c ? slotOf(edit(), c) || slot : slot; };
-  const set = (t: Img, p: P) => { for (const [x, y] of brushAt(p)) if (inside([x, y])) t.px[y * stride + x] = tool === 'tone' ? tonedSlot(t, base![y * stride + x]) : v; };
+  // Draw with Cmd (Ctrl) held tints: each pixel takes the ink's colour at its own tone, from what it was before the stroke.
+  let tint = false;
+  const tintedSlot = (t: Img, slot: number) => { const c = slot && tintedBy(t.colors[slot], ink); return c ? slotOf(edit(), c) || slot : slot; };
+  const set = (t: Img, p: P) => {
+    for (const [x, y] of brushAt(p)) if (inside([x, y])) {
+      const was = base![y * stride + x];
+      t.px[y * stride + x] = tool === 'tone' ? tonedSlot(t, was) : tint ? tintedSlot(t, was) : v;
+    }
+  };
   let from: P | null = null, last: P = [0, 0], base: Uint8Array | null = null;
   /** Dragging with the select tool: a new box, or the selected pixels by the offset they were grabbed at. */
   let picking: { grab: P | null } | null = null;
@@ -833,6 +858,7 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     target = own() ?? null;
     if (!target) return;
     if (tool === 'point') { target.points[pointName] = { x: p[0] % img.w, y: p[1] }; return changed(); }
+    tint = tool === 'draw' && (e.metaKey || e.ctrlKey) && !clear;
     if (tool === 'tone') step = darken !== e.shiftKey ? -1 : 1;
     else {
       v = clear ? 0 : slotOf(edit(), ink);
@@ -907,8 +933,18 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
   });
   canvas.style.touchAction = 'none';
   wrap.append(canvas, grid, box);
+  // Each frame named by the state it shows, where the frames are states (a face's eyes, brows, mouths).
+  const names = frameNames(img);
+  if (names) wrap.style.marginBottom = '34px';
+  if (names) for (const f of fs) wrap.append(h('span', { class: 'imgview__frame', style: `left:calc(${((f * img.w - left) / vw) * 100}% + 3px);max-width:calc(${(img.w / vw) * 100}% - 6px)` }, names[f] ?? String(f)));
   return of === undefined ? wrap : h('div', { class: 'imgview__pane' }, wrap, Object.assign(h('button', { class: 'imgview__tag', 'data-image': img.name, title: L('Show this view on the character', 'Diese Ansicht an der Figur zeigen') }, of),
     { onclick: () => preview(shownOf(sheetName)[img.name] ?? img) }));
+}
+/** What each frame of an image shows, where its frames are states: the faces sheet's eyes, brows and mouths (base.ts). */
+function frameNames(img: Img): readonly string[] | null {
+  if (sheetName !== 'faces') return null;
+  const kind = img.name.split('-')[0];
+  return kind === 'eyes' ? EYE_STATES : kind === 'brows' ? BROW_STATES : kind === 'mouths' ? MOODS : null;
 }
 /** What can lie beside an image: its variants by weight, head shape or direction. */
 type Beside = 'weight' | 'types' | 'direction';
@@ -1016,10 +1052,18 @@ function stepTone(step: 1 | -1): void {
   const c = !clear && toned(ink, step);
   if (c) pickInk(c);
 }
+/** A colour's name in the palette: its own first, as ramps share colours (skinB's base is wood's highlight), else by its value. */
+const paletteName = (c: SheetColor) => (c.name && colorOfName(edit().palette, c.name) ? c.name : undefined) ?? paletteNameOf(hexOfColor(edit().palette, c));
+/** A colour tinted with the ink: the ink's palette triple at the colour's own tone; null unless both lie in a triple (not white, black or free). */
+function tintedBy(c: SheetColor, ink: SheetColor): SheetColor | null {
+  const [a, b] = [paletteName(c), paletteName(ink)].map((n) => (n ? splitName(n) : null));
+  if (!a || !b || !(TRIPLE_KEYS as readonly string[]).includes(a.key) || !(TRIPLE_KEYS as readonly string[]).includes(b.key)) return null;
+  const n = toneName(b.key, a.tone), hex = colorOfName(edit().palette, n);
+  return hex ? { hex, name: n } : null;
+}
 /** A colour one tone lighter (1) or darker (-1) in its palette triple; itself at the triple's end; null for colours without one (white, black, free colours). */
 function toned(c: SheetColor, step: 1 | -1): SheetColor | null {
-  // Its own name first: ramps share colours (skinB's base is wood's highlight), so the value alone can pick the wrong one.
-  const name = (c.name && colorOfName(edit().palette, c.name) ? c.name : undefined) ?? paletteNameOf(hexOfColor(edit().palette, c));
+  const name = paletteName(c);
   if (!name) return null;
   const { key, tone } = splitName(name);
   const n = toneName(key, TONES[Math.max(0, Math.min(2, TONES.indexOf(tone) - step))]);
@@ -1051,7 +1095,8 @@ function variants(name: string, names: string[]): Map<number, string[]> {
 function partWhere(name: string, all: Map<number, string[]>, test: (v: string) => boolean): number | undefined {
   return [...all].find(([at, names]) => [name.split('-')[at], ...names.map((n) => n.split('-')[at])].every(test))?.[0];
 }
-function isView(v: string): boolean { return ['0', '3', '4', '6', '7'].includes(v); }
+/** A drawn view's number, or a face's view (`eyes-front-round`), which faces are painted in. */
+function isView(v: string): boolean { return ['0', '3', '4', '6', '7'].includes(v) || (FACE_VIEWS as readonly string[]).includes(v); }
 function isClip(v: string): boolean { return Object.keys(AUTHORED).some((k) => k.toLowerCase() === v); }
 /**
  * The image the library lists for an image: the first of those that differ from it only in their direction or clip, so a
@@ -1099,7 +1144,7 @@ function stepFrame(by: number): void {
 /** Screen pixels a pixel of the character in its window. */
 const FIGURE_SCALE = 8;
 /** Who the character is, as chosen in the left panel's preview. */
-const figureOptions = (): FigureOptions => ({ type: { ...DEFAULT_TYPE, ...prefs.figure?.type }, skin: prefs.figure?.skin ?? 'skinB', hair: prefs.figure?.hair ?? 'hairBrown', clip: prefs.figure?.clip, cloth: prefs.figure?.cloth, accent: prefs.figure?.accent, length: prefs.figure?.length, hidden: prefs.hidden });
+const figureOptions = (): FigureOptions => ({ type: { ...DEFAULT_TYPE, ...prefs.figure?.type }, skin: prefs.figure?.skin ?? 'skinB', hair: prefs.figure?.hair ?? 'hairBrown', clip: prefs.figure?.clip, cloth: prefs.figure?.cloth, accent: prefs.figure?.accent, length: prefs.figure?.length, eyes: prefs.figure?.eyes, hidden: prefs.hidden });
 function setFigure(change: NonNullable<typeof prefs.figure>): void {
   prefs.figure = { ...prefs.figure, ...change, type: { ...prefs.figure?.type, ...change.type } };
   // A waist painted for one frame follows to the other's.
@@ -1116,6 +1161,9 @@ function figureControls(): Node[] {
   return [
     choice(L('Skin', 'Haut'), SKIN_KEYS.map((k) => ({ id: k, color: PALETTE[k].base })), () => o.skin, (k) => setFigure({ skin: k as PaletteKey }), 'colors'),
     choice(L('Hair colour', 'Haarfarbe'), HAIR_COLORS.map((k) => ({ id: k, color: PALETTE[k].base })), () => o.hair, (k) => setFigure({ hair: k as PaletteKey }), 'colors'),
+    // A face: its eyes in a colour of the character screen's (ink by default).
+    ...(sheetName === 'faces' ? [choice(L('Eye colour', 'Augenfarbe'), (['ink', ...EYE_COLORS.filter((c) => c)] as PaletteKey[]).map((k) => ({ id: k, color: PALETTE[k].base })),
+      () => o.eyes ?? 'ink', (k) => setFigure({ eyes: k as PaletteKey }), 'colors')] : []),
     // A garment set: worn in a colour of the character screen's, and as long as asked.
     ...(sheetName === CLOTHES && partOf(imageName) ? [
       choice(L('Garment colour', 'Kleiderfarbe'), [PART_KEY as PaletteKey, ...CLOTH_KEYS.filter((k) => k !== PART_KEY)].map((k) => ({ id: k, color: PALETTE[k].base })), () => o.cloth ?? PART_KEY, (k) => setFigure({ cloth: k as PaletteKey }), 'colors'),
@@ -1343,9 +1391,9 @@ function toolOptions(img: Img): Node[] {
     return [
       field({ words: L('Box', 'Feld') }, words(b ? `${b.x}, ${b.y}  ${b.w}×${b.h}` : '—')),
       h('div', { class: 'urow', style: 'flex-wrap: wrap' },
-        act(['Copy', 'Kopieren'], ['Copy (⌘C)', 'Kopieren (⌘C)'], 'copy', copySel),
-        act(['Cut', 'Ausschneiden'], ['Cut (⌘X)', 'Ausschneiden (⌘X)'], 'scissors', () => { copySel(); fillSel(0); }),
-        act(['Paste', 'Einfügen'], ['Paste (⌘V)', 'Einfügen (⌘V)'], 'plus', paste, !clip),
+        act(['Copy', 'Kopieren'], ['Copy (⌘C)', 'Kopieren (⌘C)'], 'copy', () => { copySel(); toClipboard(); }),
+        act(['Cut', 'Ausschneiden'], ['Cut (⌘X)', 'Ausschneiden (⌘X)'], 'scissors', () => { copySel(); toClipboard(); fillSel(0); }),
+        act(['Paste', 'Einfügen'], ['Paste (⌘V)', 'Einfügen (⌘V)'], 'plus', fromClipboard),
         act(['Clear', 'Leeren'], ['Clear (Delete)', 'Leeren (Entf)'], 'trash', () => fillSel(0)),
         act(['Fill', 'Füllen'], ['Fill with the colour', 'Mit der Farbe füllen'], 'bucket', () => fillSel(clear ? 0 : slotOf(edit(), ink))),
         act(['Flip', 'Spiegeln'], ['Flip left to right', 'Links und rechts tauschen'], 'flip', () => flipSel(true)),
@@ -1362,9 +1410,14 @@ function toolOptions(img: Img): Node[] {
       h('p', { class: 'opts__tip' }, L('Paint over pixels to move them one tone along their colour. Shift does the other.', 'Über Pixel malen, um sie einen Ton entlang ihrer Farbe zu verschieben. Mit Umschalt das Gegenteil.')),
     ] : []),
     field({ words: L('Mirror', 'Spiegeln') }, toggle(L('Paint both halves (M)', 'Beide Hälften malen (M)'), { icon: 'mirror', flat: true }, !!prefs.mirror, (on) => { prefs.mirror = on; keepPrefs(); render(); })),
-    h('p', { class: 'opts__tip' }, L('Alt-click picks the colour of a pixel; [ and ] make it darker or lighter.', 'Alt-Klick nimmt die Farbe eines Pixels auf; [ und ] machen sie dunkler oder heller.')),
+    h('p', { class: 'opts__tip' }, L('Alt-click picks the colour of a pixel; [ and ] make it darker or lighter. Draw with ⌘ held to tint: pixels take the colour, keeping their brightness.', 'Alt-Klick nimmt die Farbe eines Pixels auf; [ und ] machen sie dunkler oder heller. Mit gehaltenem ⌘ malen färbt: Pixel nehmen die Farbe an und behalten ihre Helligkeit.')),
   ];
 }
+
+/** A hairstyle's or beard's view 0 image, which keeps what all its views share (its name, its opacity). */
+const firstView = (img: Img) => shownOf(sheetName)[img.name.replace(/-\d$/, '-0')] ?? img;
+/** How opaque the game draws an image: a hairstyle or beard by its `opacity` (hair-sheet.ts), the rest solid. */
+const opacityOf = (img: Img) => { const o = sheetName === 'hair' && firstView(img).data.opacity; return typeof o === 'number' ? o : 1; };
 
 /** The Settings tool: the image's sheet, size, frames, speed, whether it glows, the sheet's unused colours, and its data. */
 function settingsOptions(img: Img): Node[] {
@@ -1395,6 +1448,13 @@ function settingsOptions(img: Img): Node[] {
       else delete data.skirt;
       changed();
     }))]),
+    // A hairstyle or beard drawn see-through (data `opacity`, hair-sheet.ts), kept on its view 0 image as its name is.
+    ...(sheetName !== 'hair' ? [] : [field({ words: L('Opacity', 'Deckkraft') }, numberField({ words: '%' }, Math.round(opacityOf(img) * 100), (v) => {
+      const data = own(firstView(img))!.data;
+      if (v < 100) data.opacity = v / 100;
+      else delete data.opacity;
+      changed();
+    }, { min: 0, max: 100, width: 34 }))]),
   ];
   const unused = e.colors.map((_, i) => i).filter((i) => i && !usedSlots(e).has(i));
   if (unused.length) rows.push(pixelButton(L(`Remove ${unused.length} unused colours`, `${unused.length} ungenutzte Farben entfernen`), { icon: 'trash', words: L('Unused', 'Ungenutzte') }, () => {
@@ -1406,7 +1466,7 @@ function settingsOptions(img: Img): Node[] {
   }));
   if (img.from !== 'game') rows.push(h('p', { class: 'opts__tip' }, L('Painting makes the game’s own copy of this engine image.', 'Malen legt eine eigene Kopie dieses Engine-Bildes im Spiel an.')));
   if (mine) rows.push(h('p', { class: 'opts__tip' }, L(`${word(mine)} names this image and keeps its frames; paint it here.`, `${word(mine)} benennt dieses Bild und bestimmt seine Bilder; hier wird es gemalt.`)));
-  const data = Object.entries(img.data).filter(([k]) => k !== 'glow' && k !== 'skirt').map(([k, v]) => typeof v === 'string' || typeof v === 'number'
+  const data = Object.entries(img.data).filter(([k]) => k !== 'glow' && k !== 'skirt' && k !== 'opacity').map(([k, v]) => typeof v === 'string' || typeof v === 'number'
     ? textField(k, String(v), () => {}, { done: (s) => { own()!.data[k] = typeof v === 'number' && s.trim() !== '' && !isNaN(+s) ? +s : s; changed(); }, width: 80 })
     : field({ words: k }, words(JSON.stringify(v))));
   if (data.length) rows.push(h('span', { class: 'opts__label' }, L('Data', 'Daten')), ...data);
@@ -1419,6 +1479,8 @@ function renderInspector(img: Img): void {
   inspector.replaceChildren(h('div', { class: 'opts__head', title: `${L(en, de)} (${key})` }, iconPicture(icon), label(caps(L(en, de)), C.ink, S)), ...toolOptions(img));
 }
 /** The facings' names, by facing number, for the tags over the paint areas. */
+/** A face's views' names, for the tags over the paint areas. */
+const FACE_VIEW_WORDS: Record<string, [string, string]> = { diagonal: ['Diagonal', 'Schräg'], front: ['Front', 'Vorne'], side: ['Side', 'Seite'] };
 const VIEW_WORDS: [string, string][] = [['Front right', 'Vorne rechts'], ['Front left', 'Vorne links'], ['Back left', 'Hinten links'], ['Back right', 'Hinten rechts'], ['Front', 'Vorne'], ['Left', 'Links'], ['Back', 'Hinten'], ['Right', 'Rechts']];
 /** A layer's name in the layers list. */
 const LAYER_WORDS: Record<string, [string, string]> = { head: ['Head', 'Kopf'], hand: ['Hand', 'Hand'], foot: ['Foot', 'Fuß'], boot: ['Shaft', 'Schaft'], torso: ['Torso', 'Rumpf'], upperArm: ['Upper arm', 'Oberarm'], forearm: ['Forearm', 'Unterarm'], waist: ['Waist', 'Bund'], thigh: ['Thigh', 'Oberschenkel'], shin: ['Shin', 'Unterschenkel'], front: ['Front', 'Vorne'], behind: ['Behind', 'Hinten'] };
@@ -1648,7 +1710,22 @@ function render(): void {
     // Variants are one size with their pivots in one place (lineUp), so a guide line runs straight through them all.
     // Directions of one image (`thigh-slim-0` … `-7`) are tagged by the view they show, others by name.
     const stem = (n: string) => n.replace(/-[0-7]$/, ''), byView = all.every((i) => /-[0-7]$/.test(i.name) && stem(i.name) === stem(all[0].name));
-    const tagOf = (i: Img) => (byView ? L(...VIEW_WORDS[Number(i.name.slice(-1))]) : i.name);
+    // A face's views (`eyes-front-round`) by the view's name.
+    const faceView = (i: Img) => (sheetName === 'faces' ? FACE_VIEW_WORDS[i.name.split('-')[1]] : undefined);
+    const byFace = all.every(faceView) && new Set(all.map((i) => i.name.split('-')[1])).size === all.length;
+    const tagOf = (i: Img) => (byView ? L(...VIEW_WORDS[Number(i.name.slice(-1))]) : byFace ? L(...faceView(i)!) : i.name);
+    // A face's views by direction: a grid of the views across and the states (its frames) down, a frame per cell, the views tagged
+    // over the first row and the states named at the left.
+    const states = rows && byFace ? frameNames(open) : null;
+    if (states) {
+      const cells = states.flatMap((_, f) => all.map((i) => ({ img: i, el: canvasOf(i, cell, f ? undefined : tagOf(i), f) })));
+      const panes = h('div', { class: 'imgview__facegrid', style: `grid-template-columns:auto repeat(${all.length}, auto)` },
+        ...states.flatMap((st, f) => [h('span', { class: 'imgview__state' }, st), ...cells.slice(f * all.length, (f + 1) * all.length).map((c) => c.el)]));
+      scroller.replaceChildren(h('div', { class: 'imgview__pair' }, ruled(panes, cells, cell)));
+      const these = all.map((i) => i.name).sort().join();
+      if (settledFor !== these) { settledFor = these; settle(); }
+      return;
+    }
     const shown = all.map((i) => ({ img: i, el: all.length > 1 ? canvasOf(i, cell, tagOf(i), only(i)) : canvasOf(open, cell, undefined, only(open)) }));
     const el = (i: Img) => shown.find((p) => p.img === i)!.el;
     const panes = all.length < 2 ? shown[0].el : rows ? h('div', { class: 'imgview__strip imgview__strip--rows' }, ...grid.map((g) => h('div', { class: 'imgview__row' }, ...g.map(el))))
@@ -1679,13 +1756,26 @@ function render(): void {
   ));
 }
 addEventListener('keyup', (e) => { if (e.key === '\\' && flipped) { flipped = false; renderCanvas(); } });
+// Cmd/Ctrl+C, X, V as the browser's clipboard events (the keys are left to it): they carry the system clipboard, and an app's
+// Edit menu (Electron, the Claude app's browser) sends them too.
+const typing = (e: Event) => !!(e.target as HTMLElement).closest?.('input, textarea');
+addEventListener('copy', (e) => { if (!typing(e) && selOf()) { e.preventDefault(); copySel(); e.clipboardData?.setData('text/plain', clipText()); } });
+addEventListener('cut', (e) => { if (!typing(e) && selOf()) { e.preventDefault(); copySel(); e.clipboardData?.setData('text/plain', clipText()); fillSel(0); } });
+addEventListener('paste', (e) => {
+  if (typing(e)) return;
+  clip = fromText(e.clipboardData?.getData('text/plain') ?? '');
+  if (clip) { e.preventDefault(); paste(); }
+});
+/** The buttons' way to the system clipboard (the keys go by the events above); the copy is kept here either way. */
+const toClipboard = () => { if (clip) navigator.clipboard?.writeText(clipText()).catch(() => {}); };
+const fromClipboard = () => navigator.clipboard.readText().then((t) => { clip = fromText(t); }, () => {}).finally(paste);
+/** What the clipboard's text gives to paste: copied pixels; nothing when it holds something else; the copy kept here when empty. */
+const fromText = (text: string) => clipOf(text) ?? (text ? null : clip);
 addEventListener('keydown', (e) => {
   if ((e.target as HTMLElement).closest('input, textarea')) return;
   if (e.key === '\\') { if (!flipped && current() && variantOf(current()!)) { flipped = true; renderCanvas(); } return; }
   const k = e.key.toLowerCase();
   if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); (e.shiftKey ? undo.redo : undo.undo)(); return; }
-  if ((e.metaKey || e.ctrlKey) && selOf() && (k === 'c' || k === 'x')) { e.preventDefault(); copySel(); if (k === 'x') fillSel(0); return; }
-  if ((e.metaKey || e.ctrlKey) && k === 'v' && clip) { e.preventDefault(); paste(); return; }
   if (selOf() && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); fillSel(0); return; }
   if (selOf() && e.key === 'Escape') { deselect(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;

@@ -6,7 +6,7 @@ import { BODY_WINDOW, drawCharacter, FACING_VIEWS, HEAD_FRAME, SPRITE_H, SPRITE_
 
 import { bakedAt, DEFAULT_TYPE, drawBody, rigBodies, SKELETON, upright, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType, type Limb } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, poseAt, STAND } from '../../engine/core/poses.ts';
-import { baseLook, beardFor, FACE_REGIONS, HEAD_SHAPES, headItemFor, headRows, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
+import { baseLook, beardFor, BROW_STATES, DEFAULT_FACE, EYE_STATES, FACE_REGIONS, facesFor, HEAD_SHAPES, headItemFor, headRows, MOODS, setFaceImages, viewsFor, wear, type FaceOptions, type FaceView, type HeadShape, type Mood } from '../../engine/character/base.ts';
 import { hexOf, PALETTE, type PaletteKey } from '../../engine/core/palette.ts';
 import { artImages } from '../../engine/core/content.ts';
 import { freeze, gridsOf, type Art, type Grid } from '../../engine/core/stamp.ts';
@@ -101,6 +101,7 @@ export interface Figure {
 export interface FigureOptions {
   type: BodyType; skin: PaletteKey; hair: PaletteKey; /** The clip a rig piece is seen moving in (walk by default). */ clip?: string;
   /** A cloth part's garment's colour (its own grey by default) and how far down the legs it reaches (all the way by default). */ cloth?: PaletteKey; accent?: PaletteKey; length?: number;
+  /** A face's eye colour (ink by default). */ eyes?: PaletteKey;
   /** Layers left out (the image editor's eyes): a garment's parts by name (`thigh`), a hairstyle's `front` or `behind`. */ hidden?: string[];
 }
 
@@ -158,6 +159,38 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
       },
     };
   };
+  // A face's eyes, brows, mouth or glasses (`eyes-front-round`): the standing body's face in the frame's state, as the game makes
+  // it (a mood, blinking or looking aside), from the faces as they are painted; it turns to the view each image is for.
+  const fm = sheet === 'faces' ? img.name.match(/^(eyes|brows|mouths|glasses)-(diagonal|front|side)(?:-(.+))?$/) : null;
+  if (fm) {
+    try { setFaceImages(images); } catch { return null; }
+    const [, kind, view, style] = fm;
+    const face: FaceOptions = { ...DEFAULT_FACE, shape: workType.head, nose: workType.nose, eyeColor: o.eyes && o.eyes !== 'ink' ? o.eyes : null,
+      ...(kind === 'eyes' && { eyes: style as FaceOptions['eyes'] }), ...(kind === 'brows' && { brows: style as FaceOptions['brows'] }),
+      ...(kind === 'glasses' && { glasses: true, glassesStyle: style }) };
+    /** A frame's state as a mood and the face of it shown (base.ts faceSet: 'neutral', 'blink' or 'aside'). */
+    const stateOf = (f: number): [Mood, string] => {
+      if (kind === 'mouths') return [MOODS[f] ?? 'neutral', 'neutral'];
+      if (kind === 'brows') { const b = BROW_STATES[f]; return [b === 'plain' || !b ? 'neutral' : b, 'neutral']; }
+      if (kind !== 'eyes') return ['neutral', 'neutral'];
+      const e = EYE_STATES[f] ?? 'open', [mood, aside] = e.split('-');
+      return mood === 'open' || mood === 'aside' || mood === 'blink' ? ['neutral', mood === 'open' ? 'neutral' : mood] : [mood as Mood, aside ? 'aside' : 'neutral'];
+    };
+    const viewOf = (f: Facing): FaceView | undefined => ({ 0: 'diagonal', 4: 'front', 7: 'side' } as Record<number, FaceView>)[FACING_VIEWS[f].drawn];
+    const { x: bx, y: by } = BODY_WINDOW, pose = poseAt(AUTHORED.idle, 0);
+    return {
+      facing: ({ diagonal: 0, front: 4, side: 7 } as const)[view as FaceView], frames: img.frames, nameOf: (f) => {
+        const v = viewOf(f), n = v && img.name.replace(`-${view}`, `-${v}`);
+        return n && images[n] ? n : undefined;
+      },
+      picture: (f, frame) => {
+        const [mood, shown] = stateOf(frame % img.frames);
+        const look = { ...typeLook(workType, o.skin), faces: facesFor(o.skin, face, o.hair, mood), views: viewsFor(o.skin, face, o.hair, mood) };
+        const pic = drawBody(look, pose, f, { face: shown }, 'idle', 0, { on: true });
+        return (x, y) => pic.get(x + bx, y + by);
+      },
+    };
+  }
   if (sheet === 'hair') {
     // `hair-<style>-<view>`, or a beard's `beard-<name>-<view>` (worn on the bald head).
     const m = img.name.match(/^(hair|beard)-(.+)-(\d)$/);

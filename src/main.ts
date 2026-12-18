@@ -8,6 +8,7 @@
 import './style.css';
 import { defaultState, lookOf, type State } from '@pixel/engine/character/character.ts';
 import { characterEditor } from '@pixel/engine/character/editor.ts';
+import { characters } from './characters.ts';
 import type { Mood } from '@pixel/engine/character/base.ts';
 import type { Look } from '@pixel/engine/core/puppet.ts';
 import { FRAMES } from '@pixel/engine/flora/flora.ts';
@@ -533,8 +534,9 @@ let editing = false;
 function makeCharacter(): void {
   if (editor) return;
   editing = true;
-  // The last survivor's looks to start from; before any, the default.
-  editor = characterEditor(game.who, { done: (who) => {
+  // The character picked last to start from, else the last survivor's looks; before any, the default.
+  const people = characters();
+  editor = characterEditor(people.picked ?? game.who, { tabs: [people.tab], done: (who) => people.keep(who, () => {
     // Nothing more to press while it fades.
     editor!.inert = true;
     clearVeil();
@@ -542,7 +544,7 @@ function makeCharacter(): void {
     forget();
     started = true;
     sleeping = { start: performance.now(), fainted: false, woken: false, wakes: false, intro: who };
-  } });
+  }) });
   menuBox.hidden = true;
   // Under the menu button and the veil, so it fades to black with everything else.
   buttons.before(editor);

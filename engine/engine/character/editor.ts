@@ -5,7 +5,7 @@
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, HAIR_STYLES, HEAD_SHAPES, NOSES } from './base.ts';
 import { CATALOG, CLOTH_KEYS, entryById } from './catalog.ts';
 import { ACCENT_KEY } from './garments.ts';
-import { characterCode, HAIR_COLORS, lookOf, stateFromCode, type State, type WornSlot } from './character.ts';
+import { characterCode, HAIR_COLORS, loadPresets, lookOf, presetWorn, stateFromCode, wearPreset, type PresetSlot, type State, type WornSlot } from './character.ts';
 import TEXT from './editor-text.json' with { type: 'json' };
 import { PALETTE, SHADOW, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
 import { AUTHORED, STAND } from '../core/poses.ts';
@@ -24,13 +24,13 @@ export type Value = string | number | boolean | null;
  * A choice. `key` names it and its values (`<key>.<value>`) in editor-text.json, unless `title` and `nameOf` do.
  * `none`: how often a roll leaves it at its first value (none, no, own colours). `unset`: what null is called.
  * `swatches`: picked from colour squares, not stepped through; `own` is the colour null stands for.
- * `full`: only in the wardrobe. `play`: the values offered outside it, if fewer. `shown`: only while it means something (a second
+ * `full`: only in the wardrobe. `play`: only outside it. `shown`: only while it means something (a second
  * colour, the glasses' frame).
  */
 export interface Row {
   key: string; values: readonly Value[]; get(s: State): Value; set(s: State, v: Value): void;
   none?: number; unset?: string; swatches?: true; own?(s: State): Value; icon?(v: Value): Icon;
-  full?: true; play?: readonly Value[]; shown?(s: State): boolean; title?: string; nameOf?(v: Value): string;
+  full?: true; play?: true; shown?(s: State): boolean; title?: string; nameOf?(v: Value): string;
   /** Drawn in the row before it, after its choice, with no name of its own (a garment's second colour beside its first). */
   beside?: true;
 }
@@ -76,17 +76,31 @@ const colorRow = (slot: WornSlot, n = 0): Row => {
     ...(n ? { beside: true as const } : {}),
   };
 };
-/** Clothes outside the wardrobe: only those of the hand-painted parts (garments.ts); hats and beards as they are. */
-const PAINTED_SLOTS: readonly WornSlot[] = ['top', 'bottom', 'shoes'];
 const wornRow = (key: string, slot: WornSlot, optional: boolean, none = 0, all = false): Row => ({
   key,
   values: [...(optional ? [null] : []), ...ids(slot, all)],
-  ...(PAINTED_SLOTS.includes(slot) && { play: [...(optional ? [null] : []), ...ids(slot, all).filter((id) => entryById(id)?.item.parts)] }),
   get: (s) => s.worn[slot],
   // A new piece starts in its own colours.
   set: (s, v) => { s.worn[slot] = v as string | null; delete s.colors[slot]; },
   none,
 });
+/** The wardrobe's presets (presets.json): outside the wardrobe clothes are picked only from these. */
+const PRESETS = loadPresets();
+const presetRow = (key: string, slot: PresetSlot, none = 0): Row => {
+  const mine = PRESETS.filter((p) => p.slot === slot);
+  return {
+    key, values: [null, ...mine.map((p) => p.id)], none, play: true,
+    // Anything worn that is no preset is '', which the editor puts right (characterEditor offered).
+    get: (s) => (s.worn[slot] ? presetWorn(s, slot, mine)?.id ?? '' : null),
+    set: (s, v) => {
+      const p = mine.find((x) => x.id === v);
+      if (p) wearPreset(s, p);
+      else { s.worn[slot] = null; delete s.colors[slot]; }
+    },
+    nameOf: (v) => mine.find((p) => p.id === v)?.name ?? say('char.none'),
+  };
+};
+const full = (row: Row): Row => ({ ...row, full: true });
 const flag = (key: string, get: (s: State) => boolean, set: (s: State, on: boolean) => void, none: number, full?: true): Row =>
   ({ key, values: [false, true], get, set: (s, v) => set(s, !!v), none, ...(full ? { full } : {}) });
 
@@ -102,7 +116,7 @@ const TABS: Tab[] = [
   { key: 'char.face', icon: 'face', rows: [
     { key: 'char.eyes', values: EYE_SHAPES, get: (s) => s.face.eyes, set: (s, v) => (s.face.eyes = v as never) },
     // The dark eyes are no colour of their own (null); here they are ink, so they have a square too.
-    { key: 'char.eyeColor', values: ['ink', ...EYE_COLORS.filter((c) => c)], get: (s) => s.face.eyeColor ?? 'ink', set: (s, v) => (s.face.eyeColor = v === 'ink' ? null : (v as PaletteKey)), swatches: true, full: true },
+    { key: 'char.eyeColor', values: ['ink', ...EYE_COLORS.filter((c) => c)], get: (s) => s.face.eyeColor ?? 'ink', set: (s, v) => (s.face.eyeColor = v === 'ink' ? null : (v as PaletteKey)), swatches: true },
     { key: 'char.brows', values: BROWS, get: (s) => s.face.brows, set: (s, v) => (s.face.brows = v as never) },
     { key: 'char.nose', values: NOSES, get: (s) => s.face.nose ?? 'small', set: (s, v) => (s.face.nose = v as never) },
     flag('char.freckles', (s) => s.face.freckles, (s, on) => (s.face.freckles = on), 0.7),
@@ -119,12 +133,12 @@ const TABS: Tab[] = [
     { key: 'char.beardColor', values: HAIR_COLORS, get: (s) => s.beardColor ?? s.hairColor, set: (s, v) => (s.beardColor = v === s.hairColor ? null : (v as PaletteKey)), swatches: true, full: true, shown: (s) => !!s.worn.beard },
   ] },
   { key: 'char.clothes', icon: 'clothes', rows: [
-    wornRow('char.top', 'top', true), colorRow('top'), colorRow('top', 1),
-    wornRow('char.bottom', 'bottom', true), colorRow('bottom'), colorRow('bottom', 1),
+    full(wornRow('char.top', 'top', true)), full(colorRow('top')), full(colorRow('top', 1)), presetRow('char.top', 'top'),
+    full(wornRow('char.bottom', 'bottom', true)), full(colorRow('bottom')), full(colorRow('bottom', 1)), presetRow('char.bottom', 'bottom'),
     { key: 'char.underwear', values: [null, ...CLOTH_KEYS], get: (s) => s.underwear ?? null, set: (s, v) => { if (v) s.underwear = v as PaletteKey; else delete s.underwear; },
       none: 0.5, unset: 'char.own', swatches: true, shown: (s) => !s.skeleton && (!s.worn.top || !s.worn.bottom) },
-    wornRow('char.shoes', 'shoes', true, 0.3), colorRow('shoes'), colorRow('shoes', 1),
-    wornRow('char.hat', 'hat', true, 0.3), { ...colorRow('hat'), full: true },
+    full(wornRow('char.shoes', 'shoes', true, 0.3)), full(colorRow('shoes')), full(colorRow('shoes', 1)), presetRow('char.shoes', 'shoes', 0.3),
+    full(wornRow('char.hat', 'hat', true, 0.3)), full(colorRow('hat')), presetRow('char.hat', 'hat', 0.3),
   ] },
   { key: 'char.tool', icon: 'tool', full: true, rows: [wornRow('char.tool', 'tool', true, 0.5, true), colorRow('tool')] },
 ];
@@ -169,6 +183,8 @@ export interface EditorOptions {
   preview?: () => { clip: string; look: number; aside: boolean; worn: boolean };
   /** A value's name where the texts have none, such as any catalog piece's. */
   nameOf?: (row: Row, v: Value) => string | undefined;
+  /** Something after a row's choices, such as the wardrobe's button that keeps a garment as a preset. */
+  after?: (row: Row) => HTMLElement | undefined;
   /** When the preview turns. */
   turned?: (facing: Facing) => void;
 }
@@ -183,8 +199,8 @@ export function characterEditor(start: State, options: EditorOptions = {}): Edit
   const copy: State = structuredClone(start);
   const cur = options.state ?? (() => copy);
   const tabs = [...TABS.filter((tb) => options.full || !tb.full), ...(options.tabs ?? [])]
-    .map((tb) => ({ ...tb, rows: tb.rows.filter((r) => options.full || !r.full).map((r) => (!options.full && r.play ? { ...r, values: r.play } : r)) }));
-  /** Outside the wardrobe: nothing in the hands, the slim build, and only what is offered here worn (else the first that is). */
+    .map((tb) => ({ ...tb, rows: tb.rows.filter((r) => (options.full ? !r.play : !r.full)) }));
+  /** Outside the wardrobe: nothing in the hands, the slim build, and only presets worn (else the first there is). */
   const offered = (s: State) => {
     if (options.full) return;
     s.worn.tool = null;
@@ -287,6 +303,8 @@ export function characterEditor(start: State, options: EditorOptions = {}): Edit
     const picks = el('div', 'editor__picks');
     line.append(label(caps(title), C.paper, S), picks);
     picks.append(pickEl(row), ...beside.map(pickEl));
+    const after = options.after?.(row);
+    if (after) picks.append(after);
     return line;
   };
   const pickEl = (row: Row) => {
@@ -333,6 +351,7 @@ export function characterEditor(start: State, options: EditorOptions = {}): Edit
     paint();
   };
   const changed = () => {
+    offered(cur());
     refresh();
     options.changed?.();
   };

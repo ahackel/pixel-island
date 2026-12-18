@@ -1,7 +1,7 @@
-import type { Cell, PaletteKey } from '../core/palette.ts';
+import { PALETTE, type Cell, type PaletteKey } from '../core/palette.ts';
 import facesSheet from './images/faces.png?sheet';
 import { paintedHair } from './hair-sheet.ts';
-import { names, sheet } from '../core/images.ts';
+import { names, sheet, splitName, type Img } from '../core/images.ts';
 import { beardBehind, HEAD_FRAME, HEAD_STAMP, TORSO_FRAME, parseStamp, type Item, type Look, type OwnView, type Slot, type Stamp, type StampPair } from '../core/puppet.ts';
 
 // The foundation set: the bare head, its faces, a first hairstyle and the undershorts.
@@ -288,17 +288,28 @@ export type BrowState = (typeof BROW_STATES)[number];
 export const browState = (mood: Mood): BrowState => (mood === 'surprised' || mood === 'angry' || mood === 'sad' ? mood : 'plain');
 /** The face roles' letters by their names in the `faces` sheet. */
 const ROLE_LETTER: Record<string, string> = { 'face.ink': 'I', 'face.eye': 'C', 'face.white': 'T', 'face.mouth': 'M', 'face.skin-': '%', 'face.brow': 'e', 'face.glasses': 'G' };
-/** The faces sheet's images as stamps of role letters: a frame per state (EYE_STATES, MOODS, BROW_STATES). */
-function shapesOf(): FaceShapes {
-  const faces = sheet('faces', facesSheet);
+/**
+ * A pixel's role letter: by its role's name, else by its colour's value, so any black, white or blue of the palette paints a
+ * face: black the ink (a glasses image's frame), white the highlight, any blue the eye colour a character tints. Brows are
+ * all brow, in the hair colour, whatever they are painted in.
+ */
+function letterOf(name: string, kind: string): string {
+  if (kind === 'brows') return 'e';
+  if (ROLE_LETTER[name]) return ROLE_LETTER[name];
+  const glasses = kind === 'glasses';
+  const { key, tone } = splitName(name), hex = PALETTE[key as PaletteKey]?.[tone];
+  return key === 'blue' ? 'C' : hex === PALETTE.white.base ? 'T' : hex === PALETTE.ink.base ? (glasses ? 'G' : 'I') : '.';
+}
+/** The faces sheet's images (or `images`, as the image editor paints them) as stamps of role letters: a frame per state (EYE_STATES, MOODS, BROW_STATES). */
+function shapesOf(images: Record<string, Img> = sheet('faces', facesSheet).images): FaceShapes {
   const frames = (name: string) => {
-    const img = faces.images[name];
+    const img = images[name];
     if (!img) throw new Error(`the faces sheet has no image ${name}`);
-    return (f: number) => names(img, f).map((row) => row.map((n) => (n && ROLE_LETTER[n]) || '.').join(''));
+    return (f: number) => names(img, f).map((row) => row.map((n) => (n ? letterOf(n, name.split('-')[0]) : '.')).join(''));
   };
   const out = { eyes: {}, mouths: {}, brows: {}, glasses: {} } as FaceShapes;
-  const styles = Object.keys(faces.images).flatMap((n) => n.match(/^glasses-diagonal-(.+)$/)?.slice(1) ?? [])
-    .filter((st) => FACE_VIEWS.every((v) => faces.images[`glasses-${v}-${st}`])).sort();
+  const styles = Object.keys(images).flatMap((n) => n.match(/^glasses-diagonal-(.+)$/)?.slice(1) ?? [])
+    .filter((st) => FACE_VIEWS.every((v) => images[`glasses-${v}-${st}`])).sort();
   for (const view of FACE_VIEWS) {
     out.eyes[view] = Object.fromEntries(EYE_SHAPES.map((shape) => { const f = frames(`eyes-${view}-${shape}`); return [shape, Object.fromEntries(EYE_STATES.map((st, i) => [st, f(i)]))]; })) as FaceShapes['eyes'][FaceView];
     const m = frames(`mouths-${view}`);
@@ -310,6 +321,8 @@ function shapesOf(): FaceShapes {
 }
 /** The eyes, mouths and brows, from the `faces` sheet (images/faces.png, painted in the image editor; a game's own laid over by image name). */
 export const FACE_SHAPES: FaceShapes = shapesOf();
+/** Draws faces from these images from now on, as the image editor paints them; looks made after it show them. Throws where one is missing, keeping the faces as they were. */
+export const setFaceImages = (images: Record<string, Img>): void => void Object.assign(FACE_SHAPES, shapesOf(images));
 /** The glasses to pick from: every style the faces sheet has in all three views, 'classic' first. */
 export const GLASSES_STYLES = Object.keys(FACE_SHAPES.glasses.diagonal).sort((a, b) => +(b === 'classic') - +(a === 'classic'));
 /** Where each stamp sits on the 21-wide head grid: column, row, width, height. */

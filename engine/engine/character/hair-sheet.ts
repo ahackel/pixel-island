@@ -57,8 +57,8 @@ export function hairOf(images: Record<string, Img>, style: string, color: Palett
     const h = stamp(view), behind = stamp(view, 1);
     return h && { head: h, ...(behind ? { behind } : {}) };
   };
-  const name = images[`${base}-0`].data.name;
-  const item: Item = { name: typeof name === 'string' ? name : style, slot, head: { front, back }, painted: true };
+  const { name, opacity } = images[`${base}-0`].data;
+  const item: Item = { name: typeof name === 'string' ? name : style, slot, head: { front, back }, painted: true, ...(typeof opacity === 'number' && opacity < 1 && { opacity }) };
   const bf = stamp(0, 1), bb = stamp(3, 1);
   if (bf || bb) item.headBehind = { front: bf ?? blank(), back: bb ?? blank() };
   for (const [view, key] of Object.entries(HAIR_VIEWS)) {

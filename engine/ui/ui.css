@@ -56,9 +56,11 @@ canvas { image-rendering: pixelated; }
 .ugroup__seg { position: absolute; top: 0; bottom: 4px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 4px; }
 .ugroup__seg:active { background: #2b1d1222; }
 .unumber { position: relative; display: block; line-height: 0; }
-.unumber__grab { position: absolute; left: 0; top: 0; bottom: 4px; cursor: ew-resize; touch-action: none; }
-.unumber__value { position: absolute; right: 0; top: 0; bottom: 4px; padding: 0; border: 0; background: none; cursor: text; }
-.unumber__input { position: absolute; right: 0; top: 0; bottom: 4px; width: auto; box-sizing: border-box; font: inherit; font-size: 16px; border: 0; background: #f6ecd2; color: #2b1d12; text-align: right; padding: 0 8px; outline: none; }
+.unumber__grab, .uname.unumber__grab, .uname.unumber__grab:hover { cursor: ew-resize; touch-action: none; user-select: none; background: none; }
+.unumber__name { position: absolute; left: 0; top: 0; bottom: 4px; }
+/* The typing goes to an invisible input over the number; the canvas draws it in the pixel font. */
+.unumber__input { position: absolute; right: 0; top: 0; bottom: 4px; width: auto; border: 0; padding: 0; background: none; color: transparent; caret-color: transparent; font-size: 16px; outline: none; cursor: text; }
+.unumber__input::selection { background: transparent; color: transparent; }
 .ucomp { flex-basis: 100%; display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 16px; padding: 12px 0; }
 .ucomp__name { line-height: 0; }
 

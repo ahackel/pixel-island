@@ -3,7 +3,7 @@
 // order and the bones' places per frame, body-rig.json), with no mesh: the workshop bakes the rig from it (body-bake.ts).
 import { picture, sheet, type Img } from '../core/images.ts';
 import { readContent, saveContent, writeContent } from '../core/content.ts';
-import { BODY_WINDOW as B, BUILDS, drawCharacter, FACING_VIEWS, lying, mirroredPose, project, HEAD_FRAME, LIMB_CELLS, TORSO_FRAME, PART_COLORS, SLOTS, SPRITE_H, SPRITE_W, type DrawOptions, type Facing, type Item, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
+import { BODY_WINDOW as B, BUILDS, drawCharacter, mixed, FACING_VIEWS, lying, mirroredPose, project, HEAD_FRAME, LIMB_CELLS, TORSO_FRAME, PART_COLORS, SLOTS, SPRITE_H, SPRITE_W, type DrawOptions, type Facing, type Item, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
 import { AUTHORED, STAND } from '../core/poses.ts';
 import { DEFAULT_FACE, facesFor, headFor, viewsFor, type HeadShape, type NOSES } from './base.ts';
 import { BLACK, darker, hexOf, PALETTE, TRIPLE_KEYS, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
@@ -835,7 +835,9 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     } else if (own) dressed.pixels[i] = null;
   }
   // The hair over all but a piece in front of the head where that piece shows.
-  if (top) for (let i = 0; i < top.tone.length; i++) if (top.tone[i] && !(ahead[i] && shown[i])) dressed.pixels[i] = top.face![i];
+  // See-through hair (its `opacity`) blends with what is under it, solid where nothing is.
+  const under = (i: number) => hair?.opacity !== undefined && dressed.pixels[i];
+  if (top) for (let i = 0; i < top.tone.length; i++) if (top.tone[i] && !(ahead[i] && shown[i])) dressed.pixels[i] = under(i) ? mixed(dressed.pixels[i]!, top.face![i]!, hair!.opacity!) : top.face![i];
   return dressed;
 }
 

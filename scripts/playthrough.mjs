@@ -278,6 +278,8 @@ const press = (label) => within(page.evaluate((l) => { const b = document.queryS
 await press('Create character');
 await wait(1200);
 await press('Start');
+// The survivor's name: the one offered.
+await press('Yes');
 await until('the survivor to wake on the beach', (s) => s.present && !s.sleeping && s.telling, 30000);
 await settle();
 

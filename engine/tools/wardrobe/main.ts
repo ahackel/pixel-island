@@ -1,11 +1,11 @@
 // The wardrobe: the character editor the island game opens before each new game (engine/character/editor.ts), with every
 // row and a tab for how the preview shows the character, and around it the tools' bar: the characters kept on this
 // device, undo, a random one, and a link to the faces in the image editor, where eyes, mouths and brows are painted.
-import { confirmDialog, library, pixelButton, sidePanel, type Library } from '../../ui/components.ts';
+import { confirmDialog, filterToggles, formDialog, library, pixelButton, sidePanel, textField, type Library } from '../../ui/components.ts';
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, HAIR_STYLES, HEAD_SHAPES, MOODS, NOSES } from '../../engine/character/base.ts';
 import { canSaveToProject } from '../../shared/project.ts';
 import { contentTracker, saveContent } from '../../engine/core/content.ts';
-import { ROSTER_KEY } from '../../engine/character/character.ts';
+import { loadPresets, presetOf, PRESET_SLOTS, PRESETS_KEY, presetWorn, ROSTER_KEY, savePresets, wearPreset, type Preset } from '../../engine/character/character.ts';
 import { CATALOG, CLOTH_KEYS, entryById, type Entry } from '../../engine/character/catalog.ts';
 import {
   characterFile, cleanState, defaultState, download, HAIR_COLORS, lookOf, newId, pickCharacter, pickedCharacter, pickFile, readCharacterFile, saveRoster, loadRoster,
@@ -72,6 +72,43 @@ if (!roster.some((c) => c.id === currentId)) currentId = roster.length === 1 ? r
 const current = () => roster.find((c) => c.id === currentId);
 // Opening the wardrobe shows the character picked in My things.
 if (current()) state = cleanState(structuredClone(current()!.state));
+
+// Presets: garments in chosen colours, kept by name (presets.json); outside the wardrobe clothes are picked only from these.
+let presets = loadPresets();
+/** What the library lists, and the preset picked there. */
+let shelfShows: 'characters' | 'presets' = 'characters';
+let presetId: string | null = null;
+const preset = () => presets.find((p) => p.id === presetId);
+
+/** A dialog asking for a name, then `done` with it (trimmed, at most 40 letters, never empty). */
+function askName(title: string, start: string, done: (name: string) => void): void {
+  let typed = start;
+  formDialog(title, [textField(t('preset.name'), start, (v) => (typed = v), { width: 120 })], () => done(typed.trim().slice(0, 40) || start || t('preset.default')));
+}
+/** Keeps what is worn in a slot as a new preset. */
+function keepPreset(slot: Preset['slot']): void {
+  askName(t('preset.keep'), pieceName(state.worn[slot]!) ?? '', (name) => {
+    const p = presetOf(state, slot, name);
+    presets.push(p);
+    savePresets(presets);
+    presetId = p.id;
+    shelfShows = 'presets';
+    message = t('preset.kept', { name });
+    render();
+  });
+}
+function renamePreset(): void {
+  const p = preset();
+  if (p) askName(t('preset.rename'), p.name, (name) => { p.name = name; savePresets(presets); render(); });
+}
+async function deletePreset(): Promise<void> {
+  const p = preset();
+  if (!p || !(await confirmDialog(t('preset.confirmDelete', { name: p.name })))) return;
+  presets = presets.filter((x) => x !== p);
+  presetId = null;
+  savePresets(presets);
+  render();
+}
 
 function setCurrent(id: string | null): void {
   currentId = id;
@@ -192,11 +229,18 @@ const thumbOf = (source: State) => thumbs.of(JSON.stringify(source), () => {
   paintSprite(canvas, standing(source), BODY_WINDOW);
   return fitWhole(canvas, 52, 4);
 });
-const shelfItems = () => [
+const wearing = (p: Preset) => { const s = structuredClone(state); wearPreset(s, p); return s; };
+const shelfItems = () => shelfShows === 'presets' ? presets.map((p) => ({ id: p.id, picture: thumbOf(wearing(p)), words: p.name, find: p.slot })) : [
   ...(current() ? [] : [{ id: '', picture: thumbOf(state), words: t('saved.none'), mark: 'pencil' }]),
   ...roster.map((c) => ({ id: c.id, picture: thumbOf(c.state), words: c.name })),
 ];
 function pickThing(id: string): void {
+  if (shelfShows === 'presets') {
+    const p = presets.find((x) => x.id === id);
+    presetId = p?.id ?? null;
+    if (p) wearPreset(state, p);
+    return changed();
+  }
   const saved = roster.find((c) => c.id === id);
   setCurrent(saved?.id ?? null);
   if (saved) state = structuredClone(saved.state);
@@ -220,7 +264,7 @@ function renderBar(): void {
       { label: t('saved.new'), icon: 'plus', run: newThing },
       { label: saved ? t('saved.copy') : t('saved.keep'), icon: 'copy', run: copyThing },
       { label: t('reset'), icon: 'reset', run: () => { state = defaultState(); changed(); } },
-      { label: t('saved.project'), icon: 'download', main: true, disabled: !canSaveToProject(), track: contentTracker([ROSTER_KEY]), run: () => void saveContent([ROSTER_KEY]).then((ok) => { message = t(ok ? 'saved.projectDone' : 'saved.projectNone'); render(); }) },
+      { label: t('saved.project'), icon: 'download', main: true, disabled: !canSaveToProject(), track: contentTracker([ROSTER_KEY, PRESETS_KEY]), run: () => void saveContent([ROSTER_KEY, PRESETS_KEY]).then((ok) => { message = t(ok ? 'saved.projectDone' : 'saved.projectNone'); render(); }) },
       { label: t('saved.export'), icon: 'download', run: () => download(`${saved?.name ?? t('saved.default')}.json`, characterFile({ id: '', name: saved?.name ?? t('saved.default'), state })) },
       { label: t('saved.import'), icon: 'upload', run: () => void importThing() },
       { label: t('saved.delete'), icon: 'trash', run: deleteThing, danger: true, disabled: !saved },
@@ -318,9 +362,23 @@ function mount(): void {
     random: shuffle,
     preview: () => ({ clip: clipKey, look: gaze, aside: eyesAside, worn: true }),
     nameOf: (_, v) => (typeof v === 'string' ? pieceName(v) : undefined),
+    // A garment worn in a preset slot can be kept as a preset; one that already is one shows its name, lit.
+    after: (row) => {
+      const slot = PRESET_SLOTS.find((sl) => row.key === `char.${sl}`);
+      if (!slot || !state.worn[slot]) return;
+      const kept = presetWorn(state, slot, presets);
+      return pixelButton(kept ? kept.name : t('preset.keep'), { icon: 'save', flat: true, lit: !!kept }, () => { if (!kept) keepPreset(slot); });
+    },
   });
   stage.replaceChildren(editor);
-  shelf = library({ key: 'pixel-wardrobe', label: word('search'), empty: word('nothing'), items: shelfItems, selected: () => currentId ?? '', pick: pickThing });
+  shelf = library({
+    key: 'pixel-wardrobe', label: word('search'), empty: word('nothing'), items: shelfItems, pick: pickThing,
+    selected: () => (shelfShows === 'presets' ? presetId : currentId ?? ''),
+    filters: () => [
+      filterToggles([{ id: 'characters', icon: 'person', words: t('things') }, { id: 'presets', icon: 'clothes', words: t('presets') }], () => shelfShows, (id) => { shelfShows = id === 'presets' ? 'presets' : 'characters'; render(); }, 'characters'),
+      ...(shelfShows === 'presets' && preset() ? [pixelButton(t('preset.rename'), { icon: 'pencil', flat: true }, renamePreset), pixelButton(t('preset.delete'), { icon: 'trash', flat: true }, () => void deletePreset())] : []),
+    ],
+  });
   shelfSide.body.replaceChildren(shelf);
   root.replaceChildren(h('div', { class: 'shell' }, barSlot, h('main', { class: 'shell__main wardrobe__main' }, shelfSide.panel, h('div', { class: 'wardrobe__room' }, stage))));
 }
