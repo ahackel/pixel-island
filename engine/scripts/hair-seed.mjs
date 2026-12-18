@@ -66,8 +66,8 @@ const { AUTHORED, poseAt } = await load('engine/core/poses.ts');
 const { wear } = await load('engine/character/base.ts');
 const { defaultState, lookOf } = await load('engine/character/character.ts');
 for (const entry of CATALOG.filter((e) => e.slot === 'beard')) {
-  // Stubble tints the skin (a cell's mix), which painted pixels cannot: it stays drawn by rule.
-  if (images[`${entry.id}-0`] || entry.item.head?.front.flat().some((c) => c?.mix)) continue;
+  // Stubble, which the rule draws as a tint over the skin, is seeded as solid pixels to be dithered by hand.
+  if (images[`${entry.id}-0`]) continue;
   const seen = {};
   for (const view of [0, 3, 4, 6, 7]) {
     const bald = { ...defaultState(), hair: null, frame: 'm', worn: { ...defaultState().worn, beard: null, hat: null } };

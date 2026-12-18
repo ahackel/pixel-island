@@ -16,7 +16,7 @@ import { AUTHORED, poseAt } from '../../engine/core/poses.ts';
 import { RIG_PIECES, rigPieceName } from '../../engine/character/bone-rig.ts';
 import { ACCENT_KEY, BOOT_ANKLE, CLOTHES, PART_KEY, PART_SETS, partOf, partSibling, SET_SLOT, SLEEVE_SHORT } from '../../engine/character/garments.ts';
 import { CLOTH_KEYS } from '../../engine/character/catalog.ts';
-import { DEFAULT_TYPE, drawBody, middleOf, partsFrontFirst, spriteAt, SPRITES, typeLook, type BodyType } from '../../engine/character/body-sprites.ts';
+import { DEFAULT_TYPE, drawBody, middleOf, partsFrontFirst, SKELETON, SKELETON_PIECES, spriteAt, SPRITES, typeLook, type BodyType } from '../../engine/character/body-sprites.ts';
 import { HAIR_COLORS } from '../../engine/character/character.ts';
 import {
   colorOfName, cropped, footOf, framed, sheet as sheet_, paintedBox, hexOfColor, NAME, pack, readSheet, setEditorColors, splitName, MAX_COLORS,
@@ -122,11 +122,11 @@ const shownOf = (sheet: string): Record<string, Img> => ({ ...engineImages[sheet
 
 let sheetName = prefs.sheet && edits[prefs.sheet] ? prefs.sheet : sheetNames()[0];
 let imageName = prefs.image && shownOf(sheetName)[prefs.image] ? prefs.image : Object.keys(shownOf(sheetName)).sort()[0] ?? '';
-type Tool = 'select' | 'draw' | 'line' | 'rect' | 'ellipse' | 'fill' | 'point' | 'settings';
+type Tool = 'select' | 'draw' | 'line' | 'rect' | 'ellipse' | 'fill' | 'tone' | 'point' | 'settings';
 const TOOL_LIST: [Tool, string, string, string, string][] = [
   ['select', 'select', 'Select', 'Auswählen', 'V'], ['draw', 'pencil', 'Draw', 'Malen', 'B'], ['line', 'line', 'Line', 'Linie', 'L'],
   ['rect', 'rectfill', 'Rectangle', 'Rechteck', 'R'], ['ellipse', 'ellipse', 'Ellipse', 'Ellipse', 'O'],
-  ['fill', 'bucket', 'Fill', 'Füllen', 'G'],
+  ['fill', 'bucket', 'Fill', 'Füllen', 'G'], ['tone', 'sun', 'Brighten or darken', 'Aufhellen oder abdunkeln', 'D'],
   ['point', 'pin', 'Points', 'Punkte', 'P'], ['settings', 'cog', 'Settings', 'Einstellungen', 'S'],
 ];
 let tool: Tool = 'draw';
@@ -134,6 +134,8 @@ let tool: Tool = 'draw';
 let ink: SheetColor = { hex: '' };
 /** Painting transparent: the palette's first colour, which empties pixels (there is no eraser). */
 let clear = false;
+/** The tone tool darkens instead of brightening (Shift turns it the other way while painting). */
+let darken = false;
 let pointName = 'foot';
 let zoom = prefs.zoom ?? 0;
 let filter = prefs.filter ?? 'all';
@@ -365,7 +367,7 @@ const paletteBox = h('div', { class: 'ubox toolwrap' }, paletteSlot);
 const toolSlot = h('nav', { class: 'ubox__in toolbar' });
 const toolBox = h('div', { class: 'ubox toolwrap toolwrap--top' }, toolSlot);
 const viewSlot = h('div', { style: 'display: contents' });
-const brushed = () => tool === 'draw' || tool === 'line';
+const brushed = () => tool === 'draw' || tool === 'line' || tool === 'tone';
 const BRUSH_MAX = 7;
 /** The brush size, floating at the top left corner of the view while Draw or Line is chosen, as in the scene editor. */
 const gizmo = brushGizmo(L('Brush', 'Pinsel'), BRUSH_MAX, () => Math.min(BRUSH_MAX, prefs.size ?? 1), (n) => { prefs.size = n; keepPrefs(); });
@@ -780,7 +782,10 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
   };
   let target: Img | null = null;
   let v = 0;
-  const set = (t: Img, p: P) => { for (const [x, y] of brushAt(p)) if (inside([x, y])) t.px[y * stride + x] = v; };
+  // The tone tool moves each pixel one tone along its palette triple from what it was before the stroke, so going over it again does not step further.
+  let step: 1 | -1 = 1;
+  const tonedSlot = (t: Img, slot: number) => { const c = slot && toned(t.colors[slot], step); return c ? slotOf(edit(), c) || slot : slot; };
+  const set = (t: Img, p: P) => { for (const [x, y] of brushAt(p)) if (inside([x, y])) t.px[y * stride + x] = tool === 'tone' ? tonedSlot(t, base![y * stride + x]) : v; };
   let from: P | null = null, last: P = [0, 0], base: Uint8Array | null = null;
   /** Dragging with the select tool: a new box, or the selected pixels by the offset they were grabbed at. */
   let picking: { grab: P | null } | null = null;
@@ -828,8 +833,11 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     target = own() ?? null;
     if (!target) return;
     if (tool === 'point') { target.points[pointName] = { x: p[0] % img.w, y: p[1] }; return changed(); }
-    v = clear ? 0 : slotOf(edit(), ink);
-    if (!clear && !v) return;
+    if (tool === 'tone') step = darken !== e.shiftKey ? -1 : 1;
+    else {
+      v = clear ? 0 : slotOf(edit(), ink);
+      if (!clear && !v) return;
+    }
     if (tool === 'fill') {
       const t = target;
       for (const q of twins(p)) {
@@ -880,7 +888,7 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     }
     if (!from || !target || !base) return;
     const p = at(e);
-    if (tool === 'draw') { for (const q of lineCells(last, p)) set(target, q); last = p; }
+    if (tool === 'draw' || tool === 'tone') { for (const q of lineCells(last, p)) set(target, q); last = p; }
     else { target.px.set(base); for (const q of tool === 'line' ? lineCells(from, p) : boxCells(from, p, tool === 'ellipse')) set(target, q); }
     redraw();
     paintPreview(target.name);
@@ -986,7 +994,7 @@ const inkId = () => (clear ? 'clear' : paletteNameOf(hexOfColor(edit().palette, 
 function pickInk(c: SheetColor | null): void {
   clear = !c;
   if (c) ink = c;
-  if (tool === 'point' || tool === 'settings') tool = 'draw';
+  if (tool === 'point' || tool === 'settings' || tool === 'tone') tool = 'draw';
   render();
 }
 
@@ -1005,13 +1013,18 @@ function palette(): Node {
 
 /** One tone lighter (+1) or darker (-1) of the ink's palette colour. */
 function stepTone(step: 1 | -1): void {
-  const name = clear ? undefined : paletteNameOf(hexOfColor(edit().palette, ink)) ?? ink.name;
-  if (!name) return;
+  const c = !clear && toned(ink, step);
+  if (c) pickInk(c);
+}
+/** A colour one tone lighter (1) or darker (-1) in its palette triple; itself at the triple's end; null for colours without one (white, black, free colours). */
+function toned(c: SheetColor, step: 1 | -1): SheetColor | null {
+  // Its own name first: ramps share colours (skinB's base is wood's highlight), so the value alone can pick the wrong one.
+  const name = (c.name && colorOfName(edit().palette, c.name) ? c.name : undefined) ?? paletteNameOf(hexOfColor(edit().palette, c));
+  if (!name) return null;
   const { key, tone } = splitName(name);
-  const at = Math.max(0, Math.min(2, TONES.indexOf(tone) - step));
-  const n = toneName(key, TONES[at]);
+  const n = toneName(key, TONES[Math.max(0, Math.min(2, TONES.indexOf(tone) - step))]);
   const hex = colorOfName(edit().palette, n);
-  if (hex) pickInk({ hex, name: n });
+  return hex ? { hex, name: n } : null;
 }
 
 let playing = true;
@@ -1342,6 +1355,12 @@ function toolOptions(img: Img): Node[] {
     ];
   }
   return [
+    ...(tool === 'tone' ? [
+      field({ words: L('Make', 'Machen') }, h('span', { class: 'urow' },
+        pixelButton(L('Brighten', 'Aufhellen'), { icon: 'sun', pressed: !darken }, () => { darken = false; render(); }),
+        pixelButton(L('Darken', 'Abdunkeln'), { icon: 'moon', pressed: darken }, () => { darken = true; render(); }))),
+      h('p', { class: 'opts__tip' }, L('Paint over pixels to move them one tone along their colour. Shift does the other.', 'Über Pixel malen, um sie einen Ton entlang ihrer Farbe zu verschieben. Mit Umschalt das Gegenteil.')),
+    ] : []),
     field({ words: L('Mirror', 'Spiegeln') }, toggle(L('Paint both halves (M)', 'Beide Hälften malen (M)'), { icon: 'mirror', flat: true }, !!prefs.mirror, (on) => { prefs.mirror = on; keepPrefs(); render(); })),
     h('p', { class: 'opts__tip' }, L('Alt-click picks the colour of a pixel; [ and ] make it darker or lighter.', 'Alt-Klick nimmt die Farbe eines Pixels auf; [ und ] machen sie dunkler oder heller.')),
   ];
@@ -1402,7 +1421,7 @@ function renderInspector(img: Img): void {
 /** The facings' names, by facing number, for the tags over the paint areas. */
 const VIEW_WORDS: [string, string][] = [['Front right', 'Vorne rechts'], ['Front left', 'Vorne links'], ['Back left', 'Hinten links'], ['Back right', 'Hinten rechts'], ['Front', 'Vorne'], ['Left', 'Links'], ['Back', 'Hinten'], ['Right', 'Rechts']];
 /** A layer's name in the layers list. */
-const LAYER_WORDS: Record<string, [string, string]> = { foot: ['Foot', 'Fuß'], boot: ['Shaft', 'Schaft'], torso: ['Torso', 'Rumpf'], shoulders: ['Shoulders', 'Schultern'], upperArm: ['Upper arm', 'Oberarm'], forearm: ['Forearm', 'Unterarm'], waist: ['Waist', 'Bund'], thigh: ['Thigh', 'Oberschenkel'], shin: ['Shin', 'Unterschenkel'], front: ['Front', 'Vorne'], behind: ['Behind', 'Hinten'] };
+const LAYER_WORDS: Record<string, [string, string]> = { head: ['Head', 'Kopf'], hand: ['Hand', 'Hand'], foot: ['Foot', 'Fuß'], boot: ['Shaft', 'Schaft'], torso: ['Torso', 'Rumpf'], upperArm: ['Upper arm', 'Oberarm'], forearm: ['Forearm', 'Unterarm'], waist: ['Waist', 'Bund'], thigh: ['Thigh', 'Oberschenkel'], shin: ['Shin', 'Unterschenkel'], front: ['Front', 'Vorne'], behind: ['Behind', 'Hinten'] };
 /** A layer's name at length, where the short one leaves it unclear. */
 const LAYER_TITLES: Record<string, [string, string]> = { front: ['Over the head', 'Über dem Kopf'], behind: ['Behind the body', 'Hinter dem Körper'] };
 /**
@@ -1412,7 +1431,12 @@ const LAYER_TITLES: Record<string, [string, string]> = { front: ['Over the head'
 function layersOf(img: Img): { id: string; img: Img; frame: number; on: boolean }[] {
   const part = sheetName === CLOTHES ? partOf(img.name) : null;
   if (part) return partsFrontFirst(PART_SETS[part.set], figureOptions().type, Number(img.name.slice(-1)) as Facing).map((id) => ({ id, img: shownOf(sheetName)[partSibling(img.name, id, prefs.figure?.type?.frame ?? 'm')!], frame: 0, on: id === part.part })).filter((l) => l.img);
-  return layered(sheetName, img) ? ['front', 'behind'].map((id, frame) => ({ id, img, frame, on: frame === layer })) : [];
+  // A skeleton's pieces (`thigh-skeleton-4`): each its own image, in the view open.
+  const bone = sheetName === SPRITES ? img.name.match(/^([a-zA-Z]+)-skeleton-(\d)$/) : null;
+  if (bone) return partsFrontFirst(SKELETON_PIECES, { ...figureOptions().type, build: SKELETON }, Number(bone[2]) as Facing).map((id) => ({ id, img: shownOf(sheetName)[`${id}-skeleton-${bone[2]}`], frame: 0, on: id === bone[1] })).filter((l) => l.img);
+  if (layered(sheetName, img)) return ['front', 'behind'].map((id, frame) => ({ id, img, frame, on: frame === layer }));
+  // A beard or a hairstyle with nothing behind the body: itself, one layer, so it can be hidden to see the body alone.
+  return sheetName === 'hair' ? [{ id: 'front', img, frame: 0, on: true }] : [];
 }
 /** Paints into an image's n-th layer (keys 1, 2, 3…): opens that part, or that frame of a hairstyle. */
 function pickLayer(n: number): boolean {
@@ -1438,18 +1462,18 @@ function layerRows(img: Img): Node[] {
     Object.assign(h('button', { class: 'imgview__eye', title, 'aria-label': title, 'aria-pressed': String(on) }, iconPicture(on ? 'eye' : 'eyeClosed')), { onclick: (e: MouseEvent) => { e.stopPropagation(); set(!on); } });
   return [h('div', { class: 'imgview__layers' },
     ...ls.map((l, i) => {
-      const t = cropped(l.img), pic = thumb(t, Math.max(1, Math.floor(30 / Math.max(t.w, t.h))), l.frame);
-      const name = `${i + 1} ${L(...(LAYER_WORDS[l.id] ?? [l.id, l.id]))}`;
+      const t = cropped(l.img), pic = thumb(t, Math.max(1, Math.floor(60 / Math.max(t.w, t.h))), l.frame);
+      const name = l.img.frames === 1 && sheetName === 'hair' ? (l.img.name.startsWith('beard-') ? L('Beard', 'Bart') : L('Hair', 'Haar')) : L(...(LAYER_WORDS[l.id] ?? [l.id, l.id]));
       // The whole row picks the layer, lit while it is the one painted; the eye only shows or hides it.
       const row = h('div', { class: `imgview__layer${l.on ? ' imgview__layer--on' : ''}`, role: 'button', tabindex: '0', 'aria-pressed': String(l.on), title: LAYER_TITLES[l.id] ? L(...LAYER_TITLES[l.id]) : name },
         eye(L(`Show ${name}`, `${name} zeigen`), !hidden.has(l.id), show(l.id)),
-        h('div', { style: 'width:30px;height:30px;flex-shrink:0;display:flex;align-items:center;justify-content:center' }, pic),
+        h('div', { style: 'width:60px;height:60px;flex-shrink:0;display:flex;align-items:center;justify-content:center' }, pic),
         words(name));
       return Object.assign(row, { onclick: () => pickLayer(i), onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickLayer(i); } } });
     }),
     h('div', { class: 'imgview__layer imgview__layer--fixed' },
       eye(L('Show what it is drawn over, and its guides', 'Zeigen, was darunter liegt, und Hilfslinien'), prefs.under !== false, (on) => { prefs.under = on; keepPrefs(); render(); }),
-      h('div', { style: 'width:30px;flex-shrink:0' }), words(ls.length ? L('Body', 'Körper') : L('Underneath', 'Darunter'))))];
+      h('div', { style: 'width:60px;flex-shrink:0' }), words(ls.length ? L('Body', 'Körper') : L('Underneath', 'Darunter'))))];
 }
 
 /**

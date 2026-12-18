@@ -59,6 +59,7 @@ const SUPERSEDED: Record<string, string> = {
   'recipe-everyday-3': SAME, 'recipe-everyday-2': SAME,
   'recipe-shoes-0': 'colour only; replaced by the sandals of the footwear set',
   'recipe-shoes-1': 'colour only; replaced by the boots of the footwear set',
+  'recipe-beard-1': 'deleted (the straggly beard)',
 };
 
 // Things made or found on the island. Everything else could have been in a passenger's luggage.
@@ -227,8 +228,7 @@ function build(): Entry[] {
 
 /** Beards by their old ids, from before every beard was named `beard-<name>` (character.ts reads saves with it). */
 export const OLD_BEARDS: Record<string, string> = {
-  'recipe-beard-0': 'beard-castaway', 'recipe-beard-1': 'beard-straggly', 'recipe-beard-2': 'beard-bushy',
-  'sprite-beard-0': 'beard-full', 'sprite-beard-1': 'beard-long', 'sprite-beard-2': 'beard-wild',
+  'recipe-beard-0': 'beard-castaway', 'recipe-beard-2': 'beard-bushy', 'sprite-beard-1': 'beard-long',
   ...Object.fromEntries(BEARD_STYLES.map((s) => [`base-beard-${s.id}`, `beard-${s.id}`])),
 };
 

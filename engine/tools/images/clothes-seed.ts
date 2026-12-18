@@ -6,7 +6,7 @@ import { CATALOG } from '../../engine/character/catalog.ts';
 import { bakedAt, DEFAULT_TYPE, drawBody, typeLook } from '../../engine/character/body-sprites.ts';
 import { BODY_WINDOW as B, SPRITE_H, SPRITE_W, TORSO_FRAME, type Facing, type Item } from '../../engine/core/puppet.ts';
 import { DRAWN_VIEWS } from '../../engine/character/body-bake.ts';
-import { blankImg, colorOfName, nameOfCell, pack, paintedBox, sheet, type Img } from '../../engine/core/images.ts';
+import { blankImg, colorOfName, nameOfCell, pack, sheet, type Img } from '../../engine/core/images.ts';
 import { cellForHex } from '../../engine/core/stamp.ts';
 import { AUTHORED } from '../../engine/core/poses.ts';
 import { CLOTHES, clothName, PART_KEY, partName } from '../../engine/character/garments.ts';
@@ -147,19 +147,8 @@ export function partsSeed(build = 'slim', have: Record<string, Img> = sheet(CLOT
         if (n === 'bone' || n === 'cream+') top = Math.min(top, y);
       }
       make(partName('trousers', 'waist', src.name), src, (_, y) => y >= top - 1);
-      // The top: the torso down over the waistband's first row; its shoulders what a torso painted already leaves bare at its
-      // sides in its top rows.
+      // The top: the torso down over the waistband's first row.
       make(partName('top', 'torso', src.name), src, (_, y) => y <= top);
-      const torso = have[partName('top', 'torso', src.name)];
-      const box = torso && paintedBox(torso), dy = torso ? (Number(src.data.y) || 0) - (Number(torso.data.y) || 0) : 0;
-      const rowEnds = (y: number) => {
-        const xs = torso ? [...Array(torso.w).keys()].filter((x) => torso.px[y * torso.w * torso.frames + x]) : [];
-        return xs.length ? [Math.min(...xs), Math.max(...xs)] : null;
-      };
-      make(partName('top', 'shoulders', src.name), src, (x, y) => {
-        const e = box && y + dy < box.y0 + 4 ? rowEnds(y + dy) : null, tx = x + (Number(src.data.x) || 0) - (Number(torso?.data.x) || 0);
-        return !!e && (tx < e[0] || tx > e[1]);
-      });
     }
   }
   return out;

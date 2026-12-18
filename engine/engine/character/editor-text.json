@@ -255,25 +255,13 @@
   "en": "Castaway",
   "de": "Wildbart"
  },
- "char.beard.beard-straggly": {
-  "en": "Straggly",
-  "de": "Zottelbart"
- },
  "char.beard.beard-bushy": {
   "en": "Bushy",
   "de": "Buschbart"
  },
- "char.beard.beard-full": {
-  "en": "Full beard",
-  "de": "Vollbart"
- },
  "char.beard.beard-long": {
   "en": "Very long",
   "de": "Sehr lang"
- },
- "char.beard.beard-wild": {
-  "en": "Wild",
-  "de": "Wild"
  },
  "char.beard.beard-stubble": {
   "en": "Stubble",

@@ -123,9 +123,9 @@ export const clothHex = (hex: string, key: string): string => {
 export const clothKey = (hex: string): PaletteKey | undefined => PALETTE_KEYS[parseInt(hex.slice(7, 9), 16)];
 const PALETTE_KEYS = Object.keys(PALETTE) as PaletteKey[];
 /** The body piece each part is painted on. */
-export const PART_ON: Record<string, string> = { waist: 'torso', thigh: 'thigh', shin: 'shin', torso: 'torso', shoulders: 'torso', upperArm: 'upperArm', forearm: 'forearm', foot: 'foot', boot: 'shin' };
+export const PART_ON: Record<string, string> = { waist: 'torso', thigh: 'thigh', shin: 'shin', torso: 'torso', upperArm: 'upperArm', forearm: 'forearm', foot: 'foot', boot: 'shin' };
 /** A set's parts, front first as the rig draws them (the torso over the legs, a shin over its thigh). */
-export const PART_SETS: Record<string, string[]> = { trousers: ['waist', 'shin', 'thigh'], top: ['torso', 'shoulders', 'forearm', 'upperArm'], shirt: ['torso', 'shoulders', 'forearm', 'upperArm'], sweater: ['torso', 'shoulders', 'forearm', 'upperArm'], hoodie: ['torso', 'shoulders', 'forearm', 'upperArm'], shoes: ['foot', 'boot'] };
+export const PART_SETS: Record<string, string[]> = { trousers: ['waist', 'shin', 'thigh'], top: ['torso', 'forearm', 'upperArm'], shirt: ['torso', 'forearm', 'upperArm'], sweater: ['torso', 'forearm', 'upperArm'], hoodie: ['torso', 'forearm', 'upperArm'], shoes: ['foot', 'boot'] };
 /** The slot a set is worn in. */
 export const SET_SLOT: Record<string, 'top' | 'bottom' | 'shoes'> = { trousers: 'bottom', top: 'top', shirt: 'top', sweater: 'top', hoodie: 'top', shoes: 'shoes' };
 /** The limb a set's `length` runs down, upper part first: trouser legs, sleeves. */
@@ -152,8 +152,6 @@ export function partSibling(name: string, part: string, frame: 'm' | 'f' = 'm'):
  * of the lower, a shin's, standing): one row for both, so the hem runs straight across where the pieces overlap. Infinity for whole.
  */
 function hemAt(set: string, id: string, body: string, length = 1, findCloth: (name: string) => Img | undefined): number {
-  // A top's shoulders: on the torso, so they stay put as the arms swing, and only with sleeves (a tank top has none).
-  if (id === 'shoulders') return length > 0 ? Infinity : -Infinity;
   const limb = LENGTH_PARTS[set];
   if (length >= 1 || !limb?.includes(id)) return Infinity;
   const [thigh, shin] = limb.map((p) => findCloth(partName(set, p, body)));
@@ -223,6 +221,8 @@ export function fittedCloth(findCloth: (name: string) => Img | undefined, find: 
     if (own || !p) return own;
     const [piece, build, ...rest] = p.body.split('-');
     if (build === FIT_FROM) return undefined;
+    // A skeleton wears the slim body's clothes as they are, not fitted to its bones (one torso: the m frame's).
+    if (build === 'skeleton') return findCloth(partName(p.set, p.part, [piece, FIT_FROM, ...(piece === 'torso' ? ['m'] : []), ...rest].join('-')));
     const slimBody = [piece, FIT_FROM, ...rest].join('-'), part = findCloth(partName(p.set, p.part, slimBody)), from = find(slimBody), to = find(p.body);
     return part && from && to ? fitPart(part, from, to) : undefined;
   };

@@ -4,7 +4,7 @@
 import { footOf, framed, picture, type Img, type Rect } from '../../engine/core/images.ts';
 import { BODY_WINDOW, drawCharacter, FACING_VIEWS, HEAD_FRAME, SPRITE_H, SPRITE_W, type Facing, type Item, type Look } from '../../engine/core/puppet.ts';
 
-import { bakedAt, DEFAULT_TYPE, drawBody, rigBodies, upright, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType, type Limb } from '../../engine/character/body-sprites.ts';
+import { bakedAt, DEFAULT_TYPE, drawBody, rigBodies, SKELETON, upright, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType, type Limb } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, poseAt, STAND } from '../../engine/core/poses.ts';
 import { baseLook, beardFor, FACE_REGIONS, HEAD_SHAPES, headItemFor, headRows, wear, type FaceView, type HeadShape } from '../../engine/character/base.ts';
 import { hexOf, PALETTE, type PaletteKey } from '../../engine/core/palette.ts';
@@ -71,6 +71,8 @@ const pathOf = (file: string, name: string) => artImages(file).find((a) => a.nam
 
 /** The body type a sprite's name keeps, the rest as `base`. */
 function typeOfName(group: string, key: string[], base: BodyType): BodyType {
+  // The skeleton's sprites are all kept by its build (`head-skeleton-4`).
+  if (key[0] === SKELETON) return { ...base, build: SKELETON };
   if (group === 'head') return { ...base, head: key[0] as HeadShape };
   if (group === 'nose') return { ...base, nose: key[0] as BodyType['nose'] };
   return { ...base, build: key[0], frame: (key[1] as 'm' | 'f' | undefined) ?? base.frame };
@@ -109,6 +111,7 @@ export interface FigureOptions {
  * (`hair-short-0`) or a garment of the wear sheet (`sprite-shirt-0`) worn by it, from the images as they are painted.
  */
 export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o: FigureOptions): Figure | null {
+  images = withoutHidden(sheet, img, images, o.hidden);
   const workType = { ...DEFAULT_TYPE, ...o.type };
   if (!(HEAD_SHAPES as readonly string[]).includes(workType.head)) workType.head = 'round';
   const { x: bx, y: by } = BODY_WINDOW;
@@ -255,6 +258,12 @@ function clothBody(name: string, frame: 'm' | 'f' = 'm'): { type: BodyType; view
 }
 
 /** The onion skin and guides of an image of a sheet, or null for none. */
+/** A skeleton's hidden pieces (the image editor's eyes) left empty in every view, so the rig draws nothing there, not the puppet. */
+function withoutHidden(sheet: string, img: Img, images: Record<string, Img>, hidden: string[] = []): Record<string, Img> {
+  if (sheet !== SPRITES || !hidden.length || !/-skeleton-\d$/.test(img.name)) return images;
+  const gone = Object.entries(images).filter(([n]) => hidden.includes(n.match(/^([a-zA-Z]+)-skeleton-\d$/)?.[1] ?? ''));
+  return { ...images, ...Object.fromEntries(gone.map(([n, i]) => [n, withoutFrames(i, [...Array(i.frames).keys()])])) };
+}
 /** An image with some of its frames emptied. */
 function withoutFrames(img: Img, frames: number[]): Img {
   const px = img.px.slice(), stride = img.w * img.frames;
@@ -262,6 +271,7 @@ function withoutFrames(img: Img, frames: number[]): Img {
   return { ...img, px };
 }
 export function underlayOf(sheet: string, img: Img, images: Record<string, Img> = {}, frame: 'm' | 'f' = 'm', hidden: string[] = []): Underlay | null {
+  images = withoutHidden(sheet, img, images, hidden);
   // A limb sprite's mask (`legsMask-sturdy-0-walk`): the sprite it covers, at the same frame, where it lies.
   const limb = sheet === SPRITES ? img.name.match(/^(arms|legs)Mask-(.+)$/) : null;
   if (limb) {

@@ -183,7 +183,9 @@ function wornItem(source: State, slot: WornSlot): Item | null {
   if (!entry) return null;
   if (slot !== 'beard') return inColors(entry, source.colors[slot] ?? {});
   const color = source.beardColor ?? source.hairColor;
-  return paintedHair(entry.id, color, 'beard') ?? inHairColor(entry, color);
+  const painted = paintedHair(entry.id, color, 'beard');
+  // A painted beard kept short (stubble) stays short: wear does not grow it.
+  return painted ? (entry.item.short ? { ...painted, short: true } : painted) : inHairColor(entry, color);
 }
 
 /** A character in a fixed outfit of catalogue items, for the pictures that show one for scale or for show. */

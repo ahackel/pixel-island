@@ -7,6 +7,7 @@ import { BODY_WINDOW as B, BUILDS, drawCharacter, FACING_VIEWS, lying, mirroredP
 import { AUTHORED, STAND } from '../core/poses.ts';
 import { DEFAULT_FACE, facesFor, headFor, viewsFor, type HeadShape, type NOSES } from './base.ts';
 import { BLACK, darker, hexOf, PALETTE, TRIPLE_KEYS, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
+import { BONE, skullFaces } from './skeleton.ts';
 import { BODY_PARTS, type BodyPart, type BodyPicture, type BodyShape } from './primitives.ts';
 import { blankOwners, clothHex as tagged, clothKey, clothName, fittedCloth, cutCloth, dressedImg, fromClothes, PART_ON, swappedImg, type Owners } from './garments.ts';
 import { facingOn, laid, laidImage, laidLimb, paintedSide, RIG_PIECES, scale2x, TURN_STEP, rigPieceName, rigPieceOf, wrapAngle, type Px } from './bone-rig.ts';
@@ -17,10 +18,17 @@ export const DEFAULT_TYPE: BodyType = { build: 'slim', frame: 'm', head: 'round'
 /** The puppet's bare body of a type, wearing nothing. */
 export function typeLook(t: BodyType, skin: PaletteKey = 'skinB'): Look {
   const face = { ...DEFAULT_FACE, shape: t.head, nose: t.nose };
+  if (t.build === SKELETON) return { skeleton: true, skin: BONE, kind: { head: t.head, nose: t.nose }, frame: 'm', head: headFor(BONE, t.head), faces: skullFaces(facesFor(BONE, face), headFor(BONE, t.head).front), items: [] };
   return { skin, kind: { head: t.head, nose: t.nose }, build: BUILDS.find((b) => b.id === t.build), frame: t.frame, head: headFor(skin, t.head), faces: facesFor(skin, face), views: viewsFor(skin, face), items: [] };
 }
+/** The skeleton's build: one set of sprites for every part (`head-skeleton`, `torso-skeleton`, no nose), on the slim build's rig. */
+export const SKELETON = 'skeleton';
+/** The skeleton's pieces, each a sprite (`thigh-skeleton-4`). */
+export const SKELETON_PIECES = ['head', 'torso', 'upperArm', 'forearm', 'hand', 'thigh', 'shin', 'foot'];
+/** The build whose baked rig a type moves by. */
+const rigBuild = (t: BodyType) => (t.build === SKELETON ? 'slim' : t.build);
 /** What a body part's sprites are kept by: a head by its shape, a nose by its own, the torso by build and frame, a limb by build (`head-round`, `torso-slim-f`, `arm-slim`). */
-export const typeKey = (group: string, t: BodyType) => ({ head: t.head, nose: t.nose, torso: `${t.build}-${t.frame}` } as Record<string, string>)[group] ?? t.build;
+export const typeKey = (group: string, t: BodyType) => t.build === SKELETON ? SKELETON : ({ head: t.head, nose: t.nose, torso: `${t.build}-${t.frame}` } as Record<string, string>)[group] ?? t.build;
 
 /** The part groups: each a template row, and each can be drawn from painted sprites, moved with `anchor` or painted per clip frame. */
 export const GROUPS: { id: string; words: [string, string]; parts: BodyPart[]; anchor?: 'head' | 'pelvis'; views?: Facing[] }[] = [
@@ -104,14 +112,14 @@ function rigOrder(o: string): Piece[] {
 }
 
 /**
- * A garment's parts front first as the rig lays them in a view, standing (the image editor's layers): by the piece each lies on, the
+ * A garment's parts (or body pieces) front first as the rig lays them in a view, standing (the image editor's layers): by the piece each lies on, the
  * nearer limb's for an arm or leg, and on one piece the part laid last (garments.ts dressedImg) first.
  */
 export function partsFrontFirst(parts: string[], t: BodyType, view: Facing): string[] {
   const o = bakedAt(t, view, 'idle', 0)?.o;
   if (!o) return parts;
   const order = rigOrder(o);
-  const depth = (part: string) => Math.max(-1, ...order.flatMap((p, i) => (p.parts.includes(PART_ON[part] as BodyPart) ? [i] : [])));
+  const depth = (part: string) => Math.max(-1, ...order.flatMap((p, i) => (p.parts.includes((PART_ON[part] ?? part) as BodyPart) ? [i] : [])));
   return parts.map((p, k) => ({ p, k, d: depth(p) })).sort((a, b) => b.d - a.d || b.k - a.k).map((x) => x.p);
 }
 
@@ -139,8 +147,8 @@ export function typeShape(t: BodyType, s: BodyShape): void {
 export const SPRITES = 'body-parts';
 export const RAMPS: Record<'skin' | 'shirt' | 'shorts' | 'hair', PaletteKey> = { skin: 'skinB', shirt: 'white', shorts: 'blue', hair: 'hairBrown' };
 const TONES = ['shade', 'base', 'light'] as const;
-/** A stored colour: its material and tone. */
-const READ = new Map(Object.entries(RAMPS).flatMap(([m, k]) => TONES.map((t, i) => [PALETTE[k][t].toLowerCase(), { m, tone: i + 1 }] as const)));
+/** A stored colour: its material and tone. The palette's own skin row reads as skin too: it is the one the image editor shows for painting skin. */
+const READ = new Map([...Object.entries(RAMPS), ['skin', 'skin'] as const].flatMap(([m, k]) => TONES.map((t, i) => [PALETTE[k][t].toLowerCase(), { m, tone: i + 1 }] as const)));
 
 /** The poses a limb sprite of a clip is painted in, a frame each: one for a clip that holds one pose (idle), as drawing takes the last frame for every later one. */
 export const clipPoses = (clip: string): Pose[] => {
@@ -201,7 +209,7 @@ export async function saveRig(next: Rig): Promise<boolean> {
 }
 /** The baked frame `n` of `clip` for a body type's build in a drawn view, or undefined where the rig has none. */
 export function bakedAt(t: BodyType, view: Facing, clip: string, n: number): Baked | undefined {
-  const frames = rigOf().baked[t.build]?.[view]?.clips[clip];
+  const frames = rigOf().baked[rigBuild(t)]?.[view]?.clips[clip];
   if (!frames) return undefined;
   const L = frames.length, i = Math.floor(n), k = n - i, a = frames[((i % L) + L) % L];
   if (!k) return a;
@@ -239,7 +247,7 @@ export function upright(f: Baked, pose: Pose, view: Facing): Baked {
   }
   return { ...f, h: moved(f.h), ...(j && { j }) };
 }
-const standOf = (t: BodyType, view: Facing) => rigOf().baked[t.build]?.[view]?.stand;
+const standOf = (t: BodyType, view: Facing) => rigOf().baked[rigBuild(t)]?.[view]?.stand;
 
 /** A body picture turned on `pivot` by `angle` (clockwise on screen) with RotSprite, as the limbs are (bone-rig.ts laid). */
 function turnedPicture(src: BodyPicture, pivot: [number, number], angle: number): BodyPicture {
@@ -350,9 +358,9 @@ export const setSpriteBodies = (on: boolean) => void (spriteBodies = on);
 export const rigBodies = true;
 
 const fromSheet = (name: string): Img | undefined => sheet(SPRITES).images[name];
-/** A look's body type (its head shape and nose from `kind`), or null for a skeleton. */
-export const typeOfLook = (look: Look): BodyType | null =>
-  look.skeleton ? null : { build: look.build?.id ?? 'slim', frame: look.frame ?? 'm', head: (look.kind?.head ?? 'round') as HeadShape, nose: (look.kind?.nose ?? 'small') as BodyType['nose'] };
+/** A look's body type (its head shape and nose from `kind`); a skeleton's build is `SKELETON`. */
+export const typeOfLook = (look: Look): BodyType =>
+  ({ build: look.skeleton ? SKELETON : look.build?.id ?? 'slim', frame: look.frame ?? 'm', head: (look.kind?.head ?? 'round') as HeadShape, nose: (look.kind?.nose ?? 'small') as BodyType['nose'] });
 /** Whether a look is drawn with a torso sprite, which has its underwear painted on. */
 export const spriteTorso = (look: Look): boolean => {
   const t = spriteBodies && typeOfLook(look);
@@ -478,7 +486,7 @@ function clothPieces(item: Item, t: BodyType, view: Facing, find: (name: string)
   let pieces = byKey.get(key);
   if (!pieces) {
     // Which piece lies where on the bare body standing, which the garment was painted over.
-    const type = { ...t, frame }, owners = blankOwners(), idle = bakedAt(type, view, 'idle', 0);
+    const type = { ...t, build: rigBuild(t), frame }, owners = blankOwners(), idle = bakedAt(type, view, 'idle', 0);
     drawBody(typeLook(type), AUTHORED.idle.frames[0], view, { face: 'neutral' }, 'idle', 0, { find, on: true, rig: true, owners });
     const side = (id: string) => { const p = find(rigPieceName(id, t.build, view)); return p ? paintedSide(p) : 'R'; };
     const hipY = img.data.skirt && idle?.j?.legL ? Math.round(idle.j.legL[0][1]) + 1 : null;
@@ -523,7 +531,8 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   const borrowed = t && frame && LIMBS_OF[clip] && !GROUPS.some((g) => !g.anchor && hasGroup(find, g, t, view, clip)) ? LIMBS_OF[clip] : clip;
   // With the rig, a limb group is drawn from its rig pieces where the view has them, else by the puppet.
   const rigged = (g: Group) => !!t && shows(g, view) && RIG_PIECES.some((r) => r.kind === g.id && find(rigPieceName(r.id, t.build, view)));
-  const have = t && frame ? GROUPS.filter((g) => (rig && !g.anchor ? rigged(g) : hasGroup(find, g, t, view, borrowed))) : [];
+  // A skeleton has no nose, even where another type's stands in (the image editor's preview).
+  const have = t && frame ? GROUPS.filter((g) => !(g.id === 'nose' && t.build === SKELETON) && (rig && !g.anchor ? rigged(g) : hasGroup(find, g, t, view, borrowed))) : [];
   // A nose sprite takes the place of the face's own nose.
   if (have.some((g) => g.id === 'nose')) look = withoutNose(look);
   const groups = new Set(have.map((g) => g.id));
@@ -560,7 +569,8 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   // Arms drawn from sprites, the puppet's are left out: where they lay over the clothes, the torso sprite would show through.
   if (groups.has('arm')) options = { ...options, noArms: true };
   // On a torso sprite a top and trousers tint it (torsoCloth), so the puppet leaves them off; a skirt it still draws.
-  if (groups.has('torso')) look = { ...look, items: look.items.filter((i) => !i.torso || skirt(i)) };
+  // A skeleton's ribs would show the top only on its bones, so the puppet draws it whole.
+  if (groups.has('torso') && !look.skeleton) look = { ...look, items: look.items.filter((i) => !i.torso || skirt(i)) };
   const dressed = drawCharacter(look, pose, facing, options);
   if (!t || !frame || !have.length) return dressed;
   // The bare puppet tells its body from what is worn, and which part each body pixel is.
@@ -793,7 +803,8 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   }
   if (!skirted && worn.length) laySkirts(order.find((p) => p.id === 'torso')!);
   const [fx, fy] = rigOf().face[t.head]?.[view] ?? [0, 0];
-  if (groups.has('head')) layFace(hp ?? pic, faceStamp(look, options.face ?? 'neutral', view), [frame.h[0] + fx, frame.h[1] + fy]);
+  // A skull's face is painted on the head sprite: it never changes.
+  if (groups.has('head') && !look.skeleton) layFace(hp ?? pic, faceStamp(look, options.face ?? 'neutral', view), [frame.h[0] + fx, frame.h[1] + fy]);
   if (hp) {
     const lay = (from: BodyPicture, to: BodyPicture, where: (i: number) => boolean) => {
       for (let i = 0; i < N; i++) if (from.tone[i] && where(i)) { to.tone[i] = from.tone[i]; to.part[i] = from.part[i]; to.face![i] = from.face![i]; }
