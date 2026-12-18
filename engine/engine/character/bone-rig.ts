@@ -190,6 +190,8 @@ export interface LimbOptions {
   bones?: [V, V][];
   /** The body's move from rest (the torso's, exact and in whole pixels as the torso is drawn), which the shoulder or hip goes with. */
   root?: { exact: V; whole: V };
+  /** Whether a far limb's pieces are shifted across their bones (see laidPiece); true by default. */
+  shift?: boolean;
   /** The piece a far limb is shifted by (see laidPiece), where it is not the one laid: a garment's goes by the body's. */
   like?: (id: string) => Img | undefined;
   /** Colours that win where pieces overlap (cloth pasted on a piece, so a trouser leg covers the foot), the higher ranked first. */
@@ -211,7 +213,7 @@ export function laidLimb(find: (id: string) => Img | undefined, kind: 'arm' | 'l
     const start = joint ?? cur[r.from];
     if (r.from < 2) {
       const [a, b] = snapped(js[r.from], js[r.from + 1], start, cur[r.from + 1], r.from === 0 ? o.root : undefined, own[r.from]);
-      out.set(r.id, laidPiece(img, [js[r.from], js[r.from + 1]], a, b, side, view, true, bone, o.like?.(r.id) ?? img));
+      out.set(r.id, laidPiece(img, [js[r.from], js[r.from + 1]], a, b, side, view, o.shift ?? true, bone, o.like?.(r.id) ?? img));
       joint = b;
     } else {
       // A hand or foot: on its wrist or ankle by whole pixels, its rest bone the lower piece's way, turned by `end` in steps.

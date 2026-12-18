@@ -665,13 +665,14 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
       exact: [0, 1].map((i) => frame.p[i] - idle.p[i]) as [number, number],
       whole: [0, 1].map((i) => Math.round(frame.p[i] - stand.p[i]) - Math.round(idle.p[i] - stand.p[i])) as [number, number],
     };
-    const end = cur ? endTurn(kind, side, key as Limb, baked) : undefined, restOf = (s: 'L' | 'R') => idle?.j?.[`${kind}${s}`];
+    // A skeleton's far limbs lie as painted, not shifted across their bones: its thin bones would part from their hands.
+    const shift = t.build !== SKELETON, end = cur ? endTurn(kind, side, key as Limb, baked) : undefined, restOf = (s: 'L' | 'R') => idle?.j?.[`${kind}${s}`];
     const laidPx = {
       body: cur ? laidLimb((id) => dressedFind(rigPieceName(id, t.build, view)), kind, side, view, restOf, cur, {
-        end, ...(bones && { bones: (bones[key as Limb] = []) }), ...(root && { root }), over: clothHex,
+        end, shift, ...(bones && { bones: (bones[key as Limb] = []) }), ...(root && { root }), over: clothHex,
       }) : new Map<string, Px[]>(),
       // Garment pieces on the same bones from the same rest.
-      cloth: cur ? worn.map((w) => laidLimb((id) => w.pieces.get(id), kind, side, view, restOf, cur, { end, ...(root && { root }), like: (id) => find(rigPieceName(id, t.build, view)) })) : [],
+      cloth: cur ? worn.map((w) => laidLimb((id) => w.pieces.get(id), kind, side, view, restOf, cur, { end, shift, ...(root && { root }), like: (id) => find(rigPieceName(id, t.build, view)) })) : [],
     };
     limbs.set(key, laidPx);
     return laidPx;
