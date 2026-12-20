@@ -1,7 +1,7 @@
 // 8-bit indexed PNGs, the one image format of the engine's sheets (docs/image-spec.md): read and write, no dependency
 // and no DOM. Compression is passed in, so the same code runs in Node (node:zlib) and the browser (CompressionStream).
 
-/** An indexed image: one byte per pixel, an index into `colors` (`#rrggbb`); index 0 is transparent. */
+/** An indexed image: one byte per pixel, an index into `colors` (`#rrggbb`, `#rrggbbaa` where see-through); index 0 is transparent. */
 export interface Indexed { w: number; h: number; pixels: Uint8Array; colors: string[] }
 
 const SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
@@ -57,6 +57,8 @@ export function decodePng(bytes: Uint8Array, inflate: (data: Uint8Array) => Uint
   const plte = all.find((c) => c.type === 'PLTE')?.data ?? new Uint8Array(0);
   const colors: string[] = [];
   for (let i = 0; i + 2 < plte.length; i += 3) colors.push('#' + hex2(plte[i]) + hex2(plte[i + 1]) + hex2(plte[i + 2]));
+  const trns = all.find((c) => c.type === 'tRNS')?.data ?? new Uint8Array(0);
+  for (let i = 1; i < Math.min(trns.length, colors.length); i++) if (trns[i] < 255) colors[i] += hex2(trns[i]);
   const parts = all.filter((c) => c.type === 'IDAT').map((c) => c.data);
   const joined = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   parts.reduce((o, p) => (joined.set(p, o), o + p.length), 0);
@@ -93,7 +95,7 @@ export function scanlines(img: Indexed): Uint8Array {
   return raw;
 }
 
-/** A PNG from an image and its zlib-compressed scanlines: IHDR, PLTE, tRNS (index 0 transparent), IDAT, IEND. */
+/** A PNG from an image and its zlib-compressed scanlines: IHDR, PLTE, tRNS (index 0 transparent, then each colour's alpha), IDAT, IEND. */
 export function assemblePng(img: Indexed, compressed: Uint8Array): Uint8Array {
   if (img.colors.length > 256) throw new Error('more than 256 colours');
   const ihdr = new Uint8Array(13);
@@ -103,7 +105,9 @@ export function assemblePng(img: Indexed, compressed: Uint8Array): Uint8Array {
   ihdr.set([8, 3, 0, 0, 0], 8);
   const plte = new Uint8Array(Math.max(1, img.colors.length) * 3);
   img.colors.forEach((c, i) => plte.set([1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16) || 0), i * 3));
-  const parts: [string, Uint8Array][] = [['IHDR', ihdr], ['PLTE', plte], ['tRNS', new Uint8Array([0])], ['IDAT', compressed], ['IEND', new Uint8Array(0)]];
+  const alphas = img.colors.map((c, i) => (!i ? 0 : c.length === 9 ? parseInt(c.slice(7), 16) : 255));
+  while (alphas.length > 1 && alphas[alphas.length - 1] === 255) alphas.pop();
+  const parts: [string, Uint8Array][] = [['IHDR', ihdr], ['PLTE', plte], ['tRNS', new Uint8Array(alphas.length ? alphas : [0])], ['IDAT', compressed], ['IEND', new Uint8Array(0)]];
   const out = new Uint8Array(8 + parts.reduce((n, [, d]) => n + 12 + d.length, 0));
   out.set(SIGNATURE);
   let o = 8;

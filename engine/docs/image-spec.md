@@ -168,8 +168,9 @@ the same content and small changes stay small.
 then any further drawn views from `VIEW_WORDS` in `character/parts.ts`). Its slot, name and other fields go in
 `images.<name>.data`. **The old `sprite-*.json` grids are converted once and removed; nothing keeps reading the old format.**
 
-**Face frame order.** One image per view and shape: `eyes-<view>-<shape>` with the frames in `EYE_STATES` order,
-`mouths-<view>` in mood order, `brows-<view>-<style>` in `BROW_STATES` order (all in `character/base.ts`). Frame size is
+**Face frame order.** One image per view and shape, the view last as a drawn view's number (0 diagonal, 4 front, 7 side):
+`eyes-<shape>-<view>` with the frames in `EYE_STATES` order, `mouths-<view>` in mood order, `brows-<style>-<view>` in
+`BROW_STATES` order, `glasses-<style>-<view>` one frame (all in `character/base.ts`, `faceImage`). Frame size is
 the region size in `FACE_REGIONS`.
 
 ### Bitmaps other tools save

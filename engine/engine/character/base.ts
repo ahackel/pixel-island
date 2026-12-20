@@ -1,7 +1,7 @@
 import { PALETTE, type Cell, type PaletteKey } from '../core/palette.ts';
 import facesSheet from './images/faces.png?sheet';
 import { paintedHair } from './hair-sheet.ts';
-import { names, sheet, splitName, type Img } from '../core/images.ts';
+import { alphaOf, cellOfName, indexAt, names, sheet, splitName, swapped, type Img } from '../core/images.ts';
 import { beardBehind, HEAD_FRAME, HEAD_STAMP, TORSO_FRAME, parseStamp, type Item, type Look, type OwnView, type Slot, type Stamp, type StampPair } from '../core/puppet.ts';
 
 // The foundation set: the bare head, its faces, a first hairstyle and the undershorts.
@@ -267,13 +267,18 @@ const ROUND_EAST = [
 /**
  * The eyes and mouths every character uses, drawn by hand in the image editor and kept in the
  * `faces` sheet (images/faces.png): an image per view and shape, a frame per state. Eyes come in pairs (one eye side on), per view, eye shape and state;
- * mouths per view and mood, brows per view, brow style and mood, glasses per view and style (`glasses-<view>-<style>`, one
- * frame; a style painted in all three views is one to pick). Letters: I ink, C eye colour, T white, M mouth, % shaded skin,
- * e brow (the hair colour's shade), G glasses (their frame colour); in the sheet the roles face.ink, face.eye, face.white,
+ * mouths per view and mood, brows per view, brow style and mood, glasses per view and style (`glasses-<style>-<view>`, one
+ * frame; a style painted in all three views is one to pick). The view is the name's last part, a drawn view's number as every
+ * sheet names it (`faceImage`). Letters: I ink, C eye colour, T white, M mouth, % shaded skin,
+ * e brow (the hair colour's shade), G glasses (`glassesCell`); in the sheet the roles face.ink, face.eye, face.white,
  * face.mouth, face.skin-, face.brow and face.glasses.
  */
 export const FACE_VIEWS = ['diagonal', 'front', 'side'] as const;
 export type FaceView = (typeof FACE_VIEWS)[number];
+/** The drawn view each face view is painted for (puppet.ts FACING_VIEWS). */
+export const FACE_VIEW_DRAWN: Record<FaceView, 0 | 4 | 7> = { diagonal: 0, front: 4, side: 7 };
+/** A face image's name: its kind, its shape or style if it has one, then the view's number (`glasses-classic-0`). */
+export const faceImage = (kind: string, view: FaceView, style?: string) => `${kind}-${style ? `${style}-` : ''}${FACE_VIEW_DRAWN[view]}`;
 export const EYE_STATES = ['open', 'aside', 'blink', 'laughing', 'surprised', 'surprised-aside', 'angry', 'angry-aside', 'sad', 'sad-aside'] as const;
 export type EyeState = (typeof EYE_STATES)[number];
 export interface FaceShapes {
@@ -281,6 +286,10 @@ export interface FaceShapes {
   mouths: Record<FaceView, Record<Mood, string[]>>;
   brows: Record<FaceView, Record<(typeof BROWS)[number], Record<BrowState, string[]>>>;
   glasses: Record<FaceView, Record<string, string[]>>;
+  /** Each glasses pixel's alpha, 0 to 1, as painted: a see-through lens. */
+  glassesAlpha: Record<FaceView, Record<string, number[][]>>;
+  /** Each glasses pixel's colour name as painted (`glassesCell` tints it). */
+  glassesNames: Record<FaceView, Record<string, (string | null)[][]>>;
 }
 /** Brows change with three moods; every other mood shows them plain. A face with no brows still frowns, grieves and lifts them in surprise. */
 export const BROW_STATES = ['plain', 'surprised', 'angry', 'sad'] as const;
@@ -295,6 +304,7 @@ const ROLE_LETTER: Record<string, string> = { 'face.ink': 'I', 'face.eye': 'C', 
  */
 function letterOf(name: string, kind: string): string {
   if (kind === 'brows') return 'e';
+  if (kind === 'glasses') return 'G';
   if (ROLE_LETTER[name]) return ROLE_LETTER[name];
   const glasses = kind === 'glasses';
   const { key, tone } = splitName(name), hex = PALETTE[key as PaletteKey]?.[tone];
@@ -307,15 +317,18 @@ function shapesOf(images: Record<string, Img> = sheet('faces', facesSheet).image
     if (!img) throw new Error(`the faces sheet has no image ${name}`);
     return (f: number) => names(img, f).map((row) => row.map((n) => (n ? letterOf(n, name.split('-')[0]) : '.')).join(''));
   };
-  const out = { eyes: {}, mouths: {}, brows: {}, glasses: {} } as FaceShapes;
-  const styles = Object.keys(images).flatMap((n) => n.match(/^glasses-diagonal-(.+)$/)?.slice(1) ?? [])
-    .filter((st) => FACE_VIEWS.every((v) => images[`glasses-${v}-${st}`])).sort();
+  const out = { eyes: {}, mouths: {}, brows: {}, glasses: {}, glassesAlpha: {}, glassesNames: {} } as FaceShapes;
+  const alphas = (img: Img) => Array.from({ length: img.h }, (_, y) => Array.from({ length: img.w }, (_, x) => alphaOf(img.colors[indexAt(img, 0, x, y)] ?? { hex: '' }) / 255));
+  const styles = Object.keys(images).flatMap((n) => n.match(/^glasses-(.+)-0$/)?.slice(1) ?? [])
+    .filter((st) => FACE_VIEWS.every((v) => images[faceImage('glasses', v, st)])).sort();
   for (const view of FACE_VIEWS) {
-    out.eyes[view] = Object.fromEntries(EYE_SHAPES.map((shape) => { const f = frames(`eyes-${view}-${shape}`); return [shape, Object.fromEntries(EYE_STATES.map((st, i) => [st, f(i)]))]; })) as FaceShapes['eyes'][FaceView];
-    const m = frames(`mouths-${view}`);
+    out.eyes[view] = Object.fromEntries(EYE_SHAPES.map((shape) => { const f = frames(faceImage('eyes', view, shape)); return [shape, Object.fromEntries(EYE_STATES.map((st, i) => [st, f(i)]))]; })) as FaceShapes['eyes'][FaceView];
+    const m = frames(faceImage('mouths', view));
     out.mouths[view] = Object.fromEntries(MOODS.map((mood, i) => [mood, m(i)])) as FaceShapes['mouths'][FaceView];
-    out.glasses[view] = Object.fromEntries(styles.map((st) => [st, frames(`glasses-${view}-${st}`)(0)]));
-    out.brows[view] = Object.fromEntries(BROWS.map((style) => { const f = frames(`brows-${view}-${style}`); return [style, Object.fromEntries(BROW_STATES.map((st, i) => [st, f(i)]))]; })) as FaceShapes['brows'][FaceView];
+    out.glasses[view] = Object.fromEntries(styles.map((st) => [st, frames(faceImage('glasses', view, st))(0)]));
+    out.glassesAlpha[view] = Object.fromEntries(styles.map((st) => [st, alphas(images[faceImage('glasses', view, st)])]));
+    out.glassesNames[view] = Object.fromEntries(styles.map((st) => [st, names(images[faceImage('glasses', view, st)])]));
+    out.brows[view] = Object.fromEntries(BROWS.map((style) => { const f = frames(faceImage('brows', view, style)); return [style, Object.fromEntries(BROW_STATES.map((st, i) => [st, f(i)]))]; })) as FaceShapes['brows'][FaceView];
   }
   return out;
 }
@@ -386,12 +399,20 @@ export function faceRows(o: FaceOptions, mood: Mood, blink: boolean, aside: bool
     frontRules(o, put);
   }
   place(FACE_SHAPES.brows[view][o.brows][browState(mood)], FACE_REGIONS.brows[view]);
-  if (o.glasses) place(FACE_SHAPES.glasses[view][o.glassesStyle ?? ''] ?? FACE_SHAPES.glasses[view][GLASSES_STYLES[0]], FACE_REGIONS.glasses[view]);
+  if (o.glasses) place(FACE_SHAPES.glasses[view][glassesStyle(o, view)], FACE_REGIONS.glasses[view]);
   // The nose goes over the glasses' bridge, as it stands in front of them; the mouth over the nose's tip.
   if (view !== 'side') frontNose(o, put, view === 'front');
   place(talk ? TALK_MOUTHS[view][talk] : FACE_SHAPES.mouths[view][mood], FACE_REGIONS.mouths[view]);
   return grid.map((row) => row.join(''));
 }
+
+/**
+ * A glasses pixel's cell: painted in the neutral greys it takes the glasses colour at the same tone, as a garment does; the
+ * `face.glasses` role takes it plain; every other colour stays as painted.
+ */
+export const glassesCell = (name: string, color: PaletteKey): Cell => cellOfName(swapped(name, { 'face.glasses': color, neutral: color })) ?? { key: color, shade: false };
+/** The glasses style a face wears in a view: its own where painted, else the first. */
+const glassesStyle = (o: FaceOptions, view: FaceView): string => (FACE_SHAPES.glasses[view][o.glassesStyle ?? ''] ? o.glassesStyle! : GLASSES_STYLES[0]);
 
 type Put = (x: number, y: number, ch: string) => void;
 
@@ -479,7 +500,20 @@ function faceSet(head: Stamp, view: FaceView, skin: PaletteKey, options: FaceOpt
   // Features stay on the head: on a narrow head a freckle or a glasses arm off the edge is left out.
   const make = (as: Mood, blink: boolean, aside = false, talk?: 'half' | 'open') => {
     const rows = pad(faceRows(options, as, blink, aside, view, talk), 0);
-    return parseStamp(rows, legend, skin).map((row, y) => row.map((cell, x) => (head[y]?.[x] ? (rows[y][x] === 'n' || rows[y][x] === 'N' ? { ...cell!, flush: true } : cell) : null)));
+    // A glasses pixel painted see-through blends with the face under it (its alpha laid as the glasses stamp is, through pad).
+    const style = options.glasses ? glassesStyle(options, view) : '', lens = style ? FACE_SHAPES.glassesAlpha[view][style] : undefined;
+    const painted = style ? FACE_SHAPES.glassesNames[view][style] : undefined;
+    // The face without glasses: what a see-through lens lies over (an eye, a brow), blended with it rather than the skin.
+    const bare = style ? parseStamp(pad(faceRows({ ...options, glasses: false }, as, blink, aside, view, talk), 0), legend, skin) : undefined;
+    const [gx, gy] = FACE_REGIONS.glasses[view], dx = HEAD_FRAME.ax - HEAD_STAMP.ax + gx, dy = HEAD_FRAME.ay - HEAD_STAMP.ay + gy;
+    return parseStamp(rows, legend, skin).map((row, y) => row.map((cell, x) => {
+      if (!head[y]?.[x]) return null;
+      if (rows[y][x] === 'n' || rows[y][x] === 'N') return { ...cell!, flush: true };
+      if (rows[y][x] !== 'G') return cell;
+      const name = painted?.[y - dy]?.[x - dx], own = name ? glassesCell(name, options.glassesColor ?? 'black') : cell!, a = lens?.[y - dy]?.[x - dx] ?? 1;
+      const under = bare?.[y]?.[x];
+      return a < 1 ? { ...own, mix: a, ...(under && !under.key.startsWith('skin') && { under }) } : own;
+    }));
   };
   const cheerful = mood === 'neutral' || mood === 'smile' || mood === 'happy' || mood === 'laughing';
   // 'aside' looks away from where the face points: left on screen when the face points right.

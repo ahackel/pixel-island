@@ -5,10 +5,10 @@
 // Its frame 0 is the hair over the head, frame 1 what hangs behind the body (empty for none), painted together as layers.
 // Facing left, a style is its painting mirrored. The name is the style's hair id (base.ts HAIR_STYLES, catalog.ts),
 // or a short one of its own (`hair-buzz-0`) whose view 0 image keeps the hair id as its `style` data.
-// Beards are painted here too, the same way: an image `<beard id>-<view>` (`beard-goatee-0`), with no frame behind the body.
+// Beards are painted here too, the same way: an image `<beard id>-<view>` (`beard-goatee-0`), its frame 1 what hangs behind the body.
 // No glob, so scripts can read it under plain Node (with scripts/hooks.mjs).
 import hairSheet from './images/hair.png?sheet';
-import { cellOfName, framed, names, sheet, type Img } from '../core/images.ts';
+import { alphaOf, cellOfName, framed, indexAt, names, sheet, type Img } from '../core/images.ts';
 import type { PaletteKey } from '../core/palette.ts';
 import { HEAD_FRAME, type Item, type Stamp } from '../core/puppet.ts';
 
@@ -43,9 +43,11 @@ export function hairOf(images: Record<string, Img>, style: string, color: Palett
   const stamp = (view: number, layer = 0): Stamp | undefined => {
     const img = images[`${base}-${view}`];
     if (!img || layer >= img.frames) return undefined;
-    const rows = names(framed(img, HEAD_FRAME.w, HEAD_FRAME.h, { x: HEAD_FRAME.ax, y: HEAD_FRAME.ay }), layer).map((row) => row.map((n) => {
-      const c = n ? cellOfName(n) : null;
-      return c && c.key === HAIR_KEY ? { ...c, key: color } : c;
+    const at = framed(img, HEAD_FRAME.w, HEAD_FRAME.h, { x: HEAD_FRAME.ax, y: HEAD_FRAME.ay });
+    const rows = names(at, layer).map((row, y) => row.map((n, x) => {
+      const c = n ? cellOfName(n) : null, a = c ? alphaOf(at.colors[indexAt(at, layer, x, y)]) : 255;
+      // A pixel painted see-through blends with what is under it.
+      return c && { ...c, ...(c.key === HAIR_KEY && { key: color }), ...(a < 255 && { mix: a / 255 }) };
     }));
     return rows.some((row) => row.some(Boolean)) || !layer ? rows : undefined;
   };
@@ -57,8 +59,8 @@ export function hairOf(images: Record<string, Img>, style: string, color: Palett
     const h = stamp(view), behind = stamp(view, 1);
     return h && { head: h, ...(behind ? { behind } : {}) };
   };
-  const { name, opacity } = images[`${base}-0`].data;
-  const item: Item = { name: typeof name === 'string' ? name : style, slot, head: { front, back }, painted: true, ...(typeof opacity === 'number' && opacity < 1 && { opacity }) };
+  const { name } = images[`${base}-0`].data;
+  const item: Item = { name: typeof name === 'string' ? name : style, slot, head: { front, back }, painted: true };
   const bf = stamp(0, 1), bb = stamp(3, 1);
   if (bf || bb) item.headBehind = { front: bf ?? blank(), back: bb ?? blank() };
   for (const [view, key] of Object.entries(HAIR_VIEWS)) {

@@ -143,14 +143,12 @@ export interface Item {
   cloth?: string;
   /** The colours swapped from its own, which its painted garment takes too. */
   swap?: Partial<Record<PaletteKey, PaletteKey>>;
-  /** Made of a set of cloth parts (garments.ts `PART_SETS`), each painted once on a body piece, drawn in `color` (its trim in `accent`), down the limb to `length` (0 to 1). */
+  /** Made of a set of cloth parts (garments.ts `setParts`), each painted once on a body piece, drawn in `color` (its trim in `accent`), down the limb to `length` (0 to 1). */
   parts?: { set: string; color: PaletteKey; accent?: PaletteKey; length?: number };
   /** Hair, beard, hat: rigid on the head. */
   head?: StampPair;
   /** Painted in an image sheet (hair-sheet.ts): drawn from its own stamps where the head is a sprite, not by the puppet's rules. */
   painted?: boolean;
-  /** How opaque a painted head item is drawn over what is under it, 0 to 1 (its image's data `opacity`); missing is solid. */
-  opacity?: number;
   /** Drawn behind the body when seen from the front, for long hair. */
   headBehind?: StampPair;
   /** A beard kept short, such as stubble: wear does not let it grow. */
@@ -419,7 +417,7 @@ export function widened(stamp: Stamp, col: number, times: number): Stamp {
   return stamp.map((row) => [...row.slice(0, at + 1), ...Array<Cell | null>(times).fill(row[at] ?? null), ...row.slice(at + 1)]);
 }
 
-function stampInto(sprite: Sprite, stamp: Stamp, frame: { ax: number; ay: number }, x: number, y: number, opacity = 1): void {
+function stampInto(sprite: Sprite, stamp: Stamp, frame: { ax: number; ay: number }, x: number, y: number): void {
   for (let row = 0; row < stamp.length; row++) {
     const cells = stamp[row];
     for (let col = 0; col < cells.length; col++) {
@@ -427,11 +425,10 @@ function stampInto(sprite: Sprite, stamp: Stamp, frame: { ax: number; ay: number
       if (!cell) continue;
       const px = x + col - frame.ax;
       const py = y + row - frame.ay;
-      // A see-through item blends with what is under it, solid where nothing is.
-      if (!cell.mix) { const under = opacity < 1 && sprite.get(px, py); sprite.set(px, py, under ? mixed(under, hexOf(cell), opacity) : hexOf(cell)); }
+      if (!cell.mix) sprite.set(px, py, hexOf(cell));
       else {
         // See-through cells only tint what is under them, and nothing where nothing is.
-        const under = sprite.get(px, py);
+        const under = cell.under ? hexOf(cell.under) : sprite.get(px, py);
         if (under) sprite.set(px, py, mixed(under, hexOf(cell), cell.mix));
       }
     }
@@ -1457,7 +1454,7 @@ function drawFigure(look: Look, pose: Pose, facing: Facing, options: DrawOptions
         options.seen?.(item, drawn);
         const stamp = headStamp(drawn);
         as(item.slot === 'hair' ? 'hair' : item.slot === 'beard' ? 'beard' : 'hat');
-        stampInto(sprite, item.slot === 'hair' ? offFace(stamp) : stamp, HEAD_FRAME, hx, hy, item.opacity);
+        stampInto(sprite, item.slot === 'hair' ? offFace(stamp) : stamp, HEAD_FRAME, hx, hy);
       }
       // The features show through any beard: eyes, brows, glasses, the mouth in whatever shape the
       // mood gives it, and the nose, side on the tip on the head's outline. Freckles and blush are

@@ -14,6 +14,14 @@ test('an indexed PNG reads back as written', () => {
   assert.deepEqual(back, img);
 });
 
+test('see-through colours keep their alpha through a PNG, named ones too', () => {
+  const img = { w: 3, h: 1, pixels: new Uint8Array([0, 1, 2]), colors: ['#000000', '#ff000080', '#00ff7f'] };
+  assert.deepEqual(decodePng(encodePng(img, deflate), inflate).colors, img.colors);
+  const glass = blankImg('glass', 2, 1, 1, 'game', [{ hex: '#000000' }, { hex: '#00000040', name: 'blue' }]);
+  glass.px.set([1, 1]);
+  assert.equal(picture(glass).get(0, 0), colorOfName('game', 'blue') + '40');
+});
+
 test('a packed sheet reads back with its frames, points, names and data', () => {
   const torch = imgFromRows('torch', 'game', [['.a.', 'bab'], ['a..', 'bab']], { a: 'flame', b: 'wood-' });
   torch.fps = 8;

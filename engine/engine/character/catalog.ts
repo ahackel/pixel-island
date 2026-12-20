@@ -191,29 +191,29 @@ function build(): Entry[] {
     const legs = entry.item.leg?.filter(Boolean).length ?? 0, color = entry.colors[0] ?? entry.item.leg?.find(Boolean)?.key;
     // Its second colour, if any, the trim's (garments.ts ACCENT_KEY): a player's colour choice swaps it too (recolor).
     const accent = entry.colors[1] ? { accent: entry.colors[1] } : {};
-    if (entry.slot === 'bottom' && legs >= 2 && color) entry.item.parts = { set: 'trousers', color, ...accent, length: legs / (entry.item.leg?.length || 10) };
+    if (entry.slot === 'bottom' && legs >= 2 && color) entry.item.parts = { set: 'bottom-trousers', color, ...accent, length: legs / (entry.item.leg?.length || 10) };
     const arms = entry.item.arm?.filter(Boolean).length ?? 0;
     // Buttoned shirts by their sleeves (SHIRTS), the rest plain tops by theirs.
     const shirt = SHIRTS[entry.id];
     if (entry.slot === 'top' && /^recipe-(tops|everyday)-\d+$/.test(entry.id) && entry.colors[0])
-      entry.item.parts = { set: shirt === undefined ? 'top' : 'shirt', color: entry.colors[0], ...accent, length: shirt ?? (arms === 0 ? 0 : arms <= 5 ? SLEEVE_SHORT : 1) };
+      entry.item.parts = { set: shirt === undefined ? 'top-plain' : 'top-shirt', color: entry.colors[0], ...accent, length: shirt ?? (arms === 0 ? 0 : arms <= 5 ? SLEEVE_SHORT : 1) };
   }
   // A sweater of its own parts, one item per sleeve length, made from the first top's items.
   for (const length of [0, SLEEVE_SHORT, 1]) {
-    const from = entries.find((e) => e.item.parts?.set === 'top' && e.item.parts.length === length), id = `parts-sweater-${[0, SLEEVE_SHORT, 1].indexOf(length)}`;
-    if (from) entries.push({ ...from, id, label: `Sweater (${from.label})`, item: { ...from.item, cloth: id, parts: { ...from.item.parts!, set: 'sweater' } }, original: undefined });
+    const from = entries.find((e) => e.item.parts?.set === 'top-plain' && e.item.parts.length === length), id = `parts-sweater-${[0, SLEEVE_SHORT, 1].indexOf(length)}`;
+    if (from) entries.push({ ...from, id, label: `Sweater (${from.label})`, item: { ...from.item, cloth: id, parts: { ...from.item.parts!, set: 'top-sweater' } }, original: undefined });
   }
   // A hoodie the same way, from the shirt's items.
   for (const length of [0, SLEEVE_SHORT, 1]) {
-    const from = entries.find((e) => e.item.parts?.set === 'shirt' && e.item.parts.length === length), id = `parts-hoodie-${[0, SLEEVE_SHORT, 1].indexOf(length)}`;
-    if (from) entries.push({ ...from, id, label: `Hoodie (${from.label})`, item: { ...from.item, cloth: id, parts: { ...from.item.parts!, set: 'hoodie' } }, original: undefined });
+    const from = entries.find((e) => e.item.parts?.set === 'top-shirt' && e.item.parts.length === length), id = `parts-hoodie-${[0, SLEEVE_SHORT, 1].indexOf(length)}`;
+    if (from) entries.push({ ...from, id, label: `Hoodie (${from.label})`, item: { ...from.item, cloth: id, parts: { ...from.item.parts!, set: 'top-hoodie' } }, original: undefined });
   }
   // Shoes and boots of the shared parts, as high as their legs reach: shoes, ankle boots, knee-high boots.
   // shortcut: sandals, flip-flops and foot wraps become shoes too until an open foot is painted.
   for (const entry of entries) {
     const legs = entry.item.leg?.filter(Boolean).length ?? 0;
     if (entry.slot === 'shoes' && !entry.id.startsWith('job-') && entry.colors[0])
-      entry.item.parts = { set: 'shoes', color: entry.colors[0], ...(entry.colors[1] && { accent: entry.colors[1] }), length: legs === 0 ? 0 : legs <= 3 ? BOOT_ANKLE : 1 };
+      entry.item.parts = { set: 'shoes-plain', color: entry.colors[0], ...(entry.colors[1] && { accent: entry.colors[1] }), length: legs === 0 ? 0 : legs <= 3 ? BOOT_ANKLE : 1 };
   }
   // One garment per set and length is offered; the others only differ in colour.
   const lengths = new Set<string>();

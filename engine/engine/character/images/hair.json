@@ -2,7 +2,16 @@
  "frames": {
   "beard-bushy-0 0": {
    "frame": {
-    "x": 32,
+    "x": 132,
+    "y": 181,
+    "w": 19,
+    "h": 10
+   },
+   "duration": 100
+  },
+  "beard-bushy-0 1": {
+   "frame": {
+    "x": 151,
     "y": 181,
     "w": 19,
     "h": 10
@@ -11,8 +20,17 @@
   },
   "beard-bushy-3 0": {
    "frame": {
-    "x": 68,
-    "y": 192,
+    "x": 122,
+    "y": 202,
+    "w": 7,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "beard-bushy-3 1": {
+   "frame": {
+    "x": 129,
+    "y": 202,
     "w": 7,
     "h": 6
    },
@@ -20,7 +38,16 @@
   },
   "beard-bushy-4 0": {
    "frame": {
-    "x": 51,
+    "x": 170,
+    "y": 181,
+    "w": 17,
+    "h": 10
+   },
+   "duration": 100
+  },
+  "beard-bushy-4 1": {
+   "frame": {
+    "x": 187,
     "y": 181,
     "w": 17,
     "h": 10
@@ -29,8 +56,17 @@
   },
   "beard-bushy-6 0": {
    "frame": {
-    "x": 75,
-    "y": 192,
+    "x": 136,
+    "y": 202,
+    "w": 17,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "beard-bushy-6 1": {
+   "frame": {
+    "x": 153,
+    "y": 202,
     "w": 17,
     "h": 6
    },
@@ -38,7 +74,16 @@
   },
   "beard-bushy-7 0": {
    "frame": {
-    "x": 68,
+    "x": 204,
+    "y": 181,
+    "w": 14,
+    "h": 10
+   },
+   "duration": 100
+  },
+  "beard-bushy-7 1": {
+   "frame": {
+    "x": 218,
     "y": 181,
     "w": 14,
     "h": 10
@@ -47,7 +92,16 @@
   },
   "beard-castaway-0 0": {
    "frame": {
-    "x": 70,
+    "x": 108,
+    "y": 168,
+    "w": 16,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "beard-castaway-0 1": {
+   "frame": {
+    "x": 124,
     "y": 168,
     "w": 16,
     "h": 12
@@ -56,8 +110,17 @@
   },
   "beard-castaway-3 0": {
    "frame": {
-    "x": 183,
-    "y": 192,
+    "x": 58,
+    "y": 209,
+    "w": 6,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "beard-castaway-3 1": {
+   "frame": {
+    "x": 64,
+    "y": 209,
     "w": 6,
     "h": 5
    },
@@ -65,7 +128,16 @@
   },
   "beard-castaway-4 0": {
    "frame": {
-    "x": 86,
+    "x": 140,
+    "y": 168,
+    "w": 15,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "beard-castaway-4 1": {
+   "frame": {
+    "x": 155,
     "y": 168,
     "w": 15,
     "h": 12
@@ -74,8 +146,17 @@
   },
   "beard-castaway-6 0": {
    "frame": {
-    "x": 189,
-    "y": 192,
+    "x": 70,
+    "y": 209,
+    "w": 15,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "beard-castaway-6 1": {
+   "frame": {
+    "x": 85,
+    "y": 209,
     "w": 15,
     "h": 5
    },
@@ -83,7 +164,16 @@
   },
   "beard-castaway-7 0": {
    "frame": {
-    "x": 101,
+    "x": 170,
+    "y": 168,
+    "w": 13,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "beard-castaway-7 1": {
+   "frame": {
+    "x": 183,
     "y": 168,
     "w": 13,
     "h": 12
@@ -92,8 +182,17 @@
   },
   "beard-chinstrap-0 0": {
    "frame": {
-    "x": 82,
-    "y": 181,
+    "x": 0,
+    "y": 193,
+    "w": 15,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "beard-chinstrap-0 1": {
+   "frame": {
+    "x": 15,
+    "y": 193,
     "w": 15,
     "h": 9
    },
@@ -101,8 +200,17 @@
   },
   "beard-chinstrap-3 0": {
    "frame": {
-    "x": 226,
-    "y": 192,
+    "x": 144,
+    "y": 209,
+    "w": 4,
+    "h": 3
+   },
+   "duration": 100
+  },
+  "beard-chinstrap-3 1": {
+   "frame": {
+    "x": 148,
+    "y": 209,
     "w": 4,
     "h": 3
    },
@@ -110,8 +218,17 @@
   },
   "beard-chinstrap-4 0": {
    "frame": {
-    "x": 97,
-    "y": 181,
+    "x": 30,
+    "y": 193,
+    "w": 15,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "beard-chinstrap-4 1": {
+   "frame": {
+    "x": 45,
+    "y": 193,
     "w": 15,
     "h": 9
    },
@@ -119,8 +236,17 @@
   },
   "beard-chinstrap-6 0": {
    "frame": {
-    "x": 251,
-    "y": 192,
+    "x": 194,
+    "y": 209,
+    "w": 1,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "beard-chinstrap-6 1": {
+   "frame": {
+    "x": 195,
+    "y": 209,
     "w": 1,
     "h": 1
    },
@@ -128,8 +254,17 @@
   },
   "beard-chinstrap-7 0": {
    "frame": {
-    "x": 112,
-    "y": 181,
+    "x": 60,
+    "y": 193,
+    "w": 8,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "beard-chinstrap-7 1": {
+   "frame": {
+    "x": 68,
+    "y": 193,
     "w": 8,
     "h": 9
    },
@@ -137,8 +272,17 @@
   },
   "beard-goatee-0 0": {
    "frame": {
-    "x": 198,
-    "y": 181,
+    "x": 232,
+    "y": 193,
+    "w": 10,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "beard-goatee-0 1": {
+   "frame": {
+    "x": 242,
+    "y": 193,
     "w": 10,
     "h": 7
    },
@@ -146,8 +290,17 @@
   },
   "beard-goatee-3 0": {
    "frame": {
-    "x": 204,
-    "y": 192,
+    "x": 100,
+    "y": 209,
+    "w": 5,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "beard-goatee-3 1": {
+   "frame": {
+    "x": 105,
+    "y": 209,
     "w": 5,
     "h": 5
    },
@@ -155,8 +308,17 @@
   },
   "beard-goatee-4 0": {
    "frame": {
-    "x": 208,
-    "y": 181,
+    "x": 0,
+    "y": 202,
+    "w": 7,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "beard-goatee-4 1": {
+   "frame": {
+    "x": 7,
+    "y": 202,
     "w": 7,
     "h": 7
    },
@@ -164,8 +326,17 @@
   },
   "beard-goatee-6 0": {
    "frame": {
-    "x": 252,
-    "y": 192,
+    "x": 196,
+    "y": 209,
+    "w": 1,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "beard-goatee-6 1": {
+   "frame": {
+    "x": 197,
+    "y": 209,
     "w": 1,
     "h": 1
    },
@@ -173,8 +344,17 @@
   },
   "beard-goatee-7 0": {
    "frame": {
-    "x": 215,
-    "y": 181,
+    "x": 14,
+    "y": 202,
+    "w": 4,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "beard-goatee-7 1": {
+   "frame": {
+    "x": 18,
+    "y": 202,
     "w": 4,
     "h": 7
    },
@@ -189,10 +369,28 @@
    },
    "duration": 100
   },
+  "beard-long-0 1": {
+   "frame": {
+    "x": 165,
+    "y": 88,
+    "w": 15,
+    "h": 16
+   },
+   "duration": 100
+  },
   "beard-long-3 0": {
    "frame": {
-    "x": 209,
-    "y": 192,
+    "x": 110,
+    "y": 209,
+    "w": 4,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "beard-long-3 1": {
+   "frame": {
+    "x": 114,
+    "y": 209,
     "w": 4,
     "h": 4
    },
@@ -200,7 +398,16 @@
   },
   "beard-long-4 0": {
    "frame": {
-    "x": 165,
+    "x": 180,
+    "y": 88,
+    "w": 13,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "beard-long-4 1": {
+   "frame": {
+    "x": 193,
     "y": 88,
     "w": 13,
     "h": 16
@@ -209,8 +416,17 @@
   },
   "beard-long-6 0": {
    "frame": {
-    "x": 213,
-    "y": 192,
+    "x": 118,
+    "y": 209,
+    "w": 13,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "beard-long-6 1": {
+   "frame": {
+    "x": 131,
+    "y": 209,
     "w": 13,
     "h": 4
    },
@@ -218,7 +434,16 @@
   },
   "beard-long-7 0": {
    "frame": {
-    "x": 178,
+    "x": 206,
+    "y": 88,
+    "w": 12,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "beard-long-7 1": {
+   "frame": {
+    "x": 218,
     "y": 88,
     "w": 12,
     "h": 16
@@ -227,8 +452,17 @@
   },
   "beard-moustache-0 0": {
    "frame": {
-    "x": 230,
-    "y": 192,
+    "x": 152,
+    "y": 209,
+    "w": 10,
+    "h": 3
+   },
+   "duration": 100
+  },
+  "beard-moustache-0 1": {
+   "frame": {
+    "x": 162,
+    "y": 209,
     "w": 10,
     "h": 3
    },
@@ -236,8 +470,17 @@
   },
   "beard-moustache-3 0": {
    "frame": {
-    "x": 253,
-    "y": 192,
+    "x": 198,
+    "y": 209,
+    "w": 1,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "beard-moustache-3 1": {
+   "frame": {
+    "x": 199,
+    "y": 209,
     "w": 1,
     "h": 1
    },
@@ -245,8 +488,17 @@
   },
   "beard-moustache-4 0": {
    "frame": {
-    "x": 240,
-    "y": 192,
+    "x": 172,
+    "y": 209,
+    "w": 7,
+    "h": 3
+   },
+   "duration": 100
+  },
+  "beard-moustache-4 1": {
+   "frame": {
+    "x": 179,
+    "y": 209,
     "w": 7,
     "h": 3
    },
@@ -254,8 +506,17 @@
   },
   "beard-moustache-6 0": {
    "frame": {
-    "x": 254,
-    "y": 192,
+    "x": 200,
+    "y": 209,
+    "w": 1,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "beard-moustache-6 1": {
+   "frame": {
+    "x": 201,
+    "y": 209,
     "w": 1,
     "h": 1
    },
@@ -263,8 +524,17 @@
   },
   "beard-moustache-7 0": {
    "frame": {
-    "x": 247,
-    "y": 192,
+    "x": 186,
+    "y": 209,
+    "w": 4,
+    "h": 3
+   },
+   "duration": 100
+  },
+  "beard-moustache-7 1": {
+   "frame": {
+    "x": 190,
+    "y": 209,
     "w": 4,
     "h": 3
    },
@@ -272,8 +542,17 @@
   },
   "beard-short-0 0": {
    "frame": {
-    "x": 120,
-    "y": 181,
+    "x": 76,
+    "y": 193,
+    "w": 15,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "beard-short-0 1": {
+   "frame": {
+    "x": 91,
+    "y": 193,
     "w": 15,
     "h": 9
    },
@@ -281,8 +560,17 @@
   },
   "beard-short-3 0": {
    "frame": {
-    "x": 0,
-    "y": 199,
+    "x": 202,
+    "y": 209,
+    "w": 2,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "beard-short-3 1": {
+   "frame": {
+    "x": 204,
+    "y": 209,
     "w": 2,
     "h": 1
    },
@@ -290,8 +578,17 @@
   },
   "beard-short-4 0": {
    "frame": {
-    "x": 135,
-    "y": 181,
+    "x": 106,
+    "y": 193,
+    "w": 15,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "beard-short-4 1": {
+   "frame": {
+    "x": 121,
+    "y": 193,
     "w": 15,
     "h": 9
    },
@@ -299,8 +596,17 @@
   },
   "beard-short-6 0": {
    "frame": {
-    "x": 2,
-    "y": 199,
+    "x": 206,
+    "y": 209,
+    "w": 1,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "beard-short-6 1": {
+   "frame": {
+    "x": 207,
+    "y": 209,
     "w": 1,
     "h": 1
    },
@@ -308,8 +614,17 @@
   },
   "beard-short-7 0": {
    "frame": {
-    "x": 150,
-    "y": 181,
+    "x": 136,
+    "y": 193,
+    "w": 9,
+    "h": 9
+   },
+   "duration": 100
+  },
+  "beard-short-7 1": {
+   "frame": {
+    "x": 145,
+    "y": 193,
     "w": 9,
     "h": 9
    },
@@ -317,8 +632,17 @@
   },
   "beard-sideburns-0 0": {
    "frame": {
-    "x": 92,
-    "y": 192,
+    "x": 170,
+    "y": 202,
+    "w": 15,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "beard-sideburns-0 1": {
+   "frame": {
+    "x": 185,
+    "y": 202,
     "w": 15,
     "h": 6
    },
@@ -326,8 +650,17 @@
   },
   "beard-sideburns-3 0": {
    "frame": {
-    "x": 3,
-    "y": 199,
+    "x": 208,
+    "y": 209,
+    "w": 1,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "beard-sideburns-3 1": {
+   "frame": {
+    "x": 209,
+    "y": 209,
     "w": 1,
     "h": 1
    },
@@ -335,8 +668,17 @@
   },
   "beard-sideburns-4 0": {
    "frame": {
-    "x": 107,
-    "y": 192,
+    "x": 200,
+    "y": 202,
+    "w": 15,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "beard-sideburns-4 1": {
+   "frame": {
+    "x": 215,
+    "y": 202,
     "w": 15,
     "h": 6
    },
@@ -344,8 +686,17 @@
   },
   "beard-sideburns-6 0": {
    "frame": {
-    "x": 4,
-    "y": 199,
+    "x": 210,
+    "y": 209,
+    "w": 1,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "beard-sideburns-6 1": {
+   "frame": {
+    "x": 211,
+    "y": 209,
     "w": 1,
     "h": 1
    },
@@ -353,8 +704,17 @@
   },
   "beard-sideburns-7 0": {
    "frame": {
-    "x": 122,
-    "y": 192,
+    "x": 230,
+    "y": 202,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "beard-sideburns-7 1": {
+   "frame": {
+    "x": 233,
+    "y": 202,
     "w": 3,
     "h": 6
    },
@@ -362,8 +722,17 @@
   },
   "beard-stubble-0 0": {
    "frame": {
-    "x": 159,
-    "y": 181,
+    "x": 154,
+    "y": 193,
+    "w": 15,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "beard-stubble-0 1": {
+   "frame": {
+    "x": 169,
+    "y": 193,
     "w": 15,
     "h": 8
    },
@@ -371,8 +740,17 @@
   },
   "beard-stubble-3 0": {
    "frame": {
-    "x": 5,
-    "y": 199,
+    "x": 212,
+    "y": 209,
+    "w": 1,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "beard-stubble-3 1": {
+   "frame": {
+    "x": 213,
+    "y": 209,
     "w": 1,
     "h": 1
    },
@@ -380,8 +758,17 @@
   },
   "beard-stubble-4 0": {
    "frame": {
-    "x": 174,
-    "y": 181,
+    "x": 184,
+    "y": 193,
+    "w": 15,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "beard-stubble-4 1": {
+   "frame": {
+    "x": 199,
+    "y": 193,
     "w": 15,
     "h": 8
    },
@@ -389,8 +776,17 @@
   },
   "beard-stubble-6 0": {
    "frame": {
-    "x": 6,
-    "y": 199,
+    "x": 214,
+    "y": 209,
+    "w": 1,
+    "h": 1
+   },
+   "duration": 100
+  },
+  "beard-stubble-6 1": {
+   "frame": {
+    "x": 215,
+    "y": 209,
     "w": 1,
     "h": 1
    },
@@ -398,8 +794,17 @@
   },
   "beard-stubble-7 0": {
    "frame": {
-    "x": 189,
-    "y": 181,
+    "x": 214,
+    "y": 193,
+    "w": 9,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "beard-stubble-7 1": {
+   "frame": {
+    "x": 223,
+    "y": 193,
     "w": 9,
     "h": 8
    },
@@ -497,8 +902,8 @@
   },
   "hair-bob-0 0": {
    "frame": {
-    "x": 190,
-    "y": 88,
+    "x": 0,
+    "y": 105,
     "w": 19,
     "h": 16
    },
@@ -506,8 +911,8 @@
   },
   "hair-bob-0 1": {
    "frame": {
-    "x": 209,
-    "y": 88,
+    "x": 19,
+    "y": 105,
     "w": 19,
     "h": 16
    },
@@ -515,7 +920,7 @@
   },
   "hair-bob-3 0": {
    "frame": {
-    "x": 0,
+    "x": 38,
     "y": 105,
     "w": 20,
     "h": 16
@@ -524,7 +929,7 @@
   },
   "hair-bob-3 1": {
    "frame": {
-    "x": 20,
+    "x": 58,
     "y": 105,
     "w": 20,
     "h": 16
@@ -533,7 +938,7 @@
   },
   "hair-bob-4 0": {
    "frame": {
-    "x": 40,
+    "x": 78,
     "y": 105,
     "w": 19,
     "h": 16
@@ -542,7 +947,7 @@
   },
   "hair-bob-4 1": {
    "frame": {
-    "x": 59,
+    "x": 97,
     "y": 105,
     "w": 19,
     "h": 16
@@ -551,7 +956,7 @@
   },
   "hair-bob-6 0": {
    "frame": {
-    "x": 78,
+    "x": 116,
     "y": 105,
     "w": 19,
     "h": 16
@@ -560,7 +965,7 @@
   },
   "hair-bob-6 1": {
    "frame": {
-    "x": 97,
+    "x": 135,
     "y": 105,
     "w": 19,
     "h": 16
@@ -569,7 +974,7 @@
   },
   "hair-bob-7 0": {
    "frame": {
-    "x": 116,
+    "x": 154,
     "y": 105,
     "w": 16,
     "h": 16
@@ -578,7 +983,7 @@
   },
   "hair-bob-7 1": {
    "frame": {
-    "x": 132,
+    "x": 170,
     "y": 105,
     "w": 16,
     "h": 16
@@ -713,8 +1118,8 @@
   },
   "hair-bun-4 0": {
    "frame": {
-    "x": 176,
-    "y": 168,
+    "x": 34,
+    "y": 181,
     "w": 17,
     "h": 11
    },
@@ -722,8 +1127,8 @@
   },
   "hair-bun-4 1": {
    "frame": {
-    "x": 193,
-    "y": 168,
+    "x": 51,
+    "y": 181,
     "w": 17,
     "h": 11
    },
@@ -767,8 +1172,8 @@
   },
   "hair-buzz-0 0": {
    "frame": {
-    "x": 125,
-    "y": 192,
+    "x": 0,
+    "y": 209,
     "w": 14,
     "h": 6
    },
@@ -776,8 +1181,8 @@
   },
   "hair-buzz-0 1": {
    "frame": {
-    "x": 139,
-    "y": 192,
+    "x": 14,
+    "y": 209,
     "w": 14,
     "h": 6
    },
@@ -785,8 +1190,8 @@
   },
   "hair-buzz-3 0": {
    "frame": {
-    "x": 210,
-    "y": 168,
+    "x": 68,
+    "y": 181,
     "w": 16,
     "h": 11
    },
@@ -794,8 +1199,8 @@
   },
   "hair-buzz-3 1": {
    "frame": {
-    "x": 226,
-    "y": 168,
+    "x": 84,
+    "y": 181,
     "w": 16,
     "h": 11
    },
@@ -803,8 +1208,8 @@
   },
   "hair-buzz-4 0": {
    "frame": {
-    "x": 153,
-    "y": 192,
+    "x": 28,
+    "y": 209,
     "w": 15,
     "h": 6
    },
@@ -812,8 +1217,8 @@
   },
   "hair-buzz-4 1": {
    "frame": {
-    "x": 168,
-    "y": 192,
+    "x": 43,
+    "y": 209,
     "w": 15,
     "h": 6
    },
@@ -821,7 +1226,7 @@
   },
   "hair-buzz-6 0": {
    "frame": {
-    "x": 0,
+    "x": 100,
     "y": 181,
     "w": 16,
     "h": 11
@@ -830,7 +1235,7 @@
   },
   "hair-buzz-6 1": {
    "frame": {
-    "x": 16,
+    "x": 116,
     "y": 181,
     "w": 16,
     "h": 11
@@ -839,7 +1244,7 @@
   },
   "hair-buzz-7 0": {
    "frame": {
-    "x": 114,
+    "x": 196,
     "y": 168,
     "w": 14,
     "h": 12
@@ -848,7 +1253,7 @@
   },
   "hair-buzz-7 1": {
    "frame": {
-    "x": 128,
+    "x": 210,
     "y": 168,
     "w": 14,
     "h": 12
@@ -857,7 +1262,7 @@
   },
   "hair-curls-0 0": {
    "frame": {
-    "x": 148,
+    "x": 186,
     "y": 105,
     "w": 21,
     "h": 16
@@ -866,7 +1271,7 @@
   },
   "hair-curls-0 1": {
    "frame": {
-    "x": 169,
+    "x": 207,
     "y": 105,
     "w": 21,
     "h": 16
@@ -875,8 +1280,8 @@
   },
   "hair-curls-3 0": {
    "frame": {
-    "x": 190,
-    "y": 105,
+    "x": 0,
+    "y": 121,
     "w": 22,
     "h": 16
    },
@@ -884,8 +1289,8 @@
   },
   "hair-curls-3 1": {
    "frame": {
-    "x": 212,
-    "y": 105,
+    "x": 22,
+    "y": 121,
     "w": 22,
     "h": 16
    },
@@ -893,7 +1298,7 @@
   },
   "hair-curls-4 0": {
    "frame": {
-    "x": 0,
+    "x": 44,
     "y": 121,
     "w": 21,
     "h": 16
@@ -902,7 +1307,7 @@
   },
   "hair-curls-4 1": {
    "frame": {
-    "x": 21,
+    "x": 65,
     "y": 121,
     "w": 21,
     "h": 16
@@ -911,7 +1316,7 @@
   },
   "hair-curls-6 0": {
    "frame": {
-    "x": 42,
+    "x": 86,
     "y": 121,
     "w": 21,
     "h": 16
@@ -920,7 +1325,7 @@
   },
   "hair-curls-6 1": {
    "frame": {
-    "x": 63,
+    "x": 107,
     "y": 121,
     "w": 21,
     "h": 16
@@ -929,7 +1334,7 @@
   },
   "hair-curls-7 0": {
    "frame": {
-    "x": 84,
+    "x": 128,
     "y": 121,
     "w": 19,
     "h": 16
@@ -938,7 +1343,7 @@
   },
   "hair-curls-7 1": {
    "frame": {
-    "x": 103,
+    "x": 147,
     "y": 121,
     "w": 19,
     "h": 16
@@ -947,7 +1352,7 @@
   },
   "hair-fringe-0 0": {
    "frame": {
-    "x": 74,
+    "x": 116,
     "y": 137,
     "w": 19,
     "h": 15
@@ -956,7 +1361,7 @@
   },
   "hair-fringe-0 1": {
    "frame": {
-    "x": 93,
+    "x": 135,
     "y": 137,
     "w": 19,
     "h": 15
@@ -965,7 +1370,7 @@
   },
   "hair-fringe-3 0": {
    "frame": {
-    "x": 112,
+    "x": 154,
     "y": 137,
     "w": 20,
     "h": 15
@@ -974,7 +1379,7 @@
   },
   "hair-fringe-3 1": {
    "frame": {
-    "x": 132,
+    "x": 174,
     "y": 137,
     "w": 20,
     "h": 15
@@ -983,7 +1388,7 @@
   },
   "hair-fringe-4 0": {
    "frame": {
-    "x": 152,
+    "x": 194,
     "y": 137,
     "w": 19,
     "h": 15
@@ -992,7 +1397,7 @@
   },
   "hair-fringe-4 1": {
    "frame": {
-    "x": 171,
+    "x": 213,
     "y": 137,
     "w": 19,
     "h": 15
@@ -1001,8 +1406,8 @@
   },
   "hair-fringe-6 0": {
    "frame": {
-    "x": 190,
-    "y": 137,
+    "x": 0,
+    "y": 153,
     "w": 19,
     "h": 15
    },
@@ -1010,8 +1415,8 @@
   },
   "hair-fringe-6 1": {
    "frame": {
-    "x": 209,
-    "y": 137,
+    "x": 19,
+    "y": 153,
     "w": 19,
     "h": 15
    },
@@ -1019,7 +1424,7 @@
   },
   "hair-fringe-7 0": {
    "frame": {
-    "x": 0,
+    "x": 38,
     "y": 153,
     "w": 17,
     "h": 15
@@ -1028,7 +1433,7 @@
   },
   "hair-fringe-7 1": {
    "frame": {
-    "x": 17,
+    "x": 55,
     "y": 153,
     "w": 17,
     "h": 15
@@ -1127,8 +1532,8 @@
   },
   "hair-mohawk-0 0": {
    "frame": {
-    "x": 219,
-    "y": 181,
+    "x": 22,
+    "y": 202,
     "w": 13,
     "h": 7
    },
@@ -1136,8 +1541,8 @@
   },
   "hair-mohawk-0 1": {
    "frame": {
-    "x": 232,
-    "y": 181,
+    "x": 35,
+    "y": 202,
     "w": 13,
     "h": 7
    },
@@ -1163,8 +1568,8 @@
   },
   "hair-mohawk-4 0": {
    "frame": {
-    "x": 245,
-    "y": 181,
+    "x": 48,
+    "y": 202,
     "w": 3,
     "h": 7
    },
@@ -1172,8 +1577,8 @@
   },
   "hair-mohawk-4 1": {
    "frame": {
-    "x": 248,
-    "y": 181,
+    "x": 51,
+    "y": 202,
     "w": 3,
     "h": 7
    },
@@ -1217,7 +1622,7 @@
   },
   "hair-parting-0 0": {
    "frame": {
-    "x": 168,
+    "x": 206,
     "y": 153,
     "w": 18,
     "h": 13
@@ -1226,7 +1631,7 @@
   },
   "hair-parting-0 1": {
    "frame": {
-    "x": 186,
+    "x": 224,
     "y": 153,
     "w": 18,
     "h": 13
@@ -1235,8 +1640,8 @@
   },
   "hair-parting-3 0": {
    "frame": {
-    "x": 204,
-    "y": 153,
+    "x": 0,
+    "y": 168,
     "w": 19,
     "h": 13
    },
@@ -1244,8 +1649,8 @@
   },
   "hair-parting-3 1": {
    "frame": {
-    "x": 223,
-    "y": 153,
+    "x": 19,
+    "y": 168,
     "w": 19,
     "h": 13
    },
@@ -1253,8 +1658,8 @@
   },
   "hair-parting-4 0": {
    "frame": {
-    "x": 0,
-    "y": 192,
+    "x": 54,
+    "y": 202,
     "w": 17,
     "h": 7
    },
@@ -1262,8 +1667,8 @@
   },
   "hair-parting-4 1": {
    "frame": {
-    "x": 17,
-    "y": 192,
+    "x": 71,
+    "y": 202,
     "w": 17,
     "h": 7
    },
@@ -1271,7 +1676,7 @@
   },
   "hair-parting-6 0": {
    "frame": {
-    "x": 0,
+    "x": 38,
     "y": 168,
     "w": 18,
     "h": 13
@@ -1280,7 +1685,7 @@
   },
   "hair-parting-6 1": {
    "frame": {
-    "x": 18,
+    "x": 56,
     "y": 168,
     "w": 18,
     "h": 13
@@ -1289,7 +1694,7 @@
   },
   "hair-parting-7 0": {
    "frame": {
-    "x": 68,
+    "x": 106,
     "y": 153,
     "w": 16,
     "h": 14
@@ -1298,7 +1703,7 @@
   },
   "hair-parting-7 1": {
    "frame": {
-    "x": 84,
+    "x": 122,
     "y": 153,
     "w": 16,
     "h": 14
@@ -1307,7 +1712,7 @@
   },
   "hair-pigtails-0 0": {
    "frame": {
-    "x": 122,
+    "x": 166,
     "y": 121,
     "w": 21,
     "h": 16
@@ -1316,7 +1721,7 @@
   },
   "hair-pigtails-0 1": {
    "frame": {
-    "x": 143,
+    "x": 187,
     "y": 121,
     "w": 21,
     "h": 16
@@ -1325,7 +1730,7 @@
   },
   "hair-pigtails-3 0": {
    "frame": {
-    "x": 164,
+    "x": 208,
     "y": 121,
     "w": 22,
     "h": 16
@@ -1334,7 +1739,7 @@
   },
   "hair-pigtails-3 1": {
    "frame": {
-    "x": 186,
+    "x": 230,
     "y": 121,
     "w": 22,
     "h": 16
@@ -1343,24 +1748,6 @@
   },
   "hair-pigtails-4 0": {
    "frame": {
-    "x": 208,
-    "y": 121,
-    "w": 21,
-    "h": 16
-   },
-   "duration": 100
-  },
-  "hair-pigtails-4 1": {
-   "frame": {
-    "x": 229,
-    "y": 121,
-    "w": 21,
-    "h": 16
-   },
-   "duration": 100
-  },
-  "hair-pigtails-6 0": {
-   "frame": {
     "x": 0,
     "y": 137,
     "w": 21,
@@ -1368,7 +1755,7 @@
    },
    "duration": 100
   },
-  "hair-pigtails-6 1": {
+  "hair-pigtails-4 1": {
    "frame": {
     "x": 21,
     "y": 137,
@@ -1377,9 +1764,27 @@
    },
    "duration": 100
   },
-  "hair-pigtails-7 0": {
+  "hair-pigtails-6 0": {
    "frame": {
     "x": 42,
+    "y": 137,
+    "w": 21,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-pigtails-6 1": {
+   "frame": {
+    "x": 63,
+    "y": 137,
+    "w": 21,
+    "h": 16
+   },
+   "duration": 100
+  },
+  "hair-pigtails-7 0": {
+   "frame": {
+    "x": 84,
     "y": 137,
     "w": 16,
     "h": 16
@@ -1388,7 +1793,7 @@
   },
   "hair-pigtails-7 1": {
    "frame": {
-    "x": 58,
+    "x": 100,
     "y": 137,
     "w": 16,
     "h": 16
@@ -1433,8 +1838,8 @@
   },
   "hair-ponytail-4 0": {
    "frame": {
-    "x": 34,
-    "y": 192,
+    "x": 88,
+    "y": 202,
     "w": 17,
     "h": 7
    },
@@ -1442,8 +1847,8 @@
   },
   "hair-ponytail-4 1": {
    "frame": {
-    "x": 51,
-    "y": 192,
+    "x": 105,
+    "y": 202,
     "w": 17,
     "h": 7
    },
@@ -1487,8 +1892,8 @@
   },
   "hair-short-0 0": {
    "frame": {
-    "x": 142,
-    "y": 168,
+    "x": 0,
+    "y": 181,
     "w": 17,
     "h": 12
    },
@@ -1496,8 +1901,8 @@
   },
   "hair-short-0 1": {
    "frame": {
-    "x": 159,
-    "y": 168,
+    "x": 17,
+    "y": 181,
     "w": 17,
     "h": 12
    },
@@ -1505,7 +1910,7 @@
   },
   "hair-short-3 0": {
    "frame": {
-    "x": 100,
+    "x": 138,
     "y": 153,
     "w": 17,
     "h": 14
@@ -1514,7 +1919,7 @@
   },
   "hair-short-3 1": {
    "frame": {
-    "x": 117,
+    "x": 155,
     "y": 153,
     "w": 17,
     "h": 14
@@ -1523,7 +1928,7 @@
   },
   "hair-short-4 0": {
    "frame": {
-    "x": 36,
+    "x": 74,
     "y": 168,
     "w": 17,
     "h": 13
@@ -1532,7 +1937,7 @@
   },
   "hair-short-4 1": {
    "frame": {
-    "x": 53,
+    "x": 91,
     "y": 168,
     "w": 17,
     "h": 13
@@ -1541,7 +1946,7 @@
   },
   "hair-short-6 0": {
    "frame": {
-    "x": 134,
+    "x": 172,
     "y": 153,
     "w": 17,
     "h": 14
@@ -1550,7 +1955,7 @@
   },
   "hair-short-6 1": {
    "frame": {
-    "x": 151,
+    "x": 189,
     "y": 153,
     "w": 17,
     "h": 14
@@ -1559,7 +1964,7 @@
   },
   "hair-short-7 0": {
    "frame": {
-    "x": 34,
+    "x": 72,
     "y": 153,
     "w": 17,
     "h": 15
@@ -1568,7 +1973,7 @@
   },
   "hair-short-7 1": {
    "frame": {
-    "x": 51,
+    "x": 89,
     "y": 153,
     "w": 17,
     "h": 15
@@ -1673,698 +2078,698 @@
   "format": "I8",
   "size": {
    "w": 256,
-   "h": 200
+   "h": 215
   },
   "palette": "game",
   "frameTags": [
    {
     "name": "beard-bushy-0",
     "from": 0,
-    "to": 0,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-bushy-3",
-    "from": 1,
     "to": 1,
     "direction": "forward"
    },
    {
-    "name": "beard-bushy-4",
+    "name": "beard-bushy-3",
     "from": 2,
-    "to": 2,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-bushy-6",
-    "from": 3,
     "to": 3,
     "direction": "forward"
    },
    {
-    "name": "beard-bushy-7",
+    "name": "beard-bushy-4",
     "from": 4,
-    "to": 4,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-castaway-0",
-    "from": 5,
     "to": 5,
     "direction": "forward"
    },
    {
-    "name": "beard-castaway-3",
+    "name": "beard-bushy-6",
     "from": 6,
-    "to": 6,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-castaway-4",
-    "from": 7,
     "to": 7,
     "direction": "forward"
    },
    {
-    "name": "beard-castaway-6",
+    "name": "beard-bushy-7",
     "from": 8,
-    "to": 8,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-castaway-7",
-    "from": 9,
     "to": 9,
     "direction": "forward"
    },
    {
-    "name": "beard-chinstrap-0",
+    "name": "beard-castaway-0",
     "from": 10,
-    "to": 10,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-chinstrap-3",
-    "from": 11,
     "to": 11,
     "direction": "forward"
    },
    {
-    "name": "beard-chinstrap-4",
+    "name": "beard-castaway-3",
     "from": 12,
-    "to": 12,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-chinstrap-6",
-    "from": 13,
     "to": 13,
     "direction": "forward"
    },
    {
-    "name": "beard-chinstrap-7",
+    "name": "beard-castaway-4",
     "from": 14,
-    "to": 14,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-goatee-0",
-    "from": 15,
     "to": 15,
     "direction": "forward"
    },
    {
-    "name": "beard-goatee-3",
+    "name": "beard-castaway-6",
     "from": 16,
-    "to": 16,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-goatee-4",
-    "from": 17,
     "to": 17,
     "direction": "forward"
    },
    {
-    "name": "beard-goatee-6",
+    "name": "beard-castaway-7",
     "from": 18,
-    "to": 18,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-goatee-7",
-    "from": 19,
     "to": 19,
     "direction": "forward"
    },
    {
-    "name": "beard-long-0",
+    "name": "beard-chinstrap-0",
     "from": 20,
-    "to": 20,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-long-3",
-    "from": 21,
     "to": 21,
     "direction": "forward"
    },
    {
-    "name": "beard-long-4",
+    "name": "beard-chinstrap-3",
     "from": 22,
-    "to": 22,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-long-6",
-    "from": 23,
     "to": 23,
     "direction": "forward"
    },
    {
-    "name": "beard-long-7",
+    "name": "beard-chinstrap-4",
     "from": 24,
-    "to": 24,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-moustache-0",
-    "from": 25,
     "to": 25,
     "direction": "forward"
    },
    {
-    "name": "beard-moustache-3",
+    "name": "beard-chinstrap-6",
     "from": 26,
-    "to": 26,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-moustache-4",
-    "from": 27,
     "to": 27,
     "direction": "forward"
    },
    {
-    "name": "beard-moustache-6",
+    "name": "beard-chinstrap-7",
     "from": 28,
-    "to": 28,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-moustache-7",
-    "from": 29,
     "to": 29,
     "direction": "forward"
    },
    {
-    "name": "beard-short-0",
+    "name": "beard-goatee-0",
     "from": 30,
-    "to": 30,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-short-3",
-    "from": 31,
     "to": 31,
     "direction": "forward"
    },
    {
-    "name": "beard-short-4",
+    "name": "beard-goatee-3",
     "from": 32,
-    "to": 32,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-short-6",
-    "from": 33,
     "to": 33,
     "direction": "forward"
    },
    {
-    "name": "beard-short-7",
+    "name": "beard-goatee-4",
     "from": 34,
-    "to": 34,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-sideburns-0",
-    "from": 35,
     "to": 35,
     "direction": "forward"
    },
    {
-    "name": "beard-sideburns-3",
+    "name": "beard-goatee-6",
     "from": 36,
-    "to": 36,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-sideburns-4",
-    "from": 37,
     "to": 37,
     "direction": "forward"
    },
    {
-    "name": "beard-sideburns-6",
+    "name": "beard-goatee-7",
     "from": 38,
-    "to": 38,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-sideburns-7",
-    "from": 39,
     "to": 39,
     "direction": "forward"
    },
    {
-    "name": "beard-stubble-0",
+    "name": "beard-long-0",
     "from": 40,
-    "to": 40,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-stubble-3",
-    "from": 41,
     "to": 41,
     "direction": "forward"
    },
    {
-    "name": "beard-stubble-4",
+    "name": "beard-long-3",
     "from": 42,
-    "to": 42,
-    "direction": "forward"
-   },
-   {
-    "name": "beard-stubble-6",
-    "from": 43,
     "to": 43,
     "direction": "forward"
    },
    {
-    "name": "beard-stubble-7",
+    "name": "beard-long-4",
     "from": 44,
-    "to": 44,
+    "to": 45,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-long-6",
+    "from": 46,
+    "to": 47,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-long-7",
+    "from": 48,
+    "to": 49,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-moustache-0",
+    "from": 50,
+    "to": 51,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-moustache-3",
+    "from": 52,
+    "to": 53,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-moustache-4",
+    "from": 54,
+    "to": 55,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-moustache-6",
+    "from": 56,
+    "to": 57,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-moustache-7",
+    "from": 58,
+    "to": 59,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-short-0",
+    "from": 60,
+    "to": 61,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-short-3",
+    "from": 62,
+    "to": 63,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-short-4",
+    "from": 64,
+    "to": 65,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-short-6",
+    "from": 66,
+    "to": 67,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-short-7",
+    "from": 68,
+    "to": 69,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-sideburns-0",
+    "from": 70,
+    "to": 71,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-sideburns-3",
+    "from": 72,
+    "to": 73,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-sideburns-4",
+    "from": 74,
+    "to": 75,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-sideburns-6",
+    "from": 76,
+    "to": 77,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-sideburns-7",
+    "from": 78,
+    "to": 79,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-stubble-0",
+    "from": 80,
+    "to": 81,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-stubble-3",
+    "from": 82,
+    "to": 83,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-stubble-4",
+    "from": 84,
+    "to": 85,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-stubble-6",
+    "from": 86,
+    "to": 87,
+    "direction": "forward"
+   },
+   {
+    "name": "beard-stubble-7",
+    "from": 88,
+    "to": 89,
     "direction": "forward"
    },
    {
     "name": "hair-afro-0",
-    "from": 45,
-    "to": 46,
+    "from": 90,
+    "to": 91,
     "direction": "forward"
    },
    {
     "name": "hair-afro-3",
-    "from": 47,
-    "to": 48,
+    "from": 92,
+    "to": 93,
     "direction": "forward"
    },
    {
     "name": "hair-afro-4",
-    "from": 49,
-    "to": 50,
+    "from": 94,
+    "to": 95,
     "direction": "forward"
    },
    {
     "name": "hair-afro-6",
-    "from": 51,
-    "to": 52,
+    "from": 96,
+    "to": 97,
     "direction": "forward"
    },
    {
     "name": "hair-afro-7",
-    "from": 53,
-    "to": 54,
+    "from": 98,
+    "to": 99,
     "direction": "forward"
    },
    {
     "name": "hair-bob-0",
-    "from": 55,
-    "to": 56,
+    "from": 100,
+    "to": 101,
     "direction": "forward"
    },
    {
     "name": "hair-bob-3",
-    "from": 57,
-    "to": 58,
+    "from": 102,
+    "to": 103,
     "direction": "forward"
    },
    {
     "name": "hair-bob-4",
-    "from": 59,
-    "to": 60,
+    "from": 104,
+    "to": 105,
     "direction": "forward"
    },
    {
     "name": "hair-bob-6",
-    "from": 61,
-    "to": 62,
+    "from": 106,
+    "to": 107,
     "direction": "forward"
    },
    {
     "name": "hair-bob-7",
-    "from": 63,
-    "to": 64,
+    "from": 108,
+    "to": 109,
     "direction": "forward"
    },
    {
     "name": "hair-braid-0",
-    "from": 65,
-    "to": 66,
+    "from": 110,
+    "to": 111,
     "direction": "forward"
    },
    {
     "name": "hair-braid-3",
-    "from": 67,
-    "to": 68,
+    "from": 112,
+    "to": 113,
     "direction": "forward"
    },
    {
     "name": "hair-braid-4",
-    "from": 69,
-    "to": 70,
+    "from": 114,
+    "to": 115,
     "direction": "forward"
    },
    {
     "name": "hair-braid-6",
-    "from": 71,
-    "to": 72,
+    "from": 116,
+    "to": 117,
     "direction": "forward"
    },
    {
     "name": "hair-braid-7",
-    "from": 73,
-    "to": 74,
+    "from": 118,
+    "to": 119,
     "direction": "forward"
    },
    {
     "name": "hair-bun-0",
-    "from": 75,
-    "to": 76,
+    "from": 120,
+    "to": 121,
     "direction": "forward"
    },
    {
     "name": "hair-bun-3",
-    "from": 77,
-    "to": 78,
+    "from": 122,
+    "to": 123,
     "direction": "forward"
    },
    {
     "name": "hair-bun-4",
-    "from": 79,
-    "to": 80,
+    "from": 124,
+    "to": 125,
     "direction": "forward"
    },
    {
     "name": "hair-bun-6",
-    "from": 81,
-    "to": 82,
+    "from": 126,
+    "to": 127,
     "direction": "forward"
    },
    {
     "name": "hair-bun-7",
-    "from": 83,
-    "to": 84,
+    "from": 128,
+    "to": 129,
     "direction": "forward"
    },
    {
     "name": "hair-buzz-0",
-    "from": 85,
-    "to": 86,
+    "from": 130,
+    "to": 131,
     "direction": "forward"
    },
    {
     "name": "hair-buzz-3",
-    "from": 87,
-    "to": 88,
+    "from": 132,
+    "to": 133,
     "direction": "forward"
    },
    {
     "name": "hair-buzz-4",
-    "from": 89,
-    "to": 90,
+    "from": 134,
+    "to": 135,
     "direction": "forward"
    },
    {
     "name": "hair-buzz-6",
-    "from": 91,
-    "to": 92,
+    "from": 136,
+    "to": 137,
     "direction": "forward"
    },
    {
     "name": "hair-buzz-7",
-    "from": 93,
-    "to": 94,
+    "from": 138,
+    "to": 139,
     "direction": "forward"
    },
    {
     "name": "hair-curls-0",
-    "from": 95,
-    "to": 96,
+    "from": 140,
+    "to": 141,
     "direction": "forward"
    },
    {
     "name": "hair-curls-3",
-    "from": 97,
-    "to": 98,
+    "from": 142,
+    "to": 143,
     "direction": "forward"
    },
    {
     "name": "hair-curls-4",
-    "from": 99,
-    "to": 100,
+    "from": 144,
+    "to": 145,
     "direction": "forward"
    },
    {
     "name": "hair-curls-6",
-    "from": 101,
-    "to": 102,
+    "from": 146,
+    "to": 147,
     "direction": "forward"
    },
    {
     "name": "hair-curls-7",
-    "from": 103,
-    "to": 104,
+    "from": 148,
+    "to": 149,
     "direction": "forward"
    },
    {
     "name": "hair-fringe-0",
-    "from": 105,
-    "to": 106,
+    "from": 150,
+    "to": 151,
     "direction": "forward"
    },
    {
     "name": "hair-fringe-3",
-    "from": 107,
-    "to": 108,
+    "from": 152,
+    "to": 153,
     "direction": "forward"
    },
    {
     "name": "hair-fringe-4",
-    "from": 109,
-    "to": 110,
+    "from": 154,
+    "to": 155,
     "direction": "forward"
    },
    {
     "name": "hair-fringe-6",
-    "from": 111,
-    "to": 112,
+    "from": 156,
+    "to": 157,
     "direction": "forward"
    },
    {
     "name": "hair-fringe-7",
-    "from": 113,
-    "to": 114,
+    "from": 158,
+    "to": 159,
     "direction": "forward"
    },
    {
     "name": "hair-long-0",
-    "from": 115,
-    "to": 116,
+    "from": 160,
+    "to": 161,
     "direction": "forward"
    },
    {
     "name": "hair-long-3",
-    "from": 117,
-    "to": 118,
+    "from": 162,
+    "to": 163,
     "direction": "forward"
    },
    {
     "name": "hair-long-4",
-    "from": 119,
-    "to": 120,
+    "from": 164,
+    "to": 165,
     "direction": "forward"
    },
    {
     "name": "hair-long-6",
-    "from": 121,
-    "to": 122,
+    "from": 166,
+    "to": 167,
     "direction": "forward"
    },
    {
     "name": "hair-long-7",
-    "from": 123,
-    "to": 124,
+    "from": 168,
+    "to": 169,
     "direction": "forward"
    },
    {
     "name": "hair-mohawk-0",
-    "from": 125,
-    "to": 126,
+    "from": 170,
+    "to": 171,
     "direction": "forward"
    },
    {
     "name": "hair-mohawk-3",
-    "from": 127,
-    "to": 128,
+    "from": 172,
+    "to": 173,
     "direction": "forward"
    },
    {
     "name": "hair-mohawk-4",
-    "from": 129,
-    "to": 130,
+    "from": 174,
+    "to": 175,
     "direction": "forward"
    },
    {
     "name": "hair-mohawk-6",
-    "from": 131,
-    "to": 132,
+    "from": 176,
+    "to": 177,
     "direction": "forward"
    },
    {
     "name": "hair-mohawk-7",
-    "from": 133,
-    "to": 134,
+    "from": 178,
+    "to": 179,
     "direction": "forward"
    },
    {
     "name": "hair-parting-0",
-    "from": 135,
-    "to": 136,
+    "from": 180,
+    "to": 181,
     "direction": "forward"
    },
    {
     "name": "hair-parting-3",
-    "from": 137,
-    "to": 138,
+    "from": 182,
+    "to": 183,
     "direction": "forward"
    },
    {
     "name": "hair-parting-4",
-    "from": 139,
-    "to": 140,
+    "from": 184,
+    "to": 185,
     "direction": "forward"
    },
    {
     "name": "hair-parting-6",
-    "from": 141,
-    "to": 142,
+    "from": 186,
+    "to": 187,
     "direction": "forward"
    },
    {
     "name": "hair-parting-7",
-    "from": 143,
-    "to": 144,
+    "from": 188,
+    "to": 189,
     "direction": "forward"
    },
    {
     "name": "hair-pigtails-0",
-    "from": 145,
-    "to": 146,
+    "from": 190,
+    "to": 191,
     "direction": "forward"
    },
    {
     "name": "hair-pigtails-3",
-    "from": 147,
-    "to": 148,
+    "from": 192,
+    "to": 193,
     "direction": "forward"
    },
    {
     "name": "hair-pigtails-4",
-    "from": 149,
-    "to": 150,
+    "from": 194,
+    "to": 195,
     "direction": "forward"
    },
    {
     "name": "hair-pigtails-6",
-    "from": 151,
-    "to": 152,
+    "from": 196,
+    "to": 197,
     "direction": "forward"
    },
    {
     "name": "hair-pigtails-7",
-    "from": 153,
-    "to": 154,
+    "from": 198,
+    "to": 199,
     "direction": "forward"
    },
    {
     "name": "hair-ponytail-0",
-    "from": 155,
-    "to": 156,
+    "from": 200,
+    "to": 201,
     "direction": "forward"
    },
    {
     "name": "hair-ponytail-3",
-    "from": 157,
-    "to": 158,
+    "from": 202,
+    "to": 203,
     "direction": "forward"
    },
    {
     "name": "hair-ponytail-4",
-    "from": 159,
-    "to": 160,
+    "from": 204,
+    "to": 205,
     "direction": "forward"
    },
    {
     "name": "hair-ponytail-6",
-    "from": 161,
-    "to": 162,
+    "from": 206,
+    "to": 207,
     "direction": "forward"
    },
    {
     "name": "hair-ponytail-7",
-    "from": 163,
-    "to": 164,
+    "from": 208,
+    "to": 209,
     "direction": "forward"
    },
    {
     "name": "hair-short-0",
-    "from": 165,
-    "to": 166,
+    "from": 210,
+    "to": 211,
     "direction": "forward"
    },
    {
     "name": "hair-short-3",
-    "from": 167,
-    "to": 168,
+    "from": 212,
+    "to": 213,
     "direction": "forward"
    },
    {
     "name": "hair-short-4",
-    "from": 169,
-    "to": 170,
+    "from": 214,
+    "to": 215,
     "direction": "forward"
    },
    {
     "name": "hair-short-6",
-    "from": 171,
-    "to": 172,
+    "from": 216,
+    "to": 217,
     "direction": "forward"
    },
    {
     "name": "hair-short-7",
-    "from": 173,
-    "to": 174,
+    "from": 218,
+    "to": 219,
     "direction": "forward"
    },
    {
     "name": "hair-wavy-0",
-    "from": 175,
-    "to": 176,
+    "from": 220,
+    "to": 221,
     "direction": "forward"
    },
    {
     "name": "hair-wavy-3",
-    "from": 177,
-    "to": 178,
+    "from": 222,
+    "to": 223,
     "direction": "forward"
    },
    {
     "name": "hair-wavy-4",
-    "from": 179,
-    "to": 180,
+    "from": 224,
+    "to": 225,
     "direction": "forward"
    },
    {
     "name": "hair-wavy-6",
-    "from": 181,
-    "to": 182,
+    "from": 226,
+    "to": 227,
     "direction": "forward"
    },
    {
     "name": "hair-wavy-7",
-    "from": 183,
-    "to": 184,
+    "from": 228,
+    "to": 229,
     "direction": "forward"
    }
   ],

@@ -14,12 +14,12 @@ import { h, nameTag, topBar, word } from '../../shared/shell.ts';
 import { TOOLS, toolHref, type ToolId } from '../../shared/tools.ts';
 import { AUTHORED, poseAt } from '../../engine/core/poses.ts';
 import { RIG_PIECES, rigPieceName } from '../../engine/character/bone-rig.ts';
-import { ACCENT_KEY, BOOT_ANKLE, CLOTHES, PART_KEY, PART_SETS, partOf, partSibling, SET_SLOT, SLEEVE_SHORT } from '../../engine/character/garments.ts';
+import { ACCENT_KEY, BOOT_ANKLE, CLOTHES, PART_KEY, partOf, partSibling, setParts, setSlot, SLEEVE_SHORT } from '../../engine/character/garments.ts';
 import { CLOTH_KEYS } from '../../engine/character/catalog.ts';
 import { DEFAULT_TYPE, drawBody, middleOf, partsFrontFirst, SKELETON, SKELETON_PIECES, spriteAt, SPRITES, typeLook, type BodyType } from '../../engine/character/body-sprites.ts';
 import { HAIR_COLORS } from '../../engine/character/character.ts';
 import {
-  colorOfName, cropped, footOf, framed, sheet as sheet_, paintedBox, hexOfColor, NAME, pack, readSheet, setEditorColors, splitName, MAX_COLORS,
+  colorOfName, cropped, footOf, framed, sheet as sheet_, paintedBox, hexOfColor, alphaOf, withAlpha, NAME, pack, readSheet, setEditorColors, splitName, MAX_COLORS,
   type Img, type PaletteId, type RawSheet, type SheetColor,
 } from '../../engine/core/images.ts';
 import {
@@ -32,7 +32,7 @@ import { PALETTE, SKIN_KEYS, TRIPLE_KEYS, type PaletteKey } from '../../engine/c
 import { h01 } from '../../engine/world/faces.ts';
 import { roundBrush } from '../../shared/brush.ts';
 import { BODY_WINDOW, BUILDS, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Item } from '../../engine/core/puppet.ts';
-import { BROW_STATES, EYE_COLORS, EYE_STATES, FACE_VIEWS, HEAD_SHAPES, MOODS, NOSES } from '../../engine/character/base.ts';
+import { BROW_STATES, EYE_COLORS, EYE_STATES, HEAD_SHAPES, MOODS, NOSES } from '../../engine/character/base.ts';
 
 setEditorColors(EDITOR_COLORS);
 const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
@@ -94,7 +94,7 @@ function inBody(sheet: string, img: Img): Img | null {
   const part = sheet === CLOTHES ? partOf(img.name) : null;
   const boxOf = (i: Img | undefined) => { const q = i && paintedBox(i), o = i && spriteAt(i); return q && o ? [{ x0: o.x + q.x0, y0: o.y + q.y0, x1: o.x + q.x1, y1: o.y + q.y1 }] : []; };
   const boxes = b && (sheet === SPRITES || part) ? [{ x0: x + b.x0, y0: y + b.y0, x1: x + b.x1, y1: y + b.y1 }] : [];
-  if (part) for (const sib of PART_SETS[part.set]) for (const f of ['m', 'f'] as const) {
+  if (part) for (const sib of setParts(part.set)) for (const f of ['m', 'f'] as const) {
     const name = partSibling(img.name, sib, f)!, other = partOf(name)!;
     boxes.push(...boxOf(sheet_(CLOTHES).images[name]), ...boxOf(sheet_(SPRITES).images[other.body]));
   }
@@ -134,6 +134,16 @@ let tool: Tool = 'draw';
 let ink: SheetColor = { hex: '' };
 /** Painting transparent: the palette's first colour, which empties pixels (there is no eraser). */
 let clear = false;
+/** Painting the alpha channel: the canvas shows each pixel's alpha in grey and paints `alphaInk` (0 empties pixels) into their colours. */
+let alphaMode = false;
+let alphaInk = 255;
+/** The alpha palette's eight greys. */
+const ALPHAS = Array.from({ length: 8 }, (_, i) => Math.round((i * 255) / 7));
+const grey = (a: number) => '#' + a.toString(16).padStart(2, '0').repeat(3);
+/** A pixel's slot painted with slot `v` in colour: the new colour at the pixel's own alpha (an empty pixel takes it solid). */
+const inked = (t: Img, was: number, v: number) => (!v || !was || alphaOf(t.colors[was]) === 255 ? v : slotOf(edit(), withAlpha(t.colors[v], alphaOf(t.colors[was]))) || v);
+/** A pixel's slot at the alpha ink: its colour at that alpha, or empty. */
+const alphaSlot = (t: Img, slot: number) => (slot && alphaInk ? slotOf(edit(), withAlpha(t.colors[slot], alphaInk)) || slot : 0);
 /** The tone tool darkens instead of brightening (Shift turns it the other way while painting). */
 let darken = false;
 let pointName = 'foot';
@@ -177,7 +187,7 @@ const changedSheets = () => Object.values(edits).filter((e) => kept(e) !== saved
 
 const undo = history(() => ({ sheet: sheetName, image: imageName, all: Object.fromEntries(Object.values(edits).map((e) => [e.name, snap(e)])) }), (v) => {
   for (const [k, s] of Object.entries(v.all)) unsnap(edits[k], s);
-  sel = lifted = null;
+  unselect();
   sheetName = v.sheet;
   imageName = v.image;
   render();
@@ -190,8 +200,8 @@ function regrow(): void {
     if (now === img) continue;
     e.images[n] = now;
     const [a, b] = [pivotOf(e.name, img), pivotOf(e.name, now)];
-    if (sel?.of === `${e.name}/${n}`) Object.assign(sel, { x: sel.x + b.x - a.x, y: sel.y + b.y - a.y });
-    if (lifted?.img === img) lifted = null;
+    for (const p of sel) if (p.of === `${e.name}/${n}`) Object.assign(p, { x: p.x + b.x - a.x, y: p.y + b.y - a.y });
+    if (floating?.has(`${e.name}/${n}`)) floating = null;
   }
 }
 /**
@@ -227,8 +237,8 @@ function lineUp(imgs: Img[]): Img[] {
     const { foot, ...rest } = moved.points, own = img.points.foot;
     const grown = rigged(sheetName, img.name) ? { ...moved, points: own ? { ...rest, foot: { x: own.x + l - piv[k].x, y: own.y + t - piv[k].y } } : rest } : moved;
     for (const set of [edits[sheetName]?.images, engineImages[sheetName]]) if (set?.[img.name] === img) set[img.name] = grown;
-    if (sel?.of === `${sheetName}/${img.name}`) Object.assign(sel, { x: sel.x + l - piv[k].x, y: sel.y + t - piv[k].y });
-    if (lifted?.img === img) lifted = null;
+    for (const p of sel) if (p.of === keyOf(img.name)) Object.assign(p, { x: p.x + l - piv[k].x, y: p.y + t - piv[k].y });
+    if (floating?.has(keyOf(img.name))) floating = null;
     return grown;
   });
 }
@@ -249,7 +259,7 @@ function adopt(e: Edit, img: Img, name: string): Img {
   const remap = img.colors.map((c, i) => (i ? slotOf(e, c) : 0));
   return { ...img, name, points: structuredClone(img.points), data: structuredClone(img.data), px: img.px.map((v) => remap[v]), colors: e.colors, from: 'game' };
 }
-const sameColor = (a: SheetColor, b: SheetColor) => (b.name ? a.name === b.name : !a.name && a.hex.toLowerCase() === b.hex.toLowerCase());
+const sameColor = (a: SheetColor, b: SheetColor) => (b.name ? a.name === b.name && alphaOf(a) === alphaOf(b) : !a.name && a.hex.toLowerCase() === b.hex.toLowerCase());
 /** The slot of a colour in a sheet's colours, added when new. */
 function slotOf(e: Edit, c: SheetColor): number {
   const at = e.colors.findIndex((s, i) => i && sameColor(s, c));
@@ -301,7 +311,7 @@ function thumb(img: Img, scale: number, frame = 0): HTMLCanvasElement {
 
 // Fit to the tile (52 px inside), at most S a pixel, like icons.
 /** A garment set's name in the library. */
-const SET_WORDS: Record<string, [string, string]> = { trousers: ['Trousers', 'Hose'], top: ['Top', 'Oberteil'], shirt: ['Shirt', 'Hemd'], sweater: ['Sweater', 'Pullover'], hoodie: ['Hoodie', 'Hoodie'], shoes: ['Shoes', 'Schuhe'] };
+const SET_WORDS: Record<string, [string, string]> = { 'bottom-trousers': ['Trousers', 'Hose'], 'top-plain': ['Top', 'Oberteil'], 'top-shirt': ['Shirt', 'Hemd'], 'top-sweater': ['Sweater', 'Pullover'], 'top-hoodie': ['Hoodie', 'Hoodie'], 'shoes-plain': ['Shoes', 'Schuhe'] };
 /** What an image's tile shows depends on: its size, colours and pixels. */
 const lookOf = (img: Img) => `${img.w}x${img.h}x${img.frames}:${img.colors.map((c) => c.hex).join()}:${pixelHash(img.px)}`;
 /** The images of a sheet that get a tile (one per garment set, one per image's views and clips): worked out again only when its names change. */
@@ -404,7 +414,8 @@ showSide();
 function renderBar(): void {
   const img = current();
   const mine = owner();
-  name.set(img?.name ?? '', L('name', 'Name'));
+  const sprite = img && spriteOf(img.name);
+  name.set(sprite?.base ?? '', L('name', 'Name'));
   const { bar, undo: u, redo: r } = topBar({
     tool: 'images', title: word('images'), sidebar: true, inspector: true,
     about: [
@@ -412,9 +423,19 @@ function renderBar(): void {
         'Jedes Bild des Spiels: Symbole, Dinge, Kleidung, Gesichter und Texturen, und die Pixel der Requisiten-, Wand- und Teile-Werkzeuge. Links eines wählen, in der Mitte seine Bilder malen, rechts Farben, Punkte und Daten setzen.'),
       L('Save to project writes each changed sheet into src/content/images/ as an indexed PNG and its atlas.', 'Im Projekt speichern schreibt jedes geänderte Blatt als indiziertes PNG mit Atlas nach src/content/images/.'),
     ],
-    name: mine ? words(img?.name ?? '') : name.el,
+    name: mine ? words(sprite?.base ?? '') : name.el,
     more: [
       { label: L('New image', 'Neues Bild'), icon: 'plus', disabled: !!mine, run: () => {
+        // Beside a sprite of several views or clips: an empty one of the same views, sizes and pivots (blank glasses in each view).
+        if (sprite && sprite.members.length > 1) {
+          const parts = sprite.base.split('-'), b = freeBase([...parts.slice(0, Math.max(1, parts.length - 1)), 'new'].join('-'), sprite.ends), names = namesUnder(b, sprite.ends);
+          sprite.members.forEach((m, k) => {
+            const i = shownOf(sheetName)[m];
+            edit().images[names[k]] = { ...i, name: names[k], points: structuredClone(i.points), data: {}, px: new Uint8Array(i.px.length), colors: edit().colors, palette: edit().palette, from: 'game' };
+          });
+          imageName = names[sprite.members.indexOf(img!.name)];
+          return changed();
+        }
         const g = GRID[sheetName] ?? 16;
         const n = uniqueName('new');
         edit().images[n] = { name: n, w: g, h: g, frames: 1, fps: 0, points: {}, data: {}, px: new Uint8Array(g * g), colors: edit().colors, palette: edit().palette, from: 'game' };
@@ -422,15 +443,15 @@ function renderBar(): void {
         changed();
       } },
       { label: L('Copy', 'Kopieren'), icon: 'copy', disabled: !!mine || !img, run: () => {
-        if (!img) return;
-        const n = uniqueName(img.name);
-        edit().images[n] = adopt(edit(), img, n);
-        imageName = n;
+        if (!img || !sprite) return;
+        const names = namesUnder(freeBase(sprite.base, sprite.ends), sprite.ends);
+        sprite.members.forEach((m, k) => { edit().images[names[k]] = adopt(edit(), shownOf(sheetName)[m], names[k]); });
+        imageName = names[sprite.members.indexOf(img.name)];
         changed();
       } },
-      { label: L('Delete (the engine’s image shows again)', 'Löschen (das Bild der Engine erscheint wieder)'), icon: 'trash', danger: true, disabled: !!mine || img?.from !== 'game', run: async () => {
-        if (!img || img.from !== 'game' || !(await confirmDialog(L(`Delete ${img.name}?`, `${img.name} löschen?`)))) return;
-        delete edit().images[img.name];
+      { label: L('Delete (the engine’s image shows again)', 'Löschen (das Bild der Engine erscheint wieder)'), icon: 'trash', danger: true, disabled: !!mine || !sprite?.members.some((m) => edit().images[m]), run: async () => {
+        if (!img || !sprite || !(await confirmDialog(L(`Delete ${sprite.base}?`, `${sprite.base} löschen?`)))) return;
+        for (const m of sprite.members) delete edit().images[m];
         if (!current()) imageName = Object.keys(shownOf(sheetName)).sort()[0] ?? '';
         changed();
       } },
@@ -477,26 +498,40 @@ function boxCells(a: P, b: P, round = false): P[] {
   return out;
 }
 
-// ---- the selection: a box over the whole strip of frames, its pixels lifted while they are dragged ----
+// ---- the selection: a box over the whole strip of frames, or one per variant a drag runs across; its pixels lifted while they are dragged ----
 
 interface Box { x: number; y: number; w: number; h: number }
-let sel: (Box & { of: string }) | null = null;
-/** The selected pixels while they float: stamped over `under` (the image without them) wherever the box goes. */
-let lifted: { img: Img; px: Uint8Array; under: Uint8Array } | null = null;
+/** A selected box in an image (`of`: sheet/name), and its pixels while they float. */
+type Piece = Box & { of: string; px?: Uint8Array };
+let sel: Piece[] = [];
+/** While the selected pixels float: each image they are in as it is without them, by its key (`of`); they are stamped over it wherever the boxes go. */
+let floating: Map<string, Uint8Array> | null = null;
+const unselect = () => { sel = []; floating = null; };
+const keyOf = (name: string) => `${sheetName}/${name}`;
+const nameOf = (p: Piece) => p.of.slice(p.of.indexOf('/') + 1);
+/** The selected boxes in the images painted on now (shownCanvases): one opened since does not act on a box out of sight. */
+const here = () => sel.filter((p) => shownCanvases.some((v) => keyOf(v.name) === p.of));
+/** What the box at an image's variant matches in another sprite's variants by: its view, else its place among them. */
+const keyOfVariant = (name: string, at: number) => /-(\d)$/.exec(name)?.[1] ?? String(at);
+/** A copied piece: its frame, its place from the image's pivot, its pixels; `key` the variant it came from (keyOfVariant). */
+interface ClipPiece { key: string; f: number; x: number; y: number; w: number; h: number; px: Uint8Array }
 /** What was copied, with its colours, so it pastes into any image of any sheet; also on the system clipboard as text (`CLIP`). */
-let clip: { w: number; h: number; px: Uint8Array; colors: SheetColor[] } | null = null;
+let clip: { colors: SheetColor[]; pieces: ClipPiece[] } | null = null;
 /** The mark of copied pixels on the system clipboard, so another tab, or this one after a reload, pastes them. */
 const CLIP = 'pixel-engine/pixels';
-const clipText = () => (clip ? JSON.stringify({ [CLIP]: 1, w: clip.w, h: clip.h, px: [...clip.px], colors: clip.colors }) : '');
+const clipText = () => (clip ? JSON.stringify({ [CLIP]: 2, colors: clip.colors, pieces: clip.pieces.map((p) => ({ ...p, px: [...p.px] })) }) : '');
 /** Copied pixels read back from the clipboard's text; null when it holds something else. */
 function clipOf(text: string): typeof clip {
   try {
     const o = JSON.parse(text);
-    if (o?.[CLIP] !== 1 || !(o.w > 0) || !(o.h > 0) || o.px?.length !== o.w * o.h || !Array.isArray(o.colors)) return null;
-    return { w: o.w, h: o.h, px: Uint8Array.from(o.px, (v: number) => (v > 0 && v < o.colors.length ? v : 0)), colors: o.colors };
+    if (o?.[CLIP] !== 2 || !Array.isArray(o.colors) || !Array.isArray(o.pieces) || !o.pieces.length) return null;
+    const pieces = o.pieces.map((p: ClipPiece) => {
+      if (typeof p.key !== 'string' || !(p.w > 0) || !(p.h > 0) || p.px?.length !== p.w * p.h || !(p.f >= 0) || ![p.f, p.x, p.y].every(Number.isInteger)) throw new Error('not pixels');
+      return { key: p.key, f: p.f, x: p.x, y: p.y, w: p.w, h: p.h, px: Uint8Array.from(p.px, (v: number) => (v > 0 && v < o.colors.length ? v : 0)) };
+    });
+    return { colors: o.colors, pieces };
   } catch { return null; }
 }
-const selOf = () => (sel && sel.of === `${sheetName}/${imageName}` ? sel : null);
 function region(img: Img, b: Box): Uint8Array {
   const stride = img.w * img.frames, out = new Uint8Array(b.w * b.h);
   for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) out[y * b.w + x] = img.px[(b.y + y) * stride + b.x + x];
@@ -510,51 +545,89 @@ function stamp(img: Img, b: Box, px: Uint8Array, all = false): void {
     if ((v || all) && X >= 0 && Y >= 0 && X < stride && Y < img.h) img.px[Y * stride + X] = v;
   }
 }
-function lift(img: Img, b: Box): void {
-  const px = region(img, b);
-  stamp(img, b, new Uint8Array(b.w * b.h), true);
-  lifted = { img, px, under: img.px.slice() };
-  stamp(img, b, px);
+/** Lifts the selected pixels out of every image they are in (its own copy, own()), so they float; false where one cannot be painted. */
+function lift(): boolean {
+  const ps = here(), imgs = new Map<string, Img>();
+  for (const p of ps) {
+    const img = imgs.get(p.of) ?? own(shownOf(sheetName)[nameOf(p)]);
+    if (!img) return false;
+    imgs.set(p.of, img);
+  }
+  for (const p of ps) p.px = region(imgs.get(p.of)!, p);
+  for (const p of ps) stamp(imgs.get(p.of)!, p, new Uint8Array(p.w * p.h), true);
+  floating = new Map([...imgs].map(([k, img]) => [k, img.px.slice()]));
+  relay();
+  return true;
+}
+/** Lays the floating pixels again where their boxes are now. */
+function relay(): void {
+  for (const [k, px] of floating ?? []) shownOf(sheetName)[k.slice(k.indexOf('/') + 1)]?.px.set(px);
+  for (const p of here()) if (p.px) stamp(shownOf(sheetName)[nameOf(p)], p, p.px);
 }
 function copySel(): void {
-  const b = selOf(), img = current();
-  if (b && img) clip = { w: b.w, h: b.h, px: lifted?.img === img ? lifted.px.slice() : region(img, b), colors: img.colors.map((c) => ({ ...c })) };
+  const ps = here(), at = besides(current()!).map((i) => i.name);
+  if (!ps.length) return;
+  // One colour list for all, as the images may be the engine's or the game's.
+  const colors: SheetColor[] = [{ ...shownOf(sheetName)[nameOf(ps[0])].colors[0] }];
+  const slot = (c: SheetColor) => { const k = colors.findIndex((s, i) => i && sameColor(s, c)); return k > 0 ? k : colors.push({ ...c }) - 1; };
+  const pieces = ps.map((p) => {
+    const img = shownOf(sheetName)[nameOf(p)], f = Math.floor(p.x / img.w), pv = pivotOf(sheetName, img);
+    const px = (p.px ?? region(img, p)).map((v) => (v && img.colors[v] ? slot(img.colors[v]) : 0));
+    return { key: keyOfVariant(img.name, at.indexOf(img.name)), f, x: p.x - f * img.w - pv.x, y: p.y - pv.y, w: p.w, h: p.h, px };
+  });
+  clip = { colors, pieces };
   // Paste can act now.
   render();
 }
 /** Fills the selection with one slot (0 clears it). */
 function fillSel(v: number): void {
-  const b = selOf(), img = b && own();
-  if (!b || !img) return;
-  stamp(img, b, new Uint8Array(b.w * b.h).fill(v), true);
-  lifted = null;
+  const ps = here();
+  if (!ps.length) return;
+  for (const p of ps) {
+    const img = own(shownOf(sheetName)[nameOf(p)]);
+    if (img) stamp(img, p, region(img, p).map((was) => inked(img, was, v)), true);
+  }
+  floating = null;
   changed();
 }
+/**
+ * Pastes the copy. Pieces from one image go into the open one, at the selected box if there is one; pieces from several variants
+ * each into the open sprite's variant that matches theirs (keyOfVariant), at the same place from its pivot. They float, selected.
+ */
 function paste(): void {
-  const img = own();
-  if (!clip || !img) return;
-  const at = selOf() ?? { x: 0, y: 0 };
+  const open = current();
+  if (!clip || !open) return;
+  const shown = besides(open), one = new Set(clip.pieces.map((p) => p.key)).size === 1, box = here().find((p) => p.of === keyOf(open.name));
   // Into this sheet's own colours, added where it lacks them.
-  const remap = clip.colors.map((c, i) => (i ? slotOf(edit(), c) : 0)), px = clip.px.map((v) => remap[v] ?? 0);
-  sel = { x: at.x, y: at.y, w: clip.w, h: clip.h, of: `${sheetName}/${img.name}` };
-  lifted = { img, px: px.slice(), under: img.px.slice() };
-  stamp(img, sel, px);
+  const remap = clip.colors.map((c, i) => (i ? slotOf(edit(), c) : 0));
+  const placed: Piece[] = [], before = new Map<string, Uint8Array>();
+  for (const pc of clip.pieces) {
+    const to = one ? open : shown.find((i, k) => keyOfVariant(i.name, k) === pc.key), img = to && own(to);
+    if (!img) continue;
+    if (!before.has(keyOf(img.name))) before.set(keyOf(img.name), img.px.slice());
+    const pv = pivotOf(sheetName, img), f = Math.min(pc.f, img.frames - 1);
+    const at = one && box && clip.pieces.length === 1 ? box : { x: f * img.w + pv.x + pc.x, y: pv.y + pc.y };
+    placed.push({ of: keyOf(img.name), x: at.x, y: at.y, w: pc.w, h: pc.h, px: pc.px.map((v) => remap[v] ?? 0) });
+  }
+  if (!placed.length) return void toast(L('None of these views is open to paste into', 'Keine dieser Ansichten ist zum Einfügen offen'));
+  sel = placed;
+  floating = before;
+  relay();
   tool = 'select';
   changed();
 }
-/** Flips the selection's pixels in place, left to right (`across`) or top to bottom; they float after, as when moved. */
+/** Flips the selected pixels in place, left to right (`across`) or top to bottom; they float after, as when moved. */
 function flipSel(across: boolean): void {
-  const b = selOf(), img = own();
-  if (!b || !img) return;
-  if (lifted?.img !== img) lift(img, b);
-  const from = lifted!.px, px = new Uint8Array(from.length);
-  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) px[y * b.w + x] = from[across ? y * b.w + b.w - 1 - x : (b.h - 1 - y) * b.w + x];
-  lifted!.px = px;
-  img.px.set(lifted!.under);
-  stamp(img, b, px);
+  if (!here().length || (!floating && !lift())) return;
+  for (const p of here()) {
+    const from = p.px!, px = new Uint8Array(from.length);
+    for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) px[y * p.w + x] = from[across ? y * p.w + p.w - 1 - x : (p.h - 1 - y) * p.w + x];
+    p.px = px;
+  }
+  relay();
   changed();
 }
-const deselect = () => { sel = lifted = null; render(); };
+const deselect = () => { unselect(); render(); };
 
 /** Screen pixels per image pixel for images laid side by side (variants a frame each): as large as they all fit, or the zoom chosen. */
 const cellSize = (imgs: Img[]) => zoom || Math.max(4, Math.min(32, Math.floor(560 / Math.max(imgs.reduce((s, i) => s + i.w * (oneFrame(imgs) ? 1 : i.frames), 0), Math.max(...imgs.map((i) => i.h)) * 1.5))));
@@ -740,18 +813,17 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
       for (const f of fs) if (!skip?.has(f)) for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) {
         const i = src.px[y * sw + (f % src.frames) * src.w + x], X = x + ox, Y = y + oy;
         if (!i || X < 0 || Y < 0 || X >= img.w || Y >= img.h) continue;
-        ctx.fillStyle = paint(hexOfColor(src.palette, src.colors[i] ?? { hex: '#ff00ff' }));
+        // Colours show solid while painting them; their alpha shows in the alpha view.
+        const hex = hexOfColor(src.palette, src.colors[i] ?? { hex: '#ff00ff' });
+        ctx.fillStyle = paint(alphaMode ? hex : hex.slice(0, 7));
         ctx.fillRect(f * img.w - left + X, Y, 1, 1);
       }
     };
+    if (alphaMode) { ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, vw, img.h); return lay(img, 0, 0, (hex) => grey(hex.length === 9 ? parseInt(hex.slice(7), 16) : 255), ownHidden); }
     if (flipped && v) return lay(v, dx, dy, (hex) => hex);
     // A mask shows as a tint over its sprite (the underlay), whatever colour it is painted in.
     if (sheetName === SPRITES && isMask(img.name)) { ctx.globalAlpha = 0.6; lay(img, 0, 0, () => MASK_TINT); ctx.globalAlpha = 1; }
-    // See-through hair as the game draws it: the hair over the head (frame 0) at its opacity, what hangs behind solid.
-    else if (opacityOf(img) < 1) {
-      ctx.globalAlpha = opacityOf(img); lay(img, 0, 0, (hex) => hex, new Set([...ownHidden, 1])); ctx.globalAlpha = 1;
-      lay(img, 0, 0, (hex) => hex, new Set([...ownHidden, 0]));
-    } else lay(img, 0, 0, (hex) => hex, ownHidden);
+    else lay(img, 0, 0, (hex) => hex, ownHidden);
     if (v && prefs.onion !== false) { ctx.globalAlpha = 0.5; lay(v, dx, dy, (hex) => tinted(hex, prefs.tint ?? TINT)); ctx.globalAlpha = 1; }
     // Painting what hangs behind: the body over it, and the hair over the head over that.
     if (other === 0) { underlay(); ghost(0); }
@@ -778,9 +850,7 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
       bx.fillStyle = '#ffffff66';
       for (const [x, y] of brushAt(hover)) if (inside([x, y])) bx.fillRect((x - left) * cell, y * cell, cell, cell);
     }
-    const b = sel?.of === `${sheetName}/${img.name}` ? sel : null;
-    if (!b) return;
-    for (const [color, dash] of [['#ffffff', 0], ['#000000', 4]] as const) {
+    for (const b of sel) if (b.of === keyOf(img.name)) for (const [color, dash] of [['#ffffff', 0], ['#000000', 4]] as const) {
       bx.strokeStyle = color;
       bx.lineWidth = 2;
       bx.setLineDash([4, 4]);
@@ -808,13 +878,12 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
   const set = (t: Img, p: P) => {
     for (const [x, y] of brushAt(p)) if (inside([x, y])) {
       const was = base![y * stride + x];
-      t.px[y * stride + x] = tool === 'tone' ? tonedSlot(t, was) : tint ? tintedSlot(t, was) : v;
+      t.px[y * stride + x] = alphaMode ? alphaSlot(t, was) : tool === 'tone' ? tonedSlot(t, was) : tint ? tintedSlot(t, was) : inked(t, was, v);
     }
   };
   let from: P | null = null, last: P = [0, 0], base: Uint8Array | null = null;
-  /** Dragging with the select tool: a new box, or the selected pixels by the offset they were grabbed at. */
-  let picking: { grab: P | null } | null = null;
-  const clamp = ([x, y]: P): P => [Math.max(left, Math.min(left + vw - 1, x)), Math.max(0, Math.min(img.h - 1, y))];
+  /** Dragging with the select tool: a new box from where it started on screen, or the selected pixels from the last pixel they were at. */
+  let picking: { grab: P | null; sx: number; sy: number } | null = null;
   const locked = layersOf(img).some((l) => l.on && prefs.hidden?.includes(l.id));
   if (locked) { canvas.style.cursor = 'not-allowed'; canvas.title = L('This layer is hidden, so it cannot be painted', 'Diese Ebene ist ausgeblendet und kann nicht bemalt werden'); }
   canvas.addEventListener('pointerdown', (e) => {
@@ -829,27 +898,25 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     // A hidden layer is locked: nothing is painted, filled, moved or set on it (Alt still picks a colour).
     if (locked && !e.altKey && tool !== 'settings') return;
     if (tool === 'select' && !e.altKey) {
-      const b = selOf();
       canvas.setPointerCapture(e.pointerId);
       from = p;
-      if (b && p[0] >= b.x && p[1] >= b.y && p[0] < b.x + b.w && p[1] < b.y + b.h) {
-        target = own() ?? null;
-        if (!target) return;
-        if (lifted?.img !== target) lift(target, b);
-        img = target;
-        picking = { grab: [p[0] - b.x, p[1] - b.y] };
+      if (here().some((b) => b.of === keyOf(img.name) && p[0] >= b.x && p[1] >= b.y && p[0] < b.x + b.w && p[1] < b.y + b.h)) {
+        if (!floating && !lift()) return;
+        picking = { grab: p, sx: e.clientX, sy: e.clientY };
+        redrawShown();
       } else {
-        lifted = null;
-        sel = { x: p[0], y: p[1], w: 1, h: 1, of: `${sheetName}/${imageName}` };
-        picking = { grab: null };
+        floating = null;
+        sel = [{ x: p[0], y: p[1], w: 1, h: 1, of: keyOf(img.name) }];
+        picking = { grab: null, sx: e.clientX, sy: e.clientY };
+        for (const d of ghostDraws) d();
       }
-      drawSel();
       return;
     }
     // Alt-click picks the colour under the pointer, with any tool.
     if (e.altKey) {
       const c = img.colors[img.px[p[1] * stride + p[0]]];
-      if (img.px[p[1] * stride + p[0]] && c) { ink = { ...c }; clear = false; } else clear = true;
+      if (alphaMode) alphaInk = img.px[p[1] * stride + p[0]] && c ? alphaOf(c) : 0;
+      else if (img.px[p[1] * stride + p[0]] && c) { ink = withAlpha(c, 255); clear = false; } else clear = true;
       render();
       return;
     }
@@ -858,8 +925,9 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     target = own() ?? null;
     if (!target) return;
     if (tool === 'point') { target.points[pointName] = { x: p[0] % img.w, y: p[1] }; return changed(); }
-    tint = tool === 'draw' && (e.metaKey || e.ctrlKey) && !clear;
-    if (tool === 'tone') step = darken !== e.shiftKey ? -1 : 1;
+    tint = !alphaMode && tool === 'draw' && (e.metaKey || e.ctrlKey) && !clear;
+    if (alphaMode) { /* each pixel's slot follows from its own colour (alphaSlot) */ }
+    else if (tool === 'tone') step = darken !== e.shiftKey ? -1 : 1;
     else {
       v = clear ? 0 : slotOf(edit(), ink);
       if (!clear && !v) return;
@@ -867,14 +935,14 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     if (tool === 'fill') {
       const t = target;
       for (const q of twins(p)) {
-        const was = t.px[q[1] * stride + q[0]];
+        const was = t.px[q[1] * stride + q[0]], nv = alphaMode ? alphaSlot(t, was) : inked(t, was, v);
         const f0 = Math.floor(q[0] / img.w) * img.w;
-        if (was === v) continue;
+        if (was === nv) continue;
         const todo: P[] = [q];
         while (todo.length) {
           const [x, y] = todo.pop()!;
           if (x < f0 || x >= f0 + img.w || y < 0 || y >= img.h || t.px[y * stride + x] !== was) continue;
-          t.px[y * stride + x] = v;
+          t.px[y * stride + x] = nv;
           todo.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
         }
       }
@@ -889,6 +957,8 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     redraw();
   });
   ghostDraws.add(drawSel);
+  // Seen by a drag of the select tool from any canvas; the image it shows looked up again, as lifting may have made the game's copy.
+  shownCanvases.push({ name: img.name, left, vw, h: img.h, canvas, redraw: () => { img = shownOf(sheetName)[img.name] ?? img; redraw(); drawSel(); } });
   const showGhost = (g: typeof ghostAt) => { ghostAt = g; for (const d of ghostDraws) d(); };
   canvas.addEventListener('pointerleave', () => { hover = null; showGhost(null); });
   canvas.addEventListener('pointermove', (e) => {
@@ -898,18 +968,28 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     showGhost({ at: [pt[0] - f * img.w - piv.x, pt[1] - piv.y], x: r.left + (f * img.w - left) * r.width / vw, y: r.top });
     // Stopped, the preview shows the frame under the pointer.
     if (!playing && f !== frame) { frame = f; showFigure(); }
-    if (picking && from && sel) {
-      const p = at(e);
-      if (picking.grab && lifted) {
-        Object.assign(sel, { x: p[0] - picking.grab[0], y: p[1] - picking.grab[1] });
-        lifted.img.px.set(lifted.under);
-        stamp(lifted.img, sel, lifted.px);
-        redraw();
+    if (picking && from) {
+      const p = at(e), g = picking.grab;
+      if (g && floating) {
+        // All the selected boxes move together, in every variant.
+        if (p[0] === g[0] && p[1] === g[1]) return;
+        for (const b of here()) Object.assign(b, { x: b.x + p[0] - g[0], y: b.y + p[1] - g[1] });
+        picking.grab = p;
+        relay();
+        redrawShown();
       } else {
-        const [a, c] = [clamp(from), clamp(p)];
-        Object.assign(sel, { x: Math.min(a[0], c[0]), y: Math.min(a[1], c[1]), w: Math.abs(a[0] - c[0]) + 1, h: Math.abs(a[1] - c[1]) + 1 });
+        // A box over every canvas the drag runs across, the part of it each one covers.
+        const [x0, x1, y0, y1] = [Math.min(picking.sx, e.clientX), Math.max(picking.sx, e.clientX), Math.min(picking.sy, e.clientY), Math.max(picking.sy, e.clientY)];
+        sel = shownCanvases.flatMap((v) => {
+          const r = v.canvas.getBoundingClientRect();
+          if (r.right <= x0 || r.left > x1 || r.bottom <= y0 || r.top > y1) return [];
+          const px = (cx: number, cy: number): P => [Math.max(v.left, Math.min(v.left + v.vw - 1, Math.floor((cx - r.left) / r.width * v.vw) + v.left)),
+            Math.max(0, Math.min(v.h - 1, Math.floor((cy - r.top) / r.height * v.h)))];
+          const [a, c] = [px(x0, y0), px(x1, y1)];
+          return [{ of: keyOf(v.name), x: a[0], y: a[1], w: c[0] - a[0] + 1, h: c[1] - a[1] + 1 }];
+        });
+        for (const d of ghostDraws) d();
       }
-      drawSel();
       return;
     }
     if (!from || !target || !base) return;
@@ -923,7 +1003,7 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     if (picking) {
       const moved = !!picking.grab;
       // A click without a drag lets go of the selection.
-      if (!moved && sel && sel.w === 1 && sel.h === 1 && from && at(e)[0] === from[0] && at(e)[1] === from[1]) sel = null;
+      if (!moved && sel.length === 1 && sel[0].w === 1 && sel[0].h === 1 && from && at(e)[0] === from[0] && at(e)[1] === from[1]) sel = [];
       picking = null;
       from = null;
       if (moved) { changed(); setSaved(null); } else render();
@@ -998,7 +1078,7 @@ let layer = 0;
 /** A picture of an image: a layered one's layers drawn together, behind first. */
 /** A garment set's tile: the whole garment as the standing body wears it (where it differs from the bare body), from the images as they are painted. */
 function setPicture(set: string): HTMLCanvasElement {
-  const item: Item = { name: set, slot: SET_SLOT[set], parts: { set, color: PART_KEY as PaletteKey } };
+  const item: Item = { name: set, slot: setSlot(set), parts: { set, color: PART_KEY as PaletteKey } };
   const draw = (items: Item[]) => drawBody({ ...typeLook(DEFAULT_TYPE), items }, poseAt(AUTHORED.idle, 0), 4, { face: 'neutral' }, 'idle', 0, { findCloth: (n) => shownOf(CLOTHES)[n], rig: true });
   const bare = draw([]), worn = draw([item]), px: { x: number; y: number; hex: string }[] = [];
   for (let y = 0; y < SPRITE_H; y++) for (let x = 0; x < SPRITE_W; x++) { const hex = worn.get(x, y); if (hex && hex !== bare.get(x, y)) px.push({ x, y, hex }); }
@@ -1040,6 +1120,11 @@ function pickInk(c: SheetColor | null): void {
  */
 function palette(): Node {
   const e = edit();
+  if (alphaMode) return swatchGrid(L('Alpha', 'Alpha'), ALPHAS.map((a) => ({ id: String(a), color: grey(a), words: `${Math.round(a / 2.55)}%` })), () => String(alphaInk), (id) => {
+    alphaInk = +id;
+    if (tool === 'point' || tool === 'settings' || tool === 'tone') tool = 'draw';
+    render();
+  }, 8, 7);
   const opt = (n: string): Option => ({ id: n, color: colorOfName(e.palette, n) ?? undefined, words: n });
   const CLEAR: Option = { id: 'clear', color: 'transparent', words: L('Transparent (E)', 'Transparent (E)') };
   const pick = (id: string) => pickInk(id === 'clear' ? null : { hex: colorOfName(e.palette, id) ?? '#ff00ff', name: id });
@@ -1053,13 +1138,13 @@ function stepTone(step: 1 | -1): void {
   if (c) pickInk(c);
 }
 /** A colour's name in the palette: its own first, as ramps share colours (skinB's base is wood's highlight), else by its value. */
-const paletteName = (c: SheetColor) => (c.name && colorOfName(edit().palette, c.name) ? c.name : undefined) ?? paletteNameOf(hexOfColor(edit().palette, c));
+const paletteName = (c: SheetColor) => (c.name && colorOfName(edit().palette, c.name) ? c.name : undefined) ?? paletteNameOf(hexOfColor(edit().palette, c).slice(0, 7));
 /** A colour tinted with the ink: the ink's palette triple at the colour's own tone; null unless both lie in a triple (not white, black or free). */
 function tintedBy(c: SheetColor, ink: SheetColor): SheetColor | null {
   const [a, b] = [paletteName(c), paletteName(ink)].map((n) => (n ? splitName(n) : null));
   if (!a || !b || !(TRIPLE_KEYS as readonly string[]).includes(a.key) || !(TRIPLE_KEYS as readonly string[]).includes(b.key)) return null;
   const n = toneName(b.key, a.tone), hex = colorOfName(edit().palette, n);
-  return hex ? { hex, name: n } : null;
+  return hex ? withAlpha({ hex, name: n }, alphaOf(c)) : null;
 }
 /** A colour one tone lighter (1) or darker (-1) in its palette triple; itself at the triple's end; null for colours without one (white, black, free colours). */
 function toned(c: SheetColor, step: 1 | -1): SheetColor | null {
@@ -1068,13 +1153,16 @@ function toned(c: SheetColor, step: 1 | -1): SheetColor | null {
   const { key, tone } = splitName(name);
   const n = toneName(key, TONES[Math.max(0, Math.min(2, TONES.indexOf(tone) - step))]);
   const hex = colorOfName(edit().palette, n);
-  return hex ? { hex, name: n } : null;
+  return hex ? withAlpha({ hex, name: n }, alphaOf(c)) : null;
 }
 
 let playing = true;
 /** Where the pointer is over a pane, from its frame's pivot, and that frame's place on screen: marked in the frames of its row and column (they line up). */
 let ghostAt: { at: P; x: number; y: number } | null = null;
 const ghostDraws = new Set<() => void>();
+/** The canvases painted on now, each with the image and frames it shows: where a drag across them selects. */
+const shownCanvases: { name: string; left: number; vw: number; h: number; canvas: HTMLCanvasElement; redraw: () => void }[] = [];
+const redrawShown = () => { for (const v of shownCanvases) v.redraw(); };
 /** The preview's frame, kept across images so a view opened from the row shows the same frame. */
 let frame = 0;
 /** Under the canvas of a body part: its five views on the puppet, at the preview's frame; a click on a view opens its image. */
@@ -1095,8 +1183,8 @@ function variants(name: string, names: string[]): Map<number, string[]> {
 function partWhere(name: string, all: Map<number, string[]>, test: (v: string) => boolean): number | undefined {
   return [...all].find(([at, names]) => [name.split('-')[at], ...names.map((n) => n.split('-')[at])].every(test))?.[0];
 }
-/** A drawn view's number, or a face's view (`eyes-front-round`), which faces are painted in. */
-function isView(v: string): boolean { return ['0', '3', '4', '6', '7'].includes(v) || (FACE_VIEWS as readonly string[]).includes(v); }
+/** A drawn view's number, the last part of every image painted per view (`eyes-round-4`). */
+function isView(v: string): boolean { return ['0', '3', '4', '6', '7'].includes(v); }
 function isClip(v: string): boolean { return Object.keys(AUTHORED).some((k) => k.toLowerCase() === v); }
 /**
  * The image the library lists for an image: the first of those that differ from it only in their direction or clip, so a
@@ -1106,11 +1194,44 @@ function listedAs(name: string, names: string[]): string {
   // A cloth part: its set's first image, so a garment shows once.
   const set = partOf(name)?.set;
   if (set) return names.filter((n) => partOf(n)?.set === set).sort()[0] ?? name;
-  const all = variants(name, names), own = name.split('-');
-  const loose = [partWhere(name, all, isView), partWhere(name, all, isClip)].filter((i) => i !== undefined);
+  const own = name.split('-'), loose = looseParts(name, names);
   const same = (n: string) => n.split('-').length === own.length && n.split('-').every((p, i) => loose.includes(i) || p === own[i]);
   return names.filter(same).sort()[0] ?? name;
 }
+/** The parts of an image's name that vary within its sprite, its direction and clip, by index. */
+function looseParts(name: string, names: string[]): number[] {
+  const all = variants(name, names);
+  return [partWhere(name, all, isView), partWhere(name, all, isClip)].filter((i) => i !== undefined).sort((a, b) => a - b);
+}
+/**
+ * The sprite an image belongs to, which the library shows as one tile and which is renamed, copied, made and deleted as one: its
+ * name without the parts that vary (`glasses-classic` for `glasses-classic-4`), those last in every name, and its images.
+ */
+function spriteOf(name: string): { base: string; ends: string[]; members: string[] } {
+  const names = Object.keys(shownOf(sheetName)), parts = name.split('-');
+  // A cloth set (`top-hoodie`): all its parts, on every body piece and view.
+  const set = sheetName === CLOTHES ? partOf(name)?.set : undefined;
+  if (set) {
+    const members = names.filter((n) => partOf(n)?.set === set).sort();
+    return { base: set, ends: members.map((n) => n.slice(set.length + 1)), members };
+  }
+  const k = looseParts(name, names).length;
+  if (!k || looseParts(name, names).some((i) => i < parts.length - k)) return { base: name, ends: [''], members: [name] };
+  const base = parts.slice(0, -k).join('-'), at = listedAs(name, names);
+  const members = names.filter((n) => n.split('-').length === parts.length && n.startsWith(`${base}-`) && !isMask(n) && listedAs(n, names) === at).sort();
+  return { base, ends: members.map((n) => n.split('-').slice(-k).join('-')), members };
+}
+/** A sprite's image names under another base. */
+const namesUnder = (base: string, ends: string[]) => ends.map((e) => (e ? `${base}-${e}` : base));
+/** A base for a new sprite like `base` that none of its images' names are taken under: `base`, else `base-2`, `base-3`, … */
+function freeBase(base: string, ends: string[]): string {
+  // A cloth set's name is its slot and one word, so its number joins the word (`top-hoodie2`).
+  const sep = sheetName === CLOTHES && partOf(namesUnder(base, ends)[0]) ? '' : '-';
+  let n = 1, b = base;
+  while (namesUnder(b, ends).some((m) => shownOf(sheetName)[m])) b = `${base}${sep}${++n}`;
+  return b;
+}
+
 /** The variant compared with: the open image's name with the chosen part swapped (so it follows from view to view), if the sheet has it. */
 function variantOf(img: Img): Img | undefined {
   const c = prefs.compare, own = img.name.split('-');
@@ -1170,7 +1291,7 @@ function figureControls(): Node[] {
       // The trim, painted in its own colour (garments.ts ACCENT_KEY), shown in it by default so it stands out.
       choice(L('Accent colour', 'Akzentfarbe'), [ACCENT_KEY as PaletteKey, ...CLOTH_KEYS.filter((k) => k !== ACCENT_KEY)].map((k) => ({ id: k, color: PALETTE[k].base })), () => o.accent ?? ACCENT_KEY, (k) => setFigure({ accent: k as PaletteKey }), 'colors'),
       ...(() => {
-        const slot = SET_SLOT[partOf(imageName)!.set], top = slot === 'top';
+        const slot = setSlot(partOf(imageName)!.set), top = slot === 'top';
         const words = top ? L('Sleeves', 'Ärmel') : slot === 'shoes' ? L('Height', 'Höhe') : L('Length', 'Länge');
         const lengths = slot === 'shoes' ? [{ id: '0', words: L('Shoe', 'Schuh') }, { id: String(BOOT_ANKLE), words: L('Ankle', 'Knöchel') }, { id: '1', words: L('Knee', 'Knie') }] : top ? [{ id: '0', words: L('None', 'Keine') }, { id: String(SLEEVE_SHORT), words: L('Short', 'Kurz') }, { id: '1', words: L('Long', 'Lang') }]
           : [{ id: '0.3', words: L('Short', 'Kurz') }, { id: '0.6', words: L('Medium', 'Mittel') }, { id: '1', words: L('Long', 'Lang') }];
@@ -1336,16 +1457,26 @@ function tiled(img: Img): Node {
 
 // ---- the inspector ----
 
+/** The kinds a sheet's images are, by their name's first part, which the game reads them by (base.ts faces, hair-sheet.ts, wear-sheet.ts). */
+const KINDS: Record<string, string[]> = { faces: ['eyes', 'brows', 'mouths', 'glasses'], hair: ['hair', 'beard'], wear: ['sprite'], [CLOTHES]: ['top', 'bottom', 'shoes'] };
+/** Renames the open image's sprite: all its views and clips, each keeping its own end (`glasses-round-4` for `glasses-classic-4`). */
 function rename(to: string) {
   to = to.trim().toLowerCase();
   const img = current();
-  if (!img || to === img.name || owner()) return;
-  if (!NAME.test(to) || shownOf(sheetName)[to]) return void (toast(L('Names are lower case letters, digits, “-” and “.”, and unique in their sheet', 'Namen sind Kleinbuchstaben, Ziffern, „-“ und „.“, eindeutig im Blatt')), render());
-  const mine = own()!;
-  delete edit().images[img.name];
-  mine.name = to;
-  edit().images[to] = mine;
-  imageName = to;
+  if (!img || owner()) return;
+  // A name without its kind keeps the image's (`sunglasses` stays glasses: `glasses-sunglasses`), or the game no longer finds it.
+  const kinds = KINDS[sheetName], kind = img.name.split('-')[0];
+  if (kinds?.includes(kind) && !kinds.includes(to.split('-')[0])) to = `${kind}-${to}`;
+  const { base, ends, members } = spriteOf(img.name), targets = namesUnder(to, ends);
+  if (to === base) return;
+  // A cloth set stays its slot and one word (garments.ts partOf).
+  if (sheetName === CLOTHES && partOf(img.name) && to.split('-').length !== 2) return void (toast(L('A cloth set is named by its slot and one word: top-jacket', 'Ein Kleidungsset heißt nach seinem Platz und einem Wort: top-jacke')), render());
+  if (!targets.every((t) => NAME.test(t) && (!shownOf(sheetName)[t] || members.includes(t)))) return void (toast(L('Names are lower case letters, digits, “-” and “.”, and unique in their sheet', 'Namen sind Kleinbuchstaben, Ziffern, „-“ und „.“, eindeutig im Blatt')), render());
+  // The open image's place first: renaming below changes the images themselves (`own` gives the sheet's own image).
+  const open = members.indexOf(img.name), mine = members.map((m) => own(shownOf(sheetName)[m])!);
+  for (const m of members) delete edit().images[m];
+  mine.forEach((i, k) => { i.name = targets[k]; edit().images[targets[k]] = i; });
+  imageName = targets[open];
   changed();
 }
 /** Changes an image's frame size or frame count, keeping each frame's pixels where they were (top left). */
@@ -1358,7 +1489,7 @@ function reshape(w: number, hh: number, frames: number) {
     for (let y = 0; y < Math.min(hh, img.h); y++) for (let x = 0; x < Math.min(w, img.w); x++) px[y * w * frames + f * w + x] = img.px[y * img.w * img.frames + src * img.w + x];
   }
   Object.assign(img, { w, h: hh, frames, px });
-  sel = lifted = null;
+  unselect();
   changed();
 }
 const usedSlots = (e: Edit) => new Set(Object.values(e.images).flatMap((i) => [...new Set(i.px)]));
@@ -1384,12 +1515,12 @@ function toolOptions(img: Img): Node[] {
     ];
   }
   if (tool === 'select') {
-    const b = selOf();
+    const ps = here(), b = ps.find((p) => p.of === keyOf(imageName)) ?? ps[0];
     // Each a button of its own, greyed while it cannot act: most need a box, Paste something copied.
     const act = (words: [string, string], tip: [string, string], icon: string, run: () => void, off = !b) =>
       Object.assign(pixelButton(L(...tip), { icon, words: L(...words) }, run), { disabled: off });
     return [
-      field({ words: L('Box', 'Feld') }, words(b ? `${b.x}, ${b.y}  ${b.w}×${b.h}` : '—')),
+      field({ words: L('Box', 'Feld') }, words(b ? `${b.x}, ${b.y}  ${b.w}×${b.h}${ps.length > 1 ? `  (${ps.length})` : ''}` : '—')),
       h('div', { class: 'urow', style: 'flex-wrap: wrap' },
         act(['Copy', 'Kopieren'], ['Copy (⌘C)', 'Kopieren (⌘C)'], 'copy', () => { copySel(); toClipboard(); }),
         act(['Cut', 'Ausschneiden'], ['Cut (⌘X)', 'Ausschneiden (⌘X)'], 'scissors', () => { copySel(); toClipboard(); fillSel(0); }),
@@ -1399,7 +1530,7 @@ function toolOptions(img: Img): Node[] {
         act(['Flip', 'Spiegeln'], ['Flip left to right', 'Links und rechts tauschen'], 'flip', () => flipSel(true)),
         act(['Flip', 'Spiegeln'], ['Flip top to bottom', 'Oben und unten tauschen'], 'flipv', () => flipSel(false)),
         act(['Let go', 'Loslassen'], ['Let go (Esc)', 'Loslassen (Esc)'], 'close', deselect)),
-      h('p', { class: 'opts__tip' }, L('Drag a box, then drag inside it to move its pixels. A paste lands at the box, across images too.', 'Ein Feld aufziehen, dann darin ziehen, um seine Pixel zu verschieben. Eingefügt wird am Feld, auch in anderen Bildern.')),
+      h('p', { class: 'opts__tip' }, L('Drag a box, across views too, then drag inside it to move its pixels. A paste lands at the box, across images too; views copied together go into the same views.', 'Ein Feld aufziehen, auch über mehrere Ansichten, dann darin ziehen, um seine Pixel zu verschieben. Eingefügt wird am Feld, auch in anderen Bildern; zusammen kopierte Ansichten in dieselben Ansichten.')),
     ];
   }
   return [
@@ -1414,10 +1545,6 @@ function toolOptions(img: Img): Node[] {
   ];
 }
 
-/** A hairstyle's or beard's view 0 image, which keeps what all its views share (its name, its opacity). */
-const firstView = (img: Img) => shownOf(sheetName)[img.name.replace(/-\d$/, '-0')] ?? img;
-/** How opaque the game draws an image: a hairstyle or beard by its `opacity` (hair-sheet.ts), the rest solid. */
-const opacityOf = (img: Img) => { const o = sheetName === 'hair' && firstView(img).data.opacity; return typeof o === 'number' ? o : 1; };
 
 /** The Settings tool: the image's sheet, size, frames, speed, whether it glows, the sheet's unused colours, and its data. */
 function settingsOptions(img: Img): Node[] {
@@ -1448,13 +1575,6 @@ function settingsOptions(img: Img): Node[] {
       else delete data.skirt;
       changed();
     }))]),
-    // A hairstyle or beard drawn see-through (data `opacity`, hair-sheet.ts), kept on its view 0 image as its name is.
-    ...(sheetName !== 'hair' ? [] : [field({ words: L('Opacity', 'Deckkraft') }, numberField({ words: '%' }, Math.round(opacityOf(img) * 100), (v) => {
-      const data = own(firstView(img))!.data;
-      if (v < 100) data.opacity = v / 100;
-      else delete data.opacity;
-      changed();
-    }, { min: 0, max: 100, width: 34 }))]),
   ];
   const unused = e.colors.map((_, i) => i).filter((i) => i && !usedSlots(e).has(i));
   if (unused.length) rows.push(pixelButton(L(`Remove ${unused.length} unused colours`, `${unused.length} ungenutzte Farben entfernen`), { icon: 'trash', words: L('Unused', 'Ungenutzte') }, () => {
@@ -1466,7 +1586,7 @@ function settingsOptions(img: Img): Node[] {
   }));
   if (img.from !== 'game') rows.push(h('p', { class: 'opts__tip' }, L('Painting makes the game’s own copy of this engine image.', 'Malen legt eine eigene Kopie dieses Engine-Bildes im Spiel an.')));
   if (mine) rows.push(h('p', { class: 'opts__tip' }, L(`${word(mine)} names this image and keeps its frames; paint it here.`, `${word(mine)} benennt dieses Bild und bestimmt seine Bilder; hier wird es gemalt.`)));
-  const data = Object.entries(img.data).filter(([k]) => k !== 'glow' && k !== 'skirt' && k !== 'opacity').map(([k, v]) => typeof v === 'string' || typeof v === 'number'
+  const data = Object.entries(img.data).filter(([k]) => k !== 'glow' && k !== 'skirt').map(([k, v]) => typeof v === 'string' || typeof v === 'number'
     ? textField(k, String(v), () => {}, { done: (s) => { own()!.data[k] = typeof v === 'number' && s.trim() !== '' && !isNaN(+s) ? +s : s; changed(); }, width: 80 })
     : field({ words: k }, words(JSON.stringify(v))));
   if (data.length) rows.push(h('span', { class: 'opts__label' }, L('Data', 'Daten')), ...data);
@@ -1479,8 +1599,6 @@ function renderInspector(img: Img): void {
   inspector.replaceChildren(h('div', { class: 'opts__head', title: `${L(en, de)} (${key})` }, iconPicture(icon), label(caps(L(en, de)), C.ink, S)), ...toolOptions(img));
 }
 /** The facings' names, by facing number, for the tags over the paint areas. */
-/** A face's views' names, for the tags over the paint areas. */
-const FACE_VIEW_WORDS: Record<string, [string, string]> = { diagonal: ['Diagonal', 'Schräg'], front: ['Front', 'Vorne'], side: ['Side', 'Seite'] };
 const VIEW_WORDS: [string, string][] = [['Front right', 'Vorne rechts'], ['Front left', 'Vorne links'], ['Back left', 'Hinten links'], ['Back right', 'Hinten rechts'], ['Front', 'Vorne'], ['Left', 'Links'], ['Back', 'Hinten'], ['Right', 'Rechts']];
 /** A layer's name in the layers list. */
 const LAYER_WORDS: Record<string, [string, string]> = { head: ['Head', 'Kopf'], hand: ['Hand', 'Hand'], foot: ['Foot', 'Fuß'], boot: ['Shaft', 'Schaft'], torso: ['Torso', 'Rumpf'], upperArm: ['Upper arm', 'Oberarm'], forearm: ['Forearm', 'Unterarm'], waist: ['Waist', 'Bund'], thigh: ['Thigh', 'Oberschenkel'], shin: ['Shin', 'Unterschenkel'], front: ['Front', 'Vorne'], behind: ['Behind', 'Hinten'] };
@@ -1492,7 +1610,7 @@ const LAYER_TITLES: Record<string, [string, string]> = { front: ['Over the head'
  */
 function layersOf(img: Img): { id: string; img: Img; frame: number; on: boolean }[] {
   const part = sheetName === CLOTHES ? partOf(img.name) : null;
-  if (part) return partsFrontFirst(PART_SETS[part.set], figureOptions().type, Number(img.name.slice(-1)) as Facing).map((id) => ({ id, img: shownOf(sheetName)[partSibling(img.name, id, prefs.figure?.type?.frame ?? 'm')!], frame: 0, on: id === part.part })).filter((l) => l.img);
+  if (part) return partsFrontFirst(setParts(part.set), figureOptions().type, Number(img.name.slice(-1)) as Facing).map((id) => ({ id, img: shownOf(sheetName)[partSibling(img.name, id, prefs.figure?.type?.frame ?? 'm')!], frame: 0, on: id === part.part })).filter((l) => l.img);
   // A skeleton's pieces (`thigh-skeleton-4`): each its own image, in the view open.
   const bone = sheetName === SPRITES ? img.name.match(/^([a-zA-Z]+)-skeleton-(\d)$/) : null;
   if (bone) return partsFrontFirst(SKELETON_PIECES, { ...figureOptions().type, build: SKELETON }, Number(bone[2]) as Facing).map((id) => ({ id, img: shownOf(sheetName)[`${id}-skeleton-${bone[2]}`], frame: 0, on: id === bone[1] })).filter((l) => l.img);
@@ -1683,7 +1801,7 @@ function render(): void {
   const piece = pieceFor(sheetName, imageName);
   if (piece) { imageName = prefs.image = piece; keepPrefs(); }
   // The selection belongs to the Select tool: another tool lets go of it.
-  if (tool !== 'select') sel = lifted = null;
+  if (tool !== 'select') unselect();
   renderBar();
   // The library is drawn while it shows, and again when its tab opens.
   if ((prefs.side ?? 'assets') === 'assets') list.redraw();
@@ -1699,6 +1817,7 @@ function render(): void {
   renderInspector(img);
   renderCanvas = () => {
     ghostDraws.clear();
+    shownCanvases.length = 0;
     // In rows (directions) each row holds every clip of that direction, idle first.
     const rows = byRows(), groups = rows ? besides(current()!).map(withClips) : [besides(current()!)], lined = lineUp(groups.flat());
     let k = 0;
@@ -1710,10 +1829,8 @@ function render(): void {
     // Variants are one size with their pivots in one place (lineUp), so a guide line runs straight through them all.
     // Directions of one image (`thigh-slim-0` … `-7`) are tagged by the view they show, others by name.
     const stem = (n: string) => n.replace(/-[0-7]$/, ''), byView = all.every((i) => /-[0-7]$/.test(i.name) && stem(i.name) === stem(all[0].name));
-    // A face's views (`eyes-front-round`) by the view's name.
-    const faceView = (i: Img) => (sheetName === 'faces' ? FACE_VIEW_WORDS[i.name.split('-')[1]] : undefined);
-    const byFace = all.every(faceView) && new Set(all.map((i) => i.name.split('-')[1])).size === all.length;
-    const tagOf = (i: Img) => (byView ? L(...VIEW_WORDS[Number(i.name.slice(-1))]) : byFace ? L(...faceView(i)!) : i.name);
+    const byFace = sheetName === 'faces' && byView;
+    const tagOf = (i: Img) => (byView ? L(...VIEW_WORDS[Number(i.name.slice(-1))]) : i.name);
     // A face's views by direction: a grid of the views across and the states (its frames) down, a frame per cell, the views tagged
     // over the first row and the states named at the left.
     const states = rows && byFace ? frameNames(open) : null;
@@ -1743,6 +1860,7 @@ function render(): void {
   preview(img);
   viewSlot.replaceChildren(viewTools(
     toggle(L('Grid', 'Raster'), { icon: 'grid' }, prefs.grid !== false, (on) => { prefs.grid = on; keepPrefs(); render(); }),
+    toggle(L('Paint the alpha channel, in greys', 'Den Alphakanal malen, in Grautönen'), { icon: 'alpha' }, alphaMode, (on) => { alphaMode = on; render(); }),
     hasFigure && toggle(L('Preview on the character', 'Vorschau an der Figur'), { icon: 'person' }, prefs.figureWin !== false, (on) => { prefs.figureWin = on; keepPrefs(); render(); }),
     toggle(L('Mark the pointer\'s spot in its row and column', 'Die Stelle des Zeigers in Zeile und Spalte markieren'), { icon: 'pointer' }, prefs.ghost !== false, (on) => { prefs.ghost = on; keepPrefs(); render(); }),
     toggle(L('Preview repeated, as a texture', 'Vorschau wiederholt, als Textur'), { icon: 'wall' }, !!prefs.tiled, (on) => { prefs.tiled = on; keepPrefs(); render(); }),
@@ -1750,7 +1868,7 @@ function render(): void {
       (on) => { imageName = prefs.image = maskTwin(img.name, on); keepPrefs(); render(); }),
     besideTools(img),
     !FIXED.has(sheetName) && opener(L('Empty room round the image to paint into', 'Leerer Rand um das Bild zum Hineinmalen'), { icon: 'trim' }, () =>
-      numberField({ words: L('Room', 'Rand') }, roomOf(), (v) => { prefs.room = v; keepPrefs(); sel = lifted = null; makeRoom(); render(); }, { min: 0, max: 8, width: 34 })),
+      numberField({ words: L('Room', 'Rand') }, roomOf(), (v) => { prefs.room = v; keepPrefs(); unselect(); makeRoom(); render(); }, { min: 0, max: 8, width: 34 })),
     compareTools(img),
     !!bonesOf(sheetName, img) && toggle(L("The limb's joints and bones", 'Gelenke und Knochen der Gliedmaße'), { icon: 'body' }, prefs.bones !== false, (on) => { prefs.bones = on; keepPrefs(); render(); }),
   ));
@@ -1759,8 +1877,8 @@ addEventListener('keyup', (e) => { if (e.key === '\\' && flipped) { flipped = fa
 // Cmd/Ctrl+C, X, V as the browser's clipboard events (the keys are left to it): they carry the system clipboard, and an app's
 // Edit menu (Electron, the Claude app's browser) sends them too.
 const typing = (e: Event) => !!(e.target as HTMLElement).closest?.('input, textarea');
-addEventListener('copy', (e) => { if (!typing(e) && selOf()) { e.preventDefault(); copySel(); e.clipboardData?.setData('text/plain', clipText()); } });
-addEventListener('cut', (e) => { if (!typing(e) && selOf()) { e.preventDefault(); copySel(); e.clipboardData?.setData('text/plain', clipText()); fillSel(0); } });
+addEventListener('copy', (e) => { if (!typing(e) && here().length) { e.preventDefault(); copySel(); e.clipboardData?.setData('text/plain', clipText()); } });
+addEventListener('cut', (e) => { if (!typing(e) && here().length) { e.preventDefault(); copySel(); e.clipboardData?.setData('text/plain', clipText()); fillSel(0); } });
 addEventListener('paste', (e) => {
   if (typing(e)) return;
   clip = fromText(e.clipboardData?.getData('text/plain') ?? '');
@@ -1776,8 +1894,8 @@ addEventListener('keydown', (e) => {
   if (e.key === '\\') { if (!flipped && current() && variantOf(current()!)) { flipped = true; renderCanvas(); } return; }
   const k = e.key.toLowerCase();
   if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); (e.shiftKey ? undo.redo : undo.undo)(); return; }
-  if (selOf() && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); fillSel(0); return; }
-  if (selOf() && e.key === 'Escape') { deselect(); return; }
+  if (here().length && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); fillSel(0); return; }
+  if (here().length && e.key === 'Escape') { deselect(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const t = TOOL_LIST.find(([, , , , key]) => key.toLowerCase() === k);
   if (t) { tool = t[0]; render(); }

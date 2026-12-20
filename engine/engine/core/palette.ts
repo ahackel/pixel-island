@@ -135,6 +135,8 @@ export interface Cell {
   light?: boolean;
   /** Drawn see-through over what is already there, at this strength from 0 to 1: stubble. */
   mix?: number;
+  /** What a see-through cell lies over, where that is in the same stamp (an eye under a lens); else what is already drawn. */
+  under?: Cell;
   /** Warmed a little towards the blush colour: ears and nose. */
   flush?: boolean;
 }

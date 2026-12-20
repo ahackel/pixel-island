@@ -103,7 +103,8 @@ export function cutCloth(img: Img, owners: Owners, near: { arm: 'L' | 'R'; leg: 
 // ---- shared cloth parts ----
 // A garment can instead be made of a set of parts (Item.parts, `length` how far down the legs they reach): each part painted once
 // per body piece in neutral grey (`PART_KEY`), as an image `<set>-<part>-<the body piece image's type and view>`
-// (`trousers-thigh-slim-4`, `trousers-waist-slim-f-4`) where it lies on that piece standing, and drawn in the garment's colour.
+// (`bottom-trousers-thigh-slim-4`, `bottom-trousers-waist-slim-f-4`). A set's name is its slot, then one word (`top-hoodie`):
+// the slot says what it is, and which parts it has where it lies on that piece standing, and drawn in the garment's colour.
 // They are pasted onto the body piece before the rig lays it, so they move as it does.
 
 /** The colour parts are painted in, swapped for the garment's. */
@@ -124,12 +125,14 @@ export const clothKey = (hex: string): PaletteKey | undefined => PALETTE_KEYS[pa
 const PALETTE_KEYS = Object.keys(PALETTE) as PaletteKey[];
 /** The body piece each part is painted on. */
 export const PART_ON: Record<string, string> = { waist: 'torso', thigh: 'thigh', shin: 'shin', torso: 'torso', upperArm: 'upperArm', forearm: 'forearm', foot: 'foot', boot: 'shin' };
-/** A set's parts, front first as the rig draws them (the torso over the legs, a shin over its thigh). */
-export const PART_SETS: Record<string, string[]> = { trousers: ['waist', 'shin', 'thigh'], top: ['torso', 'forearm', 'upperArm'], shirt: ['torso', 'forearm', 'upperArm'], sweater: ['torso', 'forearm', 'upperArm'], hoodie: ['torso', 'forearm', 'upperArm'], shoes: ['foot', 'boot'] };
-/** The slot a set is worn in. */
-export const SET_SLOT: Record<string, 'top' | 'bottom' | 'shoes'> = { trousers: 'bottom', top: 'top', shirt: 'top', sweater: 'top', hoodie: 'top', shoes: 'shoes' };
-/** The limb a set's `length` runs down, upper part first: trouser legs, sleeves. */
-const LENGTH_PARTS: Record<string, [string, string]> = { trousers: ['thigh', 'shin'], top: ['upperArm', 'forearm'], shirt: ['upperArm', 'forearm'], sweater: ['upperArm', 'forearm'], hoodie: ['upperArm', 'forearm'] };
+/** Each slot's parts, front first as the rig draws them (the torso over the legs, a shin over its thigh). */
+const SLOT_PARTS: Record<string, string[]> = { bottom: ['waist', 'shin', 'thigh'], top: ['torso', 'forearm', 'upperArm'], shoes: ['foot', 'boot'] };
+/** The slot a set is worn in: its name's first part (`top-hoodie`). */
+export const setSlot = (set: string) => set.split('-')[0] as 'top' | 'bottom' | 'shoes';
+/** A set's parts, front first (`SLOT_PARTS`); none for a name that is no set. */
+export const setParts = (set: string): string[] => SLOT_PARTS[setSlot(set)] ?? [];
+/** The limb a set's `length` runs down, upper part first, by its slot: trouser legs, sleeves. */
+const LENGTH_PARTS: Record<string, [string, string]> = { bottom: ['thigh', 'shin'], top: ['upperArm', 'forearm'] };
 /** A t-shirt's sleeve length: half the upper arm. */
 export const SLEEVE_SHORT = 0.4;
 /** An ankle boot's height: part of the shin. */
@@ -138,13 +141,13 @@ export const BOOT_ANKLE = 0.4;
 export const partName = (set: string, part: string, body: string) => `${set}-${part}-${body.slice(body.indexOf('-') + 1)}`;
 /** A part's image's set, part and the body piece image it lies on; null for any other image. */
 export function partOf(name: string): { set: string; part: string; body: string } | null {
-  const [set, part, ...rest] = name.split('-');
-  return PART_SETS[set]?.includes(part) && rest.length ? { set, part, body: [PART_ON[part], ...rest].join('-') } : null;
+  const [slot, word, part, ...rest] = name.split('-');
+  return SLOT_PARTS[slot]?.includes(part) && rest.length ? { set: `${slot}-${word}`, part, body: [PART_ON[part], ...rest].join('-') } : null;
 }
-/** Another part of a part's set in the same build and view (`trousers-thigh-slim-4` → `trousers-waist-slim-m-4`), a torso part's in `frame`. */
+/** Another part of a part's set in the same build and view (`bottom-trousers-thigh-slim-4` → `bottom-trousers-waist-slim-m-4`), a torso part's in `frame`. */
 export function partSibling(name: string, part: string, frame: 'm' | 'f' = 'm'): string | undefined {
-  const m = partOf(name)?.body.match(/^[a-zA-Z]+-([a-z]+)(?:-[mf])?-(\d)$/);
-  return m ? `${name.split('-')[0]}-${part}-${m[1]}${PART_ON[part] === 'torso' ? `-${frame}` : ''}-${m[2]}` : undefined;
+  const p = partOf(name), m = p?.body.match(/^[a-zA-Z]+-([a-z]+)(?:-[mf])?-(\d)$/);
+  return p && m ? `${p.set}-${part}-${m[1]}${PART_ON[part] === 'torso' ? `-${frame}` : ''}-${m[2]}` : undefined;
 }
 
 /**
@@ -152,7 +155,7 @@ export function partSibling(name: string, part: string, frame: 'm' | 'f' = 'm'):
  * of the lower, a shin's, standing): one row for both, so the hem runs straight across where the pieces overlap. Infinity for whole.
  */
 function hemAt(set: string, id: string, body: string, length = 1, findCloth: (name: string) => Img | undefined): number {
-  const limb = LENGTH_PARTS[set];
+  const limb = LENGTH_PARTS[setSlot(set)];
   if (length >= 1 || !limb?.includes(id)) return Infinity;
   const [thigh, shin] = limb.map((p) => findCloth(partName(set, p, body)));
   const tb = thigh && paintedBox(thigh), sb = shin && paintedBox(shin);
@@ -251,7 +254,7 @@ const dressedCache = new WeakMap<Img, Map<string, { parts: Img[]; img: Img }>>()
 export function dressedImg(base: Img | undefined, body: string, items: { parts?: { set: string; color: string; accent?: string; length?: number } }[], findCloth: (name: string) => Img | undefined): Img | undefined {
   if (!base) return base;
   const piece = body.split('-')[0];
-  const found = items.flatMap(({ parts: p }) => (p ? PART_SETS[p.set] ?? [] : []).filter((id) => PART_ON[id] === piece)
+  const found = items.flatMap(({ parts: p }) => (p ? setParts(p.set) : []).filter((id) => PART_ON[id] === piece)
     .map((id) => ({ img: findCloth(partName(p!.set, id, body)), color: p!.color, accent: p!.accent ?? p!.color, cut: hemAt(p!.set, id, body, p!.length, findCloth), from: shaftFrom(p!.set, id, body, p!.length, findCloth) })))
     .filter((o): o is { img: Img; color: string; accent: string; cut: number; from: number } => !!o.img);
   if (!found.length) return base;

@@ -28,6 +28,10 @@ export interface Point { x: number; y: number }
 
 /** One palette slot of a sheet: the colour it shows today, and its name when it is a named colour. */
 export interface SheetColor { hex: string; name?: string }
+/** A slot's alpha, 0–255: its hex's last two digits where it is `#rrggbbaa`, else opaque. A named colour keeps its alpha there too. */
+export const alphaOf = (c: SheetColor): number => (c.hex.length === 9 ? parseInt(c.hex.slice(7), 16) : 255);
+/** A colour at another alpha. */
+export const withAlpha = (c: SheetColor, a: number): SheetColor => ({ ...c, hex: c.hex.slice(0, 7) + (a < 255 ? a.toString(16).padStart(2, '0') : '') });
 
 /** One image: its frames side by side as one strip (`w * frames` by `h`), each pixel an index into `colors` (0 empty). */
 export interface Img {
@@ -107,7 +111,8 @@ export function swapped(name: string, swap?: Record<string, string>): string {
 
 /** The colour a slot shows: its named colour today (after the swap), else its stored hex. */
 export function hexOfColor(palette: PaletteId, c: SheetColor, swap?: Record<string, string>): string {
-  return (c.name && colorOfName(palette, swapped(c.name, swap))) || c.hex;
+  const named = c.name && colorOfName(palette, swapped(c.name, swap));
+  return named ? named + c.hex.slice(7) : c.hex;
 }
 
 /** A game palette name as a paint cell, or null when it is no master palette entry. */
@@ -279,7 +284,7 @@ export const indexAt = (img: Img, frame: number, x: number, y: number): number =
 /** A sheet ready to write: its PNG's pixels and colours, and its atlas. */
 export interface Packed { w: number; h: number; pixels: Uint8Array; colors: string[]; atlas: Atlas }
 
-const key = (c: SheetColor) => (c.name ? 'n:' + c.name : 'h:' + c.hex.toLowerCase());
+const key = (c: SheetColor) => (c.name ? 'n:' + c.name + c.hex.slice(7).toLowerCase() : 'h:' + c.hex.toLowerCase());
 
 /**
  * Packs images into one sheet: one palette for them all (slot 0 empty, then the colours used, named ones first, in first

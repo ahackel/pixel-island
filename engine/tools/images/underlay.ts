@@ -2,12 +2,12 @@
 // items the bare body standing, front and back; for faces the head of the view; for props and walls the rule-drawn picture
 // they were frozen from (and a wall's foot and height); for parts the layer as the rules made it.
 import { footOf, framed, picture, type Img, type Rect } from '../../engine/core/images.ts';
-import { BODY_WINDOW, drawCharacter, FACING_VIEWS, HEAD_FRAME, SPRITE_H, SPRITE_W, type Facing, type Item, type Look } from '../../engine/core/puppet.ts';
+import { BODY_WINDOW, drawCharacter, FACING_VIEWS, HEAD_FRAME, HEAD_STAMP, SPRITE_H, SPRITE_W, type Facing, type Item, type Look } from '../../engine/core/puppet.ts';
 
 import { bakedAt, DEFAULT_TYPE, drawBody, rigBodies, SKELETON, upright, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType, type Limb } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, poseAt, STAND } from '../../engine/core/poses.ts';
-import { baseLook, beardFor, BROW_STATES, DEFAULT_FACE, EYE_STATES, FACE_REGIONS, facesFor, HEAD_SHAPES, headItemFor, headRows, MOODS, setFaceImages, viewsFor, wear, type FaceOptions, type FaceView, type HeadShape, type Mood } from '../../engine/character/base.ts';
-import { hexOf, PALETTE, type PaletteKey } from '../../engine/core/palette.ts';
+import { baseLook, beardFor, BROW_STATES, DEFAULT_FACE, EYE_STATES, FACE_REGIONS, FACE_VIEW_DRAWN, FACE_VIEWS, facesFor, HEAD_SHAPES, headItemFor, MOODS, setFaceImages, viewsFor, wear, type FaceOptions, type HeadShape, type Mood } from '../../engine/character/base.ts';
+import { hexOf, type PaletteKey } from '../../engine/core/palette.ts';
 import { artImages } from '../../engine/core/content.ts';
 import { freeze, gridsOf, type Art, type Grid } from '../../engine/core/stamp.ts';
 import { generatedViews, propKind, PROPS_FILE } from '../../engine/world/prop.ts';
@@ -15,7 +15,7 @@ import { edgeKindOf, wallKinds, WALLS_FILE } from '../../engine/world/building/w
 import { freezeWall } from '../../engine/world/building/pieces/painted-wall.ts';
 import { LEVEL_PX } from '../../engine/world/terrain.ts';
 import { CATALOG, entryById } from '../../engine/character/catalog.ts';
-import { ACCENT_KEY, CLOTHES, clothName, PART_KEY, PART_SETS, partOf, partSibling, SET_SLOT } from '../../engine/character/garments.ts';
+import { ACCENT_KEY, CLOTHES, clothName, PART_KEY, partOf, partSibling, setParts, setSlot } from '../../engine/character/garments.ts';
 import { hairOf } from '../../engine/character/hair-sheet.ts';
 import { compileSprite } from '../../engine/character/items.ts';
 import { spriteInput } from '../../engine/character/wear-sheet.ts';
@@ -159,12 +159,12 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
       },
     };
   };
-  // A face's eyes, brows, mouth or glasses (`eyes-front-round`): the standing body's face in the frame's state, as the game makes
+  // A face's eyes, brows, mouth or glasses (`eyes-round-4`): the standing body's face in the frame's state, as the game makes
   // it (a mood, blinking or looking aside), from the faces as they are painted; it turns to the view each image is for.
-  const fm = sheet === 'faces' ? img.name.match(/^(eyes|brows|mouths|glasses)-(diagonal|front|side)(?:-(.+))?$/) : null;
+  const fm = sheet === 'faces' ? img.name.match(/^(eyes|brows|mouths|glasses)(?:-(.+))?-([047])$/) : null;
   if (fm) {
     try { setFaceImages(images); } catch { return null; }
-    const [, kind, view, style] = fm;
+    const [, kind, style, view] = fm;
     const face: FaceOptions = { ...DEFAULT_FACE, shape: workType.head, nose: workType.nose, eyeColor: o.eyes && o.eyes !== 'ink' ? o.eyes : null,
       ...(kind === 'eyes' && { eyes: style as FaceOptions['eyes'] }), ...(kind === 'brows' && { brows: style as FaceOptions['brows'] }),
       ...(kind === 'glasses' && { glasses: true, glassesStyle: style }) };
@@ -176,12 +176,11 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
       const e = EYE_STATES[f] ?? 'open', [mood, aside] = e.split('-');
       return mood === 'open' || mood === 'aside' || mood === 'blink' ? ['neutral', mood === 'open' ? 'neutral' : mood] : [mood as Mood, aside ? 'aside' : 'neutral'];
     };
-    const viewOf = (f: Facing): FaceView | undefined => ({ 0: 'diagonal', 4: 'front', 7: 'side' } as Record<number, FaceView>)[FACING_VIEWS[f].drawn];
     const { x: bx, y: by } = BODY_WINDOW, pose = poseAt(AUTHORED.idle, 0);
     return {
-      facing: ({ diagonal: 0, front: 4, side: 7 } as const)[view as FaceView], frames: img.frames, nameOf: (f) => {
-        const v = viewOf(f), n = v && img.name.replace(`-${view}`, `-${v}`);
-        return n && images[n] ? n : undefined;
+      facing: Number(view) as Facing, frames: img.frames, nameOf: (f) => {
+        const n = img.name.replace(/-\d$/, `-${FACING_VIEWS[f].drawn}`);
+        return images[n] ? n : undefined;
       },
       picture: (f, frame) => {
         const [mood, shown] = stateOf(frame % img.frames);
@@ -213,7 +212,7 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
   const part = sheet === CLOTHES ? partOf(img.name) : null, body = part && clothBody(img.name, o.type.frame);
   if (part && body) {
     const clip = o.clip && AUTHORED[o.clip] && !AUTHORED[o.clip].frames[0].lie ? o.clip : 'walk';
-    const item: Item = { name: part.set, slot: SET_SLOT[part.set], parts: { set: part.set, color: o.cloth ?? (PART_KEY as PaletteKey), accent: o.accent ?? (ACCENT_KEY as PaletteKey), length: o.length ?? 1 } };
+    const item: Item = { name: part.set, slot: setSlot(part.set), parts: { set: part.set, color: o.cloth ?? (PART_KEY as PaletteKey), accent: o.accent ?? (ACCENT_KEY as PaletteKey), length: o.length ?? 1 } };
     const nameOf = (f: Facing) => { const n = img.name.replace(/-\d$/, `-${FACING_VIEWS[f].drawn}`); return !FACING_VIEWS[f].mirror && images[n] ? n : undefined; };
     return figure({ ...typeLook(body.type, o.skin), items: [item] }, clip, body.view, nameOf, undefined, true, body.type, (n) => (o.hidden?.includes(partOf(n)?.part ?? '') ? undefined : images[n]));
   }
@@ -325,7 +324,7 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
   // the body of `frame` with the other parts of its garment over it, stronger.
   const rp = sheet === SPRITES ? img.name.match(/^([a-zA-Z]+)-([a-z]+)-(\d)$/) : null, cloth = sheet === CLOTHES ? clothBody(img.name, frame) : null;
   const part = sheet === CLOTHES ? partOf(img.name) : null;
-  const siblings = part ? PART_SETS[part.set].filter((p) => p !== part.part && !hidden.includes(p)).map((p) => images[partSibling(img.name, p, cloth?.type.frame)!]).filter((i): i is Img => !!i) : [];
+  const siblings = part ? setParts(part.set).filter((p) => p !== part.part && !hidden.includes(p)).map((p) => images[partSibling(img.name, p, cloth?.type.frame)!]).filter((i): i is Img => !!i) : [];
   if ((rp && RIG_PIECES.some((r) => r.id === rp[1])) || cloth) {
     const body = rp ? drawBody(typeLook({ ...DEFAULT_TYPE, build: rp[2] }), poseAt(AUTHORED.idle, 0), Number(rp[3]) as Facing, { face: 'neutral' }, 'idle', 0,
       { find: (n) => images[n], on: true, rig: true })
@@ -374,16 +373,16 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
       }
     } }, img, full);
   }
-  const m = sheet === 'faces' ? img.name.match(/^(eyes|mouths|brows|glasses)-(diagonal|front|side)\b/) : null;
+  // A face feature (`eyes-round-4`): the bare head of its view as the game draws it, without a face, where the feature lies on it.
+  const m = sheet === 'faces' ? img.name.match(/^(eyes|mouths|brows|glasses)(?:-.+)?-([047])$/) : null;
   if (m) {
-    const [x0, y0] = FACE_REGIONS[m[1] as 'eyes'][m[2] as FaceView];
-    const head = headRows(m[2] as FaceView);
-    const skin = PALETTE.skinB;
+    const view = FACE_VIEWS.find((v) => FACE_VIEW_DRAWN[v] === Number(m[2]))!, [x0, y0] = FACE_REGIONS[m[1] as 'eyes'][view];
+    const at = bodyUnderHair(Number(m[2]) as Facing, true), dx = HEAD_FRAME.ax - HEAD_STAMP.ax + x0, dy = HEAD_FRAME.ay - HEAD_STAMP.ay + y0;
     // The head's skin is near the editor's checker, so it shows stronger.
-    return { alpha: 0.8, draw: (ctx, left) => {
+    return at && { alpha: 0.8, draw: (ctx, left) => {
       for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
-        const ch = head[y0 + y]?.[x0 + x];
-        if (ch && ch !== '.') { ctx.fillStyle = ch === '%' ? skin.shade : skin.base; ctx.fillRect(left + x, y, 1, 1); }
+        const c = at(dx + x, dy + y);
+        if (c) { ctx.fillStyle = c; ctx.fillRect(left + x, y, 1, 1); }
       }
     } };
   }
@@ -430,14 +429,14 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
  * where the body covers it in no facing (at the anchor, the neck, it does side on). A `left` image is
  * painted as its right-hand twin, so the body is mirrored back.
  */
-function bodyUnderHair(facing: Facing): ((x: number, y: number) => string | null) | null {
+function bodyUnderHair(facing: Facing, faceless = false): ((x: number, y: number) => string | null) | null {
   const look = typeLook(DEFAULT_TYPE);
   const stamp = () => Array.from({ length: HEAD_FRAME.h }, (_, y) => Array.from({ length: HEAD_FRAME.w }, (_, x) =>
     (x === HEAD_FRAME.ax && y === 1 ? { key: 'white' as PaletteKey, shade: false } : null)));
   const own = () => ({ head: stamp() });
   const probe: Item = { name: 'probe', slot: 'hair', head: { front: stamp(), back: stamp() },
     views: { S: own(), N: own(), E: own() } };
-  const draw = (l: typeof look) => drawBody(l, STAND, facing, {}, 'idle', 0, { on: true });
+  const draw = (l: typeof look) => drawBody(l, STAND, facing, faceless ? { face: '' } : {}, 'idle', 0, { on: true });
   const bare = draw(look), marked = draw({ ...look, items: [probe] });
   for (let y = 0; y < SPRITE_H; y++) for (let x = 0; x < SPRITE_W; x++) if (bare.get(x, y) !== marked.get(x, y))
     return (fx, fy) => bare.get(fx + x - HEAD_FRAME.ax, fy + y - 1);

@@ -81,7 +81,8 @@ for (const entry of CATALOG.filter((e) => e.slot === 'beard')) {
       if (!chars.has(n)) { chars.set(n, String.fromCharCode(65 + chars.size)); legend[chars.get(n)] = n; }
       return chars.get(n);
     }).join(''));
-    const img = imgFromRows(`${entry.id}-${view}`, 'game', [lines], legend);
+    // Frame 1, what hangs behind the body, left empty to paint.
+    const img = imgFromRows(`${entry.id}-${view}`, 'game', [lines, lines.map((l) => '.'.repeat(l.length))], legend);
     if (view === '0') img.data = { name: entry.label };
     images[img.name] = img;
     added++;

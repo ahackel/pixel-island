@@ -319,12 +319,21 @@ export function readPixel(hex: string, skin: number): { tone: number; part: numb
  * Lays a puppet face stamp on a picture's head pixels as the puppet lays it on its head: its anchor at the head bone `[nx, ny]`
  * on screen, a row under it. Skin in a face is the head's own (shaded where the face shades it); any other colour is kept.
  */
+/** A cell's colour, as `#rrggbbaa` where it is see-through (its `mix`), for the colour pass to blend. */
+const hexA = (cell: Cell): string => hexOf(cell) + (cell.mix ? Math.round(cell.mix * 255).toString(16).padStart(2, '0') : '');
+/** `hex` laid on `under` by its alpha (`#rrggbbaa`); null where it is see-through over nothing. */
+const over = (under: string | null | undefined, hex: string): string | null => {
+  const a = hex.length > 7 ? parseInt(hex.slice(7), 16) / 255 : 1;
+  return a >= 1 ? hex.slice(0, 7) : under ? mixed(under, hex, a) : null;
+};
+
 export function layFace(out: BodyPicture, face: Stamp | undefined, [nx, ny]: [number, number]): void {
   const HEAD = BODY_PARTS.indexOf('head'), hx = Math.floor(nx) - HEAD_FRAME.ax, hy = Math.round(ny) + 1 - HEAD_FRAME.ay;
   face?.forEach((row, y) => row.forEach((cell, x) => {
     const at = (hy + y) * SPRITE_W + hx + x;
     if (!cell || hx + x < 0 || hx + x >= SPRITE_W || hy + y < 0 || hy + y >= SPRITE_H || !out.tone[at] || out.part[at] !== HEAD) return;
-    if (!cell.key.startsWith('skin')) out.face![at] = hexOf(cell);
+    const under = cell.under ? hexOf(cell.under) : out.face![at];
+    if (!cell.key.startsWith('skin')) out.face![at] = cell.mix && under ? over(under, hexA(cell)) : hexA(cell);
     else if (cell.shade) out.tone[at] = 1;
   }));
 }
@@ -566,6 +575,12 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   // under the body sprites, the rest over everything but the pieces in front of the head (an arm). Under a hat the puppet still draws it, tucked under the hat (no hat sprites yet).
   const hair = groups.has('head') && !look.items.some((i) => i.slot === 'hat') ? look.items.find((i) => i.slot === 'hair' && i.painted) : undefined;
   if (hair) look = { ...look, items: look.items.filter((i) => i !== hair) };
+  // A painted beard's head the puppet draws (the face shows through it); what of it hangs behind is laid here as hair's is, under the
+  // body sprites, as the puppet would lay it over them.
+  const beard = groups.has('head') ? look.items.find((i) => i.slot === 'beard' && i.painted) : undefined;
+  const beardBack = beard && hairStamps(beard, view).behind;
+  if (beard) look = { ...look, items: look.items.map((i) => (i !== beard ? i : { ...i, headBehind: undefined,
+    ...(i.views && { views: Object.fromEntries(Object.entries(i.views).map(([k, v]) => [k, { head: v!.head }])) }) })) };
   // Arms drawn from sprites, the puppet's are left out: where they lay over the clothes, the torso sprite would show through.
   if (groups.has('arm')) options = { ...options, noArms: true };
   // On a torso sprite a top and trousers tint it (torsoCloth), so the puppet leaves them off; a skirt it still draws.
@@ -589,9 +604,10 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   // `ahead`: what pieces after the head lay, which stays in front of it and its hair; `front`: a limb laid in front of the torso,
   // which shows over what is worn there.
   let ahead: Uint8Array = new Uint8Array(N), front: Uint8Array = new Uint8Array(N);
+  const [hx, hy] = hairAnchor(mirror ? mirroredPose(pose) : pose, view, move);
+  if (beardBack) layStamp(behindHair ?? pic, beardBack, hx, hy);
   if (hair) {
     const { head, behind } = hairStamps(hair, view);
-    const [hx, hy] = hairAnchor(mirror ? mirroredPose(pose) : pose, view, move);
     if (behind) layStamp(behindHair ?? pic, behind, hx, hy);
     // The rest over everything but what lies in front of the head.
     top = { tone: new Uint8Array(N), part: new Uint8Array(N), face: new Array(N).fill(null) };
@@ -829,15 +845,15 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     if (own && !(tone && front[i] && parts.pixels[i]) && !(own === bare.pixels[i] && (covered.has(parts.pixels[i] ?? '') || (tone && part === 'nose')))) continue;
     const kept = pic.face?.[i];
     if (tone) {
-      dressed.pixels[i] = kept ?? (part === 'nose' ? noseColour(look.skin, tone)
-        : PALETTE[part in RAMPS && part !== 'skin' ? RAMPS[part as keyof typeof RAMPS] : look.skin][tone]);
+      const body = part === 'nose' ? noseColour(look.skin, tone) : PALETTE[part in RAMPS && part !== 'skin' ? RAMPS[part as keyof typeof RAMPS] : look.skin][tone];
+      // A see-through pixel over the body's colour; laid hair hangs over what the puppet drew, if anything.
+      dressed.pixels[i] = kept ? over(part === 'hair' ? own : body, kept) : body;
       shown[i] = 1;
     } else if (own) dressed.pixels[i] = null;
   }
   // The hair over all but a piece in front of the head where that piece shows.
-  // See-through hair (its `opacity`) blends with what is under it, solid where nothing is.
-  const under = (i: number) => hair?.opacity !== undefined && dressed.pixels[i];
-  if (top) for (let i = 0; i < top.tone.length; i++) if (top.tone[i] && !(ahead[i] && shown[i])) dressed.pixels[i] = under(i) ? mixed(dressed.pixels[i]!, top.face![i]!, hair!.opacity!) : top.face![i];
+  // A pixel painted see-through blends with what is under it, nothing where nothing is.
+  if (top) for (let i = 0; i < top.tone.length; i++) if (top.tone[i] && !(ahead[i] && shown[i])) dressed.pixels[i] = over(dressed.pixels[i], top.face![i]!);
   return dressed;
 }
 
@@ -864,6 +880,6 @@ function layStamp(pic: BodyPicture, stamp: Stamp, x: number, y: number): void {
     const X = x + c - HEAD_FRAME.ax, Y = y + r - HEAD_FRAME.ay;
     if (!cell || X < 0 || Y < 0 || X >= SPRITE_W || Y >= SPRITE_H) return;
     const i = Y * SPRITE_W + X;
-    pic.tone[i] = 2; pic.face![i] = hexOf(cell);
+    pic.tone[i] = 2; pic.part[i] = BODY_PARTS.indexOf('hair'); pic.face![i] = hexA(cell);
   }));
 }

@@ -68,15 +68,15 @@ const STEPS = {
   },
   /** The eyes, mouths and brows (`face-shapes.json`, the engine's and a game's) into the `faces` sheets, in the face roles. */
   async faces() {
-    const { EYE_STATES, MOODS, BROW_STATES, FACE_REGIONS } = await import('../engine/character/base.ts');
+    const { EYE_STATES, MOODS, BROW_STATES, FACE_REGIONS, faceImage } = await import('../engine/character/base.ts');
     for (const [file, dir] of [[path.join(engine, 'engine', 'character', 'face-shapes.json'), path.join(engine, 'engine', 'character', 'images')], [path.join(content, 'face-shapes.json'), path.join(content, 'images')]]) {
       if (!existsSync(file)) continue;
       const shapes = read(file);
       const images = [];
       const add = (name, frames, [, , w, h]) => images.push(imgFromRows(name, 'game', frames.map((rows) => fit(rows ?? [], w, h)), FACE_ROLES));
-      for (const [view, byShape] of Object.entries(shapes.eyes)) for (const [shape, states] of Object.entries(byShape)) add(`eyes-${view}-${shape}`, EYE_STATES.map((s) => states[s]), FACE_REGIONS.eyes[view]);
-      for (const [view, moods] of Object.entries(shapes.mouths)) add(`mouths-${view}`, MOODS.map((m) => moods[m]), FACE_REGIONS.mouths[view]);
-      for (const [view, byStyle] of Object.entries(shapes.brows)) for (const [style, states] of Object.entries(byStyle)) add(`brows-${view}-${style}`, BROW_STATES.map((s) => states[s]), FACE_REGIONS.brows[view]);
+      for (const [view, byShape] of Object.entries(shapes.eyes)) for (const [shape, states] of Object.entries(byShape)) add(faceImage('eyes', view, shape), EYE_STATES.map((s) => states[s]), FACE_REGIONS.eyes[view]);
+      for (const [view, moods] of Object.entries(shapes.mouths)) add(faceImage('mouths', view), MOODS.map((m) => moods[m]), FACE_REGIONS.mouths[view]);
+      for (const [view, byStyle] of Object.entries(shapes.brows)) for (const [style, states] of Object.entries(byStyle)) add(faceImage('brows', view, style), BROW_STATES.map((s) => states[s]), FACE_REGIONS.brows[view]);
       writeSheetFiles(dir, 'faces', 'game', images);
       rmSync(file);
       console.log(`${path.relative(game, file)} -> ${path.relative(game, dir)}/faces.png (${images.length} images)`);

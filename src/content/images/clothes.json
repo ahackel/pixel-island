@@ -1,182 +1,182 @@
 {
  "frames": {
-  "hoodie-forearm-slim-0 0": {
+  "bottom-trousers-shin-slim-0 0": {
    "frame": {
-    "x": 19,
+    "x": 27,
     "y": 220,
-    "w": 3,
+    "w": 4,
     "h": 6
    },
    "duration": 100
   },
-  "hoodie-forearm-slim-3 0": {
+  "bottom-trousers-shin-slim-3 0": {
    "frame": {
-    "x": 22,
+    "x": 31,
     "y": 220,
-    "w": 3,
+    "w": 4,
     "h": 6
    },
    "duration": 100
   },
-  "hoodie-forearm-slim-4 0": {
+  "bottom-trousers-shin-slim-4 0": {
    "frame": {
-    "x": 89,
-    "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "hoodie-forearm-slim-6 0": {
-   "frame": {
-    "x": 92,
-    "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "hoodie-forearm-slim-7 0": {
-   "frame": {
-    "x": 25,
+    "x": 35,
     "y": 220,
-    "w": 3,
+    "w": 4,
     "h": 6
    },
    "duration": 100
   },
-  "hoodie-torso-slim-f-0 0": {
+  "bottom-trousers-shin-slim-6 0": {
    "frame": {
-    "x": 194,
-    "y": 117,
-    "w": 11,
-    "h": 12
-   },
-   "duration": 100
-  },
-  "hoodie-torso-slim-f-3 0": {
-   "frame": {
-    "x": 123,
-    "y": 153,
-    "w": 9,
-    "h": 10
-   },
-   "duration": 100
-  },
-  "hoodie-torso-slim-f-4 0": {
-   "frame": {
-    "x": 205,
-    "y": 117,
-    "w": 11,
-    "h": 12
-   },
-   "duration": 100
-  },
-  "hoodie-torso-slim-f-6 0": {
-   "frame": {
-    "x": 76,
-    "y": 130,
-    "w": 11,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "hoodie-torso-slim-f-7 0": {
-   "frame": {
-    "x": 87,
-    "y": 130,
-    "w": 10,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "hoodie-torso-slim-m-0 0": {
-   "frame": {
-    "x": 216,
-    "y": 117,
-    "w": 10,
-    "h": 12
-   },
-   "duration": 100
-  },
-  "hoodie-torso-slim-m-3 0": {
-   "frame": {
-    "x": 132,
-    "y": 153,
-    "w": 9,
-    "h": 10
-   },
-   "duration": 100
-  },
-  "hoodie-torso-slim-m-4 0": {
-   "frame": {
-    "x": 226,
-    "y": 117,
-    "w": 9,
-    "h": 12
-   },
-   "duration": 100
-  },
-  "hoodie-torso-slim-m-6 0": {
-   "frame": {
-    "x": 97,
-    "y": 130,
-    "w": 11,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "hoodie-torso-slim-m-7 0": {
-   "frame": {
-    "x": 108,
-    "y": 130,
-    "w": 10,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "hoodie-upperArm-slim-0 0": {
-   "frame": {
-    "x": 95,
-    "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "hoodie-upperArm-slim-3 0": {
-   "frame": {
-    "x": 28,
+    "x": 39,
     "y": 220,
-    "w": 3,
+    "w": 4,
     "h": 6
    },
    "duration": 100
   },
-  "hoodie-upperArm-slim-4 0": {
+  "bottom-trousers-shin-slim-7 0": {
+   "frame": {
+    "x": 43,
+    "y": 220,
+    "w": 4,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "bottom-trousers-thigh-slim-0 0": {
+   "frame": {
+    "x": 223,
+    "y": 203,
+    "w": 4,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "bottom-trousers-thigh-slim-3 0": {
+   "frame": {
+    "x": 227,
+    "y": 203,
+    "w": 5,
+    "h": 8
+   },
+   "duration": 100
+  },
+  "bottom-trousers-thigh-slim-4 0": {
    "frame": {
     "x": 98,
     "y": 212,
-    "w": 3,
+    "w": 4,
     "h": 7
    },
    "duration": 100
   },
-  "hoodie-upperArm-slim-6 0": {
+  "bottom-trousers-thigh-slim-6 0": {
    "frame": {
-    "x": 101,
+    "x": 102,
     "y": 212,
-    "w": 3,
+    "w": 4,
     "h": 7
    },
    "duration": 100
   },
-  "hoodie-upperArm-slim-7 0": {
+  "bottom-trousers-thigh-slim-7 0": {
    "frame": {
-    "x": 88,
+    "x": 106,
+    "y": 212,
+    "w": 5,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "bottom-trousers-waist-slim-f-0 0": {
+   "frame": {
+    "x": 139,
     "y": 220,
-    "w": 3,
-    "h": 5
+    "w": 8,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "bottom-trousers-waist-slim-f-3 0": {
+   "frame": {
+    "x": 147,
+    "y": 220,
+    "w": 9,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "bottom-trousers-waist-slim-f-4 0": {
+   "frame": {
+    "x": 156,
+    "y": 220,
+    "w": 11,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "bottom-trousers-waist-slim-f-6 0": {
+   "frame": {
+    "x": 167,
+    "y": 220,
+    "w": 11,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "bottom-trousers-waist-slim-f-7 0": {
+   "frame": {
+    "x": 178,
+    "y": 220,
+    "w": 7,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "bottom-trousers-waist-slim-m-0 0": {
+   "frame": {
+    "x": 185,
+    "y": 220,
+    "w": 8,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "bottom-trousers-waist-slim-m-3 0": {
+   "frame": {
+    "x": 193,
+    "y": 220,
+    "w": 8,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "bottom-trousers-waist-slim-m-4 0": {
+   "frame": {
+    "x": 201,
+    "y": 220,
+    "w": 9,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "bottom-trousers-waist-slim-m-6 0": {
+   "frame": {
+    "x": 210,
+    "y": 220,
+    "w": 9,
+    "h": 4
+   },
+   "duration": 100
+  },
+  "bottom-trousers-waist-slim-m-7 0": {
+   "frame": {
+    "x": 219,
+    "y": 220,
+    "w": 7,
+    "h": 4
    },
    "duration": 100
   },
@@ -272,7 +272,7 @@
   },
   "job-keeper-vest-f-0 0": {
    "frame": {
-    "x": 141,
+    "x": 134,
     "y": 153,
     "w": 11,
     "h": 10
@@ -281,7 +281,7 @@
   },
   "job-keeper-vest-f-3 0": {
    "frame": {
-    "x": 152,
+    "x": 145,
     "y": 153,
     "w": 11,
     "h": 10
@@ -290,7 +290,7 @@
   },
   "job-keeper-vest-f-4 0": {
    "frame": {
-    "x": 194,
+    "x": 207,
     "y": 184,
     "w": 13,
     "h": 9
@@ -299,7 +299,7 @@
   },
   "job-keeper-vest-f-6 0": {
    "frame": {
-    "x": 207,
+    "x": 220,
     "y": 184,
     "w": 13,
     "h": 9
@@ -308,7 +308,7 @@
   },
   "job-keeper-vest-f-7 0": {
    "frame": {
-    "x": 220,
+    "x": 233,
     "y": 184,
     "w": 8,
     "h": 9
@@ -317,7 +317,7 @@
   },
   "job-keeper-vest-m-0 0": {
    "frame": {
-    "x": 163,
+    "x": 156,
     "y": 153,
     "w": 11,
     "h": 10
@@ -326,7 +326,7 @@
   },
   "job-keeper-vest-m-3 0": {
    "frame": {
-    "x": 174,
+    "x": 167,
     "y": 153,
     "w": 11,
     "h": 10
@@ -335,7 +335,7 @@
   },
   "job-keeper-vest-m-4 0": {
    "frame": {
-    "x": 228,
+    "x": 241,
     "y": 184,
     "w": 13,
     "h": 9
@@ -344,8 +344,8 @@
   },
   "job-keeper-vest-m-6 0": {
    "frame": {
-    "x": 241,
-    "y": 184,
+    "x": 0,
+    "y": 194,
     "w": 13,
     "h": 9
    },
@@ -353,7 +353,7 @@
   },
   "job-keeper-vest-m-7 0": {
    "frame": {
-    "x": 0,
+    "x": 13,
     "y": 194,
     "w": 7,
     "h": 9
@@ -362,7 +362,7 @@
   },
   "job-overalls-f-0 0": {
    "frame": {
-    "x": 185,
+    "x": 178,
     "y": 153,
     "w": 11,
     "h": 10
@@ -371,7 +371,7 @@
   },
   "job-overalls-f-3 0": {
    "frame": {
-    "x": 196,
+    "x": 189,
     "y": 153,
     "w": 11,
     "h": 10
@@ -380,7 +380,7 @@
   },
   "job-overalls-f-4 0": {
    "frame": {
-    "x": 7,
+    "x": 20,
     "y": 194,
     "w": 13,
     "h": 9
@@ -389,7 +389,7 @@
   },
   "job-overalls-f-6 0": {
    "frame": {
-    "x": 20,
+    "x": 33,
     "y": 194,
     "w": 13,
     "h": 9
@@ -398,7 +398,7 @@
   },
   "job-overalls-f-7 0": {
    "frame": {
-    "x": 33,
+    "x": 46,
     "y": 194,
     "w": 8,
     "h": 9
@@ -407,7 +407,7 @@
   },
   "job-overalls-m-0 0": {
    "frame": {
-    "x": 207,
+    "x": 200,
     "y": 153,
     "w": 11,
     "h": 10
@@ -416,7 +416,7 @@
   },
   "job-overalls-m-3 0": {
    "frame": {
-    "x": 218,
+    "x": 211,
     "y": 153,
     "w": 11,
     "h": 10
@@ -425,7 +425,7 @@
   },
   "job-overalls-m-4 0": {
    "frame": {
-    "x": 41,
+    "x": 54,
     "y": 194,
     "w": 13,
     "h": 9
@@ -434,7 +434,7 @@
   },
   "job-overalls-m-6 0": {
    "frame": {
-    "x": 54,
+    "x": 67,
     "y": 194,
     "w": 13,
     "h": 9
@@ -443,7 +443,7 @@
   },
   "job-overalls-m-7 0": {
    "frame": {
-    "x": 67,
+    "x": 80,
     "y": 194,
     "w": 7,
     "h": 9
@@ -515,7 +515,7 @@
   },
   "job-scrub-trousers-m-4 0": {
    "frame": {
-    "x": 235,
+    "x": 194,
     "y": 117,
     "w": 9,
     "h": 12
@@ -524,7 +524,7 @@
   },
   "job-scrub-trousers-m-6 0": {
    "frame": {
-    "x": 244,
+    "x": 203,
     "y": 117,
     "w": 9,
     "h": 12
@@ -785,8 +785,8 @@
   },
   "job-work-trousers-m-4 0": {
    "frame": {
-    "x": 0,
-    "y": 130,
+    "x": 212,
+    "y": 117,
     "w": 9,
     "h": 12
    },
@@ -794,8 +794,8 @@
   },
   "job-work-trousers-m-6 0": {
    "frame": {
-    "x": 9,
-    "y": 130,
+    "x": 221,
+    "y": 117,
     "w": 9,
     "h": 12
    },
@@ -875,8 +875,8 @@
   },
   "recipe-bottoms-0-m-4 0": {
    "frame": {
-    "x": 18,
-    "y": 130,
+    "x": 230,
+    "y": 117,
     "w": 9,
     "h": 12
    },
@@ -884,8 +884,8 @@
   },
   "recipe-bottoms-0-m-6 0": {
    "frame": {
-    "x": 27,
-    "y": 130,
+    "x": 239,
+    "y": 117,
     "w": 9,
     "h": 12
    },
@@ -947,7 +947,7 @@
   },
   "recipe-bottoms-1-m-0 0": {
    "frame": {
-    "x": 118,
+    "x": 81,
     "y": 130,
     "w": 9,
     "h": 11
@@ -956,7 +956,7 @@
   },
   "recipe-bottoms-1-m-3 0": {
    "frame": {
-    "x": 127,
+    "x": 90,
     "y": 130,
     "w": 9,
     "h": 11
@@ -965,7 +965,7 @@
   },
   "recipe-bottoms-1-m-4 0": {
    "frame": {
-    "x": 229,
+    "x": 222,
     "y": 153,
     "w": 9,
     "h": 10
@@ -974,7 +974,7 @@
   },
   "recipe-bottoms-1-m-6 0": {
    "frame": {
-    "x": 238,
+    "x": 231,
     "y": 153,
     "w": 9,
     "h": 10
@@ -983,7 +983,7 @@
   },
   "recipe-bottoms-1-m-7 0": {
    "frame": {
-    "x": 136,
+    "x": 99,
     "y": 130,
     "w": 7,
     "h": 11
@@ -992,8 +992,8 @@
   },
   "recipe-bottoms-3-f-0 0": {
    "frame": {
-    "x": 0,
-    "y": 164,
+    "x": 240,
+    "y": 153,
     "w": 11,
     "h": 10
    },
@@ -1001,7 +1001,7 @@
   },
   "recipe-bottoms-3-f-3 0": {
    "frame": {
-    "x": 11,
+    "x": 0,
     "y": 164,
     "w": 11,
     "h": 10
@@ -1010,7 +1010,7 @@
   },
   "recipe-bottoms-3-f-4 0": {
    "frame": {
-    "x": 22,
+    "x": 11,
     "y": 164,
     "w": 13,
     "h": 10
@@ -1019,7 +1019,7 @@
   },
   "recipe-bottoms-3-f-6 0": {
    "frame": {
-    "x": 35,
+    "x": 24,
     "y": 164,
     "w": 13,
     "h": 10
@@ -1028,7 +1028,7 @@
   },
   "recipe-bottoms-3-f-7 0": {
    "frame": {
-    "x": 48,
+    "x": 37,
     "y": 164,
     "w": 9,
     "h": 10
@@ -1037,7 +1037,7 @@
   },
   "recipe-bottoms-3-m-0 0": {
    "frame": {
-    "x": 57,
+    "x": 46,
     "y": 164,
     "w": 11,
     "h": 10
@@ -1046,7 +1046,7 @@
   },
   "recipe-bottoms-3-m-3 0": {
    "frame": {
-    "x": 68,
+    "x": 57,
     "y": 164,
     "w": 11,
     "h": 10
@@ -1055,7 +1055,7 @@
   },
   "recipe-bottoms-3-m-4 0": {
    "frame": {
-    "x": 79,
+    "x": 68,
     "y": 164,
     "w": 13,
     "h": 10
@@ -1064,7 +1064,7 @@
   },
   "recipe-bottoms-3-m-6 0": {
    "frame": {
-    "x": 92,
+    "x": 81,
     "y": 164,
     "w": 13,
     "h": 10
@@ -1073,7 +1073,7 @@
   },
   "recipe-bottoms-3-m-7 0": {
    "frame": {
-    "x": 105,
+    "x": 94,
     "y": 164,
     "w": 9,
     "h": 10
@@ -1127,7 +1127,7 @@
   },
   "recipe-bottoms-5-m-0 0": {
    "frame": {
-    "x": 91,
+    "x": 96,
     "y": 220,
     "w": 8,
     "h": 5
@@ -1136,7 +1136,7 @@
   },
   "recipe-bottoms-5-m-3 0": {
    "frame": {
-    "x": 99,
+    "x": 104,
     "y": 220,
     "w": 7,
     "h": 5
@@ -1145,7 +1145,7 @@
   },
   "recipe-bottoms-5-m-4 0": {
    "frame": {
-    "x": 106,
+    "x": 111,
     "y": 220,
     "w": 9,
     "h": 5
@@ -1154,7 +1154,7 @@
   },
   "recipe-bottoms-5-m-6 0": {
    "frame": {
-    "x": 115,
+    "x": 120,
     "y": 220,
     "w": 9,
     "h": 5
@@ -1163,7 +1163,7 @@
   },
   "recipe-bottoms-5-m-7 0": {
    "frame": {
-    "x": 124,
+    "x": 129,
     "y": 220,
     "w": 7,
     "h": 5
@@ -1397,7 +1397,7 @@
   },
   "recipe-everyday-4-m-0 0": {
    "frame": {
-    "x": 74,
+    "x": 87,
     "y": 194,
     "w": 9,
     "h": 9
@@ -1406,7 +1406,7 @@
   },
   "recipe-everyday-4-m-3 0": {
    "frame": {
-    "x": 83,
+    "x": 96,
     "y": 194,
     "w": 9,
     "h": 9
@@ -1415,7 +1415,7 @@
   },
   "recipe-everyday-4-m-4 0": {
    "frame": {
-    "x": 216,
+    "x": 232,
     "y": 203,
     "w": 9,
     "h": 8
@@ -1424,7 +1424,7 @@
   },
   "recipe-everyday-4-m-6 0": {
    "frame": {
-    "x": 225,
+    "x": 241,
     "y": 203,
     "w": 9,
     "h": 8
@@ -1433,7 +1433,7 @@
   },
   "recipe-everyday-4-m-7 0": {
    "frame": {
-    "x": 92,
+    "x": 105,
     "y": 194,
     "w": 7,
     "h": 9
@@ -1442,7 +1442,7 @@
   },
   "recipe-everyday-5-f-0 0": {
    "frame": {
-    "x": 114,
+    "x": 103,
     "y": 164,
     "w": 11,
     "h": 10
@@ -1451,7 +1451,7 @@
   },
   "recipe-everyday-5-f-3 0": {
    "frame": {
-    "x": 125,
+    "x": 114,
     "y": 164,
     "w": 11,
     "h": 10
@@ -1460,7 +1460,7 @@
   },
   "recipe-everyday-5-f-4 0": {
    "frame": {
-    "x": 136,
+    "x": 125,
     "y": 164,
     "w": 13,
     "h": 10
@@ -1469,7 +1469,7 @@
   },
   "recipe-everyday-5-f-6 0": {
    "frame": {
-    "x": 149,
+    "x": 138,
     "y": 164,
     "w": 13,
     "h": 10
@@ -1478,7 +1478,7 @@
   },
   "recipe-everyday-5-f-7 0": {
    "frame": {
-    "x": 162,
+    "x": 151,
     "y": 164,
     "w": 9,
     "h": 10
@@ -1487,7 +1487,7 @@
   },
   "recipe-everyday-5-m-0 0": {
    "frame": {
-    "x": 171,
+    "x": 160,
     "y": 164,
     "w": 11,
     "h": 10
@@ -1496,7 +1496,7 @@
   },
   "recipe-everyday-5-m-3 0": {
    "frame": {
-    "x": 182,
+    "x": 171,
     "y": 164,
     "w": 11,
     "h": 10
@@ -1505,7 +1505,7 @@
   },
   "recipe-everyday-5-m-4 0": {
    "frame": {
-    "x": 193,
+    "x": 182,
     "y": 164,
     "w": 13,
     "h": 10
@@ -1514,7 +1514,7 @@
   },
   "recipe-everyday-5-m-6 0": {
    "frame": {
-    "x": 206,
+    "x": 195,
     "y": 164,
     "w": 13,
     "h": 10
@@ -1523,7 +1523,7 @@
   },
   "recipe-everyday-5-m-7 0": {
    "frame": {
-    "x": 219,
+    "x": 208,
     "y": 164,
     "w": 9,
     "h": 10
@@ -1532,7 +1532,7 @@
   },
   "recipe-tops-0-f-0 0": {
    "frame": {
-    "x": 228,
+    "x": 217,
     "y": 164,
     "w": 11,
     "h": 10
@@ -1541,7 +1541,7 @@
   },
   "recipe-tops-0-f-3 0": {
    "frame": {
-    "x": 239,
+    "x": 228,
     "y": 164,
     "w": 11,
     "h": 10
@@ -1550,7 +1550,7 @@
   },
   "recipe-tops-0-f-4 0": {
    "frame": {
-    "x": 99,
+    "x": 112,
     "y": 194,
     "w": 13,
     "h": 9
@@ -1559,7 +1559,7 @@
   },
   "recipe-tops-0-f-6 0": {
    "frame": {
-    "x": 112,
+    "x": 125,
     "y": 194,
     "w": 13,
     "h": 9
@@ -1568,7 +1568,7 @@
   },
   "recipe-tops-0-f-7 0": {
    "frame": {
-    "x": 125,
+    "x": 138,
     "y": 194,
     "w": 8,
     "h": 9
@@ -1577,8 +1577,8 @@
   },
   "recipe-tops-0-m-0 0": {
    "frame": {
-    "x": 0,
-    "y": 174,
+    "x": 239,
+    "y": 164,
     "w": 11,
     "h": 10
    },
@@ -1586,7 +1586,7 @@
   },
   "recipe-tops-0-m-3 0": {
    "frame": {
-    "x": 11,
+    "x": 0,
     "y": 174,
     "w": 11,
     "h": 10
@@ -1595,7 +1595,7 @@
   },
   "recipe-tops-0-m-4 0": {
    "frame": {
-    "x": 133,
+    "x": 146,
     "y": 194,
     "w": 13,
     "h": 9
@@ -1604,7 +1604,7 @@
   },
   "recipe-tops-0-m-6 0": {
    "frame": {
-    "x": 146,
+    "x": 159,
     "y": 194,
     "w": 13,
     "h": 9
@@ -1613,7 +1613,7 @@
   },
   "recipe-tops-0-m-7 0": {
    "frame": {
-    "x": 159,
+    "x": 172,
     "y": 194,
     "w": 7,
     "h": 9
@@ -1622,7 +1622,7 @@
   },
   "recipe-tops-1-f-0 0": {
    "frame": {
-    "x": 166,
+    "x": 179,
     "y": 194,
     "w": 7,
     "h": 9
@@ -1631,7 +1631,7 @@
   },
   "recipe-tops-1-f-3 0": {
    "frame": {
-    "x": 173,
+    "x": 186,
     "y": 194,
     "w": 7,
     "h": 9
@@ -1640,7 +1640,7 @@
   },
   "recipe-tops-1-f-4 0": {
    "frame": {
-    "x": 180,
+    "x": 193,
     "y": 194,
     "w": 11,
     "h": 9
@@ -1649,7 +1649,7 @@
   },
   "recipe-tops-1-f-6 0": {
    "frame": {
-    "x": 191,
+    "x": 204,
     "y": 194,
     "w": 11,
     "h": 9
@@ -1658,7 +1658,7 @@
   },
   "recipe-tops-1-f-7 0": {
    "frame": {
-    "x": 202,
+    "x": 215,
     "y": 194,
     "w": 8,
     "h": 9
@@ -1667,7 +1667,7 @@
   },
   "recipe-tops-1-m-0 0": {
    "frame": {
-    "x": 210,
+    "x": 223,
     "y": 194,
     "w": 7,
     "h": 9
@@ -1676,7 +1676,7 @@
   },
   "recipe-tops-1-m-3 0": {
    "frame": {
-    "x": 217,
+    "x": 230,
     "y": 194,
     "w": 6,
     "h": 9
@@ -1685,7 +1685,7 @@
   },
   "recipe-tops-1-m-4 0": {
    "frame": {
-    "x": 223,
+    "x": 236,
     "y": 194,
     "w": 9,
     "h": 9
@@ -1694,7 +1694,7 @@
   },
   "recipe-tops-1-m-6 0": {
    "frame": {
-    "x": 232,
+    "x": 245,
     "y": 194,
     "w": 9,
     "h": 9
@@ -1703,8 +1703,8 @@
   },
   "recipe-tops-1-m-7 0": {
    "frame": {
-    "x": 241,
-    "y": 194,
+    "x": 0,
+    "y": 203,
     "w": 7,
     "h": 9
    },
@@ -1980,270 +1980,90 @@
    },
    "duration": 100
   },
-  "shirt-forearm-slim-0 0": {
+  "shoes-plain-boot-slim-0 0": {
    "frame": {
-    "x": 31,
-    "y": 220,
-    "w": 3,
-    "h": 6
-   },
-   "duration": 100
-  },
-  "shirt-forearm-slim-3 0": {
-   "frame": {
-    "x": 34,
-    "y": 220,
-    "w": 3,
-    "h": 6
-   },
-   "duration": 100
-  },
-  "shirt-forearm-slim-4 0": {
-   "frame": {
-    "x": 104,
+    "x": 111,
     "y": 212,
-    "w": 3,
+    "w": 5,
     "h": 7
    },
    "duration": 100
   },
-  "shirt-forearm-slim-6 0": {
-   "frame": {
-    "x": 107,
-    "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "shirt-forearm-slim-7 0": {
-   "frame": {
-    "x": 37,
-    "y": 220,
-    "w": 3,
-    "h": 6
-   },
-   "duration": 100
-  },
-  "shirt-torso-slim-f-0 0": {
-   "frame": {
-    "x": 143,
-    "y": 130,
-    "w": 10,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "shirt-torso-slim-f-3 0": {
-   "frame": {
-    "x": 153,
-    "y": 130,
-    "w": 9,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "shirt-torso-slim-f-4 0": {
-   "frame": {
-    "x": 162,
-    "y": 130,
-    "w": 11,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "shirt-torso-slim-f-6 0": {
-   "frame": {
-    "x": 173,
-    "y": 130,
-    "w": 11,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "shirt-torso-slim-f-7 0": {
-   "frame": {
-    "x": 184,
-    "y": 130,
-    "w": 8,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "shirt-torso-slim-m-0 0": {
-   "frame": {
-    "x": 192,
-    "y": 130,
-    "w": 8,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "shirt-torso-slim-m-3 0": {
-   "frame": {
-    "x": 22,
-    "y": 174,
-    "w": 8,
-    "h": 10
-   },
-   "duration": 100
-  },
-  "shirt-torso-slim-m-4 0": {
-   "frame": {
-    "x": 200,
-    "y": 130,
-    "w": 9,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "shirt-torso-slim-m-6 0": {
-   "frame": {
-    "x": 209,
-    "y": 130,
-    "w": 9,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "shirt-torso-slim-m-7 0": {
-   "frame": {
-    "x": 218,
-    "y": 130,
-    "w": 7,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "shirt-upperArm-slim-0 0": {
-   "frame": {
-    "x": 110,
-    "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "shirt-upperArm-slim-3 0": {
-   "frame": {
-    "x": 113,
-    "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "shirt-upperArm-slim-4 0": {
+  "shoes-plain-boot-slim-3 0": {
    "frame": {
     "x": 116,
     "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "shirt-upperArm-slim-6 0": {
-   "frame": {
-    "x": 119,
-    "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "shirt-upperArm-slim-7 0": {
-   "frame": {
-    "x": 122,
-    "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "shoes-boot-slim-0 0": {
-   "frame": {
-    "x": 125,
-    "y": 212,
     "w": 5,
     "h": 7
    },
    "duration": 100
   },
-  "shoes-boot-slim-3 0": {
+  "shoes-plain-boot-slim-4 0": {
    "frame": {
-    "x": 130,
-    "y": 212,
-    "w": 5,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "shoes-boot-slim-4 0": {
-   "frame": {
-    "x": 40,
+    "x": 47,
     "y": 220,
     "w": 5,
     "h": 6
    },
    "duration": 100
   },
-  "shoes-boot-slim-6 0": {
+  "shoes-plain-boot-slim-6 0": {
    "frame": {
-    "x": 45,
+    "x": 52,
     "y": 220,
     "w": 5,
     "h": 6
    },
    "duration": 100
   },
-  "shoes-boot-slim-7 0": {
+  "shoes-plain-boot-slim-7 0": {
    "frame": {
-    "x": 135,
+    "x": 121,
     "y": 212,
     "w": 5,
     "h": 7
    },
    "duration": 100
   },
-  "shoes-foot-slim-0 0": {
+  "shoes-plain-foot-slim-0 0": {
    "frame": {
-    "x": 218,
+    "x": 226,
     "y": 220,
     "w": 5,
     "h": 3
    },
    "duration": 100
   },
-  "shoes-foot-slim-3 0": {
-   "frame": {
-    "x": 223,
-    "y": 220,
-    "w": 5,
-    "h": 3
-   },
-   "duration": 100
-  },
-  "shoes-foot-slim-4 0": {
-   "frame": {
-    "x": 228,
-    "y": 220,
-    "w": 3,
-    "h": 3
-   },
-   "duration": 100
-  },
-  "shoes-foot-slim-6 0": {
+  "shoes-plain-foot-slim-3 0": {
    "frame": {
     "x": 231,
     "y": 220,
+    "w": 5,
+    "h": 3
+   },
+   "duration": 100
+  },
+  "shoes-plain-foot-slim-4 0": {
+   "frame": {
+    "x": 236,
+    "y": 220,
     "w": 3,
     "h": 3
    },
    "duration": 100
   },
-  "shoes-foot-slim-7 0": {
+  "shoes-plain-foot-slim-6 0": {
    "frame": {
-    "x": 234,
+    "x": 239,
+    "y": 220,
+    "w": 3,
+    "h": 3
+   },
+   "duration": 100
+  },
+  "shoes-plain-foot-slim-7 0": {
+   "frame": {
+    "x": 242,
     "y": 220,
     "w": 5,
     "h": 3
@@ -2252,7 +2072,7 @@
   },
   "sprite-casual-0-f-0 0": {
    "frame": {
-    "x": 30,
+    "x": 11,
     "y": 174,
     "w": 11,
     "h": 10
@@ -2261,7 +2081,7 @@
   },
   "sprite-casual-0-f-3 0": {
    "frame": {
-    "x": 41,
+    "x": 22,
     "y": 174,
     "w": 11,
     "h": 10
@@ -2270,7 +2090,7 @@
   },
   "sprite-casual-0-f-4 0": {
    "frame": {
-    "x": 0,
+    "x": 7,
     "y": 203,
     "w": 13,
     "h": 9
@@ -2279,7 +2099,7 @@
   },
   "sprite-casual-0-f-6 0": {
    "frame": {
-    "x": 13,
+    "x": 20,
     "y": 203,
     "w": 13,
     "h": 9
@@ -2288,7 +2108,7 @@
   },
   "sprite-casual-0-f-7 0": {
    "frame": {
-    "x": 26,
+    "x": 33,
     "y": 203,
     "w": 8,
     "h": 9
@@ -2297,7 +2117,7 @@
   },
   "sprite-casual-0-m-0 0": {
    "frame": {
-    "x": 52,
+    "x": 33,
     "y": 174,
     "w": 11,
     "h": 10
@@ -2306,7 +2126,7 @@
   },
   "sprite-casual-0-m-3 0": {
    "frame": {
-    "x": 63,
+    "x": 44,
     "y": 174,
     "w": 11,
     "h": 10
@@ -2315,7 +2135,7 @@
   },
   "sprite-casual-0-m-4 0": {
    "frame": {
-    "x": 34,
+    "x": 41,
     "y": 203,
     "w": 13,
     "h": 9
@@ -2324,7 +2144,7 @@
   },
   "sprite-casual-0-m-6 0": {
    "frame": {
-    "x": 47,
+    "x": 54,
     "y": 203,
     "w": 13,
     "h": 9
@@ -2333,7 +2153,7 @@
   },
   "sprite-casual-0-m-7 0": {
    "frame": {
-    "x": 60,
+    "x": 67,
     "y": 203,
     "w": 7,
     "h": 9
@@ -2342,7 +2162,7 @@
   },
   "sprite-casual-1-f-0 0": {
    "frame": {
-    "x": 74,
+    "x": 55,
     "y": 174,
     "w": 12,
     "h": 10
@@ -2351,7 +2171,7 @@
   },
   "sprite-casual-1-f-3 0": {
    "frame": {
-    "x": 86,
+    "x": 67,
     "y": 174,
     "w": 12,
     "h": 10
@@ -2360,7 +2180,7 @@
   },
   "sprite-casual-1-f-4 0": {
    "frame": {
-    "x": 98,
+    "x": 79,
     "y": 174,
     "w": 13,
     "h": 10
@@ -2369,7 +2189,7 @@
   },
   "sprite-casual-1-f-6 0": {
    "frame": {
-    "x": 111,
+    "x": 92,
     "y": 174,
     "w": 13,
     "h": 10
@@ -2378,7 +2198,7 @@
   },
   "sprite-casual-1-f-7 0": {
    "frame": {
-    "x": 225,
+    "x": 106,
     "y": 130,
     "w": 8,
     "h": 11
@@ -2387,7 +2207,7 @@
   },
   "sprite-casual-1-m-0 0": {
    "frame": {
-    "x": 124,
+    "x": 105,
     "y": 174,
     "w": 12,
     "h": 10
@@ -2396,7 +2216,7 @@
   },
   "sprite-casual-1-m-3 0": {
    "frame": {
-    "x": 136,
+    "x": 117,
     "y": 174,
     "w": 12,
     "h": 10
@@ -2405,7 +2225,7 @@
   },
   "sprite-casual-1-m-4 0": {
    "frame": {
-    "x": 148,
+    "x": 129,
     "y": 174,
     "w": 13,
     "h": 10
@@ -2414,7 +2234,7 @@
   },
   "sprite-casual-1-m-6 0": {
    "frame": {
-    "x": 161,
+    "x": 142,
     "y": 174,
     "w": 13,
     "h": 10
@@ -2423,7 +2243,7 @@
   },
   "sprite-casual-1-m-7 0": {
    "frame": {
-    "x": 233,
+    "x": 114,
     "y": 130,
     "w": 7,
     "h": 11
@@ -2432,7 +2252,7 @@
   },
   "sprite-casual-2-f-0 0": {
    "frame": {
-    "x": 174,
+    "x": 155,
     "y": 174,
     "w": 11,
     "h": 10
@@ -2441,7 +2261,7 @@
   },
   "sprite-casual-2-f-3 0": {
    "frame": {
-    "x": 185,
+    "x": 166,
     "y": 174,
     "w": 11,
     "h": 10
@@ -2450,7 +2270,7 @@
   },
   "sprite-casual-2-f-4 0": {
    "frame": {
-    "x": 67,
+    "x": 74,
     "y": 203,
     "w": 13,
     "h": 9
@@ -2459,7 +2279,7 @@
   },
   "sprite-casual-2-f-6 0": {
    "frame": {
-    "x": 80,
+    "x": 87,
     "y": 203,
     "w": 13,
     "h": 9
@@ -2468,7 +2288,7 @@
   },
   "sprite-casual-2-f-7 0": {
    "frame": {
-    "x": 93,
+    "x": 100,
     "y": 203,
     "w": 8,
     "h": 9
@@ -2477,7 +2297,7 @@
   },
   "sprite-casual-2-m-0 0": {
    "frame": {
-    "x": 196,
+    "x": 177,
     "y": 174,
     "w": 11,
     "h": 10
@@ -2486,7 +2306,7 @@
   },
   "sprite-casual-2-m-3 0": {
    "frame": {
-    "x": 207,
+    "x": 188,
     "y": 174,
     "w": 11,
     "h": 10
@@ -2495,7 +2315,7 @@
   },
   "sprite-casual-2-m-4 0": {
    "frame": {
-    "x": 101,
+    "x": 108,
     "y": 203,
     "w": 13,
     "h": 9
@@ -2504,7 +2324,7 @@
   },
   "sprite-casual-2-m-6 0": {
    "frame": {
-    "x": 114,
+    "x": 121,
     "y": 203,
     "w": 13,
     "h": 9
@@ -2513,7 +2333,7 @@
   },
   "sprite-casual-2-m-7 0": {
    "frame": {
-    "x": 127,
+    "x": 134,
     "y": 203,
     "w": 7,
     "h": 9
@@ -2855,7 +2675,7 @@
   },
   "sprite-everyday-bottoms-0-m-4 0": {
    "frame": {
-    "x": 36,
+    "x": 0,
     "y": 130,
     "w": 10,
     "h": 12
@@ -2864,7 +2684,7 @@
   },
   "sprite-everyday-bottoms-0-m-6 0": {
    "frame": {
-    "x": 46,
+    "x": 10,
     "y": 130,
     "w": 10,
     "h": 12
@@ -2945,7 +2765,7 @@
   },
   "sprite-everyday-bottoms-1-m-4 0": {
    "frame": {
-    "x": 56,
+    "x": 20,
     "y": 130,
     "w": 10,
     "h": 12
@@ -2954,7 +2774,7 @@
   },
   "sprite-everyday-bottoms-1-m-6 0": {
    "frame": {
-    "x": 66,
+    "x": 30,
     "y": 130,
     "w": 10,
     "h": 12
@@ -2972,7 +2792,7 @@
   },
   "sprite-everyday-bottoms-2-f-0 0": {
    "frame": {
-    "x": 240,
+    "x": 121,
     "y": 130,
     "w": 10,
     "h": 11
@@ -2981,8 +2801,8 @@
   },
   "sprite-everyday-bottoms-2-f-3 0": {
    "frame": {
-    "x": 0,
-    "y": 142,
+    "x": 131,
+    "y": 130,
     "w": 10,
     "h": 11
    },
@@ -2990,8 +2810,8 @@
   },
   "sprite-everyday-bottoms-2-f-4 0": {
    "frame": {
-    "x": 10,
-    "y": 142,
+    "x": 141,
+    "y": 130,
     "w": 12,
     "h": 11
    },
@@ -2999,8 +2819,8 @@
   },
   "sprite-everyday-bottoms-2-f-6 0": {
    "frame": {
-    "x": 22,
-    "y": 142,
+    "x": 153,
+    "y": 130,
     "w": 12,
     "h": 11
    },
@@ -3008,8 +2828,8 @@
   },
   "sprite-everyday-bottoms-2-f-7 0": {
    "frame": {
-    "x": 34,
-    "y": 142,
+    "x": 165,
+    "y": 130,
     "w": 7,
     "h": 11
    },
@@ -3017,8 +2837,8 @@
   },
   "sprite-everyday-bottoms-2-m-0 0": {
    "frame": {
-    "x": 41,
-    "y": 142,
+    "x": 172,
+    "y": 130,
     "w": 10,
     "h": 11
    },
@@ -3026,8 +2846,8 @@
   },
   "sprite-everyday-bottoms-2-m-3 0": {
    "frame": {
-    "x": 51,
-    "y": 142,
+    "x": 182,
+    "y": 130,
     "w": 10,
     "h": 11
    },
@@ -3035,8 +2855,8 @@
   },
   "sprite-everyday-bottoms-2-m-4 0": {
    "frame": {
-    "x": 61,
-    "y": 142,
+    "x": 192,
+    "y": 130,
     "w": 12,
     "h": 11
    },
@@ -3044,8 +2864,8 @@
   },
   "sprite-everyday-bottoms-2-m-6 0": {
    "frame": {
-    "x": 73,
-    "y": 142,
+    "x": 204,
+    "y": 130,
     "w": 12,
     "h": 11
    },
@@ -3053,8 +2873,8 @@
   },
   "sprite-everyday-bottoms-2-m-7 0": {
    "frame": {
-    "x": 85,
-    "y": 142,
+    "x": 216,
+    "y": 130,
     "w": 7,
     "h": 11
    },
@@ -3152,7 +2972,7 @@
   },
   "sprite-formal-1-f-0 0": {
    "frame": {
-    "x": 218,
+    "x": 199,
     "y": 174,
     "w": 12,
     "h": 10
@@ -3161,7 +2981,7 @@
   },
   "sprite-formal-1-f-3 0": {
    "frame": {
-    "x": 230,
+    "x": 211,
     "y": 174,
     "w": 12,
     "h": 10
@@ -3170,7 +2990,7 @@
   },
   "sprite-formal-1-f-4 0": {
    "frame": {
-    "x": 242,
+    "x": 223,
     "y": 174,
     "w": 13,
     "h": 10
@@ -3179,8 +2999,8 @@
   },
   "sprite-formal-1-f-6 0": {
    "frame": {
-    "x": 0,
-    "y": 184,
+    "x": 236,
+    "y": 174,
     "w": 13,
     "h": 10
    },
@@ -3188,8 +3008,8 @@
   },
   "sprite-formal-1-f-7 0": {
    "frame": {
-    "x": 92,
-    "y": 142,
+    "x": 223,
+    "y": 130,
     "w": 8,
     "h": 11
    },
@@ -3197,7 +3017,7 @@
   },
   "sprite-formal-1-m-0 0": {
    "frame": {
-    "x": 13,
+    "x": 0,
     "y": 184,
     "w": 12,
     "h": 10
@@ -3206,7 +3026,7 @@
   },
   "sprite-formal-1-m-3 0": {
    "frame": {
-    "x": 25,
+    "x": 12,
     "y": 184,
     "w": 12,
     "h": 10
@@ -3215,7 +3035,7 @@
   },
   "sprite-formal-1-m-4 0": {
    "frame": {
-    "x": 37,
+    "x": 24,
     "y": 184,
     "w": 13,
     "h": 10
@@ -3224,7 +3044,7 @@
   },
   "sprite-formal-1-m-6 0": {
    "frame": {
-    "x": 50,
+    "x": 37,
     "y": 184,
     "w": 13,
     "h": 10
@@ -3233,8 +3053,8 @@
   },
   "sprite-formal-1-m-7 0": {
    "frame": {
-    "x": 100,
-    "y": 142,
+    "x": 231,
+    "y": 130,
     "w": 7,
     "h": 11
    },
@@ -3242,7 +3062,7 @@
   },
   "sprite-formal-2-f-0 0": {
    "frame": {
-    "x": 63,
+    "x": 50,
     "y": 184,
     "w": 12,
     "h": 10
@@ -3251,7 +3071,7 @@
   },
   "sprite-formal-2-f-3 0": {
    "frame": {
-    "x": 75,
+    "x": 62,
     "y": 184,
     "w": 12,
     "h": 10
@@ -3260,7 +3080,7 @@
   },
   "sprite-formal-2-f-4 0": {
    "frame": {
-    "x": 87,
+    "x": 74,
     "y": 184,
     "w": 13,
     "h": 10
@@ -3269,7 +3089,7 @@
   },
   "sprite-formal-2-f-6 0": {
    "frame": {
-    "x": 100,
+    "x": 87,
     "y": 184,
     "w": 13,
     "h": 10
@@ -3278,7 +3098,7 @@
   },
   "sprite-formal-2-f-7 0": {
    "frame": {
-    "x": 113,
+    "x": 100,
     "y": 184,
     "w": 8,
     "h": 10
@@ -3287,7 +3107,7 @@
   },
   "sprite-formal-2-m-0 0": {
    "frame": {
-    "x": 121,
+    "x": 108,
     "y": 184,
     "w": 12,
     "h": 10
@@ -3296,7 +3116,7 @@
   },
   "sprite-formal-2-m-3 0": {
    "frame": {
-    "x": 133,
+    "x": 120,
     "y": 184,
     "w": 12,
     "h": 10
@@ -3305,7 +3125,7 @@
   },
   "sprite-formal-2-m-4 0": {
    "frame": {
-    "x": 145,
+    "x": 132,
     "y": 184,
     "w": 13,
     "h": 10
@@ -3314,7 +3134,7 @@
   },
   "sprite-formal-2-m-6 0": {
    "frame": {
-    "x": 158,
+    "x": 145,
     "y": 184,
     "w": 13,
     "h": 10
@@ -3323,7 +3143,7 @@
   },
   "sprite-formal-2-m-7 0": {
    "frame": {
-    "x": 171,
+    "x": 158,
     "y": 184,
     "w": 7,
     "h": 10
@@ -3332,8 +3152,8 @@
   },
   "sprite-leafskirt-0-f-0 0": {
    "frame": {
-    "x": 107,
-    "y": 142,
+    "x": 238,
+    "y": 130,
     "w": 10,
     "h": 11
    },
@@ -3341,7 +3161,7 @@
   },
   "sprite-leafskirt-0-f-3 0": {
    "frame": {
-    "x": 117,
+    "x": 0,
     "y": 142,
     "w": 10,
     "h": 11
@@ -3350,7 +3170,7 @@
   },
   "sprite-leafskirt-0-f-4 0": {
    "frame": {
-    "x": 127,
+    "x": 10,
     "y": 142,
     "w": 12,
     "h": 11
@@ -3359,7 +3179,7 @@
   },
   "sprite-leafskirt-0-f-6 0": {
    "frame": {
-    "x": 139,
+    "x": 22,
     "y": 142,
     "w": 12,
     "h": 11
@@ -3368,7 +3188,7 @@
   },
   "sprite-leafskirt-0-f-7 0": {
    "frame": {
-    "x": 151,
+    "x": 34,
     "y": 142,
     "w": 7,
     "h": 11
@@ -3377,7 +3197,7 @@
   },
   "sprite-leafskirt-0-m-0 0": {
    "frame": {
-    "x": 158,
+    "x": 41,
     "y": 142,
     "w": 10,
     "h": 11
@@ -3386,7 +3206,7 @@
   },
   "sprite-leafskirt-0-m-3 0": {
    "frame": {
-    "x": 168,
+    "x": 51,
     "y": 142,
     "w": 10,
     "h": 11
@@ -3395,7 +3215,7 @@
   },
   "sprite-leafskirt-0-m-4 0": {
    "frame": {
-    "x": 178,
+    "x": 61,
     "y": 142,
     "w": 12,
     "h": 11
@@ -3404,7 +3224,7 @@
   },
   "sprite-leafskirt-0-m-6 0": {
    "frame": {
-    "x": 190,
+    "x": 73,
     "y": 142,
     "w": 12,
     "h": 11
@@ -3413,7 +3233,7 @@
   },
   "sprite-leafskirt-0-m-7 0": {
    "frame": {
-    "x": 202,
+    "x": 85,
     "y": 142,
     "w": 7,
     "h": 11
@@ -3512,8 +3332,8 @@
   },
   "sprite-leafskirt-2-f-0 0": {
    "frame": {
-    "x": 234,
-    "y": 203,
+    "x": 0,
+    "y": 212,
     "w": 10,
     "h": 8
    },
@@ -3521,8 +3341,8 @@
   },
   "sprite-leafskirt-2-f-3 0": {
    "frame": {
-    "x": 244,
-    "y": 203,
+    "x": 10,
+    "y": 212,
     "w": 8,
     "h": 8
    },
@@ -3530,7 +3350,7 @@
   },
   "sprite-leafskirt-2-f-4 0": {
    "frame": {
-    "x": 0,
+    "x": 18,
     "y": 212,
     "w": 12,
     "h": 8
@@ -3539,7 +3359,7 @@
   },
   "sprite-leafskirt-2-f-6 0": {
    "frame": {
-    "x": 12,
+    "x": 30,
     "y": 212,
     "w": 12,
     "h": 8
@@ -3548,7 +3368,7 @@
   },
   "sprite-leafskirt-2-f-7 0": {
    "frame": {
-    "x": 24,
+    "x": 42,
     "y": 212,
     "w": 7,
     "h": 8
@@ -3557,7 +3377,7 @@
   },
   "sprite-leafskirt-2-m-0 0": {
    "frame": {
-    "x": 31,
+    "x": 49,
     "y": 212,
     "w": 10,
     "h": 8
@@ -3566,7 +3386,7 @@
   },
   "sprite-leafskirt-2-m-3 0": {
    "frame": {
-    "x": 41,
+    "x": 59,
     "y": 212,
     "w": 8,
     "h": 8
@@ -3575,7 +3395,7 @@
   },
   "sprite-leafskirt-2-m-4 0": {
    "frame": {
-    "x": 49,
+    "x": 67,
     "y": 212,
     "w": 12,
     "h": 8
@@ -3584,7 +3404,7 @@
   },
   "sprite-leafskirt-2-m-6 0": {
    "frame": {
-    "x": 61,
+    "x": 79,
     "y": 212,
     "w": 12,
     "h": 8
@@ -3593,7 +3413,7 @@
   },
   "sprite-leafskirt-2-m-7 0": {
    "frame": {
-    "x": 73,
+    "x": 91,
     "y": 212,
     "w": 7,
     "h": 8
@@ -3602,7 +3422,7 @@
   },
   "sprite-vest-0-f-0 0": {
    "frame": {
-    "x": 140,
+    "x": 126,
     "y": 212,
     "w": 6,
     "h": 7
@@ -3611,7 +3431,7 @@
   },
   "sprite-vest-0-f-3 0": {
    "frame": {
-    "x": 146,
+    "x": 132,
     "y": 212,
     "w": 6,
     "h": 7
@@ -3620,7 +3440,7 @@
   },
   "sprite-vest-0-f-4 0": {
    "frame": {
-    "x": 152,
+    "x": 138,
     "y": 212,
     "w": 11,
     "h": 7
@@ -3629,7 +3449,7 @@
   },
   "sprite-vest-0-f-6 0": {
    "frame": {
-    "x": 163,
+    "x": 149,
     "y": 212,
     "w": 11,
     "h": 7
@@ -3638,7 +3458,7 @@
   },
   "sprite-vest-0-f-7 0": {
    "frame": {
-    "x": 174,
+    "x": 160,
     "y": 212,
     "w": 7,
     "h": 7
@@ -3647,7 +3467,7 @@
   },
   "sprite-vest-0-m-0 0": {
    "frame": {
-    "x": 181,
+    "x": 167,
     "y": 212,
     "w": 7,
     "h": 7
@@ -3656,7 +3476,7 @@
   },
   "sprite-vest-0-m-3 0": {
    "frame": {
-    "x": 188,
+    "x": 174,
     "y": 212,
     "w": 6,
     "h": 7
@@ -3665,7 +3485,7 @@
   },
   "sprite-vest-0-m-4 0": {
    "frame": {
-    "x": 194,
+    "x": 180,
     "y": 212,
     "w": 9,
     "h": 7
@@ -3674,7 +3494,7 @@
   },
   "sprite-vest-0-m-6 0": {
    "frame": {
-    "x": 203,
+    "x": 189,
     "y": 212,
     "w": 9,
     "h": 7
@@ -3683,7 +3503,7 @@
   },
   "sprite-vest-0-m-7 0": {
    "frame": {
-    "x": 212,
+    "x": 198,
     "y": 212,
     "w": 7,
     "h": 7
@@ -3692,7 +3512,7 @@
   },
   "sprite-vest-1-f-0 0": {
    "frame": {
-    "x": 134,
+    "x": 141,
     "y": 203,
     "w": 7,
     "h": 9
@@ -3701,7 +3521,7 @@
   },
   "sprite-vest-1-f-3 0": {
    "frame": {
-    "x": 141,
+    "x": 148,
     "y": 203,
     "w": 7,
     "h": 9
@@ -3710,7 +3530,7 @@
   },
   "sprite-vest-1-f-4 0": {
    "frame": {
-    "x": 148,
+    "x": 155,
     "y": 203,
     "w": 11,
     "h": 9
@@ -3719,7 +3539,7 @@
   },
   "sprite-vest-1-f-6 0": {
    "frame": {
-    "x": 159,
+    "x": 166,
     "y": 203,
     "w": 11,
     "h": 9
@@ -3728,7 +3548,7 @@
   },
   "sprite-vest-1-f-7 0": {
    "frame": {
-    "x": 170,
+    "x": 177,
     "y": 203,
     "w": 8,
     "h": 9
@@ -3737,7 +3557,7 @@
   },
   "sprite-vest-1-m-0 0": {
    "frame": {
-    "x": 178,
+    "x": 185,
     "y": 203,
     "w": 7,
     "h": 9
@@ -3746,7 +3566,7 @@
   },
   "sprite-vest-1-m-3 0": {
    "frame": {
-    "x": 185,
+    "x": 192,
     "y": 203,
     "w": 6,
     "h": 9
@@ -3755,7 +3575,7 @@
   },
   "sprite-vest-1-m-4 0": {
    "frame": {
-    "x": 191,
+    "x": 198,
     "y": 203,
     "w": 9,
     "h": 9
@@ -3764,7 +3584,7 @@
   },
   "sprite-vest-1-m-6 0": {
    "frame": {
-    "x": 200,
+    "x": 207,
     "y": 203,
     "w": 9,
     "h": 9
@@ -3773,356 +3593,536 @@
   },
   "sprite-vest-1-m-7 0": {
    "frame": {
-    "x": 209,
+    "x": 216,
     "y": 203,
     "w": 7,
     "h": 9
    },
    "duration": 100
   },
-  "sweater-forearm-slim-0 0": {
+  "top-hoodie-forearm-slim-0 0": {
    "frame": {
-    "x": 50,
+    "x": 57,
     "y": 220,
     "w": 3,
     "h": 6
    },
    "duration": 100
   },
-  "sweater-forearm-slim-3 0": {
+  "top-hoodie-forearm-slim-3 0": {
    "frame": {
-    "x": 53,
+    "x": 60,
     "y": 220,
     "w": 3,
     "h": 6
    },
    "duration": 100
   },
-  "sweater-forearm-slim-4 0": {
+  "top-hoodie-forearm-slim-4 0": {
    "frame": {
-    "x": 219,
+    "x": 205,
     "y": 212,
     "w": 3,
     "h": 7
    },
    "duration": 100
   },
-  "sweater-forearm-slim-6 0": {
+  "top-hoodie-forearm-slim-6 0": {
    "frame": {
-    "x": 222,
+    "x": 208,
     "y": 212,
     "w": 3,
     "h": 7
    },
    "duration": 100
   },
-  "sweater-forearm-slim-7 0": {
+  "top-hoodie-forearm-slim-7 0": {
    "frame": {
-    "x": 56,
+    "x": 63,
     "y": 220,
     "w": 3,
     "h": 6
    },
    "duration": 100
   },
-  "sweater-torso-slim-f-0 0": {
+  "top-hoodie-torso-slim-f-0 0": {
+   "frame": {
+    "x": 40,
+    "y": 130,
+    "w": 11,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "top-hoodie-torso-slim-f-3 0": {
+   "frame": {
+    "x": 165,
+    "y": 184,
+    "w": 9,
+    "h": 10
+   },
+   "duration": 100
+  },
+  "top-hoodie-torso-slim-f-4 0": {
+   "frame": {
+    "x": 51,
+    "y": 130,
+    "w": 11,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "top-hoodie-torso-slim-f-6 0": {
+   "frame": {
+    "x": 92,
+    "y": 142,
+    "w": 11,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-hoodie-torso-slim-f-7 0": {
+   "frame": {
+    "x": 103,
+    "y": 142,
+    "w": 10,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-hoodie-torso-slim-m-0 0": {
+   "frame": {
+    "x": 62,
+    "y": 130,
+    "w": 10,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "top-hoodie-torso-slim-m-3 0": {
+   "frame": {
+    "x": 174,
+    "y": 184,
+    "w": 9,
+    "h": 10
+   },
+   "duration": 100
+  },
+  "top-hoodie-torso-slim-m-4 0": {
+   "frame": {
+    "x": 72,
+    "y": 130,
+    "w": 9,
+    "h": 12
+   },
+   "duration": 100
+  },
+  "top-hoodie-torso-slim-m-6 0": {
+   "frame": {
+    "x": 113,
+    "y": 142,
+    "w": 11,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-hoodie-torso-slim-m-7 0": {
+   "frame": {
+    "x": 124,
+    "y": 142,
+    "w": 10,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-hoodie-upperArm-slim-0 0": {
+   "frame": {
+    "x": 211,
+    "y": 212,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-hoodie-upperArm-slim-3 0": {
+   "frame": {
+    "x": 66,
+    "y": 220,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "top-hoodie-upperArm-slim-4 0": {
+   "frame": {
+    "x": 214,
+    "y": 212,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-hoodie-upperArm-slim-6 0": {
+   "frame": {
+    "x": 217,
+    "y": 212,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-hoodie-upperArm-slim-7 0": {
+   "frame": {
+    "x": 136,
+    "y": 220,
+    "w": 3,
+    "h": 5
+   },
+   "duration": 100
+  },
+  "top-plain-forearm-slim-0 0": {
+   "frame": {
+    "x": 69,
+    "y": 220,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "top-plain-forearm-slim-3 0": {
+   "frame": {
+    "x": 72,
+    "y": 220,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "top-plain-forearm-slim-4 0": {
+   "frame": {
+    "x": 220,
+    "y": 212,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-plain-forearm-slim-6 0": {
+   "frame": {
+    "x": 223,
+    "y": 212,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-plain-forearm-slim-7 0": {
+   "frame": {
+    "x": 75,
+    "y": 220,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "top-plain-torso-slim-f-0 0": {
+   "frame": {
+    "x": 134,
+    "y": 142,
+    "w": 10,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-plain-torso-slim-f-3 0": {
+   "frame": {
+    "x": 144,
+    "y": 142,
+    "w": 9,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-plain-torso-slim-f-4 0": {
+   "frame": {
+    "x": 153,
+    "y": 142,
+    "w": 11,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-plain-torso-slim-f-6 0": {
+   "frame": {
+    "x": 164,
+    "y": 142,
+    "w": 11,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-plain-torso-slim-f-7 0": {
+   "frame": {
+    "x": 175,
+    "y": 142,
+    "w": 8,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-plain-torso-slim-m-0 0": {
+   "frame": {
+    "x": 183,
+    "y": 142,
+    "w": 8,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-plain-torso-slim-m-3 0": {
+   "frame": {
+    "x": 183,
+    "y": 184,
+    "w": 8,
+    "h": 10
+   },
+   "duration": 100
+  },
+  "top-plain-torso-slim-m-4 0": {
+   "frame": {
+    "x": 191,
+    "y": 142,
+    "w": 9,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-plain-torso-slim-m-6 0": {
+   "frame": {
+    "x": 200,
+    "y": 142,
+    "w": 9,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-plain-torso-slim-m-7 0": {
    "frame": {
     "x": 209,
     "y": 142,
+    "w": 7,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-plain-upperArm-slim-0 0": {
+   "frame": {
+    "x": 226,
+    "y": 212,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-plain-upperArm-slim-3 0": {
+   "frame": {
+    "x": 229,
+    "y": 212,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-plain-upperArm-slim-4 0": {
+   "frame": {
+    "x": 232,
+    "y": 212,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-plain-upperArm-slim-6 0": {
+   "frame": {
+    "x": 235,
+    "y": 212,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-plain-upperArm-slim-7 0": {
+   "frame": {
+    "x": 238,
+    "y": 212,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-shirt-forearm-slim-0 0": {
+   "frame": {
+    "x": 78,
+    "y": 220,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "top-shirt-forearm-slim-3 0": {
+   "frame": {
+    "x": 81,
+    "y": 220,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "top-shirt-forearm-slim-4 0": {
+   "frame": {
+    "x": 241,
+    "y": 212,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-shirt-forearm-slim-6 0": {
+   "frame": {
+    "x": 244,
+    "y": 212,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-shirt-forearm-slim-7 0": {
+   "frame": {
+    "x": 84,
+    "y": 220,
+    "w": 3,
+    "h": 6
+   },
+   "duration": 100
+  },
+  "top-shirt-torso-slim-f-0 0": {
+   "frame": {
+    "x": 216,
+    "y": 142,
     "w": 10,
     "h": 11
    },
    "duration": 100
   },
-  "sweater-torso-slim-f-3 0": {
+  "top-shirt-torso-slim-f-3 0": {
    "frame": {
-    "x": 219,
+    "x": 226,
     "y": 142,
     "w": 9,
     "h": 11
    },
    "duration": 100
   },
-  "sweater-torso-slim-f-4 0": {
+  "top-shirt-torso-slim-f-4 0": {
    "frame": {
-    "x": 228,
+    "x": 235,
     "y": 142,
     "w": 11,
     "h": 11
    },
    "duration": 100
   },
-  "sweater-torso-slim-f-6 0": {
-   "frame": {
-    "x": 239,
-    "y": 142,
-    "w": 11,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "sweater-torso-slim-f-7 0": {
+  "top-shirt-torso-slim-f-6 0": {
    "frame": {
     "x": 0,
     "y": 153,
-    "w": 8,
+    "w": 11,
     "h": 11
    },
    "duration": 100
   },
-  "sweater-torso-slim-m-0 0": {
+  "top-shirt-torso-slim-f-7 0": {
    "frame": {
-    "x": 8,
+    "x": 11,
     "y": 153,
     "w": 8,
     "h": 11
    },
    "duration": 100
   },
-  "sweater-torso-slim-m-3 0": {
+  "top-shirt-torso-slim-m-0 0": {
    "frame": {
-    "x": 178,
+    "x": 19,
+    "y": 153,
+    "w": 8,
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-shirt-torso-slim-m-3 0": {
+   "frame": {
+    "x": 191,
     "y": 184,
     "w": 8,
     "h": 10
    },
    "duration": 100
   },
-  "sweater-torso-slim-m-4 0": {
+  "top-shirt-torso-slim-m-4 0": {
    "frame": {
-    "x": 16,
+    "x": 27,
     "y": 153,
     "w": 9,
     "h": 11
    },
    "duration": 100
   },
-  "sweater-torso-slim-m-6 0": {
+  "top-shirt-torso-slim-m-6 0": {
    "frame": {
-    "x": 25,
+    "x": 36,
     "y": 153,
     "w": 9,
     "h": 11
    },
    "duration": 100
   },
-  "sweater-torso-slim-m-7 0": {
+  "top-shirt-torso-slim-m-7 0": {
    "frame": {
-    "x": 34,
+    "x": 45,
     "y": 153,
     "w": 7,
     "h": 11
    },
    "duration": 100
   },
-  "sweater-upperArm-slim-0 0": {
+  "top-shirt-upperArm-slim-0 0": {
    "frame": {
-    "x": 225,
+    "x": 247,
     "y": 212,
     "w": 3,
     "h": 7
    },
    "duration": 100
   },
-  "sweater-upperArm-slim-3 0": {
+  "top-shirt-upperArm-slim-3 0": {
    "frame": {
-    "x": 228,
+    "x": 250,
     "y": 212,
     "w": 3,
     "h": 7
    },
    "duration": 100
   },
-  "sweater-upperArm-slim-4 0": {
+  "top-shirt-upperArm-slim-4 0": {
    "frame": {
-    "x": 231,
+    "x": 253,
     "y": 212,
     "w": 3,
     "h": 7
    },
    "duration": 100
   },
-  "sweater-upperArm-slim-6 0": {
-   "frame": {
-    "x": 234,
-    "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "sweater-upperArm-slim-7 0": {
-   "frame": {
-    "x": 237,
-    "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "top-forearm-slim-0 0": {
-   "frame": {
-    "x": 59,
-    "y": 220,
-    "w": 3,
-    "h": 6
-   },
-   "duration": 100
-  },
-  "top-forearm-slim-3 0": {
-   "frame": {
-    "x": 62,
-    "y": 220,
-    "w": 3,
-    "h": 6
-   },
-   "duration": 100
-  },
-  "top-forearm-slim-4 0": {
-   "frame": {
-    "x": 240,
-    "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "top-forearm-slim-6 0": {
-   "frame": {
-    "x": 243,
-    "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "top-forearm-slim-7 0": {
-   "frame": {
-    "x": 65,
-    "y": 220,
-    "w": 3,
-    "h": 6
-   },
-   "duration": 100
-  },
-  "top-torso-slim-f-0 0": {
-   "frame": {
-    "x": 41,
-    "y": 153,
-    "w": 10,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "top-torso-slim-f-3 0": {
-   "frame": {
-    "x": 51,
-    "y": 153,
-    "w": 9,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "top-torso-slim-f-4 0": {
-   "frame": {
-    "x": 60,
-    "y": 153,
-    "w": 11,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "top-torso-slim-f-6 0": {
-   "frame": {
-    "x": 71,
-    "y": 153,
-    "w": 11,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "top-torso-slim-f-7 0": {
-   "frame": {
-    "x": 82,
-    "y": 153,
-    "w": 8,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "top-torso-slim-m-0 0": {
-   "frame": {
-    "x": 90,
-    "y": 153,
-    "w": 8,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "top-torso-slim-m-3 0": {
-   "frame": {
-    "x": 186,
-    "y": 184,
-    "w": 8,
-    "h": 10
-   },
-   "duration": 100
-  },
-  "top-torso-slim-m-4 0": {
-   "frame": {
-    "x": 98,
-    "y": 153,
-    "w": 9,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "top-torso-slim-m-6 0": {
-   "frame": {
-    "x": 107,
-    "y": 153,
-    "w": 9,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "top-torso-slim-m-7 0": {
-   "frame": {
-    "x": 116,
-    "y": 153,
-    "w": 7,
-    "h": 11
-   },
-   "duration": 100
-  },
-  "top-upperArm-slim-0 0": {
-   "frame": {
-    "x": 246,
-    "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "top-upperArm-slim-3 0": {
-   "frame": {
-    "x": 249,
-    "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "top-upperArm-slim-4 0": {
-   "frame": {
-    "x": 252,
-    "y": 212,
-    "w": 3,
-    "h": 7
-   },
-   "duration": 100
-  },
-  "top-upperArm-slim-6 0": {
+  "top-shirt-upperArm-slim-6 0": {
    "frame": {
     "x": 0,
     "y": 220,
@@ -4131,7 +4131,7 @@
    },
    "duration": 100
   },
-  "top-upperArm-slim-7 0": {
+  "top-shirt-upperArm-slim-7 0": {
    "frame": {
     "x": 3,
     "y": 220,
@@ -4140,183 +4140,183 @@
    },
    "duration": 100
   },
-  "trousers-shin-slim-0 0": {
+  "top-sweater-forearm-slim-0 0": {
    "frame": {
-    "x": 68,
+    "x": 87,
     "y": 220,
-    "w": 4,
+    "w": 3,
     "h": 6
    },
    "duration": 100
   },
-  "trousers-shin-slim-3 0": {
+  "top-sweater-forearm-slim-3 0": {
    "frame": {
-    "x": 72,
+    "x": 90,
     "y": 220,
-    "w": 4,
+    "w": 3,
     "h": 6
    },
    "duration": 100
   },
-  "trousers-shin-slim-4 0": {
-   "frame": {
-    "x": 76,
-    "y": 220,
-    "w": 4,
-    "h": 6
-   },
-   "duration": 100
-  },
-  "trousers-shin-slim-6 0": {
-   "frame": {
-    "x": 80,
-    "y": 220,
-    "w": 4,
-    "h": 6
-   },
-   "duration": 100
-  },
-  "trousers-shin-slim-7 0": {
-   "frame": {
-    "x": 84,
-    "y": 220,
-    "w": 4,
-    "h": 6
-   },
-   "duration": 100
-  },
-  "trousers-thigh-slim-0 0": {
-   "frame": {
-    "x": 80,
-    "y": 212,
-    "w": 4,
-    "h": 8
-   },
-   "duration": 100
-  },
-  "trousers-thigh-slim-3 0": {
-   "frame": {
-    "x": 84,
-    "y": 212,
-    "w": 5,
-    "h": 8
-   },
-   "duration": 100
-  },
-  "trousers-thigh-slim-4 0": {
+  "top-sweater-forearm-slim-4 0": {
    "frame": {
     "x": 6,
     "y": 220,
-    "w": 4,
+    "w": 3,
     "h": 7
    },
    "duration": 100
   },
-  "trousers-thigh-slim-6 0": {
+  "top-sweater-forearm-slim-6 0": {
    "frame": {
-    "x": 10,
+    "x": 9,
     "y": 220,
-    "w": 4,
+    "w": 3,
     "h": 7
    },
    "duration": 100
   },
-  "trousers-thigh-slim-7 0": {
+  "top-sweater-forearm-slim-7 0": {
    "frame": {
-    "x": 14,
+    "x": 93,
     "y": 220,
-    "w": 5,
-    "h": 7
+    "w": 3,
+    "h": 6
    },
    "duration": 100
   },
-  "trousers-waist-slim-f-0 0": {
+  "top-sweater-torso-slim-f-0 0": {
    "frame": {
-    "x": 131,
-    "y": 220,
-    "w": 8,
-    "h": 4
+    "x": 52,
+    "y": 153,
+    "w": 10,
+    "h": 11
    },
    "duration": 100
   },
-  "trousers-waist-slim-f-3 0": {
+  "top-sweater-torso-slim-f-3 0": {
    "frame": {
-    "x": 139,
-    "y": 220,
+    "x": 62,
+    "y": 153,
     "w": 9,
-    "h": 4
+    "h": 11
    },
    "duration": 100
   },
-  "trousers-waist-slim-f-4 0": {
+  "top-sweater-torso-slim-f-4 0": {
    "frame": {
-    "x": 148,
-    "y": 220,
+    "x": 71,
+    "y": 153,
     "w": 11,
-    "h": 4
+    "h": 11
    },
    "duration": 100
   },
-  "trousers-waist-slim-f-6 0": {
+  "top-sweater-torso-slim-f-6 0": {
    "frame": {
-    "x": 159,
-    "y": 220,
+    "x": 82,
+    "y": 153,
     "w": 11,
-    "h": 4
+    "h": 11
    },
    "duration": 100
   },
-  "trousers-waist-slim-f-7 0": {
+  "top-sweater-torso-slim-f-7 0": {
    "frame": {
-    "x": 170,
-    "y": 220,
-    "w": 7,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "trousers-waist-slim-m-0 0": {
-   "frame": {
-    "x": 177,
-    "y": 220,
+    "x": 93,
+    "y": 153,
     "w": 8,
-    "h": 4
+    "h": 11
    },
    "duration": 100
   },
-  "trousers-waist-slim-m-3 0": {
+  "top-sweater-torso-slim-m-0 0": {
    "frame": {
-    "x": 185,
-    "y": 220,
+    "x": 101,
+    "y": 153,
     "w": 8,
-    "h": 4
+    "h": 11
    },
    "duration": 100
   },
-  "trousers-waist-slim-m-4 0": {
+  "top-sweater-torso-slim-m-3 0": {
    "frame": {
-    "x": 193,
-    "y": 220,
+    "x": 199,
+    "y": 184,
+    "w": 8,
+    "h": 10
+   },
+   "duration": 100
+  },
+  "top-sweater-torso-slim-m-4 0": {
+   "frame": {
+    "x": 109,
+    "y": 153,
     "w": 9,
-    "h": 4
+    "h": 11
    },
    "duration": 100
   },
-  "trousers-waist-slim-m-6 0": {
+  "top-sweater-torso-slim-m-6 0": {
    "frame": {
-    "x": 202,
-    "y": 220,
+    "x": 118,
+    "y": 153,
     "w": 9,
-    "h": 4
+    "h": 11
    },
    "duration": 100
   },
-  "trousers-waist-slim-m-7 0": {
+  "top-sweater-torso-slim-m-7 0": {
    "frame": {
-    "x": 211,
-    "y": 220,
+    "x": 127,
+    "y": 153,
     "w": 7,
-    "h": 4
+    "h": 11
+   },
+   "duration": 100
+  },
+  "top-sweater-upperArm-slim-0 0": {
+   "frame": {
+    "x": 12,
+    "y": 220,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-sweater-upperArm-slim-3 0": {
+   "frame": {
+    "x": 15,
+    "y": 220,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-sweater-upperArm-slim-4 0": {
+   "frame": {
+    "x": 18,
+    "y": 220,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-sweater-upperArm-slim-6 0": {
+   "frame": {
+    "x": 21,
+    "y": 220,
+    "w": 3,
+    "h": 7
+   },
+   "duration": 100
+  },
+  "top-sweater-upperArm-slim-7 0": {
+   "frame": {
+    "x": 24,
+    "y": 220,
+    "w": 3,
+    "h": 7
    },
    "duration": 100
   }
@@ -4333,121 +4333,121 @@
   "palette": "game",
   "frameTags": [
    {
-    "name": "hoodie-forearm-slim-0",
+    "name": "bottom-trousers-shin-slim-0",
     "from": 0,
     "to": 0,
     "direction": "forward"
    },
    {
-    "name": "hoodie-forearm-slim-3",
+    "name": "bottom-trousers-shin-slim-3",
     "from": 1,
     "to": 1,
     "direction": "forward"
    },
    {
-    "name": "hoodie-forearm-slim-4",
+    "name": "bottom-trousers-shin-slim-4",
     "from": 2,
     "to": 2,
     "direction": "forward"
    },
    {
-    "name": "hoodie-forearm-slim-6",
+    "name": "bottom-trousers-shin-slim-6",
     "from": 3,
     "to": 3,
     "direction": "forward"
    },
    {
-    "name": "hoodie-forearm-slim-7",
+    "name": "bottom-trousers-shin-slim-7",
     "from": 4,
     "to": 4,
     "direction": "forward"
    },
    {
-    "name": "hoodie-torso-slim-f-0",
+    "name": "bottom-trousers-thigh-slim-0",
     "from": 5,
     "to": 5,
     "direction": "forward"
    },
    {
-    "name": "hoodie-torso-slim-f-3",
+    "name": "bottom-trousers-thigh-slim-3",
     "from": 6,
     "to": 6,
     "direction": "forward"
    },
    {
-    "name": "hoodie-torso-slim-f-4",
+    "name": "bottom-trousers-thigh-slim-4",
     "from": 7,
     "to": 7,
     "direction": "forward"
    },
    {
-    "name": "hoodie-torso-slim-f-6",
+    "name": "bottom-trousers-thigh-slim-6",
     "from": 8,
     "to": 8,
     "direction": "forward"
    },
    {
-    "name": "hoodie-torso-slim-f-7",
+    "name": "bottom-trousers-thigh-slim-7",
     "from": 9,
     "to": 9,
     "direction": "forward"
    },
    {
-    "name": "hoodie-torso-slim-m-0",
+    "name": "bottom-trousers-waist-slim-f-0",
     "from": 10,
     "to": 10,
     "direction": "forward"
    },
    {
-    "name": "hoodie-torso-slim-m-3",
+    "name": "bottom-trousers-waist-slim-f-3",
     "from": 11,
     "to": 11,
     "direction": "forward"
    },
    {
-    "name": "hoodie-torso-slim-m-4",
+    "name": "bottom-trousers-waist-slim-f-4",
     "from": 12,
     "to": 12,
     "direction": "forward"
    },
    {
-    "name": "hoodie-torso-slim-m-6",
+    "name": "bottom-trousers-waist-slim-f-6",
     "from": 13,
     "to": 13,
     "direction": "forward"
    },
    {
-    "name": "hoodie-torso-slim-m-7",
+    "name": "bottom-trousers-waist-slim-f-7",
     "from": 14,
     "to": 14,
     "direction": "forward"
    },
    {
-    "name": "hoodie-upperArm-slim-0",
+    "name": "bottom-trousers-waist-slim-m-0",
     "from": 15,
     "to": 15,
     "direction": "forward"
    },
    {
-    "name": "hoodie-upperArm-slim-3",
+    "name": "bottom-trousers-waist-slim-m-3",
     "from": 16,
     "to": 16,
     "direction": "forward"
    },
    {
-    "name": "hoodie-upperArm-slim-4",
+    "name": "bottom-trousers-waist-slim-m-4",
     "from": 17,
     "to": 17,
     "direction": "forward"
    },
    {
-    "name": "hoodie-upperArm-slim-6",
+    "name": "bottom-trousers-waist-slim-m-6",
     "from": 18,
     "to": 18,
     "direction": "forward"
    },
    {
-    "name": "hoodie-upperArm-slim-7",
+    "name": "bottom-trousers-waist-slim-m-7",
     "from": 19,
     "to": 19,
     "direction": "forward"
@@ -5653,1561 +5653,1561 @@
     "direction": "forward"
    },
    {
-    "name": "shirt-forearm-slim-0",
+    "name": "shoes-plain-boot-slim-0",
     "from": 220,
     "to": 220,
     "direction": "forward"
    },
    {
-    "name": "shirt-forearm-slim-3",
+    "name": "shoes-plain-boot-slim-3",
     "from": 221,
     "to": 221,
     "direction": "forward"
    },
    {
-    "name": "shirt-forearm-slim-4",
+    "name": "shoes-plain-boot-slim-4",
     "from": 222,
     "to": 222,
     "direction": "forward"
    },
    {
-    "name": "shirt-forearm-slim-6",
+    "name": "shoes-plain-boot-slim-6",
     "from": 223,
     "to": 223,
     "direction": "forward"
    },
    {
-    "name": "shirt-forearm-slim-7",
+    "name": "shoes-plain-boot-slim-7",
     "from": 224,
     "to": 224,
     "direction": "forward"
    },
    {
-    "name": "shirt-torso-slim-f-0",
+    "name": "shoes-plain-foot-slim-0",
     "from": 225,
     "to": 225,
     "direction": "forward"
    },
    {
-    "name": "shirt-torso-slim-f-3",
+    "name": "shoes-plain-foot-slim-3",
     "from": 226,
     "to": 226,
     "direction": "forward"
    },
    {
-    "name": "shirt-torso-slim-f-4",
+    "name": "shoes-plain-foot-slim-4",
     "from": 227,
     "to": 227,
     "direction": "forward"
    },
    {
-    "name": "shirt-torso-slim-f-6",
+    "name": "shoes-plain-foot-slim-6",
     "from": 228,
     "to": 228,
     "direction": "forward"
    },
    {
-    "name": "shirt-torso-slim-f-7",
+    "name": "shoes-plain-foot-slim-7",
     "from": 229,
     "to": 229,
     "direction": "forward"
    },
    {
-    "name": "shirt-torso-slim-m-0",
+    "name": "sprite-casual-0-f-0",
     "from": 230,
     "to": 230,
     "direction": "forward"
    },
    {
-    "name": "shirt-torso-slim-m-3",
+    "name": "sprite-casual-0-f-3",
     "from": 231,
     "to": 231,
     "direction": "forward"
    },
    {
-    "name": "shirt-torso-slim-m-4",
+    "name": "sprite-casual-0-f-4",
     "from": 232,
     "to": 232,
     "direction": "forward"
    },
    {
-    "name": "shirt-torso-slim-m-6",
+    "name": "sprite-casual-0-f-6",
     "from": 233,
     "to": 233,
     "direction": "forward"
    },
    {
-    "name": "shirt-torso-slim-m-7",
+    "name": "sprite-casual-0-f-7",
     "from": 234,
     "to": 234,
     "direction": "forward"
    },
    {
-    "name": "shirt-upperArm-slim-0",
+    "name": "sprite-casual-0-m-0",
     "from": 235,
     "to": 235,
     "direction": "forward"
    },
    {
-    "name": "shirt-upperArm-slim-3",
+    "name": "sprite-casual-0-m-3",
     "from": 236,
     "to": 236,
     "direction": "forward"
    },
    {
-    "name": "shirt-upperArm-slim-4",
+    "name": "sprite-casual-0-m-4",
     "from": 237,
     "to": 237,
     "direction": "forward"
    },
    {
-    "name": "shirt-upperArm-slim-6",
+    "name": "sprite-casual-0-m-6",
     "from": 238,
     "to": 238,
     "direction": "forward"
    },
    {
-    "name": "shirt-upperArm-slim-7",
+    "name": "sprite-casual-0-m-7",
     "from": 239,
     "to": 239,
     "direction": "forward"
    },
    {
-    "name": "shoes-boot-slim-0",
+    "name": "sprite-casual-1-f-0",
     "from": 240,
     "to": 240,
     "direction": "forward"
    },
    {
-    "name": "shoes-boot-slim-3",
+    "name": "sprite-casual-1-f-3",
     "from": 241,
     "to": 241,
     "direction": "forward"
    },
    {
-    "name": "shoes-boot-slim-4",
+    "name": "sprite-casual-1-f-4",
     "from": 242,
     "to": 242,
     "direction": "forward"
    },
    {
-    "name": "shoes-boot-slim-6",
+    "name": "sprite-casual-1-f-6",
     "from": 243,
     "to": 243,
     "direction": "forward"
    },
    {
-    "name": "shoes-boot-slim-7",
+    "name": "sprite-casual-1-f-7",
     "from": 244,
     "to": 244,
     "direction": "forward"
    },
    {
-    "name": "shoes-foot-slim-0",
+    "name": "sprite-casual-1-m-0",
     "from": 245,
     "to": 245,
     "direction": "forward"
    },
    {
-    "name": "shoes-foot-slim-3",
+    "name": "sprite-casual-1-m-3",
     "from": 246,
     "to": 246,
     "direction": "forward"
    },
    {
-    "name": "shoes-foot-slim-4",
+    "name": "sprite-casual-1-m-4",
     "from": 247,
     "to": 247,
     "direction": "forward"
    },
    {
-    "name": "shoes-foot-slim-6",
+    "name": "sprite-casual-1-m-6",
     "from": 248,
     "to": 248,
     "direction": "forward"
    },
    {
-    "name": "shoes-foot-slim-7",
+    "name": "sprite-casual-1-m-7",
     "from": 249,
     "to": 249,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-0-f-0",
+    "name": "sprite-casual-2-f-0",
     "from": 250,
     "to": 250,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-0-f-3",
+    "name": "sprite-casual-2-f-3",
     "from": 251,
     "to": 251,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-0-f-4",
+    "name": "sprite-casual-2-f-4",
     "from": 252,
     "to": 252,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-0-f-6",
+    "name": "sprite-casual-2-f-6",
     "from": 253,
     "to": 253,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-0-f-7",
+    "name": "sprite-casual-2-f-7",
     "from": 254,
     "to": 254,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-0-m-0",
+    "name": "sprite-casual-2-m-0",
     "from": 255,
     "to": 255,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-0-m-3",
+    "name": "sprite-casual-2-m-3",
     "from": 256,
     "to": 256,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-0-m-4",
+    "name": "sprite-casual-2-m-4",
     "from": 257,
     "to": 257,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-0-m-6",
+    "name": "sprite-casual-2-m-6",
     "from": 258,
     "to": 258,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-0-m-7",
+    "name": "sprite-casual-2-m-7",
     "from": 259,
     "to": 259,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-1-f-0",
+    "name": "sprite-dresses-0-f-0",
     "from": 260,
     "to": 260,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-1-f-3",
+    "name": "sprite-dresses-0-f-3",
     "from": 261,
     "to": 261,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-1-f-4",
+    "name": "sprite-dresses-0-f-4",
     "from": 262,
     "to": 262,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-1-f-6",
+    "name": "sprite-dresses-0-f-6",
     "from": 263,
     "to": 263,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-1-f-7",
+    "name": "sprite-dresses-0-f-7",
     "from": 264,
     "to": 264,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-1-m-0",
+    "name": "sprite-dresses-0-m-0",
     "from": 265,
     "to": 265,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-1-m-3",
+    "name": "sprite-dresses-0-m-3",
     "from": 266,
     "to": 266,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-1-m-4",
+    "name": "sprite-dresses-0-m-4",
     "from": 267,
     "to": 267,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-1-m-6",
+    "name": "sprite-dresses-0-m-6",
     "from": 268,
     "to": 268,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-1-m-7",
+    "name": "sprite-dresses-0-m-7",
     "from": 269,
     "to": 269,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-2-f-0",
+    "name": "sprite-dresses-1-f-0",
     "from": 270,
     "to": 270,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-2-f-3",
+    "name": "sprite-dresses-1-f-3",
     "from": 271,
     "to": 271,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-2-f-4",
+    "name": "sprite-dresses-1-f-4",
     "from": 272,
     "to": 272,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-2-f-6",
+    "name": "sprite-dresses-1-f-6",
     "from": 273,
     "to": 273,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-2-f-7",
+    "name": "sprite-dresses-1-f-7",
     "from": 274,
     "to": 274,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-2-m-0",
+    "name": "sprite-dresses-1-m-0",
     "from": 275,
     "to": 275,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-2-m-3",
+    "name": "sprite-dresses-1-m-3",
     "from": 276,
     "to": 276,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-2-m-4",
+    "name": "sprite-dresses-1-m-4",
     "from": 277,
     "to": 277,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-2-m-6",
+    "name": "sprite-dresses-1-m-6",
     "from": 278,
     "to": 278,
     "direction": "forward"
    },
    {
-    "name": "sprite-casual-2-m-7",
+    "name": "sprite-dresses-1-m-7",
     "from": 279,
     "to": 279,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-0-f-0",
+    "name": "sprite-dresses-2-f-0",
     "from": 280,
     "to": 280,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-0-f-3",
+    "name": "sprite-dresses-2-f-3",
     "from": 281,
     "to": 281,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-0-f-4",
+    "name": "sprite-dresses-2-f-4",
     "from": 282,
     "to": 282,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-0-f-6",
+    "name": "sprite-dresses-2-f-6",
     "from": 283,
     "to": 283,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-0-f-7",
+    "name": "sprite-dresses-2-f-7",
     "from": 284,
     "to": 284,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-0-m-0",
+    "name": "sprite-dresses-2-m-0",
     "from": 285,
     "to": 285,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-0-m-3",
+    "name": "sprite-dresses-2-m-3",
     "from": 286,
     "to": 286,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-0-m-4",
+    "name": "sprite-dresses-2-m-4",
     "from": 287,
     "to": 287,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-0-m-6",
+    "name": "sprite-dresses-2-m-6",
     "from": 288,
     "to": 288,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-0-m-7",
+    "name": "sprite-dresses-2-m-7",
     "from": 289,
     "to": 289,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-1-f-0",
+    "name": "sprite-everyday-bottoms-0-f-0",
     "from": 290,
     "to": 290,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-1-f-3",
+    "name": "sprite-everyday-bottoms-0-f-3",
     "from": 291,
     "to": 291,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-1-f-4",
+    "name": "sprite-everyday-bottoms-0-f-4",
     "from": 292,
     "to": 292,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-1-f-6",
+    "name": "sprite-everyday-bottoms-0-f-6",
     "from": 293,
     "to": 293,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-1-f-7",
+    "name": "sprite-everyday-bottoms-0-f-7",
     "from": 294,
     "to": 294,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-1-m-0",
+    "name": "sprite-everyday-bottoms-0-m-0",
     "from": 295,
     "to": 295,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-1-m-3",
+    "name": "sprite-everyday-bottoms-0-m-3",
     "from": 296,
     "to": 296,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-1-m-4",
+    "name": "sprite-everyday-bottoms-0-m-4",
     "from": 297,
     "to": 297,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-1-m-6",
+    "name": "sprite-everyday-bottoms-0-m-6",
     "from": 298,
     "to": 298,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-1-m-7",
+    "name": "sprite-everyday-bottoms-0-m-7",
     "from": 299,
     "to": 299,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-2-f-0",
+    "name": "sprite-everyday-bottoms-1-f-0",
     "from": 300,
     "to": 300,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-2-f-3",
+    "name": "sprite-everyday-bottoms-1-f-3",
     "from": 301,
     "to": 301,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-2-f-4",
+    "name": "sprite-everyday-bottoms-1-f-4",
     "from": 302,
     "to": 302,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-2-f-6",
+    "name": "sprite-everyday-bottoms-1-f-6",
     "from": 303,
     "to": 303,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-2-f-7",
+    "name": "sprite-everyday-bottoms-1-f-7",
     "from": 304,
     "to": 304,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-2-m-0",
+    "name": "sprite-everyday-bottoms-1-m-0",
     "from": 305,
     "to": 305,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-2-m-3",
+    "name": "sprite-everyday-bottoms-1-m-3",
     "from": 306,
     "to": 306,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-2-m-4",
+    "name": "sprite-everyday-bottoms-1-m-4",
     "from": 307,
     "to": 307,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-2-m-6",
+    "name": "sprite-everyday-bottoms-1-m-6",
     "from": 308,
     "to": 308,
     "direction": "forward"
    },
    {
-    "name": "sprite-dresses-2-m-7",
+    "name": "sprite-everyday-bottoms-1-m-7",
     "from": 309,
     "to": 309,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-0-f-0",
+    "name": "sprite-everyday-bottoms-2-f-0",
     "from": 310,
     "to": 310,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-0-f-3",
+    "name": "sprite-everyday-bottoms-2-f-3",
     "from": 311,
     "to": 311,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-0-f-4",
+    "name": "sprite-everyday-bottoms-2-f-4",
     "from": 312,
     "to": 312,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-0-f-6",
+    "name": "sprite-everyday-bottoms-2-f-6",
     "from": 313,
     "to": 313,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-0-f-7",
+    "name": "sprite-everyday-bottoms-2-f-7",
     "from": 314,
     "to": 314,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-0-m-0",
+    "name": "sprite-everyday-bottoms-2-m-0",
     "from": 315,
     "to": 315,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-0-m-3",
+    "name": "sprite-everyday-bottoms-2-m-3",
     "from": 316,
     "to": 316,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-0-m-4",
+    "name": "sprite-everyday-bottoms-2-m-4",
     "from": 317,
     "to": 317,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-0-m-6",
+    "name": "sprite-everyday-bottoms-2-m-6",
     "from": 318,
     "to": 318,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-0-m-7",
+    "name": "sprite-everyday-bottoms-2-m-7",
     "from": 319,
     "to": 319,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-1-f-0",
+    "name": "sprite-formal-0-f-0",
     "from": 320,
     "to": 320,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-1-f-3",
+    "name": "sprite-formal-0-f-3",
     "from": 321,
     "to": 321,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-1-f-4",
+    "name": "sprite-formal-0-f-4",
     "from": 322,
     "to": 322,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-1-f-6",
+    "name": "sprite-formal-0-f-6",
     "from": 323,
     "to": 323,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-1-f-7",
+    "name": "sprite-formal-0-f-7",
     "from": 324,
     "to": 324,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-1-m-0",
+    "name": "sprite-formal-0-m-0",
     "from": 325,
     "to": 325,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-1-m-3",
+    "name": "sprite-formal-0-m-3",
     "from": 326,
     "to": 326,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-1-m-4",
+    "name": "sprite-formal-0-m-4",
     "from": 327,
     "to": 327,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-1-m-6",
+    "name": "sprite-formal-0-m-6",
     "from": 328,
     "to": 328,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-1-m-7",
+    "name": "sprite-formal-0-m-7",
     "from": 329,
     "to": 329,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-2-f-0",
+    "name": "sprite-formal-1-f-0",
     "from": 330,
     "to": 330,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-2-f-3",
+    "name": "sprite-formal-1-f-3",
     "from": 331,
     "to": 331,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-2-f-4",
+    "name": "sprite-formal-1-f-4",
     "from": 332,
     "to": 332,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-2-f-6",
+    "name": "sprite-formal-1-f-6",
     "from": 333,
     "to": 333,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-2-f-7",
+    "name": "sprite-formal-1-f-7",
     "from": 334,
     "to": 334,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-2-m-0",
+    "name": "sprite-formal-1-m-0",
     "from": 335,
     "to": 335,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-2-m-3",
+    "name": "sprite-formal-1-m-3",
     "from": 336,
     "to": 336,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-2-m-4",
+    "name": "sprite-formal-1-m-4",
     "from": 337,
     "to": 337,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-2-m-6",
+    "name": "sprite-formal-1-m-6",
     "from": 338,
     "to": 338,
     "direction": "forward"
    },
    {
-    "name": "sprite-everyday-bottoms-2-m-7",
+    "name": "sprite-formal-1-m-7",
     "from": 339,
     "to": 339,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-0-f-0",
+    "name": "sprite-formal-2-f-0",
     "from": 340,
     "to": 340,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-0-f-3",
+    "name": "sprite-formal-2-f-3",
     "from": 341,
     "to": 341,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-0-f-4",
+    "name": "sprite-formal-2-f-4",
     "from": 342,
     "to": 342,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-0-f-6",
+    "name": "sprite-formal-2-f-6",
     "from": 343,
     "to": 343,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-0-f-7",
+    "name": "sprite-formal-2-f-7",
     "from": 344,
     "to": 344,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-0-m-0",
+    "name": "sprite-formal-2-m-0",
     "from": 345,
     "to": 345,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-0-m-3",
+    "name": "sprite-formal-2-m-3",
     "from": 346,
     "to": 346,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-0-m-4",
+    "name": "sprite-formal-2-m-4",
     "from": 347,
     "to": 347,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-0-m-6",
+    "name": "sprite-formal-2-m-6",
     "from": 348,
     "to": 348,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-0-m-7",
+    "name": "sprite-formal-2-m-7",
     "from": 349,
     "to": 349,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-1-f-0",
+    "name": "sprite-leafskirt-0-f-0",
     "from": 350,
     "to": 350,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-1-f-3",
+    "name": "sprite-leafskirt-0-f-3",
     "from": 351,
     "to": 351,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-1-f-4",
+    "name": "sprite-leafskirt-0-f-4",
     "from": 352,
     "to": 352,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-1-f-6",
+    "name": "sprite-leafskirt-0-f-6",
     "from": 353,
     "to": 353,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-1-f-7",
+    "name": "sprite-leafskirt-0-f-7",
     "from": 354,
     "to": 354,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-1-m-0",
+    "name": "sprite-leafskirt-0-m-0",
     "from": 355,
     "to": 355,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-1-m-3",
+    "name": "sprite-leafskirt-0-m-3",
     "from": 356,
     "to": 356,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-1-m-4",
+    "name": "sprite-leafskirt-0-m-4",
     "from": 357,
     "to": 357,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-1-m-6",
+    "name": "sprite-leafskirt-0-m-6",
     "from": 358,
     "to": 358,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-1-m-7",
+    "name": "sprite-leafskirt-0-m-7",
     "from": 359,
     "to": 359,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-2-f-0",
+    "name": "sprite-leafskirt-1-f-0",
     "from": 360,
     "to": 360,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-2-f-3",
+    "name": "sprite-leafskirt-1-f-3",
     "from": 361,
     "to": 361,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-2-f-4",
+    "name": "sprite-leafskirt-1-f-4",
     "from": 362,
     "to": 362,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-2-f-6",
+    "name": "sprite-leafskirt-1-f-6",
     "from": 363,
     "to": 363,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-2-f-7",
+    "name": "sprite-leafskirt-1-f-7",
     "from": 364,
     "to": 364,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-2-m-0",
+    "name": "sprite-leafskirt-1-m-0",
     "from": 365,
     "to": 365,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-2-m-3",
+    "name": "sprite-leafskirt-1-m-3",
     "from": 366,
     "to": 366,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-2-m-4",
+    "name": "sprite-leafskirt-1-m-4",
     "from": 367,
     "to": 367,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-2-m-6",
+    "name": "sprite-leafskirt-1-m-6",
     "from": 368,
     "to": 368,
     "direction": "forward"
    },
    {
-    "name": "sprite-formal-2-m-7",
+    "name": "sprite-leafskirt-1-m-7",
     "from": 369,
     "to": 369,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-0-f-0",
+    "name": "sprite-leafskirt-2-f-0",
     "from": 370,
     "to": 370,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-0-f-3",
+    "name": "sprite-leafskirt-2-f-3",
     "from": 371,
     "to": 371,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-0-f-4",
+    "name": "sprite-leafskirt-2-f-4",
     "from": 372,
     "to": 372,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-0-f-6",
+    "name": "sprite-leafskirt-2-f-6",
     "from": 373,
     "to": 373,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-0-f-7",
+    "name": "sprite-leafskirt-2-f-7",
     "from": 374,
     "to": 374,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-0-m-0",
+    "name": "sprite-leafskirt-2-m-0",
     "from": 375,
     "to": 375,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-0-m-3",
+    "name": "sprite-leafskirt-2-m-3",
     "from": 376,
     "to": 376,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-0-m-4",
+    "name": "sprite-leafskirt-2-m-4",
     "from": 377,
     "to": 377,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-0-m-6",
+    "name": "sprite-leafskirt-2-m-6",
     "from": 378,
     "to": 378,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-0-m-7",
+    "name": "sprite-leafskirt-2-m-7",
     "from": 379,
     "to": 379,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-1-f-0",
+    "name": "sprite-vest-0-f-0",
     "from": 380,
     "to": 380,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-1-f-3",
+    "name": "sprite-vest-0-f-3",
     "from": 381,
     "to": 381,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-1-f-4",
+    "name": "sprite-vest-0-f-4",
     "from": 382,
     "to": 382,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-1-f-6",
+    "name": "sprite-vest-0-f-6",
     "from": 383,
     "to": 383,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-1-f-7",
+    "name": "sprite-vest-0-f-7",
     "from": 384,
     "to": 384,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-1-m-0",
+    "name": "sprite-vest-0-m-0",
     "from": 385,
     "to": 385,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-1-m-3",
+    "name": "sprite-vest-0-m-3",
     "from": 386,
     "to": 386,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-1-m-4",
+    "name": "sprite-vest-0-m-4",
     "from": 387,
     "to": 387,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-1-m-6",
+    "name": "sprite-vest-0-m-6",
     "from": 388,
     "to": 388,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-1-m-7",
+    "name": "sprite-vest-0-m-7",
     "from": 389,
     "to": 389,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-2-f-0",
+    "name": "sprite-vest-1-f-0",
     "from": 390,
     "to": 390,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-2-f-3",
+    "name": "sprite-vest-1-f-3",
     "from": 391,
     "to": 391,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-2-f-4",
+    "name": "sprite-vest-1-f-4",
     "from": 392,
     "to": 392,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-2-f-6",
+    "name": "sprite-vest-1-f-6",
     "from": 393,
     "to": 393,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-2-f-7",
+    "name": "sprite-vest-1-f-7",
     "from": 394,
     "to": 394,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-2-m-0",
+    "name": "sprite-vest-1-m-0",
     "from": 395,
     "to": 395,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-2-m-3",
+    "name": "sprite-vest-1-m-3",
     "from": 396,
     "to": 396,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-2-m-4",
+    "name": "sprite-vest-1-m-4",
     "from": 397,
     "to": 397,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-2-m-6",
+    "name": "sprite-vest-1-m-6",
     "from": 398,
     "to": 398,
     "direction": "forward"
    },
    {
-    "name": "sprite-leafskirt-2-m-7",
+    "name": "sprite-vest-1-m-7",
     "from": 399,
     "to": 399,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-0-f-0",
+    "name": "top-hoodie-forearm-slim-0",
     "from": 400,
     "to": 400,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-0-f-3",
+    "name": "top-hoodie-forearm-slim-3",
     "from": 401,
     "to": 401,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-0-f-4",
+    "name": "top-hoodie-forearm-slim-4",
     "from": 402,
     "to": 402,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-0-f-6",
+    "name": "top-hoodie-forearm-slim-6",
     "from": 403,
     "to": 403,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-0-f-7",
+    "name": "top-hoodie-forearm-slim-7",
     "from": 404,
     "to": 404,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-0-m-0",
+    "name": "top-hoodie-torso-slim-f-0",
     "from": 405,
     "to": 405,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-0-m-3",
+    "name": "top-hoodie-torso-slim-f-3",
     "from": 406,
     "to": 406,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-0-m-4",
+    "name": "top-hoodie-torso-slim-f-4",
     "from": 407,
     "to": 407,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-0-m-6",
+    "name": "top-hoodie-torso-slim-f-6",
     "from": 408,
     "to": 408,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-0-m-7",
+    "name": "top-hoodie-torso-slim-f-7",
     "from": 409,
     "to": 409,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-1-f-0",
+    "name": "top-hoodie-torso-slim-m-0",
     "from": 410,
     "to": 410,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-1-f-3",
+    "name": "top-hoodie-torso-slim-m-3",
     "from": 411,
     "to": 411,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-1-f-4",
+    "name": "top-hoodie-torso-slim-m-4",
     "from": 412,
     "to": 412,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-1-f-6",
+    "name": "top-hoodie-torso-slim-m-6",
     "from": 413,
     "to": 413,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-1-f-7",
+    "name": "top-hoodie-torso-slim-m-7",
     "from": 414,
     "to": 414,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-1-m-0",
+    "name": "top-hoodie-upperArm-slim-0",
     "from": 415,
     "to": 415,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-1-m-3",
+    "name": "top-hoodie-upperArm-slim-3",
     "from": 416,
     "to": 416,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-1-m-4",
+    "name": "top-hoodie-upperArm-slim-4",
     "from": 417,
     "to": 417,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-1-m-6",
+    "name": "top-hoodie-upperArm-slim-6",
     "from": 418,
     "to": 418,
     "direction": "forward"
    },
    {
-    "name": "sprite-vest-1-m-7",
+    "name": "top-hoodie-upperArm-slim-7",
     "from": 419,
     "to": 419,
     "direction": "forward"
    },
    {
-    "name": "sweater-forearm-slim-0",
+    "name": "top-plain-forearm-slim-0",
     "from": 420,
     "to": 420,
     "direction": "forward"
    },
    {
-    "name": "sweater-forearm-slim-3",
+    "name": "top-plain-forearm-slim-3",
     "from": 421,
     "to": 421,
     "direction": "forward"
    },
    {
-    "name": "sweater-forearm-slim-4",
+    "name": "top-plain-forearm-slim-4",
     "from": 422,
     "to": 422,
     "direction": "forward"
    },
    {
-    "name": "sweater-forearm-slim-6",
+    "name": "top-plain-forearm-slim-6",
     "from": 423,
     "to": 423,
     "direction": "forward"
    },
    {
-    "name": "sweater-forearm-slim-7",
+    "name": "top-plain-forearm-slim-7",
     "from": 424,
     "to": 424,
     "direction": "forward"
    },
    {
-    "name": "sweater-torso-slim-f-0",
+    "name": "top-plain-torso-slim-f-0",
     "from": 425,
     "to": 425,
     "direction": "forward"
    },
    {
-    "name": "sweater-torso-slim-f-3",
+    "name": "top-plain-torso-slim-f-3",
     "from": 426,
     "to": 426,
     "direction": "forward"
    },
    {
-    "name": "sweater-torso-slim-f-4",
+    "name": "top-plain-torso-slim-f-4",
     "from": 427,
     "to": 427,
     "direction": "forward"
    },
    {
-    "name": "sweater-torso-slim-f-6",
+    "name": "top-plain-torso-slim-f-6",
     "from": 428,
     "to": 428,
     "direction": "forward"
    },
    {
-    "name": "sweater-torso-slim-f-7",
+    "name": "top-plain-torso-slim-f-7",
     "from": 429,
     "to": 429,
     "direction": "forward"
    },
    {
-    "name": "sweater-torso-slim-m-0",
+    "name": "top-plain-torso-slim-m-0",
     "from": 430,
     "to": 430,
     "direction": "forward"
    },
    {
-    "name": "sweater-torso-slim-m-3",
+    "name": "top-plain-torso-slim-m-3",
     "from": 431,
     "to": 431,
     "direction": "forward"
    },
    {
-    "name": "sweater-torso-slim-m-4",
+    "name": "top-plain-torso-slim-m-4",
     "from": 432,
     "to": 432,
     "direction": "forward"
    },
    {
-    "name": "sweater-torso-slim-m-6",
+    "name": "top-plain-torso-slim-m-6",
     "from": 433,
     "to": 433,
     "direction": "forward"
    },
    {
-    "name": "sweater-torso-slim-m-7",
+    "name": "top-plain-torso-slim-m-7",
     "from": 434,
     "to": 434,
     "direction": "forward"
    },
    {
-    "name": "sweater-upperArm-slim-0",
+    "name": "top-plain-upperArm-slim-0",
     "from": 435,
     "to": 435,
     "direction": "forward"
    },
    {
-    "name": "sweater-upperArm-slim-3",
+    "name": "top-plain-upperArm-slim-3",
     "from": 436,
     "to": 436,
     "direction": "forward"
    },
    {
-    "name": "sweater-upperArm-slim-4",
+    "name": "top-plain-upperArm-slim-4",
     "from": 437,
     "to": 437,
     "direction": "forward"
    },
    {
-    "name": "sweater-upperArm-slim-6",
+    "name": "top-plain-upperArm-slim-6",
     "from": 438,
     "to": 438,
     "direction": "forward"
    },
    {
-    "name": "sweater-upperArm-slim-7",
+    "name": "top-plain-upperArm-slim-7",
     "from": 439,
     "to": 439,
     "direction": "forward"
    },
    {
-    "name": "top-forearm-slim-0",
+    "name": "top-shirt-forearm-slim-0",
     "from": 440,
     "to": 440,
     "direction": "forward"
    },
    {
-    "name": "top-forearm-slim-3",
+    "name": "top-shirt-forearm-slim-3",
     "from": 441,
     "to": 441,
     "direction": "forward"
    },
    {
-    "name": "top-forearm-slim-4",
+    "name": "top-shirt-forearm-slim-4",
     "from": 442,
     "to": 442,
     "direction": "forward"
    },
    {
-    "name": "top-forearm-slim-6",
+    "name": "top-shirt-forearm-slim-6",
     "from": 443,
     "to": 443,
     "direction": "forward"
    },
    {
-    "name": "top-forearm-slim-7",
+    "name": "top-shirt-forearm-slim-7",
     "from": 444,
     "to": 444,
     "direction": "forward"
    },
    {
-    "name": "top-torso-slim-f-0",
+    "name": "top-shirt-torso-slim-f-0",
     "from": 445,
     "to": 445,
     "direction": "forward"
    },
    {
-    "name": "top-torso-slim-f-3",
+    "name": "top-shirt-torso-slim-f-3",
     "from": 446,
     "to": 446,
     "direction": "forward"
    },
    {
-    "name": "top-torso-slim-f-4",
+    "name": "top-shirt-torso-slim-f-4",
     "from": 447,
     "to": 447,
     "direction": "forward"
    },
    {
-    "name": "top-torso-slim-f-6",
+    "name": "top-shirt-torso-slim-f-6",
     "from": 448,
     "to": 448,
     "direction": "forward"
    },
    {
-    "name": "top-torso-slim-f-7",
+    "name": "top-shirt-torso-slim-f-7",
     "from": 449,
     "to": 449,
     "direction": "forward"
    },
    {
-    "name": "top-torso-slim-m-0",
+    "name": "top-shirt-torso-slim-m-0",
     "from": 450,
     "to": 450,
     "direction": "forward"
    },
    {
-    "name": "top-torso-slim-m-3",
+    "name": "top-shirt-torso-slim-m-3",
     "from": 451,
     "to": 451,
     "direction": "forward"
    },
    {
-    "name": "top-torso-slim-m-4",
+    "name": "top-shirt-torso-slim-m-4",
     "from": 452,
     "to": 452,
     "direction": "forward"
    },
    {
-    "name": "top-torso-slim-m-6",
+    "name": "top-shirt-torso-slim-m-6",
     "from": 453,
     "to": 453,
     "direction": "forward"
    },
    {
-    "name": "top-torso-slim-m-7",
+    "name": "top-shirt-torso-slim-m-7",
     "from": 454,
     "to": 454,
     "direction": "forward"
    },
    {
-    "name": "top-upperArm-slim-0",
+    "name": "top-shirt-upperArm-slim-0",
     "from": 455,
     "to": 455,
     "direction": "forward"
    },
    {
-    "name": "top-upperArm-slim-3",
+    "name": "top-shirt-upperArm-slim-3",
     "from": 456,
     "to": 456,
     "direction": "forward"
    },
    {
-    "name": "top-upperArm-slim-4",
+    "name": "top-shirt-upperArm-slim-4",
     "from": 457,
     "to": 457,
     "direction": "forward"
    },
    {
-    "name": "top-upperArm-slim-6",
+    "name": "top-shirt-upperArm-slim-6",
     "from": 458,
     "to": 458,
     "direction": "forward"
    },
    {
-    "name": "top-upperArm-slim-7",
+    "name": "top-shirt-upperArm-slim-7",
     "from": 459,
     "to": 459,
     "direction": "forward"
    },
    {
-    "name": "trousers-shin-slim-0",
+    "name": "top-sweater-forearm-slim-0",
     "from": 460,
     "to": 460,
     "direction": "forward"
    },
    {
-    "name": "trousers-shin-slim-3",
+    "name": "top-sweater-forearm-slim-3",
     "from": 461,
     "to": 461,
     "direction": "forward"
    },
    {
-    "name": "trousers-shin-slim-4",
+    "name": "top-sweater-forearm-slim-4",
     "from": 462,
     "to": 462,
     "direction": "forward"
    },
    {
-    "name": "trousers-shin-slim-6",
+    "name": "top-sweater-forearm-slim-6",
     "from": 463,
     "to": 463,
     "direction": "forward"
    },
    {
-    "name": "trousers-shin-slim-7",
+    "name": "top-sweater-forearm-slim-7",
     "from": 464,
     "to": 464,
     "direction": "forward"
    },
    {
-    "name": "trousers-thigh-slim-0",
+    "name": "top-sweater-torso-slim-f-0",
     "from": 465,
     "to": 465,
     "direction": "forward"
    },
    {
-    "name": "trousers-thigh-slim-3",
+    "name": "top-sweater-torso-slim-f-3",
     "from": 466,
     "to": 466,
     "direction": "forward"
    },
    {
-    "name": "trousers-thigh-slim-4",
+    "name": "top-sweater-torso-slim-f-4",
     "from": 467,
     "to": 467,
     "direction": "forward"
    },
    {
-    "name": "trousers-thigh-slim-6",
+    "name": "top-sweater-torso-slim-f-6",
     "from": 468,
     "to": 468,
     "direction": "forward"
    },
    {
-    "name": "trousers-thigh-slim-7",
+    "name": "top-sweater-torso-slim-f-7",
     "from": 469,
     "to": 469,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-f-0",
+    "name": "top-sweater-torso-slim-m-0",
     "from": 470,
     "to": 470,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-f-3",
+    "name": "top-sweater-torso-slim-m-3",
     "from": 471,
     "to": 471,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-f-4",
+    "name": "top-sweater-torso-slim-m-4",
     "from": 472,
     "to": 472,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-f-6",
+    "name": "top-sweater-torso-slim-m-6",
     "from": 473,
     "to": 473,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-f-7",
+    "name": "top-sweater-torso-slim-m-7",
     "from": 474,
     "to": 474,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-m-0",
+    "name": "top-sweater-upperArm-slim-0",
     "from": 475,
     "to": 475,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-m-3",
+    "name": "top-sweater-upperArm-slim-3",
     "from": 476,
     "to": 476,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-m-4",
+    "name": "top-sweater-upperArm-slim-4",
     "from": 477,
     "to": 477,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-m-6",
+    "name": "top-sweater-upperArm-slim-6",
     "from": 478,
     "to": 478,
     "direction": "forward"
    },
    {
-    "name": "trousers-waist-slim-m-7",
+    "name": "top-sweater-upperArm-slim-7",
     "from": 479,
     "to": 479,
     "direction": "forward"
@@ -7215,13 +7215,13 @@
   ],
   "slices": [
    {
-    "name": "hoodie-forearm-slim-0/foot",
+    "name": "bottom-trousers-shin-slim-0/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -11,
-       "y": -27,
+       "x": 3,
+       "y": 10,
        "w": 1,
        "h": 1
       }
@@ -7229,13 +7229,13 @@
     ]
    },
    {
-    "name": "hoodie-forearm-slim-3/foot",
+    "name": "bottom-trousers-shin-slim-3/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -19,
-       "y": -27,
+       "x": -1,
+       "y": 10,
        "w": 1,
        "h": 1
       }
@@ -7243,13 +7243,13 @@
     ]
    },
    {
-    "name": "hoodie-forearm-slim-4/foot",
+    "name": "bottom-trousers-shin-slim-4/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -10,
-       "y": -26,
+       "x": 4,
+       "y": 10,
        "w": 1,
        "h": 1
       }
@@ -7257,13 +7257,13 @@
     ]
    },
    {
-    "name": "hoodie-forearm-slim-6/foot",
+    "name": "bottom-trousers-shin-slim-6/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -20,
-       "y": -26,
+       "x": -1,
+       "y": 10,
        "w": 1,
        "h": 1
       }
@@ -7271,13 +7271,13 @@
     ]
    },
    {
-    "name": "hoodie-forearm-slim-7/foot",
+    "name": "bottom-trousers-shin-slim-7/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -15,
-       "y": -27,
+       "x": 2,
+       "y": 10,
        "w": 1,
        "h": 1
       }
@@ -7285,13 +7285,13 @@
     ]
    },
    {
-    "name": "hoodie-torso-slim-f-0/foot",
+    "name": "bottom-trousers-thigh-slim-0/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -11,
-       "y": -21,
+       "x": 3,
+       "y": 14,
        "w": 1,
        "h": 1
       }
@@ -7299,13 +7299,13 @@
     ]
    },
    {
-    "name": "hoodie-torso-slim-f-3/foot",
+    "name": "bottom-trousers-thigh-slim-3/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -12,
-       "y": -22,
+       "x": 0,
+       "y": 14,
        "w": 1,
        "h": 1
       }
@@ -7313,13 +7313,13 @@
     ]
    },
    {
-    "name": "hoodie-torso-slim-f-4/foot",
+    "name": "bottom-trousers-thigh-slim-4/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -11,
-       "y": -21,
+       "x": 4,
+       "y": 14,
        "w": 1,
        "h": 1
       }
@@ -7327,13 +7327,13 @@
     ]
    },
    {
-    "name": "hoodie-torso-slim-f-6/foot",
+    "name": "bottom-trousers-thigh-slim-6/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -11,
-       "y": -22,
+       "x": -1,
+       "y": 14,
        "w": 1,
        "h": 1
       }
@@ -7341,13 +7341,13 @@
     ]
    },
    {
-    "name": "hoodie-torso-slim-f-7/foot",
+    "name": "bottom-trousers-thigh-slim-7/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -11,
-       "y": -22,
+       "x": 2,
+       "y": 13,
        "w": 1,
        "h": 1
       }
@@ -7355,13 +7355,13 @@
     ]
    },
    {
-    "name": "hoodie-torso-slim-m-0/foot",
+    "name": "bottom-trousers-waist-slim-f-0/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -11,
-       "y": -21,
+       "x": 3,
+       "y": 16,
        "w": 1,
        "h": 1
       }
@@ -7369,13 +7369,13 @@
     ]
    },
    {
-    "name": "hoodie-torso-slim-m-3/foot",
+    "name": "bottom-trousers-waist-slim-f-3/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -12,
-       "y": -22,
+       "x": 4,
+       "y": 16,
        "w": 1,
        "h": 1
       }
@@ -7383,13 +7383,13 @@
     ]
    },
    {
-    "name": "hoodie-torso-slim-m-4/foot",
+    "name": "bottom-trousers-waist-slim-f-4/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -12,
-       "y": -21,
+       "x": 5,
+       "y": 16,
        "w": 1,
        "h": 1
       }
@@ -7397,13 +7397,13 @@
     ]
    },
    {
-    "name": "hoodie-torso-slim-m-6/foot",
+    "name": "bottom-trousers-waist-slim-f-6/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -11,
-       "y": -22,
+       "x": 5,
+       "y": 16,
        "w": 1,
        "h": 1
       }
@@ -7411,13 +7411,13 @@
     ]
    },
    {
-    "name": "hoodie-torso-slim-m-7/foot",
+    "name": "bottom-trousers-waist-slim-f-7/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -11,
-       "y": -22,
+       "x": 3,
+       "y": 16,
        "w": 1,
        "h": 1
       }
@@ -7425,13 +7425,13 @@
     ]
    },
    {
-    "name": "hoodie-upperArm-slim-0/foot",
+    "name": "bottom-trousers-waist-slim-m-0/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -11,
-       "y": -23,
+       "x": -13,
+       "y": -31,
        "w": 1,
        "h": 1
       }
@@ -7439,13 +7439,13 @@
     ]
    },
    {
-    "name": "hoodie-upperArm-slim-3/foot",
+    "name": "bottom-trousers-waist-slim-m-3/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -19,
-       "y": -23,
+       "x": -13,
+       "y": -31,
        "w": 1,
        "h": 1
       }
@@ -7453,13 +7453,13 @@
     ]
    },
    {
-    "name": "hoodie-upperArm-slim-4/foot",
+    "name": "bottom-trousers-waist-slim-m-4/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -10,
-       "y": -22,
+       "x": 4,
+       "y": 16,
        "w": 1,
        "h": 1
       }
@@ -7467,13 +7467,13 @@
     ]
    },
    {
-    "name": "hoodie-upperArm-slim-6/foot",
+    "name": "bottom-trousers-waist-slim-m-6/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -20,
-       "y": -22,
+       "x": 4,
+       "y": 16,
        "w": 1,
        "h": 1
       }
@@ -7481,13 +7481,13 @@
     ]
    },
    {
-    "name": "hoodie-upperArm-slim-7/foot",
+    "name": "bottom-trousers-waist-slim-m-7/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -15,
-       "y": -24,
+       "x": -13,
+       "y": -31,
        "w": 1,
        "h": 1
       }
@@ -10295,287 +10295,7 @@
     ]
    },
    {
-    "name": "shirt-forearm-slim-0/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -11,
-       "y": -27,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-forearm-slim-3/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -19,
-       "y": -27,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-forearm-slim-4/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -10,
-       "y": -26,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-forearm-slim-6/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -20,
-       "y": -26,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-forearm-slim-7/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -15,
-       "y": -27,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-torso-slim-f-0/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -12,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-torso-slim-f-3/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -12,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-torso-slim-f-4/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -11,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-torso-slim-f-6/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -11,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-torso-slim-f-7/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -13,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-torso-slim-m-0/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -13,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-torso-slim-m-3/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -13,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-torso-slim-m-4/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -12,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-torso-slim-m-6/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -12,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-torso-slim-m-7/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -13,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-upperArm-slim-0/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -11,
-       "y": -23,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-upperArm-slim-3/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -19,
-       "y": -23,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-upperArm-slim-4/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -10,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-upperArm-slim-6/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -20,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shirt-upperArm-slim-7/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -15,
-       "y": -24,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "shoes-boot-slim-0/foot",
+    "name": "shoes-plain-boot-slim-0/foot",
     "keys": [
      {
       "frame": 0,
@@ -10589,7 +10309,7 @@
     ]
    },
    {
-    "name": "shoes-boot-slim-3/foot",
+    "name": "shoes-plain-boot-slim-3/foot",
     "keys": [
      {
       "frame": 0,
@@ -10603,7 +10323,7 @@
     ]
    },
    {
-    "name": "shoes-boot-slim-4/foot",
+    "name": "shoes-plain-boot-slim-4/foot",
     "keys": [
      {
       "frame": 0,
@@ -10617,7 +10337,7 @@
     ]
    },
    {
-    "name": "shoes-boot-slim-6/foot",
+    "name": "shoes-plain-boot-slim-6/foot",
     "keys": [
      {
       "frame": 0,
@@ -10631,7 +10351,7 @@
     ]
    },
    {
-    "name": "shoes-boot-slim-7/foot",
+    "name": "shoes-plain-boot-slim-7/foot",
     "keys": [
      {
       "frame": 0,
@@ -10645,7 +10365,7 @@
     ]
    },
    {
-    "name": "shoes-foot-slim-0/foot",
+    "name": "shoes-plain-foot-slim-0/foot",
     "keys": [
      {
       "frame": 0,
@@ -10659,7 +10379,7 @@
     ]
    },
    {
-    "name": "shoes-foot-slim-3/foot",
+    "name": "shoes-plain-foot-slim-3/foot",
     "keys": [
      {
       "frame": 0,
@@ -10673,7 +10393,7 @@
     ]
    },
    {
-    "name": "shoes-foot-slim-4/foot",
+    "name": "shoes-plain-foot-slim-4/foot",
     "keys": [
      {
       "frame": 0,
@@ -10687,7 +10407,7 @@
     ]
    },
    {
-    "name": "shoes-foot-slim-6/foot",
+    "name": "shoes-plain-foot-slim-6/foot",
     "keys": [
      {
       "frame": 0,
@@ -10701,7 +10421,7 @@
     ]
    },
    {
-    "name": "shoes-foot-slim-7/foot",
+    "name": "shoes-plain-foot-slim-7/foot",
     "keys": [
      {
       "frame": 0,
@@ -13095,7 +12815,7 @@
     ]
    },
    {
-    "name": "sweater-forearm-slim-0/foot",
+    "name": "top-hoodie-forearm-slim-0/foot",
     "keys": [
      {
       "frame": 0,
@@ -13109,7 +12829,7 @@
     ]
    },
    {
-    "name": "sweater-forearm-slim-3/foot",
+    "name": "top-hoodie-forearm-slim-3/foot",
     "keys": [
      {
       "frame": 0,
@@ -13123,7 +12843,7 @@
     ]
    },
    {
-    "name": "sweater-forearm-slim-4/foot",
+    "name": "top-hoodie-forearm-slim-4/foot",
     "keys": [
      {
       "frame": 0,
@@ -13137,7 +12857,7 @@
     ]
    },
    {
-    "name": "sweater-forearm-slim-6/foot",
+    "name": "top-hoodie-forearm-slim-6/foot",
     "keys": [
      {
       "frame": 0,
@@ -13151,7 +12871,7 @@
     ]
    },
    {
-    "name": "sweater-forearm-slim-7/foot",
+    "name": "top-hoodie-forearm-slim-7/foot",
     "keys": [
      {
       "frame": 0,
@@ -13165,7 +12885,21 @@
     ]
    },
    {
-    "name": "sweater-torso-slim-f-0/foot",
+    "name": "top-hoodie-torso-slim-f-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -11,
+       "y": -21,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-hoodie-torso-slim-f-3/foot",
     "keys": [
      {
       "frame": 0,
@@ -13179,13 +12913,13 @@
     ]
    },
    {
-    "name": "sweater-torso-slim-f-3/foot",
+    "name": "top-hoodie-torso-slim-f-4/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -12,
-       "y": -22,
+       "x": -11,
+       "y": -21,
        "w": 1,
        "h": 1
       }
@@ -13193,7 +12927,7 @@
     ]
    },
    {
-    "name": "sweater-torso-slim-f-4/foot",
+    "name": "top-hoodie-torso-slim-f-6/foot",
     "keys": [
      {
       "frame": 0,
@@ -13207,7 +12941,7 @@
     ]
    },
    {
-    "name": "sweater-torso-slim-f-6/foot",
+    "name": "top-hoodie-torso-slim-f-7/foot",
     "keys": [
      {
       "frame": 0,
@@ -13221,13 +12955,13 @@
     ]
    },
    {
-    "name": "sweater-torso-slim-f-7/foot",
+    "name": "top-hoodie-torso-slim-m-0/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -13,
-       "y": -22,
+       "x": -11,
+       "y": -21,
        "w": 1,
        "h": 1
       }
@@ -13235,35 +12969,7 @@
     ]
    },
    {
-    "name": "sweater-torso-slim-m-0/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -13,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "sweater-torso-slim-m-3/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -13,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "sweater-torso-slim-m-4/foot",
+    "name": "top-hoodie-torso-slim-m-3/foot",
     "keys": [
      {
       "frame": 0,
@@ -13277,13 +12983,13 @@
     ]
    },
    {
-    "name": "sweater-torso-slim-m-6/foot",
+    "name": "top-hoodie-torso-slim-m-4/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
        "x": -12,
-       "y": -22,
+       "y": -21,
        "w": 1,
        "h": 1
       }
@@ -13291,12 +12997,12 @@
     ]
    },
    {
-    "name": "sweater-torso-slim-m-7/foot",
+    "name": "top-hoodie-torso-slim-m-6/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -13,
+       "x": -11,
        "y": -22,
        "w": 1,
        "h": 1
@@ -13305,7 +13011,21 @@
     ]
    },
    {
-    "name": "sweater-upperArm-slim-0/foot",
+    "name": "top-hoodie-torso-slim-m-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -11,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-hoodie-upperArm-slim-0/foot",
     "keys": [
      {
       "frame": 0,
@@ -13319,7 +13039,7 @@
     ]
    },
    {
-    "name": "sweater-upperArm-slim-3/foot",
+    "name": "top-hoodie-upperArm-slim-3/foot",
     "keys": [
      {
       "frame": 0,
@@ -13333,7 +13053,7 @@
     ]
    },
    {
-    "name": "sweater-upperArm-slim-4/foot",
+    "name": "top-hoodie-upperArm-slim-4/foot",
     "keys": [
      {
       "frame": 0,
@@ -13347,7 +13067,7 @@
     ]
    },
    {
-    "name": "sweater-upperArm-slim-6/foot",
+    "name": "top-hoodie-upperArm-slim-6/foot",
     "keys": [
      {
       "frame": 0,
@@ -13361,287 +13081,7 @@
     ]
    },
    {
-    "name": "sweater-upperArm-slim-7/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -15,
-       "y": -24,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-forearm-slim-0/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -11,
-       "y": -27,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-forearm-slim-3/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -19,
-       "y": -27,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-forearm-slim-4/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -10,
-       "y": -26,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-forearm-slim-6/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -20,
-       "y": -26,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-forearm-slim-7/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -15,
-       "y": -27,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-torso-slim-f-0/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -12,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-torso-slim-f-3/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -12,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-torso-slim-f-4/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -11,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-torso-slim-f-6/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -11,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-torso-slim-f-7/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -13,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-torso-slim-m-0/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -13,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-torso-slim-m-3/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -13,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-torso-slim-m-4/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -12,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-torso-slim-m-6/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -12,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-torso-slim-m-7/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -13,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-upperArm-slim-0/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -11,
-       "y": -23,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-upperArm-slim-3/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -19,
-       "y": -23,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-upperArm-slim-4/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -10,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-upperArm-slim-6/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": -20,
-       "y": -22,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "top-upperArm-slim-7/foot",
+    "name": "top-hoodie-upperArm-slim-7/foot",
     "keys": [
      {
       "frame": 0,
@@ -13655,13 +13095,13 @@
     ]
    },
    {
-    "name": "trousers-shin-slim-0/foot",
+    "name": "top-plain-forearm-slim-0/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": 3,
-       "y": 10,
+       "x": -11,
+       "y": -27,
        "w": 1,
        "h": 1
       }
@@ -13669,13 +13109,13 @@
     ]
    },
    {
-    "name": "trousers-shin-slim-3/foot",
+    "name": "top-plain-forearm-slim-3/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -1,
-       "y": 10,
+       "x": -19,
+       "y": -27,
        "w": 1,
        "h": 1
       }
@@ -13683,13 +13123,13 @@
     ]
    },
    {
-    "name": "trousers-shin-slim-4/foot",
+    "name": "top-plain-forearm-slim-4/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": 4,
-       "y": 10,
+       "x": -10,
+       "y": -26,
        "w": 1,
        "h": 1
       }
@@ -13697,13 +13137,13 @@
     ]
    },
    {
-    "name": "trousers-shin-slim-6/foot",
+    "name": "top-plain-forearm-slim-6/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -1,
-       "y": 10,
+       "x": -20,
+       "y": -26,
        "w": 1,
        "h": 1
       }
@@ -13711,13 +13151,13 @@
     ]
    },
    {
-    "name": "trousers-shin-slim-7/foot",
+    "name": "top-plain-forearm-slim-7/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": 2,
-       "y": 10,
+       "x": -15,
+       "y": -27,
        "w": 1,
        "h": 1
       }
@@ -13725,13 +13165,13 @@
     ]
    },
    {
-    "name": "trousers-thigh-slim-0/foot",
+    "name": "top-plain-torso-slim-f-0/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": 3,
-       "y": 14,
+       "x": -12,
+       "y": -22,
        "w": 1,
        "h": 1
       }
@@ -13739,13 +13179,13 @@
     ]
    },
    {
-    "name": "trousers-thigh-slim-3/foot",
+    "name": "top-plain-torso-slim-f-3/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": 0,
-       "y": 14,
+       "x": -12,
+       "y": -22,
        "w": 1,
        "h": 1
       }
@@ -13753,13 +13193,13 @@
     ]
    },
    {
-    "name": "trousers-thigh-slim-4/foot",
+    "name": "top-plain-torso-slim-f-4/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": 4,
-       "y": 14,
+       "x": -11,
+       "y": -22,
        "w": 1,
        "h": 1
       }
@@ -13767,13 +13207,13 @@
     ]
    },
    {
-    "name": "trousers-thigh-slim-6/foot",
+    "name": "top-plain-torso-slim-f-6/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
-       "x": -1,
-       "y": 14,
+       "x": -11,
+       "y": -22,
        "w": 1,
        "h": 1
       }
@@ -13781,97 +13221,13 @@
     ]
    },
    {
-    "name": "trousers-thigh-slim-7/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 2,
-       "y": 13,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "trousers-waist-slim-f-0/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 3,
-       "y": 16,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "trousers-waist-slim-f-3/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 4,
-       "y": 16,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "trousers-waist-slim-f-4/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 5,
-       "y": 16,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "trousers-waist-slim-f-6/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 5,
-       "y": 16,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "trousers-waist-slim-f-7/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 3,
-       "y": 16,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "trousers-waist-slim-m-0/foot",
+    "name": "top-plain-torso-slim-f-7/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
        "x": -13,
-       "y": -31,
+       "y": -22,
        "w": 1,
        "h": 1
       }
@@ -13879,13 +13235,13 @@
     ]
    },
    {
-    "name": "trousers-waist-slim-m-3/foot",
+    "name": "top-plain-torso-slim-m-0/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
        "x": -13,
-       "y": -31,
+       "y": -22,
        "w": 1,
        "h": 1
       }
@@ -13893,41 +13249,685 @@
     ]
    },
    {
-    "name": "trousers-waist-slim-m-4/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 4,
-       "y": 16,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "trousers-waist-slim-m-6/foot",
-    "keys": [
-     {
-      "frame": 0,
-      "bounds": {
-       "x": 4,
-       "y": 16,
-       "w": 1,
-       "h": 1
-      }
-     }
-    ]
-   },
-   {
-    "name": "trousers-waist-slim-m-7/foot",
+    "name": "top-plain-torso-slim-m-3/foot",
     "keys": [
      {
       "frame": 0,
       "bounds": {
        "x": -13,
-       "y": -31,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-plain-torso-slim-m-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -12,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-plain-torso-slim-m-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -12,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-plain-torso-slim-m-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -13,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-plain-upperArm-slim-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -11,
+       "y": -23,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-plain-upperArm-slim-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -19,
+       "y": -23,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-plain-upperArm-slim-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -10,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-plain-upperArm-slim-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -20,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-plain-upperArm-slim-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -15,
+       "y": -24,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-forearm-slim-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -11,
+       "y": -27,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-forearm-slim-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -19,
+       "y": -27,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-forearm-slim-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -10,
+       "y": -26,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-forearm-slim-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -20,
+       "y": -26,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-forearm-slim-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -15,
+       "y": -27,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-torso-slim-f-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -12,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-torso-slim-f-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -12,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-torso-slim-f-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -11,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-torso-slim-f-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -11,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-torso-slim-f-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -13,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-torso-slim-m-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -13,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-torso-slim-m-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -13,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-torso-slim-m-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -12,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-torso-slim-m-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -12,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-torso-slim-m-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -13,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-upperArm-slim-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -11,
+       "y": -23,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-upperArm-slim-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -19,
+       "y": -23,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-upperArm-slim-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -10,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-upperArm-slim-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -20,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-shirt-upperArm-slim-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -15,
+       "y": -24,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-forearm-slim-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -11,
+       "y": -27,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-forearm-slim-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -19,
+       "y": -27,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-forearm-slim-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -10,
+       "y": -26,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-forearm-slim-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -20,
+       "y": -26,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-forearm-slim-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -15,
+       "y": -27,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-torso-slim-f-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -12,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-torso-slim-f-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -12,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-torso-slim-f-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -11,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-torso-slim-f-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -11,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-torso-slim-f-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -13,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-torso-slim-m-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -13,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-torso-slim-m-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -13,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-torso-slim-m-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -12,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-torso-slim-m-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -12,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-torso-slim-m-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -13,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-upperArm-slim-0/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -11,
+       "y": -23,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-upperArm-slim-3/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -19,
+       "y": -23,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-upperArm-slim-4/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -10,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-upperArm-slim-6/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -20,
+       "y": -22,
+       "w": 1,
+       "h": 1
+      }
+     }
+    ]
+   },
+   {
+    "name": "top-sweater-upperArm-slim-7/foot",
+    "keys": [
+     {
+      "frame": 0,
+      "bounds": {
+       "x": -15,
+       "y": -24,
        "w": 1,
        "h": 1
       }
@@ -13974,154 +13974,154 @@
    "36": "black"
   },
   "images": {
-   "hoodie-forearm-slim-0": {
+   "bottom-trousers-shin-slim-0": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 27,
+     "x": 13,
+     "y": 37,
      "side": "R"
     }
    },
-   "hoodie-forearm-slim-3": {
+   "bottom-trousers-shin-slim-3": {
     "fps": 0,
     "data": {
-     "x": 19,
-     "y": 27,
+     "x": 17,
+     "y": 37,
      "side": "R"
     }
    },
-   "hoodie-forearm-slim-4": {
-    "fps": 0,
-    "data": {
-     "x": 10,
-     "y": 26,
-     "side": "R"
-    }
-   },
-   "hoodie-forearm-slim-6": {
-    "fps": 0,
-    "data": {
-     "x": 20,
-     "y": 26,
-     "side": "R"
-    }
-   },
-   "hoodie-forearm-slim-7": {
-    "fps": 0,
-    "data": {
-     "x": 15,
-     "y": 27,
-     "side": "R"
-    }
-   },
-   "hoodie-torso-slim-f-0": {
-    "fps": 0,
-    "data": {
-     "x": 11,
-     "y": 21
-    }
-   },
-   "hoodie-torso-slim-f-3": {
+   "bottom-trousers-shin-slim-4": {
     "fps": 0,
     "data": {
      "x": 12,
-     "y": 22
+     "y": 37,
+     "side": "R"
     }
    },
-   "hoodie-torso-slim-f-4": {
+   "bottom-trousers-shin-slim-6": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 21
+     "x": 17,
+     "y": 37,
+     "side": "R"
     }
    },
-   "hoodie-torso-slim-f-6": {
+   "bottom-trousers-shin-slim-7": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 22
+     "x": 14,
+     "y": 37,
+     "side": "R"
     }
    },
-   "hoodie-torso-slim-f-7": {
+   "bottom-trousers-thigh-slim-0": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 22
+     "x": 13,
+     "y": 33,
+     "side": "R"
     }
    },
-   "hoodie-torso-slim-m-0": {
+   "bottom-trousers-thigh-slim-3": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 21
+     "x": 16,
+     "y": 33,
+     "side": "R"
     }
    },
-   "hoodie-torso-slim-m-3": {
+   "bottom-trousers-thigh-slim-4": {
     "fps": 0,
     "data": {
      "x": 12,
-     "y": 22
+     "y": 33,
+     "side": "R"
     }
    },
-   "hoodie-torso-slim-m-4": {
+   "bottom-trousers-thigh-slim-6": {
+    "fps": 0,
+    "data": {
+     "x": 17,
+     "y": 33,
+     "side": "R"
+    }
+   },
+   "bottom-trousers-thigh-slim-7": {
+    "fps": 0,
+    "data": {
+     "x": 14,
+     "y": 34,
+     "side": "R"
+    }
+   },
+   "bottom-trousers-waist-slim-f-0": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 31
+    }
+   },
+   "bottom-trousers-waist-slim-f-3": {
     "fps": 0,
     "data": {
      "x": 12,
-     "y": 21
+     "y": 31
     }
    },
-   "hoodie-torso-slim-m-6": {
+   "bottom-trousers-waist-slim-f-4": {
     "fps": 0,
     "data": {
      "x": 11,
-     "y": 22
+     "y": 31
     }
    },
-   "hoodie-torso-slim-m-7": {
+   "bottom-trousers-waist-slim-f-6": {
     "fps": 0,
     "data": {
      "x": 11,
-     "y": 22
+     "y": 31
     }
    },
-   "hoodie-upperArm-slim-0": {
+   "bottom-trousers-waist-slim-f-7": {
     "fps": 0,
     "data": {
-     "x": 11,
-     "y": 23,
-     "side": "R"
+     "x": 13,
+     "y": 31
     }
    },
-   "hoodie-upperArm-slim-3": {
+   "bottom-trousers-waist-slim-m-0": {
     "fps": 0,
     "data": {
-     "x": 19,
-     "y": 23,
-     "side": "R"
+     "x": 13,
+     "y": 31
     }
    },
-   "hoodie-upperArm-slim-4": {
+   "bottom-trousers-waist-slim-m-3": {
     "fps": 0,
     "data": {
-     "x": 10,
-     "y": 22,
-     "side": "R"
+     "x": 13,
+     "y": 31
     }
    },
-   "hoodie-upperArm-slim-6": {
+   "bottom-trousers-waist-slim-m-4": {
     "fps": 0,
     "data": {
-     "x": 20,
-     "y": 22,
-     "side": "R"
+     "x": 12,
+     "y": 31
     }
    },
-   "hoodie-upperArm-slim-7": {
+   "bottom-trousers-waist-slim-m-6": {
     "fps": 0,
     "data": {
-     "x": 15,
-     "y": 24,
-     "side": "R"
+     "x": 12,
+     "y": 31
+    }
+   },
+   "bottom-trousers-waist-slim-m-7": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 31
     }
    },
    "job-cardigan-f-0": {
@@ -15624,157 +15624,7 @@
      "skirt": true
     }
    },
-   "shirt-forearm-slim-0": {
-    "fps": 0,
-    "data": {
-     "x": 11,
-     "y": 27,
-     "side": "R"
-    }
-   },
-   "shirt-forearm-slim-3": {
-    "fps": 0,
-    "data": {
-     "x": 19,
-     "y": 27,
-     "side": "R"
-    }
-   },
-   "shirt-forearm-slim-4": {
-    "fps": 0,
-    "data": {
-     "x": 10,
-     "y": 26,
-     "side": "R"
-    }
-   },
-   "shirt-forearm-slim-6": {
-    "fps": 0,
-    "data": {
-     "x": 20,
-     "y": 26,
-     "side": "R"
-    }
-   },
-   "shirt-forearm-slim-7": {
-    "fps": 0,
-    "data": {
-     "x": 15,
-     "y": 27,
-     "side": "R"
-    }
-   },
-   "shirt-torso-slim-f-0": {
-    "fps": 0,
-    "data": {
-     "x": 12,
-     "y": 22
-    }
-   },
-   "shirt-torso-slim-f-3": {
-    "fps": 0,
-    "data": {
-     "x": 12,
-     "y": 22
-    }
-   },
-   "shirt-torso-slim-f-4": {
-    "fps": 0,
-    "data": {
-     "x": 11,
-     "y": 22
-    }
-   },
-   "shirt-torso-slim-f-6": {
-    "fps": 0,
-    "data": {
-     "x": 11,
-     "y": 22
-    }
-   },
-   "shirt-torso-slim-f-7": {
-    "fps": 0,
-    "data": {
-     "x": 13,
-     "y": 22
-    }
-   },
-   "shirt-torso-slim-m-0": {
-    "fps": 0,
-    "data": {
-     "x": 13,
-     "y": 22
-    }
-   },
-   "shirt-torso-slim-m-3": {
-    "fps": 0,
-    "data": {
-     "x": 13,
-     "y": 22
-    }
-   },
-   "shirt-torso-slim-m-4": {
-    "fps": 0,
-    "data": {
-     "x": 12,
-     "y": 22
-    }
-   },
-   "shirt-torso-slim-m-6": {
-    "fps": 0,
-    "data": {
-     "x": 12,
-     "y": 22
-    }
-   },
-   "shirt-torso-slim-m-7": {
-    "fps": 0,
-    "data": {
-     "x": 13,
-     "y": 22
-    }
-   },
-   "shirt-upperArm-slim-0": {
-    "fps": 0,
-    "data": {
-     "x": 11,
-     "y": 23,
-     "side": "R"
-    }
-   },
-   "shirt-upperArm-slim-3": {
-    "fps": 0,
-    "data": {
-     "x": 19,
-     "y": 23,
-     "side": "R"
-    }
-   },
-   "shirt-upperArm-slim-4": {
-    "fps": 0,
-    "data": {
-     "x": 10,
-     "y": 22,
-     "side": "R"
-    }
-   },
-   "shirt-upperArm-slim-6": {
-    "fps": 0,
-    "data": {
-     "x": 20,
-     "y": 22,
-     "side": "R"
-    }
-   },
-   "shirt-upperArm-slim-7": {
-    "fps": 0,
-    "data": {
-     "x": 15,
-     "y": 24,
-     "side": "R"
-    }
-   },
-   "shoes-boot-slim-0": {
+   "shoes-plain-boot-slim-0": {
     "fps": 0,
     "data": {
      "x": 12,
@@ -15782,7 +15632,7 @@
      "side": "R"
     }
    },
-   "shoes-boot-slim-3": {
+   "shoes-plain-boot-slim-3": {
     "fps": 0,
     "data": {
      "x": 16,
@@ -15790,7 +15640,7 @@
      "side": "R"
     }
    },
-   "shoes-boot-slim-4": {
+   "shoes-plain-boot-slim-4": {
     "fps": 0,
     "data": {
      "x": 12,
@@ -15798,7 +15648,7 @@
      "side": "R"
     }
    },
-   "shoes-boot-slim-6": {
+   "shoes-plain-boot-slim-6": {
     "fps": 0,
     "data": {
      "x": 16,
@@ -15806,7 +15656,7 @@
      "side": "R"
     }
    },
-   "shoes-boot-slim-7": {
+   "shoes-plain-boot-slim-7": {
     "fps": 0,
     "data": {
      "x": 14,
@@ -15814,7 +15664,7 @@
      "side": "R"
     }
    },
-   "shoes-foot-slim-0": {
+   "shoes-plain-foot-slim-0": {
     "fps": 0,
     "data": {
      "x": 13,
@@ -15822,7 +15672,7 @@
      "side": "R"
     }
    },
-   "shoes-foot-slim-3": {
+   "shoes-plain-foot-slim-3": {
     "fps": 0,
     "data": {
      "x": 17,
@@ -15830,7 +15680,7 @@
      "side": "R"
     }
    },
-   "shoes-foot-slim-4": {
+   "shoes-plain-foot-slim-4": {
     "fps": 0,
     "data": {
      "x": 13,
@@ -15838,7 +15688,7 @@
      "side": "R"
     }
    },
-   "shoes-foot-slim-6": {
+   "shoes-plain-foot-slim-6": {
     "fps": 0,
     "data": {
      "x": 17,
@@ -15846,7 +15696,7 @@
      "side": "R"
     }
    },
-   "shoes-foot-slim-7": {
+   "shoes-plain-foot-slim-7": {
     "fps": 0,
     "data": {
      "x": 15,
@@ -17144,7 +16994,7 @@
      "y": 23
     }
    },
-   "sweater-forearm-slim-0": {
+   "top-hoodie-forearm-slim-0": {
     "fps": 0,
     "data": {
      "x": 11,
@@ -17152,7 +17002,7 @@
      "side": "R"
     }
    },
-   "sweater-forearm-slim-3": {
+   "top-hoodie-forearm-slim-3": {
     "fps": 0,
     "data": {
      "x": 19,
@@ -17160,7 +17010,7 @@
      "side": "R"
     }
    },
-   "sweater-forearm-slim-4": {
+   "top-hoodie-forearm-slim-4": {
     "fps": 0,
     "data": {
      "x": 10,
@@ -17168,7 +17018,7 @@
      "side": "R"
     }
    },
-   "sweater-forearm-slim-6": {
+   "top-hoodie-forearm-slim-6": {
     "fps": 0,
     "data": {
      "x": 20,
@@ -17176,7 +17026,7 @@
      "side": "R"
     }
    },
-   "sweater-forearm-slim-7": {
+   "top-hoodie-forearm-slim-7": {
     "fps": 0,
     "data": {
      "x": 15,
@@ -17184,77 +17034,77 @@
      "side": "R"
     }
    },
-   "sweater-torso-slim-f-0": {
+   "top-hoodie-torso-slim-f-0": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 21
+    }
+   },
+   "top-hoodie-torso-slim-f-3": {
     "fps": 0,
     "data": {
      "x": 12,
      "y": 22
     }
    },
-   "sweater-torso-slim-f-3": {
+   "top-hoodie-torso-slim-f-4": {
     "fps": 0,
     "data": {
-     "x": 12,
-     "y": 22
+     "x": 11,
+     "y": 21
     }
    },
-   "sweater-torso-slim-f-4": {
+   "top-hoodie-torso-slim-f-6": {
     "fps": 0,
     "data": {
      "x": 11,
      "y": 22
     }
    },
-   "sweater-torso-slim-f-6": {
+   "top-hoodie-torso-slim-f-7": {
     "fps": 0,
     "data": {
      "x": 11,
      "y": 22
     }
    },
-   "sweater-torso-slim-f-7": {
+   "top-hoodie-torso-slim-m-0": {
     "fps": 0,
     "data": {
-     "x": 13,
-     "y": 22
+     "x": 11,
+     "y": 21
     }
    },
-   "sweater-torso-slim-m-0": {
-    "fps": 0,
-    "data": {
-     "x": 13,
-     "y": 22
-    }
-   },
-   "sweater-torso-slim-m-3": {
-    "fps": 0,
-    "data": {
-     "x": 13,
-     "y": 22
-    }
-   },
-   "sweater-torso-slim-m-4": {
+   "top-hoodie-torso-slim-m-3": {
     "fps": 0,
     "data": {
      "x": 12,
      "y": 22
     }
    },
-   "sweater-torso-slim-m-6": {
+   "top-hoodie-torso-slim-m-4": {
     "fps": 0,
     "data": {
      "x": 12,
-     "y": 22
+     "y": 21
     }
    },
-   "sweater-torso-slim-m-7": {
+   "top-hoodie-torso-slim-m-6": {
     "fps": 0,
     "data": {
-     "x": 13,
+     "x": 11,
      "y": 22
     }
    },
-   "sweater-upperArm-slim-0": {
+   "top-hoodie-torso-slim-m-7": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 22
+    }
+   },
+   "top-hoodie-upperArm-slim-0": {
     "fps": 0,
     "data": {
      "x": 11,
@@ -17262,7 +17112,7 @@
      "side": "R"
     }
    },
-   "sweater-upperArm-slim-3": {
+   "top-hoodie-upperArm-slim-3": {
     "fps": 0,
     "data": {
      "x": 19,
@@ -17270,7 +17120,7 @@
      "side": "R"
     }
    },
-   "sweater-upperArm-slim-4": {
+   "top-hoodie-upperArm-slim-4": {
     "fps": 0,
     "data": {
      "x": 10,
@@ -17278,7 +17128,7 @@
      "side": "R"
     }
    },
-   "sweater-upperArm-slim-6": {
+   "top-hoodie-upperArm-slim-6": {
     "fps": 0,
     "data": {
      "x": 20,
@@ -17286,157 +17136,7 @@
      "side": "R"
     }
    },
-   "sweater-upperArm-slim-7": {
-    "fps": 0,
-    "data": {
-     "x": 15,
-     "y": 24,
-     "side": "R"
-    }
-   },
-   "top-forearm-slim-0": {
-    "fps": 0,
-    "data": {
-     "x": 11,
-     "y": 27,
-     "side": "R"
-    }
-   },
-   "top-forearm-slim-3": {
-    "fps": 0,
-    "data": {
-     "x": 19,
-     "y": 27,
-     "side": "R"
-    }
-   },
-   "top-forearm-slim-4": {
-    "fps": 0,
-    "data": {
-     "x": 10,
-     "y": 26,
-     "side": "R"
-    }
-   },
-   "top-forearm-slim-6": {
-    "fps": 0,
-    "data": {
-     "x": 20,
-     "y": 26,
-     "side": "R"
-    }
-   },
-   "top-forearm-slim-7": {
-    "fps": 0,
-    "data": {
-     "x": 15,
-     "y": 27,
-     "side": "R"
-    }
-   },
-   "top-torso-slim-f-0": {
-    "fps": 0,
-    "data": {
-     "x": 12,
-     "y": 22
-    }
-   },
-   "top-torso-slim-f-3": {
-    "fps": 0,
-    "data": {
-     "x": 12,
-     "y": 22
-    }
-   },
-   "top-torso-slim-f-4": {
-    "fps": 0,
-    "data": {
-     "x": 11,
-     "y": 22
-    }
-   },
-   "top-torso-slim-f-6": {
-    "fps": 0,
-    "data": {
-     "x": 11,
-     "y": 22
-    }
-   },
-   "top-torso-slim-f-7": {
-    "fps": 0,
-    "data": {
-     "x": 13,
-     "y": 22
-    }
-   },
-   "top-torso-slim-m-0": {
-    "fps": 0,
-    "data": {
-     "x": 13,
-     "y": 22
-    }
-   },
-   "top-torso-slim-m-3": {
-    "fps": 0,
-    "data": {
-     "x": 13,
-     "y": 22
-    }
-   },
-   "top-torso-slim-m-4": {
-    "fps": 0,
-    "data": {
-     "x": 12,
-     "y": 22
-    }
-   },
-   "top-torso-slim-m-6": {
-    "fps": 0,
-    "data": {
-     "x": 12,
-     "y": 22
-    }
-   },
-   "top-torso-slim-m-7": {
-    "fps": 0,
-    "data": {
-     "x": 13,
-     "y": 22
-    }
-   },
-   "top-upperArm-slim-0": {
-    "fps": 0,
-    "data": {
-     "x": 11,
-     "y": 23,
-     "side": "R"
-    }
-   },
-   "top-upperArm-slim-3": {
-    "fps": 0,
-    "data": {
-     "x": 19,
-     "y": 23,
-     "side": "R"
-    }
-   },
-   "top-upperArm-slim-4": {
-    "fps": 0,
-    "data": {
-     "x": 10,
-     "y": 22,
-     "side": "R"
-    }
-   },
-   "top-upperArm-slim-6": {
-    "fps": 0,
-    "data": {
-     "x": 20,
-     "y": 22,
-     "side": "R"
-    }
-   },
-   "top-upperArm-slim-7": {
+   "top-hoodie-upperArm-slim-7": {
     "fps": 0,
     "data": {
      "x": 15,
@@ -17444,154 +17144,454 @@
      "side": "R"
     }
    },
-   "trousers-shin-slim-0": {
-    "fps": 0,
-    "data": {
-     "x": 13,
-     "y": 37,
-     "side": "R"
-    }
-   },
-   "trousers-shin-slim-3": {
-    "fps": 0,
-    "data": {
-     "x": 17,
-     "y": 37,
-     "side": "R"
-    }
-   },
-   "trousers-shin-slim-4": {
-    "fps": 0,
-    "data": {
-     "x": 12,
-     "y": 37,
-     "side": "R"
-    }
-   },
-   "trousers-shin-slim-6": {
-    "fps": 0,
-    "data": {
-     "x": 17,
-     "y": 37,
-     "side": "R"
-    }
-   },
-   "trousers-shin-slim-7": {
-    "fps": 0,
-    "data": {
-     "x": 14,
-     "y": 37,
-     "side": "R"
-    }
-   },
-   "trousers-thigh-slim-0": {
-    "fps": 0,
-    "data": {
-     "x": 13,
-     "y": 33,
-     "side": "R"
-    }
-   },
-   "trousers-thigh-slim-3": {
-    "fps": 0,
-    "data": {
-     "x": 16,
-     "y": 33,
-     "side": "R"
-    }
-   },
-   "trousers-thigh-slim-4": {
-    "fps": 0,
-    "data": {
-     "x": 12,
-     "y": 33,
-     "side": "R"
-    }
-   },
-   "trousers-thigh-slim-6": {
-    "fps": 0,
-    "data": {
-     "x": 17,
-     "y": 33,
-     "side": "R"
-    }
-   },
-   "trousers-thigh-slim-7": {
-    "fps": 0,
-    "data": {
-     "x": 14,
-     "y": 34,
-     "side": "R"
-    }
-   },
-   "trousers-waist-slim-f-0": {
-    "fps": 0,
-    "data": {
-     "x": 13,
-     "y": 31
-    }
-   },
-   "trousers-waist-slim-f-3": {
-    "fps": 0,
-    "data": {
-     "x": 12,
-     "y": 31
-    }
-   },
-   "trousers-waist-slim-f-4": {
+   "top-plain-forearm-slim-0": {
     "fps": 0,
     "data": {
      "x": 11,
-     "y": 31
+     "y": 27,
+     "side": "R"
     }
    },
-   "trousers-waist-slim-f-6": {
+   "top-plain-forearm-slim-3": {
+    "fps": 0,
+    "data": {
+     "x": 19,
+     "y": 27,
+     "side": "R"
+    }
+   },
+   "top-plain-forearm-slim-4": {
+    "fps": 0,
+    "data": {
+     "x": 10,
+     "y": 26,
+     "side": "R"
+    }
+   },
+   "top-plain-forearm-slim-6": {
+    "fps": 0,
+    "data": {
+     "x": 20,
+     "y": 26,
+     "side": "R"
+    }
+   },
+   "top-plain-forearm-slim-7": {
+    "fps": 0,
+    "data": {
+     "x": 15,
+     "y": 27,
+     "side": "R"
+    }
+   },
+   "top-plain-torso-slim-f-0": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 22
+    }
+   },
+   "top-plain-torso-slim-f-3": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 22
+    }
+   },
+   "top-plain-torso-slim-f-4": {
     "fps": 0,
     "data": {
      "x": 11,
-     "y": 31
+     "y": 22
     }
    },
-   "trousers-waist-slim-f-7": {
+   "top-plain-torso-slim-f-6": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 22
+    }
+   },
+   "top-plain-torso-slim-f-7": {
     "fps": 0,
     "data": {
      "x": 13,
-     "y": 31
+     "y": 22
     }
    },
-   "trousers-waist-slim-m-0": {
+   "top-plain-torso-slim-m-0": {
     "fps": 0,
     "data": {
      "x": 13,
-     "y": 31
+     "y": 22
     }
    },
-   "trousers-waist-slim-m-3": {
+   "top-plain-torso-slim-m-3": {
     "fps": 0,
     "data": {
      "x": 13,
-     "y": 31
+     "y": 22
     }
    },
-   "trousers-waist-slim-m-4": {
+   "top-plain-torso-slim-m-4": {
     "fps": 0,
     "data": {
      "x": 12,
-     "y": 31
+     "y": 22
     }
    },
-   "trousers-waist-slim-m-6": {
+   "top-plain-torso-slim-m-6": {
     "fps": 0,
     "data": {
      "x": 12,
-     "y": 31
+     "y": 22
     }
    },
-   "trousers-waist-slim-m-7": {
+   "top-plain-torso-slim-m-7": {
     "fps": 0,
     "data": {
      "x": 13,
-     "y": 31
+     "y": 22
+    }
+   },
+   "top-plain-upperArm-slim-0": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 23,
+     "side": "R"
+    }
+   },
+   "top-plain-upperArm-slim-3": {
+    "fps": 0,
+    "data": {
+     "x": 19,
+     "y": 23,
+     "side": "R"
+    }
+   },
+   "top-plain-upperArm-slim-4": {
+    "fps": 0,
+    "data": {
+     "x": 10,
+     "y": 22,
+     "side": "R"
+    }
+   },
+   "top-plain-upperArm-slim-6": {
+    "fps": 0,
+    "data": {
+     "x": 20,
+     "y": 22,
+     "side": "R"
+    }
+   },
+   "top-plain-upperArm-slim-7": {
+    "fps": 0,
+    "data": {
+     "x": 15,
+     "y": 24,
+     "side": "R"
+    }
+   },
+   "top-shirt-forearm-slim-0": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 27,
+     "side": "R"
+    }
+   },
+   "top-shirt-forearm-slim-3": {
+    "fps": 0,
+    "data": {
+     "x": 19,
+     "y": 27,
+     "side": "R"
+    }
+   },
+   "top-shirt-forearm-slim-4": {
+    "fps": 0,
+    "data": {
+     "x": 10,
+     "y": 26,
+     "side": "R"
+    }
+   },
+   "top-shirt-forearm-slim-6": {
+    "fps": 0,
+    "data": {
+     "x": 20,
+     "y": 26,
+     "side": "R"
+    }
+   },
+   "top-shirt-forearm-slim-7": {
+    "fps": 0,
+    "data": {
+     "x": 15,
+     "y": 27,
+     "side": "R"
+    }
+   },
+   "top-shirt-torso-slim-f-0": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 22
+    }
+   },
+   "top-shirt-torso-slim-f-3": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 22
+    }
+   },
+   "top-shirt-torso-slim-f-4": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 22
+    }
+   },
+   "top-shirt-torso-slim-f-6": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 22
+    }
+   },
+   "top-shirt-torso-slim-f-7": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 22
+    }
+   },
+   "top-shirt-torso-slim-m-0": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 22
+    }
+   },
+   "top-shirt-torso-slim-m-3": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 22
+    }
+   },
+   "top-shirt-torso-slim-m-4": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 22
+    }
+   },
+   "top-shirt-torso-slim-m-6": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 22
+    }
+   },
+   "top-shirt-torso-slim-m-7": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 22
+    }
+   },
+   "top-shirt-upperArm-slim-0": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 23,
+     "side": "R"
+    }
+   },
+   "top-shirt-upperArm-slim-3": {
+    "fps": 0,
+    "data": {
+     "x": 19,
+     "y": 23,
+     "side": "R"
+    }
+   },
+   "top-shirt-upperArm-slim-4": {
+    "fps": 0,
+    "data": {
+     "x": 10,
+     "y": 22,
+     "side": "R"
+    }
+   },
+   "top-shirt-upperArm-slim-6": {
+    "fps": 0,
+    "data": {
+     "x": 20,
+     "y": 22,
+     "side": "R"
+    }
+   },
+   "top-shirt-upperArm-slim-7": {
+    "fps": 0,
+    "data": {
+     "x": 15,
+     "y": 24,
+     "side": "R"
+    }
+   },
+   "top-sweater-forearm-slim-0": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 27,
+     "side": "R"
+    }
+   },
+   "top-sweater-forearm-slim-3": {
+    "fps": 0,
+    "data": {
+     "x": 19,
+     "y": 27,
+     "side": "R"
+    }
+   },
+   "top-sweater-forearm-slim-4": {
+    "fps": 0,
+    "data": {
+     "x": 10,
+     "y": 26,
+     "side": "R"
+    }
+   },
+   "top-sweater-forearm-slim-6": {
+    "fps": 0,
+    "data": {
+     "x": 20,
+     "y": 26,
+     "side": "R"
+    }
+   },
+   "top-sweater-forearm-slim-7": {
+    "fps": 0,
+    "data": {
+     "x": 15,
+     "y": 27,
+     "side": "R"
+    }
+   },
+   "top-sweater-torso-slim-f-0": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 22
+    }
+   },
+   "top-sweater-torso-slim-f-3": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 22
+    }
+   },
+   "top-sweater-torso-slim-f-4": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 22
+    }
+   },
+   "top-sweater-torso-slim-f-6": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 22
+    }
+   },
+   "top-sweater-torso-slim-f-7": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 22
+    }
+   },
+   "top-sweater-torso-slim-m-0": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 22
+    }
+   },
+   "top-sweater-torso-slim-m-3": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 22
+    }
+   },
+   "top-sweater-torso-slim-m-4": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 22
+    }
+   },
+   "top-sweater-torso-slim-m-6": {
+    "fps": 0,
+    "data": {
+     "x": 12,
+     "y": 22
+    }
+   },
+   "top-sweater-torso-slim-m-7": {
+    "fps": 0,
+    "data": {
+     "x": 13,
+     "y": 22
+    }
+   },
+   "top-sweater-upperArm-slim-0": {
+    "fps": 0,
+    "data": {
+     "x": 11,
+     "y": 23,
+     "side": "R"
+    }
+   },
+   "top-sweater-upperArm-slim-3": {
+    "fps": 0,
+    "data": {
+     "x": 19,
+     "y": 23,
+     "side": "R"
+    }
+   },
+   "top-sweater-upperArm-slim-4": {
+    "fps": 0,
+    "data": {
+     "x": 10,
+     "y": 22,
+     "side": "R"
+    }
+   },
+   "top-sweater-upperArm-slim-6": {
+    "fps": 0,
+    "data": {
+     "x": 20,
+     "y": 22,
+     "side": "R"
+    }
+   },
+   "top-sweater-upperArm-slim-7": {
+    "fps": 0,
+    "data": {
+     "x": 15,
+     "y": 24,
+     "side": "R"
     }
    }
   }
