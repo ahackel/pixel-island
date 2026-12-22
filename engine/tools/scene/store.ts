@@ -97,7 +97,7 @@ const canon = (scene: Scene): string => {
   return JSON.stringify(file);
 };
 /** The scene shown as it was last stored, and each project scene file (by name) as it reads back: they differ when there is something to save. */
-export let current = '';
+let current = '';
 export const projectCanon = new Map<string, string>();
 /** The scenes changed, made or deleted since the page opened, by id: these are saved where they differ from the project. */
 export const changedHere = new Set<string>();

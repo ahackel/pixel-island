@@ -19,7 +19,7 @@ export let actor: Actor | null = null;
 export let herd: Herd | null = null;
 /** Something that can be picked up in Play: a loose item by its place in `world.loose`, or an animal by its place in the scene. */
 type Pickable = { item: PlacedItem } | { animal: number };
-export let target: { i: number; j: number; run: boolean; pick?: Pickable; climb?: Climb } | null = null;
+let target: { i: number; j: number; run: boolean; pick?: Pickable; climb?: Climb } | null = null;
 /** The way on after `target`, round what is in the way (path.ts). */
 let route: Waypoint[] = [];
 /** What the character holds, if anything. */

@@ -61,7 +61,7 @@ export function easeZoom(dt: number): void {
   zoomAt(Math.abs(zoomTarget - next) < 0.005 ? zoomTarget : next, zoomAnchor);
 }
 /** Where the camera is gliding to (F frames the selection), until it is there or the view is panned by hand. */
-export let camTarget: { x: number; y: number } | null = null;
+let camTarget: { x: number; y: number } | null = null;
 export const glideTo = (at: { x: number; y: number } | null) => { camTarget = at; };
 export function easeCam(dt: number): void {
   if (!camTarget) return;
