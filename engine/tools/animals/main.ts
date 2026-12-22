@@ -1,7 +1,7 @@
 // The animal editor: pick a species, then style its coat, markings, ears, tail and face from
 // pictures. The body sliders that make new species live in the Shape tab, behind Expert tools.
 // Built on the shared editor shell, like the wardrobe.
-import { box, tileGrid, confirmDialog, library, section as pixelSection, choice, toggle as pixelToggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
+import { box, tileGrid, confirmDialog, library, section as pixelSection, choice, fields, toggle as pixelToggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
 import { contentHistory, contentSaver, writeContent } from '../../engine/core/content.ts';
 import {
   ANCHORS, ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_STORE, ANIMAL_W, AnimalSprite, animalFile, CLIP_IDS, CLIPS, cleanAnimal, DEFAULT_ANIMAL, drawAnimal, EARS, heightOf, HORNS,
@@ -382,7 +382,7 @@ const root = document.getElementById('animals')!;
 const stage = h('div', { class: 'stage' });
 const hero = h('canvas', { class: 'stage__sprite' });
 const stageTag = h('span', { class: 'stage__tag' });
-const previewRows = h('div', { class: 'ufields' });
+const previewRows = fields();
 const tabSlot = h('div');
 const panel = h('div', { class: 'uside__list', role: 'tabpanel' });
 panel.addEventListener('click', (e) => (e.target as Element).closest('button') && cheer(stage));

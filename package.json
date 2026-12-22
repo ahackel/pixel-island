@@ -8,6 +8,8 @@
     "dev": "vite --host",
     "build": "npm run check:engine && tsc --noEmit && vite build",
     "check:engine": "node engine/scripts/check-boundary.mjs",
+    "check:editors": "tsc --noEmit -p engine",
+    "check:editors:browser": "node scripts/editors-check.mjs",
     "preview": "vite preview --host",
     "test": "node --import ./scripts/pixel-alias.mjs --test src/*.test.ts engine/tests/*.test.ts",
     "playthrough": "node scripts/playthrough.mjs",

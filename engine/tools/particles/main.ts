@@ -230,7 +230,7 @@ function mount(): void {
     selected: () => prefs.id, pick,
   });
   root.replaceChildren(h('div', { class: 'shell' }, barSlot, workspace({
-    key: 'pixel-particles', left: [shelf], centre: [stage], right: [side], leftWidth: 240, rightWidth: 460,
+    key: 'pixel-particles', left: [shelf], centre: [stage], right: [side], leftWidth: 240, rightWidth: 560,
   })));
 }
 

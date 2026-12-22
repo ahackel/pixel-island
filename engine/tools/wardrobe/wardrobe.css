@@ -5,4 +5,4 @@
 .wardrobe { position: absolute; inset: 0; background: #8cc3c9; --gap: 12px; overflow: hidden; }
 .wardrobe .editor { overflow-y: auto; }
 /* While the shapes are drawn the choices step aside for them, beside the preview. */
-.wardrobe .editor { background: none; }
+.wardrobe .editor { background: none; flex-wrap: wrap; align-content: safe center; }

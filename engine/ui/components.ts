@@ -366,30 +366,29 @@ export function opener(label: string, face: ButtonFace, content: (close: () => v
   return wrap;
 }
 
-/** All options side by side in one panel, the chosen one lit; each segment is a button laid over the picture. */
+/** All options side by side in one panel, the chosen one lit; each segment is a button showing its slice of the panel, so the row wraps where there is no room for it. */
 function groupLook(label: string, options: Option[], current: string | null, pick: (id: string) => void): HTMLElement {
   const widths = options.map((o) => (o.icon || !o.words ? 13 : 8 + textWidth(caps(o.words))));
   const total = widths.reduce((a, b) => a + b, 0);
-  const { canvas, ctx } = pixelCanvas(total, 14, S);
-  panel(ctx, 0, 0, total, 13, C.paper, C.shadow);
   const wrap = el('span', 'ugroup');
   wrap.title = label;
   wrap.setAttribute('role', 'group');
   let x = 0;
   options.forEach((o, n) => {
     const w = widths[n];
-    if (o.id === current) rounded(ctx, x + 1, 1, w - 2, 11, C.lit);
-    if (o.icon) drawRows(ctx, iconRows(o.icon), x + Math.floor((w - 9) / 2), 2, PAINT);
-    else if (o.words) text(ctx, caps(o.words), x + 4, 4, C.ink);
+    const { canvas, ctx } = pixelCanvas(w, 14, S);
+    panel(ctx, -x, 0, total, 13, C.paper, C.shadow);
+    if (o.id === current) rounded(ctx, 1, 1, w - 2, 11, C.lit);
+    if (o.icon) drawRows(ctx, iconRows(o.icon), Math.floor((w - 9) / 2), 2, PAINT);
+    else if (o.words) text(ctx, caps(o.words), 4, 4, C.ink);
     const b = el('button', 'ugroup__seg');
-    b.style.cssText = `left:${x * S}px;width:${w * S}px`;
     b.title = b.ariaLabel = o.words ?? o.icon ?? o.id;
     b.setAttribute('aria-pressed', String(o.id === current));
     b.addEventListener('click', () => pick(o.id));
+    b.append(canvas);
     wrap.append(b);
     x += w;
   });
-  wrap.prepend(canvas);
   return wrap;
 }
 
@@ -636,10 +635,32 @@ export function field(name: Name, control: Node): HTMLElement {
   return row;
 }
 
-/** Rows of `field` under each other, their names in one column and their controls starting on one line. */
+/** Puts the names of a `fields` above its controls where they do not fit side by side, as wide as its panel is now. */
+function fit(grid: Element): void {
+  const panel = grid.parentElement;
+  if (!panel) return;
+  grid.classList.remove('ufields--stacked');
+  grid.classList.add('ufields--whole');
+  const need = grid.getBoundingClientRect().width;
+  grid.classList.remove('ufields--whole');
+  const { paddingLeft, paddingRight } = getComputedStyle(panel);
+  grid.classList.toggle('ufields--stacked', need > panel.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight));
+}
+/** Watches each `fields` (its rows change, it is put in the page) and the panel it is in (made wider or narrower). */
+const fitting = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((entries) => {
+  const grids = new Set<Element>();
+  for (const { target } of entries) {
+    if (!target.classList.contains('ufields')) for (const c of target.children) { if (c.classList.contains('ufields')) grids.add(c); }
+    else if (target.parentElement) { grids.add(target); fitting!.observe(target.parentElement); }
+  }
+  grids.forEach(fit);
+});
+
+/** Rows of `field` under each other, their names in one column and their controls starting on one line; in a panel too narrow for that, each name above its control. */
 export function fields(...rows: Node[]): HTMLElement {
   const grid = el('div', 'ufields');
   grid.append(...rows);
+  fitting?.observe(grid);
   return grid;
 }
 
@@ -836,12 +857,14 @@ export function menu(label: string, items: { icon: string; label: string; on: ()
  * value stays within `min` to `max`, in steps of `step`.
  */
 export function numberField(name: Name, value: number, change: (value: number) => void, options: { min?: number; max?: number; step?: number; width?: number } = {}): HTMLElement & { scrubBy: (handle: HTMLElement) => void } {
-  const { min = 0, max = 100, step = 1, width = 40 } = options;
+  const { min = 0, max = 100, step = 1 } = options;
   const PER = 2;
   // To the step's decimal places, so float noise (0.1 * 3) never shows or gets stored.
   const places = (String(step).split('.')[1] ?? '').length;
   const clean = (v: number) => Number(v.toFixed(places));
   const handleW = name.icon ? 13 : 8 + textWidth(caps(name.words ?? ''));
+  // Never narrower than its name and its biggest number.
+  const width = Math.max(options.width ?? 40, handleW + textWidth(String(max)) + 6);
   const tip = name.tip ?? name.words ?? name.icon ?? '';
   const fit = (v: number) => clean(Math.min(max, Math.max(min, Math.round(v / step) * step)));
   const input = Object.assign(el('input', 'unumber__input'), { spellcheck: false, inputMode: 'decimal' });

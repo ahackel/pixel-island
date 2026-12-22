@@ -1,5 +1,5 @@
 import './style.css';
-import { box, filterToggles, tileGrid, library, section as pixelSection, choice, pixelButton, toast, toggle as pixelToggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
+import { box, filterToggles, tileGrid, library, section as pixelSection, choice, fields, pixelButton, toast, toggle as pixelToggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
 import { outfitLook } from '../../engine/character/character.ts';
 import {
   CATEGORIES, colorChoices, drawPlant, FLORA_H, FLORA_ORIGIN, FLORA_W, FRAMES, grow, plantColors, Raster, recolorPlant, SIZE_MAX, SIZE_MIN, tryPlant, TURNS,
@@ -272,7 +272,7 @@ const dryValue = h('b');
 const sizeSlider = rangeInput({ min: String(SIZE_MIN), max: String(SIZE_MAX), step: '0.05' });
 const sizeValue = h('b');
 const views = viewTools();
-const previewRows = h('div', { class: 'ufields' });
+const previewRows = fields();
 const tabSlot = h('div');
 const panel = h('div', { class: 'uside__list', role: 'tabpanel' });
 panel.addEventListener('click', (e) => (e.target as Element).closest('.utile, .ubar, .uslider') && cheer(stage));

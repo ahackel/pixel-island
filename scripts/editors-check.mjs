@@ -1,0 +1,137 @@
+// Opens every editor in a real browser and fails when one shows an error, writes to the project just by being opened, lets
+// Ctrl+S reach the browser, or has a control cut off by its panel or the window, in English and German, on a wide and a
+// narrow window, in every tab of its panels. In one of them it also changes a thing and takes it back, and expects each to be
+// saved by itself.
+//
+//   npm run check:editors:browser            (needs Playwright with a Chromium; it starts the dev server itself)
+//   ONLY=scene,body npm run check:editors:browser
+//
+// Nothing is ever written: saving is answered here instead of by the dev server.
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { readFileSync } from 'node:fs';
+import { TOOLS } from '../engine/shared/tools.ts';
+
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require('playwright')); } catch { console.error('This check needs Playwright (npm i -D playwright, or NODE_PATH to a global one).'); process.exit(2); }
+const { createServer } = await import('vite');
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const server = await createServer({ root, logLevel: 'silent', server: { port: 8361, strictPort: false } });
+await server.listen();
+const base = server.resolvedUrls.local[0];
+const browser = await chromium.launch();
+
+const VIEWS = [{ lang: 'en', width: 1440 }, { lang: 'de', width: 1440 }, { lang: 'en', width: 1100 }, { lang: 'de', width: 1100 }];
+/** At once: more pages than this only wait for each other. */
+const AT_ONCE = 4;
+/** Known and harmless: the browser's note that a resize is drawn a frame later. */
+const HARMLESS = /ResizeObserver loop/;
+
+/** The controls cut off to the right or left by the nearest box that hides or scrolls sideways, or by the window. In the page. */
+const cutOff = () => {
+  const out = new Set();
+  for (const e of document.querySelectorAll('button, input, select, textarea, .unumber, .uslider, .ubar, .uchooser, .ugroup')) {
+    const box = e.getBoundingClientRect();
+    if (!box.width || !box.height || !e.checkVisibility({ visibilityProperty: true })) continue;
+    let left = 0, right = innerWidth;
+    for (let a = e.parentElement; a; a = a.parentElement) {
+      if (!/hidden|auto|scroll|clip/.test(getComputedStyle(a).overflowX)) continue;
+      const b = a.getBoundingClientRect();
+      [left, right] = [Math.max(left, b.left), Math.min(right, b.right)];
+    }
+    const over = Math.max(box.right - right, left - box.left);
+    // Labels lying in a scene are cut by its edge like everything in it.
+    if (over > 3 && !e.closest('.desk-label')) out.add(`${e.title || e.ariaLabel || e.className} (${Math.round(over)}px)`);
+  }
+  return [...out];
+};
+
+async function check(tool, { lang, width }) {
+  const problems = [];
+  const context = await browser.newContext({ viewport: { width, height: 900 }, locale: lang });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => HARMLESS.test(e.message) || problems.push(`error: ${e.message}`));
+  page.on('console', (m) => m.type() === 'error' && !HARMLESS.test(m.text()) && problems.push(`console: ${m.text()}`));
+  await page.route('**/__save/**', (route) => {
+    problems.push(`saves without a change: ${route.request().method()} ${new URL(route.request().url()).pathname}`);
+    return route.fulfill({ status: 503, body: 'not in this check' });
+  });
+  try {
+    await page.goto(`${base}engine/tools/${tool}/`);
+    await page.waitForSelector('.uheader .pbtn', { timeout: 20000 });
+    await page.waitForTimeout(700);
+    const seen = new Set();
+    const look = async (where) => {
+      for (const c of await page.evaluate(cutOff)) if (!seen.has(c)) { seen.add(c); problems.push(`cut off${where}: ${c}`); }
+    };
+    await look('');
+    const tabs = page.locator('.utabs__tab:visible');
+    for (let i = 0; i < await tabs.count(); i++) {
+      const name = await tabs.nth(i).getAttribute('aria-label');
+      await tabs.nth(i).click();
+      await page.waitForTimeout(120);
+      await look(` in the tab ${name}`);
+    }
+    // As long as a change waits to be saved, and some more.
+    await page.waitForTimeout(900);
+    const prevented = await page.evaluate(() => !document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true })));
+    if (!prevented) problems.push('Ctrl+S opens the browser\'s own save dialog');
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await context.close();
+  return [...new Set(problems)];
+}
+
+/** A change is saved by itself, once, and undo saves the file as it was. Every editor saves through the same code (engine/shared/autosave.ts). */
+async function checkSaving() {
+  const problems = [], saved = [];
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en' });
+  const page = await context.newPage();
+  await page.route('**/__save/**', (route) => {
+    saved.push({ file: new URL(route.request().url()).pathname, data: route.request().postDataJSON() });
+    return route.fulfill({ json: { version: `v${saved.length}` } });
+  });
+  try {
+    await page.goto(`${base}engine/tools/particles/`);
+    const name = page.locator('.uheader .name input');
+    await name.fill('Changed by the check');
+    await name.press('Enter');
+    await page.waitForTimeout(1500);
+    if (saved.length !== 1 || !saved[0].file.endsWith('/particles.json') || !JSON.stringify(saved[0].data).includes('Changed by the check')) problems.push(`a change was saved ${saved.length} times, expected once`);
+    if (await page.textContent('.usave') !== 'Saved') problems.push(`the header says "${await page.textContent('.usave')}" after saving`);
+    await page.keyboard.press('Control+z');
+    await page.waitForTimeout(1500);
+    const before = JSON.parse(readFileSync(path.join(root, 'src/content/particles.json'), 'utf8'));
+    if (saved.length !== 2 || JSON.stringify(saved[1].data) !== JSON.stringify(before)) problems.push('undo did not save the file as it was');
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await context.close();
+  return problems;
+}
+
+const only = process.env.ONLY?.split(',');
+const jobs = TOOLS.filter((t) => t.id !== 'home' && (!only || only.includes(t.id))).flatMap((t) => VIEWS.map((view) => ({ tool: t.id, view })));
+if (!jobs.length) { console.error(`ONLY names no editor: ${process.env.ONLY}`); process.exit(2); }
+let failed = 0;
+const count = jobs.length;
+await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+  for (let job = jobs.shift(); job; job = jobs.shift()) {
+    const problems = await check(job.tool, job.view);
+    if (!problems.length) continue;
+    failed++;
+    console.error(`${job.tool} (${job.view.lang}, ${job.view.width} wide)\n${problems.map((p) => `  ${p}`).join('\n')}`);
+  }
+}));
+if (!only || only.includes('particles')) {
+  const problems = await checkSaving();
+  if (problems.length) { failed++; console.error(`particles, saving\n${problems.map((p) => `  ${p}`).join('\n')}`); }
+}
+await browser.close();
+await server.close();
+console.log(failed ? `${failed} checks failed.` : `Every editor is fine, in ${count} views.`);
+process.exit(failed ? 1 : 0);

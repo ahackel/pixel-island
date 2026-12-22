@@ -43,9 +43,12 @@ canvas { image-rendering: pixelated; }
 .uslider__track { display: block; }
 .urange { display: inline-block; touch-action: none; cursor: pointer; line-height: 0; }
 .urange__track { display: block; }
-.ufields { display: grid; grid-template-columns: max-content max-content; align-items: center; gap: 8px 12px; }
+.ufields { display: grid; grid-template-columns: max-content minmax(0, max-content); align-items: center; gap: 8px 12px; }
 .ufields > .ufield { display: contents; }
-.ugroup { position: relative; display: block; line-height: 0; }
+.ufields--whole { width: max-content; grid-template-columns: max-content max-content; }
+.ufields--stacked { grid-template-columns: minmax(0, max-content); row-gap: 4px; }
+.ufields--stacked > .ufield > :last-child:not(:first-child) { margin-bottom: 8px; }
+.ugroup { display: flex; flex-wrap: wrap; row-gap: 4px; line-height: 0; }
 /* Behind the tabs, the panel is the line's colour from its top edge and side to side (the panel's own top padding dropped: its scroll body would clip a band reaching into it). */
 .uside:has(.utabs) { padding-top: 0; }
 .uside .utabs { margin-inline: -12px; padding: 8px 12px 0; }
@@ -53,8 +56,8 @@ canvas { image-rendering: pixelated; }
 .utabs__tab { padding: 0; border: 0; background: none; cursor: pointer; margin-bottom: calc(-1 * var(--line)); line-height: 0; }
 .utabs__tab[aria-selected='true'] { cursor: default; }
 .utabs__tab:focus-visible { outline: 2px solid #ec8132; outline-offset: 1px; }
-.ugroup__seg { position: absolute; top: 0; bottom: 4px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 4px; }
-.ugroup__seg:active { background: #2b1d1222; }
+.ugroup__seg { padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; }
+.ugroup__seg:active { filter: brightness(.88); }
 .unumber { position: relative; display: block; line-height: 0; }
 .unumber__grab, .uname.unumber__grab, .uname.unumber__grab:hover { cursor: ew-resize; touch-action: none; user-select: none; background: none; }
 .unumber__name { position: absolute; left: 0; top: 0; bottom: 4px; }
@@ -162,16 +165,17 @@ canvas { image-rendering: pixelated; }
 /* Panels floating over an editor's view (the scene editor's tools, the image editor's tools and palette): centred at its bottom, or at its top. */
 .toolwrap {
   position: absolute;
+  width: max-content;
   left: 50%;
   bottom: 12px;
   transform: translateX(-50%);
   z-index: 5;
   max-width: calc(100% - 24px);
 }
-  overflow-x: auto;
-  scrollbar-width: none;
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
   padding: 8px;
 }

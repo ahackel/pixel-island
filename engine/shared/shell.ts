@@ -3,7 +3,7 @@
 // A tool only declares its tabs, preview rows and what Shuffle does.
 import './ui.css';
 import { currentLang, LANGS, setLang, type Lang } from './lang.ts';
-import { choice, field, panelTabs, header, sidebarButton, slider as pixelSlider, textField, section as pixelSection, toggle as pixelToggle, pixelButton, type Option as Pick } from '../ui/components.ts';
+import { choice, field, fields, panelTabs, header, sidebarButton, slider as pixelSlider, textField, section as pixelSection, toggle as pixelToggle, pixelButton, type Option as Pick } from '../ui/components.ts';
 import { TOOLS, toolHref, type ToolId } from './tools.ts';
 import { autosave, leaveTo, revertFiles, saveKeys, type Saver } from './autosave.ts';
 import { canSaveToProject } from './project.ts';
@@ -273,7 +273,7 @@ export function section(title: string, ...children: Child[]): HTMLElement {
     if (typeof c !== 'string' && c instanceof HTMLElement && c.classList.contains('note')) continue; // pixel pages say little: notes live in the about popup
     const node = typeof c === 'string' ? document.createTextNode(c) : c;
     if (node instanceof HTMLElement && node.classList.contains('ufield')) {
-      if (!grid) { grid = h('div', { class: 'ufields' }); nodes.push(grid); }
+      if (!grid) { grid = fields(); nodes.push(grid); }
       grid.append(node);
     } else { grid = null; nodes.push(node); }
   }
