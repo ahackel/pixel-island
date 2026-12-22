@@ -6,7 +6,7 @@ import { BODY_WINDOW, drawCharacter, FACING_VIEWS, HEAD_FRAME, HEAD_STAMP, SPRIT
 
 import { bakedAt, DEFAULT_TYPE, drawBody, rigBodies, SKELETON, upright, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType, type Limb } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, poseAt, STAND } from '../../engine/core/poses.ts';
-import { baseLook, beardFor, BROW_STATES, DEFAULT_FACE, EYE_STATES, FACE_REGIONS, FACE_VIEW_DRAWN, FACE_VIEWS, facesFor, HEAD_SHAPES, headItemFor, MOODS, setFaceImages, viewsFor, wear, type FaceOptions, type HeadShape, type Mood } from '../../engine/character/base.ts';
+import { baseLook, BROW_STATES, DEFAULT_FACE, EYE_STATES, FACE_REGIONS, FACE_VIEW_DRAWN, FACE_VIEWS, facesFor, MOODS, setFaceImages, viewsFor, wear, type FaceOptions, type Mood } from '../../engine/character/base.ts';
 import { hexOf, type PaletteKey } from '../../engine/core/palette.ts';
 import { artImages } from '../../engine/core/content.ts';
 import { freeze, gridsOf, type Art, type Grid } from '../../engine/core/stamp.ts';
@@ -73,7 +73,6 @@ const pathOf = (file: string, name: string) => artImages(file).find((a) => a.nam
 function typeOfName(group: string, key: string[], base: BodyType): BodyType {
   // The skeleton's sprites are all kept by its build (`head-skeleton-4`).
   if (key[0] === SKELETON) return { ...base, build: SKELETON };
-  if (group === 'head') return { ...base, head: key[0] as HeadShape };
   if (group === 'nose') return { ...base, nose: key[0] as BodyType['nose'] };
   return { ...base, build: key[0], frame: (key[1] as 'm' | 'f' | undefined) ?? base.frame };
 }
@@ -114,7 +113,6 @@ export interface FigureOptions {
 export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o: FigureOptions): Figure | null {
   images = withoutHidden(sheet, img, images, o.hidden);
   const workType = { ...DEFAULT_TYPE, ...o.type };
-  if (!(HEAD_SHAPES as readonly string[]).includes(workType.head)) workType.head = 'round';
   const { x: bx, y: by } = BODY_WINDOW;
   /** The figure of a look in a clip, its body parts drawn from sprites found by `find`. */
   const figure = (look: Look, clip: string, facing: Facing, nameOf: Figure['nameOf'], find?: (name: string) => Img | undefined, rig?: boolean, type = workType,
@@ -165,7 +163,7 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
   if (fm) {
     try { setFaceImages(images); } catch { return null; }
     const [, kind, style, view] = fm;
-    const face: FaceOptions = { ...DEFAULT_FACE, shape: workType.head, nose: workType.nose, eyeColor: o.eyes && o.eyes !== 'ink' ? o.eyes : null,
+    const face: FaceOptions = { ...DEFAULT_FACE, nose: workType.nose, eyeColor: o.eyes && o.eyes !== 'ink' ? o.eyes : null,
       ...(kind === 'eyes' && { eyes: style as FaceOptions['eyes'] }), ...(kind === 'brows' && { brows: style as FaceOptions['brows'] }),
       ...(kind === 'glasses' && { glasses: true, glassesStyle: style }) };
     /** A frame's state as a mood and the face of it shown (base.ts faceSet: 'neutral', 'blink' or 'aside'). */
@@ -200,7 +198,7 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
     const beard = m?.[1] === 'beard';
     const item = m && hairOf(images, beard ? `beard-${m[2]}` : m[2], o.hair, beard ? 'beard' : 'hair');
     if (!m || !item) return null;
-    const look = { ...typeLook(workType, o.skin), items: [headItemFor(beard ? beardFor(item, o.skin, workType.head) : item, o.skin, workType.head)] };
+    const look = { ...typeLook(workType, o.skin), items: [item] };
     return figure(look, 'idle', Number(m[3]) as Facing, (f) => (images[`${base}${FACING_VIEWS[f].drawn}`] ? `${base}${FACING_VIEWS[f].drawn}` : undefined));
   }
   if (sheet === 'wear' && img.name.startsWith('sprite-')) {

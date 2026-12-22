@@ -1,6 +1,5 @@
 // Hairstyles painted by hand: the `hair` sheet (images/hair.png), painted in neutral grey and drawn in a character's hair colour.
-// An image `hair-<name>-<view>` per drawn view (0, 3, 4, 6, 7) for the round head (another head shape's is refitted from it,
-// base.ts headItemFor), each the head frame's size
+// An image `hair-<name>-<view>` per drawn view (0, 3, 4, 6, 7), each the head frame's size
 // (puppet.ts HEAD_FRAME) round its pivot, the head's anchor (HEAD_FRAME ax, ay), so it lies on the head as the puppet lays hair.
 // Its frame 0 is the hair over the head, frame 1 what hangs behind the body (empty for none), painted together as layers.
 // Facing left, a style is its painting mirrored. The name is the style's hair id (base.ts HAIR_STYLES, catalog.ts),

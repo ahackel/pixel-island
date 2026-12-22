@@ -32,7 +32,7 @@ import { PALETTE, SKIN_KEYS, TRIPLE_KEYS, type PaletteKey } from '../../engine/c
 import { h01 } from '../../engine/world/faces.ts';
 import { roundBrush } from '../../shared/brush.ts';
 import { BODY_WINDOW, BUILDS, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Item } from '../../engine/core/puppet.ts';
-import { BROW_STATES, EYE_COLORS, EYE_STATES, HEAD_SHAPES, MOODS, NOSES } from '../../engine/character/base.ts';
+import { BROW_STATES, EYE_COLORS, EYE_STATES, MOODS, NOSES } from '../../engine/character/base.ts';
 
 setEditorColors(EDITOR_COLORS);
 const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
@@ -1026,10 +1026,10 @@ function frameNames(img: Img): readonly string[] | null {
   const kind = img.name.split('-')[0];
   return kind === 'eyes' ? EYE_STATES : kind === 'brows' ? BROW_STATES : kind === 'mouths' ? MOODS : null;
 }
-/** What can lie beside an image: its variants by weight, head shape or direction. */
-type Beside = 'weight' | 'types' | 'direction';
+/** What can lie beside an image: its variants by weight or direction. */
+type Beside = 'weight' | 'direction';
 const BESIDE: Record<Beside, (v: string) => boolean> = {
-  weight: (v) => BUILDS.some((b) => b.id === v), types: (v) => (HEAD_SHAPES as readonly string[]).includes(v), direction: (v) => isView(v),
+  weight: (v) => BUILDS.some((b) => b.id === v), direction: (v) => isView(v),
 };
 /** The name part of an image whose variants are those of a kind, by its index, or undefined where it has none. */
 const besideAt = (name: string, kind: unknown): number | undefined =>
@@ -1167,7 +1167,7 @@ const redrawShown = () => { for (const v of shownCanvases) v.redraw(); };
 let frame = 0;
 /** Under the canvas of a body part: its five views on the puppet, at the preview's frame; a click on a view opens its image. */
 /**
- * The images of the sheet whose names differ from `name` in one dash part only (`head-thin-7`: `head-round-7`),
+ * The images of the sheet whose names differ from `name` in one dash part only (`torso-thin-m-7`: `torso-slim-m-7`),
  * by which part, in name order.
  */
 function variants(name: string, names: string[]): Map<number, string[]> {
@@ -1301,7 +1301,6 @@ function figureControls(): Node[] {
     fields(
       field({ words: L('Gender', 'Geschlecht') }, choice(L('Gender', 'Geschlecht'), [{ id: 'm', icon: 'male' }, { id: 'f', icon: 'female' }], () => o.type.frame, (id) => setFigure({ type: { frame: id as 'm' | 'f' } }), 'buttons')),
       pick('build', L('Build', 'Statur'), BUILDS.map((b) => ({ id: b.id, words: ({ thin: L('Very slim', 'Sehr schlank'), slim: L('Slim', 'Schlank'), sturdy: L('Sturdy', 'Kräftig') } as Record<string, string>)[b.id] ?? b.label }))),
-      pick('head', L('Head', 'Kopf'), HEAD_SHAPES.map((id) => ({ id, words: { round: L('Round', 'Rund'), thin: L('Thin', 'Schmal') }[id] }))),
       pick('nose', L('Nose', 'Nase'), NOSES.map((id) => ({ id, words: { small: L('Small', 'Klein'), long: L('Long', 'Lang'), thick: L('Thick', 'Dick') }[id] }))),
       ...clipField(),
     ),
@@ -1691,7 +1690,6 @@ function besideTools(img: Img): Node {
       option('none', L('None', 'Keins'), L('Only the frame shown in the preview', 'Nur das Bild der Vorschau')),
       option(img.frames > 1 && !layered(sheetName, img) ? null : undefined, L('Frames', 'Bilder'), L('All its frames', 'Alle seine Bilder')),
       option(kind('weight'), L('Weight', 'Gewicht'), L('Every weight', 'Jedes Gewicht')),
-      option(kind('types'), L('Types', 'Typen'), L('Every head shape', 'Jede Kopfform')),
       option(kind('direction'), L('Direction', 'Richtung'), L('Every direction', 'Jede Richtung')));
   });
 }

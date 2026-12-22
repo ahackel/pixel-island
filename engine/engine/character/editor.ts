@@ -2,7 +2,7 @@
 // choice, each a box with arrows either side of what is chosen, or a bar of colours; random (and done) in the corner.
 // The island game's editor before each new game, and the wardrobe tool's page, which asks for every row (`full`), a
 // tab of its own for the preview, and keeps the character itself (`state`). Laid out for an iPad on its side.
-import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, HAIR_STYLES, HEAD_SHAPES, NOSES } from './base.ts';
+import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, HAIR_STYLES, NOSES } from './base.ts';
 import { CATALOG, CLOTH_KEYS, entryById } from './catalog.ts';
 import { ACCENT_KEY } from './garments.ts';
 import { characterCode, HAIR_COLORS, loadPresets, lookOf, presetWorn, stateFromCode, wearPreset, type PresetSlot, type State, type WornSlot } from './character.ts';
@@ -111,7 +111,6 @@ const TABS: Tab[] = [
     { key: 'char.figure', values: ['m', 'f'], get: (s) => s.frame, set: (s, v) => (s.frame = v as 'm' | 'f'), icon: (v) => (v === 'f' ? 'female' : 'male') },
     // shortcut: only the slim build outside the wardrobe until the others' clothes are painted; drop `full` then.
     { key: 'char.build', values: BUILDS.map((b) => b.id), get: (s) => s.build, set: (s, v) => (s.build = v as string), full: true },
-    { key: 'char.head', values: HEAD_SHAPES, get: (s) => s.face.shape ?? 'round', set: (s, v) => (s.face.shape = v as never) },
   ] },
   { key: 'char.face', icon: 'face', rows: [
     { key: 'char.eyes', values: EYE_SHAPES, get: (s) => s.face.eyes, set: (s, v) => (s.face.eyes = v as never) },

@@ -2,7 +2,7 @@
 // row and a tab for how the preview shows the character, and around it the tools' bar: the characters kept on this
 // device, undo, a random one, and a link to the faces in the image editor, where eyes, mouths and brows are painted.
 import { confirmDialog, filterToggles, formDialog, library, pixelButton, sidePanel, textField, type Library } from '../../ui/components.ts';
-import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, HAIR_STYLES, HEAD_SHAPES, MOODS, NOSES } from '../../engine/character/base.ts';
+import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, HAIR_STYLES, MOODS, NOSES } from '../../engine/character/base.ts';
 import { canSaveToProject } from '../../shared/project.ts';
 import { contentTracker, saveContent } from '../../engine/core/content.ts';
 import { loadPresets, presetOf, PRESET_SLOTS, PRESETS_KEY, presetWorn, ROSTER_KEY, savePresets, wearPreset, type Preset } from '../../engine/character/character.ts';
@@ -315,7 +315,6 @@ function roll(): State {
   next.wear = state.wear;
   next.mood = state.mood;
   next.face = {
-    shape: pick(HEAD_SHAPES),
     eyes: pick(EYE_SHAPES), eyeColor: pick(EYE_COLORS), brows: pick(BROWS), nose: pick(NOSES),
     freckles: Math.random() < 0.25, glasses: Math.random() < 0.15, glassesColor: pick(GLASSES_COLORS), lashes: next.frame === 'f',
   };

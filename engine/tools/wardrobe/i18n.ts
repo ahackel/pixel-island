@@ -112,9 +112,6 @@ const en = {
   'build.slim': 'Slim',
   'build.sturdy': 'Sturdy',
 
-  'headShape': 'Head',
-  'headShape.round': 'Round',
-  'headShape.thin': 'Thin',
   'eyes': 'Eyes',
   'eyes.round': 'Round',
   'eyes.small': 'Small',
@@ -273,9 +270,6 @@ const de: Record<Key, string> = {
   'build.slim': 'Schlank',
   'build.sturdy': 'Kräftig',
 
-  'headShape': 'Kopf',
-  'headShape.round': 'Rund',
-  'headShape.thin': 'Schmal',
   'eyes': 'Augen',
   'eyes.round': 'Rund',
   'eyes.small': 'Klein',

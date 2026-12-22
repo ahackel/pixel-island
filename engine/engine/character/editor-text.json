@@ -27,10 +27,6 @@
   "en": "Build",
   "de": "Statur"
  },
- "char.head": {
-  "en": "Head",
-  "de": "Kopf"
- },
  "char.eyes": {
   "en": "Eyes",
   "de": "Augen"
@@ -146,14 +142,6 @@
  "char.build.sturdy": {
   "en": "Sturdy",
   "de": "Kräftig"
- },
- "char.head.round": {
-  "en": "Round",
-  "de": "Rund"
- },
- "char.head.thin": {
-  "en": "Narrow",
-  "de": "Schmal"
  },
  "char.eyes.round": {
   "en": "Round",

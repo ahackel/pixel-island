@@ -60,88 +60,8 @@ const ROUND_BACK = [
   '.........%%%%........',
 ];
 
-/**
- * Head shapes change the cheeks, jaw and chin, never the crown, so every hairstyle and hat
- * still fits. Rows are given by their index in the round head above.
- */
-export const HEAD_SHAPES = ['round', 'thin'] as const;
-export type HeadShape = (typeof HEAD_SHAPES)[number];
-// `straight` is the face-on and straight-back view, `side` the profile facing right.
-const SHAPES: Record<HeadShape, Record<'front' | 'back' | 'straight' | 'side', Record<number, string>>> = {
-  round: { front: {}, back: {}, straight: {}, side: {} },
-  // A narrow face, two pixels in on both sides.
-  thin: {
-    front: {
-      0: '........#####........',
-      1: '......#########......',
-      2: '.....###########.....',
-      3: '.....###########.....',
-      4: '.....###########.....',
-      5: '.....###########.....',
-      6: '...%%###########.....',
-      7: '...%%###########.....',
-      8: '.....###########.....',
-      9: '.....###########.....',
-      10: '.....###########.....',
-      11: '......##########.....',
-      12: '.......#######%......',
-      13: '.........%%%%........',
-    },
-    back: {
-      0: '........#####........',
-      1: '......#########......',
-      2: '.....###########.....',
-      3: '.....###########.....',
-      4: '.....###########.....',
-      5: '.....###########.....',
-      6: '.....###########%%...',
-      7: '.....###########%%...',
-      8: '.....###########.....',
-      9: '.....###########.....',
-      10: '.....###########.....',
-      11: '......#########......',
-      12: '.......#######.......',
-      13: '........%%%%%........',
-    },
-    straight: {
-      0: '........#####........',
-      1: '......#########......',
-      2: '.....###########.....',
-      3: '.....###########.....',
-      4: '.....###########.....',
-      5: '.....###########.....',
-      6: '....%###########%....',
-      7: '....%###########%....',
-      8: '.....###########.....',
-      9: '.....##########%.....',
-      10: '.....##########%.....',
-      11: '......########%......',
-      12: '.......######%.......',
-      13: '........%%%%%........',
-    },
-    // Side on: a pixel less at the back of the skull and under the jaw.
-    side: {
-      0: '.......########......',
-      1: '.....############....',
-      2: '....##############...',
-      3: '....##############...',
-      4: '....###############..',
-      5: '....###############..',
-      6: '....###%%##########..',
-      7: '....##%############..',
-      8: '....##%############..',
-      9: '....###%%###########.',
-      10: '.....##############..',
-      11: '.....##############..',
-      12: '......############%..',
-      13: '........%%%%%%%%%....',
-    },
-  },
-};
-const shaped = (rows: string[], change: Record<number, string>) => {
-  const sides = rows === ROUND_FRONT ? [-1] : rows === ROUND_BACK ? [1] : [-1, 1];
-  return pad(eared(rows.map((row, i) => change[i] ?? row), sides), 6);
-};
+/** A view's head rows with its ears, padded to the head stamp. */
+const shaped = (rows: string[]) => pad(eared(rows, rows === ROUND_FRONT ? [-1] : rows === ROUND_BACK ? [1] : [-1, 1]), 6);
 
 /**
  * Ears seen from the front, from behind and in 3/4 are drawn by one rule, as tall as the ear side
@@ -179,8 +99,6 @@ export const NOSES = ['small', 'long', 'thick'] as const;
 export const EYE_COLORS: (PaletteKey | null)[] = [null, 'blue', 'green', 'teal', 'grey', 'wood', 'purple'];
 
 export interface FaceOptions {
-  /** The outline of the head. Missing in older saves, which means round. */
-  shape?: HeadShape;
   eyes: (typeof EYE_SHAPES)[number];
   eyeColor: PaletteKey | null;
   brows: (typeof BROWS)[number];
@@ -229,9 +147,9 @@ const ROUND_SOUTH = [
  */
 const FRONT_IN = 13;
 const shallow = (row: string) => row.slice(0, FRONT_IN) + row.slice(FRONT_IN + 1) + '.';
-/** The side head of a shape, a pixel shallower. Rows 14 and on are the neck. */
-const sideRows = (shape: HeadShape) =>
-  ROUND_EAST.map((row, i) => SHAPES[shape].side[i] ?? row).map((row, i) => (i < 14 ? shallow(i >= 6 && i <= 9 ? earForward(row) : row) : row));
+/** The side head, a pixel shallower. Rows 14 and on are the neck. */
+const sideRows = () =>
+  ROUND_EAST.map((row, i) => (i < 14 ? shallow(i >= 6 && i <= 9 ? earForward(row) : row) : row));
 /** The ear drawn in a side row moved a pixel towards the face, next to the sideburn. */
 const earForward = (row: string) => {
   const cells = [...row];
@@ -348,9 +266,8 @@ export const FACE_REGIONS: Record<'eyes' | 'mouths' | 'brows' | 'glasses', Recor
 };
 
 /** The bare head's rows in a face view, on the 21-wide head grid: the shape editor draws its faces on it. */
-export function headRows(view: FaceView, shape: HeadShape = 'round'): string[] {
-  const { front, straight } = SHAPES[shape];
-  const rows = view === 'diagonal' ? ROUND_FRONT.map((row, i) => front[i] ?? row) : view === 'front' ? ROUND_SOUTH.map((row, i) => straight[i] ?? row) : sideRows(shape);
+export function headRows(view: FaceView): string[] {
+  const rows = view === 'diagonal' ? ROUND_FRONT : view === 'front' ? ROUND_SOUTH : sideRows();
   return [...Array<string>(6).fill('.'.repeat(HEAD_STAMP.w)), ...rows];
 }
 
@@ -454,8 +371,8 @@ function sideRules(o: FaceOptions, put: Put): void {
 
 
 /** The bare head side on, its nose warmed: one stands out two pixels further when long, and a pixel further and a pixel taller at the tip when thick (up, the mouth is under it). */
-function sideHead(skin: PaletteKey, shape: HeadShape = 'round', nose: FaceOptions['nose'] = 'small'): Stamp {
-  const side = parseStamp(pad(sideRows(shape), 6), {}, skin);
+function sideHead(skin: PaletteKey, nose: FaceOptions['nose'] = 'small'): Stamp {
+  const side = parseStamp(pad(sideRows(), 6), {}, skin);
   // The tip of the nose side on is the one pixel that stands out furthest in front.
   const reach = side.map((row) => row.reduce((last, cell, x) => (cell ? x : last), -1));
   const tip = reach.indexOf(Math.max(...reach));
@@ -471,9 +388,8 @@ function sideHead(skin: PaletteKey, shape: HeadShape = 'round', nose: FaceOption
 
 /** The bare head and its faces seen from the front, from behind and side on. */
 export function viewsFor(skin: PaletteKey, options: FaceOptions = DEFAULT_FACE, hair: PaletteKey = 'hairBrown', mood: Mood = 'happy'): NonNullable<Look['views']> {
-  const shape = SHAPES[options.shape ?? 'round'];
-  const straight = parseStamp(shaped(ROUND_SOUTH, shape.straight), {}, skin);
-  const side = sideHead(skin, options.shape, options.nose);
+  const straight = parseStamp(shaped(ROUND_SOUTH), {}, skin);
+  const side = sideHead(skin, options.nose);
   return {
     S: { head: straight, faces: faceSet(straight, 'front', skin, options, hair, mood) },
     N: { head: straight, faces: {} },
@@ -481,8 +397,8 @@ export function viewsFor(skin: PaletteKey, options: FaceOptions = DEFAULT_FACE, 
   };
 }
 
-export function headFor(skin: PaletteKey, shape: HeadShape = 'round'): StampPair {
-  return { front: parseStamp(shaped(ROUND_FRONT, SHAPES[shape].front), {}, skin), back: parseStamp(shaped(ROUND_BACK, SHAPES[shape].back), {}, skin) };
+export function headFor(skin: PaletteKey): StampPair {
+  return { front: parseStamp(shaped(ROUND_FRONT), {}, skin), back: parseStamp(shaped(ROUND_BACK), {}, skin) };
 }
 
 /**
@@ -491,13 +407,13 @@ export function headFor(skin: PaletteKey, shape: HeadShape = 'round'): StampPair
  * the mood is a dark one, and 'talkHalf' and 'talkOpen' the mood with its mouth open. Brows take the hair colour.
  */
 export function facesFor(skin: PaletteKey, options: FaceOptions = DEFAULT_FACE, hair: PaletteKey = 'hairBrown', mood: Mood = 'happy'): Record<string, Stamp> {
-  return faceSet(headFor(skin, options.shape).front, 'diagonal', skin, options, hair, mood);
+  return faceSet(headFor(skin).front, 'diagonal', skin, options, hair, mood);
 }
 
 /** The faces of one view of the head, see `facesFor`. */
 function faceSet(head: Stamp, view: FaceView, skin: PaletteKey, options: FaceOptions, hair: PaletteKey, mood: Mood): Record<string, Stamp> {
   const legend = { N: skin, I: 'ink', M: 'mouth', T: 'tooth', B: 'blush', C: options.eyeColor ?? 'ink', E: hair, G: options.glassesColor ?? 'black' } as const;
-  // Features stay on the head: on a narrow head a freckle or a glasses arm off the edge is left out.
+  // Features stay on the head: a freckle or a glasses arm off its edge is left out.
   const make = (as: Mood, blink: boolean, aside = false, talk?: 'half' | 'open') => {
     const rows = pad(faceRows(options, as, blink, aside, view, talk), 0);
     // A glasses pixel painted see-through blends with the face under it (its alpha laid as the glasses stamp is, through pad).
@@ -622,82 +538,7 @@ const LONG_HAIR_BACK = pad([
 ], 3);
 
 /** A beard seen from behind a round head: the back stamp an item carries. The renderer works it out again for the head worn. */
-export const beardFromBehind = (front: Stamp): Stamp => beardBehind(front, parseStamp(shaped(ROUND_BACK, {}), {}, 'skinB'));
-
-/**
- * A beard drawn for the round head, fitted row by row to the head worn: its cheeks stretched or
- * squeezed out to that head's outline, its middle kept where the mouth is. Below the jaw it follows
- * the last row where both heads still have a face.
- */
-/** The first and last cell of a head's row `y`, or null where the row is empty. */
-const spanOf = (s: Stamp, y: number) => {
-  const xs = s[y]?.flatMap((c, x) => (c ? [x] : [])) ?? [];
-  return xs.length ? [xs[0], xs[xs.length - 1]] : null;
-};
-/**
- * A row of a head item moved from a head spanning `fl`..`fr` to one spanning `tl`..`tr`: what lies past the head's
- * edge moves with the edge, what lies over the head is spread or squeezed to cover it.
- */
-function refitRow(row: (Cell | null)[], [fl, fr]: number[], [tl, tr]: number[]): (Cell | null)[] {
-  if (fl === tl && fr === tr) return row;
-  const c = (fl + fr) / 2;
-  const src = (x: number) =>
-    x < tl ? fl - (tl - x) : x > tr ? fr + (x - tr) : x < c ? c - ((c - x) * (c - fl)) / Math.max(1, c - tl) : c + ((x - c) * (fr - c)) / Math.max(1, tr - c);
-  return row.map((_, x) => row[Math.round(src(x))] ?? null);
-}
-
-export function fittedBeard(beard: Stamp, from: Stamp, to: Stamp): Stamp {
-  let last: number[][] | null = null;
-  return beard.map((row, y) => {
-    const a = spanOf(from, y), b = spanOf(to, y);
-    if (a && b) last = [a, b];
-    if (!last || !row.some(Boolean)) return row;
-    return refitRow(row, last[0], last[1]);
-  });
-}
-
-/** The skull's span at its widest, above the ears: what hair and hats sit on. */
-const skullOf = (head: Stamp) => {
-  const top = head.findIndex((row) => row.some(Boolean));
-  return [2, 3, 4, 5].map((y) => spanOf(head, top + y)).filter((s): s is number[] => !!s).sort((a, b) => b[1] - b[0] - (a[1] - a[0]))[0];
-};
-
-/**
- * Hair or a hat, drawn for the round head, fitted to a narrower or wider one in every view: each row moved in or
- * out by the skull's width, so a brim or a fringe keeps its shape and sits on the head, not in the air beside it.
- */
-export function headItemFor(item: Item, skin: PaletteKey, shape: HeadShape = 'round'): Item {
-  if ((item.slot !== 'hair' && item.slot !== 'hat') || shape === 'round') return item;
-  const round = headFor(skin), worn = headFor(skin, shape);
-  const straight = (sh: HeadShape) => parseStamp(shaped(ROUND_SOUTH, SHAPES[sh].straight), {}, skin);
-  const pairs: Record<'front' | 'back' | 'S' | 'E', [number[], number[]]> = {
-    front: [skullOf(round.front), skullOf(worn.front)],
-    back: [skullOf(round.back), skullOf(worn.back)],
-    S: [skullOf(straight('round')), skullOf(straight(shape))],
-    E: [skullOf(sideHead(skin)), skullOf(sideHead(skin, shape))],
-  };
-  const fit = (st: Stamp | undefined, view: 'front' | 'back' | 'S' | 'E') => st && st.map((row) => refitRow(row, ...pairs[view]));
-  const fitPair = (p: StampPair | undefined) => p && { front: fit(p.front, 'front')!, back: fit(p.back, 'back')! };
-  const fitView = (v: { head: Stamp; behind?: Stamp } | undefined, view: 'front' | 'back' | 'S' | 'E') =>
-    v && { ...v, head: fit(v.head, view)!, ...(v.behind ? { behind: fit(v.behind, view) } : {}) };
-  const out: Item = { ...item, head: fitPair(item.head), headBehind: fitPair(item.headBehind) };
-  if (item.views) out.views = { ...item.views, S: fitView(item.views.S, 'S'), N: fitView(item.views.N, 'S'), E: fitView(item.views.E, 'E') };
-  if (item.left) out.left = { ...item.left, 0: fitView(item.left[0], 'front'), 3: fitView(item.left[3], 'back') };
-  // Keys left undefined by the views an item has not got are taken out again.
-  for (const k of ['head', 'headBehind'] as const) if (!out[k]) delete out[k];
-  for (const o of [out.views, out.left] as Record<string, unknown>[]) if (o) for (const k of Object.keys(o)) if (!o[k]) delete o[k];
-  return out;
-}
-
-/** A beard item fitted to a head shape other than the round one it is drawn for, in 3/4 and side on. */
-export function beardFor(item: Item, skin: PaletteKey, shape: HeadShape = 'round'): Item {
-  if (item.slot !== 'beard' || !item.head || shape === 'round') return item;
-  const round = headFor(skin), worn = headFor(skin, shape);
-  const front = fittedBeard(item.head.front, round.front, worn.front);
-  const side = item.views?.E;
-  const views = side ? { ...item.views, E: { ...side, head: fittedBeard(side.head, sideHead(skin), sideHead(skin, shape)) } } : item.views;
-  return { ...item, head: { front, back: item.painted ? item.head.back : beardFromBehind(front) }, ...(views ? { views } : {}) };
-}
+export const beardFromBehind = (front: Stamp): Stamp => beardBehind(front, parseStamp(shaped(ROUND_BACK), {}, 'skinB'));
 
 /** How strongly stubble and shaved hair tint the skin. */
 const STUBBLE = 0.4;

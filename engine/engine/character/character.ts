@@ -2,7 +2,7 @@
 // choices a player makes, how they are checked when read back, how they turn into a look the
 // puppet draws, and the list of characters saved in the project (characters.json).
 import {
-  baseLook, beardFor, BROWS, DEFAULT_FACE, EYE_COLORS, EYE_SHAPES, facesFor, GLASSES_COLORS, GLASSES_STYLES, viewsFor, HAIR_STYLES, HEAD_SHAPES, headFor, headItemFor, MOODS, NOSES, UNDERSHORTS, UNDERTOP, wear,
+  baseLook, BROWS, DEFAULT_FACE, EYE_COLORS, EYE_SHAPES, facesFor, GLASSES_COLORS, GLASSES_STYLES, viewsFor, HAIR_STYLES, headFor, MOODS, NOSES, UNDERSHORTS, UNDERTOP, wear,
   type FaceOptions, type Mood,
 } from './base.ts';
 import { CATALOG, entryById, OLD_BEARDS, recolor, type Entry } from './catalog.ts';
@@ -134,7 +134,6 @@ export function cleanState(input: unknown): State {
     if (under && under in PALETTE) state.underwear = under;
     const face = saved.face;
     if (face) {
-      if ((HEAD_SHAPES as readonly string[]).includes(face.shape ?? '')) state.face.shape = face.shape;
       if ((EYE_SHAPES as readonly string[]).includes(face.eyes)) state.face.eyes = face.eyes;
       if (EYE_COLORS.includes(face.eyeColor)) state.face.eyeColor = face.eyeColor;
       if ((BROWS as readonly string[]).includes(face.brows)) state.face.brows = face.brows;
@@ -170,12 +169,11 @@ function inColors(entry: Entry, swap: Partial<Record<PaletteKey, PaletteKey>>): 
 const inHairColor = (entry: Entry, color: PaletteKey): Item =>
   entry.colors.length ? recolor(entry.item, { [entry.colors[0]]: color }) : entry.item;
 
-/** The hair on the character's head shape: painted (hair-sheet.ts) for that shape, else the round head's fitted to it. */
+/** The hair on the character's head: painted (hair-sheet.ts), else drawn by rule or from the catalogue. */
 function hairItem(source: State): Item | null {
   if (!source.hair) return null;
   const style = HAIR_STYLES.find((s) => s.id === source.hair), entry = entryById(source.hair);
-  const round = paintedHair(source.hair, source.hairColor) ?? style?.make(source.hairColor) ?? (entry && inHairColor(entry, source.hairColor));
-  return round ? headItemFor(round, source.skin, source.face.shape ?? 'round') : null;
+  return paintedHair(source.hair, source.hairColor) ?? style?.make(source.hairColor) ?? (entry && inHairColor(entry, source.hairColor)) ?? null;
 }
 
 function wornItem(source: State, slot: WornSlot): Item | null {
@@ -205,7 +203,7 @@ export function lookOf(source: State, underwear = true): Look {
   if (hair) items.push(weathered(hair, source.wear));
   for (const slot of WORN_SLOTS) {
     const item = wornItem(source, slot);
-    if (item) items.push(weathered(headItemFor(beardFor(item, source.skin, source.face.shape), source.skin, source.face.shape), source.wear));
+    if (item) items.push(weathered(item, source.wear));
   }
   // The body is never bare.
   if (bones) {
@@ -216,12 +214,12 @@ export function lookOf(source: State, underwear = true): Look {
   const views = viewsFor(source.skin, source.face, source.hairColor, source.mood);
   const look: Look = {
     skeleton: bones,
-    kind: { head: source.face.shape, nose: source.face.nose },
+    kind: { nose: source.face.nose },
     skin: source.skin,
     build: BUILDS.find((b) => b.id === source.build),
     frame: source.frame,
-    head: bones ? { front: boneHead(headFor(source.skin, source.face.shape).front), back: boneHead(headFor(source.skin, source.face.shape).back) } : headFor(source.skin, source.face.shape),
-    faces: bones ? skullFaces(facesFor(source.skin, source.face, source.hairColor, source.mood), headFor(source.skin, source.face.shape).front) : facesFor(source.skin, source.face, source.hairColor, source.mood),
+    head: bones ? { front: boneHead(headFor(source.skin).front), back: boneHead(headFor(source.skin).back) } : headFor(source.skin),
+    faces: bones ? skullFaces(facesFor(source.skin, source.face, source.hairColor, source.mood), headFor(source.skin).front) : facesFor(source.skin, source.face, source.hairColor, source.mood),
     ...(source.face.glasses ? { glasses: source.face.glassesColor ?? 'black' } : {}),
     views: bones ? Object.fromEntries(Object.entries(views).map(([k, v]) => [k, { head: boneHead(v.head), faces: skullFaces(v.faces, boneHead(v.head)) }])) : views,
     items,

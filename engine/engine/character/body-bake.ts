@@ -5,7 +5,7 @@ import { BODY_WINDOW as B, BUILDS, SPRITE_H, SPRITE_W, type Facing, type Pose } 
 import { blankImg, picture, type Img, type SheetColor } from '../core/images.ts';
 import { anchorOnScreen, drawMeshBody, FACING_ANGLE, meshPiece, meshWarp, type Bone, type SpritePart } from './mesh-body.ts';
 import { BODY_PARTS, DEFAULT_SHAPE, type BodyPart, type BodyShape } from './primitives.ts';
-import { bakedAt, clipPoses, DEFAULT_TYPE, PIECES, piecesOf, readPixel, rigOf, shows, spriteAt, spriteName, typeShape, type Baked, type BodyType, type Group, type Piece, type Rig } from './body-sprites.ts';
+import { bakedAt, clipPoses, DEFAULT_TYPE, HEAD, PIECES, piecesOf, readPixel, rigOf, shows, spriteAt, spriteName, typeShape, type Baked, type BodyType, type Group, type Piece, type Rig } from './body-sprites.ts';
 
 const N = SPRITE_W * SPRITE_H;
 export const DRAWN_VIEWS: Facing[] = [0, 3, 4, 6, 7];
@@ -196,15 +196,14 @@ export function spritesOn(find: (name: string) => Img | undefined, groups: Group
     const img = find(spriteName(p, t, view, clip));
     if (!img) return [];
     const pic = picture(img, p.anchor ? 0 : Math.min(n, img.frames - 1)), skin = BODY_PARTS.indexOf(p.parts[0]);
-    const place = p.id === 'nose' ? rigOf().nose[t.head]?.[view] : undefined;
-    const [fx, fy] = p.id === 'nose' ? rigOf().face[t.head]?.[view] ?? [0, 0] : [0, 0];
+    const place = p.id === 'nose' ? rigOf().nose[HEAD]?.[view] : undefined;
     let at: { x: number; y: number };
     if (place) {
       const [hx, hy] = anchorOnScreen(pose, angle, shape, 'head').map(Math.round);
-      at = { x: hx + place[0] + fx - Math.floor(img.w / 2), y: hy + place[1] + fy - Math.floor(img.h / 2) };
+      at = { x: hx + place[0] - Math.floor(img.w / 2), y: hy + place[1] - Math.floor(img.h / 2) };
     } else {
       const from = spriteAt(img), { dx, dy } = meshMove(p, shape, pose, view, angle);
-      at = { x: B.x + from.x + dx + fx, y: B.y + from.y + dy + fy };
+      at = { x: B.x + from.x + dx, y: B.y + from.y + dy };
     }
     return [{ parts: p.parts, side: p.side, front: p.id === 'nose', get: (x: number, y: number) => {
       const hex = pic.get(x - at.x, y - at.y);

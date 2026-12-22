@@ -9,10 +9,10 @@ import { h, savePicture, snapButton, topBar, word } from '../../shared/shell.ts'
 import { box, choice, confirmDialog, field, fields, library, numberField, pixelButton, section, slider, toast, toggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
 import { C } from '../../ui/theme.ts';
 import { PALETTE, PALETTE_KEYS, SKIN_KEYS, type PaletteKey, type Tone } from '../../engine/core/palette.ts';
-import { BODY_WINDOW as B, BUILDS, drawCharacter, PART_COLORS, FACING_NAMES, FACING_VIEWS, SPRITE_W, type Facing, type Pose } from '../../engine/core/puppet.ts';
+import { BODY_WINDOW as B, BUILDS, drawCharacter, PART_COLORS, FACING_NAMES, SPRITE_W, type Facing, type Pose } from '../../engine/core/puppet.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
-import { HEAD_SHAPES, NOSES } from '../../engine/character/base.ts';
-import { clipPoses, DEFAULT_TYPE, paintedPlace, rigOf, saveRig, shows, faceStamp, GROUPS, mirrored, noseColour, withoutNose, RAMPS, spriteName as nameOf, SPRITES, hasGroup, piecesOf, typeKey, typeLook, typeShape, type BodyType, type Group, type Piece } from '../../engine/character/body-sprites.ts';
+import { NOSES } from '../../engine/character/base.ts';
+import { clipPoses, DEFAULT_TYPE, HEAD, paintedPlace, rigOf, saveRig, shows, faceStamp, GROUPS, mirrored, noseColour, withoutNose, RAMPS, spriteName as nameOf, SPRITES, hasGroup, piecesOf, typeKey, typeLook, typeShape, type BodyType, type Group, type Piece } from '../../engine/character/body-sprites.ts';
 import { bakeRig, cropSprite, cutLimb, deriveSprite, spritesOn } from '../../engine/character/body-bake.ts';
 import { drawMeshBody, FACING_ANGLE, meshFaces, meshShading } from '../../engine/character/mesh-body.ts';
 import { blankImg, gameRawSheet, pack, picture, sheet as imageSheet, type Img, type SheetColor } from '../../engine/core/images.ts';
@@ -34,7 +34,6 @@ interface Prefs { part: string; advanced: boolean; clip: string; generator: Gene
 const PREFS_KEY = 'pixel-body-tool';
 const prefs: Prefs = { part: 'head', advanced: false, clip: 'walk', generator: 'mesh', angle: 45, template: 0.5, puppet: 0, type: { ...DEFAULT_TYPE }, face: 'neutral', spin: false, smooth: true, shape: structuredClone(DEFAULT_SHAPE), colour: 'grey', skin: 'skinB', compare: true, play: true, zoom: 6, sprites: [], ...readLocal<Partial<Prefs>>(PREFS_KEY, {}) };
 // A head shape since removed is round again.
-if (!(HEAD_SHAPES as readonly string[]).includes(prefs.type.head)) prefs.type.head = 'round';
 // Saved shapes from before a field was added take it from the default, one level down too.
 prefs.shape = Object.fromEntries(Object.entries(structuredClone(DEFAULT_SHAPE)).map(([k, v]) => [k, typeof v === 'object' ? { ...v, ...(prefs.shape as any)[k] } : (prefs.shape as any)[k] ?? v])) as BodyShape;
 if (prefs.face === 'reference') prefs.face = 'neutral';
@@ -71,7 +70,7 @@ const body = (clip: string, n: number, facing: Facing, only?: BodyPart[], angle?
       // The left-hand side is the right-hand side mirrored, as the puppet draws it, so painted sprites serve both.
       const flip = a > 180, at = flip ? 360 - a : a;
       p = drawMeshBody(pose, at, prefs.shape, 8, prefs.smooth, set, faceStamp(prefs.sprites.includes('nose') ? withoutNose(rule()) : rule(), prefs.face, nearestFacing(at)), spritesOn((name) => spriteImgs.get(name), GROUPS.filter((g) => prefs.sprites.includes(g.id)), prefs.type, prefs.shape, clip, n, pose, nearestFacing(at), at),
-        (prefs.sprites.includes('head') && rigOf().face[prefs.type.head]?.[nearestFacing(at)]) || [0, 0]);
+        [0, 0]);
       if (flip) p = mirrored(p);
     }
     cache.set(key, p);
@@ -261,28 +260,22 @@ function renderSprite(g: Group, view: Facing, clip: string): Img[] {
   });
   return g.anchor ? [cropSprite(img)] : cutLimb(img, g, prefs.type, view, clip);
 }
-/**
- * Where the nose's middle sits from the head bone for this head shape, or how far its face is moved, across and down, per view
- * with a nose sprite or a face: saved in the rig.
- */
-function places(g: Group, kind: 'nose' | 'face'): Node {
-  const head = prefs.type.head, views = kind === 'nose' ? g.views ?? [] : VIEWS.filter((v) => FACING_VIEWS[v].face);
-  return fields(...views.flatMap((v) => {
+/** Where the nose's middle sits from the head bone, per view with a nose sprite: saved in the rig. */
+function nosePlaces(g: Group): Node {
+  return fields(...(g.views ?? []).flatMap((v) => {
     const img = spriteImgs.get(spriteName(piecesOf(g)[0], v, prefs.clip));
     if (!img) return [];
-    const now = (): [number, number] => [...(rigOf()[kind][head]?.[v] ?? (kind === 'nose' ? paintedPlace(img, prefs.type, v) : [0, 0]))];
+    const now = (): [number, number] => [...(rigOf().nose[HEAD]?.[v] ?? paintedPlace(img, prefs.type, v))];
     const set = async (i: 0 | 1, value: number) => {
       const next = structuredClone(rigOf()), p = now();
       p[i] = value;
-      (next[kind][head] ??= {})[v] = p;
+      (next.nose[HEAD] ??= {})[v] = p;
       if (!(await saveRig(next))) toast(L('Could not save the rig: run the local dev server.', 'Konnte das Rig nicht speichern: starte den lokalen Dev-Server.'));
       spritesMade++;
       dirty = sheetDirty = true;
     };
-    const tip = kind === 'nose' ? L(`Where the nose's middle sits from the head bone, ${FACING_NAMES[v]}, for the ${head} head`, `Wo die Nasenmitte vom Kopfknochen aus sitzt, ${FACING_NAMES[v]}, für den Kopf ${head}`)
-      : L(`How far the face is moved, ${FACING_NAMES[v]}, for the ${head} head`, `Wie weit das Gesicht verschoben ist, ${FACING_NAMES[v]}, für den Kopf ${head}`);
-    const words = kind === 'nose' ? FACING_NAMES[v] : L(`Face ${FACING_NAMES[v]}`, `Gesicht ${FACING_NAMES[v]}`);
-    return [field({ words, tip }, h('div', { class: 'body__sprite' },
+    const tip = L(`Where the nose's middle sits from the head bone, ${FACING_NAMES[v]}`, `Wo die Nasenmitte vom Kopfknochen aus sitzt, ${FACING_NAMES[v]}`);
+    return [field({ words: FACING_NAMES[v], tip }, h('div', { class: 'body__sprite' },
       numberField({ words: L('Across', 'Quer'), tip }, now()[0], (x) => void set(0, x), { min: -12, max: 12 }),
       numberField({ words: L('Down', 'Runter'), tip }, now()[1], (y) => void set(1, y), { min: -16, max: 16 })))];
   }));
@@ -314,7 +307,6 @@ async function deleteSprites(g: Group): Promise<boolean> {
 function otherTypes(g: Group): BodyType[] {
   const p = prefs.type;
   const all = ({
-    head: HEAD_SHAPES.map((head) => ({ ...p, head })),
     nose: NOSES.map((nose) => ({ ...p, nose })),
     torso: BUILDS.flatMap((b) => (['m', 'f'] as const).map((frame) => ({ ...p, build: b.id, frame }))),
   } as Record<string, BodyType[]>)[g.id] ?? BUILDS.map((b) => ({ ...p, build: b.id }));
@@ -518,8 +510,6 @@ function typePickers(): Node[] {
         BUILDS.map((b) => ({ id: b.id, words: ({ thin: L('Very slim', 'Sehr schlank'), slim: L('Slim', 'Schlank'), sturdy: L('Sturdy', 'Kräftig') } as Record<string, string>)[b.id] ?? b.label }))),
       field({ words: L('Frame', 'Körperbau') }, choice(L('A woman\'s frame has a narrower waist and a bust', 'Ein weiblicher Körperbau hat eine schmalere Taille und Brust'),
         [{ id: 'm', icon: 'male' }, { id: 'f', icon: 'female' }], () => t.frame, (id) => setType('frame', id as BodyType['frame']), 'buttons')),
-      pick('head', L('Head', 'Kopf'), L('The outline of the head', 'Der Umriss des Kopfes'),
-        HEAD_SHAPES.map((id) => ({ id, words: { round: L('Round', 'Rund'), thin: L('Thin', 'Schmal') }[id] }))),
       pick('nose', L('Nose', 'Nase'), L('The nose, which shapes the head side on', 'Die Nase, die den Kopf von der Seite formt'),
         NOSES.map((id) => ({ id, words: { small: L('Small', 'Klein'), long: L('Long', 'Lang'), thick: L('Thick', 'Dick') }[id] }))),
     ),
@@ -543,7 +533,7 @@ function partTools(g: Group): Node[] {
       // Gone at once, painted pixels too; the part is drawn from the mesh again.
       spritesOf(g).length ? pixelButton(L(`Delete the ${g.words[0].toLowerCase()}'s sprites of this body type`, `Die Sprites von ${g.words[1]} dieses Körpertyps löschen`), { icon: 'close' },
         async () => { if (await deleteSprites(g)) await setSprite(g, false); }) : null),
-    ...(on && (g.id === 'nose' || g.id === 'head') ? [places(g, g.id === 'nose' ? 'nose' : 'face')] : []),
+    ...(on && g.id === 'nose' ? [nosePlaces(g)] : []),
   ];
 }
 
