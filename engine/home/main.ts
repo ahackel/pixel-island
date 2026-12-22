@@ -17,9 +17,8 @@ import { TOOLS, toolName, type Tool, type ToolId } from '../shared/tools.ts';
 import { currentLang, L } from '../shared/lang.ts';
 import { trimmed } from '../shared/pixels.ts';
 import { propKind, propPicture } from '../engine/world/prop.ts';
-import { createHeightMap } from '../engine/world/terrain.ts';
-import { BuildingView, edgeKey, emptyBuilding } from '../engine/world/building/building.ts';
-import { edgeKindOf, wallKinds } from '../engine/world/building/walls.ts';
+import { hutPicture } from '../tools/walls/picture.ts';
+import { wallKinds } from '../engine/world/building/walls.ts';
 import { BUILT_IN, ParticlePreview, particleSystem } from '../engine/world/particles.ts';
 import { iconPicture } from '../ui/components.ts';
 import { iconRows } from '../ui/icons.ts';
@@ -173,27 +172,6 @@ function propsAt(frame: number): Pixels {
   const pictures = kinds.map((k, n) => propPicture(k!, n % 2 ? 1 : 0, frame, 1)).filter((p) => !!p);
   return row(pictures as NonNullable<ReturnType<typeof propPicture>>[], [30, 82, 112, 142], PROPS_SIZE);
 }
-/** A little hut of the first wall, standing on nothing: the card's sand is the ground. */
-function wallsPicture(): Pixels {
-  const map = createHeightMap(8, 8, 1);
-  const site = { map, ground: renderTerrain(map) };
-  const wall = wallKinds()[0];
-  const b = emptyBuilding(wall.height);
-  const add = (axis: 'H' | 'V', i: number, j: number) => b.edges.set(edgeKey({ axis, i, j }), { kind: 'w', edge: { axis, i, j } });
-  add('H', 3, 3); add('H', 4, 3); add('H', 3, 5);
-  for (let j = 3; j <= 4; j++) { add('V', 3, j); add('V', 5, j); }
-  const parts = new BuildingView({ w: edgeKindOf(wall) }, site).parts(b).sort((p, q) => p.key - q.key);
-  const x0 = Math.min(...parts.map((p) => p.x)), y0 = Math.min(...parts.map((p) => p.y));
-  const w = Math.max(...parts.map((p) => p.x + p.w)) - x0, h = Math.max(...parts.map((p) => p.y + p.h)) - y0;
-  const image: Pixels = { data: new Uint8ClampedArray(w * h * 4), width: w, height: h };
-  for (const p of parts) for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
-    const k = (y * p.w + x) * 4;
-    if (!p.rgba[k + 3]) continue;
-    const o = ((p.y - y0 + y) * w + p.x - x0 + x) * 4;
-    for (let c = 0; c < 4; c++) image.data[o + c] = p.rgba[k + c];
-  }
-  return image;
-}
 const PARTS_SIZE = { w: 172, h: 60, ground: 54 };
 const PARTS_CAST = [
   outfitLook('skinD', 'hairBlack', 'happy', 0, ['recipe-everyday-hats-1']),
@@ -220,7 +198,7 @@ const setCanvas = h('canvas', { class: 'tool__canvas', width: String(SET_SIZE.w)
 const islandCanvas = h('canvas', { class: 'tool__canvas', width: String(floraIsle.ground.w), height: String(floraIsle.ground.h) });
 const sceneCanvas = h('canvas', { class: 'tool__canvas', width: String(sceneIsle.ground.w), height: String(sceneIsle.ground.h) });
 const propsCanvas = h('canvas', { class: 'tool__canvas', width: String(PROPS_SIZE.w), height: String(PROPS_SIZE.h) });
-const wallsImage = wallsPicture();
+const wallsImage = hutPicture(wallKinds()[0]);
 const wallsCanvas = h('canvas', { class: 'tool__canvas', width: String(wallsImage.width), height: String(wallsImage.height) });
 const bodyCanvas = h('canvas', { class: 'tool__canvas', width: String(PARTS_SIZE.w), height: String(PARTS_SIZE.h) });
 const partsCanvas = h('canvas', { class: 'tool__canvas', width: String(PARTS_SIZE.w), height: String(PARTS_SIZE.h) });

@@ -2,9 +2,10 @@
 // Preview inspector parts (sections, rows, segmented bars, sliders) and undo history.
 // A tool only declares its tabs, preview rows and what Shuffle does.
 import './ui.css';
-import { currentLang, LANGS, setLang, type Lang } from './lang.ts';
-import { choice, field, fields, panelTabs, header, sidebarButton, slider as pixelSlider, textField, section as pixelSection, toggle as pixelToggle, pixelButton, type Option as Pick } from '../ui/components.ts';
+import { currentLang, L, LANGS, setLang, type Lang } from './lang.ts';
+import { choice, field, fields, panelTabs, header, sidebarButton, slider as pixelSlider, textField, section as pixelSection, shortcutList, toggle as pixelToggle, pixelButton, type Option as Pick } from '../ui/components.ts';
 import { toolLinks, type ToolId } from './tools.ts';
+import { tooltips } from '../ui/tips.ts';
 import { autosave, leaveTo, revertFiles, saveKeys, type Saver } from './autosave.ts';
 import { canSaveToProject } from './project.ts';
 import { textWidth } from './pixel-font.ts';
@@ -151,13 +152,13 @@ export function icon(name: IconName): SVGSVGElement {
 
 const WORDS = {
   en: {
-    tools: 'Tools', revert: 'Revert to last commit', sidebar: 'Side panel', inspector: 'Inspector', 
+    keys: 'Shortcuts', tools: 'Tools', revert: 'Revert to last commit', sidebar: 'Side panel', inspector: 'Inspector', 
     animate: 'Animate', about: 'About this tool', more: 'More', undo: 'Undo', redo: 'Redo', shuffle: 'Shuffle all', language: 'Language', preview: 'Preview',
     name: 'Name', rollName: 'Roll a name', picture: 'Save a picture', rollTab: 'Shuffle this tab', lock: 'Keep this tab when shuffling all',
     pickStart: 'Pick a start', pickStartHint: 'You can change everything after.', close: 'Close', rollThree: 'Roll three new ones', search: 'Search', nothing: 'Nothing matches',
   },
   de: {
-    tools: 'Werkzeuge', revert: 'Auf letzten Commit zurücksetzen', sidebar: 'Seitenleiste', inspector: 'Inspektor', 
+    keys: 'Tastenkürzel', tools: 'Werkzeuge', revert: 'Auf letzten Commit zurücksetzen', sidebar: 'Seitenleiste', inspector: 'Inspektor', 
     animate: 'Bewegen', about: 'Über dieses Werkzeug', more: 'Mehr', undo: 'Rückgängig', redo: 'Wiederholen', shuffle: 'Alles würfeln', language: 'Sprache', preview: 'Vorschau',
     name: 'Name', rollName: 'Namen würfeln', picture: 'Bild speichern', rollTab: 'Diesen Reiter würfeln', lock: 'Beim Würfeln behalten',
     pickStart: 'Wähle einen Anfang', pickStartHint: 'Danach kannst du alles ändern.', close: 'Schließen', rollThree: 'Drei neue würfeln', search: 'Suchen', nothing: 'Nichts passt',
@@ -169,10 +170,13 @@ export { type ToolId } from './tools.ts';
 
 // ------------------------------------------------------------------ menu items
 
+/** A shortcut for the list `?` opens: its keys ("Ctrl+Z", several with " / ") and what they do. */
+export interface Shortcut { keys: string; words: string }
 export interface MenuItem {
   label: string;
   icon: IconName;
   run: () => void;
+  key?: string;
   danger?: boolean;
   disabled?: boolean;
 }
@@ -203,6 +207,8 @@ export interface TopBar {
   extra?: Node;
   /** Called after the language changed, to rebuild every label. */
   relabel: () => void;
+  /** The page's own shortcuts, for the list `?` opens; undo, saving and the like are added. */
+  keys?: Shortcut[];
 }
 let keysReady = false;
 /** F2 goes to where the dev server starts (the game when a game serves the tools, else the start page), Cmd/Ctrl+S saves at once. Set up once a page. */
@@ -211,13 +217,32 @@ export function pageKeys(): void {
   keysReady = true;
   if (import.meta.env.DEV) addEventListener('keydown', (e) => { if (e.key === 'F2') void leaveTo('/'); });
   saveKeys();
+  tooltips();
+  addEventListener('keydown', (e) => {
+    if (e.key !== '?' || (e.target as HTMLElement).closest?.('input, textarea, select') || document.querySelector('dialog[open], .umodal')) return;
+    e.preventDefault();
+    showKeys();
+  });
+}
+let keysOf: Partial<TopBar> = {};
+/** The list of the page's shortcuts. */
+function showKeys(): void {
+  shortcutList(word('keys'), [
+    ...(keysOf.keys ?? []),
+    ...(document.querySelector('.uturn') ? [{ keys: '← / →', words: L('Turn the thing shown', 'Das Gezeigte drehen') }] : []),
+    ...(keysOf.undo ? [{ keys: 'Ctrl+Z', words: word('undo') }, { keys: 'Ctrl+Shift+Z', words: word('redo') }] : []),
+    ...(keysOf.saver ? [{ keys: 'Ctrl+S', words: L('Save at once (it also happens by itself)', 'Sofort speichern (es passiert auch von selbst)') }] : []),
+    ...(import.meta.env.DEV ? [{ keys: 'F2', words: L('To the game, or the start page', 'Zum Spiel oder zur Startseite') }] : []),
+    { keys: '?', words: L('This list', 'Diese Liste') },
+  ]);
 }
 export function topBar(o: TopBar): { bar: HTMLElement; undo: HTMLButtonElement | null; redo: HTMLButtonElement | null; pops: HTMLElement[] } {
   pageKeys();
+  keysOf = o;
   const { bar, undo, redo } = header({
     tools: toolLinks(), tool: o.tool, about: o.about, name: o.name, sidebar: o.sidebar ? sidebarButton(word('sidebar')) : undefined, inspector: o.inspector ? sidebarButton(word('inspector'), 'right') : undefined, status: o.status, things: o.things, undo: o.undo, redo: o.redo, shuffle: o.shuffle, extra: o.extra,
-    more: [...o.more, ...(o.saver ? [{ label: word('revert'), icon: 'reset' as const, danger: true, disabled: !canSaveToProject(), run: () => void revertFiles() }] : [])]
-      .map((m: MenuItem) => ({ icon: m.icon, label: m.label, on: m.run, danger: m.danger, disabled: m.disabled })),
+    more: [...o.more, { label: word('keys'), icon: 'grid' as const, key: '?', run: showKeys }, ...(o.saver ? [{ label: word('revert'), icon: 'reset' as const, danger: true, disabled: !canSaveToProject(), run: () => void revertFiles() }] : [])]
+      .map((m: MenuItem) => ({ icon: m.icon, label: m.label, on: m.run, danger: m.danger, disabled: m.disabled, key: m.key })),
     actions: o.actions?.map((m) => ({ icon: m.icon, label: m.label, on: m.run, disabled: m.disabled })),
     saved: o.saver && autosave(o.saver), leave: (href) => void leaveTo(href),
     languages: { current: currentLang(), ids: LANGS.map((l) => l.id), pick: (id) => { setLang(id as Lang); o.relabel(); } },

@@ -5,6 +5,7 @@ import { drawRows, label as label_, panel, pixelCanvas, rounded } from '../share
 import { iconRows } from './icons.ts';
 import { roundBrush } from '../shared/brush.ts';
 import { C, PAINT, S } from './theme.ts';
+import { keyWords } from './tips.ts';
 import './ui.css';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string) => Object.assign(document.createElement(tag), { className: cls });
@@ -23,7 +24,8 @@ export function iconPicture(name: string, scale = S, colors: Record<string, stri
 /** A colour as a button's picture: a square with an ink edge. */
 const COLOR_ROWS = ['.#######.', '#ooooooo#', '#ooooooo#', '#ooooooo#', '#ooooooo#', '#ooooooo#', '#ooooooo#', '#ooooooo#', '.#######.'];
 
-export interface ButtonFace { icon?: string; color?: string; words?: string; dark?: boolean; lit?: boolean; pressed?: boolean; flat?: boolean }
+/** `key`: its shortcut ("Ctrl+Z"), shown in its tooltip. */
+export interface ButtonFace { icon?: string; color?: string; words?: string; dark?: boolean; lit?: boolean; pressed?: boolean; flat?: boolean; key?: string }
 
 /** A button with an icon, words, or an icon then words. `flat`: no shadow, for a bar of the same paper. `dark`: the night's own button; `lit`: the one chosen of a row; `pressed`: an on/off button that is on (shown lit). */
 export function pixelButton(label: string, face: ButtonFace, on: (e: MouseEvent) => void): HTMLButtonElement {
@@ -42,6 +44,7 @@ export function pixelButton(label: string, face: ButtonFace, on: (e: MouseEvent)
   const b = el('button', `pbtn${face.flat ? ' pbtn--flat' : ''}${face.pressed ? ' pbtn--on' : ''}`);
   b.setAttribute('aria-label', label);
   b.title = label;
+  if (face.key) b.dataset.key = face.key;
   if (face.pressed !== undefined) b.setAttribute('aria-pressed', String(face.pressed));
   b.append(canvas);
   b.addEventListener('click', (e) => {
@@ -310,11 +313,11 @@ function arrowsLook(label: string, show: () => { words?: string; icon?: string }
 // ------------------------------------------------------------------ one value of several
 
 /** One of several values: an icon, words or a colour. In the `colors` look an option with an icon and no colour is a cell showing that icon. */
-export interface Option { id: string; icon?: string; words?: string; color?: string }
+export interface Option { id: string; icon?: string; words?: string; color?: string; key?: string }
 /** How the options are drawn: `arrows` one at a time between two arrows, `buttons` all in a row, `colors` a bar of colours, `list` a popup. */
 export type Look = 'arrows' | 'buttons' | 'colors' | 'list';
 
-const faceOf = (o: Option): ButtonFace => ({ icon: o.icon, color: o.icon ? undefined : o.color, words: o.icon || o.color ? undefined : o.words });
+const faceOf = (o: Option): ButtonFace => ({ icon: o.icon, color: o.icon ? undefined : o.color, words: o.icon || o.color ? undefined : o.words, key: o.key });
 
 /**
  * Opens a panel of `content` under `anchor`, kept on the page: it floats over everything (a side panel's scrolling does not
@@ -383,6 +386,7 @@ function groupLook(label: string, options: Option[], current: string | null, pic
     else if (o.words) text(ctx, caps(o.words), 4, 4, C.ink);
     const b = el('button', 'ugroup__seg');
     b.title = b.ariaLabel = o.words ?? o.icon ?? o.id;
+    if (o.key) b.dataset.key = o.key;
     b.setAttribute('aria-pressed', String(o.id === current));
     b.addEventListener('click', () => pick(o.id));
     b.append(canvas);
@@ -411,8 +415,10 @@ export function choice(label: string, options: Option[], get: () => string | nul
     self.redraw = () => self.replaceChildren(groupLook(label, options, get(), (id) => { pick(id); self.redraw(); }));
   } else {
     self.redraw = () => self.replaceChildren(opener(label, { ...faceOf(options[index()]), flat }, (close) => {
-      const list = el('div', 'urow');
-      list.append(...options.map((o) => pixelButton(o.words ?? o.icon ?? o.id, { ...faceOf(o), lit: o.id === get(), flat: true }, () => { pick(o.id); close(); self.redraw(); })));
+      // Pictures that have a name say it beside them, one under the other.
+      const named = options.some((o) => (o.icon || o.color) && o.words);
+      const list = el('div', named ? 'umenu' : 'urow');
+      list.append(...options.map((o) => pixelButton(o.words ?? o.icon ?? o.id, { ...faceOf(o), words: named ? o.words : faceOf(o).words, lit: o.id === get(), flat: true }, () => { pick(o.id); close(); self.redraw(); })));
       return list;
     }));
   }
@@ -841,11 +847,13 @@ export function workspace(o: { key: string; left?: Node[]; right?: Node[]; centr
   return Object.assign(main, { centre, left, right });
 }
 
-/** A button that opens a panel of icon buttons, one per action. */
-export function menu(label: string, items: { icon: string; label: string; on: () => void; danger?: boolean; disabled?: boolean }[], icon = 'menu', flat = false): HTMLElement {
+/** An action's name short enough for a menu, up to a bracket; the tooltip has it whole. */
+const short = (words: string) => words.split(' (')[0];
+/** A button that opens a panel of actions, each an icon and its name. */
+export function menu(label: string, items: { icon: string; label: string; on: () => void; danger?: boolean; disabled?: boolean; key?: string }[], icon = 'menu', flat = false): HTMLElement {
   return opener(label, { icon, flat }, (close) => {
-    const list = el('div', 'urow');
-    list.append(...items.map((i) => Object.assign(pixelButton(i.label, { icon: i.icon, dark: i.danger, flat: true }, () => { close(); i.on(); }), { disabled: !!i.disabled })));
+    const list = el('div', 'umenu');
+    list.append(...items.map((i) => Object.assign(pixelButton(i.label, { icon: i.icon, words: short(i.label), dark: i.danger, flat: true, key: i.key }, () => { close(); i.on(); }), { disabled: !!i.disabled })));
     return list;
   });
 }
@@ -942,7 +950,7 @@ export interface HeaderOptions {
   tools: { id: string; icon: string; name: string; href: string }[];
   tool: string;
   about?: string[];
-  more?: { icon: string; label: string; on: () => void; danger?: boolean; disabled?: boolean }[];
+  more?: { icon: string; label: string; on: () => void; danger?: boolean; disabled?: boolean; key?: string }[];
   /** Actions on the whole file or library, as buttons in their own group (new, copy, delete). */
   actions?: { icon: string; label: string; on: () => void; disabled?: boolean }[];
   /** The name of the thing being edited (a text field), right after the page's icon. */
@@ -983,8 +991,8 @@ export function header(o: HeaderOptions): { bar: HTMLElement; undo: HTMLButtonEl
   const bar = el('header', 'uheader');
   const pages: Option[] = o.tools.map((x) => ({ id: x.id, icon: x.icon, words: x.name }));
   const paras = o.about;
-  const undo = o.undo ? pixelButton(t.undo, { icon: 'undo', flat: true }, o.undo) : null;
-  const redo = o.redo ? pixelButton(t.redo, { icon: 'redo', flat: true }, o.redo) : null;
+  const undo = o.undo ? pixelButton(t.undo, { icon: 'undo', flat: true, key: 'Ctrl+Z' }, o.undo) : null;
+  const redo = o.redo ? pixelButton(t.redo, { icon: 'redo', flat: true, key: 'Ctrl+Shift+Z' }, o.redo) : null;
   const l = o.languages;
   const leave = o.leave ?? ((href: string) => { location.href = href; });
   const left = groups(
@@ -1041,8 +1049,8 @@ export function filterToggles(options: Option[], get: () => string, pick: (id: s
 /** `picture` may be a function, drawn only when the tile shows (a library's search hides the rest). */
 export interface Tile { id: string; picture?: Node | (() => Node); icon?: string; words?: string; mark?: string }
 
-/** A wrapping grid of tiles to pick one from (a library of things); the picked one is lit. Tooltips say the words in full. */
-export function tileGrid(tiles: Tile[], selected: string | null, pick: (id: string) => void): HTMLElement {
+/** A wrapping grid of tiles to pick one from (a library of things); the picked one is lit. Tooltips say the words in full; `named` writes them under each picture too. */
+export function tileGrid(tiles: Tile[], selected: string | null, pick: (id: string) => void, named = false): HTMLElement {
   const grid = el('div', 'utiles');
   grid.append(...tiles.map((t) => {
     const b = el('button', `utile${t.id === selected ? ' utile--on' : ''}`);
@@ -1054,6 +1062,7 @@ export function tileGrid(tiles: Tile[], selected: string | null, pick: (id: stri
     if (t.words && !t.picture && !t.icon) inner.append(label_(caps(t.words), C.ink, S));
     if (t.mark) { const m = el('span', 'utile__mark'); m.append(iconPicture(t.mark, S / 2)); inner.append(m); }
     b.append(inner);
+    if (named && t.words && (t.picture || t.icon)) b.append(Object.assign(el('span', 'utile__name'), { textContent: t.words }));
     b.addEventListener('click', () => pick(t.id));
     return b;
   }));
@@ -1081,7 +1090,7 @@ export function library(o: { key: string; label?: string; items: () => LibraryIt
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const shown = o.items().filter((t) => { const hay = `${t.words ?? ''} ${t.id} ${t.find ?? ''}`.toLowerCase(); return words.every((w) => hay.includes(w)); });
     const scroll = list.scrollTop;
-    list.replaceChildren(shown.length ? tileGrid(shown, o.selected(), o.pick) : label_(caps(o.empty ?? 'Nothing matches'), C.ink, S));
+    list.replaceChildren(shown.length ? tileGrid(shown, o.selected(), o.pick, true) : label_(caps(o.empty ?? 'Nothing matches'), C.ink, S));
     list.scrollTop = scroll;
     const f = o.filters?.() ?? [];
     filters.replaceChildren(...f);
@@ -1224,6 +1233,28 @@ export function viewTools(...tools: (Node | null | false)[]): HTMLElement {
   const column = el('div', 'uview');
   column.append(...tools.filter((t): t is Node => !!t));
   return column;
+}
+
+/** The shortcuts of a page, each its keys and what they do, in a pixel box over it; a tap beside it, Escape or `?` shuts it. */
+export function shortcutList(title: string, keys: { keys: string; words: string }[]): void {
+  const veil = el('div', 'umodal');
+  const done = () => { veil.remove(); removeEventListener('keydown', key, true); };
+  const key = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === '?') { e.preventDefault(); e.stopPropagation(); done(); } };
+  const list = el('dl', '');
+  for (const k of keys) {
+    const dt = el('dt', '');
+    // Several ways to the same, " / " between them.
+    k.keys.split(' / ').forEach((one, i) => dt.append(i ? ' ' : '', Object.assign(el('kbd', ''), { textContent: keyWords(one) })));
+    list.append(dt, Object.assign(el('dd', ''), { textContent: k.words }));
+  }
+  const inner = el('div', 'ukeys');
+  inner.append(list);
+  const heading = el('div', 'uform__title');
+  heading.append(label_(caps(title), C.ink, S));
+  veil.append(box(heading, inner));
+  veil.addEventListener('click', (e) => { if (e.target === veil) done(); });
+  addEventListener('keydown', key, true);
+  document.body.append(veil);
 }
 
 /** Asks for a yes or a no in a pixel box over the page (check or cross, Escape is no): replaces the browser's own confirm. */

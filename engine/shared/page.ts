@@ -8,7 +8,7 @@ import type { Saver } from './autosave.ts';
 import { workspace } from '../ui/components.ts';
 
 /** What the header shows that is the editor's own; `message` is its line of status. */
-export type BarParts = Pick<TopBar, 'about' | 'name' | 'more' | 'actions' | 'shuffle' | 'extra'> & { message?: string };
+export type BarParts = Pick<TopBar, 'about' | 'name' | 'more' | 'actions' | 'shuffle' | 'extra' | 'keys'> & { message?: string };
 
 export interface EditorPage {
   /** The entry in tools.ts; the page's root element has the same id. */

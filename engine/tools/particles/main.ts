@@ -6,6 +6,7 @@ import './style.css';
 import { contentHistory, contentSaver, readContent } from '../../engine/core/content.ts';
 import { readLocal, writeLocal } from '../../shared/files.ts';
 import { L } from '../../shared/lang.ts';
+import { pictureCache } from '../../shared/pixels.ts';
 import { h, nameTag, savePicture, snapButton, word } from '../../shared/shell.ts';
 import { editorPage, type BarParts } from '../../shared/page.ts';
 import { choice, colorField, confirmDialog, field, fields, library, numberField, pixelButton, section, toggle, viewTools, type Library, type Option } from '../../ui/components.ts';
@@ -150,6 +151,17 @@ const stageTag = h('span', { class: 'stage__tag' });
 let shelf: Library;
 const side = h('div', { class: 'uside__list' });
 const views = viewTools();
+const thumbs = pictureCache('', 60);
+/** A system at work on a flame at night, after a moment so its sparks are up. */
+const thumb = (s: ParticleSystem) => thumbs.of(JSON.stringify(s), () => {
+  const small = new ParticlePreview(20, 20);
+  let image = small.frame(s, 1, { on: 'flame', night: true });
+  for (let ms = 50; ms <= 2000; ms += 50) image = small.frame(s, ms, { on: 'flame', night: true });
+  const c = h('canvas', { width: '20', height: '20' });
+  c.style.width = '52px';
+  c.getContext('2d')!.putImageData(new ImageData(image.data as Uint8ClampedArray<ArrayBuffer>, image.width, image.height), 0, 0);
+  return c;
+});
 const name = nameTag();
 name.onRename((n) => { if (n.trim()) change((s) => (s.name = n.trim())); });
 
@@ -211,7 +223,7 @@ function layout() {
   stage.replaceChildren(canvas, stageTag, views);
   shelf = library({
     key: 'pixel-particles', label: word('search'), empty: word('nothing'),
-    items: () => particleSystems().map((p) => ({ id: p.id, icon: p.halo && !p.rate ? 'sun' : 'sparks', words: p.name, find: isBuiltIn(p.id) ? 'engine' : '' })),
+    items: () => particleSystems().map((p) => ({ id: p.id, picture: () => thumb(p), words: p.name, find: isBuiltIn(p.id) ? 'engine' : '' })),
     selected: () => prefs.id, pick,
   });
   return {

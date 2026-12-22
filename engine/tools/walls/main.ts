@@ -16,6 +16,7 @@ import {
   addWall, changeWall, deleteWall, edgeKindOf, lockWall, readWallFile, reloadWalls, unlockWall, wallById, wallFile, wallKinds, type WallKind,
 } from '../../engine/world/building/walls.ts';
 import { blankGrid, toArt } from '../../engine/core/stamp.ts';
+import { wallThumb } from './picture.ts';
 import { editPixels } from '../images/link.ts';
 import { download, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
 import { h, nameTag, savePicture, snapButton, word } from '../../shared/shell.ts';
@@ -241,7 +242,7 @@ function layout() {
   stage.replaceChildren(h('div', { class: 'walls__scroll' }, bench), stageTag, views);
   shelf = library({
     key: 'pixel-walls', label: word('search'), empty: word('nothing'), selected: () => prefs.id, pick,
-    items: () => wallKinds().map((k) => ({ id: k.id, icon: k.art ? 'pencil' : 'wall', words: k.name, mark: k.locked ? 'lock' : undefined, find: `${k.art ? 'painted' : 'rule'} ${k.locked ? 'locked frozen' : ''}` })),
+    items: () => wallKinds().map((k) => ({ id: k.id, picture: () => wallThumb(k), words: k.name, mark: k.locked ? 'lock' : undefined, find: `${k.art ? 'painted' : 'rule'} ${k.locked ? 'locked frozen' : ''}` })),
   });
   return {
     left: [shelf], centre: [stage], right: [tabSlot, panel], leftWidth: 280, rightWidth: 380,

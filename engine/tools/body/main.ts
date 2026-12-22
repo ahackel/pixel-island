@@ -697,6 +697,7 @@ function bar(): BarParts {
         'Grau passt zu jeder Farbe: jedes Pixel ist nur ein Ton. Das Licht kommt von oben und vorn, so stimmen gespiegelte Richtungen. Formen und Einstellungen bleiben in diesem Browser. Die Sprites, der Platz der Nase und ein gebackenes Rig werden von selbst im Projekt gespeichert; Rückgängig nimmt sie zurück.'),
     ],
     more: [],
+    keys: [{ keys: 'Space', words: L('Play or stop the clip', 'Clip abspielen oder anhalten') }, { keys: ', / .', words: L('Previous or next frame', 'Voriges oder nächstes Bild') }],
   };
 }
 
@@ -736,7 +737,7 @@ function layout() {
     centre: [stage, box(h('div', { class: 'body__under' },
       h('div', { class: 'body__row' }, strip),
       h('div', { class: 'body__row' }, clips,
-        toggle(L('Play the clip (space)', 'Clip abspielen (Leertaste)'), { icon: 'play' }, prefs.play, (on) => { prefs.play = on; savePrefs(); }),
+        toggle(L('Play the clip', 'Clip abspielen'), { icon: 'play', key: 'Space' }, prefs.play, (on) => { prefs.play = on; savePrefs(); }),
         timeline)))],
   };
 }

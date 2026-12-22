@@ -465,6 +465,16 @@ function renderBar(): void {
     // The tool that names this sheet's images: back to it (it opens on what it had picked).
     extra: mine ? pixelButton(L(`Back to ${toolName(mine)}`, `Zurück zu ${toolName(mine)}`), { icon: toolIcon(mine), words: toolName(mine), flat: true, lit: true }, () => void leaveTo(toolHref(mine))) : undefined,
     relabel: render,
+    keys: [
+      ...TOOL_LIST.map(([, , en, de, key]) => ({ keys: key, words: L(en, de) })),
+      { keys: 'E', words: L('Paint transparent', 'Durchsichtig malen') }, { keys: 'M', words: L('Mirror while painting', 'Beim Malen spiegeln') },
+      { keys: 'Alt+click', words: L('Pick the colour of a pixel', 'Die Farbe eines Pixels nehmen') },
+      { keys: 'Ctrl+drag', words: L('Tint: the colour, each pixel at its own brightness', 'Tönen: die Farbe, jedes Pixel in seiner Helligkeit') },
+      { keys: '[ / ]', words: L('Darker or lighter colour', 'Dunklere oder hellere Farbe') }, { keys: ', / .', words: L('Previous or next frame', 'Voriges oder nächstes Bild') },
+      { keys: '1–9', words: L('Pick a layer', 'Eine Ebene wählen') }, { keys: '\\', words: L('Hold: compare with the variant chosen', 'Halten: mit der gewählten Variante vergleichen') },
+      { keys: 'Ctrl+C / Ctrl+X / Ctrl+V', words: L('Copy, cut or paste pixels', 'Pixel kopieren, ausschneiden oder einfügen') },
+      { keys: 'Delete', words: L('Empty the selection', 'Die Auswahl leeren') }, { keys: 'Escape', words: L('Drop the selection', 'Die Auswahl aufheben') },
+    ],
   });
   u!.disabled = !undo.canUndo();
   r!.disabled = !undo.canRedo();
@@ -1593,7 +1603,7 @@ function settingsOptions(img: Img): Node[] {
 function renderInspector(img: Img): void {
   const [, icon, en, de, key] = TOOL_LIST.find(([id]) => id === tool)!;
   layersPanel.replaceChildren(...layerRows(img));
-  inspector.replaceChildren(h('div', { class: 'opts__head', title: `${L(en, de)} (${key})` }, iconPicture(icon), label(caps(L(en, de)), C.ink, S)), ...toolOptions(img));
+  inspector.replaceChildren(h('div', { class: 'opts__head', title: L(en, de), 'data-key': key }, iconPicture(icon), label(caps(L(en, de)), C.ink, S)), ...toolOptions(img));
 }
 /** The facings' names, by facing number, for the tags over the paint areas. */
 const VIEW_WORDS: [string, string][] = [['Front right', 'Vorne rechts'], ['Front left', 'Vorne links'], ['Back left', 'Hinten links'], ['Back right', 'Hinten rechts'], ['Front', 'Vorne'], ['Left', 'Links'], ['Back', 'Hinten'], ['Right', 'Rechts']];
@@ -1853,7 +1863,7 @@ function render(): void {
   paletteSlot.replaceChildren(palette());
   gizmo.el.hidden = !brushed();
   gizmo.draw();
-  toolSlot.replaceChildren(...TOOL_LIST.map(([id, icon, en, de, key]) => pixelButton(`${L(en, de)} (${key})`, { icon, flat: true, pressed: tool === id }, () => { tool = id; render(); })));
+  toolSlot.replaceChildren(...TOOL_LIST.map(([id, icon, en, de, key]) => pixelButton(L(en, de), { icon, flat: true, key, pressed: tool === id }, () => { tool = id; render(); })));
   preview(img);
   viewSlot.replaceChildren(viewTools(
     toggle(L('Grid', 'Raster'), { icon: 'grid' }, prefs.grid !== false, (on) => { prefs.grid = on; keepPrefs(); render(); }),

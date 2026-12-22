@@ -1,7 +1,7 @@
 // The component overview: every pixel component of engine/ui once, on the page's plain ground, under its name. A component
 // is defined in ui/components.ts and nowhere else; a new one shows up here or it does not exist yet.
 import { drawRows, label, speechBubble } from '../../shared/pixel-ui.ts';
-import { brushGizmo, panelTabs, sidebarButton, bar, box, nameList, choice, filterToggles, colorField, colorPicker, confirmDialog, library, swatchGrid, formDialog, previewFrame, tileGrid, toast, toggle, dialog, field, fields, header, hud, numberField, iconPicture, menu, searchField, sidePanel, turnView, viewTools, workspace, panelPicture, pixelButton, rangeSlider, section, slider, slot, swatch, textField, type Option } from '../../ui/components.ts';
+import { brushGizmo, shortcutList, panelTabs, sidebarButton, bar, box, nameList, choice, filterToggles, colorField, colorPicker, confirmDialog, library, swatchGrid, formDialog, previewFrame, tileGrid, toast, toggle, dialog, field, fields, header, hud, numberField, iconPicture, menu, searchField, sidePanel, turnView, viewTools, workspace, panelPicture, pixelButton, rangeSlider, section, slider, slot, swatch, textField, type Option } from '../../ui/components.ts';
 import { iconRows } from '../../ui/icons.ts';
 import { toolLinks } from '../../shared/tools.ts';
 import { uiPage } from '../../ui/page.ts';
@@ -49,10 +49,11 @@ const COMPONENTS: [string, (() => HTMLElement)[]][] = [
     () => choice('Colors', colors, ...pickOf('colors'), 'colors'),
     () => choice('Colors and icons', [{ id: '', icon: 'reset' }, ...colors, { id: 'rub', icon: 'eraser' }], ...pickOf('colors'), 'colors', 80),
     () => choice('List', icons, ...pickOf('list'), 'list'),
+    () => choice('List with names', icons.map((o) => ({ ...o, words: `The ${o.id}` })), ...pickOf('list'), 'list'),
   ]],
   ['toggle', [() => toggle('Toggle', { icon: 'lock' }, true, noop), () => toggle('Words', { words: 'Wind' }, false, noop)]],
   ['filter toggles', [() => { let on = 'sun'; const row = (): HTMLElement => filterToggles([{ id: 'sun', icon: 'sun' }, { id: 'moon', icon: 'moon' }, { id: 'storm', icon: 'storm' }], () => on, (id) => { on = id; row0.replaceWith(row0 = row()); }); let row0 = row(); return row0; }]],
-  ['tile grid', [() => tileGrid([{ id: 'a', icon: 'sun' }, { id: 'b', icon: 'moon', mark: 'lock' }, { id: 'c', picture: iconPicture('storm') }], 'b', noop)]],
+  ['tile grid', [() => tileGrid([{ id: 'a', icon: 'sun' }, { id: 'b', icon: 'moon', mark: 'lock' }, { id: 'c', picture: iconPicture('storm') }], 'b', noop), () => tileGrid([{ id: 'a', icon: 'sun', words: 'Sunny' }, { id: 'b', icon: 'storm', words: 'A long storm' }], 'a', noop, true)]],
   ['turn view', [() => { const view = div('position:relative;width:260px;height:110px;background:#e9d9a0'); view.append(...turnView(view, noop)); return view; }]],
   ['view tools', [() => { const view = div('position:relative;width:260px;height:150px;background:#e9d9a0'); view.append(viewTools(pixelButton('Picture', { icon: 'camera' }, noop), toggle('Wind', { icon: 'storm' }, true, noop), choice('Ground', colors, ...pickOf('colors'), 'list'))); return view; }]],
   ['preview frame', [() => previewFrame(Object.assign(div('width:160px;height:90px;background:#e9d9a0'), {}), { tag: label('TAG', C.ink, 2), tools: [pixelButton('Picture', { icon: 'camera' }, noop)] })]],
@@ -83,6 +84,8 @@ const COMPONENTS: [string, (() => HTMLElement)[]][] = [
   ['side panel button', [() => sidebarButton('Side panel'), () => sidebarButton('Inspector', 'right')]],
   ['side panel', [() => { const { panel, body } = sidePanel('left', 'pixel-ui-demo', 150); panel.style.height = '120px'; body.append(searchField('Search', noop)); return panel; }]],
   ['workspace', [() => Object.assign(workspace({ key: 'pixel-ui-workspace', left: [searchField('Search', noop)], centre: [panelPicture(30, 20)], right: [pixelButton('Button', { icon: 'sun' }, noop)], leftWidth: 120, rightWidth: 90 }), { style: 'height: 140px; width: 420px' })]],
+  ['tooltip', [() => pixelButton('Under the pointer, with its shortcut', { icon: 'info', key: 'Ctrl+K' }, noop)]],
+  ['shortcut list', [() => pixelButton('Opens on ? too', { words: 'Shortcuts' }, () => shortcutList('Shortcuts', [{ keys: 'Ctrl+Z', words: 'Undo' }, { keys: '[ / ]', words: 'Smaller or bigger' }]))]],
   ['menu', [() => menu('Menu', [{ icon: 'download', label: 'Save', on: noop }, { icon: 'upload', label: 'Open', on: noop }, { icon: 'trash', label: 'Delete', on: noop }])]],
   ['panel', [() => panelPicture(30, 20), () => box(div('width:80px;height:40px'))]],
   ['slot', [() => slot({ rows: iconRows('tool'), colors: PAINT }), () => slot(null)]],

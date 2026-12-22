@@ -194,7 +194,7 @@ function panelFor(id: TabId): HTMLElement[] {
   switch (id) {
     case 'things': {
       const grid = tileGrid(OBJECT_PRESETS.map((p, i) => ({ id: String(i), picture: thumbnail(p.prop), words: p.name })), String(OBJECT_PRESETS.findIndex((p) => JSON.stringify(p.prop) === JSON.stringify(prop))),
-        (id) => { prop = structuredClone(OBJECT_PRESETS[Number(id)].prop); selected = 0; changed(); });
+        (id) => { prop = structuredClone(OBJECT_PRESETS[Number(id)].prop); selected = 0; changed(); }, true);
       return [section(L('Things', 'Dinge'), grid, h('p', { class: 'note' }, L(
         'The furniture, devices, fountain and cars of Animal Hospital, built from parts. Pick one, then change its size, parts and colours.',
         'Die Möbel, Geräte, der Brunnen und die Autos aus Animal Hospital, aus Teilen gebaut. Wähle eines und ändere Größe, Teile und Farben.')))];

@@ -317,7 +317,7 @@ function panelFor(id: TabId): HTMLElement[] {
   switch (id) {
     case 'species': {
       const grid = tileGrid(PRESETS.map((p, i) => ({ id: String(i), picture: thumbnail(p.animal), words: p.name })), String(PRESETS.findIndex((p) => JSON.stringify(p.animal) === JSON.stringify(animal))),
-        (id) => { animal = structuredClone(PRESETS[Number(id)].animal); changed(); });
+        (id) => { animal = structuredClone(PRESETS[Number(id)].animal); changed(); }, true);
       return [section(L('Species', 'Tierart'), grid, h('p', { class: 'note' }, L('The 21 animals of Lop Hop, redrawn by rule. Pick one, then style it in the other tabs.', 'Die 21 Tiere aus Lop Hop, nach Regeln neu gezeichnet. Wähle eines und gestalte es in den anderen Reitern.')))];
     }
     case 'coat':

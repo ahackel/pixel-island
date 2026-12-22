@@ -1,3 +1,4 @@
+import { wallThumb } from '../walls/picture.ts';
 import './style.css';
 import { frameDone, part } from '../../shared/stats.ts';
 import { brushGizmo, caps, choice, rangeSlider, library as tileLibrary, sidePanel, colorField, colorPicker, confirmDialog, field, fields, formDialog, iconPicture, nameList, numberField, pixelButton, searchField, slider as pixelSlider, textField, tileGrid, toast, toggle, type Option } from '../../ui/components.ts';
@@ -41,7 +42,7 @@ import { PRESETS } from '../../engine/animals/animal-presets.ts';
 import { ocean } from '../../engine/world/ocean.ts';
 import { plantName } from '../flora/i18n.ts';
 import { roundBrush } from '../../shared/brush.ts';
-import { h, nameTag, topBar } from '../../shared/shell.ts';
+import { h, nameTag, topBar, type Shortcut } from '../../shared/shell.ts';
 import { currentLang } from '../../shared/lang.ts';
 import { t, type Key } from './i18n.ts';
 import { crowds, DESK_GAP, deskOf, freePlace, nearestFree, offsetOf, outline as deskOutline, placeFor, seenAt, seenCorner, tilesOf } from './desk.ts';
@@ -2181,6 +2182,10 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (e.metaKey || e.ctrlKey) return;
+  if (prefs.mode === 'edit' && /^Digit\d$/.test(e.code) && !e.shiftKey && !e.altKey) {
+    const tool = dockTools()[DOCK_KEYS.indexOf(e.code.slice(5))];
+    if (tool) return pickTool(tool);
+  }
   // [ and ] size the brush a step.
   if (prefs.mode === 'edit' && (e.code === 'BracketLeft' || e.code === 'BracketRight') && BRUSHED.includes(toolNow())) setBrush(prefs.brush + (e.code === 'BracketRight' ? 1 : -1));
   if (prefs.mode === 'edit' && (e.code === 'PageUp' || e.code === 'PageDown')) {
@@ -2879,7 +2884,7 @@ const link = (href: string, label: string) => pixelButton(label, { icon: 'pencil
 
 /** Pictures to pick from: plants, decorations or animals. */
 function picks<T extends { id: string; name: string; picture: HTMLElement }>(label: string, list: T[], current: string, choose: (id: string) => void): HTMLElement {
-  const grid = tileGrid(list.map((c) => ({ id: c.id, picture: c.picture, words: c.name })), current, choose);
+  const grid = tileGrid(list.map((c) => ({ id: c.id, picture: c.picture, words: c.name })), current, choose, true);
   grid.setAttribute('role', 'group');
   grid.setAttribute('aria-label', label);
   return grid;
@@ -3088,7 +3093,7 @@ function editOptions(): Node[] {
     const kinds = wallKinds();
     if (!kinds.some((k) => k.id === prefs.wall)) prefs.wall = kinds[0].id;
     const name = (k: WallKind) => (k.builtin ? t(`wall.${k.id}` as Key) : k.name);
-    rows.push(field({ words: t('wall') }, choice(t('wall'), kinds.map((k) => ({ id: k.id, words: name(k) })), () => prefs.wall, (id) => set({ wall: id }), 'list')));
+    out.push(picks(t('wall'), kinds.map((k) => ({ id: k.id, name: name(k), picture: wallThumb(k) })), prefs.wall, (id) => set({ wall: id })));
   }
   if (tool === 'ways') {
     rows.push(field({ words: t('way') }, choice(t('way'), WAYS.map((p) => ({ id: p.id, icon: p.icon, words: t(`way.${p.id}` as Key) })), () => prefs.way, (id) => set({ way: id as WayPick }), 'buttons')));
@@ -3191,9 +3196,21 @@ function poseOptions(): HTMLElement {
 /** One line of tool buttons, in Edit only: Play's actions float over the scene. */
 function toolbar(): Node[] {
   // The Ground tool's modes share its one button, which goes back to the mode last chosen.
-  return toolsHere().filter((tool) => tool === 'ground' || !GROUND.includes(tool)).map((tool) => tool === 'ground'
-    ? pixelButton(t('tool.ground'), { icon: TOOL_ICONS.ground, flat: true, pressed: GROUND.includes(toolNow()) }, () => GROUND.includes(toolNow()) || set({ tool: prefs.groundMode }))
-    : pixelButton(t(`tool.${tool}` as Key), { icon: TOOL_ICONS[tool], flat: true, pressed: tool === toolNow() }, () => set({ tool })));
+  return dockTools().map((tool, n) => pixelButton(t(`tool.${tool}` as Key), {
+    icon: TOOL_ICONS[tool], flat: true, key: DOCK_KEYS[n], pressed: tool === 'ground' ? GROUND.includes(toolNow()) : tool === toolNow(),
+  }, () => pickTool(tool)));
+}
+/** The tools of the dock in order; the digits pick the first ten. */
+const dockTools = (): Tool[] => toolsHere().filter((tool) => tool === 'ground' || !GROUND.includes(tool));
+const DOCK_KEYS = '1234567890';
+function pickTool(tool: Tool): void {
+  if (tool !== 'ground') set({ tool });
+  else if (!GROUND.includes(toolNow())) set({ tool: prefs.groundMode });
+}
+/** The shortcuts of the mode, for the list. */
+function sceneKeys(): Shortcut[] {
+  const lines = (keys: string) => t(keys as Key).split('\n').map((l) => { const at = l.indexOf(': '); return { keys: l.slice(0, at), words: l.slice(at + 2) }; });
+  return lines(prefs.mode === 'edit' ? 'shortcuts.edit' : 'shortcuts.play');
 }
 
 function set(change: Partial<Prefs>): void {
@@ -3240,6 +3257,7 @@ function render(): void {
     extra: pixelButton(t(`mode.${other}`), { icon: other === 'play' ? 'play' : 'pencil', flat: true, lit: true }, (e) => (e.altKey && other === 'play' ? void openInGame() : set({ mode: other }))),
     saver,
     relabel: mount,
+    keys: sceneKeys(),
   });
   barSlot.replaceChildren(bar, ...pops);
   sceneList.redraw();
