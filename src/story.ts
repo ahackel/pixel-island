@@ -15,7 +15,7 @@ import { weatherOf, type Quest } from './quests.ts';
 /** What every island always has: coconuts fall from the palms, the sea leaves sticks and driftwood each morning. */
 export const NATURAL: readonly BagItem[] = ['coconut', 'wood', 'drift'];
 
-/** What the game's handlers put on the ground or in the bag (main.ts): one entry for each, so a new handler must say. */
+/** What the game's handlers put on the ground or in the bag (actions.ts): one entry for each, so a new handler must say. */
 export const HANDLER_YIELDS: Record<Handler, readonly BagItem[]> = {
   smashCrate: ['rope', 'drift'],
   priseCrate: ['rope'],

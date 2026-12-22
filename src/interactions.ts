@@ -10,7 +10,7 @@ import { checkEffects, type Effect } from './effects.ts';
 export const TARGETS = ['crate', 'palm', 'stump', 'drift', 'campfire'] as const;
 export type Target = (typeof TARGETS)[number];
 
-/** What a rule may ask about the thing acted on or the game (answered by main.ts). */
+/** What a rule may ask about the thing acted on or the game (answered by actions.ts). */
 export const CONDITIONS = ['tall', 'byHut', 'wantsFire'] as const;
 export type StaticCondition = (typeof CONDITIONS)[number];
 /** Or `has:<thing>`: the bag holds that item, or any item of that group (`has:fish`). */

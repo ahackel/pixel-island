@@ -1,6 +1,6 @@
 // The one vocabulary of what happens in the game's content. An interaction (a hand on a thing, interactions.ts) and a
 // quest as it starts (quests.ts) are both short lists of these effects, done in the order written. What an effect does
-// to the game is main.ts's (the `Doer`); what a list may say, and its checks, are here. Plain rules, no page or engine
+// to the game is actions.ts's (the `Doer`); what a list may say, and its checks, are here. Plain rules, no page or engine
 // code, so the tests can use them.
 import { BAG_ITEMS, isThing, type BagItem } from './crafts.ts';
 
@@ -10,7 +10,7 @@ export type Kind = (typeof KINDS)[number];
 
 export const LOCA_ID = /^[A-Za-z][\w.-]*$/;
 
-/** What only the game can do, by name (main.ts has one function for each). Everything else is an effect in the data. */
+/** What only the game can do, by name (actions.ts has one function for each). Everything else is an effect in the data. */
 export const HANDLERS = ['smashCrate', 'priseCrate', 'removeItem', 'fell', 'lightTorch', 'lightFire'] as const;
 export type Handler = (typeof HANDLERS)[number];
 
