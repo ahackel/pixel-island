@@ -59,7 +59,7 @@ const COMPONENTS: [string, (() => HTMLElement)[]][] = [
   ['confirm', [() => pixelButton('Ask', { icon: 'trash' }, () => void confirmDialog('Delete this?'))]],
   ['form', [() => pixelButton('Form', { icon: 'pencil' }, () => formDialog('New', [textField('Name', 'Mara', noop), numberField({ words: 'W' }, 24, noop, { min: 0, max: 99, width: 50 })], noop))]],
   ['brush gizmo', [() => { let n = 3; const view = div('position:relative;width:120px;height:60px;background:#e9d9a0'); view.append(brushGizmo('Brush', 7, () => n, (v) => { n = v; }).el); return view; }]],
-  ['toast', [() => pixelButton('Say', { icon: 'info' }, () => toast('Saved to the project.'))]],
+  ['toast', [() => pixelButton('Say', { icon: 'info' }, () => toast('The code is copied.'))]],
   ['swatch', [() => swatch('Swatch', PAINT.o, true, noop), () => swatch('Empty', null, false, noop)]],
   ['colour field', [() => colorField('Many colours', many, ...pickOf('many')), () => choice('Past 16 a colours choice is a field', [...many, { id: '', icon: 'reset' }], ...pickOf('many'), 'colors')]],
   ['swatch grid', [() => swatchGrid('Swatches', many, ...pickOf('many'), 10)]],

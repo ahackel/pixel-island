@@ -195,8 +195,9 @@ This rule holds for **every tool**, not only those that save bitmaps. As the sce
 
 - A tool reads its work from the project's files on every visit (`import.meta.glob`), so a change made outside it (a git
   revert, a pull) always shows.
-- Edits are held in memory until **Save to project**, which writes data as JSON (and bitmaps as sheets) into
-  `src/content/` with `saveToProject`. The tool warns before you leave with unsaved changes.
+- Every finished change is saved by itself (`shared/autosave.ts`), data as JSON (and bitmaps as sheets) into
+  `src/content/` with `saveToProject`. Undo takes it back, in the file too. (Until this was so, edits were held in memory
+  until a "Save to project" button was pressed; the notes on moving over below still speak of it.)
 - **Browser storage holds only user preferences**: the language, the chosen tool, zoom, panel widths, what was open or
   selected (by file or id). Never content and never drafts.
 - The game reads the same files. `readStore`, `writeStore`, `saveStores`, `storeTracker`, `projectStore` and the
@@ -249,8 +250,8 @@ function cells(sheet: Sheet, image: string, frame?: number): Grid;
 
 ## Saving
 
-The dev server's save endpoint (`engine/dev/content-plugin.ts`) learns to write a sheet: `POST /__save/images/<name>.png`
-with the PNG as the body and `POST /__save/images/<name>.json` with the atlas. The server checks the PNG's signature,
+The dev server's save endpoint (`engine/dev/content-plugin.ts`) writes a sheet: `POST /__save/images/<name>` with
+`{ png, atlas }` (the PNG as base64), both files or neither. The server checks the PNG's signature,
 `IHDR` (indexed, 8 bit), and that the atlas parses and matches the PNG's size. `shared/project.ts` gets
 `saveSheetToProject(name, png, atlas)`. Like today, the editor's own saves don't reload the page, and saving is dev server only.
 
@@ -273,8 +274,8 @@ Laid out as the scene editor:
 - **Right, the inspector:** the tool's options (mirror; the points to set; for Settings, as in the scene editor, the
   image's sheet, size, frames, fps, whether it glows, removing unused colours, and its data: known fields as fields, anything else
   read-only). There are no free colours: every pixel is a palette colour.
-- **Header** (`topBar`): the name (rename), new image, copy, delete, undo and redo (`shared/history.ts`), and **Save** (each
-  changed sheet, with the saved/unsaved mark).
+- **Header** (`topBar`): the name (rename), new image, copy, delete, undo and redo (`shared/history.ts`), and whether all is
+  saved (each changed sheet is, by itself).
 - **The tools' sheets** (`parts`, `props`, `walls`): their tool names the images and keeps their frames (a prop's views),
   so here they are only painted, in palette colours only; the header leads back to the tool. The tools show an **Edit
   pixels** button (`link.ts`) that saves their file and opens the image here; a tool writes its sheet only when its art

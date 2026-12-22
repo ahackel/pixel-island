@@ -73,6 +73,9 @@ canvas { image-rendering: pixelated; }
 .udivider:has(+ :empty), .udivider:last-child { display: none; }
 .uabout { width: min(60ch, 70vw); font: 500 14px/1.4 'Pixelify Sans', ui-monospace, monospace; }
 .uabout p { margin: 0 0 8px; } .uabout p:last-child { margin: 0; }
+.usave { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font: 500 14px 'Pixelify Sans', ui-monospace, monospace; color: #2b1d12; opacity: .7; white-space: nowrap; }
+.usave__text { overflow: hidden; text-overflow: ellipsis; max-width: 320px; }
+.usave[data-state='failed'], .usave[data-state='kept'] { opacity: 1; color: #9c1f1f; }
 .uheader .bar__status { font: 500 14px 'Pixelify Sans', ui-monospace, monospace; color: #2b1d12; }
 
 /* The icon editor: a full-height library panel on the left (drag its right edge), the work area beside it. */
@@ -165,11 +168,11 @@ canvas { image-rendering: pixelated; }
   z-index: 5;
   max-width: calc(100% - 24px);
 }
+  overflow-x: auto;
+  scrollbar-width: none;
 .toolbar {
   display: flex;
   gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
   padding: 8px;
 }
 .toolbar > * {

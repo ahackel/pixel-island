@@ -2,8 +2,7 @@
 // pictures. The body sliders that make new species live in the Shape tab, behind Expert tools.
 // Built on the shared editor shell, like the wardrobe.
 import { box, tileGrid, confirmDialog, library, section as pixelSection, choice, toggle as pixelToggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
-import { canSaveToProject } from '../../shared/project.ts';
-import { contentTracker, saveContent, writeContent } from '../../engine/core/content.ts';
+import { contentHistory, contentSaver, writeContent } from '../../engine/core/content.ts';
 import {
   ANCHORS, ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_STORE, ANIMAL_W, AnimalSprite, animalFile, CLIP_IDS, CLIPS, cleanAnimal, DEFAULT_ANIMAL, drawAnimal, EARS, heightOf, HORNS,
   MARKS, NUMBERS, PLANS, readAnimalFile, ROLES, savedAnimals, sizeClassOf, TAILS,
@@ -14,7 +13,7 @@ import { download, newId, pickFile, readLocal, writeLocal } from '../../shared/f
 import { PALETTE, TRIPLE_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
 import { FACING_NAMES, turnFacing, type Facing } from '../../engine/core/puppet.ts';
 import {
-  cheer, h, history, NAMES, nameTag, pick, pickStart, row, savePicture, section, segmented, shuffled, snapButton, tabs, tabTools, toggle, topBar, undoKeys, word,
+  cheer, h, NAMES, nameTag, pick, pickStart, row, savePicture, section, segmented, shuffled, snapButton, tabs, tabTools, toggle, topBar, undoKeys, word,
   type IconName, rangeInput } from '../../shared/shell.ts';
 import { currentLang } from '../../shared/lang.ts';
 import { fitWhole, paintSprite, pictureCache, trimmed, type Rect } from '../../shared/pixels.ts';
@@ -123,32 +122,38 @@ const thumbs = pictureCache('thumb');
 
 // ------------------------------------------------------------------ saving
 
-const undo = history(() => animal, (value) => {
-  animal = value;
-  persist();
+/** What is being made while none of My things is picked. No file holds it. */
+let draft = structuredClone(animal);
+const undo = contentHistory([ROSTER_KEY], () => currentId, (id) => {
+  roster = savedAnimals();
+  setCurrent(roster.some((s) => s.id === id) ? id : null);
+  animal = structuredClone(current()?.animal ?? draft);
+  version++;
   crop = cropFor(animal);
   render();
-});
+}, { get: () => draft, set: (value) => { draft = value; } });
 
 function storeRoster(note = ''): void {
   writeContent(ROSTER_KEY, roster);
   message = note;
 }
+/** What the draft is called: it joins the project only when it is kept in My things. */
+const DRAFT = () => L('Draft, not saved', 'Nur ein Entwurf');
 
-/** Keeps the draft and, if one is picked, its entry in My things. */
+/** Keeps what is being made: as the thing picked in My things, else as the draft. */
 function persist(): void {
   version++;
   const saved = current();
   if (saved) {
     saved.animal = structuredClone(animal);
     storeRoster();
-  }
+  } else draft = structuredClone(animal);
 }
 
 function changed(): void {
-  undo.commit();
   message = '';
   persist();
+  undo.commit();
   // The crop takes two dozen drawings, so a slider drag keeps the old one until release.
   crop = cropFor(animal);
   render();
@@ -162,12 +167,13 @@ function addThing(name: string, from: Animal): void {
   roster.push(saved);
   setCurrent(saved.id);
   storeRoster();
+  undo.commit();
 }
 function load(next: Animal, id: string | null): void {
   animal = structuredClone(next);
   setCurrent(id);
-  undo.reset();
-  persist();
+  undo.commit();
+  version++;
   crop = cropFor(animal);
   render();
 }
@@ -177,6 +183,7 @@ function renameThing(name: string): void {
     if (saved.name === name) return;
     saved.name = name.slice(0, 40);
     storeRoster();
+    undo.commit();
   } else addThing(name, animal);
   render();
 }
@@ -185,7 +192,9 @@ async function remove(): Promise<void> {
   if (!saved || !(await confirmDialog(L(`Delete "${saved.name}" from the project?`, `„${saved.name}“ aus dem Projekt löschen?`)))) return;
   roster = roster.filter((s) => s !== saved);
   setCurrent(null);
+  draft = structuredClone(animal);
   storeRoster(L(`Deleted "${saved.name}".`, `„${saved.name}“ gelöscht.`));
+  undo.commit();
   render();
 }
 async function importFile(): Promise<void> {
@@ -398,17 +407,13 @@ function setFacing(next: Facing): void {
 let shelf: Library | undefined;
 /** My things as tiles; while the one shown is not kept yet, it leads as a tile of its own. */
 const shelfItems = () => [
-  ...(current() ? [] : [{ id: '', picture: thumbnail(animal), words: L('Not saved yet', 'Noch nicht gespeichert'), mark: 'pencil' }]),
+  ...(current() ? [] : [{ id: '', picture: thumbnail(animal), words: DRAFT(), mark: 'pencil' }]),
   ...roster.map((s) => ({ id: s.id, picture: thumbnail(s.animal), words: s.name })),
 ];
 function pickThing(id: string): void {
   const chosen = roster.find((s) => s.id === id);
   message = '';
   if (chosen) load(chosen.animal, chosen.id);
-  else {
-    setCurrent(null);
-    render();
-  }
 }
 
 function renderBar(): void {
@@ -438,7 +443,6 @@ function renderBar(): void {
         changed();
       } },
       { label: L('Export', 'Exportieren'), icon: 'download', run: () => download(`${fileName}.json`, animalFile(fileName, animal)) },
-      { label: L('Save to project', 'Im Projekt speichern'), icon: 'download', main: true, disabled: !canSaveToProject(), track: contentTracker([ANIMAL_STORE.roster]), run: () => void saveContent([ANIMAL_STORE.roster]).then((ok) => { message = ok ? L('Saved to the project (src/content); commit it to keep it.', 'Im Projekt gespeichert (src/content); committe es, um es zu behalten.') : L('Nothing saved: change something first, and run the local dev server.', 'Nichts gespeichert: ändere erst etwas und starte den lokalen Dev-Server.'); render(); }) },
       { label: L('Import', 'Importieren'), icon: 'upload', run: () => void importFile() },
       { label: expert ? L('Expert tools: on', 'Expertenwerkzeuge: an') : L('Expert tools: off', 'Expertenwerkzeuge: aus'), icon: 'sliders', run: () => {
         expert = !expert;
@@ -449,7 +453,8 @@ function renderBar(): void {
       } },
       { label: L('Delete', 'Löschen'), icon: 'trash', run: remove, danger: true, disabled: !saved },
     ],
-    status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message || (saved ? L('Saved by itself', 'Speichert sich selbst') : '')),
+    saver: contentSaver([ROSTER_KEY]),
+    status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message),
     undo: undo.undo,
     redo: undo.redo,
     shuffle: () => shuffle(),
@@ -486,7 +491,7 @@ function render(): void {
   renderBar();
   shelf?.redraw();
   setFacing(facing);
-  name.set(current()?.name ?? '', L('Not saved yet', 'Noch nicht gespeichert'));
+  name.set(current()?.name ?? '', DRAFT());
   const shownTabs = TABS.filter(([id]) => id !== 'shape' || expert);
   tabSlot.replaceChildren(tabs(L('Style', 'Gestalten'), shownTabs.map(([id, en, german, icon]) => ({ id, label: L(en, german), icon })), tab, (id) => {
     tab = id;

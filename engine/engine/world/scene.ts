@@ -505,7 +505,12 @@ export const withCarried = (scene: Scene): Scene => {
 };
 
 const FILE_TYPE = 'pixel-scene';
-export const sceneFile = (scene: Scene) => JSON.stringify({ type: FILE_TYPE, version: 1, scene: withCarried(scene) });
+/** The order of a scene's keys in its file, whichever way an edit put them there, so a change undone leaves the file as it was. */
+const KEYS = ['id', 'name', 'w', 'h', 'levels', 'paint', 'plants', 'decor', 'animals', 'people', 'items', 'props', 'objects', 'walls', 'ladders', 'doors', 'spawn', 'markers', 'origin', 'shift', 'desk', 'cave', 'settings', 'shape', 'side', 'carried'];
+const place = (key: string) => (KEYS.indexOf(key) + 1 || KEYS.length + 1);
+export const sceneFile = (scene: Scene) => JSON.stringify({
+  type: FILE_TYPE, version: 1, scene: Object.fromEntries(Object.entries(withCarried(scene)).sort(([a], [b]) => place(a) - place(b))),
+});
 
 export function readSceneFile(text: string): Scene {
   const data = JSON.parse(text);

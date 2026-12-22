@@ -3,8 +3,7 @@
 // light and with a roof on. A rule-drawn wall can be frozen into pixels and polished in the image
 // editor (tools/images); a frozen built-in wall is locked and the games build with the painted one.
 import '../props/style.css';
-import { canSaveToProject } from '../../shared/project.ts';
-import { contentTracker, saveContent } from '../../engine/core/content.ts';
+import { contentHistory, contentSaver } from '../../engine/core/content.ts';
 import { WALLS_FILE } from '../../engine/world/building/walls.ts';
 import './style.css';
 import { createScene } from '../../engine/world/scene.ts';
@@ -19,7 +18,7 @@ import {
 import { blankGrid, toArt } from '../../engine/core/stamp.ts';
 import { editPixels } from '../images/link.ts';
 import { download, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
-import { h, history, nameTag, savePicture, snapButton, topBar, undoKeys, word } from '../../shared/shell.ts';
+import { h, nameTag, savePicture, snapButton, topBar, undoKeys, word } from '../../shared/shell.ts';
 import { choice, library, panelTabs, numberField, pixelButton, toggle, viewTools, type Library, type Option, confirmDialog, workspace } from '../../ui/components.ts';
 import { currentLang } from '../../shared/lang.ts';
 
@@ -36,13 +35,16 @@ const savePrefs = () => writeLocal(PREFS_KEY, prefs);
 const wall = (): WallKind => wallById(prefs.id) ?? wallKinds()[0];
 let message = '';
 
-const undo = history(() => ({ id: prefs.id, w: wall() }), (v) => {
-  if (v.id !== prefs.id) return;
-  changeWall(v.id, { name: v.w.name, height: v.w.height, ...(v.w.art ? { art: v.w.art } : {}), ...(v.w.rule ? { rule: v.w.rule } : {}) });
+const undo = contentHistory([WALLS_FILE], () => prefs.id, (id) => {
+  reloadWalls();
+  prefs.id = wallById(id) ? id : 'plank';
+  savePrefs();
+  benchDirty = true;
   render();
 });
 function changed(change: Parameters<typeof changeWall>[1], keepPanel = false): void {
-  message = changeWall(prefs.id, change) ? '' : L('Could not save: this browser refuses storage here.', 'Nicht gespeichert: Dieser Browser erlaubt hier keinen Speicher.');
+  message = '';
+  changeWall(prefs.id, change);
   undo.commit();
   benchDirty = true;
   if (keepPanel) renderBar(); else render();
@@ -50,7 +52,7 @@ function changed(change: Parameters<typeof changeWall>[1], keepPanel = false): v
 function pick(id: string): void {
   prefs.id = id;
   savePrefs();
-  undo.reset();
+  undo.commit();
   benchDirty = true;
   render();
 }
@@ -155,7 +157,7 @@ function panelFor(tab: Tab): (Node | string)[] {
     w.locked ? pb(L('Unlock', 'Entsperren'), { icon: 'unlock' }, async () => {
       if (!(await confirmDialog(L('Unlock and lose the painted pixels?', 'Entsperren und die gemalten Pixel verlieren?')))) return;
       unlockWall(w.id);
-      undo.reset();
+      undo.commit();
       benchDirty = true;
       render();
     }) : '',
@@ -201,7 +203,6 @@ function renderBar(): void {
       { label: L('New painted wall', 'Neue gemalte Wand'), icon: 'plus', run: () => pick(addWall({ name: L('Painted wall', 'Gemalte Wand'), source: 'painted', art: toArt([blankGrid(24, 26)], 4, 22), height: 4 })) },
       { label: L('Duplicate', 'Duplizieren'), icon: 'copy', run: duplicate },
       { label: L('Export', 'Exportieren'), icon: 'download', run: () => download(`${w.name}.json`, wallFile(w)) },
-      { label: L('Save to project', 'Im Projekt speichern'), icon: 'download', main: true, disabled: !canSaveToProject(), track: contentTracker([WALLS_FILE]), run: () => void saveContent([WALLS_FILE]).then((ok) => { message = ok ? L('Saved to the project (src/content); commit it to keep it.', 'Im Projekt gespeichert (src/content); committe es, um es zu behalten.') : L('Nothing saved: change something first, and run the local dev server.', 'Nichts gespeichert: ändere erst etwas und starte den lokalen Dev-Server.'); render(); }) },
       { label: L('Import', 'Importieren'), icon: 'upload', run: () => void (async () => {
         try {
           const read = readWallFile(await pickFile());
@@ -217,6 +218,7 @@ function renderBar(): void {
         pick('plank');
       } },
     ],
+    saver: contentSaver([WALLS_FILE]),
     status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message),
     undo: undo.undo,
     redo: undo.redo,
@@ -261,7 +263,6 @@ function mount(): void {
 }
 
 undoKeys(undo.undo, undo.redo);
-window.addEventListener('focus', () => { reloadWalls(); render(); });
 mount();
 render();
 const tick = (ms: number) => {

@@ -1,10 +1,9 @@
 // The wardrobe: the character editor the island game opens before each new game (engine/character/editor.ts), with every
-// row and a tab for how the preview shows the character, and around it the tools' bar: the characters kept on this
-// device, undo, a random one, and a link to the faces in the image editor, where eyes, mouths and brows are painted.
+// row and a tab for how the preview shows the character, and around it the tools' bar: the characters kept in
+// the project, undo, a random one, and a link to the faces in the image editor, where eyes, mouths and brows are painted.
 import { confirmDialog, filterToggles, formDialog, library, pixelButton, sidePanel, textField, type Library } from '../../ui/components.ts';
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, HAIR_STYLES, MOODS, NOSES } from '../../engine/character/base.ts';
-import { canSaveToProject } from '../../shared/project.ts';
-import { contentTracker, saveContent } from '../../engine/core/content.ts';
+import { contentHistory, contentSaver } from '../../engine/core/content.ts';
 import { loadPresets, presetOf, PRESET_SLOTS, PRESETS_KEY, presetWorn, ROSTER_KEY, savePresets, wearPreset, type Preset } from '../../engine/character/character.ts';
 import { CATALOG, CLOTH_KEYS, entryById, type Entry } from '../../engine/character/catalog.ts';
 import {
@@ -17,7 +16,8 @@ import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { BODY_WINDOW, BUILDS } from '../../engine/core/puppet.ts';
 import { WEAR_MAX } from '../../engine/character/wear.ts';
 import { drawBody, setSpriteBodies, spriteBodies } from '../../engine/character/body-sprites.ts';
-import { cheer, h, history, NAMES, nameTag, pick, pickStart, shuffled, topBar, undoKeys, word } from '../../shared/shell.ts';
+import { cheer, h, NAMES, nameTag, pick, pickStart, shuffled, topBar, undoKeys, word } from '../../shared/shell.ts';
+import { leaveTo } from '../../shared/autosave.ts';
 import { currentLang, LANGS } from '../../shared/lang.ts';
 import { fitWhole, paintSprite, pictureCache, type Rect } from '../../shared/pixels.ts';
 import { itemName, missingItemNames, t, type Key } from './i18n.ts';
@@ -26,12 +26,8 @@ import './wardrobe.css';
 
 // ------------------------------------------------------------------ state
 
-/** The character being dressed: the one picked in My things (below), else the default. Kept in memory only; saved ones are project content. */
-const loadState = (): State => defaultState();
-/** A character not picked in My things is not kept: save it as one to keep it. */
-const saveState = (): void => {};
-
-let state = loadState();
+/** The character being dressed: the one picked in My things (below), else a draft, which no file holds until it is kept there. */
+let state = defaultState();
 /** How the preview shows the character: what it does, the head turned (eighths, to its left), the eyes aside. */
 let clipKey = 'idle';
 let gaze = 0;
@@ -65,7 +61,7 @@ const shelfSide = sidePanel('left', 'pixel-wardrobe-left', 240);
 let shelf: Library | undefined;
 
 // My things: the characters saved in the project (characters.json), shared with the scene editor. While a saved one is
-// picked, changes go straight into it (in memory until Save to project).
+// picked, changes go straight into it.
 let roster = loadRoster();
 let currentId = pickedCharacter();
 if (!roster.some((c) => c.id === currentId)) currentId = roster.length === 1 ? roster[0].id : null;
@@ -94,12 +90,13 @@ function keepPreset(slot: Preset['slot']): void {
     presetId = p.id;
     shelfShows = 'presets';
     message = t('preset.kept', { name });
+    undo.commit();
     render();
   });
 }
 function renamePreset(): void {
   const p = preset();
-  if (p) askName(t('preset.rename'), p.name, (name) => { p.name = name; savePresets(presets); render(); });
+  if (p) askName(t('preset.rename'), p.name, (name) => { p.name = name; savePresets(presets); undo.commit(); render(); });
 }
 async function deletePreset(): Promise<void> {
   const p = preset();
@@ -107,6 +104,7 @@ async function deletePreset(): Promise<void> {
   presets = presets.filter((x) => x !== p);
   presetId = null;
   savePresets(presets);
+  undo.commit();
   render();
 }
 
@@ -115,32 +113,38 @@ function setCurrent(id: string | null): void {
   pickCharacter(id);
 }
 
-/** Stores the list; a refusal is shown in the bar, since it is the one thing that loses work. */
 function storeRoster(note = ''): void {
-  message = saveRoster(roster) ? note : t('saved.fail');
+  saveRoster(roster);
+  message = note;
 }
 
-const undo = history(() => state, (value) => {
-  state = value;
-  persist();
+/** What is being dressed while none of My things is picked. */
+let draft = structuredClone(state);
+const undo = contentHistory([ROSTER_KEY, PRESETS_KEY], () => ({ id: currentId, shelfShows, presetId }), (view) => {
+  roster = loadRoster();
+  presets = loadPresets();
+  setCurrent(roster.some((c) => c.id === view.id) ? view.id : null);
+  shelfShows = view.shelfShows;
+  presetId = presets.some((p) => p.id === view.presetId) ? view.presetId : null;
+  state = structuredClone(current()?.state ?? draft);
+  version++;
   render();
-});
+}, { get: () => draft, set: (value) => { draft = value; } });
 
-/** Keeps the working character and, if one is picked, its entry in My things. */
+/** Keeps what is being made: as the character picked in My things, else as the draft. */
 function persist(): void {
   version++;
-  saveState();
   const saved = current();
   if (saved) {
     saved.state = structuredClone(state);
-    storeRoster(message === t('saved.fail') ? '' : message);
-  }
+    storeRoster(message);
+  } else draft = structuredClone(state);
 }
 
 function changed(): void {
-  undo.commit();
   message = '';
   persist();
+  undo.commit();
   render();
 }
 
@@ -149,6 +153,7 @@ function addThing(name: string, from: State, note: string): void {
   roster.push(saved);
   setCurrent(saved.id);
   storeRoster(note);
+  undo.commit();
 }
 
 function nextName(): string {
@@ -169,8 +174,7 @@ function newThing(): void {
       choose: () => {
         state = look;
         addThing(name, look, '');
-        undo.reset();
-        persist();
+        version++;
         render();
         cheer(stage);
       },
@@ -191,6 +195,7 @@ function renameThing(name: string): void {
     if (saved.name === name) return;
     saved.name = name.slice(0, 40);
     storeRoster('');
+    undo.commit();
   } else addThing(name.slice(0, 40), state, '');
   render();
 }
@@ -200,7 +205,9 @@ async function deleteThing(): Promise<void> {
   if (!saved || !(await confirmDialog(t('saved.confirmDelete', { name: saved.name })))) return;
   roster = roster.filter((c) => c !== saved);
   setCurrent(null);
+  draft = structuredClone(state);
   storeRoster('');
+  undo.commit();
   render();
 }
 
@@ -216,9 +223,9 @@ async function importThing(): Promise<void> {
   roster.push(saved);
   setCurrent(saved.id);
   state = structuredClone(saved.state);
-  undo.reset();
-  persist();
+  version++;
   storeRoster(t('saved.imported', { name: saved.name }));
+  undo.commit();
   render();
 }
 
@@ -243,11 +250,10 @@ function pickThing(id: string): void {
   }
   const saved = roster.find((c) => c.id === id);
   setCurrent(saved?.id ?? null);
-  if (saved) state = structuredClone(saved.state);
+  state = structuredClone(saved?.state ?? draft);
   message = '';
-  undo.reset();
+  undo.commit();
   version++;
-  saveState();
   render();
 }
 
@@ -264,17 +270,17 @@ function renderBar(): void {
       { label: t('saved.new'), icon: 'plus', run: newThing },
       { label: saved ? t('saved.copy') : t('saved.keep'), icon: 'copy', run: copyThing },
       { label: t('reset'), icon: 'reset', run: () => { state = defaultState(); changed(); } },
-      { label: t('saved.project'), icon: 'download', main: true, disabled: !canSaveToProject(), track: contentTracker([ROSTER_KEY, PRESETS_KEY]), run: () => void saveContent([ROSTER_KEY, PRESETS_KEY]).then((ok) => { message = t(ok ? 'saved.projectDone' : 'saved.projectNone'); render(); }) },
       { label: t('saved.export'), icon: 'download', run: () => download(`${saved?.name ?? t('saved.default')}.json`, characterFile({ id: '', name: saved?.name ?? t('saved.default'), state })) },
       { label: t('saved.import'), icon: 'upload', run: () => void importThing() },
       { label: t('saved.delete'), icon: 'trash', run: deleteThing, danger: true, disabled: !saved },
     ],
-    status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message || (saved ? t('things.current') : '')),
+    saver: contentSaver([ROSTER_KEY, PRESETS_KEY]),
+    status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message),
     undo: undo.undo,
     redo: undo.redo,
     shuffle: () => shuffle(),
     // The eyes, mouths and brows are painted in the image editor, on its faces sheet.
-    extra: pixelButton(t('shapes'), { icon: 'face', flat: true }, () => void (location.href = `${toolHref('images')}#faces`)),
+    extra: pixelButton(t('shapes'), { icon: 'face', flat: true }, () => void leaveTo(`${toolHref('images')}#faces`)),
     relabel: () => {
       mount();
       render();

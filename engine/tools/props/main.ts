@@ -4,8 +4,7 @@
 // Pixels. Any prop can be frozen into pixels and polished by hand; a catalogue prop is then locked,
 // and scenes and games draw the painted version (docs/props.md).
 import './style.css';
-import { canSaveToProject } from '../../shared/project.ts';
-import { contentTracker, readContent, saveContent, writeContent } from '../../engine/core/content.ts';
+import { contentHistory, contentSaver, readContent, writeContent } from '../../engine/core/content.ts';
 import { PROPS_FILE } from '../../engine/world/prop.ts';
 import { outfitLook } from '../../engine/character/character.ts';
 import { AUTHORED } from '../../engine/core/poses.ts';
@@ -21,7 +20,7 @@ import { buildPanel, type BuildTab } from '../objects/build-panel.ts';
 import { editPixels } from '../images/link.ts';
 import { download, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
 import { choice, filterToggles, library, pixelButton, toggle, turnView, viewTools, type Library, type Option as Pick, confirmDialog, workspace } from '../../ui/components.ts';
-import { checkbox, h, history, nameTag, row, savePicture, section, segmented, snapButton, tabs, topBar, undoKeys, word, type IconName, rangeInput } from '../../shared/shell.ts';
+import { checkbox, h, nameTag, row, savePicture, section, segmented, snapButton, tabs, topBar, undoKeys, word, type IconName, rangeInput } from '../../shared/shell.ts';
 import { currentLang } from '../../shared/lang.ts';
 import { fitWhole, pictureCache, trimmed } from '../../shared/pixels.ts';
 import { castShadow } from '../../engine/world/island.ts';
@@ -66,23 +65,34 @@ const kind = (): PropKind => propKind(prefs.id) ?? propKinds()[0];
 
 // ------------------------------------------------------------------ undo
 
-/** What undo covers: the picked prop's editable fields. */
-const editable = () => {
-  const k = kind();
-  return { id: k.id, name: k.name, features: k.features, views: k.views, mirror: k.mirror, flex: k.flex, art: k.art ?? null, build: k.build ?? null, recipe: k.recipe ?? null };
-};
-const undo = history(editable, (v) => {
-  if (v.id !== prefs.id) return;
-  const change: Parameters<typeof changeKind>[1] = { name: v.name, features: v.features, views: v.views, mirror: v.mirror, flex: v.flex };
-  if (v.art) change.art = v.art;
-  if (v.build) change.build = v.build;
-  if (v.recipe) change.recipe = v.recipe;
-  changeKind(v.id, change);
-
+/** Everything this tool changes: its props, the recipes of the engine's plants, and the things made in the object editor. */
+const FILES = [PROPS_FILE, FLORA_STORE, OBJECT_STORE.roster];
+/** The engine's plants whose recipe was changed this visit. */
+const regrown = new Set<string>();
+/** Shows the plants with their recipes as they are kept now; `id` is one just changed. */
+function layRecipes(id?: string): void {
+  if (id) regrown.add(id);
+  const { custom } = floraState();
+  for (const plant of id ? [id] : regrown) {
+    const entry = plantById(plant);
+    if (!entry) continue;
+    let parsed: ReturnType<typeof tryPlant> | null = null;
+    try { parsed = custom[plant] === undefined ? null : tryPlant(JSON.parse(custom[plant])); } catch { /* a broken one: the engine's */ }
+    setEditedPlant(plant, parsed?.ok ? parsed.compiled.plant : entry.plant);
+  }
+  thumbVersion++;
+}
+const undo = contentHistory(FILES, () => prefs.id, (id) => {
+  reloadProps();
+  layRecipes();
+  prefs.id = propKind(id) ? id : propKinds()[0].id;
+  selectedPart = 0;
+  savePrefs();
   render();
 });
 function changed(change: Parameters<typeof changeKind>[1], note = ''): void {
-  message = changeKind(prefs.id, change) ? note : L('Could not save: this browser refuses storage here.', 'Nicht gespeichert: Dieser Browser erlaubt hier keinen Speicher.');
+  message = note;
+  changeKind(prefs.id, change);
   undo.commit();
   render();
 }
@@ -91,7 +101,7 @@ function pickKind(id: string): void {
   prefs.view = 0;
   selectedPart = 0;
   savePrefs();
-  undo.reset();
+  undo.commit();
   render();
 }
 
@@ -282,8 +292,8 @@ function panelFor(tab: Tab): (Node | string)[] {
             pixelButton(L('Unlock', 'Entsperren'), { icon: 'unlock' }, async () => {
               if (!(await confirmDialog(L('Unlock and lose the painted pixels?', 'Entsperren und die gemalten Pixel verlieren?')))) return;
               unlockKind(k.id);
-                        message = L(`${k.name} is drawn by its rule again.`, `${k.name} wird wieder nach seiner Regel gezeichnet.`);
-              undo.reset();
+              message = L(`${k.name} is drawn by its rule again.`, `${k.name} wird wieder nach seiner Regel gezeichnet.`);
+              undo.commit();
               render();
             }),
             pixelButton(L('Painted copy', 'Gemalte Kopie'), { icon: 'copy' }, () => {
@@ -339,19 +349,18 @@ function shapePanel(k: PropKind): (Node | string)[] {
         if (area.value.trim() === pretty(original).trim()) delete s.custom[k.id];
         else s.custom[k.id] = area.value;
         writeContent(FLORA_STORE, s);
-        setEditedPlant(k.id, parsed.compiled.plant);
+        layRecipes(k.id);
         stageDirty = true;
-        thumbVersion++;
       } else {
         changeKind(k.id, { recipe: JSON.parse(area.value) });
-        undo.commit();
         stageDirty = true;
       }
     };
     area.addEventListener('input', apply);
-    area.addEventListener('change', () => renderLibrary());
+    // Typing is one step, once the field is left.
+    area.addEventListener('change', () => { undo.commit(); syncUndo(); renderLibrary(); });
     return [section(L('Recipe', 'Rezept'), area, note,
-      builtin ? pixelButton(L('Back to the original', 'Zurück zum Original'), { icon: 'reset' }, () => { area.value = pretty(original); apply(); }) : '',
+      builtin ? pixelButton(L('Back to the original', 'Zurück zum Original'), { icon: 'reset' }, () => { area.value = pretty(original); apply(); undo.commit(); syncUndo(); }) : '',
       h('p', { class: 'note' }, L('The flora recipe this plant grows from (docs/specs/spec-plant.md). Edits show at once.', 'Das Flora-Rezept, aus dem diese Pflanze wächst (docs/specs/spec-plant.md). Änderungen zeigen sich sofort.')))];
   }
   if (k.source === 'built' && k.build) {
@@ -420,6 +429,7 @@ async function importFile(): Promise<void> {
   }
 }
 
+let syncUndo = () => {};
 function renderBar(): void {
   const k = kind();
   const { bar, undo: u, redo: r, pops } = topBar({
@@ -432,7 +442,7 @@ function renderBar(): void {
         'Alles, was in der Welt steht, in einer Bibliothek: nach Regeln gewachsene Pflanzen, aus Teilen gebaute Objekte, Dekorationen und im Projekt gemalte Requisiten. Suche nach Name, Schlagwort, Herkunft oder Eigenschaft.'),
       L('Freeze any prop to keep its pixels and polish them by hand. A frozen catalogue prop is locked: the scene editor and games draw the painted pixels instead of the rule, until it is unlocked.',
         'Friere jede Requisite ein, um ihre Pixel zu behalten und von Hand nachzuarbeiten. Eine eingefrorene Katalog-Requisite ist gesperrt: Szeneneditor und Spiele zeichnen die gemalten Pixel statt der Regel, bis sie entsperrt wird.'),
-      L('Props are saved to the project (src/content/props.json, painted pixels the props sheet; engine/world/prop.ts) and exported as JSON of type "pixel-prop".', 'Requisiten werden im Projekt gespeichert (src/content/props.json, gemalte Pixel im Requisiten-Blatt; engine/world/prop.ts) und als JSON vom Typ „pixel-prop“ exportiert.'),
+      L('Props are saved to the project by themselves (src/content/props.json, painted pixels the props sheet; engine/world/prop.ts) and exported as JSON of type "pixel-prop".', 'Requisiten werden von selbst im Projekt gespeichert (src/content/props.json, gemalte Pixel im Requisiten-Blatt; engine/world/prop.ts) und als JSON vom Typ „pixel-prop“ exportiert.'),
     ],
     actions: [
       { label: L('New painted prop', 'Neue gemalte Requisite'), icon: 'plus', run: () => pickKind(newPainted(L('Painted prop', 'Gemalte Requisite'))) },
@@ -441,10 +451,9 @@ function renderBar(): void {
     more: [
       { label: k.art ? L('Already frozen', 'Schon eingefroren') : L('Freeze into pixels', 'In Pixel einfrieren'), icon: 'lock', disabled: !!k.art, run: () => { lockKind(k); prefs.tab = 'pixels'; undo.commit(); render(); } },
       { label: L('Export', 'Exportieren'), icon: 'download', run: () => download(`${k.name}.json`, propKindFile(k)) },
-      { label: L('Save to project', 'Im Projekt speichern'), icon: 'download', main: true, disabled: !canSaveToProject(), track: contentTracker([PROPS_FILE, FLORA_STORE, OBJECT_STORE.roster]), run: () => void saveContent([PROPS_FILE, FLORA_STORE, OBJECT_STORE.roster]).then((ok) => { message = ok ? L('Saved to the project (src/content); commit it to keep it.', 'Im Projekt gespeichert (src/content); committe es, um es zu behalten.') : L('Nothing saved: change something first, and run the local dev server.', 'Nichts gespeichert: ändere erst etwas und starte den lokalen Dev-Server.'); render(); }) },
       { label: L('Import', 'Importieren'), icon: 'upload', run: () => void importFile() },
       k.builtin
-        ? { label: isHidden(k.id) ? L('Show in the library', 'In der Bibliothek zeigen') : L('Hide from the library', 'In der Bibliothek verbergen'), icon: 'close', run: () => { setHidden(k.id, !isHidden(k.id)); render(); } }
+        ? { label: isHidden(k.id) ? L('Show in the library', 'In der Bibliothek zeigen') : L('Hide from the library', 'In der Bibliothek verbergen'), icon: 'close', run: () => { setHidden(k.id, !isHidden(k.id)); undo.commit(); render(); } }
         : { label: L('Delete', 'Löschen'), icon: 'trash', danger: true, disabled: k.id.startsWith('my-object:'), run: async () => {
           if (!(await confirmDialog(L(`Delete "${k.name}" from the project?`, `„${k.name}“ aus dem Projekt löschen?`)))) return;
           deleteKind(k.id);
@@ -452,13 +461,17 @@ function renderBar(): void {
           pickKind(propKinds()[0].id);
         } },
     ],
+    saver: contentSaver(FILES),
     status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message),
     undo: undo.undo,
     redo: undo.redo,
     relabel: () => { mount(); render(); },
   });
-  u!.disabled = !undo.canUndo();
-  r!.disabled = !undo.canRedo();
+  syncUndo = () => {
+    u!.disabled = !undo.canUndo();
+    r!.disabled = !undo.canRedo();
+  };
+  syncUndo();
   barSlot.replaceChildren(bar, ...pops);
 }
 
@@ -497,8 +510,6 @@ function mount(): void {
 }
 
 undoKeys(undo.undo, undo.redo);
-// Another page (the object editor, the flora tool) may have changed what the library shows.
-window.addEventListener('focus', () => { reloadProps(); render(); });
 
 mount();
 render();

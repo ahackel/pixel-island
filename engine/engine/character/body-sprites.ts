@@ -2,7 +2,7 @@
 // and the pieces they are painted in, the shape a type sets, and how the pieces are laid on the puppet by the baked rig (their
 // order and the bones' places per frame, body-rig.json), with no mesh: the workshop bakes the rig from it (body-bake.ts).
 import { picture, sheet, type Img } from '../core/images.ts';
-import { readContent, saveContent, writeContent } from '../core/content.ts';
+import { readContent, writeContent } from '../core/content.ts';
 import { BODY_WINDOW as B, BUILDS, drawCharacter, mixed, FACING_VIEWS, lying, mirroredPose, project, HEAD_FRAME, LIMB_CELLS, TORSO_FRAME, PART_COLORS, SLOTS, SPRITE_H, SPRITE_W, type DrawOptions, type Facing, type Item, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
 import { AUTHORED, STAND } from '../core/poses.ts';
 import { DEFAULT_FACE, facesFor, headFor, viewsFor, type NOSES } from './base.ts';
@@ -202,11 +202,10 @@ function cleanRig(raw: unknown): Rig {
 }
 let rig: Rig | null = null;
 export const rigOf = (): Rig => (rig ??= cleanRig(readContent(RIG_FILE, {})));
-/** Changes the rig and saves it to the project; false where it could not be written. */
-export async function saveRig(next: Rig): Promise<boolean> {
+/** Changes the rig (in memory; the body workshop saves it by itself). */
+export function changeRig(next: Rig): void {
   rig = cleanRig(next);
   writeContent(RIG_FILE, rig);
-  return saveContent([RIG_FILE]);
 }
 /** The baked frame `n` of `clip` for a body type's build in a drawn view, or undefined where the rig has none. */
 export function bakedAt(t: BodyType, view: Facing, clip: string, n: number): Baked | undefined {

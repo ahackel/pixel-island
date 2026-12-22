@@ -4,7 +4,9 @@ import { brushGizmo, caps, choice, rangeSlider, library as tileLibrary, sidePane
 import { label as pixelLabel } from '../../shared/pixel-ui.ts';
 import { C, PAINT, S } from '../../ui/theme.ts';
 import { iconRows } from '../../ui/icons.ts';
-import { canSaveToProject, removeFromProject, saveToProject } from '../../shared/project.ts';
+import { leaveTo, saveNow, type Saver } from '../../shared/autosave.ts';
+import { versionOf } from '../../shared/json.ts';
+import { canSaveToProject, loadedFile, removeFromProject, saveToProject } from '../../shared/project.ts';
 import { defaultState, download, loadRoster, lookOf, pickFile, type Saved } from '../../engine/character/character.ts';
 import { FRAMES } from '../../engine/flora/flora.ts';
 import { FLORA, plantById } from '../../engine/flora/flora-catalog.ts';
@@ -46,7 +48,8 @@ import { crowds, DESK_GAP, deskOf, freePlace, nearestFree, offsetOf, outline as 
 import { Overlay, type Line, type Pin } from './overlay.ts';
 
 // The scene editor: build a scene's ground and plants in Edit, walk around it with a saved
-// character in Play. Scenes, and the editor's own settings, are kept in this browser.
+// character in Play. Scenes are files of the project (content/scenes), saved by themselves; the editor's own settings are
+// kept in this browser.
 
 // ------------------------------------------------------------------ settings
 
@@ -221,6 +224,18 @@ function savePrefs(): void {
 /** The scenes saved in the project (content/scenes) by file name; the dev server and the build both see them. */
 const projectScenes = Object.entries(import.meta.glob('/src/content/scenes/*.json', { eager: true, import: 'default' }))
   .map(([file, data]) => ({ name: file.slice(file.lastIndexOf('/') + 1, -5), text: JSON.stringify(data), title: undefined as string | undefined }));
+for (const p of projectScenes) loadedFile(`scenes/${p.name}.json`, () => versionOf(JSON.parse(p.text)));
+/** The project file that holds each scene now, by scene id: when the scene is renamed or deleted, that file goes. */
+const savedAs = new Map<string, string>();
+/** The id each scene has in its file, by the id it has here (made anew on every read): kept, so a change undone leaves the file as it was. */
+const fileIds = new Map<string, string>();
+/** A project file read as a scene of the editor. Throws when it is broken. */
+function openFile(p: { name: string; text: string }): Scene {
+  const scene = readSceneFile(p.text);
+  savedAs.set(scene.id, p.name);
+  fileIds.set(scene.id, JSON.parse(p.text).scene.id ?? scene.id);
+  return scene;
+}
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'scene';
 /** The editor's scenes: the project's files, read afresh on every visit (the editor keeps no copy of its own), and any made here. */
 const library = (() => {
@@ -228,7 +243,7 @@ const library = (() => {
   const byFile = new Map<string, string>();
   for (const p of projectScenes) {
     try {
-      const s = readSceneFile(p.text);
+      const s = openFile(p);
       scenes.push(s);
       byFile.set(p.name, s.id);
     } catch { /* a broken file shows its name in the list */ }
@@ -249,12 +264,16 @@ let world = worldFor(sceneNow());
 let groundDirty = false;
 let version = 0;
 
+/** The scene's doors as they were before Play, which opens them: put back on leaving it. */
+let playDoors: { doors: Scene['doors'] } | null = null;
+/** A scene as its file's text; the one played in, with its doors as they were before. */
+const fileText = (scene: Scene): string => sceneFile(playDoors && scene === world.scene ? { ...scene, doors: playDoors.doors } : scene);
 /**
  * A scene as text to compare, without its id (a new one on every import) or its place on the desk (opening a scene
  * or moving it about is no change to save; the place is saved along with one).
  */
 const canon = (scene: Scene): string => {
-  const file = JSON.parse(sceneFile(scene));
+  const file = JSON.parse(fileText(scene));
   delete file.scene.id;
   delete file.scene.desk;
   return JSON.stringify(file);
@@ -262,13 +281,8 @@ const canon = (scene: Scene): string => {
 /** The scene shown as it was last stored, and each project scene file (by name) as it reads back: they differ when there is something to save. */
 let current = '';
 const projectCanon = new Map<string, string>();
-/** The scenes changed since the page opened, by id: Save writes these (and the edited one) where they differ from the project. */
+/** The scenes changed, made or deleted since the page opened, by id: these are saved where they differ from the project. */
 const changedHere = new Set<string>();
-/**
- * The project file a renamed scene was read from or last saved as (its name then), by scene id: once the scene is
- * saved under its new name, that file is removed, so the game does not see the scene twice.
- */
-const fileOf = new Map<string, string>();
 /** A scene as text to compare with its project file: the edited one as last stored, the others worked out after each change. */
 const canonMemo = new WeakMap<Scene, { version: number; text: string }>();
 function textOf(s: Scene): string {
@@ -279,8 +293,13 @@ function textOf(s: Scene): string {
   canonMemo.set(s, { version, text });
   return text;
 }
-/** What Save writes: the edited scene and every one changed here, each where it differs from its project file. */
-const scenesToSave = () => library.scenes.filter((s) => (s.id === library.current || changedHere.has(s.id)) && textOf(s) !== projectCanon.get(slug(s.name)));
+/** What is to be written: every scene changed here, where it differs from its project file. */
+const scenesToSave = () => library.scenes.filter((s) => changedHere.has(s.id) && textOf(s) !== projectCanon.get(slug(s.name)));
+/** The files to go, by the scene each holds: its scene was deleted here or has another name now, and no other scene has the file's. */
+const filesToDrop = () => [...savedAs].filter(([id, file]) => {
+  const scene = library.scenes.find((s) => s.id === id);
+  return changedHere.has(id) && (!scene || slug(scene.name) !== file) && !library.scenes.some((s) => slug(s.name) === file);
+});
 let saveTimer = 0;
 function store(): void {
   clearTimeout(saveTimer);
@@ -295,6 +314,7 @@ function store(): void {
 /** After any change to the scene: saved shortly after, so a drag is one write. */
 function sceneChanged(): void {
   version++;
+  changedHere.add(library.current);
   syncUndo();
   clearTimeout(saveTimer);
   saveTimer = window.setTimeout(store, 400);
@@ -305,12 +325,14 @@ window.addEventListener('pagehide', () => saveTimer && store());
 /**
  * The scenes as they were before each of the last edits, to step back to. One list for every scene: a step holds
  * each scene the edit changed, whole and by its id (most edits change one; carrying a thing into another scene or
- * linking two ways changes two or more), so stepping back to an edit of another scene edits that one again.
+ * linking two ways changes two or more), so stepping back to an edit of another scene edits that one again. A scene
+ * that was not there before the edit made it is null.
  */
-const undoStack: Scene[][] = [];
+interface Kept { id: string; scene: Scene | null }
+const undoStack: Kept[][] = [];
 const UNDO_MAX = 40;
 /** The steps undone, to step forward to again; any new edit empties it. */
-const redoStack: Scene[][] = [];
+const redoStack: Kept[][] = [];
 let barUndo: HTMLButtonElement | null = null;
 let barRedo: HTMLButtonElement | null = null;
 const syncUndo = () => {
@@ -327,19 +349,23 @@ function remember(scene = world.scene, join = false): void {
   changedHere.add(scene.id);
   const last = undoStack[undoStack.length - 1];
   if (join && last) {
-    if (!last.some((s) => s.id === scene.id)) last.push(structuredClone(scene));
+    if (!last.some((s) => s.id === scene.id)) last.push({ id: scene.id, scene: structuredClone(scene) });
     return;
   }
-  undoStack.push([structuredClone(scene)]);
+  undoStack.push([{ id: scene.id, scene: structuredClone(scene) }]);
   if (undoStack.length > UNDO_MAX) undoStack.shift();
 }
-/** Drops the steps back and forward of one scene (one gone, or changed in a way that is not undone), or of all. */
-function forget(id?: string): void {
-  for (const stack of [undoStack, redoStack]) {
-    const kept = stack.map((step) => step.filter((s) => id !== undefined && s.id !== id)).filter((step) => step.length);
-    stack.splice(0, stack.length, ...kept);
-  }
-  syncUndo();
+/** Adds a scene made here (new, read from a file) and edits it, as a step that undo takes back. Its name is made one no other scene has. */
+function addScene(scene: Scene): void {
+  const free = (name: string) => ![...library.scenes.map((s) => slug(s.name)), ...projectScenes.map((p) => p.name)].includes(slug(name));
+  const label = scene.name;
+  for (let n = 2; !free(scene.name); n++) scene.name = `${label.slice(0, 36)} ${n}`;
+  world.commit();
+  redoStack.length = 0;
+  undoStack.push([{ id: scene.id, scene: null }]);
+  if (undoStack.length > UNDO_MAX) undoStack.shift();
+  changedHere.add(scene.id);
+  switchTo(scene);
 }
 /**
  * Puts `scene` (the same scene as it was before or after an edit) in place of its scene now. It stays where that one
@@ -347,7 +373,7 @@ function forget(id?: string): void {
  */
 function putBack(scene: Scene): Scene | null {
   const now = library.scenes.find((s) => s.id === scene.id);
-  if (!now) return null;
+  if (!now || now === scene) return now ?? null;
   if (now.desk) scene.desk = { ...now.desk };
   else delete scene.desk;
   library.scenes[library.scenes.indexOf(now)] = scene;
@@ -370,16 +396,29 @@ function show(scene: Scene): void {
  * One step back or forward: its scenes are kept as they are now on the other list, then put back as they were. The
  * edited scene stays the edited one if the step changed it; otherwise its first scene is edited.
  */
-function step(from: Scene[][], to: Scene[][]): void {
+function step(from: Kept[][], to: Kept[][]): void {
   const then = from.pop();
   if (!then) return;
   world.commit();
-  const known = then.filter((s) => library.scenes.some((n) => n.id === s.id));
-  if (!known.length) return syncUndo();
-  to.push(known.map((s) => structuredClone(library.scenes.find((n) => n.id === s.id)!)));
-  const edited = known.find((s) => s.id === world.scene.id) ?? known[0];
-  for (const s of known) if (s !== edited) putBack(s);
-  show(edited);
+  const now = (id: string) => library.scenes.find((s) => s.id === id) ?? null;
+  to.push(then.map(({ id }) => ({ id, scene: structuredClone(now(id)) })));
+  for (const { id } of then) changedHere.add(id);
+  const back = then.flatMap((k) => k.scene ?? []);
+  // A deleted scene comes back first, so what is edited next is there to be shown.
+  for (const s of back) if (!now(s.id)) library.scenes.push(s);
+  const edited = back.find((s) => s.id === world.scene.id) ?? back[0];
+  for (const s of back) if (s !== edited && now(s.id) !== s) putBack(s);
+  if (edited) show(edited);
+  for (const { id, scene } of then) if (!scene) dropScene(id);
+  render();
+}
+/** Takes a scene out of the editor; when it is the edited one, another is edited. Its file goes with the next save. */
+function dropScene(id: string): void {
+  library.scenes = library.scenes.filter((s) => s.id !== id);
+  library.open = library.open.filter((o) => o !== id);
+  dropLying(id);
+  changedHere.add(id);
+  if (library.current === id) switchTo(openScenes()[0] ?? library.scenes[0] ?? createScene(t('scene.first'), 28, 28, true));
 }
 const undo = () => step(undoStack, redoStack);
 const redo = () => step(redoStack, undoStack);
@@ -463,7 +502,7 @@ function sceneNamed(name: string): Scene | null {
   const file = projectScenes.find((p) => p.name === name);
   if (!file) return null;
   try {
-    const scene = readSceneFile(file.text);
+    const scene = openFile(file);
     library.scenes.push(scene);
     return scene;
   } catch {
@@ -936,40 +975,48 @@ function dropTab(e: PointerEvent): void {
 
 // ------------------------------------------------------------------ page helpers
 
+/** Files whose scene was renamed or deleted, until they are gone. */
+const formerFiles = new Set<string>();
 /**
- * Saves the scenes changed here as files of the project (the game's content/scenes), for committing: every one that
- * differs from its file, so a change that reached into other scenes (a thing carried over, a link, a rename) is saved
- * whole. A renamed scene's old file goes once it is saved under its new name.
+ * How the scenes are saved, as files of the project (the game's content/scenes): every one changed here that differs from
+ * its file, so a change that reached into other scenes (a thing carried over, a link, a rename) is saved whole. The file
+ * of a scene deleted or renamed goes, a renamed one's once it is saved under its new name.
  */
-async function saveScenes(): Promise<boolean> {
-  store();
-  const done: string[] = [];
-  for (const s of scenesToSave()) {
-    const name = slug(s.name);
-    const data = JSON.parse(sceneFile(s));
-    if (!(await saveToProject(`scenes/${name}.json`, data))) {
-      say(t('scene.projectFail'));
-      return false;
+const saver: Saver = {
+  // A change just made is not stored yet: it counts as one until it is.
+  unsaved: () => !!saveTimer || scenesToSave().length > 0 || filesToDrop().length > 0 || formerFiles.size > 0,
+  save: async (overwrite) => {
+    store();
+    for (const s of scenesToSave()) {
+      const name = slug(s.name), canonical = textOf(s), data = JSON.parse(fileText(s));
+      const known = projectScenes.find((p) => p.name === name);
+      data.scene.id = fileIds.get(s.id) ?? s.id;
+      await saveToProject(`scenes/${name}.json`, data, overwrite);
+      projectCanon.set(name, canonical);
+      // Its former file, if it was renamed, is dropped below.
+      const before = savedAs.get(s.id);
+      if (before !== name) {
+        savedAs.set(s.id, name);
+        if (before) formerFiles.add(before);
+      }
+      const text = JSON.stringify(data);
+      if (known) Object.assign(known, { text, title: s.name });
+      else projectScenes.push({ name, text, title: s.name });
     }
-    done.push(`scenes/${name}.json`);
-    projectCanon.set(name, textOf(s));
-    const text = JSON.stringify(data);
-    const known = projectScenes.find((p) => p.name === name);
-    if (known) Object.assign(known, { text, title: s.name });
-    else projectScenes.push({ name, text, title: s.name });
-    changedHere.delete(s.id);
-    const old = fileOf.get(s.id);
-    fileOf.delete(s.id);
-    if (old && old !== name && !library.scenes.some((o) => slug(o.name) === old) && (await removeFromProject(`scenes/${old}.json`))) {
-      projectCanon.delete(old);
-      projectScenes.splice(projectScenes.findIndex((p) => p.name === old), 1);
-      done.push(t('scene.projectRemoved', { file: `scenes/${old}.json` }));
+    for (const [id, file] of filesToDrop()) { formerFiles.add(file); savedAs.delete(id); }
+    for (const file of formerFiles) {
+      if (!library.scenes.some((s) => slug(s.name) === file)) {
+        await removeFromProject(`scenes/${file}.json`, overwrite);
+        projectCanon.delete(file);
+        projectScenes.splice(projectScenes.findIndex((p) => p.name === file), 1);
+      }
+      formerFiles.delete(file);
     }
-  }
-  say(done.length ? t('scene.projectDone').replace('{0}', done.join(', ')) : t('scene.projectNothing'));
-  sceneList.redraw();
-  return true;
-}
+    sceneList.redraw();
+  },
+  owns: (name) => name.startsWith('scenes/'),
+  files: () => [`scenes/${slug(sceneNow().name)}.json`],
+};
 
 /** Saves the scene to the project, then opens it as the island of the game (`?scene=`), which reads the saved file. */
 async function openInGame(): Promise<void> {
@@ -977,7 +1024,8 @@ async function openInGame(): Promise<void> {
   // Without the dev server the game would not find the scene, and would quietly show another island.
   if (!canSaveToProject()) return say(t('scene.projectFail'));
   const tab = window.open('about:blank', '_blank');
-  if (!(await saveScenes())) return void tab?.close();
+  changedHere.add(library.current); // one never changed may have no file yet
+  if (!(await saveNow(true))) return void tab?.close();
   const url = new URL(`../../../?scene=${encodeURIComponent(slug(sceneNow().name))}`, location.href).href;
   if (tab) tab.location.href = url;
   else window.open(url, '_blank');
@@ -1934,8 +1982,6 @@ type Pickable = { item: PlacedItem } | { animal: number };
 let target: { i: number; j: number; run: boolean; pick?: Pickable; climb?: Climb } | null = null;
 /** The way on after `target`, round what is in the way (path.ts). */
 let route: Waypoint[] = [];
-/** The scene's doors as they were before Play, which opens them: put back on leaving it. */
-let playDoors: { doors: Scene['doors'] } | null = null;
 /** What the character holds, if anything. */
 let held: Pickable | null = null;
 /** How near the character must come to pick something up, in metres. */
@@ -2809,7 +2855,7 @@ function itemThumb(id: string, prop: Build): HTMLCanvasElement {
 const barSlot = h('div', { style: 'display: contents' });
 /** The scene's name in the bar: type to rename. */
 const name = nameTag();
-name.onRename((n) => { sceneNow().name = n.slice(0, 40); sceneChanged(); render(); });
+name.onRename((n) => { renameScene(n); render(); });
 /** What the character can do in Play, as buttons floating over the scene: the emotes, or putting down what it holds. */
 const actions = h('div', { class: 'actions' });
 const EMOTE_ICONS: Record<Emote, string> = { wave: 'hand', use: 'hammer' };
@@ -2829,7 +2875,7 @@ const dockBox = h('div', { class: 'ubox toolwrap' }, dock);
 const inspector = sidePanel('right', 'pixel-scene-inspector', 384);
 const inspect = () => inspector.body.replaceChildren(...(prefs.mode === 'edit' ? [h('div', { class: 'opts__body' }, ...editOptions())] : []));
 /** A button to another editor. */
-const link = (href: string, label: string) => pixelButton(label, { icon: 'pencil' }, () => { location.href = href; });
+const link = (href: string, label: string) => pixelButton(label, { icon: 'pencil' }, () => void leaveTo(href));
 
 /** Pictures to pick from: plants, decorations or animals. */
 function picks<T extends { id: string; name: string; picture: HTMLElement }>(label: string, list: T[], current: string, choose: (id: string) => void): HTMLElement {
@@ -3183,8 +3229,7 @@ function render(): void {
     name: name.el,
     more: [
       { label: t('scene.new'), icon: 'plus', run: () => sceneDialog() },
-      { label: t('scene.export'), icon: 'download', run: () => download(`${sceneNow().name}.json`, sceneFile(sceneNow())) },
-      { label: t('scene.project'), icon: 'download', main: true, disabled: !canSaveToProject(), run: () => void saveScenes(), track: { unsaved: () => scenesToSave().length > 0, saveNow: saveScenes } },
+      { label: t('scene.export'), icon: 'download', run: () => download(`${sceneNow().name}.json`, fileText(sceneNow())) },
       { label: t('scene.import'), icon: 'upload', run: () => void importScene() },
       { label: t('scene.delete'), icon: 'trash', run: deleteScene, danger: true },
     ],
@@ -3194,6 +3239,7 @@ function render(): void {
     // One button: it shows where it takes you, Play while editing and Edit while playing.
     // Alt-click on Play opens the scene in the game instead.
     extra: pixelButton(t(`mode.${other}`), { icon: other === 'play' ? 'play' : 'pencil', flat: true, lit: true }, (e) => (e.altKey && other === 'play' ? void openInGame() : set({ mode: other }))),
+    saver,
     relabel: mount,
   });
   barSlot.replaceChildren(bar, ...pops);
@@ -3237,7 +3283,7 @@ function sceneDialog(): void {
     ),
   ], () => {
     const label = name.trim().slice(0, 40) || t('scene.first');
-    switchTo(startWith === 'cave' ? createCave(label, w, hh) : startWith === 'seaCave' ? createCave(label, w, hh, SCENE_PRESETS.seaCave) : createScene(label, w, hh, startWith === 'island'));
+    addScene(startWith === 'cave' ? createCave(label, w, hh) : startWith === 'seaCave' ? createCave(label, w, hh, SCENE_PRESETS.seaCave) : createScene(label, w, hh, startWith === 'island'));
   });
 }
 
@@ -3261,16 +3307,6 @@ function settingsOptions(): Node[] {
   const set = settingsOf(scene);
   const settings = (change: Partial<SceneSettings>) => changeScene((s) => void setSettings(s, { ...settingsOf(s), ...change }));
   const size = { min: MIN_SIZE, max: MAX_SIZE, width: 44 };
-  // A name another scene has (as its file name) would leave ways not knowing which they lead to: it is kept.
-  const rename = (v: string) => {
-    const label = v.trim().slice(0, 40) || t('scene.first');
-    const was = slug(scene.name), now = slug(label);
-    if (label === scene.name) return;
-    const taken = now !== was && (library.scenes.some((o) => o.id !== scene.id && slug(o.name) === now) || (projectScenes.some((p) => p.name === now) && fileOf.get(scene.id) !== now));
-    if (taken) return void (say(t('scene.nameTaken', { name: label })), inspect());
-    changeScene((s) => { s.name = label; });
-    if (now !== was) renamed(sceneNow(), was);
-  };
   const water = set.water;
   const waterRow = h('div', { class: 'urow' },
     // Below the lowest level there is no water at all.
@@ -3288,7 +3324,7 @@ function settingsOptions(): Node[] {
   const who: Option[] = [{ id: '', words: t('character.default') }, ...roster.map((c) => ({ id: c.id, words: c.name }))];
   return [
     fields(
-      field({ icon: 'pencil', tip: t('dialog.name') }, textField(t('dialog.name'), scene.name, () => {}, { width: 80, done: rename })),
+      field({ icon: 'pencil', tip: t('dialog.name') }, textField(t('dialog.name'), scene.name, () => {}, { width: 80, done: renameScene })),
       field({ icon: 'grid', tip: `${t('dialog.width')}, ${t('dialog.height')}` }, h('div', { class: 'urow' },
         numberField({ words: 'W', tip: t('dialog.width') }, scene.w, (n) => n !== scene.w && changeScene((s) => resized(s, n, s.h)), size),
         numberField({ words: 'H', tip: t('dialog.height') }, scene.h, (n) => n !== scene.h && changeScene((s) => resized(s, s.w, n)), size))),
@@ -3314,16 +3350,27 @@ function settingsOptions(): Node[] {
   ];
 }
 
+/** Renames the edited scene. A name another scene has (as its file name) would leave ways not knowing which they lead to: it is kept then. */
+function renameScene(v: string): void {
+  const scene = sceneNow();
+  const label = v.trim().slice(0, 40) || t('scene.first');
+  const was = slug(scene.name), now = slug(label);
+  if (label === scene.name) return;
+  const taken = now !== was && (library.scenes.some((o) => o.id !== scene.id && slug(o.name) === now) || (projectScenes.some((p) => p.name === now) && savedAs.get(scene.id) !== now));
+  if (taken) return void (say(t('scene.nameTaken', { name: label })), inspect());
+  changeScene((s) => { s.name = label; });
+  if (now !== was) renamed(sceneNow(), was);
+}
+
 /**
  * After a scene's name changed from `was` (a file name): every way that led to it leads to its new name, in the
- * editor's scenes and the project's (read into the editor to be changed, and saved with the next Save).
+ * editor's scenes and the project's (read into the editor to be changed).
  */
 function renamed(scene: Scene, was: string): void {
-  if (!fileOf.has(scene.id) && projectScenes.some((p) => p.name === was)) fileOf.set(scene.id, was);
   for (const p of projectScenes) {
     if (library.scenes.some((o) => slug(o.name) === p.name) || p.name === was) continue;
     try {
-      const file = readSceneFile(p.text);
+      const file = openFile(p);
       if (file.items.some((o) => o.to?.scene === was)) library.scenes.push(file);
     } catch { /* a broken file leads nowhere */ }
   }
@@ -3338,11 +3385,8 @@ function renamed(scene: Scene, was: string): void {
 async function deleteScene(): Promise<void> {
   const scene = sceneNow();
   if (!(await confirmDialog(t('scene.confirmDelete', { name: scene.name })))) return;
-  library.scenes = library.scenes.filter((s) => s !== scene);
-  library.open = library.open.filter((id) => id !== scene.id);
-  dropLying(scene.id);
-  forget(scene.id);
-  switchTo(openScenes()[0] ?? library.scenes[0] ?? createScene(t('scene.first'), 28, 28, true));
+  remember(scene);
+  dropScene(scene.id);
 }
 
 async function importScene(): Promise<void> {
@@ -3353,7 +3397,7 @@ async function importScene(): Promise<void> {
     say(t('scene.badFile'));
     return;
   }
-  switchTo(scene);
+  addScene(scene);
   say(t('scene.imported', { name: scene.name }));
 }
 
@@ -3362,7 +3406,7 @@ async function importScene(): Promise<void> {
 /** The scenes of the editor, then the project's own that the editor has not opened yet (a tap on one opens a copy of it). */
 const sceneTiles = () => [
   ...library.scenes.map((s) => ({ id: s.id, words: s.name, picture: sceneThumb(s) })),
-  ...projectScenes.filter((p) => !library.scenes.some((s) => slug(s.name) === p.name)).map((p) => {
+  ...projectScenes.filter((p) => !library.scenes.some((s) => slug(s.name) === p.name) && !filesToDrop().some(([, file]) => file === p.name)).map((p) => {
     let picture: HTMLCanvasElement | undefined;
     try { picture = sceneThumb(readSceneFile(p.text)); } catch { /* a broken file shows its name */ }
     return { id: `file:${p.name}`, words: p.name, picture };
@@ -3395,7 +3439,7 @@ const sceneList = tileLibrary({
     const file = projectScenes.find((p) => `file:${p.name}` === id);
     let scene = library.scenes.find((s) => s.id === id);
     if (file) {
-      try { scene = readSceneFile(file.text); } catch { return say(t('scene.badFile')); }
+      try { scene = openFile(file); } catch { return say(t('scene.badFile')); }
     }
     if (!scene) return;
     switchTo(scene);
@@ -3414,7 +3458,7 @@ sceneList.addEventListener('pointerdown', (e) => {
 function sceneOfTile(id: string): Scene | null {
   const file = projectScenes.find((p) => `file:${p.name}` === id);
   if (!file) return library.scenes.find((s) => s.id === id) ?? null;
-  try { return readSceneFile(file.text); } catch { return null; }
+  try { return openFile(file); } catch { return null; }
 }
 const overDesk = (e: PointerEvent) => {
   const box = canvas.getBoundingClientRect();

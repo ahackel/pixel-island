@@ -3,9 +3,8 @@
 // all eight sides, with wear. Edits are kept per item in the project's parts.json and parts sheet (engine/character/parts.ts) and
 // worn everywhere here: the wardrobe, scenes and games read the catalogue with them laid over.
 import '../props/style.css';
-import { canSaveToProject } from '../../shared/project.ts';
-import { contentTracker, saveContent } from '../../engine/core/content.ts';
-import { editedItem, PARTS_FILE } from '../../engine/character/parts.ts';
+import { contentHistory, contentSaver } from '../../engine/core/content.ts';
+import { editedItem, PARTS_FILE, reloadParts } from '../../engine/character/parts.ts';
 import './style.css';
 import { CATALOG, type Entry } from '../../engine/character/catalog.ts';
 import { baseLook, DEFAULT_FACE, facesFor, viewsFor, wear } from '../../engine/character/base.ts';
@@ -19,7 +18,7 @@ import { PALETTE, SKIN_KEYS, type PaletteKey } from '../../engine/core/palette.t
 import { editPixels } from '../images/link.ts';
 import { download, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
 import { box, choice, confirmDialog, filterToggles, library, pixelButton, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
-import { h, history, row, savePicture, section, snapButton, topBar, undoKeys, word, rangeInput } from '../../shared/shell.ts';
+import { h, row, savePicture, section, snapButton, topBar, undoKeys, word, rangeInput } from '../../shared/shell.ts';
 import { currentLang } from '../../shared/lang.ts';
 import { pictureCache, trimmed } from '../../shared/pixels.ts';
 
@@ -45,20 +44,23 @@ let working: Item = copyItem(entry().item);
 let shown: Item = copyItem(working);
 let message = '';
 
-function store(): void {
-  const e = entry();
-  saveEdits(e.id, originalOf(e), working);
-  // The catalogue entry follows, so the rest of this page (and a wardrobe opened later) sees the edit.
-  const edited = isEdited(e.id);
-  if (edited && !e.original) e.original = e.item;
-  e.item = edited ? copyItem(working) : originalOf(e);
-  if (!edited) delete e.original;
-}
-const undo = history(() => ({ id: prefs.id, item: working }), (v) => {
-  if (v.id !== prefs.id) return;
-  working = v.item;
-  store();
+/** Lays the project's edits over the catalogue entries as they are now, so this whole page shows them, and takes up the picked item again. */
+function layEdits(): void {
+  for (const e of ENTRIES) {
+    if (!isEdited(e.id) && !e.original) continue;
+    const original = originalOf(e);
+    e.item = editedItem(e.id, original);
+    if (isEdited(e.id)) e.original = original;
+    else delete e.original;
+  }
+  working = copyItem(entry().item);
   shown = copyItem(working);
+}
+const undo = contentHistory([PARTS_FILE], () => prefs.id, (id) => {
+  reloadParts();
+  prefs.id = ENTRIES.some((e) => e.id === id) ? id : CATALOG[0].id;
+  savePrefs();
+  layEdits();
   render();
 });
 function pick(id: string): void {
@@ -69,7 +71,7 @@ function pick(id: string): void {
   working = copyItem(entry().item);
   shown = copyItem(working);
   savePrefs();
-  undo.reset();
+  undo.commit();
   render();
 }
 
@@ -151,16 +153,15 @@ function layerPanel(): (Node | string)[] {
       editPixels(PARTS_FILE, (path) => path[0] === e.id && path[1] === layer.key, () => {
         if (isEdited(e.id)) return;
         saveEdits(e.id, originalOf(e), working, true);
-        e.original ??= e.item;
+        layEdits();
+        undo.commit();
       })),
     section(L('Original', 'Original'),
       h('p', { class: 'note' }, isEdited(e.id) ? L('Polished by hand.', 'Von Hand überarbeitet.') : L('As the rules made it.', 'Wie die Regeln es gemacht haben.')),
       pixelButton(L('Back to the original', 'Zurück zum Original'), { icon: 'reset' }, async () => {
         if (!(await confirmDialog(L('Go back to the original and lose the painting?', 'Zum Original zurück und die Malerei verlieren?')))) return;
         dropEdits(e.id);
-        working = copyItem(originalOf(e));
-        store();
-        shown = copyItem(working);
+        layEdits();
         undo.commit();
         render();
       })),
@@ -187,25 +188,24 @@ function renderBar(): void {
     about: [
       L('The wardrobe\'s parts as the pixels the puppet draws: hair, beards, hats, clothes, shoes and tools. Paint over any of them and see it on a figure from all eight sides, with wear.',
         'Die Teile der Garderobe als die Pixel, die die Puppe zeichnet: Haare, Bärte, Hüte, Kleidung, Schuhe und Werkzeuge. Übermale jedes davon und sieh es an einer Figur von allen acht Seiten, mit Abnutzung.'),
-      L('Save to project writes the edits into the game (src/content/parts.json, their pixels the parts sheet), and they are worn everywhere: in the wardrobe, scenes and games (engine/character/parts.ts).',
-        'Im Projekt speichern schreibt die Änderungen ins Spiel (src/content/parts.json, ihre Pixel das Teile-Blatt), und sie werden überall getragen: in der Garderobe, in Szenen und Spielen (engine/character/parts.ts).'),
+      L('Edits are saved into the game by themselves (src/content/parts.json, their pixels the parts sheet), and they are worn everywhere: in the wardrobe, scenes and games (engine/character/parts.ts).',
+        'Änderungen werden von selbst ins Spiel gespeichert (src/content/parts.json, ihre Pixel das Teile-Blatt), und sie werden überall getragen: in der Garderobe, in Szenen und Spielen (engine/character/parts.ts).'),
     ],
     more: [
       { label: L('Export', 'Exportieren'), icon: 'download', disabled: !isEdited(e.id), run: () => download(`${e.label}.json`, partFile(e.id)) },
-      { label: L('Save to project', 'Im Projekt speichern'), icon: 'download', main: true, disabled: !canSaveToProject(), track: contentTracker([PARTS_FILE]), run: () => void saveContent([PARTS_FILE]).then((ok) => { message = ok ? L('Saved to the project (src/content); commit it to keep it.', 'Im Projekt gespeichert (src/content); committe es, um es zu behalten.') : L('Nothing saved: change something first, and run the local dev server.', 'Nichts gespeichert: ändere erst etwas und starte den lokalen Dev-Server.'); render(); }) },
       { label: L('Import', 'Importieren'), icon: 'upload', run: () => void (async () => {
         try {
           const id = importPart(await pickFile());
-          const x = ENTRIES.find((c) => c.id === id);
-          if (x) { x.original ??= x.item; x.item = editedItem(id, x.original); }
-          message = L('Imported; save to project to keep it.', 'Importiert; im Projekt speichern, um es zu behalten.');
-          render();
+          layEdits();
+          message = L('Imported.', 'Importiert.');
+          if (ENTRIES.some((c) => c.id === id)) pick(id); else { undo.commit(); render(); }
         } catch {
           message = L('That file is not a part.', 'Diese Datei ist kein Teil.');
           render();
         }
       })() },
     ],
+    saver: contentSaver([PARTS_FILE]),
     status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message),
     undo: undo.undo,
     redo: undo.redo,

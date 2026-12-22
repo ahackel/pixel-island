@@ -93,8 +93,8 @@ export function clothesSeed(have: Record<string, Img> = sheet(CLOTHES).images): 
   return out;
 }
 
-/** Covers the underwear (coverUnderwear) in every garment of the project's clothes sheet and saves it; how many images changed, or false where it could not be saved. */
-export async function patchUnderwear(): Promise<number | false> {
+/** Covers the underwear (coverUnderwear) in every garment of the project's clothes sheet and saves it; how many images changed. Throws a SaveError where it could not be saved. */
+export async function patchUnderwear(): Promise<number> {
   const all = Object.values(sheet(CLOTHES).images).map((i) => ({ ...i, px: i.px.slice() }));
   let changed = 0;
   for (const img of all) {
@@ -103,15 +103,17 @@ export async function patchUnderwear(): Promise<number | false> {
   }
   if (!changed) return 0;
   const packed = pack(CLOTHES, 'game', all);
-  return (await saveSheetToProject(CLOTHES, await encodePngInBrowser(packed), packed.atlas)) && changed;
+  await saveSheetToProject(CLOTHES, await encodePngInBrowser(packed), packed.atlas);
+  return changed;
 }
 
-/** Adds the seed to the project's clothes sheet; how many images were added, or false where it could not be saved. */
-export async function seedClothes(): Promise<number | false> {
+/** Adds the seed to the project's clothes sheet; how many images were added. Throws a SaveError where it could not be saved. */
+export async function seedClothes(): Promise<number> {
   const have = sheet(CLOTHES).images, added = clothesSeed(have);
   if (!added.length) return 0;
   const packed = pack(CLOTHES, 'game', [...Object.values(have), ...added]);
-  return (await saveSheetToProject(CLOTHES, await encodePngInBrowser(packed), packed.atlas)) && added.length;
+  await saveSheetToProject(CLOTHES, await encodePngInBrowser(packed), packed.atlas);
+  return added.length;
 }
 
 /**
@@ -154,10 +156,11 @@ export function partsSeed(build = 'slim', have: Record<string, Img> = sheet(CLOT
   return out;
 }
 
-/** Adds the parts' drafts to the project's clothes sheet; how many were added, or false where it could not be saved. */
-export async function seedParts(build = 'slim'): Promise<number | false> {
+/** Adds the parts' drafts to the project's clothes sheet; how many were added. Throws a SaveError where it could not be saved. */
+export async function seedParts(build = 'slim'): Promise<number> {
   const have = sheet(CLOTHES).images, added = partsSeed(build, have);
   if (!added.length) return 0;
   const packed = pack(CLOTHES, 'game', [...Object.values(have), ...added]);
-  return (await saveSheetToProject(CLOTHES, await encodePngInBrowser(packed), packed.atlas)) && added.length;
+  await saveSheetToProject(CLOTHES, await encodePngInBrowser(packed), packed.atlas);
+  return added.length;
 }

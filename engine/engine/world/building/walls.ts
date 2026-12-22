@@ -77,7 +77,7 @@ function read(): Store {
   return { mine: (Array.isArray(raw?.mine) ? raw.mine : []).map(cleanWall).filter((w: WallKind | null): w is WallKind => !!w), locks };
 }
 let store = read();
-const save = () => writeContent(WALLS_FILE, store);
+const save = (): void => writeContent(WALLS_FILE, store);
 export const reloadWalls = () => { store = read(); };
 
 export function wallKinds(): WallKind[] {
@@ -122,26 +122,26 @@ export function addWall(w: Omit<WallKind, 'id' | 'builtin'>): string {
   save();
   return id;
 }
-export function changeWall(id: string, change: Partial<Pick<WallKind, 'name' | 'art' | 'rule' | 'height'>>): boolean {
+export function changeWall(id: string, change: Partial<Pick<WallKind, 'name' | 'art' | 'rule' | 'height'>>): void {
   const mine = store.mine.find((w) => w.id === id);
   if (mine) Object.assign(mine, change);
   else if (change.art && store.locks[id]) store.locks[id] = change.art;
-  return save();
+  save();
 }
-export function deleteWall(id: string): boolean {
+export function deleteWall(id: string): void {
   store.mine = store.mine.filter((w) => w.id !== id);
-  return save();
+  save();
 }
 /** Freezes a wall: a built-in one is locked with the art, one of the project becomes painted. */
-export function lockWall(id: string, art: Art): boolean {
+export function lockWall(id: string, art: Art): void {
   const mine = store.mine.find((w) => w.id === id);
   if (mine) Object.assign(mine, { source: 'painted', art, rule: undefined });
   else store.locks[id] = art;
-  return save();
+  save();
 }
-export function unlockWall(id: string): boolean {
+export function unlockWall(id: string): void {
   delete store.locks[id];
-  return save();
+  save();
 }
 
 const FILE_TYPE = 'pixel-wall';

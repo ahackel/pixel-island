@@ -273,9 +273,9 @@ export function cleanRoster(list: unknown): Saved[] {
     .map((c) => ({ id: c.id, name: c.name.slice(0, 40), state: cleanState(c.state) }));
 }
 
-/** Changes the saved characters (in memory until saved to the project). */
-export function saveRoster(list: Saved[]): boolean {
-  return writeContent(ROSTER_KEY, list);
+/** Changes the saved characters (in memory; its page saves them). */
+export function saveRoster(list: Saved[]): void {
+  writeContent(ROSTER_KEY, list);
 }
 
 export const characterFile = (c: Saved) => JSON.stringify({ type: FILE_TYPE, version: 1, name: c.name, state: c.state }, null, 2);
@@ -306,8 +306,8 @@ export function loadPresets(): Preset[] {
     .map((p) => ({ id: p.id, name: p.name.slice(0, 40), slot: p.slot, item: p.item,
       colors: Object.fromEntries(Object.entries(p.colors ?? {}).filter(([from, to]) => from in PALETTE && typeof to === 'string' && to in PALETTE)) }));
 }
-/** Changes the presets (in memory until saved to the project). */
-export const savePresets = (list: Preset[]): boolean => writeContent(PRESETS_KEY, list);
+/** Changes the presets (in memory; its page saves them). */
+export const savePresets = (list: Preset[]): void => writeContent(PRESETS_KEY, list);
 
 /** A preset of what `s` wears in its slot. */
 export const presetOf = (s: State, slot: PresetSlot, name: string): Preset => ({ id: newId(), name, slot, item: s.worn[slot]!, colors: { ...s.colors[slot] } });

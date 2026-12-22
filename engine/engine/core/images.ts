@@ -3,13 +3,15 @@
 // (`import x from './images/icons.png?sheet'`, dev/sheet-plugin.ts, and scripts/hooks.mjs under Node), so drawing
 // from it is synchronous and needs no DOM. Every image is a horizontal strip of frames of one size; its pixels are
 // indices into colours that are a named palette entry or a free hex colour.
+import { loadedFile } from '../../shared/project.ts';
 import { PALETTE, ramp, type Cell, type PaletteKey, type Tone } from './palette.ts';
 
 /** Which palette a sheet's colour names come from: the game world's or the editor and UI assets'. */
 export type PaletteId = 'game' | 'editor';
 
 /** What a `?sheet` import gives: the PNG decoded (pixels as base64 indices) and its atlas. */
-export interface RawSheet { name: string; w: number; h: number; colors: string[]; pixels: string; atlas: Atlas }
+/** `version`: which state of the two files it is (shared/json.ts), so an editor does not save over a newer one. */
+export interface RawSheet { name: string; w: number; h: number; colors: string[]; pixels: string; atlas: Atlas; version?: string }
 
 /** The atlas JSON: the "hash" layout of Aseprite and TexturePacker, with this format's additions in `meta`. */
 export interface Atlas {
@@ -175,7 +177,10 @@ export function layer(name: string, ...sheets: Sheet[]): Sheet {
 /** The game's own sheets (`src/content/images/*.png`), by name. Empty under plain Node. */
 const gameRaw: Record<string, RawSheet> = {};
 try {
-  for (const raw of Object.values(import.meta.glob<RawSheet>('/src/content/images/*.png', { query: '?sheet', eager: true, import: 'default' }))) gameRaw[raw.name] = raw;
+  for (const raw of Object.values(import.meta.glob<RawSheet>('/src/content/images/*.png', { query: '?sheet', eager: true, import: 'default' }))) {
+    gameRaw[raw.name] = raw;
+    loadedFile(`images/${raw.name}`, raw.version ?? 'new');
+  }
 } catch { /* plain Node has no import.meta.glob */ }
 
 /** The game's own sheet of a name as its `?sheet` import gives it, if the game has one. */

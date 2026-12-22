@@ -5,7 +5,8 @@
 // into the game's `src/content/images/` as an indexed PNG and its atlas. The props, walls and parts tools keep their pixels in
 // their own sheets and link here (`#props/<image>`); those images are named by their tool, which this page leads back to.
 import './style.css';
-import { saveSheetToProject, canSaveToProject } from '../../shared/project.ts';
+import { leaveTo, type Saver } from '../../shared/autosave.ts';
+import { saveSheetToProject } from '../../shared/project.ts';
 import { history } from '../../shared/history.ts';
 import { currentLang } from '../../shared/lang.ts';
 import { encodePngInBrowser } from '../../shared/png.ts';
@@ -185,12 +186,16 @@ const kept = (e: Edit) => JSON.stringify(e.colors) + Object.entries(e.images).so
 const saved = new Map(Object.values(edits).map((e) => [e.name, kept(e)]));
 const changedSheets = () => Object.values(edits).filter((e) => kept(e) !== saved.get(e.name));
 
-const undo = history(() => ({ sheet: sheetName, image: imageName, all: Object.fromEntries(Object.values(edits).map((e) => [e.name, snap(e)])) }), (v) => {
-  for (const [k, s] of Object.entries(v.all)) unsnap(edits[k], s);
+const undo = history(() => Object.fromEntries(Object.values(edits).map((e) => [e.name, snap(e)])), (all) => {
+  for (const [k, s] of Object.entries(all)) unsnap(edits[k], s);
   unselect();
-  sheetName = v.sheet;
-  imageName = v.image;
-  render();
+}, {
+  view: () => ({ sheet: sheetName, image: imageName }),
+  show: (v) => {
+    sheetName = v.sheet;
+    imageName = v.image;
+    render();
+  },
 });
 /** After an edit the open sheet's sprites get their margin back, grown where they were painted into it; a selection moves along. */
 function regrow(): void {
@@ -272,28 +277,26 @@ function slotOf(e: Edit, c: SheetColor): number {
 
 // ---- saving ----
 
-const status = h('span', { class: 'bar__status' });
-const setSaved = (v: boolean | null) => status.replaceChildren(...(v ? [iconPicture('check')] : []));
-async function saveNow(): Promise<boolean> {
-  for (const e of changedSheets()) {
-    try {
+/** How the sheets are saved: each changed one whole, its PNG and atlas in src/content/images/. */
+const saver: Saver = {
+  unsaved: () => changedSheets().length > 0,
+  save: async (overwrite) => {
+    for (const e of changedSheets()) {
+      const as = kept(e); // what is painted while this is written stays unsaved
       // Saved cropped to their pixels: the margin is only for painting.
       const packed = pack(e.name, e.palette, Object.values(e.images).map((i) => (FIXED.has(e.name) ? i : cropped(i, 0, pivotOf(e.name, i)))), { grid: GRID[e.name] });
-      if (!(await saveSheetToProject(e.name, await encodePngInBrowser(packed), packed.atlas))) return false;
-      saved.set(e.name, kept(e));
-    } catch (error) {
-      toast(String((error as Error).message ?? error));
-      return false;
+      await saveSheetToProject(e.name, await encodePngInBrowser(packed), packed.atlas, overwrite);
+      saved.set(e.name, as);
     }
-  }
-  return true;
-}
+  },
+  owns: (name) => name.startsWith('images/'),
+  files: () => [`images/${sheetName}`],
+};
 const uniqueName = (base: string) => {
   let n = 1, name = base;
   while (shownOf(sheetName)[name]) name = `${base}-${++n}`;
   return name;
 };
-addEventListener('beforeunload', (e) => { if (changedSheets().length) e.preventDefault(); });
 
 // ---- the page ----
 
@@ -421,7 +424,7 @@ function renderBar(): void {
     about: [
       L('Every image of the game: icons, items, wear, faces and textures, and the pixels the props, walls and parts tools keep. Pick one on the left, paint its frames in the middle, set its colours, points and data on the right.',
         'Jedes Bild des Spiels: Symbole, Dinge, Kleidung, Gesichter und Texturen, und die Pixel der Requisiten-, Wand- und Teile-Werkzeuge. Links eines wählen, in der Mitte seine Bilder malen, rechts Farben, Punkte und Daten setzen.'),
-      L('Save to project writes each changed sheet into src/content/images/ as an indexed PNG and its atlas.', 'Im Projekt speichern schreibt jedes geänderte Blatt als indiziertes PNG mit Atlas nach src/content/images/.'),
+      L('Changes are saved by themselves: each changed sheet into src/content/images/ as an indexed PNG and its atlas. Undo takes them back.', 'Änderungen werden von selbst gespeichert: jedes geänderte Blatt als indiziertes PNG mit Atlas nach src/content/images/. Rückgängig nimmt sie zurück.'),
     ],
     name: mine ? words(sprite?.base ?? '') : name.el,
     more: [
@@ -455,17 +458,13 @@ function renderBar(): void {
         if (!current()) imageName = Object.keys(shownOf(sheetName)).sort()[0] ?? '';
         changed();
       } },
-      {
-        label: canSaveToProject() ? L('Save to project', 'Im Projekt speichern') : L('Saving needs the dev server', 'Speichern braucht den Dev-Server'),
-        icon: 'download', main: true, disabled: !canSaveToProject(), run: async () => setSaved(await saveNow()),
-        track: { unsaved: () => changedSheets().length > 0, saveNow },
-      },
     ],
-    status,
-    undo: () => { undo.undo(); setSaved(null); },
-    redo: () => { undo.redo(); setSaved(null); },
+    saver,
+    status: h('span', { class: 'bar__status' }),
+    undo: undo.undo,
+    redo: undo.redo,
     // The tool that names this sheet's images: back to it (it opens on what it had picked).
-    extra: mine ? pixelButton(L(`Back to ${word(mine)}`, `Zurück zu ${word(mine)}`), { icon: TOOLS.find((t) => t.id === mine)!.icon, words: word(mine), flat: true, lit: true }, () => { location.href = toolHref(mine); }) : undefined,
+    extra: mine ? pixelButton(L(`Back to ${word(mine)}`, `Zurück zu ${word(mine)}`), { icon: TOOLS.find((t) => t.id === mine)!.icon, words: word(mine), flat: true, lit: true }, () => void leaveTo(toolHref(mine))) : undefined,
     relabel: render,
   });
   u!.disabled = !undo.canUndo();
@@ -1006,10 +1005,10 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
       if (!moved && sel.length === 1 && sel[0].w === 1 && sel[0].h === 1 && from && at(e)[0] === from[0] && at(e)[1] === from[1]) sel = [];
       picking = null;
       from = null;
-      if (moved) { changed(); setSaved(null); } else render();
+      if (moved) changed(); else render();
       return;
     }
-    if (from) { from = null; changed(); setSaved(null); }
+    if (from) { from = null; changed(); }
   });
   canvas.style.touchAction = 'none';
   wrap.append(canvas, grid, box);
@@ -1800,6 +1799,7 @@ function render(): void {
   if (piece) { imageName = prefs.image = piece; keepPrefs(); }
   // The selection belongs to the Select tool: another tool lets go of it.
   if (tool !== 'select') unselect();
+  undo.look();
   renderBar();
   // The library is drawn while it shows, and again when its tab opens.
   if ((prefs.side ?? 'assets') === 'assets') list.redraw();

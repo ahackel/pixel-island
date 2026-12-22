@@ -1,25 +1,32 @@
 // What the editors make, kept as the project's files (docs/image-spec.md, Tools save to the project): JSON in the game's
 // `src/content/`, read on every visit with import.meta.glob, so a change made outside the editor (a git revert, a pull)
-// always shows. An editor changes it in memory (`writeContent`) and writes it with "Save to project" (`saveContent`);
-// nothing is kept on the device. The game reads the same files.
+// always shows. An editor changes it in memory (`writeContent`); its page writes what changed by itself (shared/autosave.ts
+// with `contentSaver`), and undo (`contentHistory`) takes it back, in the file too. Nothing is kept on the device. The game
+// reads the same files.
 //
 // Painted pixels in a file (every `Art` of engine/core/stamp.ts in it) are saved as an image sheet of the same name
 // (`images/<name>.png`): the JSON keeps `{ "image": "<name>" }` in each one's place, and reading puts the art back.
 import type { Art } from './stamp.ts';
 import { gameRawSheet, pack, readSheet, NAME, type Img } from './images.ts';
 import { encodePngInBrowser } from '../../shared/png.ts';
-import { saveSheetToProject, saveToProject } from '../../shared/project.ts';
+import type { Saver } from '../../shared/autosave.ts';
+import { pressNow } from '../../shared/gesture.ts';
+import { history } from '../../shared/history.ts';
+import { versionOf } from '../../shared/json.ts';
+import { loadedFile, removeFromProject, saveSheetToProject, saveToProject } from '../../shared/project.ts';
 
 /** The project's content files as they were when the page loaded, by file name (`props.json`). Empty under plain Node. */
 const files: Record<string, unknown> = {};
 try {
-  for (const [path, value] of Object.entries(import.meta.glob('/src/content/*.json', { eager: true, import: 'default' }))) files[path.slice(path.lastIndexOf('/') + 1)] = value;
+  for (const [path, value] of Object.entries(import.meta.glob('/src/content/*.json', { eager: true, import: 'default' }))) {
+    const file = path.slice(path.lastIndexOf('/') + 1);
+    files[file] = value;
+    loadedFile(file, () => versionOf(value));
+  }
 } catch { /* plain Node has no import.meta.glob */ }
 
-/** What an editor changed this visit, by file name; saved or not. */
+/** What an editor changed this visit, by file name; saved or not. Null: the file is to go. */
 const live = new Map<string, unknown>();
-// Leaving a page with unsaved changes asks first: they are in memory only.
-if (typeof window !== 'undefined') window.addEventListener('beforeunload', (e) => { if ([...live.keys()].some(contentChanged)) e.preventDefault(); });
 /** The JSON of each file as the project holds it now: as loaded, then as last saved. */
 const saved = new Map<string, string>();
 
@@ -109,50 +116,73 @@ export function artOfImg(img: Img): Art {
 /** Which sheet holds a file's pixels: the file's own name (`props.json`, the `props` sheet). */
 const sheetOf = (file: string) => file.replace(/\.json$/, '');
 
-/** A content file's value: as changed this visit, else as the project holds it (its art put back), else `fallback`. A copy. */
-export function readContent<T>(file: string, fallback: T): T {
-  if (live.has(file)) return structuredClone(live.get(file)) as T;
-  if (!(file in files)) return fallback;
-  const value = withArt(files[file], sheetOf(file));
-  if (!saved.has(file)) saved.set(file, JSON.stringify(value));
-  return structuredClone(value) as T;
+/** The JSON of a file as the project holds it now, its art put back; `null` when there is no such file. */
+function savedText(file: string): string {
+  let text = saved.get(file);
+  if (text === undefined) saved.set(file, (text = JSON.stringify(file in files ? withArt(files[file], sheetOf(file)) : null)));
+  return text;
 }
 
-/** Changes a content file in memory (saved to the project with `saveContent`). Always true: memory does not refuse. */
-export function writeContent(file: string, value: unknown): boolean {
-  if (!saved.has(file)) saved.set(file, JSON.stringify(file in files ? withArt(files[file], sheetOf(file)) : null));
+/** A content file's value: as changed this visit, else as the project holds it (its art put back), else `fallback`. A copy. */
+export function readContent<T>(file: string, fallback: T): T {
+  const value = live.has(file) ? structuredClone(live.get(file)) : file in files ? JSON.parse(savedText(file)) : null;
+  return (value ?? fallback) as T;
+}
+
+/** Changes a content file in memory (its page saves it by itself). Null: there is no such file any more. */
+export function writeContent(file: string, value: unknown): void {
   live.set(file, structuredClone(value));
-  return true;
 }
 
 /** Whether a content file was changed and not saved. */
-export const contentChanged = (file: string): boolean => live.has(file) && JSON.stringify(live.get(file)) !== saved.get(file);
+export const contentChanged = (file: string): boolean => live.has(file) && JSON.stringify(live.get(file)) !== savedText(file);
 
 /**
- * Writes changed content files into the project: the JSON, and its art as the file's sheet. Resolves to whether all were
- * written (the dev server only); false when one could not be, or nothing had changed.
+ * Writes the changed ones of these content files into the project: the JSON, and its art as the file's sheet. Throws a
+ * SaveError when one could not be written. What is changed while this runs stays unsaved.
  */
-export async function saveContent(names: string[]): Promise<boolean> {
-  let wrote = false;
+export async function saveContent(names: string[], overwrite = false): Promise<void> {
   for (const file of names) {
     if (!contentChanged(file)) continue;
     const value = live.get(file);
-    const { json, images } = withoutArt(value);
-    // The image editor paints these pixels: the sheet is written only when the art itself changed here (frozen, dropped, a view added).
-    const before = withoutArt(JSON.parse(saved.get(file) ?? 'null')).images;
-    if (images.length && JSON.stringify(images) !== JSON.stringify(before)) {
-      const packed = pack(sheetOf(file), 'game', images);
-      if (!(await saveSheetToProject(sheetOf(file), await encodePngInBrowser(packed), packed.atlas))) return false;
+    const text = JSON.stringify(value);
+    if (value === null) await removeFromProject(file, overwrite);
+    else {
+      const { json, images } = withoutArt(value);
+      // The image editor paints these pixels: the sheet is written only when the art itself changed here (frozen, dropped, a view added).
+      const before = withoutArt(JSON.parse(savedText(file))).images;
+      if (images.length && JSON.stringify(images) !== JSON.stringify(before)) {
+        const packed = pack(sheetOf(file), 'game', images);
+        await saveSheetToProject(sheetOf(file), await encodePngInBrowser(packed), packed.atlas, overwrite);
+      }
+      await saveToProject(file, json, overwrite);
     }
-    if (!(await saveToProject(file, json))) return false;
-    saved.set(file, JSON.stringify(value));
-    wrote = true;
+    saved.set(file, text);
   }
-  return wrote;
 }
 
-/** Tracking for a header's save button: whether these files have unsaved changes, and a way to save them. */
-export const contentTracker = (names: string[]) => ({ unsaved: () => names.some(contentChanged), saveNow: () => saveContent(names) });
+/** How a page saves the content files it edits (shared/autosave.ts). */
+export function contentSaver(names: string[]): Saver {
+  const own = names.flatMap((n) => [n, `images/${sheetOf(n)}`]);
+  return { unsaved: () => names.some(contentChanged), save: (overwrite) => saveContent(names, overwrite), owns: (name) => own.includes(name), files: () => own };
+}
+
+/**
+ * Undo over everything a page keeps in these content files, so a deleted or renamed thing comes back like a changed one.
+ * `view` is what the page shows besides (which thing is picked, a draft no file holds yet): it comes back with a step but
+ * is no step by itself. After an undo `show` puts the page in that view and reads the files again. `draft` is something
+ * being made that no file holds yet: changing it is a step too.
+ */
+export function contentHistory<V>(names: string[], view: () => V, show: (view: V) => void, draft?: { get: () => unknown; set: (value: any) => void }) {
+  return history<{ files: unknown[]; draft: unknown }, V>(
+    () => ({ files: names.map((n) => (live.has(n) ? live.get(n) : n in files ? JSON.parse(savedText(n)) : null)), draft: draft?.get() ?? null }),
+    (value) => {
+      names.forEach((n, i) => { if (JSON.stringify(value.files[i]) !== JSON.stringify(readContent(n, null))) writeContent(n, value.files[i]); });
+      draft?.set(value.draft);
+    },
+    { view, show, press: pressNow },
+  );
+}
 
 /** The named things a tool keeps in a content file: a list of `{ id, name, [field] }`, each value checked by `clean`. */
 export function contentList<K extends string, T>(file: string, field: K, clean: (raw: unknown) => T): ({ id: string; name: string } & Record<K, T>)[] {

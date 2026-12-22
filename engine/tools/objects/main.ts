@@ -2,8 +2,7 @@
 // camera turns, and keep a named list in the project (src/content/objects.json). Points for the game sit behind Expert tools.
 // Built on the shared editor shell, like the wardrobe.
 import { choice, tileGrid, confirmDialog, library, toggle as pixelToggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
-import { canSaveToProject } from '../../shared/project.ts';
-import { contentTracker, saveContent, writeContent } from '../../engine/core/content.ts';
+import { contentHistory, contentSaver, writeContent } from '../../engine/core/content.ts';
 import {
   cleanBuild, DEFAULT_BUILD, drawObject, framesOf, heightOf, LOOP_RATE, ObjectSprite, OBJECT_H, OBJECT_ORIGIN, OBJECT_STORE, OBJECT_W, propFile, readPropFile, savedProps, type ObjectFrame, type Build, type Turn,
 } from '../../engine/objects/object.ts';
@@ -12,7 +11,7 @@ import { buildPanel, type BuildContext } from './build-panel.ts';
 import { download, newId, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
 import { TRIPLE_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
 import {
-  cheer, h, history, NAMES, nameTag, pick, pickStart, savePicture, section, shuffled, snapButton, tabs, tabTools, topBar, undoKeys, word,
+  cheer, h, NAMES, nameTag, pick, pickStart, savePicture, section, shuffled, snapButton, tabs, tabTools, topBar, undoKeys, word,
   type IconName } from '../../shared/shell.ts';
 import { currentLang } from '../../shared/lang.ts';
 import { fitWhole, paintSprite, pictureCache, trimmed, type Rect } from '../../shared/pixels.ts';
@@ -72,19 +71,26 @@ const thumbs = pictureCache('thumb');
 
 // ------------------------------------------------------------------ saving
 
-const undo = history(() => prop, (value) => {
-  prop = value;
-  persist();
+/** What is being made while none of My things is picked. No file holds it. */
+let draft = structuredClone(prop);
+const undo = contentHistory([ROSTER_KEY], () => currentId, (id) => {
+  roster = savedProps();
+  setCurrent(roster.some((s) => s.id === id) ? id : null);
+  prop = structuredClone(current()?.prop ?? draft);
+  version++;
+  selected = Math.max(0, Math.min(selected, prop.parts.length - 1));
   crop = cropFor(prop);
   render();
-});
+}, { get: () => draft, set: (value) => { draft = value; } });
 
 function storeRoster(note = ''): void {
   writeContent(ROSTER_KEY, roster);
   message = note;
 }
+/** What the draft is called: it joins the project only when it is kept in My things. */
+const DRAFT = () => L('Draft, not saved', 'Nur ein Entwurf');
 
-/** Keeps the draft and, if one is picked, its entry in My things. */
+/** Keeps what is being made: as the thing picked in My things, else as the draft. */
 function persist(): void {
   version++;
   selected = Math.max(0, Math.min(selected, prop.parts.length - 1));
@@ -92,13 +98,13 @@ function persist(): void {
   if (saved) {
     saved.prop = structuredClone(prop);
     storeRoster();
-  }
+  } else draft = structuredClone(prop);
 }
 
 function changed(): void {
-  undo.commit();
   message = '';
   persist();
+  undo.commit();
   // The crop takes four drawings, so a slider drag keeps the old one until release.
   crop = cropFor(prop);
   render();
@@ -112,13 +118,14 @@ function addThing(name: string, from: Build): void {
   roster.push(saved);
   setCurrent(saved.id);
   storeRoster();
+  undo.commit();
 }
 function load(next: Build, id: string | null): void {
   prop = structuredClone(next);
   selected = 0;
   setCurrent(id);
-  undo.reset();
-  persist();
+  undo.commit();
+  version++;
   crop = cropFor(prop);
   render();
 }
@@ -128,6 +135,7 @@ function renameThing(name: string): void {
     if (saved.name === name) return;
     saved.name = name.slice(0, 40);
     storeRoster();
+    undo.commit();
   } else addThing(name, prop);
   render();
 }
@@ -136,7 +144,9 @@ async function remove(): Promise<void> {
   if (!saved || !(await confirmDialog(L(`Delete "${saved.name}" from the project?`, `„${saved.name}“ aus dem Projekt löschen?`)))) return;
   roster = roster.filter((s) => s !== saved);
   setCurrent(null);
+  draft = structuredClone(prop);
   storeRoster(L(`Deleted "${saved.name}".`, `„${saved.name}“ gelöscht.`));
+  undo.commit();
   render();
 }
 async function importFile(): Promise<void> {
@@ -239,17 +249,13 @@ function newThing(): void {
 let shelf: Library | undefined;
 /** My things as tiles; while the one shown is not kept yet, it leads as a tile of its own. */
 const shelfItems = () => [
-  ...(current() ? [] : [{ id: '', picture: thumbnail(prop), words: L('Not saved yet', 'Noch nicht gespeichert'), mark: 'pencil' }]),
+  ...(current() ? [] : [{ id: '', picture: thumbnail(prop), words: DRAFT(), mark: 'pencil' }]),
   ...roster.map((s) => ({ id: s.id, picture: thumbnail(s.prop), words: s.name })),
 ];
 function pickThing(id: string): void {
   const chosen = roster.find((s) => s.id === id);
   message = '';
   if (chosen) load(chosen.prop, chosen.id);
-  else {
-    setCurrent(null);
-    render();
-  }
 }
 
 function renderBar(): void {
@@ -280,7 +286,6 @@ function renderBar(): void {
         changed();
       } },
       { label: L('Export', 'Exportieren'), icon: 'download', run: () => download(`${fileName}.json`, propFile(fileName, prop)) },
-      { label: L('Save to project', 'Im Projekt speichern'), icon: 'download', main: true, disabled: !canSaveToProject(), track: contentTracker([OBJECT_STORE.roster]), run: () => void saveContent([OBJECT_STORE.roster]).then((ok) => { message = ok ? L('Saved to the project (src/content); commit it to keep it.', 'Im Projekt gespeichert (src/content); committe es, um es zu behalten.') : L('Nothing saved: change something first, and run the local dev server.', 'Nichts gespeichert: ändere erst etwas und starte den lokalen Dev-Server.'); render(); }) },
       { label: L('Import', 'Importieren'), icon: 'upload', run: () => void importFile() },
       { label: expert ? L('Expert tools: on', 'Expertenwerkzeuge: an') : L('Expert tools: off', 'Expertenwerkzeuge: aus'), icon: 'sliders', run: () => {
         expert = !expert;
@@ -290,7 +295,8 @@ function renderBar(): void {
       } },
       { label: L('Delete', 'Löschen'), icon: 'trash', run: remove, danger: true, disabled: !saved },
     ],
-    status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message || (saved ? L('Saved by itself', 'Speichert sich selbst') : '')),
+    saver: contentSaver([ROSTER_KEY]),
+    status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message),
     undo: undo.undo,
     redo: undo.redo,
     shuffle: () => shuffle(),
@@ -310,7 +316,7 @@ function render(): void {
   renderBar();
   shelf?.redraw();
   setTurn(turn);
-  name.set(current()?.name ?? '', L('Not saved yet', 'Noch nicht gespeichert'));
+  name.set(current()?.name ?? '', DRAFT());
   const shownTabs = TABS.filter(([id]) => id !== 'points' || expert);
   // The die rolls a new thing, or new colours on the Parts tab; there is nothing to lock.
   const die = tab === 'things' || tab === 'parts' ? tabTools(() => shuffle(tab)) : [];

@@ -41,7 +41,7 @@ function seaBed(map: HeightMap): void {
 }
 
 /**
- * Scenes saved from the scene editor ("Save to project" writes `content/scenes/<name>.json`), by file name without `.json`.
+ * The scene editor's scenes (it writes `content/scenes/<name>.json`), by file name without `.json`.
  * Null when there is no such file; a file that fails the scene checks throws, rather than the game quietly playing
  * another island (which would also lose every saved game of this one). `scenes.test.ts` reads them all.
  */

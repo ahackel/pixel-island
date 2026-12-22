@@ -94,22 +94,22 @@ export function particleSystem(id: string): ParticleSystem | null {
   return byId.get(id)!;
 }
 export const isBuiltIn = (id: string) => BUILT_IN.some((b) => b.id === id);
-/** Keeps a system in the project's particles.json (a built-in one so kept changes it), in memory until saved. */
-export function saveSystem(system: ParticleSystem): boolean {
+/** Keeps a system in the project's particles.json (a built-in one so kept changes it), in memory; its page saves it. */
+export function saveSystem(system: ParticleSystem): void {
   particleSystems();
   const list = [...stored!];
   const at = list.findIndex((s) => s.id === system.id);
   if (at >= 0) list[at] = system; else list.push(system);
-  return keep(list);
+  keep(list);
 }
 /** Drops a system from the store; a built-in one goes back to the engine's. */
-export function deleteSystem(id: string): boolean {
-  return keep((stored ?? []).filter((s) => s.id !== id));
+export function deleteSystem(id: string): void {
+  keep((stored ?? []).filter((s) => s.id !== id));
 }
-function keep(list: ParticleSystem[]): boolean {
+function keep(list: ParticleSystem[]): void {
   stored = list;
   byId.clear();
-  return writeContent(PARTICLE_STORE, list);
+  writeContent(PARTICLE_STORE, list);
 }
 /** Reads the store again, after another page (another editor tab) may have changed it. */
 export function reloadSystems(): void {

@@ -45,7 +45,7 @@ const en = {
   'things': 'My things',
   'things.note': 'Pick up where you left off.',
   'things.none': 'Things you make show up here.',
-  'note': 'All tools are in English and German and keep your changes in this browser.',
+  'note': 'All tools are in English and German and save your changes to the project by themselves.',
   'pause': 'Pause',
   'play': 'Play',
 };
@@ -68,7 +68,7 @@ const de: Record<Key, string> = {
   'things': 'Meine Sachen',
   'things.note': 'Mach weiter, wo du warst.',
   'things.none': 'Was du machst, erscheint hier.',
-  'note': 'Alle Werkzeuge gibt es auf Deutsch und Englisch; deine Änderungen bleiben in diesem Browser gespeichert.',
+  'note': 'Alle Werkzeuge gibt es auf Deutsch und Englisch; deine Änderungen werden von selbst im Projekt gespeichert.',
   'pause': 'Anhalten',
   'play': 'Abspielen',
 };

@@ -5,6 +5,8 @@ import './ui.css';
 import { currentLang, LANGS, setLang, type Lang } from './lang.ts';
 import { choice, field, panelTabs, header, sidebarButton, slider as pixelSlider, textField, section as pixelSection, toggle as pixelToggle, pixelButton, type Option as Pick } from '../ui/components.ts';
 import { TOOLS, toolHref, type ToolId } from './tools.ts';
+import { autosave, leaveTo, revertFiles, saveKeys, type Saver } from './autosave.ts';
+import { canSaveToProject } from './project.ts';
 import { textWidth } from './pixel-font.ts';
 
 // ------------------------------------------------------------------ elements
@@ -149,13 +151,13 @@ export function icon(name: IconName): SVGSVGElement {
 
 const WORDS = {
   en: {
-    tools: 'Tools', saveAsk: 'Save your changes to the project before leaving?', save: 'Save', dontSave: "Don't save", cancel: 'Cancel', sidebar: 'Side panel', inspector: 'Inspector', home: 'Home', wardrobe: 'Wardrobe', animals: 'Animals', objects: 'Objects', flora: 'Flora', scene: 'Scene', props: 'Props', walls: 'Walls', particles: 'Particles', parts: 'Parts', body: 'Body workshop',
+    tools: 'Tools', revert: 'Revert to last commit', sidebar: 'Side panel', inspector: 'Inspector', home: 'Home', wardrobe: 'Wardrobe', animals: 'Animals', objects: 'Objects', flora: 'Flora', scene: 'Scene', props: 'Props', walls: 'Walls', particles: 'Particles', parts: 'Parts', body: 'Body workshop',
     images: 'Images', ui: 'Interface', animate: 'Animate', about: 'About this tool', more: 'More', undo: 'Undo', redo: 'Redo', shuffle: 'Shuffle all', language: 'Language', preview: 'Preview',
     name: 'Name', rollName: 'Roll a name', picture: 'Save a picture', rollTab: 'Shuffle this tab', lock: 'Keep this tab when shuffling all',
     pickStart: 'Pick a start', pickStartHint: 'You can change everything after.', close: 'Close', rollThree: 'Roll three new ones', search: 'Search', nothing: 'Nothing matches',
   },
   de: {
-    tools: 'Werkzeuge', saveAsk: 'Änderungen vor dem Verlassen im Projekt speichern?', save: 'Speichern', dontSave: 'Nicht speichern', cancel: 'Abbrechen', sidebar: 'Seitenleiste', inspector: 'Inspektor', home: 'Start', wardrobe: 'Garderobe', animals: 'Tiere', objects: 'Objekte', flora: 'Flora', scene: 'Szene', props: 'Requisiten', walls: 'Wände', particles: 'Partikel', parts: 'Teile', body: 'Körperwerkstatt',
+    tools: 'Werkzeuge', revert: 'Auf letzten Commit zurücksetzen', sidebar: 'Seitenleiste', inspector: 'Inspektor', home: 'Start', wardrobe: 'Garderobe', animals: 'Tiere', objects: 'Objekte', flora: 'Flora', scene: 'Szene', props: 'Requisiten', walls: 'Wände', particles: 'Partikel', parts: 'Teile', body: 'Körperwerkstatt',
     images: 'Bilder', ui: 'Oberfläche', animate: 'Bewegen', about: 'Über dieses Werkzeug', more: 'Mehr', undo: 'Rückgängig', redo: 'Wiederholen', shuffle: 'Alles würfeln', language: 'Sprache', preview: 'Vorschau',
     name: 'Name', rollName: 'Namen würfeln', picture: 'Bild speichern', rollTab: 'Diesen Reiter würfeln', lock: 'Beim Würfeln behalten',
     pickStart: 'Wähle einen Anfang', pickStartHint: 'Danach kannst du alles ändern.', close: 'Schließen', rollThree: 'Drei neue würfeln', search: 'Suchen', nothing: 'Nichts passt',
@@ -173,10 +175,6 @@ export interface MenuItem {
   run: () => void;
   danger?: boolean;
   disabled?: boolean;
-  /** A main action (save): a button in the bar instead of an item in the menu. */
-  main?: boolean;
-  /** For a main action: whether there is anything to save (greys the button) and a way to save, asked about on leaving. */
-  track?: { unsaved: () => boolean; saveNow: () => Promise<boolean> };
 }
 
 // ------------------------------------------------------------------ top bar
@@ -194,6 +192,8 @@ export interface TopBar {
   /** The "My things" picker, if the tool keeps a list. */
   things?: Node;
   more: MenuItem[];
+  /** What the tool keeps in the project: it is saved by itself, the header says how that went and the menu can revert it. */
+  saver?: Saver;
   /** Buttons for actions on the whole thing (new, duplicate), in their own group of the bar. */
   actions?: MenuItem[];
   status: HTMLElement;
@@ -205,17 +205,25 @@ export interface TopBar {
   /** Called after the language changed, to rebuild every label. */
   relabel: () => void;
 }
+let keysReady = false;
+/** F2 goes to where the dev server starts (the game when a game serves the tools, else the start page), Cmd/Ctrl+S saves at once. Set up once a page. */
+export function pageKeys(): void {
+  if (keysReady) return;
+  keysReady = true;
+  if (import.meta.env.DEV) addEventListener('keydown', (e) => { if (e.key === 'F2') void leaveTo('/'); });
+  saveKeys();
+}
 export function topBar(o: TopBar): { bar: HTMLElement; undo: HTMLButtonElement | null; redo: HTMLButtonElement | null; pops: HTMLElement[] } {
-  // F2 goes to where the dev server starts: the game when a game serves the tools, else the start page.
-  if (import.meta.env.DEV) addEventListener('keydown', (e) => e.key === 'F2' && (location.href = '/'));
+  pageKeys();
   const tools = TOOLS.map((x) => ({ ...x, name: word(x.id as keyof typeof WORDS.en), href: toolHref(x.id) }));
   const { bar, undo, redo } = header({
     tools, tool: o.tool, about: o.about, name: o.name, sidebar: o.sidebar ? sidebarButton(word('sidebar')) : undefined, inspector: o.inspector ? sidebarButton(word('inspector'), 'right') : undefined, status: o.status, things: o.things, undo: o.undo, redo: o.redo, shuffle: o.shuffle, extra: o.extra,
-    more: o.more.filter((m) => !m.main).map((m) => ({ icon: m.icon, label: m.label, on: m.run, danger: m.danger, disabled: m.disabled })),
+    more: [...o.more, ...(o.saver ? [{ label: word('revert'), icon: 'reset' as const, danger: true, disabled: !canSaveToProject(), run: () => void revertFiles() }] : [])]
+      .map((m: MenuItem) => ({ icon: m.icon, label: m.label, on: m.run, danger: m.danger, disabled: m.disabled })),
     actions: o.actions?.map((m) => ({ icon: m.icon, label: m.label, on: m.run, disabled: m.disabled })),
-    save: o.more.filter((m) => m.main).map((m) => ({ label: m.label, on: m.run, disabled: m.disabled, ...m.track }))[0],
+    saved: o.saver && autosave(o.saver), leave: (href) => void leaveTo(href),
     languages: { current: currentLang(), ids: LANGS.map((l) => l.id), pick: (id) => { setLang(id as Lang); o.relabel(); } },
-    labels: { about: word('about'), more: word('more'), undo: word('undo'), redo: word('redo'), shuffle: word('shuffle'), language: word('language'), tools: word('tools'), saveAsk: word('saveAsk'), save: word('save'), dontSave: word('dontSave'), cancel: word('cancel') },
+    labels: { about: word('about'), more: word('more'), undo: word('undo'), redo: word('redo'), shuffle: word('shuffle'), language: word('language'), tools: word('tools') },
   });
   return { bar, undo, redo, pops: [] };
 }
@@ -313,7 +321,7 @@ export { history } from './history.ts';
 /** Cmd/Ctrl+Z and Shift+Cmd/Ctrl+Z (or Ctrl+Y), outside text fields. */
 export function undoKeys(undo: () => void, redo: () => void): void {
   window.addEventListener('keydown', (event) => {
-    if (event.target instanceof HTMLInputElement && event.target.type === 'text') return;
+    if (event.target instanceof HTMLTextAreaElement || (event.target instanceof HTMLInputElement && event.target.type === 'text')) return;
     if (!(event.metaKey || event.ctrlKey)) return;
     const key = event.key.toLowerCase();
     if (key === 'z') {

@@ -12,10 +12,12 @@ import { PALETTE, PALETTE_KEYS, SKIN_KEYS, type PaletteKey, type Tone } from '..
 import { BODY_WINDOW as B, BUILDS, drawCharacter, PART_COLORS, FACING_NAMES, SPRITE_W, type Facing, type Pose } from '../../engine/core/puppet.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { NOSES } from '../../engine/character/base.ts';
-import { clipPoses, DEFAULT_TYPE, HEAD, paintedPlace, rigOf, saveRig, shows, faceStamp, GROUPS, mirrored, noseColour, withoutNose, RAMPS, spriteName as nameOf, SPRITES, hasGroup, piecesOf, typeKey, typeLook, typeShape, type BodyType, type Group, type Piece } from '../../engine/character/body-sprites.ts';
+import { clipPoses, DEFAULT_TYPE, HEAD, paintedPlace, rigOf, changeRig, RIG_FILE, shows, faceStamp, GROUPS, mirrored, noseColour, withoutNose, RAMPS, spriteName as nameOf, SPRITES, hasGroup, piecesOf, typeKey, typeLook, typeShape, type BodyType, type Group, type Piece } from '../../engine/character/body-sprites.ts';
 import { bakeRig, cropSprite, cutLimb, deriveSprite, spritesOn } from '../../engine/character/body-bake.ts';
 import { drawMeshBody, FACING_ANGLE, meshFaces, meshShading } from '../../engine/character/mesh-body.ts';
 import { blankImg, gameRawSheet, pack, picture, sheet as imageSheet, type Img, type SheetColor } from '../../engine/core/images.ts';
+import { contentSaver } from '../../engine/core/content.ts';
+import { leaveTo } from '../../shared/autosave.ts';
 import { encodePngInBrowser } from '../../shared/png.ts';
 import { saveSheetToProject } from '../../shared/project.ts';
 import { toolHref } from '../../shared/tools.ts';
@@ -266,34 +268,38 @@ function nosePlaces(g: Group): Node {
     const img = spriteImgs.get(spriteName(piecesOf(g)[0], v, prefs.clip));
     if (!img) return [];
     const now = (): [number, number] => [...(rigOf().nose[HEAD]?.[v] ?? paintedPlace(img, prefs.type, v))];
-    const set = async (i: 0 | 1, value: number) => {
+    const set = (i: 0 | 1, value: number) => {
       const next = structuredClone(rigOf()), p = now();
       p[i] = value;
       (next.nose[HEAD] ??= {})[v] = p;
-      if (!(await saveRig(next))) toast(L('Could not save the rig: run the local dev server.', 'Konnte das Rig nicht speichern: starte den lokalen Dev-Server.'));
+      changeRig(next);
       spritesMade++;
       dirty = sheetDirty = true;
     };
     const tip = L(`Where the nose's middle sits from the head bone, ${FACING_NAMES[v]}`, `Wo die Nasenmitte vom Kopfknochen aus sitzt, ${FACING_NAMES[v]}`);
     return [field({ words: FACING_NAMES[v], tip }, h('div', { class: 'body__sprite' },
-      numberField({ words: L('Across', 'Quer'), tip }, now()[0], (x) => void set(0, x), { min: -12, max: 12 }),
-      numberField({ words: L('Down', 'Runter'), tip }, now()[1], (y) => void set(1, y), { min: -16, max: 16 })))];
+      numberField({ words: L('Across', 'Quer'), tip }, now()[0], (x) => set(0, x), { min: -12, max: 12 }),
+      numberField({ words: L('Down', 'Runter'), tip }, now()[1], (y) => set(1, y), { min: -16, max: 16 })))];
   }));
 }
 /** Opens a piece's sprite for a drawn view (and, for the limbs, the current clip) in the image editor, making its group's first if need be. */
 async function editSprite(g: Group, view: Facing, p = piecesOf(g)[0]): Promise<void> {
   const name = spriteName(p, view, prefs.clip);
   if (!shows(g, view)) return;
-  if (spriteImgs.has(name) || (await setSprite(g, true))) location.href = `${toolHref('images')}#${SPRITES}/${name}`;
+  if (spriteImgs.has(name) || (await setSprite(g, true))) await leaveTo(`${toolHref('images')}#${SPRITES}/${name}`);
 }
 /** Saves the sprites to the project's sheet; on failure says so, and the sprites go back to `before`. */
 async function saveSprites(before: Map<string, Img>): Promise<boolean> {
   const packed = pack(SPRITES, 'game', [...spriteImgs.values()]);
-  if (await saveSheetToProject(SPRITES, await encodePngInBrowser(packed), packed.atlas)) return true;
-  spriteImgs.clear();
-  before.forEach((img, name) => spriteImgs.set(name, img));
-  toast(L('Could not save the sprites: run the local dev server.', 'Konnte die Sprites nicht speichern: starte den lokalen Dev-Server.'));
-  return false;
+  try {
+    await saveSheetToProject(SPRITES, await encodePngInBrowser(packed), packed.atlas);
+    return true;
+  } catch (error) {
+    spriteImgs.clear();
+    before.forEach((img, name) => spriteImgs.set(name, img));
+    toast(L(`The sprites were not saved: ${(error as Error).message}`, `Die Sprites wurden nicht gespeichert: ${(error as Error).message}`));
+    return false;
+  }
 }
 /** A group's images of the current body type: every view and clip. */
 const spritesOf = (g: Group) => [...spriteImgs.keys()].filter((name) => piecesOf(g).some((p) => name.startsWith(`${p.id}-${typeKey(g.id, prefs.type)}-`)));
@@ -450,12 +456,12 @@ function mismatch(shape: BodyShape, parts: ReturnType<typeof drawCharacter>[]): 
   });
   return n;
 }
-/** Bakes the rig from the mesh and saves it: the game then draws the sprites in its order, without the mesh. */
+/** Bakes the rig from the mesh (the page then saves it): the game then draws the sprites in its order, without the mesh. */
 async function bake(): Promise<void> {
   toast(L('Baking the rig…', 'Backe das Rig…'));
   await new Promise(requestAnimationFrame);
-  if (!(await saveRig({ ...rigOf(), baked: bakeRig() }))) toast(L('Could not save the rig: run the local dev server.', 'Konnte das Rig nicht speichern: starte den lokalen Dev-Server.'));
-  else toast(L('Rig baked', 'Rig gebacken'));
+  changeRig({ ...rigOf(), baked: bakeRig() });
+  toast(L('Rig baked', 'Rig gebacken'));
 }
 let matching = false;
 async function matchPuppet(): Promise<void> {
@@ -629,6 +635,7 @@ const barSlot = h('div', { style: 'display: contents' });
 let shelf: Library;
 let dirty = true, sheetDirty = true;
 
+const rigSaver = contentSaver([RIG_FILE]);
 function render(): void {
   const { bar, pops } = topBar({
     sidebar: true,
@@ -638,10 +645,11 @@ function render(): void {
       L('A workshop for ways of generating the bare body. Here: the body built from 3D primitives (round cones for limbs, ellipsoids for head, nose and ears, rounded boxes for torso, hands and feet, a cone for the thumb), placed on the puppet\'s own joints and shaded in three grey tones.',
         'Eine Werkstatt für Wege, den nackten Körper zu erzeugen. Hier: der Körper aus 3D-Grundformen (runde Kegel für Glieder, Ellipsoide für Kopf, Nase und Ohren, abgerundete Quader für Rumpf, Hände und Füße, ein Kegel als Daumen), auf die Gelenke der Puppe gesetzt und in drei Grautönen schattiert.'),
       L('Or a skinned low-poly mesh made from the same shapes, bent at the joints, seen from any angle round the body.', 'Oder ein gehäutetes Low-Poly-Netz aus denselben Formen, an den Gelenken gebogen, aus jedem Winkel um den Körper.'),
-      L('Grey maps to any colour: every pixel is only a tone. Light comes from above and in front, so mirrored facings stay right. Nothing here is saved to the project.',
-        'Grau passt zu jeder Farbe: jedes Pixel ist nur ein Ton. Das Licht kommt von oben und vorn, so stimmen gespiegelte Richtungen. Hier wird nichts im Projekt gespeichert.'),
+      L('Grey maps to any colour: every pixel is only a tone. Light comes from above and in front, so mirrored facings stay right. The shapes and settings are kept in this browser. The sprites, the nose\'s place and a baked rig are saved to the project; there is no undo for them here, but the menu goes back to the last commit.',
+        'Grau passt zu jeder Farbe: jedes Pixel ist nur ein Ton. Das Licht kommt von oben und vorn, so stimmen gespiegelte Richtungen. Formen und Einstellungen bleiben in diesem Browser. Die Sprites, der Platz der Nase und ein gebackenes Rig werden im Projekt gespeichert; Rückgängig gibt es dafür hier nicht, aber das Menü setzt auf den letzten Commit zurück.'),
     ],
     more: [],
+    saver: { ...rigSaver, owns: (name) => rigSaver.owns(name) || name === `images/${SPRITES}`, files: () => [RIG_FILE, `images/${SPRITES}`] },
     status: h('span', { class: 'bar__status' }),
     relabel: () => { mount(); render(); },
   });

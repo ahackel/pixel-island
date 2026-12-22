@@ -11,10 +11,9 @@ import { cleanSwap, FLORA, FLORA_CALLS, FLORA_REJECTED, FLORA_STORE, plantById, 
 import { PALETTE, type PaletteKey } from '../../engine/core/palette.ts';
 import { AUTHORED } from '../../engine/core/poses.ts';
 import { CHARACTER_ORIGIN as FEET, drawCharacter, SPRITE_H, SPRITE_W, type Sprite } from '../../engine/core/puppet.ts';
-import { cheer, h, history, pick, row, savePicture, section, segmented, snapButton, tabs, tabTools, topBar, undoKeys, word, type IconName, rangeInput } from '../../shared/shell.ts';
+import { cheer, h, pick, row, savePicture, section, segmented, snapButton, tabs, tabTools, topBar, undoKeys, word, type IconName, rangeInput } from '../../shared/shell.ts';
 import { currentLang } from '../../shared/lang.ts';
-import { canSaveToProject } from '../../shared/project.ts';
-import { contentTracker, readContent, saveContent, writeContent } from '../../engine/core/content.ts';
+import { contentHistory, contentSaver, readContent, writeContent } from '../../engine/core/content.ts';
 import { missingPlantNames, plantName, t, type Key } from './i18n.ts';
 
 // ------------------------------------------------------------------ state
@@ -96,9 +95,15 @@ function loadState(): State {
 
 let state = loadState();
 let version = 0;
+const keptText = () => JSON.stringify({ colors: state.colors, custom: state.custom });
+/** The colours and recipes as last kept, so picking and turning a plant changes no file. */
+let kept = keptText();
 function saveState(): void {
   const { colors, custom, ...prefs } = state;
-  writeContent(FLORA_STORE, { colors, custom });
+  if (keptText() !== kept) {
+    kept = keptText();
+    writeContent(FLORA_STORE, Object.keys(colors).length || Object.keys(custom).length ? { colors, custom } : null);
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
   } catch {
@@ -236,8 +241,12 @@ try {
 type Panel = 'plant' | 'island';
 let panelTab: Panel = 'plant';
 
-const undo = history(() => state, (value) => {
-  state = value;
+/** Undo covers the colours and recipes, and goes back to the plant they belong to; how it is shown stays. */
+const undo = contentHistory([FLORA_STORE], () => state.selected, (id) => {
+  const { colors, custom } = loadState();
+  Object.assign(state, { colors, custom, selected: plantById(id) ? id : state.selected });
+  kept = keptText();
+  edits.clear();
   version++;
   saveState();
   editorFor = '';
@@ -245,9 +254,9 @@ const undo = history(() => state, (value) => {
 });
 
 function changed(): void {
-  undo.commit();
   version++;
   saveState();
+  undo.commit();
   render();
 }
 
@@ -311,7 +320,8 @@ function colours(): HTMLElement[] {
       const next = { ...state.colors[entry.id] };
       if (key) next[from] = key as PaletteKey;
       else delete next[from];
-      state.colors[entry.id] = next;
+      if (Object.keys(next).length) state.colors[entry.id] = next;
+      else delete state.colors[entry.id];
       changed();
     };
     // The plant's own colour first (a cell with the reset icon), then the choices, all in one bar.
@@ -333,20 +343,23 @@ function renderEditor(): void {
   };
   show(state.custom[entry.id] ? readRecipe(entry, state.custom[entry.id]) : null);
   let timer = 0;
+  const take = () => {
+    const value = area.value;
+    if (value.trim() === pretty(entry.raw).trim()) delete state.custom[entry.id];
+    else state.custom[entry.id] = value;
+    const edited = state.custom[entry.id] ? readRecipe(entry, value) : null;
+    show(edited);
+    version++;
+    saveState();
+    // Only the pictures change, so typing is not interrupted.
+    cardPictures.get(entry.id)?.replaceChildren(thumb(rasterOf(entry, 0, 0, 0, state.dryness, 1), 60));
+  };
   area.addEventListener('input', () => {
     clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      const value = area.value;
-      if (value.trim() === pretty(entry.raw).trim()) delete state.custom[entry.id];
-      else state.custom[entry.id] = value;
-      const edited = state.custom[entry.id] ? readRecipe(entry, value) : null;
-      show(edited);
-      version++;
-      saveState();
-      // Only the pictures change, so typing is not interrupted.
-      cardPictures.get(entry.id)?.replaceChildren(thumb(rasterOf(entry, 0, 0, 0, state.dryness, 1), 60));
-    }, 250);
+    timer = window.setTimeout(take, 250);
   });
+  // Typing is one step, once the field is left.
+  area.addEventListener('change', () => { clearTimeout(timer); take(); undo.commit(); syncUndo(); });
   const copy = pixelButton(t('recipe.copy'), { icon: 'copy' }, async () => {
     try {
       await navigator.clipboard.writeText(area.value);
@@ -387,8 +400,8 @@ function shuffle(): void {
   cheer(stage);
 }
 
+let syncUndo = () => {};
 function renderBar(): void {
-  const status = h('span', { class: 'bar__status', 'aria-live': 'polite' });
   const total = FLORA.length + FLORA_REJECTED.length;
   const repaired = FLORA.filter((e) => e.repairs.length).length;
   const { bar, undo: undoButton, redo: redoButton, pops } = topBar({
@@ -400,9 +413,6 @@ function renderBar(): void {
       repaired: repaired ? t('foot.repaired', { n: repaired }) : '',
     }), t('foot.rules')],
     more: [
-      { label: currentLang() === 'de' ? 'Im Projekt speichern' : 'Save to project', icon: 'download', main: true, disabled: !canSaveToProject(), track: contentTracker([FLORA_STORE]), run: () => void saveContent([FLORA_STORE]).then((ok) => {
-        status.textContent = ok ? (currentLang() === 'de' ? 'Im Projekt gespeichert (src/content).' : 'Saved to the project (src/content).') : (currentLang() === 'de' ? 'Nichts gespeichert: ändere erst etwas.' : 'Nothing saved: change something first.');
-      }) },
       { label: currentLang() === 'de' ? 'Neu beginnen' : 'Start over', icon: 'reset', run: () => {
         state = defaultState();
         panelTab = 'plant';
@@ -420,7 +430,8 @@ function renderBar(): void {
         render();
       } },
     ],
-    status,
+    saver: contentSaver([FLORA_STORE]),
+    status: h('span', { class: 'bar__status' }),
     undo: undo.undo,
     redo: undo.redo,
     shuffle,
@@ -430,8 +441,11 @@ function renderBar(): void {
       render();
     },
   });
-  undoButton!.disabled = !undo.canUndo();
-  redoButton!.disabled = !undo.canRedo();
+  syncUndo = () => {
+    undoButton!.disabled = !undo.canUndo();
+    redoButton!.disabled = !undo.canRedo();
+  };
+  syncUndo();
   barSlot.replaceChildren(bar, ...pops);
 }
 

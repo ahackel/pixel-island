@@ -1,13 +1,12 @@
 // The particle editor: the particle systems assets carry (engine/world/particles.ts): the sparks a fire throws and the
 // glow halo round it, a lantern's light. Each is shown at work on a flame or a torch, by day and at night (then with its
-// halo), changed in memory and saved into the game's project (src/content/particles.json) for the game.
+// halo), and saved by itself into the game's project (src/content/particles.json) for the game.
 import '../props/style.css';
 import './style.css';
-import { canSaveToProject } from '../../shared/project.ts';
-import { contentTracker, readContent, saveContent } from '../../engine/core/content.ts';
+import { contentHistory, contentSaver, readContent } from '../../engine/core/content.ts';
 import { readLocal, writeLocal } from '../../shared/files.ts';
 import { currentLang } from '../../shared/lang.ts';
-import { h, history, nameTag, savePicture, snapButton, topBar, undoKeys, word } from '../../shared/shell.ts';
+import { h, nameTag, savePicture, snapButton, topBar, undoKeys, word } from '../../shared/shell.ts';
 import { choice, colorField, confirmDialog, field, fields, library, numberField, pixelButton, section, toggle, viewTools, workspace, type Library, type Option } from '../../ui/components.ts';
 import { FIRE_KEYS, PALETTE, PALETTE_KEYS, type PaletteKey, type Tone } from '../../engine/core/palette.ts';
 import {
@@ -25,25 +24,25 @@ const prefs: Prefs = { id: 'sparks', on: 'flame', night: true, zoom: 4, ...readL
 if (!particleSystem(prefs.id)) prefs.id = particleSystems()[0].id;
 const savePrefs = () => writeLocal(PREFS_KEY, prefs);
 const current = (): ParticleSystem => particleSystem(prefs.id) ?? particleSystems()[0];
-let message = '';
 
-const undo = history(() => current(), (v) => {
-  if (v.id !== prefs.id) return;
-  saveSystem(v);
+const undo = contentHistory([PARTICLE_STORE], () => prefs.id, (id) => {
+  reloadSystems();
+  prefs.id = particleSystem(id) ? id : particleSystems()[0].id;
+  savePrefs();
   render();
 });
 /** Changes the system shown and keeps it; `keepPanel` while a number is dragged, so its field is not rebuilt under the finger. */
 function change(edit: (s: ParticleSystem) => void, keepPanel = false): void {
   const next = structuredClone(current());
   edit(next);
-  message = saveSystem(cleanSystem(next)!) ? '' : L('Could not save: this browser refuses storage here.', 'Nicht gespeichert: Dieser Browser erlaubt hier keinen Speicher.');
+  saveSystem(cleanSystem(next)!);
   undo.commit();
   if (keepPanel) renderBar(); else render();
 }
 function pick(id: string): void {
   prefs.id = id;
   savePrefs();
-  undo.reset();
+  undo.commit();
   render();
 }
 /** A new id from a name, unused so far: what assets name the system by. */
@@ -177,15 +176,11 @@ function renderBar(): void {
         'Partikelsysteme für Assets: die Funken eines Feuers und der Lichtschein darum, das Licht einer Laterne. Ein Asset hängt eines an einen Punkt seines Bildes, über seine Kennung (`fx` eines Dings oder Werkzeugs).'),
       L('The preview shows it on a flame or a torch, at that point. At night the halo lights the ground; in a cave the reach in tiles is used instead.',
         'Die Vorschau zeigt es auf einer Flamme oder Fackel, an diesem Punkt. Nachts erhellt der Schein den Boden; in einer Höhle gilt stattdessen die Reichweite in Feldern.'),
-      L('Changes are kept only until you leave: save them to the project.', 'Änderungen bleiben nur bis zum Verlassen: speichere sie im Projekt.'),
+      L('Changes are saved to the project (src/content/particles.json) by themselves; undo takes them back.', 'Änderungen werden von selbst im Projekt gespeichert (src/content/particles.json); Rückgängig nimmt sie zurück.'),
     ],
     more: [
       { label: L('New system', 'Neues System'), icon: 'plus', run: () => add(BUILT_IN[0], L('Particles', 'Partikel')) },
       { label: L('Duplicate', 'Duplizieren'), icon: 'copy', run: () => add(s, `${s.name} 2`) },
-      { label: L('Save to project', 'Im Projekt speichern'), icon: 'download', main: true, disabled: !canSaveToProject(), track: contentTracker([PARTICLE_STORE]), run: () => void saveContent([PARTICLE_STORE]).then((ok) => {
-        message = ok ? L('Saved to the project (src/content); commit it to keep it.', 'Im Projekt gespeichert (src/content); committe es, um es zu behalten.') : L('Nothing saved: change something first, and run the local dev server.', 'Nichts gespeichert: ändere erst etwas und starte den lokalen Dev-Server.');
-        render();
-      }) },
       {
         label: builtIn ? L('Back to the engine\'s', 'Zurück zur Engine-Fassung') : L('Delete', 'Löschen'), icon: builtIn ? 'reset' : 'trash', danger: !builtIn, disabled: builtIn && !kept,
         run: async () => {
@@ -195,7 +190,8 @@ function renderBar(): void {
         },
       },
     ],
-    status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message),
+    saver: contentSaver([PARTICLE_STORE]),
+    status: h('span', { class: 'bar__status', 'aria-live': 'polite' }),
     undo: undo.undo,
     redo: undo.redo,
     relabel: () => { mount(); render(); },
@@ -239,7 +235,6 @@ function mount(): void {
 }
 
 undoKeys(undo.undo, undo.redo);
-window.addEventListener('focus', () => { reloadSystems(); render(); });
 mount();
 render();
 const tick = (ms: number) => {

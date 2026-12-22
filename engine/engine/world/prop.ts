@@ -150,10 +150,10 @@ let kinds: PropKind[] | null = null;
 /** Kinds and locks a scene brought with it from another device, kept for this visit only. */
 const visiting: Store = { mine: [], over: {} };
 
-/** Writes the store back (in memory, until saved to the project) and forgets the kinds made from it. */
-function save(): boolean {
+/** Writes the store back (in memory; its page saves it) and forgets the kinds made from it. */
+function save(): void {
   kinds = null;
-  return writeContent(PROPS_FILE, store);
+  writeContent(PROPS_FILE, store);
 }
 /** Reads storage again, after another page changed it. */
 export function reloadProps(): void {
@@ -232,7 +232,7 @@ export const isHidden = (id: string) => store.over[id]?.hidden === true;
 // ------------------------------------------------------------------ changing kinds
 
 /** Changes a kind: a catalogue kind keeps the change as an override, a kind of the project in itself. */
-export function changeKind(id: string, change: Partial<Pick<PropKind, 'name' | 'features' | 'views' | 'mirror' | 'flex' | 'tags' | 'art' | 'build' | 'recipe'>>): boolean {
+export function changeKind(id: string, change: Partial<Pick<PropKind, 'name' | 'features' | 'views' | 'mirror' | 'flex' | 'tags' | 'art' | 'build' | 'recipe'>>): void {
   const mine = store.mine.find((m) => m.id === id);
   if (mine) {
     Object.assign(mine, change);
@@ -246,17 +246,17 @@ export function changeKind(id: string, change: Partial<Pick<PropKind, 'name' | '
   if (change.flex !== undefined) o.flex = change.flex;
   if (change.tags) o.tags = change.tags;
   if (change.art && o.lock) o.lock = change.art;
-  return save();
+  save();
 }
-export function setHidden(id: string, hidden: boolean): boolean {
+export function setHidden(id: string, hidden: boolean): void {
   const o = (store.over[id] ??= {});
   if (hidden) o.hidden = true;
   else delete o.hidden;
-  return save();
+  save();
 }
-export function deleteKind(id: string): boolean {
+export function deleteKind(id: string): void {
   store.mine = store.mine.filter((m) => m.id !== id);
-  return save();
+  save();
 }
 
 /** A new kind of the project: painted from a blank canvas, a copy of another kind, or its frozen views. Gives its id. */
@@ -304,10 +304,10 @@ export function lockKind(k: PropKind): Art {
   return art;
 }
 /** Back to the views drawn by rule. Hand edits to the locked art are lost. */
-export function unlockKind(id: string): boolean {
+export function unlockKind(id: string): void {
   const o = store.over[id];
   if (o) delete o.lock;
-  return save();
+  save();
 }
 
 /** A painted file: one kind of the project, for export and import. */

@@ -115,7 +115,7 @@ export function editedItem(id: string, item: Item): Item {
 }
 
 /** Keeps an item's edited layers: those that differ from the original, or `all` of them (to paint them in the image editor). */
-export function saveEdits(id: string, original: Item, edited: Item, all = false): boolean {
+export function saveEdits(id: string, original: Item, edited: Item, all = false): void {
   const layers: Record<string, Art> = {};
   const before = layersOf(original);
   for (const layer of layersOf(edited)) {
@@ -125,11 +125,11 @@ export function saveEdits(id: string, original: Item, edited: Item, all = false)
   }
   if (Object.keys(layers).length) edits[id] = layers;
   else delete edits[id];
-  return writeContent(PARTS_FILE, edits);
+  writeContent(PARTS_FILE, edits);
 }
-export function dropEdits(id: string): boolean {
+export function dropEdits(id: string): void {
   delete edits[id];
-  return writeContent(PARTS_FILE, edits);
+  writeContent(PARTS_FILE, edits);
 }
 
 const FILE_TYPE = 'pixel-part';
