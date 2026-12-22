@@ -41,7 +41,7 @@ import { PRESETS } from '../../engine/animals/animal-presets.ts';
 import { ocean } from '../../engine/world/ocean.ts';
 import { plantName } from '../flora/i18n.ts';
 import { roundBrush } from '../../shared/brush.ts';
-import { h, nameTag, topBar, word } from '../../shared/shell.ts';
+import { h, nameTag, topBar } from '../../shared/shell.ts';
 import { currentLang } from '../../shared/lang.ts';
 import { t, type Key } from './i18n.ts';
 import { crowds, DESK_GAP, deskOf, freePlace, nearestFree, offsetOf, outline as deskOutline, placeFor, seenAt, seenCorner, tilesOf } from './desk.ts';
@@ -3224,7 +3224,6 @@ function render(): void {
     sidebar: true,
     inspector: true,
     tool: 'scene',
-    title: word('scene'),
     about: [t('hint.edit'), t('hint.play')],
     name: name.el,
     more: [

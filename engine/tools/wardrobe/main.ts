@@ -16,9 +16,10 @@ import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { BODY_WINDOW, BUILDS } from '../../engine/core/puppet.ts';
 import { WEAR_MAX } from '../../engine/character/wear.ts';
 import { drawBody, setSpriteBodies, spriteBodies } from '../../engine/character/body-sprites.ts';
-import { cheer, h, NAMES, nameTag, pick, pickStart, shuffled, topBar, undoKeys, word } from '../../shared/shell.ts';
+import { cheer, h, NAMES, nameTag, pick, pickStart, shuffled, word } from '../../shared/shell.ts';
+import { editorPage, type BarParts } from '../../shared/page.ts';
 import { leaveTo } from '../../shared/autosave.ts';
-import { currentLang, LANGS } from '../../shared/lang.ts';
+import { LANGS } from '../../shared/lang.ts';
 import { fitWhole, paintSprite, pictureCache, type Rect } from '../../shared/pixels.ts';
 import { itemName, missingItemNames, t, type Key } from './i18n.ts';
 import { toolHref } from '../../shared/tools.ts';
@@ -49,9 +50,7 @@ function regionPicture(change: (draft: State) => void, crop: Rect, box: number):
 
 // ------------------------------------------------------------------ interface
 
-const root = document.getElementById('wardrobe')!;
 const stage = h('div', { class: 'wardrobe' });
-const barSlot = h('div', { style: 'display: contents' });
 const name = nameTag();
 name.onRename((value) => renameThing(value));
 let message = '';
@@ -257,13 +256,11 @@ function pickThing(id: string): void {
   render();
 }
 
-function renderBar(): void {
+/** What the header shows. */
+function bar(): BarParts {
   const saved = current();
   const paintCount = CATALOG.filter((e) => e.format === 'paint').length;
-  const { bar, undo: undoButton, redo: redoButton, pops } = topBar({
-    sidebar: true,
-    tool: 'wardrobe',
-    title: word('wardrobe'),
+  return {
     name: name.el,
     about: [t('lede'), t('foot.items', { count: CATALOG.length, paint: paintCount, recipe: CATALOG.length - paintCount }), t('foot.rules'), t('foot.base')],
     more: [
@@ -274,21 +271,11 @@ function renderBar(): void {
       { label: t('saved.import'), icon: 'upload', run: () => void importThing() },
       { label: t('saved.delete'), icon: 'trash', run: deleteThing, danger: true, disabled: !saved },
     ],
-    saver: contentSaver([ROSTER_KEY, PRESETS_KEY]),
-    status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message),
-    undo: undo.undo,
-    redo: undo.redo,
+    message,
     shuffle: () => shuffle(),
     // The eyes, mouths and brows are painted in the image editor, on its faces sheet.
     extra: pixelButton(t('shapes'), { icon: 'face', flat: true }, () => void leaveTo(`${toolHref('images')}#faces`)),
-    relabel: () => {
-      mount();
-      render();
-    },
-  });
-  undoButton!.disabled = !undo.canUndo();
-  redoButton!.disabled = !undo.canRedo();
-  barSlot.replaceChildren(bar, ...pops);
+  };
 }
 
 /** The preview's own tab: not the character, but how it is shown, so it is not kept or undone. */
@@ -348,7 +335,7 @@ function shuffle(): void {
 }
 
 function render(): void {
-  renderBar();
+  page.renderBar();
   shelf?.redraw();
   const saved = current();
   name.set(saved?.name ?? '', t('saved.none'));
@@ -356,9 +343,7 @@ function render(): void {
 }
 
 /** Builds the page. Called again when the language changes, since every label is rebuilt. */
-function mount(): void {
-  document.documentElement.lang = currentLang();
-  document.title = t('title');
+function layout() {
   editor = characterEditor(state, {
     full: true,
     tabs: [previewTab()],
@@ -385,10 +370,11 @@ function mount(): void {
     ],
   });
   shelfSide.body.replaceChildren(shelf);
-  root.replaceChildren(h('div', { class: 'shell' }, barSlot, h('main', { class: 'shell__main wardrobe__main' }, shelfSide.panel, h('div', { class: 'wardrobe__room' }, stage))));
+  return h('main', { class: 'shell__main wardrobe__main' }, shelfSide.panel, h('div', { class: 'wardrobe__room' }, stage));
 }
 
-undoKeys(undo.undo, undo.redo);
+const page = editorPage({ tool: 'wardrobe', saver: contentSaver([ROSTER_KEY, PRESETS_KEY]), undo, bar, layout, render });
+
 
 if (import.meta.env.DEV) {
   // A new item without a translated name still works; this only points it out while developing.
@@ -398,6 +384,4 @@ if (import.meta.env.DEV) {
   }
 }
 
-mount();
-render();
-document.body.dataset.ready = '1';
+page.start();

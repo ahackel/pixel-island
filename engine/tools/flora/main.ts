@@ -1,5 +1,5 @@
 import './style.css';
-import { box, filterToggles, tileGrid, library, section as pixelSection, choice, fields, pixelButton, toast, toggle as pixelToggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
+import { box, filterToggles, tileGrid, library, section as pixelSection, choice, fields, pixelButton, toast, toggle as pixelToggle, turnView, viewTools, type Library } from '../../ui/components.ts';
 import { outfitLook } from '../../engine/character/character.ts';
 import {
   CATEGORIES, colorChoices, drawPlant, FLORA_H, FLORA_ORIGIN, FLORA_W, FRAMES, grow, plantColors, Raster, recolorPlant, SIZE_MAX, SIZE_MIN, tryPlant, TURNS,
@@ -11,7 +11,8 @@ import { cleanSwap, FLORA, FLORA_CALLS, FLORA_REJECTED, FLORA_STORE, plantById, 
 import { PALETTE, type PaletteKey } from '../../engine/core/palette.ts';
 import { AUTHORED } from '../../engine/core/poses.ts';
 import { CHARACTER_ORIGIN as FEET, drawCharacter, SPRITE_H, SPRITE_W, type Sprite } from '../../engine/core/puppet.ts';
-import { cheer, h, pick, row, savePicture, section, segmented, snapButton, tabs, tabTools, topBar, undoKeys, word, type IconName, rangeInput } from '../../shared/shell.ts';
+import { cheer, h, pick, row, savePicture, section, segmented, snapButton, tabs, tabTools, word, type IconName, rangeInput } from '../../shared/shell.ts';
+import { editorPage, type BarParts } from '../../shared/page.ts';
 import { currentLang } from '../../shared/lang.ts';
 import { contentHistory, contentSaver, readContent, writeContent } from '../../engine/core/content.ts';
 import { missingPlantNames, plantName, t, type Key } from './i18n.ts';
@@ -262,7 +263,6 @@ function changed(): void {
 
 const selectedEntry = () => plantById(state.selected) ?? FLORA[0];
 
-const root = document.getElementById('flora')!;
 const SCENE_W = 16 * 32;
 const SCENE_H = 318;
 const stage = h('div', { class: 'stage' });
@@ -276,7 +276,6 @@ const previewRows = fields();
 const tabSlot = h('div');
 const panel = h('div', { class: 'uside__list', role: 'tabpanel' });
 panel.addEventListener('click', (e) => (e.target as Element).closest('.utile, .ubar, .uslider') && cheer(stage));
-const barSlot = h('div', { style: 'display: contents' });
 const editor = h('div', { class: 'recipe' });
 const sceneCanvas = h('canvas', { class: 'scene__canvas', width: String(SCENE_W), height: String(SCENE_H) });
 const cardPictures = new Map<string, HTMLElement>();
@@ -359,7 +358,7 @@ function renderEditor(): void {
     timer = window.setTimeout(take, 250);
   });
   // Typing is one step, once the field is left.
-  area.addEventListener('change', () => { clearTimeout(timer); take(); undo.commit(); syncUndo(); });
+  area.addEventListener('change', () => { clearTimeout(timer); take(); undo.commit(); page.syncUndo(); });
   const copy = pixelButton(t('recipe.copy'), { icon: 'copy' }, async () => {
     try {
       await navigator.clipboard.writeText(area.value);
@@ -400,14 +399,11 @@ function shuffle(): void {
   cheer(stage);
 }
 
-let syncUndo = () => {};
-function renderBar(): void {
+/** What the header shows. */
+function bar(): BarParts {
   const total = FLORA.length + FLORA_REJECTED.length;
   const repaired = FLORA.filter((e) => e.repairs.length).length;
-  const { bar, undo: undoButton, redo: redoButton, pops } = topBar({
-    sidebar: true,
-    tool: 'flora',
-    title: word('flora'),
+  return {
     about: [t('lede'), t('foot.items', {
       count: FLORA.length, calls: FLORA_CALLS, valid: FLORA.length - repaired, total,
       repaired: repaired ? t('foot.repaired', { n: repaired }) : '',
@@ -430,29 +426,14 @@ function renderBar(): void {
         render();
       } },
     ],
-    saver: contentSaver([FLORA_STORE]),
-    status: h('span', { class: 'bar__status' }),
-    undo: undo.undo,
-    redo: undo.redo,
     shuffle,
-    relabel: () => {
-      edits.clear();
-      mount();
-      render();
-    },
-  });
-  syncUndo = () => {
-    undoButton!.disabled = !undo.canUndo();
-    redoButton!.disabled = !undo.canRedo();
   };
-  syncUndo();
-  barSlot.replaceChildren(bar, ...pops);
 }
 
 function render(): void {
   const ground = GROUNDS.find((g) => g.id === state.ground)!;
   stage.style.setProperty('--ground', ground.color);
-  renderBar();
+  page.renderBar();
   shelf?.redraw();
   const list: Panel[] = ['plant', 'island'];
   // The die picks another plant from this group; the island tab rolls a new island.
@@ -506,9 +487,8 @@ function render(): void {
     pixelToggle(t('person'), { icon: 'person' }, state.person, (on) => { state.person = on; changed(); }));
 }
 
-function mount(): void {
-  document.documentElement.lang = currentLang();
-  document.title = t('title');
+function panels() {
+  edits.clear();
   editorFor = '';
   drySlider.setAttribute('aria-label', t('dryness'));
   sizeSlider.setAttribute('aria-label', t('size'));
@@ -518,8 +498,10 @@ function mount(): void {
     key: 'pixel-flora', label: word('search'), empty: word('nothing'), items: cards, selected: () => state.selected, pick: (id) => { state.selected = id; state.seed = 0; changed(); },
     filters: () => [filterToggles(CATEGORIES.map((id) => ({ id, icon: TAB_ICONS[id], words: t(`cat.${id}` as Key) })), () => state.tab, (id) => pickGroup(id as Tab))],
   });
-  root.replaceChildren(h('div', { class: 'shell' }, barSlot, workspace({ key: 'pixel-flora', left: [shelf], centre: [stage, box(previewSec)], right: [tabSlot, panel], leftWidth: 260, rightWidth: 460 })));
+  return { left: [shelf], centre: [stage, box(previewSec)], right: [tabSlot, panel], leftWidth: 260, rightWidth: 460 };
 }
+
+const page = editorPage({ tool: 'flora', saver: contentSaver([FLORA_STORE]), undo, bar, layout: panels, render });
 
 drySlider.addEventListener('input', () => {
   state.dryness = Number(drySlider.value);
@@ -544,7 +526,6 @@ const arrows = turnView(stage, (step) => {
   setTurn(state.turn + step);
   changed();
 });
-undoKeys(undo.undo, undo.redo);
 
 // ------------------------------------------------------------------ the island scene
 
@@ -656,8 +637,7 @@ if (import.meta.env.DEV) {
   if (FLORA_REJECTED.length) console.error('Rejected plants:', FLORA_REJECTED);
 }
 
-mount();
-render();
+page.start();
 fitScene();
 window.addEventListener('resize', fitScene);
 
@@ -675,4 +655,3 @@ const tick = (ms: number) => {
   requestAnimationFrame(tick);
 };
 requestAnimationFrame(tick);
-document.body.dataset.ready = '1';

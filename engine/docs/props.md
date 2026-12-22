@@ -215,7 +215,7 @@ reading the old `plants` and `items`. Done when a scene round-trips, old files s
 nothing on screen changes. The risk is the validator: decide what `seed` means for a painted kind
 before writing it.
 
-**2.** Registered in `vite.config.ts`, `shared/shell.ts` (`TOOLS`) and the start page. Done when
+**2.** Registered in `shared/tools.ts`. Done when
 every plant and every object appears in one searchable grid.
 
 **3.** The largest step. Flora's recipe editor and the objects tool's size, parts and points panels

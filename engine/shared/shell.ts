@@ -4,7 +4,7 @@
 import './ui.css';
 import { currentLang, LANGS, setLang, type Lang } from './lang.ts';
 import { choice, field, fields, panelTabs, header, sidebarButton, slider as pixelSlider, textField, section as pixelSection, toggle as pixelToggle, pixelButton, type Option as Pick } from '../ui/components.ts';
-import { TOOLS, toolHref, type ToolId } from './tools.ts';
+import { toolLinks, type ToolId } from './tools.ts';
 import { autosave, leaveTo, revertFiles, saveKeys, type Saver } from './autosave.ts';
 import { canSaveToProject } from './project.ts';
 import { textWidth } from './pixel-font.ts';
@@ -151,14 +151,14 @@ export function icon(name: IconName): SVGSVGElement {
 
 const WORDS = {
   en: {
-    tools: 'Tools', revert: 'Revert to last commit', sidebar: 'Side panel', inspector: 'Inspector', home: 'Home', wardrobe: 'Wardrobe', animals: 'Animals', objects: 'Objects', flora: 'Flora', scene: 'Scene', props: 'Props', walls: 'Walls', particles: 'Particles', parts: 'Parts', body: 'Body workshop',
-    images: 'Images', ui: 'Interface', animate: 'Animate', about: 'About this tool', more: 'More', undo: 'Undo', redo: 'Redo', shuffle: 'Shuffle all', language: 'Language', preview: 'Preview',
+    tools: 'Tools', revert: 'Revert to last commit', sidebar: 'Side panel', inspector: 'Inspector', 
+    animate: 'Animate', about: 'About this tool', more: 'More', undo: 'Undo', redo: 'Redo', shuffle: 'Shuffle all', language: 'Language', preview: 'Preview',
     name: 'Name', rollName: 'Roll a name', picture: 'Save a picture', rollTab: 'Shuffle this tab', lock: 'Keep this tab when shuffling all',
     pickStart: 'Pick a start', pickStartHint: 'You can change everything after.', close: 'Close', rollThree: 'Roll three new ones', search: 'Search', nothing: 'Nothing matches',
   },
   de: {
-    tools: 'Werkzeuge', revert: 'Auf letzten Commit zurücksetzen', sidebar: 'Seitenleiste', inspector: 'Inspektor', home: 'Start', wardrobe: 'Garderobe', animals: 'Tiere', objects: 'Objekte', flora: 'Flora', scene: 'Szene', props: 'Requisiten', walls: 'Wände', particles: 'Partikel', parts: 'Teile', body: 'Körperwerkstatt',
-    images: 'Bilder', ui: 'Oberfläche', animate: 'Bewegen', about: 'Über dieses Werkzeug', more: 'Mehr', undo: 'Rückgängig', redo: 'Wiederholen', shuffle: 'Alles würfeln', language: 'Sprache', preview: 'Vorschau',
+    tools: 'Werkzeuge', revert: 'Auf letzten Commit zurücksetzen', sidebar: 'Seitenleiste', inspector: 'Inspektor', 
+    animate: 'Bewegen', about: 'Über dieses Werkzeug', more: 'Mehr', undo: 'Rückgängig', redo: 'Wiederholen', shuffle: 'Alles würfeln', language: 'Sprache', preview: 'Vorschau',
     name: 'Name', rollName: 'Namen würfeln', picture: 'Bild speichern', rollTab: 'Diesen Reiter würfeln', lock: 'Beim Würfeln behalten',
     pickStart: 'Wähle einen Anfang', pickStartHint: 'Danach kannst du alles ändern.', close: 'Schließen', rollThree: 'Drei neue würfeln', search: 'Suchen', nothing: 'Nichts passt',
   },
@@ -181,7 +181,6 @@ export interface MenuItem {
 
 export interface TopBar {
   tool: ToolId;
-  title: string;
   about: string[];
   /** The name of the thing being edited, a text field right after the page's icon. */
   name?: Node;
@@ -215,9 +214,8 @@ export function pageKeys(): void {
 }
 export function topBar(o: TopBar): { bar: HTMLElement; undo: HTMLButtonElement | null; redo: HTMLButtonElement | null; pops: HTMLElement[] } {
   pageKeys();
-  const tools = TOOLS.map((x) => ({ ...x, name: word(x.id as keyof typeof WORDS.en), href: toolHref(x.id) }));
   const { bar, undo, redo } = header({
-    tools, tool: o.tool, about: o.about, name: o.name, sidebar: o.sidebar ? sidebarButton(word('sidebar')) : undefined, inspector: o.inspector ? sidebarButton(word('inspector'), 'right') : undefined, status: o.status, things: o.things, undo: o.undo, redo: o.redo, shuffle: o.shuffle, extra: o.extra,
+    tools: toolLinks(), tool: o.tool, about: o.about, name: o.name, sidebar: o.sidebar ? sidebarButton(word('sidebar')) : undefined, inspector: o.inspector ? sidebarButton(word('inspector'), 'right') : undefined, status: o.status, things: o.things, undo: o.undo, redo: o.redo, shuffle: o.shuffle, extra: o.extra,
     more: [...o.more, ...(o.saver ? [{ label: word('revert'), icon: 'reset' as const, danger: true, disabled: !canSaveToProject(), run: () => void revertFiles() }] : [])]
       .map((m: MenuItem) => ({ icon: m.icon, label: m.label, on: m.run, danger: m.danger, disabled: m.disabled })),
     actions: o.actions?.map((m) => ({ icon: m.icon, label: m.label, on: m.run, disabled: m.disabled })),

@@ -32,6 +32,9 @@ export function setLang(next: Lang): void {
   }
 }
 
+/** The text in the chosen language, for words written where they are used. */
+export const L = (en: string, de: string): string => (lang === 'de' ? de : en);
+
 /** Fills the `{name}` placeholders of a text from `values`. */
 export const fill = (text: string, values: Record<string, string | number> = {}): string =>
   text.replace(/\{(\w+)\}/g, (whole, name) => String(values[name] ?? whole));

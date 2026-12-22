@@ -18,11 +18,10 @@ import {
 import { blankGrid, toArt } from '../../engine/core/stamp.ts';
 import { editPixels } from '../images/link.ts';
 import { download, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
-import { h, nameTag, savePicture, snapButton, topBar, undoKeys, word } from '../../shared/shell.ts';
-import { choice, library, panelTabs, numberField, pixelButton, toggle, viewTools, type Library, type Option, confirmDialog, workspace } from '../../ui/components.ts';
-import { currentLang } from '../../shared/lang.ts';
-
-const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
+import { h, nameTag, savePicture, snapButton, word } from '../../shared/shell.ts';
+import { editorPage, type BarParts } from '../../shared/page.ts';
+import { choice, library, panelTabs, numberField, pixelButton, toggle, viewTools, type Library, type Option, confirmDialog } from '../../ui/components.ts';
+import { L } from '../../shared/lang.ts';
 
 // ------------------------------------------------------------------ state
 
@@ -47,7 +46,7 @@ function changed(change: Parameters<typeof changeWall>[1], keepPanel = false): v
   changeWall(prefs.id, change);
   undo.commit();
   benchDirty = true;
-  if (keepPanel) renderBar(); else render();
+  if (keepPanel) page.renderBar(); else render();
 }
 function pick(id: string): void {
   prefs.id = id;
@@ -171,25 +170,21 @@ function duplicate(): void {
 
 // ------------------------------------------------------------------ page
 
-const root = document.getElementById('walls')!;
 const stage = h('div', { class: 'stage props__stage walls__stage' });
 const stageTag = h('span', { class: 'stage__tag' });
 let shelf: Library;
 const tabSlot = h('div');
 const panel = h('div', { class: 'uside__list', role: 'tabpanel' });
-const barSlot = h('div', { style: 'display: contents' });
 const views = viewTools();
 const name = nameTag();
 name.onRename((n) => { if (n.trim() && !wall().builtin) changed({ name: n.trim() }); });
 
 const TABS: Option[] = [{ id: 'rule', icon: 'wall', words: L('Wall', 'Wand') }, { id: 'pixels', icon: 'pencil', words: L('Pixels', 'Pixel') }];
 
-function renderBar(): void {
+/** What the header shows. */
+function bar(): BarParts {
   const w = wall();
-  const { bar, undo: u, redo: r, pops } = topBar({
-    sidebar: true,
-    tool: 'walls',
-    title: word('walls'),
+  return {
     name: name.el,
     about: [
       L('The pieces buildings are made of: walls standing on the edges of map cells. Each is shown on a small test ground with a hut, a ramp and a cliff, with or without the thatch roof.',
@@ -218,20 +213,13 @@ function renderBar(): void {
         pick('plank');
       } },
     ],
-    saver: contentSaver([WALLS_FILE]),
-    status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message),
-    undo: undo.undo,
-    redo: undo.redo,
-    relabel: () => { mount(); render(); },
-  });
-  u!.disabled = !undo.canUndo();
-  r!.disabled = !undo.canRedo();
-  barSlot.replaceChildren(bar, ...pops);
+    message,
+  };
 }
 
 function render(): void {
   const w = wall();
-  renderBar();
+  page.renderBar();
   name.set(w.name, L('Wall', 'Wand'));
   stageTag.textContent = `${w.art ? (w.locked ? L('frozen', 'eingefroren') : L('painted', 'gemalt')) : L('rule', 'Regel')} · ${w.builtin ? prefs.height : w.height} ${L('levels', 'Stufen')}`;
   shelf.redraw();
@@ -249,22 +237,20 @@ function render(): void {
   benchDirty = true;
 }
 
-function mount(): void {
-  document.documentElement.lang = currentLang();
-  document.title = L('Walls', 'Wände');
+function layout() {
   stage.replaceChildren(h('div', { class: 'walls__scroll' }, bench), stageTag, views);
   shelf = library({
     key: 'pixel-walls', label: word('search'), empty: word('nothing'), selected: () => prefs.id, pick,
     items: () => wallKinds().map((k) => ({ id: k.id, icon: k.art ? 'pencil' : 'wall', words: k.name, mark: k.locked ? 'lock' : undefined, find: `${k.art ? 'painted' : 'rule'} ${k.locked ? 'locked frozen' : ''}` })),
   });
-  root.replaceChildren(h('div', { class: 'shell' }, barSlot, workspace({
-    key: 'pixel-walls', left: [shelf], centre: [stage], right: [tabSlot, panel], leftWidth: 280, rightWidth: 380,
-  })));
+  return {
+    left: [shelf], centre: [stage], right: [tabSlot, panel], leftWidth: 280, rightWidth: 380,
+  };
 }
 
-undoKeys(undo.undo, undo.redo);
-mount();
-render();
+const page = editorPage({ tool: 'walls', saver: contentSaver([WALLS_FILE]), undo, bar, layout, render });
+
+page.start();
 const tick = (ms: number) => {
   // The sea moves; redraw a few times a second, and at once after a change.
   if (benchDirty || Math.floor(ms / 250) !== Math.floor((ms - 16) / 250)) {
@@ -274,4 +260,3 @@ const tick = (ms: number) => {
   requestAnimationFrame(tick);
 };
 requestAnimationFrame(tick);
-document.body.dataset.ready = '1';

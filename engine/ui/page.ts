@@ -1,6 +1,6 @@
 // The frame of the pixel-interface pages (image editor, component overview): the same header as every tool page.
 import { header, type HeaderOptions } from './components.ts';
-import { TOOLS, toolHref } from '../shared/tools.ts';
+import { toolLinks } from '../shared/tools.ts';
 import { pageKeys } from '../shared/shell.ts';
 
 export type PageId = 'images' | 'ui';
@@ -11,6 +11,6 @@ export function uiPage(current: PageId, actions: Partial<HeaderOptions> = {}): H
   pageKeys();
   const main = document.createElement('main');
   main.className = 'upage__main';
-  document.body.append(header({ tools: TOOLS.map((x) => ({ ...x, href: toolHref(x.id) })), tool: current, ...actions }).bar, main);
+  document.body.append(header({ tools: toolLinks(), tool: current, ...actions }).bar, main);
   return main;
 }

@@ -1,7 +1,7 @@
 // The animal editor: pick a species, then style its coat, markings, ears, tail and face from
 // pictures. The body sliders that make new species live in the Shape tab, behind Expert tools.
 // Built on the shared editor shell, like the wardrobe.
-import { box, tileGrid, confirmDialog, library, section as pixelSection, choice, fields, toggle as pixelToggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
+import { box, tileGrid, confirmDialog, library, section as pixelSection, choice, fields, toggle as pixelToggle, turnView, viewTools, type Library } from '../../ui/components.ts';
 import { contentHistory, contentSaver, writeContent } from '../../engine/core/content.ts';
 import {
   ANCHORS, ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_STORE, ANIMAL_W, AnimalSprite, animalFile, CLIP_IDS, CLIPS, cleanAnimal, DEFAULT_ANIMAL, drawAnimal, EARS, heightOf, HORNS,
@@ -13,9 +13,10 @@ import { download, newId, pickFile, readLocal, writeLocal } from '../../shared/f
 import { PALETTE, TRIPLE_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
 import { FACING_NAMES, turnFacing, type Facing } from '../../engine/core/puppet.ts';
 import {
-  cheer, h, NAMES, nameTag, pick, pickStart, row, savePicture, section, segmented, shuffled, snapButton, tabs, tabTools, toggle, topBar, undoKeys, word,
+  cheer, h, NAMES, nameTag, pick, pickStart, row, savePicture, section, segmented, shuffled, snapButton, tabs, tabTools, toggle, word,
   type IconName, rangeInput } from '../../shared/shell.ts';
-import { currentLang } from '../../shared/lang.ts';
+import { editorPage, type BarParts } from '../../shared/page.ts';
+import { currentLang, L } from '../../shared/lang.ts';
 import { fitWhole, paintSprite, pictureCache, trimmed, type Rect } from '../../shared/pixels.ts';
 import { withSunShadow } from '../../engine/world/island.ts';
 import { drawSymptom, SYMPTOMS } from './symptoms.ts';
@@ -51,8 +52,6 @@ const LABEL_DE: Record<string, string> = {
   fur: 'Fell', second: 'Zweite', third: 'Dritte', noseColor: 'Nase', horn: 'Horn, Schnabel, Stoßzähne',
 };
 const de = () => currentLang() === 'de';
-/** The text in the current language. */
-const L = (en: string, german: string) => (de() ? german : en);
 const label = (key: string) => (de() ? LABEL_DE[key] : undefined) ?? LABEL[key] ?? key;
 const markLabel = (m: Mark) => label(m === 'muzzle' ? 'muzzleMark' : m);
 const CLIP_DE: Record<ClipId, string> = { idle: 'Stehen', walk: 'Gehen', run: 'Rennen', sit: 'Sitzen', eat: 'Fressen', lie: 'Liegen' };
@@ -378,7 +377,6 @@ function panelFor(id: TabId): HTMLElement[] {
 
 // ------------------------------------------------------------------ page
 
-const root = document.getElementById('animals')!;
 const stage = h('div', { class: 'stage' });
 const hero = h('canvas', { class: 'stage__sprite' });
 const stageTag = h('span', { class: 'stage__tag' });
@@ -386,7 +384,6 @@ const previewRows = fields();
 const tabSlot = h('div');
 const panel = h('div', { class: 'uside__list', role: 'tabpanel' });
 panel.addEventListener('click', (e) => (e.target as Element).closest('button') && cheer(stage));
-const barSlot = h('div', { style: 'display: contents' });
 const name = nameTag();
 name.onRename(renameThing);
 const views = viewTools();
@@ -416,13 +413,11 @@ function pickThing(id: string): void {
   if (chosen) load(chosen.animal, chosen.id);
 }
 
-function renderBar(): void {
+/** What the header shows. */
+function bar(): BarParts {
   const saved = current();
   const fileName = saved?.name ?? L('Animal', 'Tier');
-  const { bar, undo: undoButton, redo: redoButton, pops } = topBar({
-    sidebar: true,
-    tool: 'animals',
-    title: word('animals'),
+  return {
     name: name.el,
     about: [
       L('Pick a species, then style its coat, markings, ears, tail and face. Rules draw it in the island look, in eight facings and six actions. Made for Animal Hospital.',
@@ -453,21 +448,9 @@ function renderBar(): void {
       } },
       { label: L('Delete', 'Löschen'), icon: 'trash', run: remove, danger: true, disabled: !saved },
     ],
-    saver: contentSaver([ROSTER_KEY]),
-    status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message),
-    undo: undo.undo,
-    redo: undo.redo,
+    message,
     shuffle: () => shuffle(),
-    relabel: () => {
-      mount();
-      render();
-      shown = '';
-      shownVersion = -1;
-    },
-  });
-  undoButton!.disabled = !undo.canUndo();
-  redoButton!.disabled = !undo.canRedo();
-  barSlot.replaceChildren(bar, ...pops);
+  };
 }
 
 /** New: pick one of three rolled animals, straight into My things. */
@@ -488,7 +471,7 @@ function newThing(): void {
 
 function render(): void {
   stage.style.setProperty('--ground', ground);
-  renderBar();
+  page.renderBar();
   shelf?.redraw();
   setFacing(facing);
   name.set(current()?.name ?? '', DRAFT());
@@ -522,24 +505,24 @@ function render(): void {
   );
 }
 
-/** Builds the page. Called again when the language changes, since every label is rebuilt. */
-function mount(): void {
-  document.documentElement.lang = currentLang();
-  document.title = L('Animal Editor', 'Tier-Editor');
+// What the preview shows now.
+let shownVersion = -1;
+let shown = '';
+/** Builds the panels. */
+function layout() {
+  shownVersion = -1;
   stage.replaceChildren(hero, stageTag, ...arrows, views);
   const preview = pixelSection({ icon: 'eye', tip: word('preview') }, [previewRows]);
   shelf = library({ key: 'pixel-animals', label: word('search'), empty: word('nothing'), items: shelfItems, selected: () => currentId ?? '', pick: pickThing });
-  root.replaceChildren(h('div', { class: 'shell' }, barSlot, workspace({ key: 'pixel-animals', left: [shelf], centre: [stage, box(preview)], right: [tabSlot, panel], leftWidth: 240, rightWidth: 460 })));
+  return { left: [shelf], centre: [stage, box(preview)], right: [tabSlot, panel], leftWidth: 240, rightWidth: 460 };
 }
 
-undoKeys(undo.undo, undo.redo);
+const page = editorPage({ tool: 'animals', saver: contentSaver([ROSTER_KEY]), undo, bar, layout, render });
 
-mount();
+
 crop = cropFor(animal);
-render();
+page.start();
 
-let shownVersion = -1;
-let shown = '';
 let ticks = 0;
 const frames = new Map<string, AnimalFrame>();
 const frameOf = (at: Facing, frame: number) => {
@@ -581,4 +564,3 @@ const tick = (ms: number) => {
   requestAnimationFrame(tick);
 };
 requestAnimationFrame(tick);
-document.body.dataset.ready = '1';

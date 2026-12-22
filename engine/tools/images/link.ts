@@ -4,9 +4,7 @@ import { leaveTo, saveNow } from '../../shared/autosave.ts';
 import { artImages, contentChanged } from '../../engine/core/content.ts';
 import { pixelButton, toast } from '../../ui/components.ts';
 import { toolHref } from '../../shared/tools.ts';
-import { currentLang } from '../../shared/lang.ts';
-
-const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
+import { L } from '../../shared/lang.ts';
 
 /** "Edit pixels": opens the image of the art in `file` whose path (as `artImages` gives it) `at` picks; `before` may make that art first. */
 export function editPixels(file: string, at: (path: string[]) => boolean, before?: () => void): HTMLButtonElement {

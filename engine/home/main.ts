@@ -12,14 +12,16 @@ import { AUTHORED, type Clip } from '../engine/core/poses.ts';
 import { drawBody, toneAt } from '../engine/character/primitives.ts';
 import { CHARACTER_ORIGIN, drawCharacter, SPRITE_H, SPRITE_W, type Facing, type Look, type Sprite } from '../engine/core/puppet.ts';
 import { generateIsland, renderTerrain } from '../engine/world/terrain.ts';
-import { h, topBar, word, type ToolId } from '../shared/shell.ts';
-import { currentLang } from '../shared/lang.ts';
+import { h, topBar } from '../shared/shell.ts';
+import { TOOLS, toolName, type Tool, type ToolId } from '../shared/tools.ts';
+import { currentLang, L } from '../shared/lang.ts';
 import { trimmed } from '../shared/pixels.ts';
 import { propKind, propPicture } from '../engine/world/prop.ts';
 import { createHeightMap } from '../engine/world/terrain.ts';
 import { BuildingView, edgeKey, emptyBuilding } from '../engine/world/building/building.ts';
 import { edgeKindOf, wallKinds } from '../engine/world/building/walls.ts';
 import { BUILT_IN, ParticlePreview, particleSystem } from '../engine/world/particles.ts';
+import { iconPicture } from '../ui/components.ts';
 import { iconRows } from '../ui/icons.ts';
 import { PAINT } from '../ui/theme.ts';
 import { drawRows } from '../shared/pixel-ui.ts';
@@ -31,17 +33,6 @@ const en = {
   'title': 'Pixel Art',
   'lede': 'Tools for a small pixel-art game about surviving on an island. A language model writes the content as short descriptions; rules draw everything in one style, with variants, animation and wear. People only review and touch up.',
   'tools': 'Tools',
-  'wardrobe.short': 'Dress up a castaway.',
-  'animals.short': 'Make your own animal.',
-  'objects.short': 'Build furniture and cars.',
-  'flora.short': 'Grow palms and cacti.',
-  'scene.short': 'Shape an island.',
-  'images.short': 'Paint icons, items, clothes and faces.',
-  'props.short': 'Find any prop, freeze it, polish its pixels.',
-  'walls.short': 'Walls for huts, painted over by hand.',
-  'particles.short': 'Sparks and the glow round a fire.',
-  'parts.short': 'Touch up hats, hair and clothes.',
-  'body.short': 'Try ways of generating the bare body.',
   'things': 'My things',
   'things.note': 'Pick up where you left off.',
   'things.none': 'Things you make show up here.',
@@ -54,17 +45,6 @@ const de: Record<Key, string> = {
   'title': 'Pixel Art',
   'lede': 'Werkzeuge für ein kleines Pixel-Art-Spiel über das Überleben auf einer Insel. Ein Sprachmodell schreibt die Inhalte als kurze Beschreibungen; Regeln zeichnen alles in einem Stil, mit Varianten, Animation und Abnutzung. Menschen prüfen nur noch und bessern nach.',
   'tools': 'Werkzeuge',
-  'wardrobe.short': 'Zieh eine Figur an.',
-  'animals.short': 'Mach dein eigenes Tier.',
-  'objects.short': 'Baue Möbel und Autos.',
-  'flora.short': 'Lass Palmen wachsen.',
-  'scene.short': 'Forme eine Insel.',
-  'images.short': 'Male Symbole, Dinge, Kleidung und Gesichter.',
-  'props.short': 'Finde jede Requisite, friere sie ein, poliere ihre Pixel.',
-  'walls.short': 'Wände für Hütten, von Hand übermalt.',
-  'particles.short': 'Funken und der Schein eines Feuers.',
-  'parts.short': 'Bessere Hüte, Haare und Kleidung nach.',
-  'body.short': 'Probiere Wege, den nackten Körper zu erzeugen.',
   'things': 'Meine Sachen',
   'things.note': 'Mach weiter, wo du warst.',
   'things.none': 'Was du machst, erscheint hier.',
@@ -260,15 +240,22 @@ function paint(canvas: HTMLCanvasElement, image: Pixels): void {
 
 let paused = false;
 
-function card(tool: ToolId, href: string, picture: HTMLElement, kind: string): HTMLElement {
-  return h('a', { class: 'tile', href },
+/** The card of a page: its picture, name and line. */
+function card(tool: Tool, picture: HTMLElement): HTMLElement {
+  const kind = picture === islandCanvas || picture === sceneCanvas ? 'island' : 'cast';
+  return h('a', { class: 'tile', href: `./tools/${tool.id}/` },
     h('span', { class: `tile__picture tile__picture--${kind}` }, picture),
     h('span', { class: 'tile__cap' },
-      h('span', {}, h('b', {}, word(tool)), h('span', {}, t(`${tool}.short` as Key))),
+      h('span', {}, h('b', {}, toolName(tool.id)), h('span', {}, L(...tool.does!))),
       h('span', { class: 'tile__go', 'aria-hidden': 'true' }, '→'),
     ),
   );
 }
+/** A tool's picture on its card; one without a picture shows its icon. */
+const PICTURES: Partial<Record<ToolId, HTMLCanvasElement>> = {
+  wardrobe: castCanvas, parts: partsCanvas, body: bodyCanvas, animals: herdCanvas, props: propsCanvas, objects: setCanvas,
+  flora: islandCanvas, walls: wallsCanvas, particles: sparksCanvas, scene: sceneCanvas, images: imagesCanvas,
+};
 
 // ------------------------------------------------------------------ my things
 
@@ -307,7 +294,7 @@ function thingsRow(): HTMLElement {
     const a = h('a', { class: 'card', href: m.href },
       h('span', { class: 'card__picture' }, m.picture),
       h('span', { class: 'card__label' }, m.name),
-      h('span', { class: 'card__label', style: 'font-weight: 500; opacity: .7' }, word(m.tool)));
+      h('span', { class: 'card__label', style: 'font-weight: 500; opacity: .7' }, toolName(m.tool)));
     // Opening it picks it in its tool.
     a.addEventListener('click', m.pick);
     return a;
@@ -319,7 +306,6 @@ function mount(): void {
   document.title = t('title');
   const { bar, pops } = topBar({
     tool: 'home',
-    title: t('title'),
     about: [t('lede'), t('note')],
     // The pictures move even with reduced motion (they show what the tools animate); this stops them.
     more: [{ label: t(paused ? 'play' : 'pause'), icon: 'pause', run: () => {
@@ -334,17 +320,7 @@ function mount(): void {
       bar, ...pops,
       h('main', { class: 'home' },
         h('section', { class: 'tiles', 'aria-label': t('tools') },
-          card('wardrobe', './tools/wardrobe/', castCanvas, 'cast'),
-          card('parts', './tools/parts/', partsCanvas, 'cast'),
-          card('body', './tools/body/', bodyCanvas, 'cast'),
-          card('animals', './tools/animals/', herdCanvas, 'cast'),
-          card('props', './tools/props/', propsCanvas, 'cast'),
-          card('objects', './tools/objects/', setCanvas, 'cast'),
-          card('flora', './tools/flora/', islandCanvas, 'island'),
-          card('walls', './tools/walls/', wallsCanvas, 'cast'),
-          card('particles', './tools/particles/', sparksCanvas, 'cast'),
-          card('scene', './tools/scene/', sceneCanvas, 'island'),
-          card('images', './tools/images/', imagesCanvas, 'cast'),
+          ...TOOLS.filter((x) => x.does).map((x) => card(x, PICTURES[x.id] ?? iconPicture(x.icon, 3))),
         ),
         h('section', { class: 'mine', 'aria-label': t('things') },
           h('div', { class: 'mine__head' }, h('h2', {}, t('things')), h('p', {}, t('things.note'))),

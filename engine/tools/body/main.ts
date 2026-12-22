@@ -4,15 +4,18 @@
 import '../props/style.css';
 import './style.css';
 import { readLocal, writeLocal } from '../../shared/files.ts';
-import { currentLang } from '../../shared/lang.ts';
-import { h, savePicture, snapButton, topBar, word } from '../../shared/shell.ts';
-import { box, choice, confirmDialog, field, fields, library, numberField, pixelButton, section, slider, toast, toggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
+import { L } from '../../shared/lang.ts';
+import { h, savePicture, snapButton, word } from '../../shared/shell.ts';
+import { history } from '../../shared/history.ts';
+import { pressNow } from '../../shared/gesture.ts';
+import { editorPage, type BarParts } from '../../shared/page.ts';
+import { box, choice, confirmDialog, field, fields, library, numberField, pixelButton, section, slider, toast, toggle, turnView, viewTools, type Library } from '../../ui/components.ts';
 import { C } from '../../ui/theme.ts';
 import { PALETTE, PALETTE_KEYS, SKIN_KEYS, type PaletteKey, type Tone } from '../../engine/core/palette.ts';
 import { BODY_WINDOW as B, BUILDS, drawCharacter, PART_COLORS, FACING_NAMES, SPRITE_W, type Facing, type Pose } from '../../engine/core/puppet.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { NOSES } from '../../engine/character/base.ts';
-import { clipPoses, DEFAULT_TYPE, HEAD, paintedPlace, rigOf, changeRig, RIG_FILE, shows, faceStamp, GROUPS, mirrored, noseColour, withoutNose, RAMPS, spriteName as nameOf, SPRITES, hasGroup, piecesOf, typeKey, typeLook, typeShape, type BodyType, type Group, type Piece } from '../../engine/character/body-sprites.ts';
+import { clipPoses, DEFAULT_TYPE, HEAD, paintedPlace, rigOf, changeRig, RIG_FILE, shows, faceStamp, GROUPS, mirrored, noseColour, withoutNose, RAMPS, spriteName as nameOf, SPRITES, hasGroup, piecesOf, typeKey, typeLook, typeShape, type BodyType, type Group, type Piece, type Rig } from '../../engine/character/body-sprites.ts';
 import { bakeRig, cropSprite, cutLimb, deriveSprite, spritesOn } from '../../engine/character/body-bake.ts';
 import { drawMeshBody, FACING_ANGLE, meshFaces, meshShading } from '../../engine/character/mesh-body.ts';
 import { blankImg, gameRawSheet, pack, picture, sheet as imageSheet, type Img, type SheetColor } from '../../engine/core/images.ts';
@@ -22,8 +25,6 @@ import { encodePngInBrowser } from '../../shared/png.ts';
 import { saveSheetToProject } from '../../shared/project.ts';
 import { toolHref } from '../../shared/tools.ts';
 import { BODY_PARTS, DEFAULT_SHAPE, drawBody, partAt, toneAt, type BodyPart, type BodyPicture, type BodyShape } from '../../engine/character/primitives.ts';
-
-const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
 
 // ------------------------------------------------------------------ state
 
@@ -87,6 +88,7 @@ function change(edit: (s: BodyShape) => void): void {
   savePrefs();
   cache = new Map();
   dirty = sheetDirty = true;
+  commit();
 }
 
 // ------------------------------------------------------------------ colours
@@ -228,7 +230,7 @@ const timeline = h('canvas', { class: 'body__strip', width: String(B.w), height:
 /** Which of `n` equal columns of a canvas a click fell in. */
 const column = (e: MouseEvent, n: number) => Math.min(n - 1, Math.floor((e.offsetX / (e.currentTarget as HTMLElement).clientWidth) * n));
 strip.addEventListener('click', (e) => { prefs.angle = FACING_ANGLE[column(e, 8) as Facing]; savePrefs(); dirty = sheetDirty = true; });
-timeline.addEventListener('click', (e) => { frame = column(e, AUTHORED[prefs.clip].frames.length); prefs.play = false; savePrefs(); mount(); dirty = true; });
+timeline.addEventListener('click', (e) => { frame = column(e, AUTHORED[prefs.clip].frames.length); prefs.play = false; savePrefs(); page.mount(); dirty = true; });
 
 const spriteName = (p: Piece, view: Facing, clip: string) => nameOf(p, prefs.type, view, clip);
 const have = (g: Group, view: Facing, clip = prefs.clip) => hasGroup((n) => spriteImgs.get(n), g, prefs.type, view, clip);
@@ -243,6 +245,41 @@ prefs.sprites = prefs.sprites.filter((id) => GROUPS.some((g) => g.id === id));
 const spriteImgs = new Map<string, Img>(Object.entries(gameRawSheet(SPRITES) ? imageSheet(SPRITES).images : {}));
 /** Bumped when sprites are made, so pictures drawn before are drawn again. */
 let spritesMade = 0;
+let imagesNow: ReadonlyMap<string, Img> = new Map(spriteImgs);
+
+// Undo over the shape, the body type, which parts are sprites, the rig and the sprites' images. The last two are big and never
+// changed in place, so a step holds only their place in this list.
+const kept: unknown[] = [];
+const placeOf = (thing: unknown): number => { const at = kept.indexOf(thing); return at < 0 ? kept.push(thing) - 1 : at; };
+const undo = history(
+  () => ({ shape: prefs.shape, type: prefs.type, sprites: prefs.sprites, rig: placeOf(rigOf()), images: placeOf(imagesNow) }),
+  (was) => {
+    Object.assign(prefs, { shape: was.shape, type: was.type, sprites: was.sprites });
+    savePrefs();
+    if (rigOf() !== kept[was.rig]) { changeRig(kept[was.rig] as Rig); kept[was.rig] = rigOf(); }
+    const images = kept[was.images] as ReadonlyMap<string, Img>;
+    if (images !== imagesNow) {
+      const before = new Map(spriteImgs);
+      spriteImgs.clear();
+      images.forEach((img, name) => spriteImgs.set(name, img));
+      void saveSprites(before, images).then((ok) => { if (!ok) redrawAll(); });
+    }
+  },
+  { view: () => prefs.part, show: (part) => { prefs.part = part; redrawAll(); }, press: pressNow },
+);
+/** Everything anew: another shape, other sprites. */
+function redrawAll(): void {
+  cache = new Map();
+  spritesMade++;
+  stripAt = '';
+  page.mount();
+  render();
+}
+/** Call after every change to what undo covers. */
+function commit(): void {
+  undo.commit();
+  page.syncUndo();
+}
 // Kept per body type and piece: `head-round-4`, `torso-slim-f-4`, `legs-slim-0-walk`.
 /** A group's sprites for a view, a piece each: the mesh part rendered in its ramps, standing or in every frame of `clip`, a limb cut into its pieces. */
 function renderSprite(g: Group, view: Facing, clip: string): Img[] {
@@ -273,6 +310,7 @@ function nosePlaces(g: Group): Node {
       p[i] = value;
       (next.nose[HEAD] ??= {})[v] = p;
       changeRig(next);
+      commit();
       spritesMade++;
       dirty = sheetDirty = true;
     };
@@ -288,15 +326,26 @@ async function editSprite(g: Group, view: Facing, p = piecesOf(g)[0]): Promise<v
   if (!shows(g, view)) return;
   if (spriteImgs.has(name) || (await setSprite(g, true))) await leaveTo(`${toolHref('images')}#${SPRITES}/${name}`);
 }
+let saving: Promise<void> = Promise.resolve();
 /** Saves the sprites to the project's sheet; on failure says so, and the sprites go back to `before`. */
-async function saveSprites(before: Map<string, Img>): Promise<boolean> {
-  const packed = pack(SPRITES, 'game', [...spriteImgs.values()]);
-  try {
+async function saveSprites(before: ReadonlyMap<string, Img>, now: ReadonlyMap<string, Img> = new Map(spriteImgs)): Promise<boolean> {
+  const was = imagesNow;
+  imagesNow = now;
+  // One at a time, in the order asked for: undo pressed twice must not leave the first one's sheet.
+  const save = saving.then(async () => {
+    const packed = pack(SPRITES, 'game', [...now.values()]);
     await saveSheetToProject(SPRITES, await encodePngInBrowser(packed), packed.atlas);
+  });
+  saving = save.catch(() => {});
+  try {
+    await save;
     return true;
   } catch (error) {
-    spriteImgs.clear();
-    before.forEach((img, name) => spriteImgs.set(name, img));
+    if (imagesNow === now) {
+      spriteImgs.clear();
+      before.forEach((img, name) => spriteImgs.set(name, img));
+      imagesNow = was;
+    }
     toast(L(`The sprites were not saved: ${(error as Error).message}`, `Die Sprites wurden nicht gespeichert: ${(error as Error).message}`));
     return false;
   }
@@ -345,6 +394,7 @@ async function deriveSprites(g: Group): Promise<void> {
     }
   }
   if (made && !(await saveSprites(before))) return;
+  commit();
   spritesMade++;
   toast(L(`Derived ${made} sprites`, `${made} Sprites abgeleitet`));
 }
@@ -367,10 +417,11 @@ async function setSprite(g: Group, on: boolean): Promise<boolean> {
   }
   prefs.sprites = on ? [...new Set([...prefs.sprites, g.id])] : prefs.sprites.filter((id) => id !== g.id);
   savePrefs();
+  commit();
   spritesMade++;
   stripAt = '';
   dirty = sheetDirty = true;
-  mount();
+  page.mount();
   render();
   return true;
 }
@@ -461,6 +512,7 @@ async function bake(): Promise<void> {
   toast(L('Baking the rig…', 'Backe das Rig…'));
   await new Promise(requestAnimationFrame);
   changeRig({ ...rigOf(), baked: bakeRig() });
+  commit();
   toast(L('Rig baked', 'Rig gebacken'));
 }
 let matching = false;
@@ -501,7 +553,7 @@ function setType<K extends keyof BodyType>(k: K, v: BodyType[K]): void {
   change((s) => typeShape(prefs.type, s));
   spritesMade++;
   stripAt = '';
-  mount();
+  page.mount();
   render();
 }
 
@@ -564,7 +616,7 @@ function panel(): Node[] {
       section({ words: L('Generator', 'Erzeugung') }, [
         choice(L('Made from', 'Gemacht aus'), [
           { id: 'mesh', words: L('Mesh', 'Netz') }, { id: 'primitives', words: L('Primitives', 'Grundformen') },
-        ], () => prefs.generator, (id) => { prefs.generator = id as Generator; savePrefs(); mount(); render(); }, 'buttons'),
+        ], () => prefs.generator, (id) => { prefs.generator = id as Generator; savePrefs(); page.mount(); render(); }, 'buttons'),
         h('p', { class: 'note' }, prefs.generator === 'mesh'
           ? L('A skinned low-poly mesh, seen from any angle: turn it with the arrows or drag the figure.', 'Ein gehäutetes Low-Poly-Netz, aus jedem Winkel: drehe es mit den Pfeilen oder ziehe die Figur.')
           : L('Shapes ray-marched in the puppet\'s five drawn views, mirrored for the other three.', 'Formen, in den fünf gezeichneten Ansichten der Puppe abgetastet, für die anderen drei gespiegelt.')),
@@ -625,35 +677,31 @@ function panel(): Node[] {
 
 // ------------------------------------------------------------------ page
 
-const root = document.getElementById('body')!;
 const stage = h('div', { class: 'stage props__stage body__stage' });
 const stageTag = h('span', { class: 'stage__tag' });
 // A step is an eighth of a turn, from the nearest facing: turnFacing's ring goes the other way round from the angle.
 const arrows = turnView(stage, (step) => { prefs.angle = (((Math.round(prefs.angle / 45) - step) * 45) % 360 + 360) % 360; savePrefs(); dirty = true; });
 const side = h('div', { class: 'uside__list' });
-const barSlot = h('div', { style: 'display: contents' });
 let shelf: Library;
 let dirty = true, sheetDirty = true;
 
 const rigSaver = contentSaver([RIG_FILE]);
-function render(): void {
-  const { bar, pops } = topBar({
-    sidebar: true,
-    tool: 'body',
-    title: word('body'),
+/** What the header shows. */
+function bar(): BarParts {
+  return {
     about: [
       L('A workshop for ways of generating the bare body. Here: the body built from 3D primitives (round cones for limbs, ellipsoids for head, nose and ears, rounded boxes for torso, hands and feet, a cone for the thumb), placed on the puppet\'s own joints and shaded in three grey tones.',
         'Eine Werkstatt für Wege, den nackten Körper zu erzeugen. Hier: der Körper aus 3D-Grundformen (runde Kegel für Glieder, Ellipsoide für Kopf, Nase und Ohren, abgerundete Quader für Rumpf, Hände und Füße, ein Kegel als Daumen), auf die Gelenke der Puppe gesetzt und in drei Grautönen schattiert.'),
       L('Or a skinned low-poly mesh made from the same shapes, bent at the joints, seen from any angle round the body.', 'Oder ein gehäutetes Low-Poly-Netz aus denselben Formen, an den Gelenken gebogen, aus jedem Winkel um den Körper.'),
-      L('Grey maps to any colour: every pixel is only a tone. Light comes from above and in front, so mirrored facings stay right. The shapes and settings are kept in this browser. The sprites, the nose\'s place and a baked rig are saved to the project; there is no undo for them here, but the menu goes back to the last commit.',
-        'Grau passt zu jeder Farbe: jedes Pixel ist nur ein Ton. Das Licht kommt von oben und vorn, so stimmen gespiegelte Richtungen. Formen und Einstellungen bleiben in diesem Browser. Die Sprites, der Platz der Nase und ein gebackenes Rig werden im Projekt gespeichert; Rückgängig gibt es dafür hier nicht, aber das Menü setzt auf den letzten Commit zurück.'),
+      L('Grey maps to any colour: every pixel is only a tone. Light comes from above and in front, so mirrored facings stay right. The shapes and settings are kept in this browser. The sprites, the nose\'s place and a baked rig are saved to the project by themselves; undo takes them back.',
+        'Grau passt zu jeder Farbe: jedes Pixel ist nur ein Ton. Das Licht kommt von oben und vorn, so stimmen gespiegelte Richtungen. Formen und Einstellungen bleiben in diesem Browser. Die Sprites, der Platz der Nase und ein gebackenes Rig werden von selbst im Projekt gespeichert; Rückgängig nimmt sie zurück.'),
     ],
     more: [],
-    saver: { ...rigSaver, owns: (name) => rigSaver.owns(name) || name === `images/${SPRITES}`, files: () => [RIG_FILE, `images/${SPRITES}`] },
-    status: h('span', { class: 'bar__status' }),
-    relabel: () => { mount(); render(); },
-  });
-  barSlot.replaceChildren(bar, ...pops);
+  };
+}
+
+function render(): void {
+  page.renderBar();
   shelf.redraw();
   const scroll = side.scrollTop;
   side.replaceChildren(...panel());
@@ -661,9 +709,7 @@ function render(): void {
   dirty = sheetDirty = true;
 }
 
-function mount(): void {
-  document.documentElement.lang = currentLang();
-  document.title = L('Body workshop', 'Körperwerkstatt');
+function layout() {
   const zoom = (by: number) => { prefs.zoom = Math.max(2, Math.min(10, prefs.zoom + by)); savePrefs(); dirty = true; };
   stage.replaceChildren(figure, stageTag, ...arrows, viewTools(
     prefs.generator === 'mesh' && toggle(L('Turn round and round', 'Rundherum drehen'), { icon: 'turnright' }, prefs.spin, (on) => { prefs.spin = on; savePrefs(); }),
@@ -685,15 +731,17 @@ function mount(): void {
   });
   const clips = choice(L('The clip the figure plays', 'Der Clip, den die Figur spielt'), CLIPS.map(([id, c]) => ({ id, words: c.name })),
     () => prefs.clip, (id) => { prefs.clip = id; frame = 0; stripAt = ''; savePrefs(); render(); }, 'list', 80);
-  root.replaceChildren(h('div', { class: 'shell' }, barSlot, workspace({
-    key: 'pixel-body', left: [shelf], right: [side], leftWidth: 220, rightWidth: 360,
+  return {
+    left: [shelf], right: [side], leftWidth: 220, rightWidth: 360,
     centre: [stage, box(h('div', { class: 'body__under' },
       h('div', { class: 'body__row' }, strip),
       h('div', { class: 'body__row' }, clips,
         toggle(L('Play the clip (space)', 'Clip abspielen (Leertaste)'), { icon: 'play' }, prefs.play, (on) => { prefs.play = on; savePrefs(); }),
         timeline)))],
-  })));
+  };
 }
+
+const page = editorPage({ tool: 'body', saver: { ...rigSaver, owns: (name) => rigSaver.owns(name) || name === `images/${SPRITES}`, files: () => [RIG_FILE, `images/${SPRITES}`] }, undo, bar, layout, render });
 
 // A click on the figure (not a drag, which turns it) picks the part under it.
 let downAt: [number, number] | null = null;
@@ -715,12 +763,11 @@ addEventListener('keydown', (e) => {
   else if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); prefs.play = !prefs.play; }
   else return;
   savePrefs();
-  mount();
+  page.mount();
   dirty = true;
 });
 
-mount();
-render();
+page.start();
 let last = 0, before = 0;
 const tick = (ms: number) => {
   const clip = AUTHORED[prefs.clip];
@@ -741,4 +788,3 @@ const tick = (ms: number) => {
   requestAnimationFrame(tick);
 };
 requestAnimationFrame(tick);
-document.body.dataset.ready = '1';

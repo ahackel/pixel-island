@@ -8,11 +8,11 @@ import './style.css';
 import { leaveTo, type Saver } from '../../shared/autosave.ts';
 import { saveSheetToProject } from '../../shared/project.ts';
 import { history } from '../../shared/history.ts';
-import { currentLang } from '../../shared/lang.ts';
+import { L } from '../../shared/lang.ts';
 import { encodePngInBrowser } from '../../shared/png.ts';
 import { label, pixelCanvas } from '../../shared/pixel-ui.ts';
-import { h, nameTag, topBar, word } from '../../shared/shell.ts';
-import { TOOLS, toolHref, type ToolId } from '../../shared/tools.ts';
+import { h, nameTag, topBar } from '../../shared/shell.ts';
+import { toolHref, toolIcon, toolName, type ToolId } from '../../shared/tools.ts';
 import { AUTHORED, poseAt } from '../../engine/core/poses.ts';
 import { RIG_PIECES, rigPieceName } from '../../engine/character/bone-rig.ts';
 import { ACCENT_KEY, BOOT_ANKLE, CLOTHES, PART_KEY, partOf, partSibling, setParts, setSlot, SLEEVE_SHORT } from '../../engine/character/garments.ts';
@@ -36,7 +36,6 @@ import { BODY_WINDOW, BUILDS, SPRITE_H, SPRITE_W, turnFacing, type Facing, type 
 import { BROW_STATES, EYE_COLORS, EYE_STATES, MOODS, NOSES } from '../../engine/character/base.ts';
 
 setEditorColors(EDITOR_COLORS);
-const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
 /** Words in the pixel font, as they are (names keep their case). */
 const words = (s: string) => label(s, C.ink, S, true);
 
@@ -410,7 +409,7 @@ function showSide(): void {
   layersPanel.style.display = on === 'layers' ? '' : 'none';
   figurePanel.style.display = on === 'figure' ? '' : 'none';
 }
-document.title = word('images');
+document.title = toolName('images');
 document.body.append(h('div', { class: 'shell' }, barSlot, workspace({ key: 'pixel-images', left: [sideTabs, list, layersPanel, figurePanel], centre: [view], right: [inspector], leftWidth: 290, rightWidth: 260 })));
 showSide();
 
@@ -420,7 +419,7 @@ function renderBar(): void {
   const sprite = img && spriteOf(img.name);
   name.set(sprite?.base ?? '', L('name', 'Name'));
   const { bar, undo: u, redo: r } = topBar({
-    tool: 'images', title: word('images'), sidebar: true, inspector: true,
+    tool: 'images', sidebar: true, inspector: true,
     about: [
       L('Every image of the game: icons, items, wear, faces and textures, and the pixels the props, walls and parts tools keep. Pick one on the left, paint its frames in the middle, set its colours, points and data on the right.',
         'Jedes Bild des Spiels: Symbole, Dinge, Kleidung, Gesichter und Texturen, und die Pixel der Requisiten-, Wand- und Teile-Werkzeuge. Links eines wählen, in der Mitte seine Bilder malen, rechts Farben, Punkte und Daten setzen.'),
@@ -464,7 +463,7 @@ function renderBar(): void {
     undo: undo.undo,
     redo: undo.redo,
     // The tool that names this sheet's images: back to it (it opens on what it had picked).
-    extra: mine ? pixelButton(L(`Back to ${word(mine)}`, `Zurück zu ${word(mine)}`), { icon: TOOLS.find((t) => t.id === mine)!.icon, words: word(mine), flat: true, lit: true }, () => void leaveTo(toolHref(mine))) : undefined,
+    extra: mine ? pixelButton(L(`Back to ${toolName(mine)}`, `Zurück zu ${toolName(mine)}`), { icon: toolIcon(mine), words: toolName(mine), flat: true, lit: true }, () => void leaveTo(toolHref(mine))) : undefined,
     relabel: render,
   });
   u!.disabled = !undo.canUndo();
@@ -1583,7 +1582,7 @@ function settingsOptions(img: Img): Node[] {
     changed();
   }));
   if (img.from !== 'game') rows.push(h('p', { class: 'opts__tip' }, L('Painting makes the game’s own copy of this engine image.', 'Malen legt eine eigene Kopie dieses Engine-Bildes im Spiel an.')));
-  if (mine) rows.push(h('p', { class: 'opts__tip' }, L(`${word(mine)} names this image and keeps its frames; paint it here.`, `${word(mine)} benennt dieses Bild und bestimmt seine Bilder; hier wird es gemalt.`)));
+  if (mine) rows.push(h('p', { class: 'opts__tip' }, L(`${toolName(mine)} names this image and keeps its frames; paint it here.`, `${toolName(mine)} benennt dieses Bild und bestimmt seine Bilder; hier wird es gemalt.`)));
   const data = Object.entries(img.data).filter(([k]) => k !== 'glow' && k !== 'skirt').map(([k, v]) => typeof v === 'string' || typeof v === 'number'
     ? textField(k, String(v), () => {}, { done: (s) => { own()!.data[k] = typeof v === 'number' && s.trim() !== '' && !isNaN(+s) ? +s : s; changed(); }, width: 80 })
     : field({ words: k }, words(JSON.stringify(v))));

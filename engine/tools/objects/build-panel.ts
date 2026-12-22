@@ -5,7 +5,7 @@ import { choice as pixelChoice, pixelButton, textField } from '../../ui/componen
 import { AXES, KINDS, LOOPS, MAX_HEIGHT, MAX_PARTS, MAX_TILES, newPart, PAINTS, SHAPES, UNIT, type Build, type Part } from '../../engine/objects/object.ts';
 import { PALETTE, TRIPLE_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
 import { h, row, section, segmented, rangeInput } from '../../shared/shell.ts';
-import { currentLang } from '../../shared/lang.ts';
+import { currentLang, L } from '../../shared/lang.ts';
 
 export type BuildTab = 'size' | 'parts' | 'points';
 export interface BuildContext {
@@ -32,7 +32,6 @@ const LABEL: Record<string, [string, string]> = {
   tw: ['Footprint width', 'Grundfläche Breite'], td: ['Footprint depth', 'Grundfläche Tiefe'],
 };
 const de = () => currentLang() === 'de';
-const L = (en: string, german: string) => (de() ? german : en);
 export const label = (key: string) => (LABEL[key] ? LABEL[key][de() ? 1 : 0] : key);
 
 

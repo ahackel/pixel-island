@@ -17,12 +17,12 @@ import { withSunShadow } from '../../engine/world/island.ts';
 import { PALETTE, SKIN_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
 import { editPixels } from '../images/link.ts';
 import { download, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
-import { box, choice, confirmDialog, filterToggles, library, pixelButton, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
-import { h, row, savePicture, section, snapButton, topBar, undoKeys, word, rangeInput } from '../../shared/shell.ts';
-import { currentLang } from '../../shared/lang.ts';
+import { box, choice, confirmDialog, filterToggles, library, pixelButton, turnView, viewTools, type Library } from '../../ui/components.ts';
+import { h, row, savePicture, section, snapButton, word, rangeInput } from '../../shared/shell.ts';
+import { editorPage, type BarParts } from '../../shared/page.ts';
+import { L } from '../../shared/lang.ts';
 import { pictureCache, trimmed } from '../../shared/pixels.ts';
 
-const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
 const SLOT_ICON: Partial<Record<Slot, string>> = { top: 'clothes', hair: 'hair', tool: 'tool' };
 const SLOT_WORDS: Record<Slot, [string, string]> = {
   hair: ['Hair', 'Haare'], beard: ['Beards', 'Bärte'], hat: ['Hats', 'Hüte'], top: ['Tops', 'Oberteile'], bottom: ['Bottoms', 'Hosen'], shoes: ['Shoes', 'Schuhe'], tool: ['Tools', 'Werkzeuge'],
@@ -170,21 +170,17 @@ function layerPanel(): (Node | string)[] {
 
 // ------------------------------------------------------------------ page
 
-const root = document.getElementById('parts')!;
 const stage = h('div', { class: 'stage props__stage' });
 const stageTag = h('span', { class: 'stage__tag' });
 const arrows = turnView(stage, turnFigure);
 const under = h('div', { class: 'props__under' });
 const panel = h('div', { class: 'uside__list' });
-const barSlot = h('div', { style: 'display: contents' });
 let dirty = true;
 
-function renderBar(): void {
+/** What the header shows. */
+function bar(): BarParts {
   const e = entry();
-  const { bar, undo: u, redo: r, pops } = topBar({
-    sidebar: true,
-    tool: 'parts',
-    title: word('parts'),
+  return {
     about: [
       L('The wardrobe\'s parts as the pixels the puppet draws: hair, beards, hats, clothes, shoes and tools. Paint over any of them and see it on a figure from all eight sides, with wear.',
         'Die Teile der Garderobe als die Pixel, die die Puppe zeichnet: Haare, Bärte, Hüte, Kleidung, Schuhe und Werkzeuge. Übermale jedes davon und sieh es an einer Figur von allen acht Seiten, mit Abnutzung.'),
@@ -205,19 +201,12 @@ function renderBar(): void {
         }
       })() },
     ],
-    saver: contentSaver([PARTS_FILE]),
-    status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message),
-    undo: undo.undo,
-    redo: undo.redo,
-    relabel: () => { mount(); render(); },
-  });
-  u!.disabled = !undo.canUndo();
-  r!.disabled = !undo.canRedo();
-  barSlot.replaceChildren(bar, ...pops);
+    message,
+  };
 }
 
 function render(): void {
-  renderBar();
+  page.renderBar();
   const e = entry();
   stageTag.textContent = `${e.label} · ${L(...SLOT_WORDS[e.slot])}`;
   renderLibrary();
@@ -234,23 +223,21 @@ function render(): void {
   dirty = true;
 }
 
-function mount(): void {
-  document.documentElement.lang = currentLang();
-  document.title = L('Parts', 'Teile');
+function layout() {
   stage.replaceChildren(big, stageTag, ...arrows, viewTools(snapButton(() => savePicture(big, entry().label))));
   const slots = () => SLOTS.map((id) => ({ id, icon: SLOT_ICON[id], words: L(...SLOT_WORDS[id]) }));
   shelf = library({
     key: 'pixel-parts', label: word('search'), empty: word('nothing'), items: libraryItems, selected: () => prefs.id, pick,
     filters: () => [filterToggles(slots(), () => prefs.slot, (id) => { prefs.slot = id as typeof prefs.slot; savePrefs(); render(); })],
   });
-  root.replaceChildren(h('div', { class: 'shell' }, barSlot, workspace({
-    key: 'pixel-parts', left: [shelf], centre: [stage, box(under)], right: [panel], leftWidth: 280, rightWidth: 380,
-  })));
+  return {
+    left: [shelf], centre: [stage, box(under)], right: [panel], leftWidth: 280, rightWidth: 380,
+  };
 }
 
-undoKeys(undo.undo, undo.redo);
-mount();
-render();
+const page = editorPage({ tool: 'parts', saver: contentSaver([PARTS_FILE]), undo, bar, layout, render });
+
+page.start();
 const tick = () => {
   if (dirty) {
     dirty = false;
@@ -259,4 +246,3 @@ const tick = () => {
   requestAnimationFrame(tick);
 };
 requestAnimationFrame(tick);
-document.body.dataset.ready = '1';

@@ -3,7 +3,7 @@
 import { drawRows, label, speechBubble } from '../../shared/pixel-ui.ts';
 import { brushGizmo, panelTabs, sidebarButton, bar, box, nameList, choice, filterToggles, colorField, colorPicker, confirmDialog, library, swatchGrid, formDialog, previewFrame, tileGrid, toast, toggle, dialog, field, fields, header, hud, numberField, iconPicture, menu, searchField, sidePanel, turnView, viewTools, workspace, panelPicture, pixelButton, rangeSlider, section, slider, slot, swatch, textField, type Option } from '../../ui/components.ts';
 import { iconRows } from '../../ui/icons.ts';
-import { TOOLS, toolHref } from '../../shared/tools.ts';
+import { toolLinks } from '../../shared/tools.ts';
 import { uiPage } from '../../ui/page.ts';
 import { C, PAINT, S } from '../../ui/theme.ts';
 
@@ -89,7 +89,7 @@ const COMPONENTS: [string, (() => HTMLElement)[]][] = [
   ['status', [() => status.canvas]],
   ['label', [() => label('LABEL', C.paper, S * 2)]],
   ['speech bubble', [() => speechBubble('Hello', { ink: C.ink, paper: C.paper, shadow: C.shadow }, S)]],
-  ['header', [() => header({ tools: TOOLS.map((x) => ({ ...x, href: toolHref(x.id) })), tool: 'ui', about: ['What this page is.'], more: [{ icon: 'download', label: 'Save', on: noop }, { icon: 'trash', label: 'Delete', on: noop, danger: true }], undo: noop, redo: noop, languages: { current: 'en', ids: ['en', 'de'], pick: noop } }).bar]],
+  ['header', [() => header({ tools: toolLinks(), tool: 'ui', about: ['What this page is.'], more: [{ icon: 'download', label: 'Save', on: noop }, { icon: 'trash', label: 'Delete', on: noop, danger: true }], undo: noop, redo: noop, languages: { current: 'en', ids: ['en', 'de'], pick: noop } }).bar]],
   ['dialog', [() => dialog('Hello there, this is a dialog.', portrait, 90)]],
 ];
 

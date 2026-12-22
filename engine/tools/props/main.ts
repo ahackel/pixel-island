@@ -19,14 +19,13 @@ import {
 import { buildPanel, type BuildTab } from '../objects/build-panel.ts';
 import { editPixels } from '../images/link.ts';
 import { download, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
-import { choice, filterToggles, library, pixelButton, toggle, turnView, viewTools, type Library, type Option as Pick, confirmDialog, workspace } from '../../ui/components.ts';
-import { checkbox, h, nameTag, row, savePicture, section, segmented, snapButton, tabs, topBar, undoKeys, word, type IconName, rangeInput } from '../../shared/shell.ts';
-import { currentLang } from '../../shared/lang.ts';
+import { choice, filterToggles, library, pixelButton, toggle, turnView, viewTools, type Library, type Option as Pick, confirmDialog } from '../../ui/components.ts';
+import { checkbox, h, nameTag, row, savePicture, section, segmented, snapButton, tabs, word, type IconName, rangeInput } from '../../shared/shell.ts';
+import { editorPage, type BarParts } from '../../shared/page.ts';
+import { L } from '../../shared/lang.ts';
 import { fitWhole, pictureCache, trimmed } from '../../shared/pixels.ts';
 import { castShadow } from '../../engine/world/island.ts';
 import { SHADOW } from '../../engine/core/palette.ts';
-
-const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
 
 // ------------------------------------------------------------------ words
 
@@ -358,9 +357,9 @@ function shapePanel(k: PropKind): (Node | string)[] {
     };
     area.addEventListener('input', apply);
     // Typing is one step, once the field is left.
-    area.addEventListener('change', () => { undo.commit(); syncUndo(); renderLibrary(); });
+    area.addEventListener('change', () => { undo.commit(); page.syncUndo(); renderLibrary(); });
     return [section(L('Recipe', 'Rezept'), area, note,
-      builtin ? pixelButton(L('Back to the original', 'Zurück zum Original'), { icon: 'reset' }, () => { area.value = pretty(original); apply(); undo.commit(); syncUndo(); }) : '',
+      builtin ? pixelButton(L('Back to the original', 'Zurück zum Original'), { icon: 'reset' }, () => { area.value = pretty(original); apply(); undo.commit(); page.syncUndo(); }) : '',
       h('p', { class: 'note' }, L('The flora recipe this plant grows from (docs/specs/spec-plant.md). Edits show at once.', 'Das Flora-Rezept, aus dem diese Pflanze wächst (docs/specs/spec-plant.md). Änderungen zeigen sich sofort.')))];
   }
   if (k.source === 'built' && k.build) {
@@ -398,12 +397,10 @@ function shapePanel(k: PropKind): (Node | string)[] {
 
 // ------------------------------------------------------------------ page
 
-const root = document.getElementById('props')!;
 const stage = h('div', { class: 'stage props__stage' });
 const stageTag = h('span', { class: 'stage__tag' });
 const tabSlot = h('div');
 const panel = h('div', { class: 'uside__list', role: 'tabpanel' });
-const barSlot = h('div', { style: 'display: contents' });
 const views = viewTools();
 // Arrows at its sides and a drag on it turn the prop an eighth at a time.
 const arrows = turnView(stage, (step) => { prefs.dir = (prefs.dir + step + 8) % 8; savePrefs(); render(); });
@@ -429,13 +426,10 @@ async function importFile(): Promise<void> {
   }
 }
 
-let syncUndo = () => {};
-function renderBar(): void {
+/** What the header shows. */
+function bar(): BarParts {
   const k = kind();
-  const { bar, undo: u, redo: r, pops } = topBar({
-    sidebar: true,
-    tool: 'props',
-    title: word('props'),
+  return {
     name: name.el,
     about: [
       L('Everything that stands in the world, in one library: plants grown by rule, objects built from parts, decorations, and props painted in the project. Search by name, tag, source or feature.',
@@ -461,24 +455,14 @@ function renderBar(): void {
           pickKind(propKinds()[0].id);
         } },
     ],
-    saver: contentSaver(FILES),
-    status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message),
-    undo: undo.undo,
-    redo: undo.redo,
-    relabel: () => { mount(); render(); },
-  });
-  syncUndo = () => {
-    u!.disabled = !undo.canUndo();
-    r!.disabled = !undo.canRedo();
+    message,
   };
-  syncUndo();
-  barSlot.replaceChildren(bar, ...pops);
 }
 
 function render(): void {
   const k = kind();
   stage.style.setProperty('--ground', prefs.ground);
-  renderBar();
+  page.renderBar();
   name.set(k.name, L('Prop', 'Requisite'));
   stageTag.textContent = `${DIR_NAMES[prefs.dir]} · ${viewWord()} · ${sourceWord(k.source)}${k.locked ? ` · ${L('frozen', 'eingefroren')}` : ''}`;
   renderLibrary();
@@ -499,20 +483,18 @@ function render(): void {
   stageDirty = true;
 }
 
-function mount(): void {
-  document.documentElement.lang = currentLang();
-  document.title = L('Props', 'Requisiten');
+function layout() {
   stage.replaceChildren(hero, stageTag, ...arrows, views);
   shelf = library({ key: 'pixel-props', label: word('search'), empty: word('nothing'), items: libraryItems, selected: () => prefs.id, pick: pickKind, filters: () => [chips()] });
-  root.replaceChildren(h('div', { class: 'shell' }, barSlot, workspace({
-    key: 'pixel-props', left: [shelf], centre: [stage], right: [tabSlot, panel], leftWidth: 280, rightWidth: 380,
-  })));
+  return {
+    left: [shelf], centre: [stage], right: [tabSlot, panel], leftWidth: 280, rightWidth: 380,
+  };
 }
 
-undoKeys(undo.undo, undo.redo);
+const page = editorPage({ tool: 'props', saver: contentSaver(FILES), undo, bar, layout, render });
 
-mount();
-render();
+
+page.start();
 
 let lastFrame = -1;
 const tick = (ms: number) => {
@@ -526,4 +508,3 @@ const tick = (ms: number) => {
   requestAnimationFrame(tick);
 };
 requestAnimationFrame(tick);
-document.body.dataset.ready = '1';

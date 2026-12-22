@@ -1,7 +1,7 @@
 // The object editor: pick a thing, then change its size, parts and colours, see it in all four
 // camera turns, and keep a named list in the project (src/content/objects.json). Points for the game sit behind Expert tools.
 // Built on the shared editor shell, like the wardrobe.
-import { choice, tileGrid, confirmDialog, library, toggle as pixelToggle, turnView, viewTools, workspace, type Library } from '../../ui/components.ts';
+import { choice, tileGrid, confirmDialog, library, toggle as pixelToggle, turnView, viewTools, type Library } from '../../ui/components.ts';
 import { contentHistory, contentSaver, writeContent } from '../../engine/core/content.ts';
 import {
   cleanBuild, DEFAULT_BUILD, drawObject, framesOf, heightOf, LOOP_RATE, ObjectSprite, OBJECT_H, OBJECT_ORIGIN, OBJECT_STORE, OBJECT_W, propFile, readPropFile, savedProps, type ObjectFrame, type Build, type Turn,
@@ -11,13 +11,12 @@ import { buildPanel, type BuildContext } from './build-panel.ts';
 import { download, newId, pickFile, readLocal, writeLocal } from '../../shared/files.ts';
 import { TRIPLE_KEYS, type PaletteKey } from '../../engine/core/palette.ts';
 import {
-  cheer, h, NAMES, nameTag, pick, pickStart, savePicture, section, shuffled, snapButton, tabs, tabTools, topBar, undoKeys, word,
+  cheer, h, NAMES, nameTag, pick, pickStart, savePicture, section, shuffled, snapButton, tabs, tabTools, word,
   type IconName } from '../../shared/shell.ts';
-import { currentLang } from '../../shared/lang.ts';
+import { editorPage, type BarParts } from '../../shared/page.ts';
+import { L } from '../../shared/lang.ts';
 import { fitWhole, paintSprite, pictureCache, trimmed, type Rect } from '../../shared/pixels.ts';
 import { withSunShadow } from '../../engine/world/island.ts';
-
-const L = (en: string, german: string) => (currentLang() === 'de' ? german : en);
 
 // ------------------------------------------------------------------ state
 
@@ -207,7 +206,6 @@ function panelFor(id: TabId): HTMLElement[] {
 
 // ------------------------------------------------------------------ page
 
-const root = document.getElementById('objects')!;
 const stage = h('div', { class: 'stage' });
 const hero = h('canvas', { class: 'stage__sprite', style: 'cursor: crosshair' });
 const stageTag = h('span', { class: 'stage__tag' });
@@ -215,7 +213,6 @@ const views = viewTools();
 const tabSlot = h('div');
 const panel = h('div', { class: 'uside__list', role: 'tabpanel' });
 panel.addEventListener('click', (e) => (e.target as Element).closest('.utile, .ubar, .uslider') && cheer(stage));
-const barSlot = h('div', { style: 'display: contents' });
 const name = nameTag();
 name.onRename(renameThing);
 const TURN_NAMES = ['0°', '90°', '180°', '270°'];
@@ -258,13 +255,11 @@ function pickThing(id: string): void {
   if (chosen) load(chosen.prop, chosen.id);
 }
 
-function renderBar(): void {
+/** What the header shows. */
+function bar(): BarParts {
   const saved = current();
   const fileName = saved?.name ?? L('Object', 'Objekt');
-  const { bar, undo: undoButton, redo: redoButton, pops } = topBar({
-    sidebar: true,
-    tool: 'objects',
-    title: word('objects'),
+  return {
     name: name.el,
     about: [
       L('Build furniture, devices and cars from boxes, cylinders and balls on a tile footprint. Rules draw them in the island look, in all four camera turns. Made for Animal Hospital.',
@@ -295,25 +290,14 @@ function renderBar(): void {
       } },
       { label: L('Delete', 'Löschen'), icon: 'trash', run: remove, danger: true, disabled: !saved },
     ],
-    saver: contentSaver([ROSTER_KEY]),
-    status: h('span', { class: 'bar__status', 'aria-live': 'polite' }, message),
-    undo: undo.undo,
-    redo: undo.redo,
+    message,
     shuffle: () => shuffle(),
-    relabel: () => {
-      mount();
-      render();
-      shownVersion = -1;
-    },
-  });
-  undoButton!.disabled = !undo.canUndo();
-  redoButton!.disabled = !undo.canRedo();
-  barSlot.replaceChildren(bar, ...pops);
+  };
 }
 
 function render(): void {
   stage.style.setProperty('--ground', ground);
-  renderBar();
+  page.renderBar();
   shelf?.redraw();
   setTurn(turn);
   name.set(current()?.name ?? '', DRAFT());
@@ -334,18 +318,19 @@ function render(): void {
   shown = '';
 }
 
-/** Builds the page. Called again when the language changes, since every label is rebuilt. */
-function mount(): void {
-  document.documentElement.lang = currentLang();
-  document.title = L('Object Editor', 'Objekt-Editor');
-  stage.replaceChildren(hero, stageTag, ...arrows, views);
-  shelf = library({ key: 'pixel-objects', label: word('search'), empty: word('nothing'), items: shelfItems, selected: () => currentId ?? '', pick: pickThing });
-  root.replaceChildren(h('div', { class: 'shell' }, barSlot, workspace({ key: 'pixel-objects', left: [shelf], centre: [stage], right: [tabSlot, panel], leftWidth: 240, rightWidth: 460 })));
-}
-
 // What the preview shows now; render() clears `shown` so marks follow the panel.
 let shownVersion = -1;
 let shown = '';
+/** Builds the panels. */
+function layout() {
+  shownVersion = -1;
+  stage.replaceChildren(hero, stageTag, ...arrows, views);
+  shelf = library({ key: 'pixel-objects', label: word('search'), empty: word('nothing'), items: shelfItems, selected: () => currentId ?? '', pick: pickThing });
+  return { left: [shelf], centre: [stage], right: [tabSlot, panel], leftWidth: 240, rightWidth: 460 };
+}
+
+const page = editorPage({ tool: 'objects', saver: contentSaver([ROSTER_KEY]), undo, bar, layout, render });
+
 let ticks = 0;
 let frameNow = 0;
 
@@ -361,11 +346,9 @@ hero.addEventListener('click', (event) => {
   render();
 });
 
-undoKeys(undo.undo, undo.redo);
 
-mount();
 crop = cropFor(prop);
-render();
+page.start();
 
 const frames = new Map<string, ObjectFrame>();
 const frameOf = (at: Turn, frame: number) => {
@@ -405,4 +388,3 @@ const tick = (ms: number) => {
   requestAnimationFrame(tick);
 };
 requestAnimationFrame(tick);
-document.body.dataset.ready = '1';

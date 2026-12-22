@@ -5,16 +5,15 @@ import '../props/style.css';
 import './style.css';
 import { contentHistory, contentSaver, readContent } from '../../engine/core/content.ts';
 import { readLocal, writeLocal } from '../../shared/files.ts';
-import { currentLang } from '../../shared/lang.ts';
-import { h, nameTag, savePicture, snapButton, topBar, undoKeys, word } from '../../shared/shell.ts';
-import { choice, colorField, confirmDialog, field, fields, library, numberField, pixelButton, section, toggle, viewTools, workspace, type Library, type Option } from '../../ui/components.ts';
+import { L } from '../../shared/lang.ts';
+import { h, nameTag, savePicture, snapButton, word } from '../../shared/shell.ts';
+import { editorPage, type BarParts } from '../../shared/page.ts';
+import { choice, colorField, confirmDialog, field, fields, library, numberField, pixelButton, section, toggle, viewTools, type Library, type Option } from '../../ui/components.ts';
 import { FIRE_KEYS, PALETTE, PALETTE_KEYS, type PaletteKey, type Tone } from '../../engine/core/palette.ts';
 import {
   BUILT_IN, cleanSystem, deleteSystem, isBuiltIn, ParticlePreview, particleSystem, particleSystems, PARTICLE_STORE, reloadSystems, saveSystem,
   type Paint, type ParticleSystem, type PreviewOn,
 } from '../../engine/world/particles.ts';
-
-const L = (en: string, de: string) => (currentLang() === 'de' ? de : en);
 
 // ------------------------------------------------------------------ state
 
@@ -37,7 +36,7 @@ function change(edit: (s: ParticleSystem) => void, keepPanel = false): void {
   edit(next);
   saveSystem(cleanSystem(next)!);
   undo.commit();
-  if (keepPanel) renderBar(); else render();
+  if (keepPanel) page.renderBar(); else render();
 }
 function pick(id: string): void {
   prefs.id = id;
@@ -146,12 +145,10 @@ function panel(): Node[] {
 
 // ------------------------------------------------------------------ page
 
-const root = document.getElementById('particles')!;
 const stage = h('div', { class: 'stage props__stage particles__stage' });
 const stageTag = h('span', { class: 'stage__tag' });
 let shelf: Library;
 const side = h('div', { class: 'uside__list' });
-const barSlot = h('div', { style: 'display: contents' });
 const views = viewTools();
 const name = nameTag();
 name.onRename((n) => { if (n.trim()) change((s) => (s.name = n.trim())); });
@@ -162,14 +159,13 @@ const ON: Option[] = [
   { id: 'none', icon: 'close', words: L('On nothing', 'Auf nichts') },
 ];
 
-function renderBar(): void {
+/** What the header shows. */
+function bar(): BarParts {
   const s = current();
   const builtIn = isBuiltIn(s.id);
   const kept = (readContent<{ id?: string }[]>(PARTICLE_STORE, []) ?? []).some((o) => o?.id === s.id);
-  const { bar, undo: u, redo: r, pops } = topBar({
-    sidebar: true,
-    tool: 'particles',
-    title: word('particles'),
+  stageTag.textContent = `${s.id} · ${s.rate}/s${s.halo ? ` · ${L('halo', 'Schein')} ${s.halo.r} px` : ''}`;
+  return {
     name: name.el,
     about: [
       L('Particle systems for assets: the sparks a fire throws and the glow halo round it, a lantern\'s light. An asset attaches one at a point of its picture by its id (a thing\'s `fx`, a tool item\'s `fx`).',
@@ -190,21 +186,12 @@ function renderBar(): void {
         },
       },
     ],
-    saver: contentSaver([PARTICLE_STORE]),
-    status: h('span', { class: 'bar__status', 'aria-live': 'polite' }),
-    undo: undo.undo,
-    redo: undo.redo,
-    relabel: () => { mount(); render(); },
-  });
-  u!.disabled = !undo.canUndo();
-  r!.disabled = !undo.canRedo();
-  barSlot.replaceChildren(bar, ...pops);
-  stageTag.textContent = `${s.id} · ${s.rate}/s${s.halo ? ` · ${L('halo', 'Schein')} ${s.halo.r} px` : ''}`;
+  };
 }
 
 function render(): void {
   const s = current();
-  renderBar();
+  page.renderBar();
   name.set(s.name, L('Particles', 'Partikel'));
   shelf.redraw();
   const zoom = (by: number) => { prefs.zoom = Math.max(2, Math.min(8, prefs.zoom + by)); savePrefs(); };
@@ -220,26 +207,23 @@ function render(): void {
   side.scrollTop = scroll;
 }
 
-function mount(): void {
-  document.documentElement.lang = currentLang();
-  document.title = L('Particles', 'Partikel');
+function layout() {
   stage.replaceChildren(canvas, stageTag, views);
   shelf = library({
     key: 'pixel-particles', label: word('search'), empty: word('nothing'),
     items: () => particleSystems().map((p) => ({ id: p.id, icon: p.halo && !p.rate ? 'sun' : 'sparks', words: p.name, find: isBuiltIn(p.id) ? 'engine' : '' })),
     selected: () => prefs.id, pick,
   });
-  root.replaceChildren(h('div', { class: 'shell' }, barSlot, workspace({
-    key: 'pixel-particles', left: [shelf], centre: [stage], right: [side], leftWidth: 240, rightWidth: 560,
-  })));
+  return {
+    left: [shelf], centre: [stage], right: [side], leftWidth: 240, rightWidth: 560,
+  };
 }
 
-undoKeys(undo.undo, undo.redo);
-mount();
-render();
+const page = editorPage({ tool: 'particles', saver: contentSaver([PARTICLE_STORE]), undo, bar, layout, render });
+
+page.start();
 const tick = (ms: number) => {
   draw(ms);
   requestAnimationFrame(tick);
 };
 requestAnimationFrame(tick);
-document.body.dataset.ready = '1';
