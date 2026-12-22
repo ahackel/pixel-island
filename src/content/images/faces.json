@@ -1,1085 +1,142 @@
 {
  "frames": {
-  "brows-thick-0 0": {
-   "frame": {
-    "x": 126,
-    "y": 9,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "brows-thick-0 1": {
-   "frame": {
-    "x": 135,
-    "y": 9,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "brows-thick-0 2": {
-   "frame": {
-    "x": 144,
-    "y": 9,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "brows-thick-0 3": {
-   "frame": {
-    "x": 153,
-    "y": 9,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "brows-thick-4 0": {
-   "frame": {
-    "x": 162,
-    "y": 9,
-    "w": 11,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "brows-thick-4 1": {
-   "frame": {
-    "x": 173,
-    "y": 9,
-    "w": 11,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "brows-thick-4 2": {
-   "frame": {
-    "x": 184,
-    "y": 9,
-    "w": 11,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "brows-thick-4 3": {
-   "frame": {
-    "x": 195,
-    "y": 9,
-    "w": 11,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "brows-thick-7 0": {
-   "frame": {
-    "x": 206,
-    "y": 9,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "brows-thick-7 1": {
-   "frame": {
-    "x": 210,
-    "y": 9,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "brows-thick-7 2": {
-   "frame": {
-    "x": 214,
-    "y": 9,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "brows-thick-7 3": {
-   "frame": {
-    "x": 218,
-    "y": 9,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-round-0 0": {
-   "frame": {
-    "x": 0,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-round-0 1": {
-   "frame": {
-    "x": 9,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-round-0 2": {
-   "frame": {
-    "x": 18,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-round-0 3": {
-   "frame": {
-    "x": 27,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-round-0 4": {
-   "frame": {
-    "x": 36,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-round-0 5": {
-   "frame": {
-    "x": 45,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-round-0 6": {
-   "frame": {
-    "x": 54,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-round-0 7": {
-   "frame": {
-    "x": 63,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-round-0 8": {
-   "frame": {
-    "x": 72,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-round-0 9": {
-   "frame": {
-    "x": 81,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-0 0": {
-   "frame": {
-    "x": 90,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-0 1": {
-   "frame": {
-    "x": 99,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-0 2": {
-   "frame": {
-    "x": 108,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-0 3": {
-   "frame": {
-    "x": 117,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-0 4": {
-   "frame": {
-    "x": 126,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-0 5": {
-   "frame": {
-    "x": 135,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-0 6": {
-   "frame": {
-    "x": 144,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-0 7": {
-   "frame": {
-    "x": 153,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-0 8": {
-   "frame": {
-    "x": 162,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-0 9": {
-   "frame": {
-    "x": 171,
-    "y": 18,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-4 0": {
-   "frame": {
-    "x": 0,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-4 1": {
-   "frame": {
-    "x": 9,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-4 2": {
-   "frame": {
-    "x": 18,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-4 3": {
-   "frame": {
-    "x": 27,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-4 4": {
-   "frame": {
-    "x": 36,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-4 5": {
-   "frame": {
-    "x": 45,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-4 6": {
-   "frame": {
-    "x": 54,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-4 7": {
-   "frame": {
-    "x": 63,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-4 8": {
-   "frame": {
-    "x": 72,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-4 9": {
-   "frame": {
-    "x": 81,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-7 0": {
-   "frame": {
-    "x": 90,
-    "y": 22,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-7 1": {
-   "frame": {
-    "x": 94,
-    "y": 22,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-7 2": {
-   "frame": {
-    "x": 98,
-    "y": 22,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-7 3": {
-   "frame": {
-    "x": 102,
-    "y": 22,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-7 4": {
-   "frame": {
-    "x": 106,
-    "y": 22,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-7 5": {
-   "frame": {
-    "x": 110,
-    "y": 22,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-7 6": {
-   "frame": {
-    "x": 114,
-    "y": 22,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-7 7": {
-   "frame": {
-    "x": 118,
-    "y": 22,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-7 8": {
-   "frame": {
-    "x": 122,
-    "y": 22,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-sleepy-7 9": {
-   "frame": {
-    "x": 126,
-    "y": 22,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-0 0": {
-   "frame": {
-    "x": 130,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-0 1": {
-   "frame": {
-    "x": 139,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-0 2": {
-   "frame": {
-    "x": 148,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-0 3": {
-   "frame": {
-    "x": 157,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-0 4": {
-   "frame": {
-    "x": 166,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-0 5": {
-   "frame": {
-    "x": 175,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-0 6": {
-   "frame": {
-    "x": 184,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-0 7": {
-   "frame": {
-    "x": 193,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-0 8": {
-   "frame": {
-    "x": 202,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-0 9": {
-   "frame": {
-    "x": 211,
-    "y": 22,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-4 0": {
-   "frame": {
-    "x": 0,
-    "y": 26,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-4 1": {
-   "frame": {
-    "x": 9,
-    "y": 26,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-4 2": {
-   "frame": {
-    "x": 18,
-    "y": 26,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-4 3": {
-   "frame": {
-    "x": 27,
-    "y": 26,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-4 4": {
-   "frame": {
-    "x": 36,
-    "y": 26,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-4 5": {
-   "frame": {
-    "x": 45,
-    "y": 26,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-4 6": {
-   "frame": {
-    "x": 54,
-    "y": 26,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-4 7": {
-   "frame": {
-    "x": 63,
-    "y": 26,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-4 8": {
-   "frame": {
-    "x": 72,
-    "y": 26,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-4 9": {
-   "frame": {
-    "x": 81,
-    "y": 26,
-    "w": 9,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-7 0": {
-   "frame": {
-    "x": 90,
-    "y": 26,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-7 1": {
-   "frame": {
-    "x": 94,
-    "y": 26,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-7 2": {
-   "frame": {
-    "x": 98,
-    "y": 26,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-7 3": {
-   "frame": {
-    "x": 102,
-    "y": 26,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-7 4": {
-   "frame": {
-    "x": 106,
-    "y": 26,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-7 5": {
-   "frame": {
-    "x": 110,
-    "y": 26,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-7 6": {
-   "frame": {
-    "x": 114,
-    "y": 26,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-7 7": {
-   "frame": {
-    "x": 118,
-    "y": 26,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-7 8": {
-   "frame": {
-    "x": 122,
-    "y": 26,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "eyes-small-7 9": {
-   "frame": {
-    "x": 126,
-    "y": 26,
-    "w": 4,
-    "h": 4
-   },
-   "duration": 100
-  },
-  "glasses-big-0 0": {
-   "frame": {
-    "x": 0,
-    "y": 0,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-big-4 0": {
-   "frame": {
-    "x": 21,
-    "y": 0,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-big-7 0": {
-   "frame": {
-    "x": 42,
-    "y": 0,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-classic-0 0": {
-   "frame": {
-    "x": 63,
-    "y": 0,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-classic-4 0": {
-   "frame": {
-    "x": 84,
-    "y": 0,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-classic-7 0": {
-   "frame": {
-    "x": 105,
-    "y": 0,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-frameless-0 0": {
-   "frame": {
-    "x": 126,
-    "y": 0,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-frameless-4 0": {
-   "frame": {
-    "x": 147,
-    "y": 0,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-frameless-7 0": {
-   "frame": {
-    "x": 168,
-    "y": 0,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-sunglasses-0 0": {
-   "frame": {
-    "x": 189,
-    "y": 0,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-sunglasses-4 0": {
-   "frame": {
-    "x": 210,
-    "y": 0,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-sunglasses-7 0": {
-   "frame": {
-    "x": 231,
-    "y": 0,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-sunglasses-big-0 0": {
-   "frame": {
-    "x": 0,
-    "y": 9,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-sunglasses-big-4 0": {
-   "frame": {
-    "x": 21,
-    "y": 9,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-sunglasses-big-7 0": {
-   "frame": {
-    "x": 42,
-    "y": 9,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-sunglasses-biker-0 0": {
-   "frame": {
-    "x": 63,
-    "y": 9,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-sunglasses-biker-4 0": {
-   "frame": {
-    "x": 84,
-    "y": 9,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  },
-  "glasses-sunglasses-biker-7 0": {
-   "frame": {
-    "x": 105,
-    "y": 9,
-    "w": 21,
-    "h": 9
-   },
-   "duration": 100
-  }
+  "brows-thick-0 0": { "frame": { "x": 126, "y": 9, "w": 9, "h": 4 }, "duration": 100 },
+  "brows-thick-0 1": { "frame": { "x": 135, "y": 9, "w": 9, "h": 4 }, "duration": 100 },
+  "brows-thick-0 2": { "frame": { "x": 144, "y": 9, "w": 9, "h": 4 }, "duration": 100 },
+  "brows-thick-0 3": { "frame": { "x": 153, "y": 9, "w": 9, "h": 4 }, "duration": 100 },
+  "brows-thick-4 0": { "frame": { "x": 162, "y": 9, "w": 11, "h": 4 }, "duration": 100 },
+  "brows-thick-4 1": { "frame": { "x": 173, "y": 9, "w": 11, "h": 4 }, "duration": 100 },
+  "brows-thick-4 2": { "frame": { "x": 184, "y": 9, "w": 11, "h": 4 }, "duration": 100 },
+  "brows-thick-4 3": { "frame": { "x": 195, "y": 9, "w": 11, "h": 4 }, "duration": 100 },
+  "brows-thick-7 0": { "frame": { "x": 206, "y": 9, "w": 4, "h": 4 }, "duration": 100 },
+  "brows-thick-7 1": { "frame": { "x": 210, "y": 9, "w": 4, "h": 4 }, "duration": 100 },
+  "brows-thick-7 2": { "frame": { "x": 214, "y": 9, "w": 4, "h": 4 }, "duration": 100 },
+  "brows-thick-7 3": { "frame": { "x": 218, "y": 9, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-round-0 0": { "frame": { "x": 0, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-round-0 1": { "frame": { "x": 9, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-round-0 2": { "frame": { "x": 18, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-round-0 3": { "frame": { "x": 27, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-round-0 4": { "frame": { "x": 36, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-round-0 5": { "frame": { "x": 45, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-round-0 6": { "frame": { "x": 54, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-round-0 7": { "frame": { "x": 63, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-round-0 8": { "frame": { "x": 72, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-round-0 9": { "frame": { "x": 81, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-0 0": { "frame": { "x": 90, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-0 1": { "frame": { "x": 99, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-0 2": { "frame": { "x": 108, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-0 3": { "frame": { "x": 117, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-0 4": { "frame": { "x": 126, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-0 5": { "frame": { "x": 135, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-0 6": { "frame": { "x": 144, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-0 7": { "frame": { "x": 153, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-0 8": { "frame": { "x": 162, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-0 9": { "frame": { "x": 171, "y": 18, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-4 0": { "frame": { "x": 0, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-4 1": { "frame": { "x": 9, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-4 2": { "frame": { "x": 18, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-4 3": { "frame": { "x": 27, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-4 4": { "frame": { "x": 36, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-4 5": { "frame": { "x": 45, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-4 6": { "frame": { "x": 54, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-4 7": { "frame": { "x": 63, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-4 8": { "frame": { "x": 72, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-4 9": { "frame": { "x": 81, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-7 0": { "frame": { "x": 90, "y": 22, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-7 1": { "frame": { "x": 94, "y": 22, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-7 2": { "frame": { "x": 98, "y": 22, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-7 3": { "frame": { "x": 102, "y": 22, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-7 4": { "frame": { "x": 106, "y": 22, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-7 5": { "frame": { "x": 110, "y": 22, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-7 6": { "frame": { "x": 114, "y": 22, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-7 7": { "frame": { "x": 118, "y": 22, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-7 8": { "frame": { "x": 122, "y": 22, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-sleepy-7 9": { "frame": { "x": 126, "y": 22, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-small-0 0": { "frame": { "x": 130, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-0 1": { "frame": { "x": 139, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-0 2": { "frame": { "x": 148, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-0 3": { "frame": { "x": 157, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-0 4": { "frame": { "x": 166, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-0 5": { "frame": { "x": 175, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-0 6": { "frame": { "x": 184, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-0 7": { "frame": { "x": 193, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-0 8": { "frame": { "x": 202, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-0 9": { "frame": { "x": 211, "y": 22, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-4 0": { "frame": { "x": 0, "y": 26, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-4 1": { "frame": { "x": 9, "y": 26, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-4 2": { "frame": { "x": 18, "y": 26, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-4 3": { "frame": { "x": 27, "y": 26, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-4 4": { "frame": { "x": 36, "y": 26, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-4 5": { "frame": { "x": 45, "y": 26, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-4 6": { "frame": { "x": 54, "y": 26, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-4 7": { "frame": { "x": 63, "y": 26, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-4 8": { "frame": { "x": 72, "y": 26, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-4 9": { "frame": { "x": 81, "y": 26, "w": 9, "h": 4 }, "duration": 100 },
+  "eyes-small-7 0": { "frame": { "x": 90, "y": 26, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-small-7 1": { "frame": { "x": 94, "y": 26, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-small-7 2": { "frame": { "x": 98, "y": 26, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-small-7 3": { "frame": { "x": 102, "y": 26, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-small-7 4": { "frame": { "x": 106, "y": 26, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-small-7 5": { "frame": { "x": 110, "y": 26, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-small-7 6": { "frame": { "x": 114, "y": 26, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-small-7 7": { "frame": { "x": 118, "y": 26, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-small-7 8": { "frame": { "x": 122, "y": 26, "w": 4, "h": 4 }, "duration": 100 },
+  "eyes-small-7 9": { "frame": { "x": 126, "y": 26, "w": 4, "h": 4 }, "duration": 100 },
+  "glasses-big-0 0": { "frame": { "x": 0, "y": 0, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-big-4 0": { "frame": { "x": 21, "y": 0, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-big-7 0": { "frame": { "x": 42, "y": 0, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-classic-0 0": { "frame": { "x": 63, "y": 0, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-classic-4 0": { "frame": { "x": 84, "y": 0, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-classic-7 0": { "frame": { "x": 105, "y": 0, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-frameless-0 0": { "frame": { "x": 126, "y": 0, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-frameless-4 0": { "frame": { "x": 147, "y": 0, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-frameless-7 0": { "frame": { "x": 168, "y": 0, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-sunglasses-0 0": { "frame": { "x": 189, "y": 0, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-sunglasses-4 0": { "frame": { "x": 210, "y": 0, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-sunglasses-7 0": { "frame": { "x": 231, "y": 0, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-sunglasses-big-0 0": { "frame": { "x": 0, "y": 9, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-sunglasses-big-4 0": { "frame": { "x": 21, "y": 9, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-sunglasses-big-7 0": { "frame": { "x": 42, "y": 9, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-sunglasses-biker-0 0": { "frame": { "x": 63, "y": 9, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-sunglasses-biker-4 0": { "frame": { "x": 84, "y": 9, "w": 21, "h": 9 }, "duration": 100 },
+  "glasses-sunglasses-biker-7 0": { "frame": { "x": 105, "y": 9, "w": 21, "h": 9 }, "duration": 100 }
  },
  "meta": {
   "app": "pixel-engine images",
   "version": "1",
   "image": "faces.png",
   "format": "I8",
-  "size": {
-   "w": 252,
-   "h": 30
-  },
+  "size": { "w": 252, "h": 30 },
   "palette": "game",
   "frameTags": [
-   {
-    "name": "brows-thick-0",
-    "from": 0,
-    "to": 3,
-    "direction": "forward"
-   },
-   {
-    "name": "brows-thick-4",
-    "from": 4,
-    "to": 7,
-    "direction": "forward"
-   },
-   {
-    "name": "brows-thick-7",
-    "from": 8,
-    "to": 11,
-    "direction": "forward"
-   },
-   {
-    "name": "eyes-round-0",
-    "from": 12,
-    "to": 21,
-    "direction": "forward"
-   },
-   {
-    "name": "eyes-sleepy-0",
-    "from": 22,
-    "to": 31,
-    "direction": "forward"
-   },
-   {
-    "name": "eyes-sleepy-4",
-    "from": 32,
-    "to": 41,
-    "direction": "forward"
-   },
-   {
-    "name": "eyes-sleepy-7",
-    "from": 42,
-    "to": 51,
-    "direction": "forward"
-   },
-   {
-    "name": "eyes-small-0",
-    "from": 52,
-    "to": 61,
-    "direction": "forward"
-   },
-   {
-    "name": "eyes-small-4",
-    "from": 62,
-    "to": 71,
-    "direction": "forward"
-   },
-   {
-    "name": "eyes-small-7",
-    "from": 72,
-    "to": 81,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-big-0",
-    "from": 82,
-    "to": 82,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-big-4",
-    "from": 83,
-    "to": 83,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-big-7",
-    "from": 84,
-    "to": 84,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-classic-0",
-    "from": 85,
-    "to": 85,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-classic-4",
-    "from": 86,
-    "to": 86,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-classic-7",
-    "from": 87,
-    "to": 87,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-frameless-0",
-    "from": 88,
-    "to": 88,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-frameless-4",
-    "from": 89,
-    "to": 89,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-frameless-7",
-    "from": 90,
-    "to": 90,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-sunglasses-0",
-    "from": 91,
-    "to": 91,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-sunglasses-4",
-    "from": 92,
-    "to": 92,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-sunglasses-7",
-    "from": 93,
-    "to": 93,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-sunglasses-big-0",
-    "from": 94,
-    "to": 94,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-sunglasses-big-4",
-    "from": 95,
-    "to": 95,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-sunglasses-big-7",
-    "from": 96,
-    "to": 96,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-sunglasses-biker-0",
-    "from": 97,
-    "to": 97,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-sunglasses-biker-4",
-    "from": 98,
-    "to": 98,
-    "direction": "forward"
-   },
-   {
-    "name": "glasses-sunglasses-biker-7",
-    "from": 99,
-    "to": 99,
-    "direction": "forward"
-   }
+   { "name": "brows-thick-0", "from": 0, "to": 3, "direction": "forward" },
+   { "name": "brows-thick-4", "from": 4, "to": 7, "direction": "forward" },
+   { "name": "brows-thick-7", "from": 8, "to": 11, "direction": "forward" },
+   { "name": "eyes-round-0", "from": 12, "to": 21, "direction": "forward" },
+   { "name": "eyes-sleepy-0", "from": 22, "to": 31, "direction": "forward" },
+   { "name": "eyes-sleepy-4", "from": 32, "to": 41, "direction": "forward" },
+   { "name": "eyes-sleepy-7", "from": 42, "to": 51, "direction": "forward" },
+   { "name": "eyes-small-0", "from": 52, "to": 61, "direction": "forward" },
+   { "name": "eyes-small-4", "from": 62, "to": 71, "direction": "forward" },
+   { "name": "eyes-small-7", "from": 72, "to": 81, "direction": "forward" },
+   { "name": "glasses-big-0", "from": 82, "to": 82, "direction": "forward" },
+   { "name": "glasses-big-4", "from": 83, "to": 83, "direction": "forward" },
+   { "name": "glasses-big-7", "from": 84, "to": 84, "direction": "forward" },
+   { "name": "glasses-classic-0", "from": 85, "to": 85, "direction": "forward" },
+   { "name": "glasses-classic-4", "from": 86, "to": 86, "direction": "forward" },
+   { "name": "glasses-classic-7", "from": 87, "to": 87, "direction": "forward" },
+   { "name": "glasses-frameless-0", "from": 88, "to": 88, "direction": "forward" },
+   { "name": "glasses-frameless-4", "from": 89, "to": 89, "direction": "forward" },
+   { "name": "glasses-frameless-7", "from": 90, "to": 90, "direction": "forward" },
+   { "name": "glasses-sunglasses-0", "from": 91, "to": 91, "direction": "forward" },
+   { "name": "glasses-sunglasses-4", "from": 92, "to": 92, "direction": "forward" },
+   { "name": "glasses-sunglasses-7", "from": 93, "to": 93, "direction": "forward" },
+   { "name": "glasses-sunglasses-big-0", "from": 94, "to": 94, "direction": "forward" },
+   { "name": "glasses-sunglasses-big-4", "from": 95, "to": 95, "direction": "forward" },
+   { "name": "glasses-sunglasses-big-7", "from": 96, "to": 96, "direction": "forward" },
+   { "name": "glasses-sunglasses-biker-0", "from": 97, "to": 97, "direction": "forward" },
+   { "name": "glasses-sunglasses-biker-4", "from": 98, "to": 98, "direction": "forward" },
+   { "name": "glasses-sunglasses-biker-7", "from": 99, "to": 99, "direction": "forward" }
   ],
   "slices": [],
   "names": {
@@ -1108,118 +165,34 @@
    "23": "white"
   },
   "images": {
-   "brows-thick-0": {
-    "fps": 0,
-    "data": {}
-   },
-   "brows-thick-4": {
-    "fps": 0,
-    "data": {}
-   },
-   "brows-thick-7": {
-    "fps": 0,
-    "data": {}
-   },
-   "eyes-round-0": {
-    "fps": 0,
-    "data": {}
-   },
-   "eyes-sleepy-0": {
-    "fps": 0,
-    "data": {}
-   },
-   "eyes-sleepy-4": {
-    "fps": 0,
-    "data": {}
-   },
-   "eyes-sleepy-7": {
-    "fps": 0,
-    "data": {}
-   },
-   "eyes-small-0": {
-    "fps": 0,
-    "data": {}
-   },
-   "eyes-small-4": {
-    "fps": 0,
-    "data": {}
-   },
-   "eyes-small-7": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-big-0": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-big-4": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-big-7": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-classic-0": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-classic-4": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-classic-7": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-frameless-0": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-frameless-4": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-frameless-7": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-sunglasses-0": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-sunglasses-4": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-sunglasses-7": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-sunglasses-big-0": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-sunglasses-big-4": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-sunglasses-big-7": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-sunglasses-biker-0": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-sunglasses-biker-4": {
-    "fps": 0,
-    "data": {}
-   },
-   "glasses-sunglasses-biker-7": {
-    "fps": 0,
-    "data": {}
-   }
+   "brows-thick-0": { "fps": 0, "data": {} },
+   "brows-thick-4": { "fps": 0, "data": {} },
+   "brows-thick-7": { "fps": 0, "data": {} },
+   "eyes-round-0": { "fps": 0, "data": {} },
+   "eyes-sleepy-0": { "fps": 0, "data": {} },
+   "eyes-sleepy-4": { "fps": 0, "data": {} },
+   "eyes-sleepy-7": { "fps": 0, "data": {} },
+   "eyes-small-0": { "fps": 0, "data": {} },
+   "eyes-small-4": { "fps": 0, "data": {} },
+   "eyes-small-7": { "fps": 0, "data": {} },
+   "glasses-big-0": { "fps": 0, "data": {} },
+   "glasses-big-4": { "fps": 0, "data": {} },
+   "glasses-big-7": { "fps": 0, "data": {} },
+   "glasses-classic-0": { "fps": 0, "data": {} },
+   "glasses-classic-4": { "fps": 0, "data": {} },
+   "glasses-classic-7": { "fps": 0, "data": {} },
+   "glasses-frameless-0": { "fps": 0, "data": {} },
+   "glasses-frameless-4": { "fps": 0, "data": {} },
+   "glasses-frameless-7": { "fps": 0, "data": {} },
+   "glasses-sunglasses-0": { "fps": 0, "data": {} },
+   "glasses-sunglasses-4": { "fps": 0, "data": {} },
+   "glasses-sunglasses-7": { "fps": 0, "data": {} },
+   "glasses-sunglasses-big-0": { "fps": 0, "data": {} },
+   "glasses-sunglasses-big-4": { "fps": 0, "data": {} },
+   "glasses-sunglasses-big-7": { "fps": 0, "data": {} },
+   "glasses-sunglasses-biker-0": { "fps": 0, "data": {} },
+   "glasses-sunglasses-biker-4": { "fps": 0, "data": {} },
+   "glasses-sunglasses-biker-7": { "fps": 0, "data": {} }
   }
  }
 }

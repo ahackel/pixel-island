@@ -1,39 +1,25 @@
 [
- {
-  "id": "d6o18x2u",
-  "name": "white T-shirt",
-  "slot": "top",
-  "item": "recipe-everyday-0",
-  "colors": {}
- },
+ { "id": "d6o18x2u", "name": "white T-shirt", "slot": "top", "item": "recipe-everyday-0", "colors": {} },
  {
   "id": "o4swver5",
   "name": "Blue jeans",
   "slot": "bottom",
   "item": "sprite-everyday-bottoms-0",
-  "colors": {
-   "brown": "steel",
-   "blue": "cool"
-  }
+  "colors": { "brown": "steel", "blue": "cool" }
  },
  {
   "id": "8i5aaa1e",
   "name": "blue sneakers",
   "slot": "shoes",
   "item": "recipe-everyday-6",
-  "colors": {
-   "black": "blue",
-   "pink": "cream"
-  }
+  "colors": { "black": "blue", "pink": "cream" }
  },
  {
   "id": "6yarm65f",
   "name": "green stripe sweater",
   "slot": "top",
   "item": "parts-sweater-1",
-  "colors": {
-   "navy": "green"
-  }
+  "colors": { "navy": "green" }
  },
  {
   "id": "jl46kozr",
@@ -42,30 +28,19 @@
   "item": "sprite-everyday-bottoms-0",
   "colors": {}
  },
- {
-  "id": "l0pdzpaq",
-  "name": "green sweater",
-  "slot": "top",
-  "item": "parts-sweater-2",
-  "colors": {}
- },
+ { "id": "l0pdzpaq", "name": "green sweater", "slot": "top", "item": "parts-sweater-2", "colors": {} },
  {
   "id": "imd792kz",
   "name": "blue short hoodie",
   "slot": "top",
   "item": "parts-hoodie-1",
-  "colors": {
-   "cream": "white"
-  }
+  "colors": { "cream": "white" }
  },
  {
   "id": "gsy0ex0b",
   "name": "dark hoodie",
   "slot": "top",
   "item": "parts-hoodie-2",
-  "colors": {
-   "red": "cave",
-   "navy": "white"
-  }
+  "colors": { "red": "cave", "navy": "white" }
  }
 ]

@@ -1,200 +1,36 @@
 {
  "frames": {
-  "brick 0": {
-   "frame": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 40
-   },
-   "duration": 100
-  },
-  "brick 1": {
-   "frame": {
-    "x": 16,
-    "y": 0,
-    "w": 16,
-    "h": 40
-   },
-   "duration": 100
-  },
-  "cave-floor 0": {
-   "frame": {
-    "x": 80,
-    "y": 0,
-    "w": 16,
-    "h": 16
-   },
-   "duration": 100
-  },
-  "cave-floor 1": {
-   "frame": {
-    "x": 96,
-    "y": 0,
-    "w": 16,
-    "h": 16
-   },
-   "duration": 100
-  },
-  "cave-floor 2": {
-   "frame": {
-    "x": 112,
-    "y": 0,
-    "w": 16,
-    "h": 16
-   },
-   "duration": 100
-  },
-  "cave-floor 3": {
-   "frame": {
-    "x": 128,
-    "y": 0,
-    "w": 16,
-    "h": 16
-   },
-   "duration": 100
-  },
-  "sand-floor 0": {
-   "frame": {
-    "x": 144,
-    "y": 0,
-    "w": 16,
-    "h": 16
-   },
-   "duration": 100
-  },
-  "sand-floor 1": {
-   "frame": {
-    "x": 160,
-    "y": 0,
-    "w": 16,
-    "h": 16
-   },
-   "duration": 100
-  },
-  "sand-floor 2": {
-   "frame": {
-    "x": 176,
-    "y": 0,
-    "w": 16,
-    "h": 16
-   },
-   "duration": 100
-  },
-  "sand-floor 3": {
-   "frame": {
-    "x": 192,
-    "y": 0,
-    "w": 16,
-    "h": 16
-   },
-   "duration": 100
-  },
-  "stone 0": {
-   "frame": {
-    "x": 32,
-    "y": 0,
-    "w": 16,
-    "h": 40
-   },
-   "duration": 100
-  },
-  "stone 1": {
-   "frame": {
-    "x": 48,
-    "y": 0,
-    "w": 16,
-    "h": 40
-   },
-   "duration": 100
-  },
-  "stone 2": {
-   "frame": {
-    "x": 64,
-    "y": 0,
-    "w": 16,
-    "h": 40
-   },
-   "duration": 100
-  },
-  "wet-floor 0": {
-   "frame": {
-    "x": 0,
-    "y": 40,
-    "w": 16,
-    "h": 16
-   },
-   "duration": 100
-  },
-  "wet-floor 1": {
-   "frame": {
-    "x": 16,
-    "y": 40,
-    "w": 16,
-    "h": 16
-   },
-   "duration": 100
-  },
-  "wet-floor 2": {
-   "frame": {
-    "x": 32,
-    "y": 40,
-    "w": 16,
-    "h": 16
-   },
-   "duration": 100
-  },
-  "wet-floor 3": {
-   "frame": {
-    "x": 48,
-    "y": 40,
-    "w": 16,
-    "h": 16
-   },
-   "duration": 100
-  }
+  "brick 0": { "frame": { "x": 0, "y": 0, "w": 16, "h": 40 }, "duration": 100 },
+  "brick 1": { "frame": { "x": 16, "y": 0, "w": 16, "h": 40 }, "duration": 100 },
+  "cave-floor 0": { "frame": { "x": 80, "y": 0, "w": 16, "h": 16 }, "duration": 100 },
+  "cave-floor 1": { "frame": { "x": 96, "y": 0, "w": 16, "h": 16 }, "duration": 100 },
+  "cave-floor 2": { "frame": { "x": 112, "y": 0, "w": 16, "h": 16 }, "duration": 100 },
+  "cave-floor 3": { "frame": { "x": 128, "y": 0, "w": 16, "h": 16 }, "duration": 100 },
+  "sand-floor 0": { "frame": { "x": 144, "y": 0, "w": 16, "h": 16 }, "duration": 100 },
+  "sand-floor 1": { "frame": { "x": 160, "y": 0, "w": 16, "h": 16 }, "duration": 100 },
+  "sand-floor 2": { "frame": { "x": 176, "y": 0, "w": 16, "h": 16 }, "duration": 100 },
+  "sand-floor 3": { "frame": { "x": 192, "y": 0, "w": 16, "h": 16 }, "duration": 100 },
+  "stone 0": { "frame": { "x": 32, "y": 0, "w": 16, "h": 40 }, "duration": 100 },
+  "stone 1": { "frame": { "x": 48, "y": 0, "w": 16, "h": 40 }, "duration": 100 },
+  "stone 2": { "frame": { "x": 64, "y": 0, "w": 16, "h": 40 }, "duration": 100 },
+  "wet-floor 0": { "frame": { "x": 0, "y": 40, "w": 16, "h": 16 }, "duration": 100 },
+  "wet-floor 1": { "frame": { "x": 16, "y": 40, "w": 16, "h": 16 }, "duration": 100 },
+  "wet-floor 2": { "frame": { "x": 32, "y": 40, "w": 16, "h": 16 }, "duration": 100 },
+  "wet-floor 3": { "frame": { "x": 48, "y": 40, "w": 16, "h": 16 }, "duration": 100 }
  },
  "meta": {
   "app": "pixel-engine images",
   "version": "1",
   "image": "textures.png",
   "format": "I8",
-  "size": {
-   "w": 208,
-   "h": 56
-  },
+  "size": { "w": 208, "h": 56 },
   "palette": "game",
   "frameTags": [
-   {
-    "name": "brick",
-    "from": 0,
-    "to": 1,
-    "direction": "forward"
-   },
-   {
-    "name": "cave-floor",
-    "from": 2,
-    "to": 5,
-    "direction": "forward"
-   },
-   {
-    "name": "sand-floor",
-    "from": 6,
-    "to": 9,
-    "direction": "forward"
-   },
-   {
-    "name": "stone",
-    "from": 10,
-    "to": 12,
-    "direction": "forward"
-   },
-   {
-    "name": "wet-floor",
-    "from": 13,
-    "to": 16,
-    "direction": "forward"
-   }
+   { "name": "brick", "from": 0, "to": 1, "direction": "forward" },
+   { "name": "cave-floor", "from": 2, "to": 5, "direction": "forward" },
+   { "name": "sand-floor", "from": 6, "to": 9, "direction": "forward" },
+   { "name": "stone", "from": 10, "to": 12, "direction": "forward" },
+   { "name": "wet-floor", "from": 13, "to": 16, "direction": "forward" }
   ],
   "slices": [],
   "names": {
@@ -211,26 +47,11 @@
    "11": "tan+"
   },
   "images": {
-   "brick": {
-    "fps": 0,
-    "data": {}
-   },
-   "cave-floor": {
-    "fps": 0,
-    "data": {}
-   },
-   "sand-floor": {
-    "fps": 0,
-    "data": {}
-   },
-   "stone": {
-    "fps": 0,
-    "data": {}
-   },
-   "wet-floor": {
-    "fps": 0,
-    "data": {}
-   }
+   "brick": { "fps": 0, "data": {} },
+   "cave-floor": { "fps": 0, "data": {} },
+   "sand-floor": { "fps": 0, "data": {} },
+   "stone": { "fps": 0, "data": {} },
+   "wet-floor": { "fps": 0, "data": {} }
   }
  }
 }
