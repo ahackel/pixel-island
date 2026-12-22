@@ -1,888 +1,53 @@
-import { wallThumb } from '../walls/picture.ts';
 import './style.css';
+import { wallThumb } from '../walls/picture.ts';
 import { frameDone, part } from '../../shared/stats.ts';
-import { brushGizmo, caps, choice, rangeSlider, library as tileLibrary, sidePanel, colorField, colorPicker, confirmDialog, field, fields, formDialog, iconPicture, nameList, numberField, pixelButton, searchField, slider as pixelSlider, textField, tileGrid, toast, toggle, type Option } from '../../ui/components.ts';
+import { brushGizmo, caps, choice, colorField, colorPicker, confirmDialog, field, fields, formDialog, iconPicture, library as tileLibrary, nameList, numberField, type Option, pixelButton, rangeSlider, searchField, sidePanel, slider as pixelSlider, textField, tileGrid, toggle } from '../../ui/components.ts';
 import { label as pixelLabel } from '../../shared/pixel-ui.ts';
 import { C, PAINT, S } from '../../ui/theme.ts';
-import { iconRows } from '../../ui/icons.ts';
-import { leaveTo, saveNow, type Saver } from '../../shared/autosave.ts';
-import { versionOf } from '../../shared/json.ts';
-import { canSaveToProject, loadedFile, removeFromProject, saveToProject } from '../../shared/project.ts';
-import { defaultState, download, loadRoster, lookOf, pickFile, type Saved } from '../../engine/character/character.ts';
+import { leaveTo, saveNow } from '../../shared/autosave.ts';
+import { canSaveToProject } from '../../shared/project.ts';
+import { defaultState, download, loadRoster, pickFile, type Saved } from '../../engine/character/character.ts';
 import { FRAMES } from '../../engine/flora/flora.ts';
 import { FLORA, plantById } from '../../engine/flora/flora-catalog.ts';
-import { blend, castShadow, footOf, layShadow, ROOM, stamp, withSunShadow, type Picture, type Pixels } from '../../engine/world/island.ts';
+import { blend, footOf, type Picture, type Pixels, ROOM } from '../../engine/world/island.ts';
 import { BRICK, BY_HEIGHT, heightAt, inside, isLand, isRock, LEVEL_PX, levelAt, MAX_LEVEL, MIN_LEVEL, MINE, PAINTS, setLevel, standingHeight, surfaceAt, TILE_H, TILE_W, toScreen } from '../../engine/world/terrain.ts';
-import { Actor, EMOTES, type Carried, type Emote } from '../../engine/world/actor.ts';
-import { CARRIED, itemPicture, LINKING, nameLink, openFrames, OWN, type PlacedItem } from '../../engine/world/props.ts';
+import { type Emote, EMOTES } from '../../engine/world/actor.ts';
+import { LINKING, nameLink, openFrames, OWN, type PlacedItem } from '../../engine/world/props.ts';
 import { OBJECT_PRESETS } from '../../engine/objects/object-presets.ts';
-import { savedProps, type Build } from '../../engine/objects/object.ts';
+import { type Build, savedProps } from '../../engine/objects/object.ts';
 import { LOOT } from '../../engine/world/loot.ts';
-import { Herd } from '../../engine/world/herd.ts';
-import { findPath, type Waypoint } from '../../engine/world/path.ts';
-import {
-  CAVE_DEFAULTS, CAVE_OPEN, cleanWalls, createCave, createScene, MAX_HEADROOM, MAX_SIZE, MIN_SIZE, readSceneFile, refreshLinks, resized, SCENE_PRESETS, sceneFile, SEEDS, setSettings, settingsOf, TURNS, type PlacedAnimal, type PlacedPerson, type PlacedPlant, type Scene, type SceneSettings,
-} from '../../engine/world/scene.ts';
-import { digHole, MARKER_NAME, type Marker } from '../../engine/world/scene.ts';
-import { doorFits, ladderOn, type Climb, type DoorState } from '../../engine/world/ways.ts';
-import { grows, rasterOf, smooth, World, type Rect, type Thing } from '../../engine/world/world.ts';
-import { DECOR, decorById, decorPixels } from '../../engine/world/decor.ts';
+import { CAVE_DEFAULTS, CAVE_OPEN, cleanWalls, createCave, createScene, digHole, type Marker, MARKER_NAME, MAX_HEADROOM, MAX_SIZE, MIN_SIZE, type PlacedAnimal, type PlacedPerson, type PlacedPlant, readSceneFile, refreshLinks, resized, type Scene, SCENE_PRESETS, type SceneSettings, SEEDS, setSettings, settingsOf, TURNS } from '../../engine/world/scene.ts';
+import { doorFits, type DoorState, ladderOn } from '../../engine/world/ways.ts';
+import { grows, type Rect, smooth, type Thing, World } from '../../engine/world/world.ts';
+import { DECOR, decorById } from '../../engine/world/decor.ts';
 import { bestRamp, CUT, HOLE, RAMP, rampDir, SMOOTH } from '../../engine/world/ground.ts';
 import { highestFloor } from '../../engine/world/building/pieces/rock-wall.ts';
-import { carve, caveLamps, rockWallAt, caveThings, caveTint, CAVE_DAY, flicker } from '../../engine/world/cave.ts';
-import { edgeBetween, edgeEnds, edgeKey, type Edge } from '../../engine/world/building/building.ts';
-import { wallById, wallKinds, type WallKind } from '../../engine/world/building/walls.ts';
+import { carve, CAVE_DAY, caveLamps, caveThings, caveTint, flicker, rockWallAt } from '../../engine/world/cave.ts';
+import { type Edge, edgeBetween, edgeEnds, edgeKey } from '../../engine/world/building/building.ts';
+import { type WallKind, wallKinds } from '../../engine/world/building/walls.ts';
 import { lightByTile } from '../../engine/world/daylight.ts';
 import { isHidden, propKind, propKinds, propPicture, variantsOf } from '../../engine/world/prop.ts';
 import { pictureCache, trimmed } from '../../shared/pixels.ts';
-import { CLIPS, drawAnimal, savedAnimals, type Animal } from '../../engine/animals/animal.ts';
-import { drawCharacter, FACING_RING, mixed, SPRITE_H, SPRITE_W, turnFacing, type Facing } from '../../engine/core/puppet.ts';
-import { AUTHORED, STAND } from '../../engine/core/poses.ts';
+import { type Animal, CLIPS, savedAnimals } from '../../engine/animals/animal.ts';
+import { type Facing, mixed } from '../../engine/core/puppet.ts';
+import { AUTHORED } from '../../engine/core/poses.ts';
 import { PRESETS } from '../../engine/animals/animal-presets.ts';
 import { ocean } from '../../engine/world/ocean.ts';
 import { plantName } from '../flora/i18n.ts';
 import { roundBrush } from '../../shared/brush.ts';
-import { h, nameTag, topBar, type Shortcut } from '../../shared/shell.ts';
+import { h, nameTag, type Shortcut, topBar } from '../../shared/shell.ts';
 import { currentLang } from '../../shared/lang.ts';
-import { t, type Key } from './i18n.ts';
-import { crowds, DESK_GAP, deskOf, freePlace, nearestFree, offsetOf, outline as deskOutline, placeFor, seenAt, seenCorner, tilesOf } from './desk.ts';
-import { Overlay, type Line, type Pin } from './overlay.ts';
-
-// The scene editor: build a scene's ground and plants in Edit, walk around it with a saved
-// character in Play. Scenes are files of the project (content/scenes), saved by themselves; the editor's own settings are
-// kept in this browser.
-
-// ------------------------------------------------------------------ settings
-
-/** Tints of a cave's dark to choose from: night blue first (the default), then deep green, purple, red-brown, brown and black. */
-const CAVE_TINTS = [CAVE_DEFAULTS.tint, '#0a3a3a', '#2a1060', '#501010', '#3a2a08', '#000000'];
-
-const TOOLS = ['move', 'ground', 'level', 'smooth', 'edges', 'paint', 'rock', 'walls', 'ways', 'prop', 'plant', 'decor', 'animal', 'person', 'item', 'erase', 'marker', 'exit', 'settings'] as const;
-type Tool = (typeof TOOLS)[number];
-/**
- * The Ground tool's modes, each a tool of its own behind the one Ground button: Height (`ground`, press and pull), Level,
- * Smooth, Edges (smooth or cut cells), Material (`paint`) and, in a cave, Rock (carve open or fill).
- */
-const GROUND: Tool[] = ['ground', 'level', 'smooth', 'edges', 'paint', 'rock'];
-/** What a stroke works as: a tool, or what the Ways tool does in a cell (shape: ramps and holes). */
-type Work = Tool | 'shape';
-/** A cave has ways out, and rock to carve. */
-const CAVE_ONLY: Tool[] = ['exit', 'rock'];
-/** What the Material tool paints, with its icon. */
-/** What the Material tool paints: the top of the ground, or the faces of its steps and a cave's rock walls, as pressed; Shift both. */
-type Target = 'floor' | 'walls' | 'both';
-/** What the Edges mode makes of the cells it brushes: smooth or cut (ground.ts). */
-const EDGES = [{ id: 'soft', icon: 'smooth' }, { id: 'hard', icon: 'rect' }] as const;
-type Edges = (typeof EDGES)[number]['id'];
-/** What the Ways tool makes: a ladder or a door on an edge, a ramp or a hole in a cell. */
-const WAYS = [{ id: 'ladder', icon: 'ladder' }, { id: 'door', icon: 'door' }, { id: 'ramp', icon: 'slope' }, { id: 'hole', icon: 'down' }] as const;
-type WayPick = (typeof WAYS)[number]['id'];
-/** The Ways tool's picks that work on cells (a stroke's `shape` work), not on edges. */
-const cellWay = (way: WayPick): way is 'ramp' | 'hole' => way === 'ramp' || way === 'hole';
-const toolsFor = (s: Scene) => TOOLS.filter((tool) => s.cave || !CAVE_ONLY.includes(tool));
-const toolsHere = () => toolsFor(sceneNow());
-/**
- * The tool at work in a scene: the one chosen, or Move where it has no use (a way out of a cave, on an island). The
- * choice is kept, so going back to an island brings the tool back.
- */
-const toolIn = (s: Scene): Tool => (toolsFor(s).includes(prefs.tool) ? prefs.tool : GROUND.includes(prefs.tool) ? 'ground' : 'move');
-const toolNow = () => toolIn(sceneNow());
-const BRUSHED: Work[] = ['ground', 'smooth', 'level', 'edges', 'paint', 'rock', 'erase'];
-/** The tools that shape the ground: their strokes keep to one flat plane, and the tile under the pointer is read out. */
-const SHAPING: Work[] = ['ground', 'smooth', 'level', 'edges', 'shape'];
-const GROUND_TOOLS: Tool[] = GROUND;
-/** Whether the tool at work works on the ground's cells, so the tile under the pointer is outlined and read out: a ground tool, or Ways laying ramps or holes. */
-const onGround = () => GROUND_TOOLS.includes(toolNow()) || (toolNow() === 'ways' && cellWay(prefs.way));
-/** The tools that pick something up from the tile under a Ctrl-click (Cmd-click on a Mac) instead of working there. */
-const PICKING: Tool[] = ['ground', 'level', 'paint'];
-
-/** The modifier keys held, as last seen on a key or the pointer. */
-const mods = { alt: false, shift: false, pick: false };
-function readMods(e: { altKey: boolean; shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }): void {
-  mods.alt = e.altKey;
-  mods.shift = e.shiftKey;
-  mods.pick = e.ctrlKey || e.metaKey;
-}
-/** What a stroke of a tool works as with modifier keys held: Height smooths with Shift and levels with Alt. */
-function withMods(tool: Tool, m: { alt?: boolean; shift?: boolean }): Work {
-  if (m.shift && tool === 'ground') return 'smooth';
-  if (m.alt && tool === 'ground') return 'level';
-  return tool;
-}
-/** The tool at work in a scene with the modifier keys held now. */
-const toolHeld = (s: Scene) => withMods(toolIn(s), mods);
-const ZOOM = { min: 0.5, max: 8 };
-const BRUSH_MAX = 7;
-/** Each tool's icon in the pixel library. */
-const TOOL_ICONS: Record<Work, string> = {
-  move: 'pointer', ground: 'mountain', smooth: 'smooth', level: 'flat', edges: 'shapes', rock: 'rock', shape: 'shapes', paint: 'brush', walls: 'wall', ways: 'ladder', prop: 'tool', exit: 'door', plant: 'palm', decor: 'shell', animal: 'paw', person: 'person', item: 'box', erase: 'eraser', marker: 'pin', settings: 'cog',
-};
-
-interface Prefs {
-  mode: 'edit' | 'play';
-  tool: Tool;
-  /** 0 by height, otherwise `PAINTS[n - 1]`. */
-  paint: number;
-  /** The height the Ground tool levels to with Alt, picked with Ctrl-click; null for the height where a stroke starts. */
-  levelTo: number | null;
-  /** What the Edges mode makes of the cells it brushes. */
-  edges: Edges;
-  /** The Ground tool's mode last chosen, which its button goes back to. */
-  groundMode: Tool;
-  /** The kind of wall the Walls tool builds (building/walls.ts). */
-  wall: string;
-  /** What the Ways tool makes: a ladder up a step or a door, on an edge; a ramp or a hole, in a cell. */
-  way: WayPick;
-  /** Brush size in tiles across, 1 to 7; the brush is round. */
-  brush: number;
-  plant: string;
-  /** A prop kind id: what the Props tool sets down, and what its search box holds. */
-  prop: string;
-  propQuery: string;
-  /** A `DECOR` id: what the Decor tool lays down. */
-  decor: string;
-  /** What the Object tool sets down: an object preset id, or `OWN` and an object editor id. */
-  item: string;
-  /** Which way it faces, in quarter turns: the way the last object was turned. */
-  itemTurn: number;
-  /** What the Animal tool sets down: a saved animal's id, or `preset:` and a preset id. */
-  animal: string;
-  /** A saved character id, or '' for the default one. */
-  character: string;
-  /** Who the Person tool sets down: a saved character id, or '' for the default one. */
-  person: string;
-  /** Held pose for the Person tool's next characters: a clip name, or '' for alive and roaming; and the frame of it. */
-  pose: string;
-  poseFrame: number;
-  /** Which side the scene is seen from: quarter turns, 0 to 3. */
-  rot: number;
-  /** Tile lines on the ground while editing. */
-  grid: boolean;
-  /** The water drawn while editing; hidden, the sea floor shows bare. */
-  water: boolean;
-  /** What stops a walker drawn in red. */
-  colliders: boolean;
-  /** Frames per second under the zoom buttons. */
-  fps: boolean;
-  /** A cave evenly lit while editing, rather than as dark as in Play. */
-  bright: boolean;
-  /** The scene's markers drawn while editing (the Marker tool always shows them). */
-  markers: boolean;
-  /** The scene being edited and those open on the desk, by project file name; the scenes themselves are only in the project. */
-  scene: string;
-  open: string[];
-}
-const PREFS_KEY = 'pixel-scenes-ui';
-function loadPrefs(): Prefs {
-  const prefs: Prefs = { mode: 'edit', tool: 'ground', paint: 2, levelTo: null, edges: 'hard', groundMode: 'ground', wall: 'brick', way: 'ladder', brush: 1, plant: FLORA.find((e) => e.category === 'palm')?.id ?? FLORA[0].id, prop: propKinds()[0]?.id ?? '', propQuery: '', decor: DECOR[0].id, item: 'crate', itemTurn: 0, animal: `preset:${PRESETS[0].id}`, character: '', person: '', pose: '', poseFrame: 0, rot: 0, grid: false, water: true, colliders: false, fps: false, bright: false, markers: true, scene: '', open: [] };
-  try {
-    const saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null');
-    if (saved?.mode === 'edit' || saved?.mode === 'play') prefs.mode = saved.mode;
-    if (TOOLS.includes(saved?.tool)) prefs.tool = saved.tool;
-    if (Number.isInteger(saved?.paint) && saved.paint >= 0 && saved.paint <= PAINTS.length) prefs.paint = saved.paint;
-    if (Number.isInteger(saved?.levelTo) && saved.levelTo >= MIN_LEVEL && saved.levelTo <= MAX_LEVEL) prefs.levelTo = saved.levelTo;
-    if (typeof saved?.wall === 'string' && wallById(saved.wall)) prefs.wall = saved.wall;
-    if (WAYS.some((p) => p.id === saved?.way)) prefs.way = saved.way;
-    if (EDGES.some((p) => p.id === saved?.edges)) prefs.edges = saved.edges;
-    if (GROUND.includes(saved?.groundMode)) prefs.groundMode = saved.groundMode;
-    if (Number.isInteger(saved?.brush) && saved.brush >= 1 && saved.brush <= BRUSH_MAX) prefs.brush = saved.brush;
-    if (plantById(saved?.plant)) prefs.plant = saved.plant;
-    if (decorById(saved?.decor)) prefs.decor = saved.decor;
-    if (typeof saved?.item === 'string') prefs.item = saved.item;
-    if ([0, 1, 2, 3].includes(saved?.itemTurn)) prefs.itemTurn = saved.itemTurn;
-    if (propKind(saved?.prop)) prefs.prop = saved.prop;
-    if (typeof saved?.propQuery === 'string') prefs.propQuery = saved.propQuery.slice(0, 60);
-    if (typeof saved?.animal === 'string') prefs.animal = saved.animal;
-    if (typeof saved?.character === 'string') prefs.character = saved.character;
-    if (typeof saved?.person === 'string') prefs.person = saved.person;
-    if (typeof saved?.pose === 'string' && (saved.pose === '' || AUTHORED[saved.pose])) prefs.pose = saved.pose;
-    if (Number.isInteger(saved?.poseFrame) && saved.poseFrame >= 0) prefs.poseFrame = saved.poseFrame;
-    if ([0, 1, 2, 3].includes(saved?.rot)) prefs.rot = saved.rot;
-    prefs.grid = saved?.grid === true;
-    prefs.water = saved?.water !== false;
-    prefs.colliders = saved?.colliders === true;
-    prefs.fps = saved?.fps === true;
-    prefs.bright = saved?.bright === true;
-    prefs.markers = saved?.markers !== false;
-    if (typeof saved?.scene === 'string') prefs.scene = saved.scene;
-    if (Array.isArray(saved?.open)) prefs.open = saved.open.filter((f: unknown) => typeof f === 'string');
-  } catch {
-    // Settings are a convenience; without storage the defaults apply.
-  }
-  return prefs;
-}
-const prefs = loadPrefs();
-function savePrefs(): void {
-  try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  } catch {
-    // Ignore: they then last for this visit.
-  }
-}
-
-// ------------------------------------------------------------------ scenes
-
-/** The scenes saved in the project (content/scenes) by file name; the dev server and the build both see them. */
-const projectScenes = Object.entries(import.meta.glob('/src/content/scenes/*.json', { eager: true, import: 'default' }))
-  .map(([file, data]) => ({ name: file.slice(file.lastIndexOf('/') + 1, -5), text: JSON.stringify(data), title: undefined as string | undefined }));
-for (const p of projectScenes) loadedFile(`scenes/${p.name}.json`, () => versionOf(JSON.parse(p.text)));
-/** The project file that holds each scene now, by scene id: when the scene is renamed or deleted, that file goes. */
-const savedAs = new Map<string, string>();
-/** The id each scene has in its file, by the id it has here (made anew on every read): kept, so a change undone leaves the file as it was. */
-const fileIds = new Map<string, string>();
-/** A project file read as a scene of the editor. Throws when it is broken. */
-function openFile(p: { name: string; text: string }): Scene {
-  const scene = readSceneFile(p.text);
-  savedAs.set(scene.id, p.name);
-  fileIds.set(scene.id, JSON.parse(p.text).scene.id ?? scene.id);
-  return scene;
-}
-const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'scene';
-/** The editor's scenes: the project's files, read afresh on every visit (the editor keeps no copy of its own), and any made here. */
-const library = (() => {
-  const scenes: Scene[] = [];
-  const byFile = new Map<string, string>();
-  for (const p of projectScenes) {
-    try {
-      const s = openFile(p);
-      scenes.push(s);
-      byFile.set(p.name, s.id);
-    } catch { /* a broken file shows its name in the list */ }
-  }
-  if (!scenes.length) scenes.push(createScene(t('scene.first'), 28, 28, true, 7));
-  const current = byFile.get(prefs.scene) ?? scenes[0].id;
-  const open = [...new Set([...prefs.open.flatMap((f) => byFile.get(f) ?? []), current])];
-  return { current, open, scenes };
-})();
-const sceneNow = () => library.scenes.find((s) => s.id === library.current)!;
-/** A scene's world in the editor: drawn alone while editing, so the other scenes on the desk show round it. */
-function worldFor(scene: Scene): World {
-  const w = new World(scene, prefs.rot);
-  w.alone = prefs.mode === 'edit';
-  return w;
-}
-let world = worldFor(sceneNow());
-let groundDirty = false;
-let version = 0;
-
-/** The scene's doors as they were before Play, which opens them: put back on leaving it. */
-let playDoors: { doors: Scene['doors'] } | null = null;
-/** A scene as its file's text; the one played in, with its doors as they were before. */
-const fileText = (scene: Scene): string => sceneFile(playDoors && scene === world.scene ? { ...scene, doors: playDoors.doors } : scene);
-/**
- * A scene as text to compare, without its id (a new one on every import) or its place on the desk (opening a scene
- * or moving it about is no change to save; the place is saved along with one).
- */
-const canon = (scene: Scene): string => {
-  const file = JSON.parse(fileText(scene));
-  delete file.scene.id;
-  delete file.scene.desk;
-  return JSON.stringify(file);
-};
-/** The scene shown as it was last stored, and each project scene file (by name) as it reads back: they differ when there is something to save. */
-let current = '';
-const projectCanon = new Map<string, string>();
-/** The scenes changed, made or deleted since the page opened, by id: these are saved where they differ from the project. */
-const changedHere = new Set<string>();
-/** A scene as text to compare with its project file: the edited one as last stored, the others worked out after each change. */
-const canonMemo = new WeakMap<Scene, { version: number; text: string }>();
-function textOf(s: Scene): string {
-  if (s === sceneNow()) return current;
-  const m = canonMemo.get(s);
-  if (m?.version === version) return m.text;
-  const text = canon(s);
-  canonMemo.set(s, { version, text });
-  return text;
-}
-/** What is to be written: every scene changed here, where it differs from its project file. */
-const scenesToSave = () => library.scenes.filter((s) => changedHere.has(s.id) && textOf(s) !== projectCanon.get(slug(s.name)));
-/** The files to go, by the scene each holds: its scene was deleted here or has another name now, and no other scene has the file's. */
-const filesToDrop = () => [...savedAs].filter(([id, file]) => {
-  const scene = library.scenes.find((s) => s.id === id);
-  return changedHere.has(id) && (!scene || slug(scene.name) !== file) && !library.scenes.some((s) => slug(s.name) === file);
-});
-let saveTimer = 0;
-function store(): void {
-  clearTimeout(saveTimer);
-  saveTimer = 0;
-  // The ground is copied to the scene when it is redrawn, which may not have happened yet.
-  world.commit();
-  current = canon(sceneNow());
-  prefs.scene = slug(sceneNow().name);
-  prefs.open = library.open.flatMap((id) => library.scenes.find((s) => s.id === id) ?? []).map((s) => slug(s.name));
-  savePrefs();
-}
-/** After any change to the scene: saved shortly after, so a drag is one write. */
-function sceneChanged(): void {
-  version++;
-  changedHere.add(library.current);
-  syncUndo();
-  clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(store, 400);
-}
-// Nothing made in the last moment before closing is lost.
-window.addEventListener('pagehide', () => saveTimer && store());
-
-/**
- * The scenes as they were before each of the last edits, to step back to. One list for every scene: a step holds
- * each scene the edit changed, whole and by its id (most edits change one; carrying a thing into another scene or
- * linking two ways changes two or more), so stepping back to an edit of another scene edits that one again. A scene
- * that was not there before the edit made it is null.
- */
-interface Kept { id: string; scene: Scene | null }
-const undoStack: Kept[][] = [];
-const UNDO_MAX = 40;
-/** The steps undone, to step forward to again; any new edit empties it. */
-const redoStack: Kept[][] = [];
-let barUndo: HTMLButtonElement | null = null;
-let barRedo: HTMLButtonElement | null = null;
-const syncUndo = () => {
-  if (barUndo) barUndo.disabled = !undoStack.length;
-  if (barRedo) barRedo.disabled = !redoStack.length;
-};
-/**
- * Keeps a scene (the edited one if none is given) as it is now, before an edit changes it: as a step of its own, or
- * with `join` as part of the last step, which then undoes both together (a scene already in it is kept as it was).
- */
-function remember(scene = world.scene, join = false): void {
-  world.commit();
-  redoStack.length = 0;
-  changedHere.add(scene.id);
-  const last = undoStack[undoStack.length - 1];
-  if (join && last) {
-    if (!last.some((s) => s.id === scene.id)) last.push({ id: scene.id, scene: structuredClone(scene) });
-    return;
-  }
-  undoStack.push([{ id: scene.id, scene: structuredClone(scene) }]);
-  if (undoStack.length > UNDO_MAX) undoStack.shift();
-}
-/** Adds a scene made here (new, read from a file) and edits it, as a step that undo takes back. Its name is made one no other scene has. */
-function addScene(scene: Scene): void {
-  const free = (name: string) => ![...library.scenes.map((s) => slug(s.name)), ...projectScenes.map((p) => p.name)].includes(slug(name));
-  const label = scene.name;
-  for (let n = 2; !free(scene.name); n++) scene.name = `${label.slice(0, 36)} ${n}`;
-  world.commit();
-  redoStack.length = 0;
-  undoStack.push([{ id: scene.id, scene: null }]);
-  if (undoStack.length > UNDO_MAX) undoStack.shift();
-  changedHere.add(scene.id);
-  switchTo(scene);
-}
-/**
- * Puts `scene` (the same scene as it was before or after an edit) in place of its scene now. It stays where that one
- * lies on the desk: undoing an edit does not move a scene about. The edited scene is shown with `show`.
- */
-function putBack(scene: Scene): Scene | null {
-  const now = library.scenes.find((s) => s.id === scene.id);
-  if (!now || now === scene) return now ?? null;
-  if (now.desk) scene.desk = { ...now.desk };
-  else delete scene.desk;
-  library.scenes[library.scenes.indexOf(now)] = scene;
-  dropLying(scene.id);
-  return now;
-}
-/** Shows `scene` (as it was before or after an edit) in place of its scene now, and edits it. */
-function show(scene: Scene): void {
-  const now = library.scenes.find((s) => s.id === scene.id);
-  if (!now) return;
-  if (scene.id !== world.scene.id) switchTo(now, library.open.includes(now.id));
-  putBack(scene);
-  world = worldFor(scene);
-  selected = null;
-  sceneChanged();
-  showOptions();
-  showCut();
-}
-/**
- * One step back or forward: its scenes are kept as they are now on the other list, then put back as they were. The
- * edited scene stays the edited one if the step changed it; otherwise its first scene is edited.
- */
-function step(from: Kept[][], to: Kept[][]): void {
-  const then = from.pop();
-  if (!then) return;
-  world.commit();
-  const now = (id: string) => library.scenes.find((s) => s.id === id) ?? null;
-  to.push(then.map(({ id }) => ({ id, scene: structuredClone(now(id)) })));
-  for (const { id } of then) changedHere.add(id);
-  const back = then.flatMap((k) => k.scene ?? []);
-  // A deleted scene comes back first, so what is edited next is there to be shown.
-  for (const s of back) if (!now(s.id)) library.scenes.push(s);
-  const edited = back.find((s) => s.id === world.scene.id) ?? back[0];
-  for (const s of back) if (s !== edited && now(s.id) !== s) putBack(s);
-  if (edited) show(edited);
-  for (const { id, scene } of then) if (!scene) dropScene(id);
-  render();
-}
-/** Takes a scene out of the editor; when it is the edited one, another is edited. Its file goes with the next save. */
-function dropScene(id: string): void {
-  library.scenes = library.scenes.filter((s) => s.id !== id);
-  library.open = library.open.filter((o) => o !== id);
-  dropLying(id);
-  changedHere.add(id);
-  if (library.current === id) switchTo(openScenes()[0] ?? library.scenes[0] ?? createScene(t('scene.first'), 28, 28, true));
-}
-const undo = () => step(undoStack, redoStack);
-const redo = () => step(redoStack, undoStack);
-
-/**
- * Edits another scene: it is opened on the desk if it is not there yet, and the one edited so far stays on the desk
- * beside it. `keepView` keeps the desk where it is on the screen (a scene picked on the desk); otherwise the view goes
- * to the new scene's start.
- */
-function switchTo(scene: Scene, keepView = false): void {
-  if (saveTimer) store();
-  // A scene kept from before an undo put it back is edited as it is now.
-  scene = library.scenes.find((s) => s.id === scene.id) ?? scene;
-  if (!library.scenes.includes(scene)) library.scenes.push(scene);
-  placeOnDesk(scene);
-  const before = offsetOf(world);
-  // The scene edited so far lies on the desk as it is now (its world is kept, so it need not be worked out again).
-  if (world.scene.id !== scene.id && library.open.includes(world.scene.id)) lay(world);
-  library.current = scene.id;
-  selected = null;
-  const kept = lying.get(scene.id);
-  world = kept?.world.scene === scene ? kept.world : worldFor(scene);
-  dropLying(scene.id);
-  world.alone = prefs.mode === 'edit';
-  if (world.rot !== prefs.rot) world.setRotation(prefs.rot);
-  store();
-  if (keepView) {
-    const after = offsetOf(world);
-    cam.x += before.x - after.x;
-    cam.y += before.y - after.y;
-  } else centerOn(world.toView(scene.spawn));
-  if (prefs.mode === 'play') startPlay();
-  version++;
-  render();
-}
-
-// ------------------------------------------------------------------ the desk
-
-// While editing, the scenes open on the desk lie side by side (desk.ts), the one being edited among them. The others
-// are drawn once into pictures and kept until the view turns; a click on one edits it. In Play only the scene played shows.
-
-/** An open scene other than the one edited: its world (kept, so going back to it is quick), its picture and what that was drawn for. */
-interface Lying { world: World; picture: HTMLCanvasElement; drawn: string }
-const lying = new Map<string, Lying>();
-/** How far a lying scene's picture reaches past its ground image: up for what stands on its back rows, aside and down for wide things. */
-const PAD = { x: 16, y: 48 };
-/** The desk round the scenes. */
-const DESK = '#2b2936';
-
-const openScenes = () => library.open.map((id) => library.scenes.find((s) => s.id === id)).filter((s): s is Scene => !!s);
-
-/** Opens a scene on the desk; one with no place there yet, or one too near another open scene, gets a free place. */
-function placeOnDesk(scene: Scene): void {
-  if (!library.open.includes(scene.id)) library.open.push(scene.id);
-  const others = openScenes().filter((s) => s.id !== scene.id);
-  if (!scene.desk || others.some((o) => crowds(deskOf(scene), scene, o))) scene.desk = freePlace(scene, others, prefs.rot);
-  version++;
-}
-/** Leaves a world lying on the desk, as the scene is when not played. */
-function lay(w: World): void {
-  w.loose = null;
-  w.alone = true;
-  lying.set(w.scene.id, { world: w, picture: h('canvas', {}), drawn: '' });
-}
-function dropLying(id: string): void {
-  lying.delete(id);
-}
-function lyingOf(scene: Scene): Lying {
-  let l = lying.get(scene.id);
-  if (l?.world.scene !== scene) {
-    lay(worldFor(scene));
-    l = lying.get(scene.id)!;
-  }
-  return l;
-}
-
-/** The scene a way leads to, by file name: the editor's own of that name, else the project's file, kept in the editor from now on. */
-function sceneNamed(name: string): Scene | null {
-  const own = library.scenes.find((s) => slug(s.name) === name);
-  if (own) return own;
-  const file = projectScenes.find((p) => p.name === name);
-  if (!file) return null;
-  try {
-    const scene = openFile(file);
-    library.scenes.push(scene);
-    return scene;
-  } catch {
-    return null;
-  }
-}
-/**
- * Opens a scene on the desk at `at` without editing it; a scene open already moves there. The place is taken as it
- * is: the caller has made sure it is free (`nearestFree`).
- */
-function openAt(scene: Scene, at: { i: number; j: number }): void {
-  if (!library.scenes.includes(scene)) library.scenes.push(scene);
-  if (library.open.includes(scene.id)) moveOnDesk(scene, at);
-  else {
-    scene.desk = at;
-    library.open.push(scene.id);
-  }
-  store();
-  version++;
-  render();
-}
-/** Takes a scene off the desk (it stays in the list); the last one stays. */
-function closeScene(id: string): void {
-  if (library.open.length < 2) return;
-  library.open = library.open.filter((o) => o !== id);
-  dropLying(id);
-  if (id === library.current) return switchTo(openScenes()[openScenes().length - 1], true);
-  store();
-  version++;
-  render();
-}
-
-/** Moves a scene on the desk. The one being edited moves on the screen while the others stay. */
-function moveOnDesk(scene: Scene, at: { i: number; j: number }): void {
-  const before = offsetOf(world);
-  scene.desk = at;
-  if (scene.id === world.scene.id) {
-    const after = offsetOf(world);
-    cam.x -= after.x - before.x;
-    cam.y -= after.y - before.y;
-  }
-  version++;
-}
-
-/** Whether a scene is dark but where its lights reach (`SceneSettings.light`). */
-const isDark = (s: Scene) => settingsOf(s).light === 'dark';
-
-/** An icon from the icon editor standing on the ground: it stands on the drawn pixel of its bottom row. */
-function iconMark(name: string, colors: Record<string, string> = PAINT): Pick<Thing, 'picture' | 'w' | 'h' | 'foot'> {
-  const rows = iconRows(name);
-  return { picture: { get: (x, y) => colors[rows[y]?.[x] ?? '.'] ?? null }, w: rows[0].length, h: rows.length, foot: { x: Math.max(0, rows[rows.length - 1].search(/[^.]/)), y: rows.length - 1 } };
-}
-
-/** The start point, shown while editing: the flag icon. */
-function flagOf(w: World): Thing {
-  const s = w.toView(w.scene.spawn);
-  const level = levelAt(w.map, Math.floor(s.i), Math.floor(s.j));
-  return { spot: { i: s.i, j: s.j, level: isRock(level) ? w.flatLevel : Math.max(w.water, level) }, ...iconMark('flag') };
-}
-
-/** Draws a lying scene's picture again if the view turned (or the cave's light was switched) since it was last drawn. */
-function drawLying(l: Lying): void {
-  const key = `${l.world.rot}|${prefs.bright}`;
-  if (l.drawn === key) return;
-  l.drawn = key;
-  const w = l.world;
-  const g = w.ground;
-  const things: Thing[] = [
-    ...w.plantThings(0), ...w.decorThings(0), ...w.animalThings(0), ...w.itemThings(), ...w.propThings(0),
-    ...w.scene.people.map((p) => personThing(p, 0, w)),
-    ...(w.scene.cave ? caveThings(w) : []),
-    ...w.wallThings(),
-    flagOf(w),
-  ];
-  const view = { x: -PAD.x, y: -PAD.y, w: g.w + 2 * PAD.x, h: g.h + PAD.y + PAD.x };
-  const image = w.compose(view, things, undefined, false, 0, false);
-  if (isDark(w.scene) && !prefs.bright) lightByTile(image, caveTint(w.scene), 0, w.spots!, w.lightField(caveLamps(w, 0)));
-  l.picture.width = view.w;
-  l.picture.height = view.h;
-  l.picture.getContext('2d')!.putImageData(new ImageData(image.data as Uint8ClampedArray<ArrayBuffer>, view.w, view.h), 0, 0);
-}
-
-/** The edited scene's picture, as composed, ready to be drawn over what lies behind it. */
-const layer = h('canvas', {});
-/** What is shown over the desk at the screen's own size: the scenes' tabs, the stubs of ways. */
-const overlay = new Overlay();
-/** Paints the desk: the scenes on it back to front, the edited one (its picture just composed) among them; in Play only that one. */
-function paintDesk(image: { data: Uint8ClampedArray; width: number; height: number }, view: Rect): void {
-  if (layer.width !== image.width || layer.height !== image.height) {
-    layer.width = image.width;
-    layer.height = image.height;
-  }
-  layer.getContext('2d')!.putImageData(new ImageData(image.data as Uint8ClampedArray<ArrayBuffer>, image.width, image.height), 0, 0);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const here = offsetOf(world);
-  const scenes = prefs.mode === 'edit' ? openScenes() : [world.scene];
-  const bottom = (s: Scene) => deskOutline(s, prefs.rot)[2].y;
-  for (const s of scenes.sort((a, b) => bottom(a) - bottom(b))) {
-    if (s.id === world.scene.id) {
-      ctx.drawImage(layer, 0, 0);
-      continue;
-    }
-    const l = lyingOf(s);
-    drawLying(l);
-    const o = offsetOf(l.world);
-    const at = { x: Math.round(o.x - here.x - view.x), y: Math.round(o.y - here.y - view.y) };
-    ctx.drawImage(l.picture, at.x - PAD.x, at.y - PAD.y);
-    if (away?.scene === s && toolIn(s) !== 'move') paintBrushAway(l, away.tile, at);
-  }
-  const toCanvas = (p: { x: number; y: number }) => ({ x: Math.round(p.x - here.x - view.x), y: Math.round(p.y - here.y - view.y) });
-  if (ghost) {
-    // Where a scene dragged from the list lands: white where it was let go, orange when moved aside to a free place.
-    const corners = deskOutline({ ...ghost.scene, desk: ghost.at }, prefs.rot).map(toCanvas);
-    ctx.fillStyle = ghost.moved ? '#f0b35a33' : '#ffffff26';
-    ctx.beginPath();
-    corners.forEach((c, k) => (k ? ctx.lineTo(c.x, c.y) : ctx.moveTo(c.x, c.y)));
-    ctx.fill();
-    corners.forEach((c, k) => pixelLine(c, corners[(k + 1) % 4], ghost!.moved ? '#f0b35a' : '#ffffff'));
-  }
-  // The scenes' names and the ways to scenes not open, over the desk at the screen's own size.
-  const editing = prefs.mode === 'edit';
-  const ways = editing ? waysOnDesk() : [];
-  const pins = editing ? [
-    ...stubs(ways).map(stubPin),
-    ...ways.filter((w) => w.scene.id === world.scene.id).map(handlePin),
-    ...openScenes().map(tabPin),
-    ...(markersShown() ? world.scene.markers ?? [] : []).map(markerPin),
-  ] : [];
-  const lines = editing ? [...linkLines(ways), ...linkDragLine()] : [];
-  overlay.show(pins, (p) => ({ x: (p.x - here.x - view.x) * zoom, y: (p.y - here.y - view.y) * zoom }), lines);
-}
-
-/** A line of whole pixels on the desk canvas, as the pixel art is drawn; thicker when zoomed out, so it still shows. */
-function pixelLine(a: { x: number; y: number }, b: { x: number; y: number }, color: string): void {
-  ctx.fillStyle = color;
-  const t = Math.max(1, Math.round(1.5 / zoom)), o = Math.floor(t / 2);
-  const n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y), 1);
-  for (let k = 0; k <= n; k++) ctx.fillRect(Math.round(a.x + ((b.x - a.x) * k) / n) - o, Math.round(a.y + ((b.y - a.y) * k) / n) - o, t, t);
-}
-
-/** A scene being dragged from the list over the desk: where it would land, and whether it was moved aside to a free place. */
-let ghost: { scene: Scene; at: { i: number; j: number }; moved: boolean } | null = null;
-
-/** Where on the desk a scene let go at the pointer lands: its middle under the pointer, or the nearest free place to that. */
-function landing(scene: Scene, e: { clientX: number; clientY: number }): { at: { i: number; j: number }; moved: boolean } {
-  const p = groundPixel(e);
-  const here = offsetOf(world);
-  const want = placeFor(scene, seenAt(p.x + here.x, p.y + here.y), prefs.rot);
-  const at = nearestFree(scene, want, openScenes().filter((o) => o.id !== scene.id));
-  return { at, moved: at.i !== want.i || at.j !== want.j };
-}
-
-// Ways between scenes on the desk. A way (hole or ladder) whose scene is not on the desk gets a stub: a short line to a
-// label naming that scene, which a click opens beside the way. Once that scene is open a line joins the two ways
-// (dashed where the other end does not lead back). Each way of the edited scene has a handle to drag onto another way
-// to link the two, or onto open ground to make the way there.
-
-/** A way (hole or ladder) in an open scene: the scene, its world, the way itself, where it is seen and on the desk. */
-interface Way { scene: Scene; w: World; item: PlacedItem; vi: number; vj: number; at: { x: number; y: number } }
-function waysOnDesk(): Way[] {
-  const out: Way[] = [];
-  for (const s of openScenes()) {
-    const w = s.id === world.scene.id ? world : lyingOf(s).world;
-    const o = offsetOf(w);
-    // While editing nothing is carried, so the seen items are the scene's own, in the same order.
-    w.viewItems().forEach((v, k) => {
-      const item = w.scene.items[k];
-      if (!item || !LINKING.includes(item.item)) return;
-      const g = toScreen(v.vi, v.vj, standingHeight(w.map, v.vi, v.vj));
-      out.push({ scene: s, w, item, vi: v.vi, vj: v.vj, at: { x: g.x + w.ground.origin.x + o.x, y: g.y + w.ground.origin.y + o.y } });
-    });
-  }
-  return out;
-}
-const wayName = (s: Scene, id: string | undefined) => `${slug(s.name)}:${id}`;
-const leadsTo = (a: Way, b: Way) => a.item.to?.scene === slug(b.scene.name) && a.item.to.id === b.item.id;
-
-/** The lines between ways whose both ends are open: one per pair that leads both ways, dashed where only one end leads. */
-function linkLines(ways: Way[]): Line[] {
-  const byName = new Map(ways.map((w) => [wayName(w.scene, w.item.id), w]));
-  const out: Line[] = [];
-  for (const a of ways) {
-    const b = a.item.to && byName.get(`${a.item.to.scene}:${a.item.to.id}`);
-    if (!b || b === a) continue;
-    const back = leadsTo(b, a);
-    if (back && wayName(a.scene, a.item.id) > wayName(b.scene, b.item.id)) continue;
-    out.push({ from: a.at, to: b.at, color: STUB_LINE, dashed: !back });
-  }
-  return out;
-}
-
-/** A way leading off the desk: where it is and where its label goes (desk pixels), its scene's file name and name. */
-interface Stub { key: string; way: { x: number; y: number }; out: { x: number; y: number }; to: string; name: string; seen: { i: number; j: number }; dir: { i: number; j: number } }
-const STUB_LINE = '#f0b35a';
-/** How far a label stands from its way, in screen pixels, at any zoom. */
-const STUB_REACH = 72;
-
-/** The scene a way leads to by file name, if there is one, without opening it: the editor's own of that name, else the project's file. */
-function nameOfScene(file: string): string | null {
-  const own = library.scenes.find((s) => slug(s.name) === file);
-  if (own) return own.name;
-  const p = projectScenes.find((p) => p.name === file);
-  if (!p) return null;
-  p.title ??= (() => { try { return readSceneFile(p.text).name; } catch { return p.name; } })();
-  return p.title;
-}
-
-function stubs(ways = waysOnDesk()): Stub[] {
-  const open = new Set(openScenes().map((s) => slug(s.name)));
-  const out: Stub[] = [];
-  for (const { scene: s, w, item: it, vi, vj, at: way } of ways) {
-    if (!it.to || open.has(it.to.scene)) continue;
-    const name = nameOfScene(it.to.scene);
-    if (!name) continue;
-    const corner = seenCorner(s, w.rot);
-    const [sw, sh] = w.rot % 2 ? [s.h, s.w] : [s.w, s.h];
-    // Out from the scene's middle through the way, as seen; a way in the very middle points east on the screen.
-    let di = vi - sw / 2, dj = vj - sh / 2;
-    const len = Math.hypot(di, dj);
-    [di, dj] = len > 0.5 ? [di / len, dj / len] : [Math.SQRT1_2, -Math.SQRT1_2];
-    const sx = (di - dj) * (TILE_W / 2), sy = (di + dj) * (TILE_H / 2);
-    const sl = Math.hypot(sx, sy) || 1;
-    out.push({
-      key: `${s.id}:${it.to.scene}:${it.to.id}:${Math.floor(vi)},${Math.floor(vj)}`, way,
-      out: { x: (sx / sl) * STUB_REACH, y: (sy / sl) * STUB_REACH },
-      to: it.to.scene, name, seen: { i: corner.i + vi, j: corner.j + vj }, dir: { i: di, j: dj },
-    });
-  }
-  return out;
-}
-
-/** Opens the scene a stub leads to, without editing it: at its own place on the desk if that is free, else beside the way. */
-function openStub(st: Stub): void {
-  const target = sceneNamed(st.to);
-  if (!target || library.open.includes(target.id)) return;
-  const others = openScenes().filter((o) => o.id !== target.id);
-  if (target.desk && !others.some((o) => crowds(target.desk!, target, o))) return openAt(target, target.desk);
-  const out = Math.max(target.w, target.h) / 2 + DESK_GAP + 1;
-  const want = placeFor(target, { i: st.seen.i + st.dir.i * out, j: st.seen.j + st.dir.j * out }, prefs.rot);
-  openAt(target, nearestFree(target, want, others));
-}
-
-/** Screen pixels per pixel of a scene's label over the desk. */
-const TAB_S = 3;
-
-/** A stub as a pin over the desk: a line from the way out to a label naming the scene, which opens it. */
-function stubPin(st: Stub): Pin {
-  return {
-    key: `stub:${st.key}:${st.name}`, at: st.way, out: st.out, line: STUB_LINE,
-    make: () => {
-      // The stub as it is when clicked (the view may have turned since the label was made).
-      const b = h('button', { class: 'desk-label', title: t('desk.stub', { name: st.name }) }, iconPicture('right', TAB_S), pixelLabel(st.name, C.ink, TAB_S, true));
-      b.addEventListener('click', () => {
-        const now = stubs().find((x) => x.key === st.key);
-        if (now) openStub(now);
-      });
-      return b;
-    },
-  };
-}
-
-/**
- * Linking by drag: from a way's handle to another way (any open scene, this one too), which links the two both ways;
- * or onto open ground of an open scene, which makes the other end there (a ladder for a hole, a hole for a ladder).
- */
-let linkDrag: { pointer: number; from: Way; at: { x: number; y: number }; to: LinkEnd | null } | null = null;
-type LinkEnd = { way: Way } | { scene: Scene; w: World; tile: { i: number; j: number } };
-
-/** Where a link let go at the pointer would end: a way near it, else open ground (above the water) of an open scene. */
-function linkEnd(e: { clientX: number; clientY: number }, from: Way): LinkEnd | null {
-  const p = groundPixel(e);
-  const here = offsetOf(world);
-  const at = { x: p.x + here.x, y: p.y + here.y };
-  let best: Way | null = null;
-  let near = 14 / zoom + 6;
-  for (const w of waysOnDesk()) {
-    const d = Math.hypot(w.at.x - at.x, w.at.y - at.y);
-    if (w.item !== from.item && d < near) [best, near] = [w, d];
-  }
-  if (best) return { way: best };
-  const tile = world.tileAt(p.x, p.y);
-  const ground = tile ? { scene: world.scene, w: world, tile } : (() => {
-    const away = awayUnder(e);
-    return away && { scene: away.scene, w: lyingOf(away.scene).world, tile: away.tile };
-  })();
-  return ground && isLand(ground.w.map, ground.tile.i, ground.tile.j) ? ground : null;
-}
-
-/** The line of a link being dragged: to where it would end, or loose and dashed to the pointer. */
-function linkDragLine(): Line[] {
-  const d = linkDrag;
-  if (!d) return [];
-  return [{ from: d.from.at, to: d.to && 'way' in d.to ? d.to.way.at : d.at, color: d.to ? STUB_LINE : '#ffffff', dashed: !d.to }];
-}
-
-/** A way's handle as a pin, just below the way: dragged, it links the way. */
-function handlePin(way: Way): Pin {
-  return {
-    key: `handle:${way.scene.id}:${way.item.id ?? `${Math.floor(way.vi)},${Math.floor(way.vj)}`}`, at: way.at, out: { x: 0, y: 10 }, align: { x: 0.5, y: 0 },
-    make: () => {
-      const b = pixelButton(t('desk.link'), { icon: 'link' }, () => {});
-      b.classList.add('desk-handle');
-      b.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 || linkDrag) return;
-        // The way as it is now (the pin is kept while its key stays, and the way may have moved since).
-        const from = waysOnDesk().find((w) => w.item === way.item || (w.scene.id === way.scene.id && !!w.item.id && w.item.id === way.item.id));
-        if (!from) return;
-        e.stopPropagation();
-        b.setPointerCapture(e.pointerId);
-        document.body.classList.add('desk-dragging');
-        linkDrag = { pointer: e.pointerId, from, at: from.at, to: null };
-      });
-      b.addEventListener('pointermove', (e) => {
-        const d = linkDrag;
-        if (!d || e.pointerId !== d.pointer) return;
-        const p = groundPixel(e);
-        const here = offsetOf(world);
-        d.at = { x: p.x + here.x, y: p.y + here.y };
-        d.to = linkEnd(e, d.from);
-        version++;
-      });
-      const drop = (e: PointerEvent) => {
-        const d = linkDrag;
-        if (!d || e.pointerId !== d.pointer) return;
-        linkDrag = null;
-        document.body.classList.remove('desk-dragging');
-        version++;
-        if (e.type === 'pointerup' && d.to) linkWays(d.from, d.to);
-      };
-      b.addEventListener('pointerup', drop);
-      b.addEventListener('pointercancel', drop);
-      return b;
-    },
-  };
-}
-
-/** Links a way to the end it was dragged to, both ways, making the way there first if it was dropped on open ground. */
-function linkWays(from: Way, to: LinkEnd): void {
-  remember(from.scene);
-  let there: { scene: Scene; item: PlacedItem };
-  if ('way' in to) {
-    remember(to.way.scene, true);
-    there = { scene: to.way.scene, item: to.way.item };
-  } else {
-    remember(to.scene, true);
-    const item: PlacedItem = { item: from.item.item === 'hole' ? 'ladder' : 'hole', ...to.w.toData({ i: to.tile.i + 0.5, j: to.tile.j + 0.5 }) };
-    nameLink(to.scene.items, item);
-    to.scene.items.push(item);
-    if (item.item === 'hole') {
-      digHole(to.scene, item);
-      if (to.scene.id === world.scene.id) world.setRotation(world.rot);
-    }
-    there = { scene: to.scene, item };
-  }
-  nameLink(from.scene.items, from.item);
-  nameLink(there.scene.items, there.item);
-  from.item.to = { scene: slug(there.scene.name), id: there.item.id! };
-  there.item.to = { scene: slug(from.scene.name), id: from.item.id! };
-  // A scene lying on the desk is drawn again with its new way.
-  if (there.scene.id !== world.scene.id) dropLying(there.scene.id);
-  sceneChanged();
-  showOptions();
-}
-
-/** The open scene other than the edited one whose ground is under the pointer, the front-most, and its tile there. */
-function awayUnder(e: { clientX: number; clientY: number }): { scene: Scene; tile: { i: number; j: number } } | null {
-  const p = groundPixel(e);
-  if (world.tileAt(p.x, p.y)) return null;
-  const here = offsetOf(world);
-  const bottom = (s: Scene) => deskOutline(s, prefs.rot)[2].y;
-  for (const s of openScenes().sort((a, b) => bottom(b) - bottom(a))) {
-    if (s.id === world.scene.id) continue;
-    const l = lyingOf(s);
-    const o = offsetOf(l.world);
-    const tile = l.world.tileAt(p.x + here.x - o.x, p.y + here.y - o.y);
-    if (tile) return { scene: s, tile };
-  }
-  return null;
-}
+import { changedHere, filesToDrop, fileText, library, onGround, openFile, page, projectCanon, projectScenes, redoStack, redraw, remember, savedAs, saver, sceneChanged, sceneNow, slug, syncUndo, toolNow, toolsHere, undoButtons, undoStack, version, world } from './store.ts';
+import { BRUSH_MAX, BRUSHED, CAVE_TINTS, cellWay, type Edges, EDGES, GROUND, mods, PICKING, type Prefs, prefs, readMods, savePrefs, SHAPING, type Target, type Tool, TOOL_ICONS, toolHeld, toolIn, type WayPick, WAYS, withMods, type Work } from './prefs.ts';
+import { cam, canvas, centerOn, covers, ctx, easeCam, easeZoom, fitCanvas, glideTo, groundPixel, say, setZoom, stepZoom, tileUnder, vh, viewport, viewRect, vw, zoom, zoomToward } from './view.ts';
+import { actor, characterLook, drop, emote, halt, held, herd, readRoster, roster, startPlay, stopPlay, walkOn, walkTo } from './play.ts';
+import { DESK, flagOf, type Ghost, iconMark, isDark, landing, overlay, paintDesk } from './desk-view.ts';
+import { addScene, awayUnder, dropScene, type Lying, lying, lyingOf, openAt, openScenes, placeOnDesk, redo, show, step, switchTo, undo } from './open.ts';
+import { animalThumb, decorThumb, itemThumb, personThumb, sceneThumb, thumb } from './thumbs.ts';
+import { personActor, personThing } from './people.ts';
+import { type Key, t } from './i18n.ts';
+import { crowds, deskOf, offsetOf } from './desk.ts';
+import type { Pin } from './overlay.ts';
 
 /**
  * The brush over another scene on the desk, where the pointer is: that scene's tiles it would work on, tinted over its
@@ -918,107 +83,6 @@ function paintBrushAway(l: Lying, tile: { i: number; j: number }, at: { x: numbe
   ctx.drawImage(brushAway, at.x + brushAwayAt.x, at.y + brushAwayAt.y);
 }
 
-// Each open scene has a tab above its north corner: its name, to pick it or drag it about the desk, and a button to close it.
-let tabDrag: { pointer: number; scene: Scene; tab: HTMLElement; x: number; y: number; from: { i: number; j: number }; moved: boolean; ok: boolean } | null = null;
-
-/** A scene's tab as a pin over the desk, just above its north corner as seen. */
-function tabPin(scene: Scene): Pin {
-  const here = scene.id === library.current;
-  const closes = library.open.length > 1;
-  return {
-    key: `tab:${scene.id}:${scene.name}:${scene.cave ? 'cave' : 'island'}:${here}:${closes}`,
-    at: deskOutline(scene, prefs.rot)[0], out: { x: 0, y: -6 }, align: { x: 0.5, y: 1 },
-    make: () => tabOf(scene, here, closes),
-  };
-}
-function tabOf(shown: Scene, here: boolean, closes: boolean): HTMLElement {
-  // The scene's icon and name, lit when it is the one edited, and its close cross.
-  const close = h('button', { class: 'desk-tab__close', title: t('desk.close'), 'aria-label': t('desk.close') }, iconPicture('close', TAB_S));
-  close.addEventListener('click', () => closeScene(shown.id));
-  close.hidden = !closes;
-  close.addEventListener('pointerdown', (e) => e.stopPropagation());
-  const tab = h('div', { class: `desk-tab desk-label${here ? ' desk-label--lit' : ''}` }, iconPicture(shown.cave ? 'rock' : 'palm', TAB_S), pixelLabel(shown.name, C.ink, TAB_S, true), close);
-  tab.addEventListener('pointerdown', (e) => {
-    // The scene as it is now: the tab is kept while it looks the same, and an undo may have put back the scene since.
-    const scene = library.scenes.find((s) => s.id === shown.id);
-    if (e.button !== 0 || tabDrag || !scene) return;
-    tab.setPointerCapture(e.pointerId);
-    tabDrag = { pointer: e.pointerId, scene, tab, x: e.clientX, y: e.clientY, from: deskOf(scene), moved: false, ok: true };
-  });
-  tab.addEventListener('pointermove', (e) => {
-    const d = tabDrag;
-    if (!d || e.pointerId !== d.pointer) return;
-    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
-    d.moved = true;
-    const step = tilesOf((e.clientX - d.x) / zoom, (e.clientY - d.y) / zoom, prefs.rot);
-    moveOnDesk(d.scene, { i: d.from.i + step.i, j: d.from.j + step.j });
-    // Let go too near another scene, it goes back to where it was.
-    d.ok = !openScenes().some((o) => o.id !== d.scene.id && crowds(deskOf(d.scene), d.scene, o));
-    d.tab.classList.toggle('desk-tab--crowded', !d.ok);
-  });
-  tab.addEventListener('pointerup', dropTab);
-  tab.addEventListener('pointercancel', dropTab);
-  return tab;
-}
-function dropTab(e: PointerEvent): void {
-  const d = tabDrag;
-  if (!d || e.pointerId !== d.pointer) return;
-  tabDrag = null;
-  d.tab.classList.remove('desk-tab--crowded');
-  if (!d.moved) {
-    if (d.scene.id !== world.scene.id) switchTo(d.scene, true);
-    return;
-  }
-  if (!d.ok) moveOnDesk(d.scene, d.from);
-  store();
-  render();
-}
-
-// ------------------------------------------------------------------ page helpers
-
-/** Files whose scene was renamed or deleted, until they are gone. */
-const formerFiles = new Set<string>();
-/**
- * How the scenes are saved, as files of the project (the game's content/scenes): every one changed here that differs from
- * its file, so a change that reached into other scenes (a thing carried over, a link, a rename) is saved whole. The file
- * of a scene deleted or renamed goes, a renamed one's once it is saved under its new name.
- */
-const saver: Saver = {
-  // A change just made is not stored yet: it counts as one until it is.
-  unsaved: () => !!saveTimer || scenesToSave().length > 0 || filesToDrop().length > 0 || formerFiles.size > 0,
-  save: async (overwrite) => {
-    store();
-    for (const s of scenesToSave()) {
-      const name = slug(s.name), canonical = textOf(s), data = JSON.parse(fileText(s));
-      const known = projectScenes.find((p) => p.name === name);
-      data.scene.id = fileIds.get(s.id) ?? s.id;
-      await saveToProject(`scenes/${name}.json`, data, overwrite);
-      projectCanon.set(name, canonical);
-      // Its former file, if it was renamed, is dropped below.
-      const before = savedAs.get(s.id);
-      if (before !== name) {
-        savedAs.set(s.id, name);
-        if (before) formerFiles.add(before);
-      }
-      const text = JSON.stringify(data);
-      if (known) Object.assign(known, { text, title: s.name });
-      else projectScenes.push({ name, text, title: s.name });
-    }
-    for (const [id, file] of filesToDrop()) { formerFiles.add(file); savedAs.delete(id); }
-    for (const file of formerFiles) {
-      if (!library.scenes.some((s) => slug(s.name) === file)) {
-        await removeFromProject(`scenes/${file}.json`, overwrite);
-        projectCanon.delete(file);
-        projectScenes.splice(projectScenes.findIndex((p) => p.name === file), 1);
-      }
-      formerFiles.delete(file);
-    }
-    sceneList.redraw();
-  },
-  owns: (name) => name.startsWith('scenes/'),
-  files: () => [`scenes/${slug(sceneNow().name)}.json`],
-};
-
 /** Saves the scene to the project, then opens it as the island of the game (`?scene=`), which reads the saved file. */
 async function openInGame(): Promise<void> {
   // Opened before the save finishes, or the browser takes it for a pop-up.
@@ -1030,114 +94,6 @@ async function openInGame(): Promise<void> {
   const url = new URL(`../../../?scene=${encodeURIComponent(slug(sceneNow().name))}`, location.href).href;
   if (tab) tab.location.href = url;
   else window.open(url, '_blank');
-}
-
-function say(text: string): void {
-  if (text) toast(text, 5000);
-}
-
-// ------------------------------------------------------------------ view
-
-const viewport = h('div', { class: 'viewport' });
-const canvas = h('canvas', { class: 'viewport__canvas' });
-canvas.setAttribute('role', 'img');
-const ctx = canvas.getContext('2d')!;
-let zoom = 3;
-const cam = { x: 0, y: 0 };
-let vw = 1;
-let vh = 1;
-
-function fitCanvas(): void {
-  const box = viewport.getBoundingClientRect();
-  vw = Math.max(1, Math.ceil(box.width / zoom));
-  vh = Math.max(1, Math.ceil(box.height / zoom));
-  canvas.width = vw;
-  canvas.height = vh;
-  canvas.style.width = `${vw * zoom}px`;
-  canvas.style.height = `${vh * zoom}px`;
-  version++;
-}
-const clampZoom = (z: number) => Math.max(ZOOM.min, Math.min(ZOOM.max, z));
-/** Where the zoom is heading; the view eases toward it each frame. */
-let zoomTarget = zoom;
-let zoomAnchor: { x: number; y: number } | null = null;
-function setZoom(next: number): void {
-  zoom = zoomTarget = clampZoom(next);
-  fitCanvas();
-}
-/** Sets the zoom, keeping the ground under the given screen point (default: the view's centre) in place. */
-function zoomAt(next: number, at: { x: number; y: number } | null): void {
-  next = clampZoom(next);
-  if (next === zoom) return;
-  if (at) {
-    const box = viewport.getBoundingClientRect();
-    const dx = at.x - (box.left + box.width / 2);
-    const dy = at.y - (box.top + box.height / 2);
-    cam.x += dx / zoom - dx / next;
-    cam.y += dy / zoom - dy / next;
-  }
-  zoom = next;
-  fitCanvas();
-}
-/** Steps the zoom toward its target. */
-function easeZoom(dt: number): void {
-  if (zoom === zoomTarget) return;
-  const next = zoom + (zoomTarget - zoom) * (1 - Math.exp(-14 * dt));
-  zoomAt(Math.abs(zoomTarget - next) < 0.005 ? zoomTarget : next, zoomAnchor);
-}
-/** Where the camera is gliding to (F frames the selection), until it is there or the view is panned by hand. */
-let camTarget: { x: number; y: number } | null = null;
-function easeCam(dt: number): void {
-  if (!camTarget) return;
-  const k = 1 - Math.exp(-10 * dt);
-  cam.x += (camTarget.x - cam.x) * k;
-  cam.y += (camTarget.y - cam.y) * k;
-  if (Math.hypot(camTarget.x - cam.x, camTarget.y - cam.y) < 0.5) {
-    Object.assign(cam, camTarget);
-    camTarget = null;
-  }
-}
-function stepZoom(by: number): void {
-  zoomTarget = clampZoom(Math.round(zoomTarget) + by);
-  zoomAnchor = null;
-}
-const viewRect = (): Rect => ({ x: Math.round(cam.x - vw / 2), y: Math.round(cam.y - vh / 2), w: vw, h: vh });
-function centerOn(at: { i: number; j: number }): void {
-  const p = world.screenOf(at.i, at.j);
-  cam.x = p.x;
-  cam.y = p.y - 16;
-}
-
-/** The pixel of the ground image under a pointer. */
-function groundPixel(e: { clientX: number; clientY: number }): { x: number; y: number } {
-  const box = canvas.getBoundingClientRect();
-  const view = viewRect();
-  return { x: (e.clientX - box.left) / zoom + view.x, y: (e.clientY - box.top) / zoom + view.y };
-}
-const tileUnder = (e: { clientX: number; clientY: number }) => {
-  const tile = tileDrawn(e);
-  // Ground cut away, or under the cutaway's floor, is not there to work on.
-  return tile && !world.outsideCut(tile.j * world.map.w + tile.i) ? tile : null;
-};
-/** The tile drawn under the pointer, as the tools take it. */
-function tileDrawn(e: { clientX: number; clientY: number }): { i: number; j: number } | null {
-  const p = groundPixel(e);
-  // A cave's walls stand over the ground behind them, and past the map along its back: what is there is their rock.
-  const wall = world.scene.cave ? rockWallAt(world, p.x, p.y) : null;
-  if (wall !== null) return { i: wall % world.map.w, j: Math.floor(wall / world.map.w) };
-  const tile = world.tileAt(p.x, p.y);
-  if (!tile) return null;
-  // A hole's walls are the faces of the ground behind it reaching down into it; below the hole's rim they are the hole's.
-  const g = world.ground, m = world.map;
-  const px = Math.floor(p.y) * g.w + Math.floor(p.x);
-  if (g.tops[px]) return tile;
-  const level = g.height[px];
-  const holes = [{ i: tile.i + 1, j: tile.j }, { i: tile.i, j: tile.j + 1 }]
-    .filter((h) => inside(m, h.i, h.j) && m.shape[h.j * m.w + h.i] === HOLE && level < m.levels[h.j * m.w + h.i]);
-  if (holes.length < 2) return holes[0] ?? tile;
-  // Behind two holes, the one whose side the face is on.
-  const q = world.planeAt(p.x, p.y, level);
-  return Math.abs(q.i - tile.i - 1) < Math.abs(q.j - tile.j - 1) ? holes[0] : holes[1];
 }
 
 /** Tints the walls of the cells of rock among `cells` in a composed window, where they are drawn in front. */
@@ -1197,7 +153,7 @@ function setCut(above: number | null, below: number | null = belowNow()): void {
   if (above === null && below === null) cuts.delete(sceneNow().id);
   else cuts.set(sceneNow().id, { above, below: below !== null && above !== null ? Math.min(below, above) : below });
   hover = null;
-  version++;
+  redraw();
 }
 /** Page Up and Page Down: the cutaway a level up or down; down from none starts under the highest ground, up past it ends it. */
 function stepCut(by: number): void {
@@ -1213,7 +169,7 @@ function stepCut(by: number): void {
  * where there is nothing to cut.
  */
 const cutSlot = h('div', { class: 'cutaway' });
-function showCut(): void {
+export function showCut(): void {
   const r = prefs.mode === 'edit' ? cutRange() : null;
   cutSlot.hidden = !r;
   if (!r) return void cutSlot.replaceChildren();
@@ -1226,9 +182,10 @@ function showCut(): void {
 
 // ------------------------------------------------------------------ editing
 
+let groundDirty = false;
 let hover: { i: number; j: number } | null = null;
 /** The tile under the pointer in another open scene: the tools work there too, a press there edits that scene. */
-let away: { scene: Scene; tile: { i: number; j: number } } | null = null;
+export let away: { scene: Scene; tile: { i: number; j: number } } | null = null;
 
 function brushCells(at: { i: number; j: number }, tool: Work = toolNow(), w = world): number[] {
   const size = BRUSHED.includes(tool) ? prefs.brush : 1;
@@ -1358,63 +315,6 @@ function placePerson(at: { i: number; j: number }): void {
   const seen = world.scene.people.map((p) => world.toView(p));
   world.scene.people = world.scene.people.filter((_, k) => Math.floor(seen[k].i) !== at.i || Math.floor(seen[k].j) !== at.j);
   world.scene.people.push({ name: choice.name, state: structuredClone(choice.state), ref: choice.id, ...world.toData({ i: at.i + 0.5, j: at.j + 0.5 }), turn: Math.floor(Math.random() * 4), ...(prefs.pose && { pose: { clip: prefs.pose, frame: Math.min(prefs.poseFrame, AUTHORED[prefs.pose].frames.length - 1) } }) });
-}
-
-/** Each placed character is drawn by an actor of its own; in Edit it stands where it was placed. */
-const extras = new WeakMap<PlacedPerson, { actor: Actor; state: PlacedPerson['state'] }>();
-function personActor(p: PlacedPerson): Actor {
-  let e = extras.get(p);
-  if (!e) extras.set(p, (e = { actor: new Actor(lookOf(p.state), p), state: p.state }));
-  // The character was edited in the wardrobe: it keeps its place and gets the new look.
-  else if (e.state !== p.state) { e.actor.setLook(lookOf(p.state)); e.state = p.state; }
-  return e.actor;
-}
-/** Puts a character's actor back where and as it was placed (in the edited world, or another scene's on the desk). */
-function standAtHome(p: PlacedPerson, w = world): Actor {
-  const a = personActor(p);
-  a.frozen = p.pose ?? null;
-  Object.assign(a, w.toView(p));
-  a.facing = turnFacing(0, 2 * (p.turn + prefs.rot));
-  a.heading = (p.turn + prefs.rot) * (Math.PI / 2);
-  return a;
-}
-function personThing(p: PlacedPerson, ms: number, w = world): Thing {
-  return (prefs.mode === 'play' && w === world ? personActor(p) : standAtHome(p, w)).thing(w, ms);
-}
-
-/**
- * In Play the characters roam as the animals do: rest a while, then walk to a spot near where they
- * were placed. Home and target are in scene coordinates, so turning the view does not move them.
- */
-const ROAM = { far: 2.5, rest: [3, 9] };
-const roaming = new Map<PlacedPerson, { target: { i: number; j: number } | null; until: number }>();
-function roam(dt: number, ms: number): void {
-  for (const p of world.scene.people) {
-    const a = personActor(p);
-    a.frozen = p.pose ?? null;
-    // A prop stays where it is.
-    if (p.pose) continue;
-    let r = roaming.get(p);
-    if (!r) roaming.set(p, (r = { target: null, until: ms + ROAM.rest[0] * 1000 * Math.random() }));
-    if (!r.target && ms >= r.until) {
-      const angle = Math.random() * Math.PI * 2;
-      const far = ROAM.far * Math.sqrt(Math.random());
-      r.target = { i: p.i + Math.cos(angle) * far, j: p.j + Math.sin(angle) * far };
-    }
-    let di = 0, dj = 0;
-    if (r.target) {
-      const v = world.toView(r.target);
-      di = v.i - a.i;
-      dj = v.j - a.j;
-    }
-    const before = [a.i, a.j];
-    a.update(world, dt, di, dj, false, ms);
-    // Arrived, or the way is blocked: rest.
-    if (r.target && (Math.hypot(di, dj) < 0.08 || (before[0] === a.i && before[1] === a.j))) {
-      r.target = null;
-      r.until = ms + (ROAM.rest[0] + Math.random() * (ROAM.rest[1] - ROAM.rest[0])) * 1000;
-    }
-  }
 }
 
 /** The objects to pick from: every preset, then the ones made in the object editor (read each time, as it may be open in another tab). */
@@ -1759,7 +659,7 @@ function pickMarkers(list: Marker[]): void {
   morePicked = list.slice(0, -1);
   const last = list[list.length - 1];
   selected = last ? { kind: 'marker', obj: last } : null;
-  version++;
+  redraw();
 }
 /** A new marker, or a copy of the selected one a little to the right, selected. */
 function addMarker(copyOf?: Marker): void {
@@ -1973,48 +873,6 @@ function dragEdge(g: Extract<Gesture, { kind: 'edge' }>, side: 'n' | 'e' | 's' |
   cam.y += after.y - before.y;
 }
 
-// ------------------------------------------------------------------ playing
-
-let roster: Saved[] = [];
-let actor: Actor | null = null;
-let herd: Herd | null = null;
-/** Something that can be picked up in Play: a loose item by its place in `world.loose`, or an animal by its place in the scene. */
-type Pickable = { item: PlacedItem } | { animal: number };
-let target: { i: number; j: number; run: boolean; pick?: Pickable; climb?: Climb } | null = null;
-/** The way on after `target`, round what is in the way (path.ts). */
-let route: Waypoint[] = [];
-/** What the character holds, if anything. */
-let held: Pickable | null = null;
-/** How near the character must come to pick something up, in metres. */
-const REACH = 0.7;
-
-function characterLook() {
-  const saved = roster.find((c) => c.id === prefs.character);
-  return lookOf(saved?.state ?? defaultState());
-}
-function startPlay(): void {
-  roster = loadRoster();
-  if (prefs.character && !roster.some((c) => c.id === prefs.character)) prefs.character = '';
-  let at = world.toView(world.scene.spawn);
-  if (!inside(world.map, Math.floor(at.i), Math.floor(at.j)) || !isLand(world.map, Math.floor(at.i), Math.floor(at.j))) {
-    at = world.nearestLand(at.i, at.j);
-  }
-  actor = new Actor(characterLook(), at);
-  herd = new Herd(world, performance.now());
-  world.loose = structuredClone(world.scene.items);
-  // Doors open as the character walks through them; the scene keeps them as they were.
-  playDoors = { doors: world.scene.doors };
-  if (world.scene.doors) world.scene.doors = world.scene.doors.map((d) => ({ ...d }));
-  world.scene.people.forEach((p) => standAtHome(p));
-  roaming.clear();
-  target = null;
-  held = null;
-  // The camera stays where it is, unless the character would start out of sight.
-  const p = world.screenOf(at.i, at.j);
-  const view = viewRect();
-  if (p.x < view.x || p.y < view.y || p.x > view.x + view.w || p.y > view.y + view.h) centerOn(at);
-}
-
 /** Turns the view a quarter, keeping in the middle what was there (or the character). */
 function rotate(step: number): void {
   const middle = world.tileAt(cam.x, cam.y + 16);
@@ -2029,16 +887,12 @@ function rotate(step: number): void {
   if (actor) {
     actor.i = v.i;
     actor.j = v.j;
-    target = null;
+    halt();
   }
   hover = null;
   away = null;
   centerOn(v);
-  version++;
-}
-/** Where a pickable stands now, in view coordinates. */
-function whereIs(p: Pickable): { i: number; j: number } {
-  return world.toView('item' in p ? p.item : herd!.poses[p.animal]);
+  redraw();
 }
 
 /** Whether a thing's picture covers a ground-image pixel, with a pixel of slack all round since the small animals are only a few pixels across. */
@@ -2073,93 +927,6 @@ function thingOf(sel: Selected | null, wind: number): Thing | null {
   if (sel.kind === 'marker') return markerThing(o as Marker);
   if (sel.kind === 'decor') return world.decorThings().find((t) => t.spot.i === world.toView(o).i && t.spot.j === world.toView(o).j) ?? null;
   return null;
-}
-
-function covers(thing: Thing, x: number, y: number): boolean {
-  const at = footOf(world.ground, thing.spot);
-  return [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => {
-    const px = Math.floor(x) + dx - (at.x - thing.foot.x);
-    const py = Math.floor(y) + dy - (at.y - thing.foot.y);
-    const c = px >= 0 && py >= 0 && px < thing.w && py < thing.h ? thing.picture.get(px, py) : null;
-    return !!c;
-  }));
-}
-
-/** The thing to pick up under a ground-image pixel, the front-most, or null. Animals count only when they may be carried. */
-function pickableAt(x: number, y: number, ms: number): Pickable | null {
-  // Animals too big to carry still count, so one standing in front hides what is behind it.
-  const found: [Pickable | null, Thing][] = [
-    ...world.itemThings().map((thing, n): [Pickable | null, Thing] => [CARRIED.includes(world.loose![n].item) ? { item: world.loose![n] } : null, thing]),
-    ...world.scene.animals.flatMap((a, k): [Pickable | null, Thing][] => (herd?.poses[k].carried ? [] : [[a.animal.pickable ? { animal: k } : null, world.animalSprite(a, k, ms, herd ?? undefined)]])),
-  ];
-  let best: Pickable | null = null;
-  let front = -Infinity;
-  for (const [p, thing] of found) {
-    if (covers(thing, x, y) && thing.spot.i + thing.spot.j > front) {
-      front = thing.spot.i + thing.spot.j;
-      best = p;
-    }
-  }
-  return best;
-}
-
-/** Takes up what is in reach into the character's arms. */
-function pickUp(p: Pickable, ms: number): void {
-  if (!actor || !herd || held) return;
-  let carried: Carried;
-  if ('item' in p) {
-    world.loose = world.loose!.filter((it) => it !== p.item);
-    // Eight views: the item turns with the character, an eighth of a turn per facing.
-    carried = (facing) => ({ ...itemPicture(p.item.item, FACING_RING.indexOf(facing) / 2), below: 2 });
-  } else {
-    herd.pickUp(p.animal, ms);
-    const placed = world.scene.animals[p.animal];
-    // Held across the arms: a quarter turn from the way the character faces.
-    carried = (facing, now) => ({ ...world.animalSprite(placed, p.animal, now, herd!, turnFacing(facing, 2)), below: 3 });
-  }
-  held = p;
-  actor.carry(carried);
-  showActions();
-}
-
-/** Sets down what is held, just in front of the character, on land a walker could reach. */
-function drop(): void {
-  if (!actor || !herd || !held) return;
-  const spot = actor.ahead(0.55);
-  const dry = inside(world.map, Math.floor(spot.i), Math.floor(spot.j)) && isLand(world.map, Math.floor(spot.i), Math.floor(spot.j));
-  if (!dry || !world.canWalk(actor, spot)) return say(t('drop.cannot'));
-  const at = world.toData(spot);
-  if ('item' in held) world.loose!.push({ item: held.item.item, ...at });
-  else herd.setDown(held.animal, at, turnFacing(actor.facing, -world.rot * 2), performance.now());
-  held = null;
-  actor.carry(null);
-  showActions();
-}
-
-function walkTo(e: PointerEvent, start = false): void {
-  if (start && actor && !held) {
-    const p = groundPixel(e);
-    const pick = pickableAt(p.x, p.y, performance.now());
-    if (pick) {
-      target = { ...whereIs(pick), run: false, pick };
-      route = [];
-      return;
-    }
-  }
-  if (target?.pick) return;
-  const tile = tileUnder(e);
-  if (!tile || !actor) return;
-  // Somewhere nobody can stand (the sea, a cave's rock) is no place to go; elsewhere the way goes round what blocks.
-  const to = { i: tile.i + 0.5, j: tile.j + 0.5 };
-  const way = findPath(world, actor, to);
-  if (!way.length) return;
-  const d = Math.hypot(to.i - actor.i, to.j - actor.j);
-  target = { ...way[0], run: target?.run ?? d > 4 };
-  route = way.slice(1);
-}
-function emote(e: Emote): void {
-  target = null;
-  actor?.emote(e, performance.now());
 }
 
 // ------------------------------------------------------------------ input
@@ -2199,7 +966,7 @@ window.addEventListener('keydown', (e) => {
     const thing = thingOf(selected, 0);
     const v = world.toView(selected.obj);
     const foot = thing ? footOf(world.ground, thing.spot) : world.screenOf(v.i, v.j);
-    camTarget = thing ? { x: foot.x - thing.foot.x + thing.w / 2, y: foot.y - thing.foot.y + thing.h / 2 } : { x: foot.x, y: foot.y - 16 };
+    glideTo(thing ? { x: foot.x - thing.foot.x + thing.w / 2, y: foot.y - thing.foot.y + thing.h / 2 } : { x: foot.x, y: foot.y - 16 });
   }
   if (prefs.mode === 'edit' && selected && selected.kind !== 'spawn' && (e.code === 'Delete' || e.code === 'Backspace')) {
     remember();
@@ -2424,7 +1191,7 @@ function repeatStroke(ms: number): void {
 
 canvas.addEventListener('pointerdown', (e) => {
   readMods(e);
-  camTarget = null;
+  glideTo(null);
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 2) {
@@ -2458,7 +1225,7 @@ canvas.addEventListener('pointerdown', (e) => {
       // Shift-drag drags a copy and leaves the original where it is.
       const copy = e.shiftKey && selected ? duplicate(selected) : null;
       if (copy) selected = copy;
-      version++;
+      redraw();
       showOptions();
       if (selected) {
         const v = world.toView(selected.obj);
@@ -2488,7 +1255,7 @@ canvas.addEventListener('pointerdown', (e) => {
       strokeAt(e);
     } else {
       gesture = { kind: 'walk' };
-      target = null;
+      halt();
       walkTo(e, true);
     }
   }
@@ -2575,11 +1342,10 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 // held, which zooms, smoothly and around the pointer.
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
-  camTarget = null;
+  glideTo(null);
   const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
   if (e.ctrlKey) {
-    zoomTarget = clampZoom(zoomTarget * Math.exp(-e.deltaY * scale * 0.01));
-    zoomAnchor = { x: e.clientX, y: e.clientY };
+    zoomToward(Math.exp(-e.deltaY * scale * 0.01), { x: e.clientX, y: e.clientY });
     return;
   }
   cam.x += (e.deltaX * scale) / zoom;
@@ -2588,8 +1354,8 @@ canvas.addEventListener('wheel', (e) => {
 
 // ------------------------------------------------------------------ the loop
 
-let last = performance.now();
-let shown = '';
+export let last = performance.now();
+export let shown = '';
 let shownThings: Thing[] = [];
 /** The water's time, in tenths of a second: held while zoomed out. */
 let waveTime = 0;
@@ -2624,43 +1390,9 @@ function frame(ms: number): void {
     groundDirty = false;
   }
   const [kx, ky] = keyDirection();
-  if (prefs.mode === 'play' && actor) {
-    let di = kx + ky;
-    let dj = ky - kx;
-    let run = keys.has('ShiftLeft') || keys.has('ShiftRight');
-    if (di || dj) target = null;
-    else if (target) {
-      // Something to pick up is followed as it moves, and taken once in reach.
-      if (target.pick) Object.assign(target, whereIs(target.pick));
-      di = target.i - actor.i;
-      dj = target.j - actor.j;
-      run = target.run;
-      if (target.pick && Math.hypot(di, dj) < REACH) {
-        actor.update(world, dt, di * 1e-4, dj * 1e-4, false, ms);
-        pickUp(target.pick, ms);
-        target = null;
-        di = dj = 0;
-      } else if (Math.hypot(di, dj) < 0.08) {
-        // At a turn of the way, on to the next (up or down a ladder first, if it is one); at its end, stop.
-        if (target.climb) actor.climb(target.climb, ms);
-        const next = route.shift();
-        target = next ? { ...next, run: target.run } : null;
-        di = dj = 0;
-      }
-    }
-    // A closed door on the way swings open as the character comes up to it.
-    const door = target && !actor.onLadder ? world.doorAhead(actor, target) : null;
-    if (door?.state === 'closed') door.state = 'open';
-    const before = [actor.i, actor.j], climbed = actor.onLadder;
-    actor.update(world, dt, di, dj, run, ms);
-    // The animal being fetched waits to be picked up; the others shy away from the character.
-    const fetching = target?.pick && 'animal' in target.pick ? target.pick.animal : undefined;
-    herd?.update(world, dt, ms, world.toData(actor), fetching);
-    roam(dt, ms);
-    // A target that cannot be reached is given up rather than walked against forever (not while climbing, which ends straight up or down).
-    if (target && before[0] === actor.i && before[1] === actor.j && !climbed && !actor.onLadder && !door) target = null;
-  } else if (kx || ky) {
-    camTarget = null;
+  if (prefs.mode === 'play') walkOn(dt, ms, kx + ky, ky - kx, keys.has('ShiftLeft') || keys.has('ShiftRight'));
+  else if (kx || ky) {
+    glideTo(null);
     cam.x += (kx * 360 * dt) / zoom;
     cam.y += (ky * 360 * dt) / zoom;
   }
@@ -2733,7 +1465,11 @@ function frame(ms: number): void {
     if (prefs.mode === 'edit' && hover && highlight && world.scene.cave && !(toolNow() === 'paint' && highlight.part === 'floor')) tintWalls(image, view, [...highlight.cells], highlight.color);
     if (prefs.colliders) world.drawColliders(image, view);
     t0 = part('light', t0);
-    paintDesk(image, view);
+    paintDesk(image, view, {
+      ghost,
+      lying: (l, at) => { if (away?.scene === l.world.scene && toolIn(away.scene) !== 'move') paintBrushAway(l, away.tile, at); },
+      pins: (markersShown() ? world.scene.markers ?? [] : []).map(markerPin),
+    });
     part('show', t0);
     part('whole frame', begun);
     frameDone();
@@ -2741,131 +1477,15 @@ function frame(ms: number): void {
   requestAnimationFrame(frame);
 }
 
-// ------------------------------------------------------------------ panels
-
-const thumbs = new Map<string, HTMLCanvasElement>();
-/** A small picture of a plant, cropped to what it paints. */
-function thumb(id: string): HTMLCanvasElement {
-  const known = thumbs.get(id);
-  if (known) return known;
-  const raster = rasterOf({ plant: id, seed: 0, size: 1 }, 0)!;
-  // Cropped to the plant and its shadow, cast from the sun on flat ground.
-  const { x0, y0, x1, y1 } = withSunShadow(raster, raster.w, raster.h, raster.foot).bounds;
-  const w = Math.max(1, x1 - x0 + 1);
-  const hh = Math.max(1, y1 - y0 + 1);
-  const c = h('canvas', { width: String(w), height: String(hh) });
-  const g = c.getContext('2d')!;
-  const image = g.createImageData(w, hh);
-  const mask = new Uint8Array(w * hh);
-  castShadow(mask, w, hh, raster, raster.w, raster.h, -x0, -y0, raster.foot);
-  layShadow(image, mask);
-  stamp(image, raster, raster.w, raster.h, -x0, -y0);
-  g.putImageData(image, 0, 0);
-  const scale = Math.min(2, 44 / Math.max(w, hh));
-  c.style.width = `${Math.round(w * scale)}px`;
-  c.style.height = `${Math.round(hh * scale)}px`;
-  thumbs.set(id, c);
-  return c;
-}
-
-const animalThumbs = new Map<string, HTMLCanvasElement>();
-/** An animal standing, cropped to what it paints. */
-function animalThumb(animal: Animal): HTMLCanvasElement {
-  const id = JSON.stringify(animal);
-  const known = animalThumbs.get(id);
-  if (known) return known;
-  const { sprite } = drawAnimal(animal, 'idle', 0, 0);
-  const c = cropped(sprite);
-  animalThumbs.set(id, c);
-  return c;
-}
-
-const personThumbs = new Map<string, HTMLCanvasElement>();
-/** A character standing, cropped to what it paints. */
-function personThumb(state: Saved['state']): HTMLCanvasElement {
-  const id = JSON.stringify(state);
-  const known = personThumbs.get(id);
-  if (known) return known;
-  const sprite = drawCharacter(lookOf(state), STAND, 0);
-  const c = cropped({ w: SPRITE_W, h: SPRITE_H, get: (x, y) => sprite.get(x, y) });
-  personThumbs.set(id, c);
-  return c;
-}
-
-/** A picture cropped to what it paints, at most 44 pixels across on screen. */
-function cropped(sprite: { w: number; h: number; get(x: number, y: number): string | null }): HTMLCanvasElement {
-  let x0 = sprite.w, y0 = sprite.h, x1 = 0, y1 = 0;
-  for (let y = 0; y < sprite.h; y++) for (let x = 0; x < sprite.w; x++) {
-    const c = sprite.get(x, y);
-    if (!c) continue;
-    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
-  }
-  const w = Math.max(1, x1 - x0 + 1);
-  const hh = Math.max(1, y1 - y0 + 1);
-  const c = h('canvas', { width: String(w), height: String(hh) });
-  const g = c.getContext('2d')!;
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const color = sprite.get(x, y);
-    if (!color) continue;
-    g.fillStyle = color;
-    g.fillRect(x - x0, y - y0, 1, 1);
-  }
-  const scale = Math.min(2, 44 / Math.max(w, hh));
-  c.style.width = `${Math.round(w * scale)}px`;
-  c.style.height = `${Math.round(hh * scale)}px`;
-  return c;
-}
-
-/** A decoration drawn four times its size on sand, for the picker. */
-function decorThumb(id: string): HTMLCanvasElement {
-  const pixels = decorPixels(decorById(id)!);
-  // At least 11 by 9, taller for a tall one (the torch), at a scale that keeps it in the button.
-  const w = Math.max(11, ...pixels.map((p) => 2 * Math.abs(p.x) + 1)), hh = Math.max(9, ...pixels.map((p) => 2 * Math.abs(p.y) + 2));
-  const c = h('canvas', { width: String(w), height: String(hh) });
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#f6e4b4';
-  g.fillRect(0, 0, w, hh);
-  for (const p of pixels) {
-    g.fillStyle = p.color;
-    g.fillRect(p.x + Math.floor(w / 2), p.y + Math.floor(hh / 2), 1, 1);
-  }
-  const scale = Math.min(4, 36 / hh);
-  c.style.width = `${w * scale}px`;
-  c.style.height = `${hh * scale}px`;
-  return c;
-}
-
-/** An object's picture, cut to what it covers, on the sand colour. */
-function itemThumb(id: string, prop: Build): HTMLCanvasElement {
-  const { picture, w, h: ph } = itemPicture(id, 0, { [id]: prop });
-  let x0 = w, y0 = ph, x1 = 0, y1 = 0;
-  for (let y = 0; y < ph; y++) for (let x = 0; x < w; x++) if (picture.get(x, y)) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-  const cw = Math.max(1, x1 - x0 + 3), ch = Math.max(1, y1 - y0 + 3);
-  const c = h('canvas', { width: String(cw), height: String(ch) });
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#f6e4b4';
-  g.fillRect(0, 0, cw, ch);
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const color = picture.get(x, y);
-    if (!color) continue;
-    g.fillStyle = color;
-    g.fillRect(x - x0 + 1, y - y0 + 1, 1, 1);
-  }
-  const scale = Math.min(3, 36 / ch);
-  c.style.width = `${cw * scale}px`;
-  c.style.height = `${ch * scale}px`;
-  return c;
-}
-
 const barSlot = h('div', { style: 'display: contents' });
 /** The scene's name in the bar: type to rename. */
-const name = nameTag();
+export const name = nameTag();
 name.onRename((n) => { renameScene(n); render(); });
 /** What the character can do in Play, as buttons floating over the scene: the emotes, or putting down what it holds. */
 const actions = h('div', { class: 'actions' });
 const EMOTE_ICONS: Record<Emote, string> = { wave: 'hand', use: 'hammer' };
 const EMOTE_KEYS: Record<Emote, string> = { wave: 'E', use: 'F' };
-function showActions(): void {
+export function showActions(): void {
   actions.hidden = prefs.mode !== 'play';
   actions.replaceChildren(...(held
     ? [pixelButton(t('drop'), { icon: 'down', lit: true }, drop)]
@@ -2919,14 +1539,14 @@ function propLibrary(): Node[] {
 // ------------------------------------------------------------------ brush gizmo
 
 /** The brush size, floating at the top left of the view while a brushed tool is chosen; [ and ] size it a step too. */
-const { el: gizmo, draw: drawGizmo } = brushGizmo(t('brush'), BRUSH_MAX, () => prefs.brush, (n) => { prefs.brush = n; savePrefs(); version++; });
+const { el: gizmo, draw: drawGizmo } = brushGizmo(t('brush'), BRUSH_MAX, () => prefs.brush, (n) => { prefs.brush = n; savePrefs(); redraw(); });
 function setBrush(n: number): void {
   n = Math.max(1, Math.min(BRUSH_MAX, n));
   if (n === prefs.brush) return;
   prefs.brush = n;
   savePrefs();
   drawGizmo();
-  version++;
+  redraw();
 }
 /** Shows the gizmo while a brushed tool is chosen. */
 function showGizmo(): void {
@@ -2935,7 +1555,7 @@ function showGizmo(): void {
 }
 
 /** The options panel again, as the selection changed. */
-function showOptions(): void {
+export function showOptions(): void {
   inspect();
 }
 
@@ -3166,7 +1786,7 @@ function markerOptions(): Node[] {
       if (names[names.length - 1] === START) {
         morePicked = [];
         selected = { kind: 'spawn', obj: world.scene.spawn };
-        version++;
+        redraw();
       } else pickMarkers(names.flatMap((n) => markers().find((o) => o.name === n) ?? []));
       clone.disabled = !marker();
       markerList?.redraw();
@@ -3220,21 +1840,15 @@ function set(change: Partial<Prefs>): void {
   savePrefs();
   if (entering) startPlay();
   if (prefs.mode === 'edit') {
-    actor = herd = held = null;
-    world.loose = null;
-    if (playDoors) {
-      if (playDoors.doors) world.scene.doors = playDoors.doors;
-      else delete world.scene.doors;
-      playDoors = null;
-    }
+    stopPlay();
   }
   hover = null;
   away = null;
-  version++;
+  redraw();
   render();
 }
 
-function render(): void {
+export function render(): void {
   name.set(sceneNow().name, t('scene.first'));
   const other = prefs.mode === 'edit' ? 'play' : 'edit';
   const { bar, undo: u, redo: r, pops } = topBar({
@@ -3262,8 +1876,7 @@ function render(): void {
   barSlot.replaceChildren(bar, ...pops);
   sceneList.redraw();
   const editing = prefs.mode === 'edit';
-  barUndo = u;
-  barRedo = r;
+  undoButtons(u, r);
   u!.hidden = r!.hidden = !editing;
   syncUndo();
   dockBox.hidden = !editing;
@@ -3277,7 +1890,7 @@ function render(): void {
   // While editing, the scene lies on the desk; in Play it is seen as in the game, with open sea (or a cave's dark) round it.
   world.alone = editing;
   viewport.style.background = editing ? DESK : settingsOf(sceneNow()).outside === 'void' ? '#000' : ocean.deep;
-  version++;
+  redraw();
   fpsLine.hidden = !prefs.fps;
 }
 
@@ -3337,7 +1950,7 @@ function settingsOptions(): Node[] {
     let now = value;
     return field({ icon, tip: label }, pixelSlider(label, value, (v) => { now = Math.round(v * 20) / 20; }, 60, undefined, () => now !== value && change(now)));
   };
-  roster = loadRoster();
+  readRoster();
   const who: Option[] = [{ id: '', words: t('character.default') }, ...roster.map((c) => ({ id: c.id, words: c.name }))];
   return [
     fields(
@@ -3429,26 +2042,6 @@ const sceneTiles = () => [
     return { id: `file:${p.name}`, words: p.name, picture };
   }),
 ];
-/** A scene seen from above, one pixel per tile by its height, plants as dark dots. */
-function sceneThumb(s: Scene): HTMLCanvasElement {
-  const c = h('canvas', { width: String(s.w), height: String(s.h) });
-  const g = c.getContext('2d')!;
-  const im = g.createImageData(s.w, s.h);
-  const put = (i: number, rgb: number[]) => { im.data.set([...rgb, 255], i * 4); };
-  // Heights count from the water line; a cave's floor is all one colour, but where water lies on it.
-  const water = settingsOf(s).water ?? -Infinity;
-  s.levels.forEach((l, i) => put(i, isRock(l) ? [0, 0, 0] : l < water || (l === water && !s.cave) ? [58, 124, 170] : s.cave || l === water + 1 ? [226, 204, 140] : l === water + 2 ? [110, 160, 80] : [120, 116, 108]));
-  for (const p of s.plants) { const i = Math.floor(p.j) * s.w + Math.floor(p.i); if (i >= 0 && i < s.w * s.h) put(i, [40, 90, 50]); }
-  g.putImageData(im, 0, 0);
-  const k = 52 / Math.max(s.w, s.h);
-  c.style.width = `${s.w * k}px`;
-  c.style.height = `${s.h * k}px`;
-  return c;
-}
-for (const p of projectScenes) {
-  try { projectCanon.set(p.name, canon(readSceneFile(p.text))); } catch { /* a broken file counts as not saved */ }
-}
-current = canon(sceneNow());
 const sceneList = tileLibrary({
   key: 'pixel-scenes', label: t('scene.search'), empty: t('scene.none'), items: sceneTiles, selected: () => library.current,
   pick: (id) => {
@@ -3465,6 +2058,7 @@ const sceneList = tileLibrary({
 
 // A scene's tile dragged out of the list onto the desk opens the scene there, without editing it (a mouse drags any
 // way; a finger drags sideways, as up and down scrolls the list). While over the desk, where it will land is outlined.
+export let ghost: Ghost | null = null;
 let listDrag: { pointer: number; id: string; tile: HTMLElement; x: number; y: number; touch: boolean; scene: Scene | null } | null = null;
 sceneList.addEventListener('pointerdown', (e) => {
   const tile = (e.target as Element).closest<HTMLElement>('.utile');
@@ -3493,7 +2087,7 @@ sceneList.addEventListener('pointermove', (e) => {
     document.body.classList.add('desk-dragging');
   }
   ghost = overDesk(e) ? { scene: d.scene, ...landing(d.scene, e) } : null;
-  version++;
+  redraw();
 });
 const dropListTile = (e: PointerEvent) => {
   const d = listDrag;
@@ -3507,7 +2101,7 @@ const dropListTile = (e: PointerEvent) => {
   setTimeout(() => window.removeEventListener('click', eat, { capture: true }), 0);
   const at = e.type === 'pointerup' && ghost ? ghost.at : null;
   ghost = null;
-  version++;
+  redraw();
   if (!at) return;
   // A project file dropped twice is one scene: the copy the editor already has of it, if any.
   const scene = library.scenes.find((s) => s.id === d.scene!.id) ?? d.scene;
@@ -3555,6 +2149,8 @@ function mount(): void {
   render();
 }
 
+Object.assign(page, { render, showOptions, showCut, showActions, showList: () => sceneList.redraw(), deselect: () => { selected = null; } } satisfies typeof page);
+
 // Every open scene has its place on the desk (scenes from before the desk get one).
 for (const s of openScenes()) placeOnDesk(s);
 mount();
@@ -3567,7 +2163,7 @@ document.addEventListener('visibilitychange', () => {
     sceneChanged();
   }
   if (prefs.mode !== 'edit') {
-    roster = loadRoster();
+    readRoster();
     actor?.setLook(characterLook());
   }
 });
