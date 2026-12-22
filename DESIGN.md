@@ -268,7 +268,7 @@ Based on what pixel-engine and this repo have today. Engine work is anything ano
 
 **Already there to build on:**
 - **Heights and cliffs:** the terrain height map, with slopes, cliffs and walking blocked across cliffs (`engine/world/terrain.ts`, `path.ts`).
-- **Pieces on the grid:** buildings made of wall pieces on cell edges and roof pieces on cells (`engine/world/building/`, with the `walls-proto` tool). The hut already uses this.
+- **Pieces on the grid:** buildings made of wall pieces on cell edges and roof pieces on cells (`engine/world/building/`). The hut already uses this.
 - **Lights:** the day tint, and fires lighting a patch around them (`engine/world/daylight.ts`). The torch and campfire already use this.
 - **Animals:** a dog preset (`engine/animals/animal-presets.ts`), and herds with poses and carrying (`herd.ts`).
 - **People:** the character rig and the shared character editor, so the smuggler can be made in it.
