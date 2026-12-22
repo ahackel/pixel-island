@@ -21,15 +21,13 @@ import { CLEAR, flashAt, lightning, type Weather } from '@pixel/engine/world/wea
 import { kindFor, weatherAt } from './weather.ts';
 import { footOf } from '@pixel/engine/world/island.ts';
 import { emittersOf, halos, particleSystem, Particles, tileHalo } from '@pixel/engine/world/particles.ts';
-import { heightAt, isLand, LEVEL_PX, standingHeight, surfaceAt, TILE_H, TILE_W } from '@pixel/engine/world/terrain.ts';
+import { heightAt, isLand, standingHeight, surfaceAt, TILE_H, TILE_W } from '@pixel/engine/world/terrain.ts';
 import { World, type Thing, type TileLamp } from '@pixel/engine/world/world.ts';
-import type { PlacedDecor } from '@pixel/engine/world/decor.ts';
 import { caveLamps as caveOwnLamps, caveThings, caveTint, setUpCave } from '@pixel/engine/world/cave.ts';
-import { LINKING, openFrames, type PlacedItem } from '@pixel/engine/world/props.ts';
+import { LINKING, openFrames } from '@pixel/engine/world/props.ts';
 import { Viewport } from '@pixel/shared/viewport.ts';
 import { findPath, type Waypoint } from '@pixel/engine/world/path.ts';
-import { climbDown, doorSpot, edgeCells, ladderSpots, type SceneDoor } from '@pixel/engine/world/ways.ts';
-import { edgeKey } from '@pixel/engine/world/building/building.ts';
+import { ladderSpots, type SceneDoor } from '@pixel/engine/world/ways.ts';
 import { spawnFish, swim } from '@pixel/engine/world/fish.ts';
 import { crabAt, crabThing, scare, scuttle, spawnCrab, type Crab } from '@pixel/engine/world/crab.ts';
 import { cruise, finShows, finThing, sharkNear, spawnSharks } from './shark.ts';
@@ -38,27 +36,29 @@ import { DAY_S, drain, DUSK_S, faints, LOW, phaseAt, speedOf, SUNSET_S, wake } f
 import { C, caps, hud, pixelButton, S, slot } from '@pixel/shared/game-ui.ts';
 import { label } from '@pixel/shared/pixel-ui.ts';
 import { wrap } from '@pixel/shared/pixel-font.ts';
-import { PALETTE } from '@pixel/engine/core/palette.ts';
 import { caveScene, tutorialIsland, rockyIsland, savedScene } from './island.ts';
-import { BAG_SLOTS, islandId, loadGame, saveGame, type Game, type Lying } from './save.ts';
+import { BAG_SLOTS, islandId, loadGame, saveGame, type Game } from './save.ts';
 import { t, type Key } from './i18n.ts';
-import { idle, run, type Doer, type Handler } from './effects.ts';
-import { HAS, hasRule, ruleFor, type StaticCondition, type Target } from './interactions.ts';
+import { idle, run } from './effects.ts';
+import { hasRule } from './interactions.ts';
 import { advance, KINDS, next, startProgress, waiting, type Goal, type Kind, type Progress, type QuestIcon } from './quests.ts';
 import { ROCKY, TUTORIAL } from './islands.ts';
 import { cheatDrawer, statsOverlay } from '@pixel/shared/cheats.ts';
 import { frameDone, part } from '@pixel/shared/stats.ts';
-import { bagWords, FISH_ITEMS, FOOD, BUILD_KINDS, BUILDS, holds, HUT_AT, isLoose, placeHut, recipeFor, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
+import { bagWords, FOOD, BUILD_KINDS, HUT_AT, placeHut, recipeFor, takeFrom, type BagItem, type BuildKind } from './crafts.ts';
 import { AXE, blanketThing, heldOf, HAMMER_HELD, hatThing, hutBuilding, mouthThing, PIECE_KINDS, raftThing } from './things.ts';
-import { buildSpot, dropCoconuts, headSide, lay, layStones, morningGifts, spotNear, spotsNear, topUpStones, washedUp, washUp, washWood, type Around, type Shore } from './shore.ts';
-import { BLANKET, burning, burnPalm, byHut, canSail, fireNear, hutOf, isTall, onBlanket, sheltered, sleepRefused, stormWakes, wantsFire } from './camp.ts';
-import { chestKey, doorKey, doorState, openDoor as openDoorRule, passable as canPass, takeFromChest } from './places.ts';
+import { dropCoconuts, headSide, lay, layStones, morningGifts, topUpStones, washedUp, washUp, washWood, type Around, type Shore } from './shore.ts';
+import { BLANKET, burning, burnPalm, canSail, fireNear, isTall, onBlanket, sheltered, sleepRefused, stormWakes } from './camp.ts';
+import { passable as canPass } from './places.ts';
 import { bagView } from './bag-ui.ts';
 import { menuView, wordButton } from './menu.ts';
 import { BAG_PICTURES, LYING, PICK_NEAR, questPicture } from './pictures.ts';
 import { flight, landed, landing, type Thrown } from './throw.ts';
 import { talkView } from './talk.ts';
 import { optionsOf, withoutQuest } from './options.ts';
+import { actionsOf, SPEAR_REACH, type Pick } from './actions.ts';
+import { travelOf } from './travel.ts';
+import type { Play } from './play.ts';
 import { asSeen, nightfall, tintAt, weatherLight } from './sky.ts';
 import { breakOf, Burst, campfireThings, STICK, Strike, stumpThings, TORCH_HELD } from './fire.ts';
 
@@ -82,15 +82,11 @@ const REACH = 0.7;
 const FADE = { out: 1200, hold: 1000, in: 1200 };
 /** How many fish swim round the island; the ones caught are back by the next morning. */
 const FISH_COUNT = 14;
-/** How near a fish must swim to be speared, in metres. */
-const SPEAR_REACH = 1.8;
 /** How many sharks cruise the deep water, and how near one has to pass for the survivor in the water to see it. */
 const SHARK_COUNT = 4;
 const SHARK_SEEN = 5;
-/** How many crabs come out on a windy day; how near one must be to grab it by hand, and how often that works. */
+/** How many crabs come out on a windy day. */
 const CRAB_NIGHT = 5;
-const GRAB_REACH = 1.4;
-const GRAB_LUCK = 0.25;
 
 // ------------------------------------------------------------------ the world
 
@@ -145,7 +141,7 @@ const sharks = spawnSharks(island.floor, SHARK_COUNT, fishRandom);
 /** Shows (and lets block the way) only the palms not cut down. */
 const keepStanding = () => (islandScene.plants = palms.filter((_, k) => !game.felled.includes(k)));
 /** The crabs out today, and how many have come out so far; all gone by the next morning. */
-let crabs: Crab[] = [];
+const crabs: Crab[] = [];
 let crabsOut = 0;
 /** When the survivor set sail, which ends the game. */
 let ended: number | null = null;
@@ -309,7 +305,6 @@ function setStyle(e: HTMLElement, name: 'opacity' | 'transform', value: string):
 }
 const app = document.getElementById('app')!;
 
-type Pick = { crab: Crab } | { item: PlacedItem } | { stump: true } | { loose: Lying } | { palm: number } | { hat: true } | { blanket: true } | { campfire: Game['fires'][number] } | { torch: PlacedDecor } | { chest: PlacedItem } | { way: PlacedItem } | { door: SceneDoor };
 /** Where the survivor is going: waypoints round what is in the way (ladders climbed on the way), the last one the goal. */
 let target: { way: Waypoint[]; run: boolean; pick?: Pick; replans?: number } | null = null;
 /** How often a way that stalls is planned again from where the survivor stands before it is given up. */
@@ -338,7 +333,7 @@ hudBox.append(status.canvas, questButton);
 
 const buttons = el('div', 'buttons');
 const sleepButton = pixelButton(t('sleep'), { icon: 'moon', words: t('sleep'), dark: true }, () => sleep(false));
-const buildButtons = Object.fromEntries(BUILD_KINDS.map((k) => [k, wordButton(`build.${k}`, () => build(k))])) as Record<BuildKind, HTMLButtonElement>;
+const buildButtons = Object.fromEntries(BUILD_KINDS.map((k) => [k, wordButton(`build.${k}`, () => acts.build(k))])) as Record<BuildKind, HTMLButtonElement>;
 const sailButton = wordButton('setSail', () => setSail());
 // The view's buttons top right; what the survivor can do now (sleep, build, set sail) above the bag, where long words
 // have room and never run into the day and bars.
@@ -466,7 +461,7 @@ function startQuest(p: Progress): string {
   game.quest = p;
   // A fair day's weather, unless a `weather` effect of the quest says otherwise.
   game.weather = kindFor(bundle.quests, p.quest, game.day);
-  run(questNow().start ?? [], doer());
+  run(questNow().start ?? [], acts.doer());
   showQuest();
   return questNow().thought;
 }
@@ -483,7 +478,7 @@ function startNew(who: State): void {
   const seed = opts.seed ?? newSeed();
   setChance(chance, startOf(seed));
   game = newGame(who, seed);
-  for (const w of visited.values()) doorsOf(w);
+  travel.resetDoors();
   present = true;
   veilDay = 0;
   looks.clear();
@@ -590,7 +585,7 @@ if (opts.cheats) {
     cheat('SUNSET', () => (time = DAY_S - SUNSET_S)),
     cheat('NIGHT', () => (time = DAY_S + DUSK_S)),
     cheat('MORNING', () => sleep(false, true)),
-    ...(cave ? [cheat('CAVE', () => (world === cave.world ? leaveCave() : goInto(cave.world, cave.entry)))] : []),
+    ...(cave ? [cheat('CAVE', () => (world === cave.world ? travel.leaveCave() : travel.goInto(cave.world, cave.entry)))] : []),
     // The current quest done, as if its goal had happened as often as it needs.
     cheat('QUEST+', () => {
       for (let n = 0; n < (questNow().count ?? 1) && !game.quest.done; n++) reach(questNow().goal);
@@ -645,7 +640,7 @@ let sleeping: { start: number; fainted: boolean; woken: boolean; wakes: boolean;
 /** Whether the press under way began on the survivor: then moving it walks nowhere. */
 let onSelf = false;
 function press(p: { x: number; y: number }, start: boolean): void {
-  if (paused || sleeping || ended || warp) return;
+  if (paused || sleeping || ended || travel.warping()) return;
   if (start) {
     // The survivor themself: they sit down, or get up again if they are already sitting.
     const foot = world.screenOf(actor.i, actor.j);
@@ -668,10 +663,10 @@ function press(p: { x: number; y: number }, start: boolean): void {
       return goTo(down ? ladderSpots(down).top : nearSide(way), false, { way });
     }
     // A door: walked up to, and through; one locked or hidden, or leading to another scene, is seen to there.
-    const door = doorAt(p);
+    const door = travel.doorAt(p);
     if (door) {
-      if (door.state === 'open' || (door.state === 'closed' && !door.to)) return walkTo(world.screenOf(...centreOf(farSide(door))));
-      return goTo(nearSideOf(door), false, { door });
+      if (door.state === 'open' || (door.state === 'closed' && !door.to)) { const to = travel.behind(door); return walkTo(world.screenOf(to.i, to.j)); }
+      return goTo(travel.nearSideOf(door), false, { door });
     }
     // Off the island (in a cave, or a scene a way led to) nothing of the island's is to pick, only a torch off a wall (its
     // picture stands on the wall, a stick and flame some 4 to 22 pixels over the floor) or a chest.
@@ -687,8 +682,8 @@ function press(p: { x: number; y: number }, start: boolean): void {
     // A crab: grabbed or speared if near enough, else walked up to, stopping just near enough.
     const crab = crabAt(world, crabs, p, 7);
     if (crab) {
-      const reach = crabReach();
-      if (Math.hypot(crab.i - actor.i, crab.j - actor.j) <= reach) return catchCrab(crab);
+      const reach = acts.crabReach();
+      if (Math.hypot(crab.i - actor.i, crab.j - actor.j) <= reach) return acts.catchCrab(crab);
       return goTo(nearSide(crab, reach * 0.8), false, { crab });
     }
     // A shark's fin, while it shows: nothing to be done about it but keep out of the water.
@@ -696,7 +691,7 @@ function press(p: { x: number; y: number }, start: boolean): void {
     // With the spear in hand, a tap on a fish swimming near spears it.
     const fish = hand === 'spear' ? island.fishAt(p, 8) : null;
     if (fish) {
-      if (Math.hypot(fish.i - actor.i, fish.j - actor.j) <= SPEAR_REACH) return spear(fish);
+      if (Math.hypot(fish.i - actor.i, fish.j - actor.j) <= SPEAR_REACH) return acts.spear(fish);
       think('think.missed');
     }
     // A lit campfire, if what is in hand can be done to it (cooking): walked up to.
@@ -740,121 +735,32 @@ function walkTo(p: { x: number; y: number }): void {
   goTo({ i: tile.i + 0.5, j: tile.j + 0.5 }, far && speedOf(game) === 1);
 }
 
-/** Where a chest stands, as the save knows it. */
-/** Chests opening, and when they began to: the lid swings up a frame at a time. */
-const opening = new Map<PlacedItem, number>();
-const LID_MS = 150;
-
-/** Opens a chest: its lid swings up, and what is in it goes into the bag as far as there is room; the rest stays for later. */
-function openChest(it: PlacedItem): void {
-  const key = chestKey(it);
-  const { first, took } = takeFromChest(game, key, it.loot, BAG_SLOTS);
-  if (first) opening.set(it, performance.now());
-  actor.emote('use', performance.now());
-  showBag();
-  for (const item of took) reach(`got:${item}`);
-  if (game.chests[key].length) return think('think.full');
-  think(took.length ? 'think.chestLoot' : 'think.chestEmpty');
-}
-
-/** Into another world (the cave, or back out onto the island), standing at a spot of it. */
-function goInto(to: World, at: { i: number; j: number }): void {
-  // Chests opened before stand open.
-  for (const it of to.scene.items) if (chestKey(it) in game.chests && !opening.has(it)) it.open = openFrames(it.item);
-  doorsOf(to);
-  downHole = false;
-  world = to;
-  scene = to.scene;
-  actor.i = at.i;
-  actor.j = at.j;
-  target = null;
-  centerOn(actor);
-}
-/** Out of the cave, a step in front of its mouth; from a scene a way led to, back where the survivor left the island. */
-function leaveCave(): void {
-  if (rocky && (world === cave?.world || !outside)) goInto(island, { i: rocky.mouth.i, j: rocky.mouth.j + 0.8 });
-  else goInto(island, outside ?? island.scene.spawn);
-}
-
-/** The scenes the survivor can be led to (by file name), made into worlds when first visited; the island is one of them. */
-const visited = new Map<string, World>([
-  // By the island's own file name (see island.ts), so a way back to it comes back to this world.
-  [rocky ? 'rocky-island' : (opts.scene ?? 'tutorial'), island],
-  // The rocky island's cave is the same world whether walked into at its mouth or climbed down into.
-  ...(cave ? [['smuggler-cave', cave.world] as [string, World]] : []),
-]);
-/** Where the survivor last left the island by a way. */
-let outside: { i: number; j: number } | null = null;
-function worldOf(name: string): World | null {
-  let w = visited.get(name);
-  if (!w) {
-    const s = savedScene(name);
-    if (!s) return null;
-    w = new World(s);
-    if (s.cave) setUpCave(w);
-    else w.pieceKinds = PIECE_KINDS;
-    visited.set(name, w);
-  }
-  return w;
-}
-/** A portal being taken: when the fade began, and what happens at its darkest (once). */
-let warp: { start: number; go: () => void; gone: boolean } | null = null;
-const WARP = { out: 350, in: 350 };
-/** Where a way of another scene is met: a hole or ladder object, or a door (in front of it), in that scene's coordinates. */
-function wayIn(to: World, id: string): { i: number; j: number } | null {
-  const it = to.scene.items.find((o) => o.id === id);
-  if (it) return it;
-  const door = to.scene.doors?.find((d) => d.id === id);
-  return door ? doorSpot(door) : null;
-}
-/** A climb down a hole before a way out through it, while it lasts: the way is taken once the survivor is down. */
-let climbing: (() => void) | null = null;
-/** Down a hole and out of sight, until the way through it has been taken. */
-let downHole = false;
-/**
- * Takes a hole, ladder or door to the way it leads to: fades out, into that scene beside the way there, fades in. Down
- * a hole the survivor climbs a little way down its ladder first.
- */
-function takeWay(it: PlacedItem | SceneDoor): void {
-  const door = 'edge' in it ? it : null;
-  const at = world.toView(door ? doorSpot(door) : (it as PlacedItem));
-  if (!it.to || Math.hypot(at.i - actor.i, at.j - actor.j) > (door ? 1.4 : 1.6)) return;
-  const to = worldOf(it.to.scene);
-  const end = to && wayIn(to, it.to.id);
-  if (!to || !end) return think('think.noWay');
-  if (warp || climbing) return;
-  target = null;
-  const go = () => {
-    warp = { start: performance.now(), gone: false, go: () => {
-      if (world === island) outside = { i: actor.i, j: actor.j };
-      const beside = [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]].map(([a, b]) => ({ i: end.i + a, j: end.j + b })).find((q) => to.canWalk(q, q));
-      goInto(to, beside ?? end);
-    } };
-  };
-  const down = door ? null : world.holeLadder(it as PlacedItem);
-  if (!down) return go();
-  actor.climb(climbDown(down), performance.now());
-  climbing = go;
-}
-/** At a door tapped: through it if it opens, to where it leads if anywhere; a locked one wants a key, a hidden one finding. */
-function atDoor(door: SceneDoor): void {
-  if (door.state === 'hidden') {
-    // shortcut: how hidden doors are found is undecided; for now the hammer breaks through where the wall sounds hollow.
-    if (hand !== 'hammer') return think('think.hollow');
-    actor.emote('use', performance.now());
-    setDoor(door, 'closed');
-    return think('think.doorFound');
-  }
-  if (!openDoor(door)) return think('think.locked');
-  if (door.to) return takeWay(door);
-  walkTo(world.screenOf(...centreOf(farSide(door))));
-}
-/** Walked onto the cave mouth, the survivor goes in; onto the daylight at the cave's open side, out. */
-function throughCave(): void {
-  if (!rocky || !cave || !present || sleeping) return;
-  if (world === island && Math.hypot(actor.i - rocky.mouth.i, actor.j - rocky.mouth.j) < 0.4) goInto(cave.world, cave.entry);
-  else if (world === cave.world && Math.hypot(actor.i - cave.exit.i, actor.j - cave.exit.j) < 1) leaveCave();
-}
+/** What the game's other parts read and call (play.ts). */
+const shared: Play = {
+  get game() { return game; },
+  get world() { return world; },
+  get hand() { return hand; },
+  island, actor, hold, showBag, think, reach,
+  stop: () => { target = null; },
+};
+const travel = travelOf(shared, {
+  islandName: rocky ? 'rocky-island' : (opts.scene ?? 'tutorial'), rocky, cave, walkTo,
+  enter: (to, at) => {
+    acts.standOpen(to);
+    world = to;
+    scene = to.scene;
+    Object.assign(actor, { i: at.i, j: at.j });
+    target = null;
+    centerOn(actor);
+  },
+});
+const acts = actionsOf(shared, {
+  isle, palms, crabs, travel, luck, onIsland, around, keepStanding, rules: bundle.rules,
+  canAct: () => !paused && !sleeping && !ended,
+  hatOn: () => { looks.clear(); mood = null; feel(); },
+  burst: (b) => void bursts.push(b),
+  strikeSoon: () => { strikeNow = true; },
+});
 
 /** Where a thing's picture starts on the ground image. */
 function topLeft(t: Thing): { x: number; y: number } {
@@ -887,67 +793,6 @@ function nearSide(at: { i: number; j: number }, gap = 0.5): { i: number; j: numb
   return { i: at.i + ((actor.i - at.i) / d) * gap, j: at.j + ((actor.j - at.j) / d) * gap };
 }
 
-/** The door whose picture is under a ground pixel: across its edge, from its floor up to its top. */
-function doorAt(p: { x: number; y: number }): SceneDoor | null {
-  for (const v of world.viewDoors()) {
-    const mid = v.edge.axis === 'H' ? { i: v.edge.i + 0.5, j: v.edge.j } : { i: v.edge.i, j: v.edge.j + 0.5 };
-    const s = world.screenOf(mid.i, mid.j);
-    // Its edge runs half a tile each way across, sloping half as far down as along.
-    const dx = p.x - s.x, dy = p.y - (s.y + (v.edge.axis === 'H' ? dx / 2 : -dx / 2));
-    if (Math.abs(dx) <= 8 && dy <= 2 && dy >= -v.height * LEVEL_PX) return v.door;
-  }
-  return null;
-}
-/** A door's two cells in the view, the survivor's side first. */
-function sidesOf(door: SceneDoor): [[number, number], [number, number]] {
-  const v = world.viewDoors().find((x) => x.door === door)!;
-  const [a, b] = edgeCells(v.edge);
-  const da = Math.hypot(a[0] + 0.5 - actor.i, a[1] + 0.5 - actor.j), db = Math.hypot(b[0] + 0.5 - actor.i, b[1] + 0.5 - actor.j);
-  return da <= db ? [a, b] : [b, a];
-}
-const centreOf = (c: [number, number]): [number, number] => [c[0] + 0.5, c[1] + 0.5];
-const farSide = (door: SceneDoor) => sidesOf(door)[1];
-/** Where to stand at a door: in the cell on the survivor's side of it, a little short of its middle. */
-function nearSideOf(door: SceneDoor): { i: number; j: number } {
-  const [near, far] = sidesOf(door);
-  return { i: near[0] + 0.5 + (far[0] - near[0]) * 0.2, j: near[1] + 0.5 + (far[1] - near[1]) * 0.2 };
-}
-
-/** The scene a world shows, by the name the ways use. */
-const nameOf = (w: World) => [...visited].find(([, v]) => v === w)?.[0] ?? 'tutorial';
-/** Each door's state as its scene has it, before the game changed any. */
-const doorsAsMade = new WeakMap<SceneDoor, SceneDoor['state']>();
-/** A door's key in the save (`scene|edge`). */
-const doorKeyOf = (w: World, d: SceneDoor) => doorKey(nameOf(w), edgeKey(d.edge));
-/** Puts a world's doors in the states the game left them in, the rest as their scene has them. */
-function doorsOf(w: World): void {
-  for (const d of w.scene.doors ?? []) {
-    if (!doorsAsMade.has(d)) doorsAsMade.set(d, d.state);
-    d.state = doorState(game, doorKeyOf(w, d), doorsAsMade.get(d)!);
-  }
-}
-// The worlds there are from the start, as the save left them.
-for (const w of visited.values()) doorsOf(w);
-/** Sets a door of the world the survivor is in, and keeps it so. */
-function setDoor(door: SceneDoor, state: SceneDoor['state']): void {
-  door.state = state;
-  game.doors[doorKeyOf(world, door)] = state;
-}
-/**
- * A door the survivor comes up to on the way: a closed one swings open, a locked one opens with a key from the bag
- * (which stays in the lock). Says whether it is open now.
- */
-function openDoor(door: SceneDoor): boolean {
-  const { state, unlocked } = openDoorRule(game, doorKeyOf(world, door), door.state);
-  door.state = state;
-  if (unlocked) {
-    if (hand === 'key' && !game.bag.includes('key')) hold(null);
-    showBag();
-    think('think.unlocked');
-  }
-  return state === 'open';
-}
-
 /** Whether a ground pixel is within `r` pixels of a map point's picture, centred `up` pixels above its foot. */
 function near(p: { x: number; y: number }, at: { i: number; j: number }, r: number, up: number): boolean {
   return gap(p, at, up) <= r;
@@ -958,200 +803,6 @@ function gap(p: { x: number; y: number }, at: { i: number; j: number }, up: numb
   return Math.hypot(p.x - s.x, p.y - (s.y - up));
 }
 
-const bagFull = () => game.bag.length >= BAG_SLOTS;
-/** Into the bag, reached for with the use animation, as for throwing or spearing. */
-function pocket(item: BagItem): void {
-  game.bag.push(item);
-  actor.emote('use', performance.now());
-  showBag();
-  reach(`got:${item}`);
-}
-
-/** What a rule may act on: a crate, a palm's index, driftwood on the ground, or nothing (the stump). */
-type Subject = PlacedItem | number | Lying | Game['fires'][number] | null;
-
-/** The questions a rule's `when` and `unless` ask. */
-const IS: Record<StaticCondition, (s: Subject) => boolean> = {
-  tall: (s) => isTall(palms[s as number]),
-  byHut: (s) => byHut(s as Lying),
-  wantsFire: () => wantsFire(game),
-};
-
-/** What only the game can do, for the rules' `call` effects (see interactions.ts). */
-const DO: Record<Handler, (s: Subject) => void> = {
-  smashCrate: (s) => breakCrate(s as PlacedItem, true),
-  priseCrate: (s) => breakCrate(s as PlacedItem, false),
-  removeItem: (s) => void game.items.splice(game.items.indexOf(s as PlacedItem), 1),
-  fell: (s) => fell(s as number),
-  // A stick in hand held to the burning stump catches: a torch.
-  lightTorch: () => {
-    game.bag[game.bag.indexOf('wood')] = 'fire';
-    hold('fire');
-  },
-  // The torch in hand lights driftwood where it lies: a campfire.
-  lightFire: (s) => {
-    const at = s as Lying;
-    game.lying = game.lying.filter((l) => l !== at);
-    game.fires.push({ i: at.i, j: at.j });
-    game.bag.splice(game.bag.indexOf('fire'), 1);
-    hold(null);
-  },
-};
-
-/** What effects do in the game (effects.ts): the same for an interaction and a quest's start. `subject`: what a rule acts on. */
-const doer = (subject: Subject = null): Doer => ({
-  think,
-  reach,
-  give: pocket,
-  take: (name) => {
-    takeOne(game.bag, name);
-    // Used up what was in the hand: the hand is empty.
-    if (hand && !game.bag.includes(hand)) hold(null);
-    else showBag();
-  },
-  full: bagFull,
-  call: (h) => DO[h](subject),
-  weather: (kind) => void (game.weather = kind),
-  washUp: (items, near, mark) => washUp(isle, game, items, around(actor, near, mark)),
-  stones: (n, near, mark) => layStones(isle, game, n, around(actor, near, mark)),
-  strike: () => void (strikeNow = true),
-});
-
-/** The hand on a thing: the first rule in content/interactions.json that fits is done. False if none fits. */
-function interact(on: Target, subject: Subject): boolean {
-  const rule = ruleFor(on, hand, (c) => (c.startsWith(HAS) ? holds(game.bag, c.slice(HAS.length)) : IS[c as StaticCondition](subject)), bundle.rules);
-  if (rule) run(rule.do, doer(subject));
-  return !!rule;
-}
-
-// Whatever is picked up, the survivor reaches for it.
-function arrive(pick: Pick): void {
-  if ('crab' in pick) {
-    const c = pick.crab;
-    if (crabs.includes(c) && Math.hypot(c.i - actor.i, c.j - actor.j) <= crabReach() + 0.2) return catchCrab(c);
-    return think('think.missed');
-  }
-  // A torch taken down off a cave wall: into the bag, and into the hand if it is empty.
-  if ('torch' in pick) {
-    if (!world.scene.decor.includes(pick.torch)) return;
-    if (bagFull()) return think('think.full');
-    world.scene.decor = world.scene.decor.filter((d) => d !== pick.torch);
-    game.bag.push('fire');
-    actor.emote('use', performance.now());
-    if (!hand) hold('fire');
-    else showBag();
-    think('think.wallTorch');
-    return reach('got:fire');
-  }
-  if ('way' in pick) return takeWay(pick.way);
-  if ('door' in pick) return atDoor(pick.door);
-  if ('chest' in pick) return openChest(pick.chest);
-  // Once on the blanket, the sleep button shows, by day too: sleep then lasts till the next morning.
-  if ('blanket' in pick) return;
-  // The hat goes straight on the head, not into the bag.
-  if ('hat' in pick) {
-    game.hat = null;
-    actor.emote('use', performance.now());
-    looks.clear();
-    mood = null;
-    feel();
-    return think('think.hat');
-  }
-  // What a hand does to a crate, a palm, the burning stump or driftwood is in content/interactions.json.
-  if ('item' in pick) return void interact('crate', pick.item);
-  if ('palm' in pick) return void interact('palm', pick.palm);
-  if ('campfire' in pick) return void interact('campfire', pick.campfire);
-  if ('stump' in pick) return void interact('stump', null);
-  if ('loose' in pick && pick.loose.item === 'drift' && interact('drift', pick.loose)) return;
-  if (bagFull()) return think('think.full');
-  const { item } = pick.loose;
-  game.lying = game.lying.filter((l) => l !== pick.loose);
-  pocket(item);
-  // Only a stick, a stone and what the sea or the crate brought are worth a thought.
-  if (item === 'wood') think(game.struck === null ? 'think.wood' : 'think.woodFire');
-  else if (item === 'stone') think('think.stone');
-  else if (isLoose(item)) think(`think.${item}`);
-}
-
-/** A thrust of the spear at a fish near enough: caught, into the bag, if there is room. */
-function spear(fish: (typeof island.fish)[number]): void {
-  target = null;
-  actor.lookAt(fish.i - actor.i, fish.j - actor.j);
-  actor.emote('use', performance.now());
-  if (bagFull()) return think('think.full');
-  island.fish.splice(island.fish.indexOf(fish), 1);
-  const caught = FISH_ITEMS[fish.kind % FISH_ITEMS.length];
-  game.bag.push(caught);
-  showBag();
-  think('think.caught');
-  reach(`got:${caught}`);
-  reach('fish');
-}
-
-const crabReach = () => (hand === 'spear' ? SPEAR_REACH : GRAB_REACH);
-
-/** A crab near enough: speared, or grabbed by hand, which mostly ends in a pinch and the crab running off. */
-function catchCrab(crab: Crab): void {
-  target = null;
-  actor.lookAt(crab.i - actor.i, crab.j - actor.j);
-  actor.emote('use', performance.now());
-  if (bagFull()) return think('think.full');
-  if (hand !== 'spear' && luck() >= GRAB_LUCK) {
-    scare(crab, actor);
-    return think('think.pinched');
-  }
-  crabs.splice(crabs.indexOf(crab), 1);
-  game.bag.push('crab');
-  showBag();
-  think('think.caught');
-  reach('got:crab');
-  reach('crab');
-}
-
-/** The axe prises the crate open, or a stone or the hammer smashes it to boards: rope from the ship, laid beside it. */
-function breakCrate(crate: PlacedItem, smashed: boolean): void {
-  actor.emote('use', performance.now());
-  game.items.splice(game.items.indexOf(crate), 1);
-  const beside = () => spotNear(isle, crate, 0.4, 0.5) ?? { i: crate.i, j: crate.j };
-  lay(game, 'rope', beside());
-  // Smashed, its boards are driftwood to build with, and splinters fly.
-  if (smashed) for (let n = 0; n < 2; n++) lay(game, 'drift', beside());
-  const foot = world.screenOf(crate.i, crate.j);
-  if (smashed) bursts.push(new Burst({ x: foot.x, y: foot.y - 6 }, foot.y, performance.now(), [PALETTE.wood.base, PALETTE.wood.shade, PALETTE.bark.shade, PALETTE.wood.light]));
-}
-
-/** The axe cuts a palm down: two logs where it stood, no more coconuts from it. Hard work. */
-function fell(k: number): void {
-  actor.emote('use', performance.now());
-  game.felled.push(k);
-  keepStanding();
-  for (const at of spotsNear(isle, palms[k], 2, 0.3, 0.8)) {
-    lay(game, 'log', at);
-    reach('log');
-  }
-  game.energy = Math.max(0, game.energy - 0.08);
-}
-
-/** The hut or raft, as far as it is built. */
-const buildOf = (kind: BuildKind) => game.builds.find((b) => b.kind === kind);
-/** The hut or raft that could be built (or built further) right here with what is in the bag; none in the cave. */
-const buildable = (kind: BuildKind) => (onIsland() ? buildSpot(isle, game, kind, actor) : null);
-function build(kind: BuildKind): void {
-  const b = buildable(kind);
-  if (!b || paused || sleeping || ended) return;
-  const stage = b === 'new' ? 0 : b.stage;
-  takeFrom(game.bag, BUILDS[kind].stages[stage]);
-  // The raft is set just behind the survivor, so they stand in front of it.
-  if (b === 'new') game.builds.push({ kind, ...(kind === 'hut' ? HUT_AT : { i: actor.i - 0.35, j: actor.j - 0.35 }), stage: 1 });
-  else b.stage++;
-  if (hand && !game.bag.includes(hand)) hand = null;
-  target = null;
-  actor.emote('use', performance.now());
-  game.energy = Math.max(0, game.energy - 0.05);
-  hold(hand);
-  think(`think.${kind}${stage + 1}`);
-  if (kind === 'hut' && hutOf(game)) reach('hut');
-}
 /** How fast a frightened fish turns away, in radians a second. */
 const FISH_TURN = 3;
 /** No animal stays by a fire: a crab runs off sideways as it does from the survivor, a fish turns and swims away. */
@@ -1204,7 +855,7 @@ let stormWoken = false;
 function sleep(fainted: boolean, anywhere = false): void {
   if (sleeping || ended) return;
   // The night is the island's: a faint in the cave (or a scene a way led to) wakes the survivor back on the island.
-  if (world !== island) leaveCave();
+  if (world !== island) travel.leaveCave();
   const chosen = !fainted && !anywhere;
   if (chosen && !dry(actor)) return think('think.wet');
   const refused = chosen && sleepRefused(game, actor, weatherAt(kindNow(), kindTomorrow(), time));
@@ -1243,7 +894,7 @@ function morning(fainted: boolean): void {
   // A palm only drops a new coconut once the last one has been eaten.
   morningGifts(isle, game);
   island.fish.push(...spawnFish(island.floor, FISH_COUNT - island.fish.length, fishRandom));
-  crabs = [];
+  crabs.length = 0;
   crabsOut = 0;
   // A done quest gives way to the next, which brings what it needs; else the morning's own thought.
   const after = next(game.quest, true, bundle.quests);
@@ -1272,12 +923,8 @@ function store(): void {
 const tellAfterFade = (key: string) => setTimeout(() => tell(key), FADE.hold + FADE.in);
 /** How dark the fade is now, and runs the morning at its darkest. */
 function fadeAt(ms: number): number {
-  if (warp) {
-    const e = ms - warp.start;
-    if (e >= WARP.out && !warp.gone) { warp.gone = true; warp.go(); }
-    if (e < WARP.out + WARP.in) return e < WARP.out ? e / WARP.out : 1 - (e - WARP.out) / WARP.in;
-    warp = null;
-  }
+  const between = travel.fade(ms);
+  if (between !== null) return between;
   if (!sleeping) return 0;
   const e = ms - sleeping.start;
   if (e < FADE.out) return Math.max(0, e) / FADE.out;
@@ -1437,7 +1084,7 @@ function live(dt: number): void {
     warnOnce('think.tired', game.energy < LOW);
     warnOnce('think.shark', !dry(actor) && !!sharkNear(sharks, actor, SHARK_SEEN));
     teach('think.canTie', canTie);
-    teach('think.canDrop', bagFull);
+    teach('think.canDrop', acts.bagFull);
     if (faints(game)) {
       think('think.faint');
       sleep(true);
@@ -1468,7 +1115,7 @@ function walk(dt: number, ms: number): void {
     // A door on the way opens as the survivor comes up to it; one that will not is as far as they get.
     const door = actor.onLadder ? null : world.doorAhead(actor, next);
     if (door) {
-      doorOpen = openDoor(door);
+      doorOpen = travel.openDoor(door);
       if (!doorOpen) {
         think(door.state === 'locked' ? 'think.locked' : 'think.noWay');
         target = null;
@@ -1479,7 +1126,7 @@ function walk(dt: number, ms: number): void {
     if (!target || actor.onLadder) {
       // Stopped at a door, or climbing.
     } else if (target.pick && !target.way.some((q) => q.climb) && Math.hypot(goal.i - actor.i, goal.j - actor.j) < ('crab' in target.pick || 'blanket' in target.pick ? 0.12 : REACH)) {
-      arrive(target.pick);
+      acts.arrive(target.pick);
       target = null;
       di = dj = 0;
     } else if (target.way.length === 1 && Math.hypot(di, dj) < 0.08) {
@@ -1496,14 +1143,8 @@ function walk(dt: number, ms: number): void {
     const again = (target.replans ?? 0) < REPLANS ? findPath(world, actor, target.way[target.way.length - 1], passable) : [];
     target = again.length ? { ...target, way: again, replans: (target.replans ?? 0) + 1 } : null;
   }
-  // Down a hole, the way out through it is taken.
-  if (climbing && !actor.onLadder) {
-    const go = climbing;
-    climbing = null;
-    downHole = true;
-    go();
-  }
-  throughCave();
+  travel.climbedDown();
+  if (present && !sleeping) travel.throughCave();
 }
 
 /** The island's life: animals fleeing fires, fish and sharks swimming, thrown things landing, crabs coming out on a windy day. */
@@ -1557,21 +1198,18 @@ function sceneThings(ms: number, striking: boolean): { things: Thing[]; me: Thin
   }
   if (struckAt >= 0) plants.splice(struckAt, 1, ...stumpThings(plants[struckAt], ms));
   const campfires = onIsland() ? game.fires.flatMap((f) => campfireThings(groundSpot(f), ms)) : [];
-  const hutBuild = buildOf('hut');
+  const hutBuild = game.builds.find((b) => b.kind === 'hut');
   // A cave tried on its own as the island keeps its rock walls.
   if (!islandScene.cave) island.buildings = hutBuild ? [hutBuilding(hutBuild.stage)] : [];
   // The survivor shows as a silhouette where ground in front hides them.
-  const me = present && !downHole ? { ...actor.thing(world, ms), silhouette: true } : null;
+  const me = present && !travel.hidden() ? { ...actor.thing(world, ms), silhouette: true } : null;
   let hutParts = onIsland() ? island.buildingThings(actor) : [];
   // Behind the hut, its walls come down to knee height and the roof off, so the survivor is seen.
   if (hutBuild && onIsland() && hides(hutParts, me)) {
     island.buildings = [hutBuilding(hutBuild.stage, true)];
     hutParts = island.buildingThings(actor);
   }
-  for (const [it, t0] of opening) {
-    it.open = Math.min(openFrames(it.item), 1 + Math.floor((ms - t0) / LID_MS));
-    if (it.open >= openFrames(it.item)) opening.delete(it);
-  }
+  acts.swingLids(ms);
   // The island's own things lie on the island: none of them show in the cave or in another scene a way led to.
   const scenery = [...plants, ...world.itemThings(), ...world.propThings(windFrame)];
   const things: Thing[] = inCave() ? [...scenery, ...caveThings(world, actor, ms), ...world.decorThings(ms), ...scene.people.map((p) => propThing(p, ms))]
@@ -1629,11 +1267,11 @@ function showPage(ms: number, fade: number, weather: Weather): void {
   setHidden(sleepButton, away || !onBlanket(actor));
   // Looks disabled while sleep is refused, but still takes a press, which says why not.
   setAttr(sleepButton, 'aria-disabled', String(!!sleepRefused(game, actor, weather)));
-  for (const k of BUILD_KINDS) setHidden(buildButtons[k], away || !buildable(k));
+  for (const k of BUILD_KINDS) setHidden(buildButtons[k], away || !acts.buildable(k));
   setHidden(sailButton, away || !canSail(game, actor, kindNow()));
   setStyle(veil, 'opacity', String(fade));
   // A new day's title; thunder waking the survivor in the same night gets none.
-  if (fade >= 1 && veilDay !== game.day && !ended && !warp && !sleeping?.wakes) {
+  if (fade >= 1 && veilDay !== game.day && !ended && !travel.warping() && !sleeping?.wakes) {
     veilDay = game.day;
     veil.replaceChildren(label(caps(t('day', { n: game.day })), C.moon, S * 2));
   }
@@ -1648,7 +1286,7 @@ requestAnimationFrame(frame);
 if (opts.cave && cave) {
   startNew(firstWho());
   hold('lantern');
-  goInto(cave.world, cave.entry);
+  travel.goInto(cave.world, cave.entry);
   started = true;
   setPaused(false);
 }
@@ -1664,13 +1302,13 @@ if (import.meta.env.DEV) {
       story: bundle.id, day: game.day, hunger: game.hunger, energy: game.energy, weather: game.weather,
       bag: [...game.bag], hand,
       quest: { n: game.quest.quest, id: questNow().id, goal: questNow().goal, count: game.quest.count, done: game.quest.done },
-      at: at(actor), walking: !!target, sleeping: !!sleeping, warping: !!warp, telling: telling(), thinking: thinking(), ended: ended !== null, paused, present,
+      at: at(actor), walking: !!target, sleeping: !!sleeping, warping: travel.warping(), telling: telling(), thinking: thinking(), ended: ended !== null, paused, present,
       lying: game.lying.map((l) => ({ item: l.item, ...at(l) })), crates: game.items.map((it) => ({ item: it.item, ...at(it) })),
       fires: game.fires.map(at), struck: game.struck, felled: [...game.felled],
       palms: palms.map((p, k) => ({ k, ...at(p), tall: isTall(p), felled: game.felled.includes(k), struck: game.struck === k })),
       builds: game.builds.map((b) => ({ kind: b.kind, stage: b.stage, ...at(b) })),
       fish: island.fish.map(at), crabs: crabs.map(at), beach: beach.map(at),
-      blanket: at(BLANKET), hut: at(HUT_AT), canBuild: { hut: !!buildable('hut'), raft: !!buildable('raft') }, canSail: canSail(game, actor, kindNow()),
+      blanket: at(BLANKET), hut: at(HUT_AT), canBuild: { hut: !!acts.buildable('hut'), raft: !!acts.buildable('raft') }, canSail: canSail(game, actor, kindNow()),
     }),
     /** A tap on the map spot `i`, `j`, `up` pixels over its foot: the game's own `press`. */
     tap: (i: number, j: number, up = 0) => { const s = world.screenOf(i, j); press({ x: s.x, y: s.y - up }, true); },
@@ -1685,7 +1323,7 @@ if (import.meta.env.DEV) {
     /** Drags bag slot `n` out onto the map spot `i`, `j`. */
     drop: (n: number, i: number, j: number) => { const s = world.screenOf(i, j); putDown(n, { x: s.x, y: s.y }); },
     sleep: () => sleep(false),
-    build: (kind: BuildKind) => build(kind),
+    build: (kind: BuildKind) => acts.build(kind),
     sail: () => setSail(),
     /** Stands the survivor somewhere (to reach a fish or a crab that will not wait), and stops their walk. */
     place: (i: number, j: number) => { target = null; Object.assign(actor, { i, j }); },
