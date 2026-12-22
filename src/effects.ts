@@ -83,7 +83,7 @@ export const goalsOf = (effects: readonly Effect[]): string[] => effects.flatMap
 
 /** Where a list stands, which says what it may use: a hand on a thing (`rule`), or a quest as it starts (`start`). */
 export type Where = 'rule' | 'start';
-const ALLOWED: Record<Where, readonly string[]> = {
+export const ALLOWED: Record<Where, readonly string[]> = {
   rule: ['think', 'reach', 'give', 'take', 'call', 'room'],
   start: ['think', 'give', 'take', 'call', 'weather', 'washUp', 'stones', 'strike'],
 };
@@ -91,7 +91,7 @@ const ALL = ['think', 'reach', 'give', 'take', 'call', 'room', 'weather', 'washU
 const NAMES: Record<Where, string> = { rule: 'an interaction', start: "a quest's start" };
 
 /** The farthest `near` may say, in metres. */
-const MAX_NEAR = 40;
+export const MAX_NEAR = 40;
 /** Whether an effect's object form has no key but its own, a sensible `near` (or none), and not both `near` and `at`. */
 const nearOk = (v: any): boolean =>
   !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).every((k) => ['items', 'n', 'near', 'at'].includes(k)) && (v.near === undefined || (typeof v.near === 'number' && v.near >= 1 && v.near <= MAX_NEAR)) && !(v.near !== undefined && v.at !== undefined);

@@ -13,4 +13,4 @@ Pixel Island: a castaway game on the vendored pixel-engine. Read [README.md](REA
 ## Rules
 
 - Game rules and content stay in `src/`; anything another game could use belongs in the engine. Engine edits here are local patches until promoted with `/engine-promote`; take new engine versions with `/engine-upgrade`. `engine/CLAUDE.md` covers the engine's own conventions.
-- Quests, items, recipes, interactions and texts are data in `src/content/`; prefer editing data over adding code, and add English and German text.
+- Quests, items, recipes, interactions and texts are data in `src/content/`; prefer editing data over adding code, and add English and German text. After changing them (or a scene's markers) without the dev server running, run `npm run schemas`.
