@@ -386,7 +386,7 @@ Written before the prototype, which covers most of it in a simple form. Based on
 - Clothes always look good together without anyone making presets: eight shop colours (white, cream, navy, grey, red, green, turquoise, yellow), racks and the dice put at most one bright piece in an outfit, and the trim follows from the colour. Players may break the rule by tapping a colour.
 - Laid out for iPad and desktop; no phone layout for now. Characters have no names until there are player profiles.
 - On the island the survivor's face, their mood on it, is a button beside the bars: it opens the same shop at any time, the game standing still meanwhile, without the dice, so they stay who they are. A new hat takes the place of one still lying on the beach.
-- Next: stars in the wardrobe tool for what the shop offers.
+- What the shop sells is starred in the wardrobe tool: every garment has a star from the start, a new one too, and taking it away takes the garment out of the shop and out of what the dice and the gallery put on people. Who wears it already keeps it.
 - Later: player profiles, each with a character made at the start, and from then on only clothes to change.
 - Clothes can wear out over the days through the engine's `wear.ts`.
 

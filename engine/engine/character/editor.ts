@@ -66,18 +66,19 @@ const colorRow = (slot: WornSlot, n = 0): Row => {
     ...(n ? { beside: true as const } : {}),
   };
 };
+/** Puts a new piece on, or none: it starts in its own colours, its second as chosen (null would be none), and in its own cut. */
+export function wearNew(s: State, slot: WornSlot, id: string | null): void {
+  const accent = entryById(id)?.colors[1];
+  s.worn[slot] = id;
+  delete s.colors[slot];
+  if (accent) s.colors[slot] = { [accent]: accent };
+  if (slot === 'top' || slot === 'bottom') setCut(s, slot, undefined);
+}
 const wornRow = (key: string, slot: WornSlot, optional: boolean, all = false): Row => ({
   key,
   values: [...(optional ? [null] : []), ...ids(slot, all)],
   get: (s) => s.worn[slot],
-  // A new piece starts in its own colours, its second as chosen (null would be none), and in its own cut.
-  set: (s, v) => {
-    const accent = entryById(v as string | null)?.colors[1];
-    s.worn[slot] = v as string | null;
-    delete s.colors[slot];
-    if (accent) s.colors[slot] = { [accent]: accent };
-    if (slot === 'top' || slot === 'bottom') setCut(s, slot, undefined);
-  },
+  set: (s, v) => wearNew(s, slot, v as string | null),
 });
 /** How the worn top's sleeves or the bottom's legs are cut (character.ts State.cut): its own values are kept as none. */
 const cutRow = <K extends keyof Cut>(key: string, slot: CutSlot, field: K, values: NonNullable<Cut[K]>[], own: (parts: NonNullable<Item['parts']>) => Cut[K]): Row => {
@@ -150,7 +151,7 @@ export interface EditorOptions {
   preview?: () => Playing;
   /** A value's name where the texts have none, such as any catalog piece's. */
   nameOf?: (row: Row, v: Value) => string | undefined;
-  /** Something after a row's choices, such as the wardrobe's button that keeps a garment as a preset. */
+  /** Something after a row's choices, such as the wardrobe's star that puts a garment in the shop. */
   after?: (row: Row) => HTMLElement | undefined;
   /** When the preview turns. */
   turned?: (facing: Facing) => void;

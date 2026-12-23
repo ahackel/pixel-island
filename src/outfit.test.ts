@@ -10,6 +10,7 @@ const server = await createServer({ root, configFile: `${root}vite.config.ts`, s
 after(() => server.close());
 const load = (path: string) => server.ssrLoadModule(`${root}engine/engine/${path}`);
 const { cleanState, defaultState } = await load('character/character.ts') as typeof import('@pixel/engine/character/character.ts');
+const { readContent } = await load('core/content.ts') as typeof import('@pixel/engine/core/content.ts');
 const O = await load('character/outfit.ts') as typeof import('@pixel/engine/character/outfit.ts');
 
 /** A steady stand-in for Math.random. */
@@ -98,4 +99,24 @@ test('a garment taken off and put on again is as it was', () => {
   O.putOn(s, 'bottom', null);
   O.wearPiece(s, piece);
   assert.deepEqual(s, was);
+});
+
+test('a garment without its star is neither on a rack nor on anyone rolled, and the other racks stay as they were', () => {
+  const s = defaultState(), rest = O.piecesFor('hat').filter((id) => id !== 'hat-chef');
+  const colors = rest.map((id) => O.hangingColor(s, 'hat', id));
+  O.sell('hat-chef', false);
+  assert.deepEqual(O.piecesFor('hat'), rest);
+  assert.deepEqual(rest.map((id) => O.hangingColor(s, 'hat', id)), colors);
+  // Without trousers a man takes what there is; without anything at all, nothing.
+  O.sell('bottom-trousers', false);
+  for (const id of O.allPieces('shoes')) O.sell(id, false);
+  const random = steady(3);
+  for (let n = 0; n < 100; n++) {
+    O.rollOutfit(s, random);
+    assert.ok(s.worn.bottom && s.worn.bottom !== 'bottom-trousers' && s.worn.hat !== 'hat-chef');
+    assert.equal(s.worn.shoes, null);
+  }
+  for (const id of ['hat-chef', 'bottom-trousers', ...O.allPieces('shoes')]) O.sell(id, true);
+  assert.ok(O.forSale('hat-chef'));
+  assert.equal(readContent(O.SHOP_FILE, null), null);
 });

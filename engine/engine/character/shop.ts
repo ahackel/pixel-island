@@ -12,7 +12,7 @@ import {
   change, colorOf, dye, FITTED_BUILDS, HAIRS, hang, hangingColor, lengthOf, nextLength, pieceOn, piecesFor, putOn, rollOutfit, setLength, SHOP_COLORS, swapHook, wearPiece,
   type Dressed, type Hooks, type Piece,
 } from './outfit.ts';
-import { codeButton, livePreview, say } from './preview.ts';
+import { CROPS, codeButton, livePreview, say } from './preview.ts';
 import { PALETTE, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
 import { STAND } from '../core/poses.ts';
 import { SPRITE_H, SPRITE_W } from '../core/puppet.ts';
@@ -40,11 +40,6 @@ export interface ShopOptions {
 interface Tile { label: string; make(s: State): void; crop: Rect; lit: boolean; off?: boolean; bareheaded?: boolean; slot?: Dressed }
 interface Colour { key: PaletteKey; lit: boolean; run(): void }
 
-/** The parts of the sprite the tiles show. */
-const CROPS = {
-  hat: { x: 18, y: 1, w: 28, h: 28 }, hair: { x: 19, y: 9, w: 26, h: 24 }, face: { x: 24, y: 14, w: 17, h: 18 }, beard: { x: 20, y: 9, w: 26, h: 26 },
-  top: { x: 20, y: 25, w: 24, h: 24 }, bottom: { x: 20, y: 34, w: 24, h: 22 }, shoes: { x: 21, y: 41, w: 22, h: 14 }, whole: { x: 19, y: 4, w: 26, h: 50 },
-};
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string) => Object.assign(document.createElement(tag), { className: cls });
 
 /** The shop, open on `start` (copied). */

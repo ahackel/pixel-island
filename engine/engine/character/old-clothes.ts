@@ -1,5 +1,5 @@
 // Clothes by their old ids, from when every garment was a picture of its own and dresses were one piece: what each is now, so
-// saved characters and presets that wear them stay dressed, in the colours they had (character.ts reads saves with it).
+// saved characters that wear them stay dressed, in the colours they had (character.ts reads saves with it).
 import { entryById } from './catalog.ts';
 import { ACCENT_KEY, SLEEVE_SHORT } from './garments.ts';
 import type { PaletteKey } from '../core/palette.ts';

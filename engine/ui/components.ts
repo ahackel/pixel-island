@@ -1045,25 +1045,34 @@ export function filterToggles(options: Option[], get: () => string, pick: (id: s
   return row;
 }
 
-/** What a tile shows: a picture or an icon, and optionally a few words and a small mark (an icon) in the corner. */
+/** What a tile shows: a picture or an icon, and optionally a few words and a small mark (an icon) in the corner. `tapMark`: the mark can be tapped by itself, and what that does, in words. `lit`: it is lit, or not, whatever is picked. */
 /** `picture` may be a function, drawn only when the tile shows (a library's search hides the rest). */
-export interface Tile { id: string; picture?: Node | (() => Node); icon?: string; words?: string; mark?: string }
+export interface Tile { id: string; picture?: Node | (() => Node); icon?: string; words?: string; mark?: string; tapMark?: { words: string; run: () => void }; lit?: boolean }
 
 /** A wrapping grid of tiles to pick one from (a library of things); the picked one is lit. Tooltips say the words in full; `named` writes them under each picture too. */
 export function tileGrid(tiles: Tile[], selected: string | null, pick: (id: string) => void, named = false): HTMLElement {
   const grid = el('div', 'utiles');
   grid.append(...tiles.map((t) => {
-    const b = el('button', `utile${t.id === selected ? ' utile--on' : ''}`);
+    const on = t.lit ?? t.id === selected;
+    const b = el('button', `utile${on ? ' utile--on' : ''}`);
     b.title = b.ariaLabel = t.words ?? t.id;
     b.dataset.id = t.id;
-    b.setAttribute('aria-pressed', String(t.id === selected));
+    b.setAttribute('aria-pressed', String(on));
     const inner = el('span', 'utile__in');
     inner.append((typeof t.picture === 'function' ? t.picture() : t.picture) ?? (t.icon ? iconPicture(t.icon) : document.createTextNode('')));
     if (t.words && !t.picture && !t.icon) inner.append(label_(caps(t.words), C.ink, S));
-    if (t.mark) { const m = el('span', 'utile__mark'); m.append(iconPicture(t.mark, S / 2)); inner.append(m); }
+    if (t.mark) { const m = el('span', 'utile__mark'); m.append(iconPicture(t.mark, S / 2)); inner.append(m);
+      const tap = t.tapMark;
+      if (tap) { m.classList.add('utile__mark--tap'); m.title = tap.words; }
+    }
     b.append(inner);
     if (named && t.words && (t.picture || t.icon)) b.append(Object.assign(el('span', 'utile__name'), { textContent: t.words }));
-    b.addEventListener('click', () => pick(t.id));
+    b.addEventListener('click', (e) => {
+      // By where it was tapped, not by a listener on the mark: a browser pulls a finger's tap to the nearest thing with one.
+      const m = t.tapMark && b.querySelector('.utile__mark')?.getBoundingClientRect();
+      if (m && e.clientX >= m.left && e.clientX <= m.right && e.clientY >= m.top && e.clientY <= m.bottom) t.tapMark!.run();
+      else pick(t.id);
+    });
     return b;
   }));
   return grid;

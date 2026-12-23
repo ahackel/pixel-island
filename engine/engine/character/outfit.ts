@@ -5,6 +5,7 @@ import { CATALOG, entryById } from './catalog.ts';
 import { ACCENT_KEY, SLEEVE_SHORT } from './garments.ts';
 import type { Cut } from './old-clothes.ts';
 import { HAIR_COLORS, setCut, type State } from './character.ts';
+import { readContent, writeContent } from '../core/content.ts';
 import { HAIR_KEYS, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
 
 export const DRESSED = ['hat', 'top', 'bottom', 'shoes'] as const;
@@ -16,8 +17,24 @@ export const SHOP_COLORS: PaletteKey[] = [...QUIET, ...BRIGHT];
 /** The colours a rack hangs in, one piece after the other: quiet and bright in turn. */
 const MIXED = QUIET.flatMap((q, n) => [q, BRIGHT[n]]);
 
-/** The pieces the shop has for a slot; the jobs' clothes are not for sale. */
-export const piecesFor = (slot: string): string[] => CATALOG.filter((e) => e.slot === slot && !e.id.startsWith('job-')).map((e) => e.id);
+/** Every piece for a slot but the jobs' clothes, which are never for sale. */
+export const allPieces = (slot: string): string[] => CATALOG.filter((e) => e.slot === slot && !e.id.startsWith('job-')).map((e) => e.id);
+/** The project's file of what the shop does not sell (`{ "out": [ids] }`), starred away in the wardrobe tool: a new garment is for sale by itself. No file: everything is. */
+export const SHOP_FILE = 'shop.json';
+const unsold = (): string[] => {
+  const out = readContent<{ out?: unknown } | null>(SHOP_FILE, null)?.out;
+  return Array.isArray(out) ? out.filter((id) => typeof id === 'string') : [];
+};
+/** Whether the shop sells a garment. */
+export const forSale = (id: string): boolean => !unsold().includes(id);
+/** Puts a garment in the shop or takes it out (in memory; its page saves it). */
+export function sell(id: string, on: boolean): void {
+  const out = unsold().filter((x) => x !== id && entryById(x));
+  if (!on) out.push(id);
+  writeContent(SHOP_FILE, out.length ? { out: out.sort() } : null);
+}
+/** The pieces the shop has for a slot. */
+export const piecesFor = (slot: string): string[] => { const out = unsold(); return allPieces(slot).filter((id) => !out.includes(id)); };
 /** Every hair there is: painted by rule or from the catalogue, null for bald. */
 export const HAIRS: (string | null)[] = [...HAIR_STYLES.map((h) => h.id), ...piecesFor('hair'), null];
 /** The builds the clothes are fitted to; the very slim one has no arm and leg pieces to fit them to yet. */
@@ -47,7 +64,7 @@ export function putOn(s: State, slot: Dressed, id: string | null, color?: Palett
 const brightBeside = (s: State, slot: Dressed) => DRESSED.some((d) => d !== slot && BRIGHT.includes(colorOf(s, d)!));
 /** The colour a piece hangs in on its rack: one that suits what else is worn, the same while that stays the same. */
 export function hangingColor(s: State, slot: Dressed, id: string): PaletteKey {
-  const n = piecesFor(slot).indexOf(id), colors = brightBeside(s, slot) ? QUIET : MIXED;
+  const n = allPieces(slot).indexOf(id), colors = brightBeside(s, slot) ? QUIET : MIXED;
   return colors[Math.max(0, n) % colors.length];
 }
 
@@ -115,7 +132,7 @@ export function swapHook(s: State, hooks: Hooks, at: number): void {
 
 /**
  * Makes `s` someone new: any body and face, dressed by the rules above, with nothing in hand. Rolled, a woman has no beard
- * and a man wears no skirt; chosen by hand, anyone may have either.
+ * and a man wears no skirt while the shop has trousers; chosen by hand, anyone may have either.
  */
 export function rollOutfit(s: State, random: () => number = Math.random): void {
   const pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)];
@@ -138,7 +155,8 @@ export function rollOutfit(s: State, random: () => number = Math.random): void {
   const bright = pick(DRESSED);
   for (const slot of DRESSED) {
     const bare = random() < (slot === 'hat' ? 0.4 : slot === 'shoes' ? 0.3 : 0);
-    const pieces = piecesFor(slot).filter((id) => slot !== 'bottom' || s.frame === 'f' || id === 'bottom-trousers');
-    putOn(s, slot, bare ? null : pick(pieces), pick(slot === bright ? BRIGHT : QUIET));
+    const sold = piecesFor(slot), trousers = sold.filter((id) => id === 'bottom-trousers');
+    const pieces = slot === 'bottom' && s.frame === 'm' && trousers.length ? trousers : sold;
+    putOn(s, slot, bare ? null : pick(pieces) ?? null, pick(slot === bright ? BRIGHT : QUIET));
   }
 }

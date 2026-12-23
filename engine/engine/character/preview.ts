@@ -10,6 +10,12 @@ import { pixelButton } from '../../shared/game-ui.ts';
 import { currentLang } from '../../shared/lang.ts';
 import { formDialog, textField, toast } from '../../ui/components.ts';
 
+/** The parts of the sprite the tiles show. */
+export const CROPS = {
+  hat: { x: 18, y: 1, w: 28, h: 28 }, hair: { x: 19, y: 9, w: 26, h: 24 }, face: { x: 24, y: 14, w: 17, h: 18 }, beard: { x: 20, y: 9, w: 26, h: 26 },
+  top: { x: 20, y: 25, w: 24, h: 24 }, bottom: { x: 20, y: 34, w: 24, h: 22 }, shoes: { x: 21, y: 41, w: 22, h: 14 }, whole: { x: 19, y: 4, w: 26, h: 50 },
+};
+
 const TEXTS: Record<string, { en: string; de?: string }> = TEXT;
 /** An editor text in the current language, else in English, else its id. */
 export const say = (id: string) => (TEXTS[id]?.[currentLang()] || TEXTS[id]?.en) ?? id;

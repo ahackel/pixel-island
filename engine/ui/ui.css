@@ -120,6 +120,8 @@ canvas { image-rendering: pixelated; }
 .ulibrary .utile { filter: none; }
 .ulibrary .utile:not(.utile--on) .utile__in { background: none; }
 .utile__mark { position: absolute; right: 4px; bottom: 4px; }
+/* Room for a finger round a mark that is tapped by itself. */
+.utile__mark--tap { right: 0; bottom: 0; padding: 7px 4px 4px 7px; }
 /* A list of names: rows of an icon and a name, the picked one orange; it scrolls once its parent's height runs out. */
 .unames { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .unames__list { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 2px; overflow-y: auto; line-height: 0; }
