@@ -2,7 +2,7 @@
 // sprite for the current frame. Movement slides along whatever blocks it.
 import { AUTHORED, poseAt, STAND, type Clip } from '../core/poses.ts';
 import { drawBody } from '../character/body-sprites.ts';
-import { CHARACTER_ORIGIN as FEET, FACING_RING, handsOn, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Look, type Lying, type Sprite } from '../core/puppet.ts';
+import { CHARACTER_ORIGIN as FEET, FACING_RING, feetLeft, handsOn, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Look, type Lying, type Sprite } from '../core/puppet.ts';
 import { SHADOW } from '../core/palette.ts';
 import type { Picture } from './island.ts';
 import { heightAt, LEVEL_PX, SEA_LEVEL, standingHeight, underwater, waterAt, waterOf } from './terrain.ts';
@@ -14,7 +14,9 @@ import { cached, idOf } from '../core/cache.ts';
 
 export const EMOTES = ['wave', 'use'] as const;
 export type Emote = (typeof EMOTES)[number];
-type ClipId = 'idle' | 'walk' | 'run' | 'carry' | 'hold' | 'sitDown' | 'sit' | 'lieDown' | 'lie' | 'sitUp' | 'standUp' | 'climb' | Emote;
+type ClipId = 'idle' | 'walk' | 'run' | 'carry' | 'hold' | 'sitDown' | 'sit' | 'lieDown' | 'lie' | 'sitUp' | 'standUp' | 'lieForward' | 'pushUp' | 'climb' | Emote;
+/** The clips of being down on the ground, of getting there and up again. */
+const DOWN: readonly ClipId[] = ['sit', 'sitDown', 'lieDown', 'lie', 'lieForward'], UP: readonly ClipId[] = ['sitUp', 'standUp', 'pushUp'];
 
 /** Metres per second. */
 const SPEED = { walk: 1.7, run: 3.6 };
@@ -149,7 +151,7 @@ export class Actor {
   talkUntil = 0;
   /** Milliseconds of standing still, hands empty and on dry ground, before the character sits down; the game sets it. */
   sitAfter = Infinity;
-  /** Lying down (or going to): sitting down ends on the back instead of sitting. */
+  /** Lying down (or going to): sitting down ends on the back instead of sitting, standing up on the front (`lies.down`). */
   private lying = false;
   /** Asleep: the eyes stay shut, and nothing gets the character up until the game wakes it. */
   asleep = false;
@@ -187,7 +189,8 @@ export class Actor {
   rouse(ms: number): void {
     if (this.asleep) return;
     this.lying = false;
-    if (this.clip === 'lie' || this.clip === 'lieDown') this.play('sitUp', ms);
+    if (this.clip === 'lieForward' || (this.clip === 'lie' && this.lies.down)) this.play('pushUp', ms);
+    else if (this.clip === 'lie' || this.clip === 'lieDown') this.play('sitUp', ms);
     else if (this.clip === 'sit' || this.clip === 'sitDown') this.play('standUp', ms);
     else if (this.clip === 'idle') this.started = ms;
   }
@@ -197,12 +200,14 @@ export class Actor {
     if (!this.carrying && (this.clip === 'idle' || (EMOTES as readonly string[]).includes(this.clip))) this.play('sitDown', ms);
   }
 
-  /** Sits down and lies back (or as `how` says); `asleep` shuts the eyes until `asleep` is cleared and it is roused. */
+  /** Sits down and lies back, or goes down onto the front (as `how` says); `asleep` shuts the eyes until `asleep` is cleared and it is roused. */
   lieDown(ms: number, asleep: boolean, how: Lying = {}): void {
     this.lying = true;
     this.asleep = asleep;
     this.lies = how;
-    this.play(this.clip === 'sit' ? 'lieDown' : 'sitDown', ms);
+    // Onto the front from standing: one who sits gets up for it (update).
+    if (how.down) this.play(this.clip === 'sit' || this.clip === 'sitDown' ? 'standUp' : 'lieForward', ms);
+    else this.play(this.clip === 'sit' ? 'lieDown' : 'sitDown', ms);
   }
 
   /**
@@ -231,7 +236,7 @@ export class Actor {
 
   /** Whether the character is getting up and will not walk until it stands. */
   get rising(): boolean {
-    return this.clip === 'standUp' || this.clip === 'sitUp';
+    return !this.lying && UP.includes(this.clip);
   }
 
   /** Whether the clip playing has played through once. */
@@ -243,7 +248,7 @@ export class Actor {
   carry(what: Carried | null): void {
     this.carrying = what;
     this.held = new WeakMap();
-    if (this.clip === 'sit' || this.clip === 'sitDown' || this.clip === 'lieDown' || this.clip === 'lie' || this.clip === 'sitUp' || this.clip === 'standUp' || (EMOTES as readonly string[]).includes(this.clip)) this.clip = 'idle';
+    if (DOWN.includes(this.clip) || UP.includes(this.clip) || (EMOTES as readonly string[]).includes(this.clip)) this.clip = 'idle';
   }
 
   /** A spot on the map about `far` metres in front of the character. */
@@ -302,19 +307,19 @@ export class Actor {
       if (!this.played(ms)) return;
       this.play('standUp', ms);
     }
-    if (this.clip === 'standUp') {
+    if (this.clip === 'standUp' || this.clip === 'pushUp') {
       if (!this.played(ms)) return;
-      this.play('idle', ms);
+      this.play(this.lying ? 'lieForward' : 'idle', ms);
     }
-    const down = this.clip === 'sit' || this.clip === 'sitDown' || this.clip === 'lieDown' || this.clip === 'lie';
+    const down = DOWN.includes(this.clip);
     // Asleep, nothing moves it; awake, asked to move, it gets up first.
     if (length >= 1e-6 && down) return this.asleep ? undefined : this.rouse(ms);
     if (length < 1e-6) {
       const clip = AUTHORED[this.clip];
       const emoting = (EMOTES as readonly string[]).includes(this.clip);
-      // Lying down is two steps: sit, then lower the upper body.
+      // Lying back is two steps: sit, then lower the upper body.
       if (this.clip === 'sitDown' && this.played(ms)) this.play(this.lying ? 'lieDown' : 'sit', ms);
-      if (this.clip === 'lieDown' && this.played(ms)) this.play('lie', ms);
+      if ((this.clip === 'lieDown' || this.clip === 'lieForward') && this.played(ms)) this.play('lie', ms);
       if (down) return;
       if (this.clip === 'idle' && !this.carrying && ms - this.started >= this.sitAfter && this.depth(world) <= 0) return this.play('sitDown', ms);
       if (!emoting || ms - this.started > (clip.frames.length / clip.rate) * 1000 * EMOTE_LOOPS[this.clip as Emote]) this.play(this.carrying ? 'hold' : 'idle', ms);
@@ -423,6 +428,16 @@ export class Actor {
     return { picture: body, w: SPRITE_W, h: SPRITE_H };
   }
 
+  /**
+   * Going down to lie and coming up from it are seen from the side, the way the figure lies (puppet.ts `lying`), so it ends as it
+   * then lies: the head where the lying picture has it, whichever way it faced.
+   */
+  private sideOn(): Facing | null {
+    if (this.frozen) return null;
+    const front = this.clip === 'lieForward' || this.clip === 'pushUp', back = this.clip === 'lieDown' || this.clip === 'sitUp' || (this.clip === 'sitDown' && this.lying);
+    return front || back ? (feetLeft(this.facing) === front ? 7 : 5) : null;
+  }
+
   thing(world: World, ms: number): Thing {
     const clip: Clip = AUTHORED[this.frozen?.clip ?? this.clip];
     // A clip started from an event's time can begin a moment after this frame's time; never count back.
@@ -433,7 +448,7 @@ export class Actor {
     // Blinking goes on through a fidget.
     const face = this.frozen ? clip.faces?.[i] === 'blink' ? undefined : clip.faces?.[i] : this.asleep ? 'blink' : ms < this.talkUntil ? talkFace(ms) : clip.faces?.[i] === 'blink' ? 'blink' : (fidget?.face ?? clip.faces?.[i]);
     const look = fidget?.look ?? 0;
-    const facing = fidget?.glance ? turnFacing(this.facing, fidget.glance) : this.facing;
+    const facing = fidget?.glance ? turnFacing(this.facing, fidget.glance) : this.sideOn() ?? this.facing;
     const key = `${this.frozen?.clip ?? this.clip}|${n}|${facing}|${face}|${look}|${!!this.carrying}|${!!this.lies.back}|${!!this.lies.down}`;
     const pose = look ? { ...STAND, look } : poseAt(clip, n);
     const body = cached('character', `${idOf(this.look)}|${key}`, () => {

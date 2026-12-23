@@ -1,11 +1,11 @@
 // The rig's RotSprite: a piece laid on its own rest bone stays as painted; turned a quarter it lies across.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { laid, laidPiece, pieceBone, scale2x, snapped } from '../engine/character/bone-rig.ts';
+import { laidPiece, pieceBone, snapped } from '../engine/character/bone-rig.ts';
+import { laid, up8 } from '../engine/core/rotsprite.ts';
 import type { Img } from '../engine/core/images.ts';
 import { BODY_WINDOW } from '../engine/core/puppet.ts';
 
-const up8 = (g: (string | null)[][]) => scale2x(scale2x(scale2x(g)));
 // A bar one pixel wide and four long, its bone down its middle.
 const bar = up8([['a'], ['b'], ['b'], ['c']]);
 
@@ -60,4 +60,18 @@ test('seen straight on, a piece swung past a quarter keeps its paint on its side
   const right = (view: number) => laidPiece(img, rest, [20.5, 20], [20.5, 15], 'R', view).every((q) => q.x >= 20);
   assert.ok(right(4), 'front view: still right of the bone');
   assert.ok(!right(7), 'side view: turned round, so left of it');
+});
+
+test('a clip played once ends on its last frame, and the ways down and up join the poses they lead to', async () => {
+  const { AUTHORED, poseAt, STAND } = await import('../engine/core/poses.ts');
+  const ends: Record<string, [unknown, unknown]> = {
+    sitDown: [STAND, AUTHORED.sit.frames[0]], standUp: [AUTHORED.sit.frames[0], STAND], lieDown: [AUTHORED.sit.frames[0], null],
+    sitUp: [null, AUTHORED.sit.frames[0]], lieForward: [STAND, null], pushUp: [null, STAND],
+  };
+  for (const [id, [from, to]] of Object.entries(ends)) {
+    const c = AUTHORED[id], last = c.frames.length - 1;
+    assert.equal(poseAt(c, last + 0.5), c.frames[last], `${id} blends back to its start`);
+    if (from) assert.equal(c.frames[0], from, `${id} starts elsewhere`);
+    if (to) assert.equal(c.frames[last], to, `${id} ends elsewhere`);
+  }
 });

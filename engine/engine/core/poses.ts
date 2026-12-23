@@ -17,6 +17,8 @@ export interface PoseSpec {
   bob?: number;
   /** Chest lowered towards the hips, for breathing and crouching. */
   sink?: number;
+  /** Whole body forward or, negative, back, in pixels. */
+  ahead?: number;
   /** Torso tilted forward, in degrees. */
   lean?: number;
   armL?: LimbAngles;
@@ -39,9 +41,9 @@ function direction(swing: number, out: number, side: number): Vec3 {
 export function buildPose(spec: PoseSpec = {}): Pose {
   const bob = spec.bob ?? 0;
   const lean = rad(spec.lean ?? 0);
-  const hips: Vec3 = [0, 1 + BONES.thigh + BONES.shin + bob, 0];
+  const hips: Vec3 = [0, 1 + BONES.thigh + BONES.shin + bob, spec.ahead ?? 0];
   const spine = BONES.spine - (spec.sink ?? 0);
-  const chest: Vec3 = [0, hips[1] + Math.cos(lean) * spine, Math.sin(lean) * spine];
+  const chest: Vec3 = [0, hips[1] + Math.cos(lean) * spine, hips[2] + Math.sin(lean) * spine];
   const pose = { hips, chest, neck: add(chest, [0, 1, 0]) } as Pose;
   for (const [s, side] of [['L', -1], ['R', 1]] as const) {
     const arm = spec[`arm${s}`] ?? { swing: 0 };
@@ -95,6 +97,8 @@ export interface Clip {
   faces?: (string | undefined)[];
   /** True for actions that swing the held tool, such as a chop. */
   swing?: boolean;
+  /** Played through once, from its first frame to its last: nothing is drawn between the last and the first. */
+  once?: boolean;
 }
 
 export const STAND = buildPose();
@@ -137,24 +141,51 @@ const SIT_ARMS = { armL: { swing: -10, out: 20 }, armR: { swing: -10, out: 20 } 
 const SIT = buildPose({ bob: -9, legL: { swing: 90, out: 4 }, legR: { swing: 90, out: 4 }, ...SIT_ARMS });
 const LIE: Pose = { ...buildPose({ armL: { swing: 0, out: 8 }, armR: { swing: 0, out: 8 }, legL: { swing: 0, out: 3 }, legR: { swing: 0, out: 3 } }), lie: true };
 const LIE_DOWN: Pose = { ...LIE, down: true };
-// Sitting down: bend the knees into a crouch leaning forward, drop onto the seat with the knees
-// up, then stretch the legs out. Each bob keeps the feet near the ground. Standing up is the same
-// played backwards.
+/** Both legs alike, the feet on the ground: the thigh swung `thigh` forward, the knee bent `bend`, the body as low as that puts it. */
+const grounded = (thigh: number, bend: number, out = 0): Pick<PoseSpec, 'bob' | 'legL' | 'legR'> => ({
+  bob: (Math.cos(rad(thigh)) * BONES.thigh + Math.cos(rad(thigh - bend)) * BONES.shin) * Math.cos(rad(out)) - BONES.thigh - BONES.shin,
+  legL: { swing: thigh, bend, out }, legR: { swing: thigh, bend, out },
+});
+const bothArms = (swing: number, bend = 0, out = 0): Pick<PoseSpec, 'armL' | 'armR'> => ({ armL: { swing, bend, out }, armR: { swing, bend, out } });
+// Sitting down: the knees bend and the body leans over them, the arms ahead for balance; the hands go back for the ground, the
+// seat comes down with the knees up, and the legs stretch out. From standing to sitting, both ends included, so nothing jumps.
+// Standing up is the same played backwards.
 const SIT_DOWN = [
-  { bob: -1, lean: 10, legL: { swing: 25, bend: 45 }, legR: { swing: 25, bend: 45 }, armL: { swing: 20, bend: 10 }, armR: { swing: 20, bend: 10 } },
-  { bob: -2.5, lean: 20, legL: { swing: 50, bend: 90 }, legR: { swing: 50, bend: 90 }, armL: { swing: 40, bend: 20 }, armR: { swing: 40, bend: 20 } },
-  { bob: -6, lean: 12, legL: { swing: 95, bend: 120 }, legR: { swing: 95, bend: 120 }, armL: { swing: 30, bend: 20 }, armR: { swing: 30, bend: 20 } },
-  { bob: -9, lean: 4, legL: { swing: 100, bend: 70, out: 4 }, legR: { swing: 100, bend: 70, out: 4 }, ...SIT_ARMS },
-].map(buildPose);
-// Lying down from sitting: hands back to the floor, onto the elbows, then flat on the back, the arms along the sides (the
-// game then lays the upright figure down, `lie`). Sitting up is the same played backwards.
-const legsOut = { legL: { swing: 90, out: 4 }, legR: { swing: 90, out: 4 } };
+  STAND,
+  ...[
+    { ...grounded(30, 55), lean: 12, ...bothArms(14, 12) },
+    { ...grounded(62, 108), lean: 24, ...bothArms(30, 20) },
+    { ...grounded(92, 134, 2), lean: 20, ...bothArms(-12, 10, 12) },
+    { ...grounded(122, 84, 4), lean: -6, ...bothArms(-22, 6, 20) },
+    { bob: -9, lean: -5, legL: { swing: 104, bend: 28, out: 4 }, legR: { swing: 104, bend: 28, out: 4 }, ...bothArms(-16, 0, 20) },
+  ].map(buildPose),
+  SIT,
+];
+// Lying down from sitting: the body goes back onto the hands, then the elbows, then flat, the arms along the sides (the game then
+// lays the upright figure down, `lie`, centred on the spot, so the seat slides forward on the way and the last frames sink a little). Sitting up is the same backwards.
+const legsOut = { bob: -9, legL: { swing: 90, out: 4 }, legR: { swing: 90, out: 4 } };
 const LIE_BACK = [
-  { bob: -9, lean: -20, ...legsOut, armL: { swing: -30, bend: 10, out: 4 }, armR: { swing: -30, bend: 10, out: 4 } },
-  { bob: -9, lean: -45, ...legsOut, armL: { swing: -60, bend: 40, out: 4 }, armR: { swing: -60, bend: 40, out: 4 } },
-  { bob: -9, lean: -70, ...legsOut, armL: { swing: 30, bend: 10, out: 6 }, armR: { swing: 30, bend: 10, out: 6 } },
-  { bob: -9, lean: -88, ...legsOut, armL: { swing: 80, out: 6 }, armR: { swing: 80, out: 6 } },
-].map(buildPose);
+  SIT,
+  ...[
+    { ...legsOut, ahead: 1, lean: -18, ...bothArms(-24, 0, 14) },
+    { ...legsOut, ahead: 3, lean: -38, ...bothArms(-16, 6, 10) },
+    { ...legsOut, ahead: 5, lean: -58, ...bothArms(-6, 62, 8) },
+    { ...legsOut, bob: -10, ahead: 7, lean: -76, ...bothArms(42, 44, 8) },
+    { ...legsOut, bob: -11.5, ahead: 8, lean: -88, ...bothArms(86, 0, 8) },
+  ].map(buildPose),
+];
+// Lying down on the front, from standing: into a crouch, the hands on the ground, the legs out behind, let down onto the belly.
+// Getting up is the same backwards.
+const LIE_FORWARD = [
+  STAND,
+  ...[
+    { ...grounded(42, 76), lean: 22, ...bothArms(26, 10) },
+    { ...grounded(80, 124), ahead: -1, lean: 48, ...bothArms(30, 10) },
+    { bob: -5, ahead: -3, lean: 72, legL: { swing: 4, bend: 88 }, legR: { swing: 40, bend: 95 }, ...bothArms(8, 0, 6) },
+    { bob: -7, ahead: -6, lean: 78, legL: { swing: -48, bend: 24 }, legR: { swing: -44, bend: 30 }, ...bothArms(-36, 70, 10) },
+    { bob: -11.5, ahead: -8, lean: 88, legL: { swing: -84, bend: 4 }, legR: { swing: -84, bend: 4 }, ...bothArms(-86, 0, 8) },
+  ].map(buildPose),
+];
 
 // Jump on the spot: down into a crouch with the arms back, pushed up with the arms swinging forward, the knees drawn up at
 // the top, down again into the crouch. Each bob on the ground keeps the feet on it.
@@ -200,22 +231,25 @@ export const AUTHORED: Record<string, Clip> = {
   use: { name: 'Use', rate: 8, frames: useFrames.map(buildPose), swing: true },
   carry: { name: 'Carry', rate: 7, frames: [...carryHalf, ...carryHalf.map(mirrored)].map(buildPose) },
   hold: { name: 'Hold', ...resting(HOLD) },
-  sitDown: { name: 'Sit down', rate: 8, frames: SIT_DOWN },
+  sitDown: { name: 'Sit down', rate: 10, once: true, frames: SIT_DOWN },
   sit: { name: 'Sit', ...resting(SIT) },
-  standUp: { name: 'Stand up', rate: 8, frames: [...SIT_DOWN].reverse() },
+  standUp: { name: 'Stand up', rate: 10, once: true, frames: [...SIT_DOWN].reverse() },
   lie: { name: 'Lie', ...resting(LIE) },
   lieFace: { name: 'Lie face-down', ...resting(LIE_DOWN) },
-  // Lying down from sitting and sitting up again: straight from one to the other, held a moment.
-  lieDown: { name: 'Lie down', rate: 6, frames: LIE_BACK },
-  sitUp: { name: 'Sit up', rate: 6, frames: [...LIE_BACK].reverse() },
+  lieDown: { name: 'Lie down', rate: 9, once: true, frames: LIE_BACK },
+  sitUp: { name: 'Sit up', rate: 9, once: true, frames: [...LIE_BACK].reverse() },
+  lieForward: { name: 'Lie down on the front', rate: 9, once: true, frames: LIE_FORWARD },
+  pushUp: { name: 'Get up from the front', rate: 9, once: true, frames: [...LIE_FORWARD].reverse() },
   jump: { name: 'Jump', rate: 10, frames: JUMP },
   climb: { name: 'Climb', rate: 6, frames: [...climbHalf, ...climbHalf.map(mirrored)].map(buildPose) },
   look: { name: 'Look around', rate: 3, frames: LOOK_STEPS.map(([pose]) => pose), faces: LOOK_STEPS.map(([, face]) => face) },
 };
 
-/** A clip's pose at frame `n`, between two frames where `n` has a fraction: every joint blended towards the next, looping. */
+/** A clip's pose at frame `n`, between two frames where `n` has a fraction: every joint blended towards the next, looping (but for a clip played `once`). */
 export function poseAt(clip: Clip, n: number): Pose {
-  const fs = clip.frames, i = Math.floor(n), k = n - i, a = fs[i % fs.length];
+  const fs = clip.frames;
+  if (clip.once) n = Math.max(0, Math.min(n, fs.length - 1));
+  const i = Math.floor(n), k = n - i, a = fs[i % fs.length];
   if (!k) return a;
   const b = fs[(i + 1) % fs.length], out: Record<string, unknown> = { ...(k < 0.5 ? a : b) };
   for (const [key, v] of Object.entries(a)) if (Array.isArray(v)) out[key] = v.map((x: number, c: number) => x + (((b as unknown as Record<string, number[]>)[key][c]) - x) * k);

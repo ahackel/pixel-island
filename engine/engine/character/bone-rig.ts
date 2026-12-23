@@ -1,14 +1,14 @@
 // A bone rig for the sprite body: each limb in two pieces painted once per drawn view (`thigh-slim-0`), painted as the limb lies
 // standing (its rest joints the baked rig's idle ones, where the image lies by its data `x` and `y` as every body sprite does),
 // laid onto the baked rig's joints of any frame of any clip (body-rig.json `j`):
-// turned and stretched along its bone with RotSprite (scaled up 8× by Scale2x three times, turned, read back at each pixel's
-// middle), so one painting per piece and view moves through every clip. The far limb reuses the near one's piece. Hands and feet
+// turned and stretched along its bone with RotSprite (core/rotsprite.ts), so one painting per piece and view moves through every clip. The far limb reuses the near one's piece. Hands and feet
 // are pieces of their own on the wrist or ankle, turned by the caller's `EndTurn`: a hand with its forearm and a little behind
 // it, a foot flat while planted and turning with its shin once lifted.
 // Turns snap to steps and joints move by whole pixels, so a piece keeps its pixels between nearby frames; where a limb's pieces
 // overlap, the one whose inside the pixel is wins, so the outline of one piece's end does not cross the other.
 import { picture, type Img } from '../core/images.ts';
 import { BODY_WINDOW } from '../core/puppet.ts';
+import { laid, placing, TURN_STEP, up8, type Grid, type Px, type V } from '../core/rotsprite.ts';
 
 /** The limb pieces, each a bone of a limb's three baked joints from joint `from` to the next; a hand or foot (`from` 2) at the last, never turned. */
 export const RIG_PIECES = [
@@ -24,26 +24,6 @@ export type RigPiece = (typeof RIG_PIECES)[number];
 export const rigPieceName = (id: string, build: string, view: number) => `${id}-${build}-${view}`;
 /** The rig piece a body piece (`thighL`, puppet pieces of body-sprites.ts) is drawn with; a forearm or shin brings its hand or foot. */
 export const rigPieceOf = (pieceId: string) => RIG_PIECES.find((r) => pieceId === `${r.id}L` || pieceId === `${r.id}R`);
-/** How far a piece turns at most between steps: a 32nd of a turn. */
-export const TURN_STEP = (2 * Math.PI) / 32;
-
-type Grid = (string | null)[][];
-const UP = 8;
-
-/** Scale2x (EPX): each pixel into four, corners taking a neighbour's colour where two neighbours agree, so edges stay sharp. */
-export function scale2x(g: Grid): Grid {
-  const h = g.length, w = g[0]?.length ?? 0, at = (x: number, y: number) => (x < 0 || y < 0 || x >= w || y >= h ? null : g[y][x]);
-  const out: Grid = Array.from({ length: h * 2 }, () => new Array(w * 2).fill(null));
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const p = g[y][x], a = at(x, y - 1), b = at(x + 1, y), c = at(x - 1, y), d = at(x, y + 1);
-    out[2 * y][2 * x] = c === a && c !== d && a !== b ? a : p;
-    out[2 * y][2 * x + 1] = a === b && a !== c && b !== d ? b : p;
-    out[2 * y + 1][2 * x] = d === c && d !== b && c !== a ? c : p;
-    out[2 * y + 1][2 * x + 1] = b === d && b !== a && d !== c ? d : p;
-  }
-  return out;
-}
-
 const big = new WeakMap<Img, Grid>();
 /** An image's first frame scaled up 8×. */
 function bigOf(img: Img): Grid {
@@ -51,54 +31,13 @@ function bigOf(img: Img): Grid {
   if (!g) {
     const p = picture(img, 0);
     g = Array.from({ length: p.h }, (_, y) => Array.from({ length: p.w }, (_, x) => p.get(x, y)));
-    for (let k = 1; k < UP; k *= 2) g = scale2x(g);
-    big.set(img, g);
+    big.set(img, (g = up8(g)));
   }
   return g;
 }
 
-type V = [number, number];
-/**
- * The pixels of a grid scaled up 8× (`g`, its rest bone `a0`→`b0` in 1× pixels) laid with that bone on `a`→`b`: turned to it and
- * stretched along it to its length (no shorter than a third, where a bone is seen end on), each pixel read where its middle lands.
- */
-export type Px = { x: number; y: number; hex: string };
-export function laid(g: Grid, a0: V, b0: V, a: V, b: V, flip = false): Px[] {
-  const h = g.length / UP, w = (g[0]?.length ?? 0) / UP, { to, from } = placing(a0, b0, a, b, flip);
-  const corners = [to(0, 0), to(w, 0), to(0, h), to(w, h)];
-  const x0 = Math.floor(Math.min(...corners.map((c) => c[0]))), x1 = Math.ceil(Math.max(...corners.map((c) => c[0])));
-  const y0 = Math.floor(Math.min(...corners.map((c) => c[1]))), y1 = Math.ceil(Math.max(...corners.map((c) => c[1])));
-  const out: Px[] = [];
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-    const [sx, sy] = from(x + 0.5, y + 0.5), hex = g[Math.floor(sy * UP)]?.[Math.floor(sx * UP)];
-    if (hex) out.push({ x, y, hex });
-  }
-  return out;
-}
-
 /** An image's first frame laid with its rest bone `a0`→`b0` (image pixels) on `a`→`b` (as `laid`): the torso turned on its pelvis. */
 export const laidImage = (img: Img, a0: V, b0: V, a: V, b: V): Px[] => laid(bigOf(img), a0, b0, a, b);
-
-/** How `laid` moves a point: `to` from rest to screen, `from` back. */
-function placing(a0: V, b0: V, a: V, b: V, flip: boolean): { to: (x: number, y: number) => V; from: (x: number, y: number) => V } {
-  const l0 = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]) || 1, l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const u0: V = [(b0[0] - a0[0]) / l0, (b0[1] - a0[1]) / l0];
-  // A bone too short to show its way keeps the rest's.
-  const u: V = l > 0.5 ? [(b[0] - a[0]) / l, (b[1] - a[1]) / l] : u0;
-  // Flipped: mirrored across the bone.
-  const k = Math.max(1 / 3, l / l0), m = flip ? -1 : 1;
-  // Rest to screen: along the bone stretched by k, across it as it is.
-  const to = (x: number, y: number): V => {
-    const dx = x - a0[0], dy = y - a0[1], al = (dx * u0[0] + dy * u0[1]) * k, ac = (-dx * u0[1] + dy * u0[0]) * m;
-    return [a[0] + al * u[0] - ac * u[1], a[1] + al * u[1] + ac * u[0]];
-  };
-  // Screen to rest, the inverse of `to`.
-  const from = (x: number, y: number): V => {
-    const dx = x - a[0], dy = y - a[1], al = (dx * u[0] + dy * u[1]) / k, ac = (-dx * u[1] + dy * u[0]) * m;
-    return [a0[0] + al * u0[0] - ac * u0[1], a0[1] + al * u0[1] + ac * u0[0]];
-  };
-  return { to, from };
-}
 
 /**
  * A piece's own bone at rest (image pixels), from its rest bone `a0`→`b0`: through the middle of its painted pixels across the

@@ -3,14 +3,15 @@
 // order and the bones' places per frame, body-rig.json), with no mesh: the workshop bakes the rig from it (body-bake.ts).
 import { cellOfName, names, picture, sheet, type Img } from '../core/images.ts';
 import { readContent, writeContent } from '../core/content.ts';
-import { BODY_WINDOW as B, BUILDS, drawCharacter, mixed, FACING_VIEWS, lying, gripped, holdArm, mirroredPose, project, swungSteps, HEAD_FRAME, LIMB_CELLS, TORSO_FRAME, PART_COLORS, SLOTS, SPRITE_H, SPRITE_W, type DrawOptions, type Facing, type Item, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
+import { BODY_WINDOW as B, BUILDS, drawCharacter, mixed, FACING_VIEWS, lying, gripped, holdArm, mirroredPose, project, swungTurn, HEAD_FRAME, LIMB_CELLS, TORSO_FRAME, PART_COLORS, SLOTS, SPRITE_H, SPRITE_W, type DrawOptions, type Facing, type Item, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
 import { AUTHORED, STAND } from '../core/poses.ts';
 import { DEFAULT_FACE, facesFor, headFor, viewsFor, type NOSES } from './base.ts';
 import { BLACK, darker, hexOf, PALETTE, TRIPLE_KEYS, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
 import { BONE, skullFaces } from './skeleton.ts';
 import { BODY_PARTS, type BodyPart, type BodyPicture, type BodyShape } from './primitives.ts';
 import { clothHex as tagged, clothKey, dressedImg, fittedCloth, fromClothes, hatImg, PART_ON, skirtImg } from './garments.ts';
-import { facingOn, laid, laidImage, laidLimb, RIG_PIECES, scale2x, TURN_STEP, rigPieceName, rigPieceOf, wrapAngle, type Px } from './bone-rig.ts';
+import { facingOn, laidImage, laidLimb, RIG_PIECES, rigPieceName, rigPieceOf, wrapAngle } from './bone-rig.ts';
+import { laid, TURN_STEP, up8, type Px } from '../core/rotsprite.ts';
 
 /** A puppet's body type: build, frame, head shape and nose. The body workshop paints a sprite set per type. */
 export interface BodyType { build: string; frame: 'm' | 'f'; nose: (typeof NOSES)[number] }
@@ -211,9 +212,11 @@ export function changeRig(next: Rig): void {
 export function bakedAt(t: BodyType, view: Facing, clip: string, n: number): Baked | undefined {
   const frames = rigOf().baked[rigBuild(t)]?.[view]?.clips[clip];
   if (!frames) return undefined;
-  const L = frames.length, i = Math.floor(n), k = n - i, a = frames[((i % L) + L) % L];
+  const L = frames.length;
+  if (AUTHORED[clip]?.once) n = Math.max(0, Math.min(n, L - 1));
+  const i = Math.floor(n), k = n - i, a = frames[((i % L) + L) % L];
   if (!k) return a;
-  // Between two frames (the rig's in-betweens): bones blended towards the next, looping, in the nearer frame's order.
+  // Between two frames (the rig's in-betweens): bones blended towards the next, looping (as poses.ts poseAt), in the nearer frame's order.
   const b = frames[(((i + 1) % L) + L) % L], mix = (p: [number, number], q: [number, number]): [number, number] => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
   // Head and pelvis move together by whole pixels from the nearer frame, so the head never parts from the torso by rounding.
   const near = k < 0.5 ? a : b, m = mix(a.p, b.p), d = m.map((v, x) => Math.round(v - near.p[x])), p: [number, number] = [near.p[0] + d[0], near.p[1] + d[1]];
@@ -249,7 +252,7 @@ export function upright(f: Baked, pose: Pose, view: Facing): Baked {
 }
 const standOf = (t: BodyType, view: Facing) => rigOf().baked[rigBuild(t)]?.[view]?.stand;
 
-/** A body picture turned on `pivot` by `angle` (clockwise on screen) with RotSprite, as the limbs are (bone-rig.ts laid). */
+/** A body picture turned on `pivot` by `angle` (clockwise on screen) with RotSprite, as the limbs are (core/rotsprite.ts). */
 function turnedPicture(src: BodyPicture, pivot: [number, number], angle: number): BodyPicture {
   const N = SPRITE_W * SPRITE_H, out: BodyPicture = { tone: new Uint8Array(N), part: new Uint8Array(N), face: new Array(N).fill(null) };
   let [x0, y0, x1, y1] = [SPRITE_W, SPRITE_H, -1, -1];
@@ -257,11 +260,10 @@ function turnedPicture(src: BodyPicture, pivot: [number, number], angle: number)
   if (x1 < 0) return out;
   // Each pixel as its tone, part and colour together, so RotSprite keeps edges between like pixels.
   const key = (i: number) => `${src.tone[i]}|${src.part[i]}|${src.face?.[i] ?? ''}`;
-  let g: (string | null)[][] = Array.from({ length: y1 - y0 + 1 }, (_, y) => Array.from({ length: x1 - x0 + 1 }, (_, x) => {
+  const g = up8(Array.from({ length: y1 - y0 + 1 }, (_, y) => Array.from({ length: x1 - x0 + 1 }, (_, x) => {
     const i = (y + y0) * SPRITE_W + x + x0;
     return src.tone[i] ? key(i) : null;
-  }));
-  for (let k = 0; k < 3; k++) g = scale2x(g);
+  })));
   const a0: [number, number] = [pivot[0] - x0, pivot[1] - y0], b: [number, number] = [pivot[0] + 10 * Math.sin(angle), pivot[1] - 10 * Math.cos(angle)];
   for (const q of laid(g, a0, [a0[0], a0[1] - 10], pivot, b)) {
     if (q.x < 0 || q.y < 0 || q.x >= SPRITE_W || q.y >= SPRITE_H) continue;
@@ -704,18 +706,19 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     const px = limbOf('arm', side).body.get('hand');
     return px?.length ? { x: Math.round(px.reduce((s, q) => s + q.x, 0) / px.length), y: Math.round(px.reduce((s, q) => s + q.y, 0) / px.length) } : null;
   };
-  // What is held is laid right before the hand holding it, which closes over it; a staff seen from the side goes behind the head.
+  // What is held is laid right before the hand holding it, which closes over it; a staff seen from the side
+  // passes behind the head, which is wider than the arm reaches, so it never crosses the face.
   const toolAt = heldUp && hold === 'staff' && view === 7 ? 'head' : `forearm${holder}`;
   let toolFx: Sprite['fx'] = null;
   const layTool = () => {
     const at = tool && handAt(holder);
     if (!at) return;
-    const steps = options.swing ? swungSteps(hold, onScreen(seenPose[`elbow${holder}`]), onScreen(seenPose[`hand${holder}`]), 1) : 0;
-    const { cells, fx } = gripped(tool, view === 3 || view === 6, steps);
-    for (const { dx, dy, cell } of cells) {
+    const turn = options.swing ? swungTurn(hold, onScreen(seenPose[`elbow${holder}`]), onScreen(seenPose[`hand${holder}`]), 1) : 0;
+    const { cells, fx } = gripped(tool, view === 3 || view === 6, turn);
+    for (const { dx, dy, hex } of cells) {
       const x = at.x + dx, y = at.y + dy, i = y * SPRITE_W + x;
       if (x < 0 || y < 0 || x >= SPRITE_W || y >= SPRITE_H) continue;
-      pic.tone[i] = 2; pic.part[i] = BODY_PARTS.indexOf('hand'); pic.face![i] = hexOf(cell);
+      pic.tone[i] = 2; pic.part[i] = BODY_PARTS.indexOf('hand'); pic.face![i] = hex;
       ahead[i] = toolOver[i] = headDone ? 1 : 0;
       front[i] = armOver[i] = torsoDone ? 1 : 0;
       nearArm[i] = sleeve[i] = 0;

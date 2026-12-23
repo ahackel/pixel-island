@@ -37,6 +37,7 @@ Three layers; dependencies point down only (`tools` → `engine` → `shared`):
 - `engine/` — everything that draws or simulates, no page code:
   - `core/`:
     - `puppet.ts` — draws a 32x48 character from joint positions, four facings plus mirrors.
+    - `rotsprite.ts` — the one way pixels are turned.
     - `poses.ts` — hand-written poses and `AUTHORED` clips.
     - `palette.ts` — the 64-colour palette: transparent, white, black and 20 triples; older colour names are aliases to the nearest.
     - `stamp.ts` — painted art as text over palette cells, freezing drawn pictures into it, drawing it back with wind sway.
@@ -141,6 +142,8 @@ A game vendors this repo as a git subtree in its own `engine/` folder (pinned by
 
 ## Conventions
 
+- Pixels are only ever turned with RotSprite (`engine/core/rotsprite.ts`: `up8`, then `laid`), in steps of `TURN_STEP`: no nearest-pixel lookup of the plain picture, no canvas `rotate`.
+- After changing or adding a clip in `core/poses.ts`, bake the game's rig again: `node engine/scripts/bake-rig.mjs src/content` from the game (or "Bake rig" in the body workshop).
 - A new tool is a folder in `tools/` (its `index.html` with a root element of the tool's id, its `main.ts` ending in `editorPage({…}).start()`, `shared/page.ts`) and one entry in `shared/tools.ts`: the header's switcher, the start page, the site build and the browser check read that list. A picture for its card goes into `home/main.ts` (`PICTURES`), else its icon is shown. Published URLs follow the folder: `/tools/<name>/`.
 - **Tools save to the project, never to the device**, by themselves; see *Saving* below.
 - UI text is English and German via per-tool `i18n.ts` (the props, walls, parts and object pages write both inline with `L(en, de)` of `shared/lang.ts`); add both when adding strings. `tools/scene` also imports `plantName` from `tools/flora/i18n.ts`.

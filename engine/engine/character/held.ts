@@ -3,7 +3,7 @@
 // spring, knees bent forward and elbows back between), its head sways on the neck on its own, upright, a pixel either way at most. Let go, it falls, rights itself
 // on the way down and lands with a little crouch. All in the drawn view's sprite pixels, y down, from the baked rig's standing frame; no drawing here.
 import type { Baked, Limb } from './body-sprites.ts';
-import { TURN_STEP } from './bone-rig.ts';
+import { TURN_STEP } from '../core/rotsprite.ts';
 import { project, type Facing } from '../core/puppet.ts';
 
 type V = [number, number];

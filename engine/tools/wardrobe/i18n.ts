@@ -59,6 +59,8 @@ const en = {
   'clip.lie': 'Lie',
   'clip.lieDown': 'Lie down',
   'clip.sitUp': 'Sit up',
+  'clip.lieForward': 'Lie down on the front',
+  'clip.pushUp': 'Get up from the front',
   'clip.look': 'Look',
   'clip.jump': 'Jump',
 
@@ -207,6 +209,8 @@ const de: Record<Key, string> = {
   'clip.lie': 'Liegen',
   'clip.lieDown': 'Hinlegen',
   'clip.sitUp': 'Aufsetzen',
+  'clip.lieForward': 'Auf den Bauch legen',
+  'clip.pushUp': 'Vom Bauch aufstehen',
   'clip.look': 'Schauen',
   'clip.jump': 'Springen',
 

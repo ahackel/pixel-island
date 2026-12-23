@@ -1,4 +1,5 @@
 import { darker, hexOf, SHADOW, type Cell, type PaletteKey } from './palette.ts';
+import { laid, TURN_STEP, up8, type Grid, type V } from './rotsprite.ts';
 
 // ------------------------------------------------------------------ geometry
 
@@ -281,8 +282,8 @@ export type Part = keyof typeof PART_COLORS;
 
 /**
  * The ways a tool is held while it is not swung. `hang`: the arm hangs and swings as usual, the tool in its hand. `raised`: held up
- * before the body in one hand, the forearm raised (a torch, an axe). `staff`: a long one, the arm held out to the side so the shaft
- * clears the head (a spear).
+ * before the body in one hand, the forearm raised (a torch, an axe). `staff`: a long one, stood
+ * upright beside the body, clear of the head (a spear).
  */
 export const HOLDS = ['hang', 'raised', 'staff'] as const;
 export type Hold = (typeof HOLDS)[number];
@@ -341,6 +342,8 @@ function bodyRows(standing: Sprite): { top: number; bottom: number; middle: numb
 
 /** Facings whose feet point left on the screen, lying; the rest point right. */
 const FEET_LEFT = new Set<Facing>([1, 2, 5, 6]);
+/** Whether a figure of this facing lies with its feet to the left. */
+export const feetLeft = (facing: Facing) => FEET_LEFT.has(facing);
 /** Facings that turn away from the camera. */
 const BACK_FACINGS = new Set<Facing>([2, 3, 6]);
 
@@ -522,66 +525,58 @@ function fitted(stamp: Stamp, width: number): { stamp: Stamp; ax: number } {
   };
 }
 
-/** A stamp turned about a pivot, as loose pixels. */
-type Turned = { dx: number; dy: number; cell: Cell }[];
-const turnedCache = new WeakMap<Stamp, Map<string, Turned>>();
+/** A pixel of a turned tool, from its grip. */
+type Turned = { dx: number; dy: number; hex: string }[];
+const turnedCache = new WeakMap<Stamp, Map<string, Turned>>(), bigStamps = new WeakMap<Stamp, Grid>();
 
-/**
- * Turns a tool stamp about its grip in steps of 45 degrees, clockwise. Each target pixel looks
- * up its source, so shafts stay unbroken lines and nothing is blended.
- */
-function turned(stamp: Stamp, pivotX: number, pivotY: number, steps: number): Turned {
-  const key = `${pivotX},${pivotY},${steps}`;
+/** Turns a tool stamp about its grip by `turn` radians, clockwise, with RotSprite (rotsprite.ts). */
+function turned(stamp: Stamp, pivotX: number, pivotY: number, turn: number): Turned {
+  const key = `${pivotX},${pivotY},${turn}`;
   let cache = turnedCache.get(stamp);
   if (!cache) turnedCache.set(stamp, (cache = new Map()));
-  const hit = cache.get(key);
-  if (hit) return hit;
-  const angle = (steps * Math.PI) / 4;
-  const cos = Math.cos(angle);
-  const sin = Math.sin(angle);
-  const out: Turned = [];
-  const reach = Math.max(stamp.length, stamp[0]?.length ?? 0);
-  for (let dy = -reach; dy <= reach; dy++) {
-    for (let dx = -reach; dx <= reach; dx++) {
-      const cell = stamp[Math.round(pivotY - dx * sin + dy * cos)]?.[Math.round(pivotX + dx * cos + dy * sin)];
-      if (cell) out.push({ dx, dy, cell });
-    }
+  let out = cache.get(key);
+  if (!out) {
+    let big = bigStamps.get(stamp);
+    if (!big) bigStamps.set(stamp, (big = up8(stamp.map((row) => row.map((c) => c && hexOf(c))))));
+    // About the middle of the grip's pixel, its up turned to the new up.
+    const a0: V = [pivotX + 0.5, pivotY + 0.5];
+    out = laid(big, a0, [a0[0], a0[1] - 10], [0.5, 0.5], [0.5 + 10 * Math.sin(turn), 0.5 - 10 * Math.cos(turn)]).map(({ x, y, hex }) => ({ dx: x, dy: y, hex }));
+    cache.set(key, out);
   }
-  cache.set(key, out);
   return out;
 }
 
 /**
- * A tool with its grip at the origin, turned by `steps` eighths about it, seen from the front or `back`: its pixels, and where its
+ * A tool with its grip at the origin, turned by `turn` radians about it, seen from the front or `back`: its pixels, and where its
  * particle system sits. Whoever draws the hand lays it there, so the grip is always in the hand.
  */
-export function gripped(tool: Item, back: boolean, steps: number): { cells: Turned; fx: { system: string; x: number; y: number } | null } {
+export function gripped(tool: Item, back: boolean, turn: number): { cells: Turned; fx: { system: string; x: number; y: number } | null } {
   const side = back ? 'back' : 'front', pivotX = TOOL_FRAME.ax + (tool.gripDx?.[side] ?? 0);
-  const a = (steps * Math.PI) / 4, u = (tool.fx?.[side].x ?? 0) - pivotX, v = (tool.fx?.[side].y ?? 0) - TOOL_FRAME.ay;
+  const u = (tool.fx?.[side].x ?? 0) - pivotX, v = (tool.fx?.[side].y ?? 0) - TOOL_FRAME.ay;
   return {
-    cells: turned(tool.tool![side], pivotX, TOOL_FRAME.ay, steps),
-    fx: tool.fx ? { system: tool.fx.system, x: u * Math.cos(a) - v * Math.sin(a), y: u * Math.sin(a) + v * Math.cos(a) } : null,
+    cells: turned(tool.tool![side], pivotX, TOOL_FRAME.ay, turn),
+    fx: tool.fx ? { system: tool.fx.system, x: u * Math.cos(turn) - v * Math.sin(turn), y: u * Math.sin(turn) + v * Math.cos(turn) } : null,
   };
 }
 
-/** How many eighths a swung tool is turned: with the forearm (`elbow` to `hand` on screen), a long one tilted `ahead`, the way the character faces. */
-export function swungSteps(hold: Hold | undefined, elbow: { x: number; y: number }, hand: { x: number; y: number }, ahead: number): number {
+/** How far a swung tool is turned, in radians by whole turn steps: with the forearm (`elbow` to `hand` on screen), a long one tilted `ahead`, the way the character faces. */
+export function swungTurn(hold: Hold | undefined, elbow: { x: number; y: number }, hand: { x: number; y: number }, ahead: number): number {
   // A long tool does not turn with the arm: it is thrust with the hand, which also keeps it on the canvas.
-  if (hold === 'staff') return ahead;
+  if (hold === 'staff') return (ahead * Math.PI) / 4;
   // As if held like a hammer: upright when the forearm points forward.
-  const fromDown = (Math.atan2(hand.x - elbow.x, hand.y - elbow.y) * 180) / Math.PI;
-  return Math.max(-3, Math.min(3, Math.round((90 - fromDown) / 45)));
+  const turn = Math.PI / 2 - Math.atan2(hand.x - elbow.x, hand.y - elbow.y), most = (3 * Math.PI) / 4;
+  return Math.round(Math.max(-most, Math.min(most, turn)) / TURN_STEP) * TURN_STEP;
 }
 
 /**
- * An arm holding a tool up (`raised`, `staff`), from its shoulder: where its elbow and hand go, in the character's own space.
- * `sideOn`: seen from the side, where out to the side does not show: what is raised is held out ahead, clear of the face, a staff
- * straight at the side.
+ * An arm holding a tool up (`raised`, `staff`), from its shoulder: where its elbow and hand go, in the character's own space. A
+ * raised one's forearm goes out to the side, a staff's hangs, a little out and bent. `sideOn`: seen from the side, where out to the
+ * side does not show, either is held ahead, clear of the body.
  */
 export function holdArm(hold: Hold, side: 'L' | 'R', sideOn = false): { elbow: Vec3; hand: Vec3 } {
-  const out = side === 'R' ? 1 : -1;
-  const elbow: Vec3 = hold === 'raised' ? (sideOn ? [out, -3, 3.2] : [out * 2.4, -3.4, 0.4]) : [out * 3.4, -2.9, sideOn ? 0 : 0.4];
-  const fore: Vec3 = hold === 'raised' ? (sideOn ? [0, 1, 5] : [out * 4.2, 1.6, 0.8]) : [out * 3.6, -0.6, sideOn ? 0.6 : 2.6];
+  const out = side === 'R' ? 1 : -1, staff = hold === 'staff';
+  const elbow: Vec3 = sideOn ? (staff ? [out, -3.4, 3] : [out, -3, 3.2]) : staff ? [out * 2.2, -3.9, 0] : [out * 2.4, -3.4, 0.4];
+  const fore: Vec3 = sideOn ? (staff ? [0, -1.4, 4.4] : [0, 1, 5]) : staff ? [out * 1.8, -2.4, 1.2] : [out * 4.2, 1.6, 0.8];
   return { elbow, hand: add(elbow, fore) };
 }
 
@@ -1183,8 +1178,8 @@ function drawFigure(look: Look, pose: Pose, facing: Facing, options: DrawOptions
         as('tool');
         if (holding) {
           // The grip is pinned to the hand in every frame.
-          const { cells, fx } = gripped(tool, back, options.swing ? swungSteps(tool.hold, elbow, hand, ahead) : 0);
-          for (const { dx, dy, cell } of cells) sprite.set(Math.round(hand.x) + dx, Math.round(hand.y) + dy, hexOf(cell));
+          const { cells, fx } = gripped(tool, back, options.swing ? swungTurn(tool.hold, elbow, hand, ahead) : 0);
+          for (const { dx, dy, hex } of cells) sprite.set(Math.round(hand.x) + dx, Math.round(hand.y) + dy, hex);
           if (fx) sprite.fx = { system: fx.system, x: Math.round(hand.x) + fx.x, y: Math.round(hand.y) + fx.y };
         }
       },
