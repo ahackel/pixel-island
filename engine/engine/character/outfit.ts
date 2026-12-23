@@ -3,6 +3,7 @@
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, HAIR_STYLES, NOSES } from './base.ts';
 import { CATALOG, entryById } from './catalog.ts';
 import { ACCENT_KEY, SLEEVE_SHORT } from './garments.ts';
+import type { Cut } from './old-clothes.ts';
 import { HAIR_COLORS, setCut, type State } from './character.ts';
 import { HAIR_KEYS, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
 
@@ -56,10 +57,60 @@ export const lengthOf = (s: State, slot: 'top' | 'bottom'): number | undefined =
 /** The next length: longer by a step, then the shortest again. */
 export function nextLength(s: State, slot: 'top' | 'bottom'): void {
   const now = lengthOf(s, slot);
-  if (now === undefined) return;
-  const length = LENGTHS[slot].find((l) => l > now + 0.01) ?? LENGTHS[slot][0];
+  if (now !== undefined) setLength(s, slot, LENGTHS[slot].find((l) => l > now + 0.01) ?? LENGTHS[slot][0]);
+}
+/** The length there is nearest to `wish`. */
+export function setLength(s: State, slot: 'top' | 'bottom', wish: number): void {
+  if (lengthOf(s, slot) === undefined) return;
+  const length = LENGTHS[slot].reduce((a, b) => (Math.abs(b - wish) < Math.abs(a - wish) ? b : a));
   const { length: _, ...rest } = s.cut?.[slot] ?? {};
   setCut(s, slot, length === entryById(s.worn[slot])?.item.parts?.length ? rest : { ...rest, length });
+}
+
+/** A garment by itself, as it is worn: its colours and cut. */
+export interface Piece { slot: Dressed; id: string; colors?: State['colors'][Dressed]; cut?: Cut }
+export function pieceOn(s: State, slot: Dressed): Piece | null {
+  const id = s.worn[slot], cut = slot === 'top' || slot === 'bottom' ? s.cut?.[slot] : undefined;
+  return id ? structuredClone({ slot, id, ...(s.colors[slot] && { colors: s.colors[slot] }), ...(cut && { cut }) }) : null;
+}
+/** Puts a garment on just as it is. */
+export function wearPiece(s: State, p: Piece): void {
+  putOn(s, p.slot, p.id);
+  if (p.colors) s.colors[p.slot] = { ...p.colors };
+  if (p.slot === 'top' || p.slot === 'bottom') setCut(s, p.slot, p.cut);
+}
+
+/** What hangs on one of the shop's hooks. `kept`: hung there by hand, so nothing that merely comes off takes its place. `turn`: the higher, the later it was hung. */
+export interface Hung { piece: Piece; kept: boolean; turn: number }
+export type Hooks = (Hung | null)[];
+const samePiece = (a: Piece, b: Piece) => JSON.stringify(a) === JSON.stringify(b);
+/** Hangs a garment on hook `at` by hand; or, without one, one that came off: on a free hook, else in place of the one that came off first. */
+export function hang(hooks: Hooks, piece: Piece, at?: number): void {
+  const turn = 1 + Math.max(0, ...hooks.map((h) => h?.turn ?? 0));
+  if (at !== undefined) { hooks[at] = { piece, kept: true, turn }; return; }
+  if (hooks.some((h) => h && samePiece(h.piece, piece))) return;
+  let to = hooks.indexOf(null);
+  if (to < 0) hooks.forEach((h, n) => { if (!h!.kept && (to < 0 || h!.turn < hooks[to]!.turn)) to = n; });
+  if (to >= 0) hooks[to] = { piece, kept: false, turn };
+}
+/** Changes what is worn in a slot (null: nothing); what comes off goes on a hook, and what is put on hangs there no more, unless hung by hand. */
+export function change(s: State, hooks: Hooks, slot: Dressed, piece: Piece | null): void {
+  const off = pieceOn(s, slot);
+  if (off && piece && samePiece(off, piece)) return;
+  if (piece) {
+    const from = hooks.findIndex((h) => h && !h.kept && samePiece(h.piece, piece));
+    if (from >= 0) hooks[from] = null;
+    wearPiece(s, piece);
+  } else putOn(s, slot, null);
+  if (off) hang(hooks, off);
+}
+/** Puts on what hangs on a hook, and what was worn on the hook instead. */
+export function swapHook(s: State, hooks: Hooks, at: number): void {
+  const hung = hooks[at];
+  if (!hung) return;
+  const off = pieceOn(s, hung.piece.slot);
+  wearPiece(s, hung.piece);
+  hooks[at] = off && { ...hung, piece: off };
 }
 
 /**

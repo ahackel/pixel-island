@@ -54,3 +54,48 @@ test('the grip goes through every length and back to the start', () => {
   O.nextLength(s, 'bottom');
   assert.equal(O.lengthOf(s, 'bottom'), undefined);
 });
+
+test('a pull sets the nearest length', () => {
+  const s = defaultState();
+  O.putOn(s, 'top', 'top-plain', 'red');
+  O.setLength(s, 'top', 0.9);
+  assert.equal(O.lengthOf(s, 'top'), 1);
+  O.setLength(s, 'top', -3);
+  assert.equal(O.lengthOf(s, 'top'), 0);
+  // Back at its own length nothing is kept.
+  O.setLength(s, 'top', 0.45);
+  assert.equal(s.cut?.top, undefined);
+});
+
+test('what comes off hangs on a hook, but never over what was hung by hand', () => {
+  const s = defaultState(), hooks: import('@pixel/engine/character/outfit.ts').Hooks = [null, null];
+  const top = (id: string) => ({ slot: 'top' as const, id });
+  const hung = () => hooks.map((h) => h?.piece.id);
+  O.putOn(s, 'top', 'top-plain');
+  O.change(s, hooks, 'top', top('top-shirt'));
+  O.change(s, hooks, 'top', top('top-hoodie'));
+  assert.deepEqual(hung(), ['top-plain', 'top-shirt']);
+  // Full: the one that came off first makes room.
+  O.change(s, hooks, 'top', top('top-vest'));
+  assert.deepEqual(hung(), ['top-hoodie', 'top-shirt']);
+  // Put on again, it leaves its hook to what comes off.
+  O.change(s, hooks, 'top', top('top-shirt'));
+  assert.deepEqual(hung(), ['top-hoodie', 'top-vest']);
+  O.hang(hooks, top('top-chef'), 0);
+  O.change(s, hooks, 'top', top('top-jacket'));
+  O.change(s, hooks, 'top', null);
+  assert.deepEqual(hung(), ['top-chef', 'top-jacket']);
+  O.swapHook(s, hooks, 0);
+  assert.equal(s.worn.top, 'top-chef');
+  assert.deepEqual(hung(), [undefined, 'top-jacket']);
+});
+
+test('a garment taken off and put on again is as it was', () => {
+  const s = defaultState();
+  O.putOn(s, 'bottom', 'bottom-trousers', 'red');
+  O.setLength(s, 'bottom', 0.5);
+  const was = structuredClone(s), piece = O.pieceOn(s, 'bottom')!;
+  O.putOn(s, 'bottom', null);
+  O.wearPiece(s, piece);
+  assert.deepEqual(s, was);
+});

@@ -483,6 +483,10 @@
   "en": "Shape",
   "de": "Form"
  },
+ "char.hook": {
+  "en": "Free hook",
+  "de": "Freier Haken"
+ },
  "char.new": {
   "en": "New castaway",
   "de": "Neue Figur"
