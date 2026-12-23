@@ -346,10 +346,10 @@ export function readCharacterFile(text: string): Saved {
 
 // ------------------------------------------------------------------ presets
 
-/** The slots worn as presets outside the wardrobe. */
+/** The slots a preset can be kept of. */
 export const PRESET_SLOTS = ['top', 'bottom', 'shoes', 'hat'] as const;
 export type PresetSlot = (typeof PRESET_SLOTS)[number];
-/** A garment kept by name in the wardrobe: a catalogue piece in chosen colours and cut. Outside the wardrobe clothes are picked only from these. */
+/** A garment kept by name in the wardrobe: a catalogue piece in chosen colours and cut. */
 export interface Preset { id: string; name: string; slot: PresetSlot; item: string; colors: Partial<Record<PaletteKey, PaletteKey>>; cut?: Cut }
 
 /** The presets: the project's presets.json. */

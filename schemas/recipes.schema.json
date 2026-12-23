@@ -253,10 +253,6 @@
      "think.yumStew",
      "vine",
      "who.default",
-     "who.name",
-     "who.new",
-     "who.pick",
-     "who.tab",
      "wood"
     ],
     "description": "Said when it is made: the id of a text."

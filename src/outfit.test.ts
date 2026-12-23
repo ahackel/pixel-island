@@ -1,0 +1,56 @@
+// The shop's clothes rules (engine/character/outfit.ts): whoever is rolled looks good and can be kept, and what hangs on a rack
+// suits what is worn. Loaded through Vite, as the catalogue is (see clothes.test.ts).
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const server = await createServer({ root, configFile: `${root}vite.config.ts`, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error' });
+after(() => server.close());
+const load = (path: string) => server.ssrLoadModule(`${root}engine/engine/${path}`);
+const { cleanState, defaultState } = await load('character/character.ts') as typeof import('@pixel/engine/character/character.ts');
+const O = await load('character/outfit.ts') as typeof import('@pixel/engine/character/outfit.ts');
+
+/** A steady stand-in for Math.random. */
+const steady = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+test('someone rolled wears at most one bright piece, holds nothing and survives being saved', () => {
+  const random = steady(7);
+  for (let n = 0; n < 300; n++) {
+    const s = defaultState();
+    O.rollOutfit(s, random);
+    const colors = O.DRESSED.map((slot) => O.colorOf(s, slot));
+    assert.ok(colors.filter((c) => O.BRIGHT.includes(c!)).length <= 1, colors.join());
+    assert.ok(colors.every((c) => c === null || O.SHOP_COLORS.includes(c)), colors.join());
+    assert.ok(s.worn.top && s.worn.bottom && !s.worn.tool);
+    if (s.frame === 'm') assert.equal(s.worn.bottom, 'bottom-trousers');
+    else assert.equal(s.worn.beard, null);
+    const plain = JSON.parse(JSON.stringify(s));
+    assert.deepEqual(JSON.parse(JSON.stringify(cleanState(plain))), plain);
+  }
+});
+
+test('beside something bright a rack hangs only in quiet colours', () => {
+  const s = defaultState();
+  O.putOn(s, 'top', 'top-sweater', 'red');
+  assert.equal(O.colorOf(s, 'top'), 'red');
+  for (const id of O.piecesFor('bottom')) assert.ok(O.QUIET.includes(O.hangingColor(s, 'bottom', id)), id);
+  // Its own colour does not count against it.
+  O.putOn(s, 'hat', null);
+  O.putOn(s, 'bottom', 'bottom-trousers', 'navy');
+  assert.ok(O.piecesFor('top').some((id) => O.BRIGHT.includes(O.hangingColor(s, 'top', id))));
+});
+
+test('the grip goes through every length and back to the start', () => {
+  const s = defaultState();
+  O.putOn(s, 'bottom', 'bottom-trousers', 'navy');
+  const seen = Array.from({ length: 5 }, () => { O.nextLength(s, 'bottom'); return O.lengthOf(s, 'bottom'); });
+  assert.deepEqual(seen, [0.3, 0.5, 0.7, 1, 0.3]);
+  // Another piece starts in its own cut.
+  O.putOn(s, 'bottom', 'bottom-skirt', 'navy');
+  assert.equal(s.cut?.bottom, undefined);
+  O.putOn(s, 'bottom', null);
+  O.nextLength(s, 'bottom');
+  assert.equal(O.lengthOf(s, 'bottom'), undefined);
+});

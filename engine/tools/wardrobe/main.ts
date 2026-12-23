@@ -1,5 +1,4 @@
-// The wardrobe: the character editor the island game opens before each new game (engine/character/editor.ts), with every
-// row and a tab for how the preview shows the character, and around it the tools' bar: the characters kept in
+// The wardrobe: the character editor (engine/character/editor.ts) with a tab for how the preview shows the character, and around it the tools' bar: the characters kept in
 // the project, undo, a random one, and a link to the faces in the image editor, where eyes, mouths and brows are painted.
 import { confirmDialog, filterToggles, formDialog, library, pixelButton, sidePanel, textField, type Library } from '../../ui/components.ts';
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, HAIR_STYLES, MOODS, NOSES } from '../../engine/character/base.ts';
@@ -68,7 +67,7 @@ const current = () => roster.find((c) => c.id === currentId);
 // Opening the wardrobe shows the character picked in My things.
 if (current()) state = cleanState(structuredClone(current()!.state));
 
-// Presets: garments in chosen colours, kept by name (presets.json); outside the wardrobe clothes are picked only from these.
+// Presets: garments in chosen colours, kept by name (presets.json).
 let presets = loadPresets();
 /** What the library lists, and the preset picked there. */
 let shelfShows: 'characters' | 'presets' = 'characters';
@@ -344,8 +343,7 @@ function render(): void {
 
 /** Builds the page. Called again when the language changes, since every label is rebuilt. */
 function layout() {
-  editor = characterEditor(state, {
-    full: true,
+  editor = characterEditor({
     tabs: [previewTab()],
     state: () => state,
     changed,

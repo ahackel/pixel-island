@@ -482,5 +482,41 @@
  "char.glassesStyle": {
   "en": "Shape",
   "de": "Form"
+ },
+ "char.people": {
+  "en": "My characters",
+  "de": "Meine Figuren"
+ },
+ "char.color.white": {
+  "en": "White",
+  "de": "Weiß"
+ },
+ "char.color.cream": {
+  "en": "Cream",
+  "de": "Creme"
+ },
+ "char.color.navy": {
+  "en": "Navy",
+  "de": "Dunkelblau"
+ },
+ "char.color.cool": {
+  "en": "Grey",
+  "de": "Grau"
+ },
+ "char.color.red": {
+  "en": "Red",
+  "de": "Rot"
+ },
+ "char.color.green": {
+  "en": "Green",
+  "de": "Grün"
+ },
+ "char.color.teal": {
+  "en": "Turquoise",
+  "de": "Türkis"
+ },
+ "char.color.yellow": {
+  "en": "Yellow",
+  "de": "Gelb"
  }
 }

@@ -343,22 +343,6 @@
   "en": "Create character",
   "de": "Figur erstellen"
  },
- "who.tab": {
-  "en": "Characters",
-  "de": "Figuren"
- },
- "who.pick": {
-  "en": "Character",
-  "de": "Figur"
- },
- "who.new": {
-  "en": "New",
-  "de": "Neu"
- },
- "who.name": {
-  "en": "Name",
-  "de": "Name"
- },
  "who.default": {
   "en": "Castaway",
   "de": "Gestrandete"

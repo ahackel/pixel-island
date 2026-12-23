@@ -293,10 +293,6 @@
         "think.yumStew",
         "vine",
         "who.default",
-        "who.name",
-        "who.new",
-        "who.pick",
-        "who.tab",
         "wood"
        ],
        "description": "What is said: the id of a text."
@@ -588,10 +584,6 @@
            "think.yumStew",
            "vine",
            "who.default",
-           "who.name",
-           "who.new",
-           "who.pick",
-           "who.tab",
            "wood"
           ]
          },
@@ -891,10 +883,6 @@
            "think.yumStew",
            "vine",
            "who.default",
-           "who.name",
-           "who.new",
-           "who.pick",
-           "who.tab",
            "wood"
           ],
           "description": "A thought: the id of a text."
@@ -1378,10 +1366,6 @@
            "think.yumStew",
            "vine",
            "who.default",
-           "who.name",
-           "who.new",
-           "who.pick",
-           "who.tab",
            "wood"
           ],
           "description": "A story thought in the box: the id of a text."

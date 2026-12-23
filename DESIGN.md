@@ -381,8 +381,11 @@ Written before the prototype, which covers most of it in a simple form. Based on
 
 ## Survivor
 
-- For now, one fixed character made once in the wardrobe.
-- Later, players dress their own survivor in a simplified wardrobe.
+- Players dress their own survivor before each game in **the shop**: a stall on the beach, the survivor on its sand at the left, pictures instead of words. Tapping a part of them shows that part's rack: every choice as the survivor wearing it, and the colours under it. Sleeves and legs have a grip that takes the next length.
+- Clothes always look good together without anyone making presets: eight shop colours (white, cream, navy, grey, red, green, turquoise, yellow), racks and the dice put at most one bright piece in an outfit, and the trim follows from the colour. Players may break the rule by tapping a colour.
+- Laid out for iPad and desktop; no phone layout for now. Characters have no names until there are player profiles.
+- Next: a gallery of the characters made so far (own ones first, then new castaways, scrolled sideways) in place of "Create character"; a portrait on the island that opens the shop at any time; pulling a hem, dragging clothes on and hooks to keep some at hand; stars in the wardrobe tool for what the shop offers.
+- Later: player profiles, each with a character made at the start, and from then on only clothes to change.
 - Clothes can wear out over the days through the engine's `wear.ts`.
 
 ## Numbers (now)

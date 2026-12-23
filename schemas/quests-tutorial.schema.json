@@ -251,10 +251,6 @@
         "think.yumStew",
         "vine",
         "who.default",
-        "who.name",
-        "who.new",
-        "who.pick",
-        "who.tab",
         "wood"
        ],
        "description": "A thought: the id of a text."
@@ -628,10 +624,6 @@
         "think.yumStew",
         "vine",
         "who.default",
-        "who.name",
-        "who.new",
-        "who.pick",
-        "who.tab",
         "wood"
        ],
        "description": "A thought: the id of a text."
@@ -1045,10 +1037,6 @@
      "think.yumStew",
      "vine",
      "who.default",
-     "who.name",
-     "who.new",
-     "who.pick",
-     "who.tab",
      "wood"
     ],
     "description": "Said when it starts, and again at a tap on its icon: the id of a text."

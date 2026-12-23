@@ -8,7 +8,7 @@
 // smuggler, frees a dog and finds the map to the next one; each island is a page of its own (voyage.ts), on a sea chart.
 import './style.css';
 import { defaultState, lookOf, type State } from '@pixel/engine/character/character.ts';
-import { characterEditor } from '@pixel/engine/character/editor.ts';
+import { characterShop } from '@pixel/engine/character/shop.ts';
 import { characters } from './characters.ts';
 import type { Mood } from '@pixel/engine/character/base.ts';
 import { PALETTE } from '@pixel/engine/core/palette.ts';
@@ -157,7 +157,7 @@ let crabsOut = 0;
 /** When the survivor set sail, which ends the game. */
 let ended: number | null = null;
 
-/** The survivor as the editor first shows them: the default, with no spear, which they must make. */
+/** The survivor as the shop first shows them: the default, with no spear, which they must make. */
 const firstWho = (): State => {
   const who = defaultState();
   who.worn.tool = null;
@@ -547,18 +547,19 @@ function play(): void {
   started = true;
 }
 /**
- * The character editor, over the menu. Once confirmed the whole screen fades to black over it, and only then is it
+ * The shop the survivor is dressed in, over the menu. Once confirmed the whole screen fades to black over it, and only then is it
  * closed and the survivor washed up on the beach (see `fadeAt`).
  */
 let editor: HTMLElement | null = null;
-/** Whether the character editor is open: then, as before the first game, only the sea behind it. */
+/** Whether the shop is open: then, as before the first game, only the sea behind it. */
 let editing = false;
 function makeCharacter(): void {
   if (editor) return;
   editing = true;
   // The character picked last to start from, else the last survivor's looks; before any, the default.
   const people = characters();
-  editor = characterEditor(people.picked ?? game.who, { tabs: [people.tab], done: (who) => people.keep(who, () => {
+  editor = characterShop(people.all().find((c) => c.id === people.picked())?.state ?? game.who, { people, done: (who) => {
+    people.keep(who);
     // Nothing more to press while it fades.
     editor!.inert = true;
     clearVeil();
@@ -566,7 +567,7 @@ function makeCharacter(): void {
     forget();
     started = true;
     sleeping = { start: performance.now(), fainted: false, woken: false, wakes: false, intro: who };
-  }) });
+  } });
   menuBox.hidden = true;
   // Under the menu button and the veil, so it fades to black with everything else.
   buttons.before(editor);
