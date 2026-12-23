@@ -4,7 +4,7 @@ import { optionsOf, withoutQuest } from './options.ts';
 
 test('no options: a real game at normal speed from the first quest', () => {
   assert.deepEqual(optionsOf('', 10), {
-    speed: 1, tryout: false, startQuest: 0, cave: false, island2: false, scene: null, fresh: false, cheats: false, seed: null,
+    speed: 1, tryout: false, startQuest: 0, cave: false, island: null, scene: null, fresh: false, cheats: false, seed: null,
   });
 });
 
@@ -24,11 +24,11 @@ test('a tryout starts at its quest, counted from 1 and kept within the quests th
 
 test('the cave is on the rocky island; options combine', () => {
   const o = optionsOf('?cave&cheats&speed=5&new&scene=smuggler-cave', 10);
-  assert.ok(o.cave && o.island2 && o.cheats && o.fresh);
+  assert.ok(o.cave && o.island === 'rocky' && o.cheats && o.fresh);
   assert.equal(o.speed, 5);
   assert.equal(o.scene, 'smuggler-cave');
-  assert.ok(optionsOf('?island=2', 10).island2);
-  assert.ok(!optionsOf('?island=1', 10).island2);
+  // By its number, its name in the address or its id; one there is not is none.
+  for (const [x, id] of [['2', 'rocky'], ['rocky-island', 'rocky'], ['rocky', 'rocky'], ['1', 'tutorial'], ['0', null], ['9', null], ['atlantis', null]]) assert.equal(optionsOf(`?island=${x}`, 10).island, id, x!);
 });
 
 test('ending a tryout drops the quest from the address and keeps the rest, flags bare', () => {

@@ -1,4 +1,19 @@
 [
- { "id": "wreck", "goal": "got:pot", "icon": "pot", "thought": "i2.wreck", "start": [{ "weather": "sunny" }, { "washUp": { "items": ["pot", "flint", "flint"], "at": "wreck" } }] },
- { "id": "meal", "goal": "made:fishSoup", "now": true, "icon": "pot", "thought": "i2.meal", "start": [{ "stones": { "n": 2, "at": "stones" } }] }
+ { "id": "wreck", "goal": "got:pot", "icon": "pot", "thought": "i2.wreck", "start": [{ "weather": "sunny" }, { "washUp": { "items": ["pot", "flint", "flint"], "at": "wreck" } }], "skip": [{ "give": "pot" }] },
+ { "id": "meal", "goal": "made:fishSoup", "now": true, "icon": "fishSoup", "thought": "i2.meal", "start": [{ "stones": { "n": 2, "at": "stones" } }] },
+ { "id": "smuggler", "goal": "talked:smuggler", "now": true, "icon": "talk", "thought": "i2.smell" },
+ { "id": "soup", "goal": "favour:soup", "now": true, "icon": "fishSoup", "thought": "i2.soup", "skip": [{ "give": "lantern" }] },
+ { "id": "shelter", "goal": "hut", "icon": "hammer", "thought": "i2.shelter", "start": [{ "weather": "cloudy" }, { "washUp": { "items": ["hammer", "drift", "drift", "drift", "drift"], "at": "supplies" } }] },
+ { "id": "kitchen", "goal": "kitchen", "now": true, "icon": "pot", "thought": "i2.kitchen", "skip": [{ "flag": "kitchen1" }, { "flag": "kitchen2" }, { "flag": "kitchen3" }, { "flag": "kitchen4" }, { "take": "pot" }] },
+ { "id": "spiders", "goal": "favour:spiders", "icon": "fire", "thought": "i2.spiders", "start": [{ "weather": "sunny" }], "skip": [{ "flag": "burnt.web1" }, { "flag": "burnt.web2" }, { "flag": "burnt.web3" }, { "give": "silk" }] },
+ { "id": "crabStew", "goal": "favour:crabStew", "icon": "crabStew", "thought": "i2.crabStew", "start": [{ "weather": "windy" }] },
+ { "id": "cave", "goal": "found:dog", "icon": "lantern", "thought": "i2.cave", "start": [{ "weather": "sunny" }], "skip": [{ "flag": "burnt.caveWeb" }] },
+ { "id": "dog", "goal": "freed:dog", "now": true, "icon": "dog", "thought": "i2.dog", "skip": [{ "flag": "cageOpen" }, { "flag": "dogFree" }] },
+ { "id": "compass", "goal": "favour:compass", "now": true, "icon": "compass", "thought": "i2.compass", "skip": [{ "flag": "compassOut" }, { "give": "shovel" }] },
+ { "id": "treasure", "goal": "dug", "count": 2, "now": true, "icon": "shovel", "thought": "i2.treasure" },
+ { "id": "omelette", "goal": "favour:omelette", "icon": "egg", "thought": "i2.omelette", "start": [{ "weather": "cloudy" }], "skip": [{ "flag": "heapDug" }] },
+ { "id": "mushroomStew", "goal": "favour:mushroomStew", "now": true, "icon": "mushroom", "thought": "i2.mushroomStew" },
+ { "id": "stash", "goal": "got:map", "now": true, "icon": "key", "thought": "i2.stash", "skip": [{ "flag": "burnt.stashWeb" }, { "flag": "spiderGone" }, { "flag": "keyOut" }, { "give": "map" }] },
+ { "id": "lookout", "goal": "lookout", "now": true, "icon": "map", "thought": "i2.lookout" },
+ { "id": "sail", "goal": "sailed", "now": true, "icon": "raft", "thought": "i2.sail" }
 ]

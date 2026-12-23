@@ -1,0 +1,16 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "The islands on the sea chart",
+ "type": "array",
+ "items": {
+  "type": "object",
+  "properties": {
+   "id": { "type": "string", "description": "Its story's id (src/islands.ts)." },
+   "slug": { "type": "string", "description": "Its name in the address, and the file name of its scene." },
+   "name": { "type": "string", "description": "Its name on the chart: the id of a text." }
+  },
+  "required": ["id", "slug", "name"],
+  "additionalProperties": false
+ },
+ "minItems": 1
+}

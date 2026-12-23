@@ -21,5 +21,17 @@
  "key": {},
  "pot": { "loose": true },
  "flint": { "loose": true },
- "fishSoup": { "food": { "fills": 0.8, "label": "eatSoup", "yum": "think.yumSoup" } }
+ "fishSoup": { "group": "dish", "food": { "fills": 0.8, "label": "eatSoup", "yum": "think.yumSoup" } },
+ "crabStew": { "group": "dish", "food": { "fills": 0.9, "label": "eatCrabStew", "yum": "think.yumStew" } },
+ "omelette": { "group": "dish", "food": { "fills": 0.7, "label": "eatOmelette", "yum": "think.yumOmelette" } },
+ "mushroomStew": { "group": "dish", "food": { "fills": 0.8, "label": "eatMushroomStew", "yum": "think.yumStew" } },
+ "egg": {},
+ "mushroom": {},
+ "shovel": {},
+ "map": {},
+ "compass": {},
+ "silk": {},
+ "net": {},
+ "coin": {},
+ "skull": {}
 }

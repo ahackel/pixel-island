@@ -1,5 +1,0 @@
-[
- { "on": "campfire", "do": [{ "think": "i2.needPot" }] },
-
- { "on": "person", "who": "smuggler", "do": [{ "talk": "smuggler.intro" }] }
-]

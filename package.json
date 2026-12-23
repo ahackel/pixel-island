@@ -14,6 +14,7 @@
     "test": "node --import ./scripts/pixel-alias.mjs --test src/*.test.ts engine/tests/*.test.ts",
     "schemas": "node scripts/schemas.ts",
     "playthrough": "node scripts/playthrough.mjs",
+    "playthrough:rocky": "node scripts/playthrough-rocky.mjs",
     "playthrough:hunt": "node scripts/playthrough-hunt.mjs"
   },
   "devDependencies": {

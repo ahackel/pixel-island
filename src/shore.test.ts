@@ -19,7 +19,7 @@ const shore: Shore = {
 };
 const game = (more: Partial<Game> = {}): Game => ({
   day: 1, hunger: 1, energy: 1, bag: [], items: [], chests: {}, doors: {}, struck: null, fires: [], lying: [], felled: [], builds: [],
-  at: { i: 8, j: 8 }, hat: null, who: {} as Game['who'], quest: startProgress(), story: 'tutorial', weather: 'sunny', ...more,
+  at: { i: 8, j: 8 }, hat: null, who: {} as Game['who'], quest: startProgress(), story: 'tutorial', weather: 'sunny', flags: [], ...more,
 });
 
 test('the sea never leaves more wood than its limits, however many mornings', () => {

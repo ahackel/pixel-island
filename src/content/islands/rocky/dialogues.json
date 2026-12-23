@@ -1,0 +1,63 @@
+{
+ "smuggler.intro": { "with": "smuggler", "start": "hello", "nodes": {
+  "hello": {"say": "smuggler.hello", "replies": [{"text": "smuggler.r.who", "go": "who"}, {"text": "smuggler.r.joke", "go": "joke"}, {"text": "smuggler.r.soup", "go": "soup"}]},
+  "who": {"say": "smuggler.who", "go": "hello2"},
+  "joke": {"say": "smuggler.joke", "go": "hello2"},
+  "hello2": {"say": "smuggler.sniff", "go": "soup"},
+  "soup": {"say": "smuggler.soup", "do": [{"reach": "talked:smuggler"}], "end": true} } },
+ "smuggler.soupAsk": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.soupAsk", "end": true} } },
+ "smuggler.soupEaten": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.soupEaten", "do": [{"give": "lantern"}], "go": "b"},
+  "b": {"say": "smuggler.soupAfter", "do": [{"reach": "favour:soup"}], "end": true} } },
+ "smuggler.shelter": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.shelter", "end": true} } },
+ "smuggler.kitchen": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.kitchen", "end": true} } },
+ "smuggler.spiders": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.spiders", "replies": [{"text": "smuggler.r.how", "go": "how"}, {"text": "smuggler.r.big", "go": "big"}]},
+  "big": {"say": "smuggler.spidersBig", "go": "how"},
+  "how": {"say": "smuggler.spidersHow", "end": true} } },
+ "smuggler.spidersGone": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.spidersGone", "do": [{"give": "silk"}], "go": "b"},
+  "b": {"say": "smuggler.gossip1", "do": [{"reach": "favour:spiders"}], "end": true} } },
+ "smuggler.crabAsk": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.crabAsk", "end": true} } },
+ "smuggler.crabEaten": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.crabEaten", "go": "b"},
+  "b": {"say": "smuggler.gossip2", "do": [{"reach": "favour:crabStew"}], "end": true} } },
+ "smuggler.cave": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.cave", "end": true} } },
+ "smuggler.dog": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.dog", "end": true} } },
+ "smuggler.compassAsk": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.compassAsk", "go": "b"},
+  "b": {"say": "smuggler.compassDeal", "end": true} } },
+ "smuggler.compassBack": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.compassBack", "do": [{"give": "shovel"}, {"reach": "favour:compass"}], "end": true} } },
+ "smuggler.treasure": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.treasure", "end": true} } },
+ "smuggler.omeletteAsk": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.omeletteAsk", "end": true} } },
+ "smuggler.omeletteEaten": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.omeletteEaten", "go": "b"},
+  "b": {"say": "smuggler.gossip3", "do": [{"reach": "favour:omelette"}], "end": true} } },
+ "smuggler.mushroomAsk": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.mushroomAsk", "end": true} } },
+ "smuggler.mushroomEaten": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.mushroomEaten", "replies": [{"text": "smuggler.r.knew", "go": "b"}, {"text": "smuggler.r.light", "go": "light"}]},
+  "light": {"say": "smuggler.light", "go": "b"},
+  "b": {"say": "smuggler.stashTold", "do": [{"reach": "favour:mushroomStew"}], "end": true} } },
+ "smuggler.stash": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.stash", "end": true} } },
+ "smuggler.map": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.map", "end": true} } },
+ "smuggler.sail": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.sail", "replies": [{"text": "smuggler.r.together", "go": "b"}, {"text": "smuggler.r.later", "go": "later"}]},
+  "later": {"say": "smuggler.later", "end": true},
+  "b": {"say": "smuggler.sailYes", "do": [{"reach": "sailed"}, {"end": true}], "end": true} } },
+ "smuggler.skull": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.skull", "end": true} } },
+ "smuggler.gossip": { "with": "smuggler", "start": "a", "nodes": {
+  "a": {"say": "smuggler.idle", "end": true} } }
+}

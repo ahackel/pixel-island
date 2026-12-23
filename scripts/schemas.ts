@@ -2,11 +2,10 @@
 // editor. `npm run schemas` once; the dev server does it by itself whenever the content changes (vite.config.ts).
 import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { schemas } from '../src/schemas.ts';
-import { SCENE_OF } from '../src/islands.ts';
 import { compactJson } from '../engine/shared/json.ts';
 
 const root = new URL('../', import.meta.url);
-const markers = (story: string): string[] => (JSON.parse(readFileSync(new URL(`src/content/scenes/${SCENE_OF[story]}.json`, root), 'utf8')).scene.markers ?? []).map((m: { name: string }) => m.name);
+const markers = (scene: string): string[] => (JSON.parse(readFileSync(new URL(`src/content/scenes/${scene}.json`, root), 'utf8')).scene.markers ?? []).map((m: { name: string }) => m.name);
 
 /** Every schema's text, by file name. */
 export const made = (): Record<string, string> => Object.fromEntries(Object.entries(schemas(markers)).map(([name, schema]) => [name, compactJson(schema)]));

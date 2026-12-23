@@ -2,9 +2,9 @@
 // The island is shaped in a square of its own and set in the middle of a larger map, with the sea bed
 // round it laid by hand (see `seaBed`), so there is open water on every side. Driftwood is the game's
 // own, to pick up (see fire.ts), so it is not among the decorations.
-import { createScene, readSceneFile, type PlacedPlant, type Scene } from '@pixel/engine/world/scene.ts';
+import { createScene, markerOf, readSceneFile, type PlacedPlant, type Scene } from '@pixel/engine/world/scene.ts';
 import type { PlacedDecor } from '@pixel/engine/world/decor.ts';
-import { createHeightMap, generateIsland, levelAt, MIN_LEVEL, PAINTS, SEA_LEVEL, setLevel, surfaceAt, type HeightMap } from '@pixel/engine/world/terrain.ts';
+import { createHeightMap, generateIsland, levelAt, MIN_LEVEL, SEA_LEVEL, setLevel, surfaceAt, type HeightMap } from '@pixel/engine/world/terrain.ts';
 import { grows } from '@pixel/engine/world/world.ts';
 import { rng } from '@pixel/shared/random.ts';
 
@@ -57,19 +57,17 @@ export const savedScene = (slug: string): Scene | null => {
 /** The tutorial island: the scene saved as `tutorial` when there is one, else the one made from its seed. */
 export const tutorialIsland = (): Scene => savedScene('tutorial') ?? islandOf(TUTORIAL, 'Tutorial');
 
-/** An island of a shape, with `ground` changing its land before the sea bed is laid and the palms placed. */
-function islandOf({ island: ISLAND, size: SIZE, seed: SEED, peak, land }: Shape, name = 'Island', ground?: (map: HeightMap) => void): Scene {
+/** An island of a shape. */
+function islandOf({ island: ISLAND, size: SIZE, seed: SEED, peak, land }: Shape, name = 'Island'): Scene {
   /** How far in from the map's edge the island square begins. */
   const EDGE = (SIZE - ISLAND) / 2;
   const scene = createScene(name, SIZE, SIZE, false, SEED);
   // The island is shaped in its own square and set in the middle of the map.
   const shaped = generateIsland(SEED, ISLAND, ISLAND, { peak, land });
-  const map: HeightMap & { paint?: Uint8Array } = createHeightMap(SIZE, SIZE);
+  const map = createHeightMap(SIZE, SIZE);
   for (let j = 0; j < ISLAND; j++) for (let i = 0; i < ISLAND; i++) setLevel(map, i + EDGE, j + EDGE, levelAt(shaped, i, j));
-  ground?.(map);
   seaBed(map);
   scene.levels = Array.from(map.levels);
-  if (map.paint) scene.paint = Array.from(map.paint);
   const random = rng(SEED);
   const plants: PlacedPlant[] = [];
   // Everything is placed in the island's own square and set over by EDGE, so it stands where it always did.
@@ -106,37 +104,16 @@ function islandOf({ island: ISLAND, size: SIZE, seed: SEED, peak, land }: Shape,
   return scene;
 }
 
-// ------------------------------------------------------------------ island 2, a first try
+// ------------------------------------------------------------------ the rocky island
 
-/** The rocky island, bigger, round a rock hill with a cave in it: only a first try at it so far (`?island=2`). */
-const ROCKY: Shape = { island: 28, size: 38, seed: 11, peak: 3, land: 0.6 };
-/** The rock hill's side, in tiles, and how far it stands over the ground round it: well over a slope, so its sides are cliffs. */
-const HILL = 4;
-const HILL_UP = 4;
-const ROCK = PAINTS.indexOf('rock') + 1;
-
-/** The rocky island and the cave mouth in its hill: where to stand to go in, at the foot of the hill's front cliff. */
+/** The rocky island (content/scenes/rocky-island.json) and its cave mouth: `mouth`, the scene's `caveMouth` marker, is where to stand to go in, and `face` where its picture is, on the cliff's foot right behind. */
 export function rockyIsland(): { scene: Scene; mouth: { i: number; j: number }; face: { i: number; j: number } } {
-  const i0 = Math.floor(ROCKY.size / 2 - HILL / 2);
-  const j0 = i0;
-  // The scene saved as `rocky-island` when there is one (the hill and cave mouth below stay where they were made), else the one made from its seed.
-  const scene = savedScene('rocky-island') ?? islandOf(ROCKY, 'Rocky island', (map: HeightMap & { paint?: Uint8Array }) => {
-    map.paint = new Uint8Array(map.w * map.h);
-    // The higher ground is rock, and a hill of it stands in the middle.
-    let top = SEA_LEVEL;
-    for (let j = j0 - 1; j <= j0 + HILL; j++) for (let i = i0 - 1; i <= i0 + HILL; i++) top = Math.max(top, levelAt(map, i, j));
-    for (let j = 0; j < map.h; j++) for (let i = 0; i < map.w; i++) if (levelAt(map, i, j) >= SEA_LEVEL + 2) map.paint[j * map.w + i] = ROCK;
-    for (let j = j0; j < j0 + HILL; j++) for (let i = i0; i < i0 + HILL; i++) {
-      setLevel(map, i, j, top + HILL_UP);
-      map.paint[j * map.w + i] = ROCK;
-    }
-  });
-  // The mouth is in the middle of the hill's front cliff (the side toward +j, facing down the screen): drawn on the
-  // face, and gone into from a little way out, where the survivor can stand.
-  return { scene, mouth: { i: i0 + HILL / 2, j: j0 + HILL + 0.6 }, face: { i: i0 + HILL / 2, j: j0 + HILL + 0.02 } };
+  const scene = savedScene('rocky-island');
+  const mouth = scene && markerOf(scene, 'caveMouth');
+  if (!scene || !mouth) throw new Error('src/content/scenes/rocky-island.json is missing, or has no caveMouth marker');
+  return { scene, mouth: { i: mouth.i, j: mouth.j }, face: { i: mouth.i, j: Math.floor(mouth.j) + 0.02 } };
 }
 
-/** The cave's map, in tiles; its floor's level; and how high its walls rise over the floor, in levels. */
 /** A cave, made in the scene editor (a cave scene, exported) and kept with the game's content. */
 export interface Cave {
   scene: Scene;
@@ -145,10 +122,12 @@ export interface Cave {
   exit: { i: number; j: number };
 }
 
-/** The rocky island's cave, from `content/scenes/smuggler-cave.json`. */
+/** The scene behind the rocky island's cave mouth: the dog's cave, whose hidden door leads on to the smuggler's. */
+export const CAVE = 'dog-cave';
+/** The cave behind the rocky island's mouth. */
 export function caveScene(): Cave {
-  const scene = savedScene('smuggler-cave');
-  if (!scene) throw new Error('src/content/scenes/smuggler-cave.json is missing');
+  const scene = savedScene(CAVE);
+  if (!scene) throw new Error(`src/content/scenes/${CAVE}.json is missing`);
   const exit = scene.cave?.exits[0] ?? scene.spawn;
   return { scene, entry: scene.spawn, exit };
 }

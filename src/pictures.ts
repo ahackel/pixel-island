@@ -7,13 +7,13 @@ import { item, rowsOf, thingOf, type Rows } from './rows.ts';
 import { driftThing } from './things.ts';
 
 /** The image of the items sheet that is each bag thing's picture, where its name is not the bag thing's. */
-const IMAGE: Partial<Record<BagItem, string>> = { fire: 'torch', fishSoup: 'fish-soup' };
+const IMAGE: Partial<Record<BagItem, string>> = { fire: 'torch', fishSoup: 'fish-soup', crabStew: 'crab-stew', mushroomStew: 'mushroom-stew' };
 const imageOf = (k: BagItem) => IMAGE[k] ?? k;
 
 /** Each bag thing's picture in its slot (and hanging from the hand). */
 export const BAG_PICTURES = Object.fromEntries(BAG_ITEMS.map((k) => [k, rowsOf(imageOf(k))])) as Record<BagItem, Rows>;
 /** The quests' pictures in the corner that are no bag item's. */
-const EXTRA_PICTURES: Record<(typeof EXTRA_ICONS)[number], Rows> = { moon: { rows: ICONS.moon, colors: PAINT }, storm: { rows: ICONS.storm, colors: PAINT }, raft: rowsOf('raft-icon') };
+const EXTRA_PICTURES: Record<(typeof EXTRA_ICONS)[number], Rows> = { moon: { rows: ICONS.moon, colors: PAINT }, storm: { rows: ICONS.storm, colors: PAINT }, raft: rowsOf('raft-icon'), talk: rowsOf('talk-icon'), dog: rowsOf('dog-icon') };
 /** A quest's picture in the corner: a bag item's own, or one of the extras. */
 export const questPicture = (icon: QuestIcon): Rows => (icon in EXTRA_PICTURES ? EXTRA_PICTURES[icon as keyof typeof EXTRA_PICTURES] : BAG_PICTURES[icon as BagItem]);
 /** Bag things on the ground: their pictures standing at their feet, but for driftwood, which lies as the engine's. */

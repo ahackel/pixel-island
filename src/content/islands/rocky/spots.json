@@ -1,0 +1,53 @@
+[
+ { "id": "smugglerBeach", "who": "smuggler", "at": "smugglerBeach", "person": "smuggler", "when": "from:smuggler", "unless": "from:spiders", "r": 0.35, "stand": 0.9 },
+ { "id": "smugglerCove", "who": "smuggler", "at": "smugglerCove", "person": "smuggler", "when": "from:spiders", "r": 0.35, "stand": 0.9 },
+ { "id": "coveGate", "at": "coveGate", "look": "rocks", "unless": "from:spiders", "r": 1.05, "stand": 1.4 },
+ { "id": "boat", "at": "boat", "look": "boat", "stand": 2 },
+
+ { "id": "kitchen0", "who": "kitchen", "at": "kitchen", "look": "kitchen-0", "when": "from:kitchen", "unless": "flag:kitchen1" },
+ { "id": "kitchen1", "who": "kitchen", "at": "kitchen", "look": "kitchen-1", "when": "flag:kitchen1", "unless": "flag:kitchen2", "r": 0.45, "stand": 0.8 },
+ { "id": "kitchen2", "who": "kitchen", "at": "kitchen", "look": "kitchen-2", "when": "flag:kitchen2", "unless": "flag:kitchen3", "r": 0.45, "stand": 0.8 },
+ { "id": "kitchen3", "who": "kitchen", "at": "kitchen", "look": "kitchen-3", "when": "flag:kitchen3", "unless": "flag:kitchen4", "r": 0.45, "stand": 0.8 },
+ { "id": "kitchen4", "who": "kitchen", "at": "kitchen", "look": "kitchen-4", "when": "flag:kitchen4", "r": 0.45, "stand": 0.8 },
+
+ { "id": "web1", "who": "web", "at": "web1", "look": "web", "unless": "flag:burnt.$", "r": 0.4, "stand": 0.8 },
+ { "id": "web2", "who": "web", "at": "web2", "look": "web", "unless": "flag:burnt.$", "r": 0.4, "stand": 0.8 },
+ { "id": "web3", "who": "web", "at": "web3", "look": "web", "unless": "flag:burnt.$", "r": 0.4, "stand": 0.8 },
+ { "id": "caveWeb", "at": "caveWeb", "look": "web", "unless": "flag:burnt.$", "r": 0.5, "stand": 0.9 },
+
+ { "id": "netPlace", "at": "net", "look": "kitchen-0", "when": "has:net", "unless": "flag:netSet" },
+ { "id": "netEmpty", "at": "net", "look": "net-set", "when": ["flag:netSet", "flag:day.net"] },
+ { "id": "netFull", "at": "net", "look": "net-full", "when": "flag:netSet", "unless": "flag:day.net" },
+
+ { "id": "heap", "at": "heap", "look": "heap", "unless": "flag:heapDug", "r": 1, "stand": 1.35 },
+ { "id": "nest1", "who": "nest", "at": "nest1", "look": "nest", "unless": "flag:day.$" },
+ { "id": "nest2", "who": "nest", "at": "nest2", "look": "nest", "unless": "flag:day.$" },
+ { "id": "nest3", "who": "nest", "at": "nest3", "look": "nest", "unless": "flag:day.$" },
+ { "id": "nest1Empty", "who": "nestEmpty", "at": "nest1", "look": "nest-empty", "when": "flag:day.$" },
+ { "id": "nest2Empty", "who": "nestEmpty", "at": "nest2", "look": "nest-empty", "when": "flag:day.$" },
+ { "id": "nest3Empty", "who": "nestEmpty", "at": "nest3", "look": "nest-empty", "when": "flag:day.$" },
+ { "id": "boards", "at": "boards", "look": "boards", "unless": "from:lookout", "r": 0.7, "stand": 1.1 },
+ { "id": "cairn", "at": "lookout", "look": "cairn", "r": 0.35, "stand": 0.8 },
+
+ { "id": "buried1", "who": "buried", "at": "dig1", "when": "from:treasure", "unless": "flag:found.$" },
+ { "id": "buried2", "who": "buried", "at": "dig2", "when": "from:treasure", "unless": "flag:found.$" },
+ { "id": "buried3", "who": "buried", "at": "dig3", "when": "from:treasure", "unless": "flag:found.$" },
+ { "id": "mark1", "who": "mark", "at": "dig1", "look": "dig-mark", "when": "flag:found.$", "unless": "flag:dug.$" },
+ { "id": "mark2", "who": "mark", "at": "dig2", "look": "dig-mark", "when": "flag:found.$", "unless": "flag:dug.$" },
+ { "id": "mark3", "who": "mark", "at": "dig3", "look": "dig-mark", "when": "flag:found.$", "unless": "flag:dug.$" },
+ { "id": "hole1", "who": "dug", "at": "dig1", "look": "dig-hole", "when": "flag:dug.$" },
+ { "id": "hole2", "who": "dug", "at": "dig2", "look": "dig-hole", "when": "flag:dug.$" },
+ { "id": "hole3", "who": "dug", "at": "dig3", "look": "dig-hole", "when": "flag:dug.$" },
+
+ { "id": "cage", "scene": "dog-cave", "at": "cage", "look": "cage", "unless": "flag:cageOpen", "r": 0.6, "stand": 1 },
+ { "id": "stray", "scene": "dog-cave", "at": "cage", "animal": "dog", "when": "flag:cageOpen", "unless": "flag:dogFree", "r": 0.3, "stand": 0.8 },
+ { "id": "mush1", "who": "mushroom", "scene": "dog-cave", "at": "mush1", "look": "mushroom", "unless": "flag:day.$" },
+ { "id": "mush2", "who": "mushroom", "scene": "dog-cave", "at": "mush2", "look": "mushroom", "unless": "flag:day.$" },
+ { "id": "mush3", "who": "mushroom", "scene": "dog-cave", "at": "mush3", "look": "mushroom", "unless": "flag:day.$" },
+ { "id": "skull", "scene": "dog-cave", "at": "skull", "look": "skull", "unless": "flag:skullTaken" },
+ { "id": "gap", "scene": "dog-cave", "at": "gap", "look": "gap", "stand": 0.8, "inside": true },
+
+ { "id": "stashWeb", "scene": "smuggler-cave", "at": "stashWeb", "look": "web", "unless": "flag:burnt.$", "r": 0.6, "stand": 1 },
+ { "id": "spider", "scene": "smuggler-cave", "at": "spider", "look": "spider", "unless": "flag:spiderGone", "r": 0.4, "stand": 0.9 },
+ { "id": "keyGap", "scene": "smuggler-cave", "at": "keyGap", "look": "gap", "stand": 0.8, "inside": true }
+]

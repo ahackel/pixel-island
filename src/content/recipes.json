@@ -1,5 +1,6 @@
 [
  { "needs": ["wood", "stone"], "makes": "spear", "thought": "think.spear" },
  { "needs": ["wood", "stone", "vine"], "makes": "axe", "thought": "think.axe" },
- { "needs": ["wood", "flint"], "makes": "fire", "thought": "think.flintTorch" }
+ { "needs": ["wood", "flint"], "makes": "fire", "thought": "think.flintTorch" },
+ { "needs": ["wood", "silk"], "makes": "net", "thought": "think.net" }
 ]

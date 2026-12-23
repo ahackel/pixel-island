@@ -6,7 +6,7 @@ import type { PlacedItem } from '@pixel/engine/world/props.ts';
 import { LEVEL_PX } from '@pixel/engine/world/terrain.ts';
 import { climbDown, doorSpot, edgeCells, type SceneDoor } from '@pixel/engine/world/ways.ts';
 import { World } from '@pixel/engine/world/world.ts';
-import { savedScene } from './island.ts';
+import { CAVE, savedScene } from './island.ts';
 import { doorKey, doorState, openDoor as openDoorRule } from './places.ts';
 import type { Play, Spot } from './play.ts';
 import { PIECE_KINDS } from './things.ts';
@@ -23,6 +23,8 @@ export interface TravelHooks {
   cave: { world: World; entry: Spot; exit: Spot } | null;
   /** The survivor stands in another world now, at a spot of it. */
   enter: (to: World, at: Spot) => void;
+  /** What a hidden door says and whether it is found, if the island's story sees to that (`Extra.doors`); else the hammer finds it. */
+  finds: (door: SceneDoor) => { found: boolean; think: string } | null;
   /** Sends the survivor to a ground pixel. */
   walkTo: (p: { x: number; y: number }) => void;
 }
@@ -50,7 +52,7 @@ export function travelOf(p: Play, o: TravelHooks) {
     // By the island's own file name (see island.ts), so a way back to it comes back to this world.
     [o.islandName, island],
     // The rocky island's cave is the same world whether walked into at its mouth or climbed down into.
-    ...(cave ? [['smuggler-cave', cave.world] as [string, World]] : []),
+    ...(cave ? [[CAVE, cave.world] as [string, World]] : []),
   ]);
   /** Where the survivor last left the island by a way. */
   let outside: { i: number; j: number } | null = null;
@@ -125,7 +127,8 @@ export function travelOf(p: Play, o: TravelHooks) {
   function atDoor(door: SceneDoor): void {
     if (door.state === 'hidden') {
       // shortcut: how hidden doors are found is undecided; for now the hammer breaks through where the wall sounds hollow.
-      if (p.hand !== 'hammer') return think('think.hollow');
+      const told = o.finds(door);
+      if (told ? !told.found : p.hand !== 'hammer') return think(told?.think ?? 'think.hollow');
       actor.emote('use', performance.now());
       setDoor(door, 'closed');
       return think('think.doorFound');
@@ -204,7 +207,7 @@ export function travelOf(p: Play, o: TravelHooks) {
   }
 
   return {
-    atDoor, climbedDown, doorAt, fade, goInto, leaveCave, nearSideOf, openDoor, resetDoors, takeWay, throughCave,
+    atDoor, nameOf, climbedDown, doorAt, fade, goInto, leaveCave, nearSideOf, openDoor, resetDoors, takeWay, throughCave,
     /** The middle of the cell on the far side of a door. */
     behind: (door: SceneDoor): Spot => { const [i, j] = centreOf(farSide(door)); return { i, j }; },
     /** Whether a fade into another scene is under way. */

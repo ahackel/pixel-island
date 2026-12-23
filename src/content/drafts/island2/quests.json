@@ -1,3 +1,0 @@
-[
- {"id": "smuggler", "goal": "talked:smuggler", "now": true, "icon": "talk", "thought": "i2.smell", "start": [{"show": "smuggler"}]}
-]

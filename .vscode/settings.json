@@ -4,7 +4,11 @@
     { "fileMatch": ["/src/content/recipes.json"], "url": "./schemas/recipes.schema.json" },
     { "fileMatch": ["/src/content/interactions.json"], "url": "./schemas/interactions.schema.json" },
     { "fileMatch": ["/src/content/loca.json", "/src/content/islands/rocky/loca.json"], "url": "./schemas/texts.schema.json" },
+    { "fileMatch": ["/src/content/islands.json"], "url": "./schemas/islands.schema.json" },
     { "fileMatch": ["/src/content/islands/tutorial/quests.json"], "url": "./schemas/quests-tutorial.schema.json" },
-    { "fileMatch": ["/src/content/islands/rocky/quests.json"], "url": "./schemas/quests-rocky.schema.json" }
+    { "fileMatch": ["/src/content/islands/rocky/quests.json"], "url": "./schemas/quests-rocky.schema.json" },
+    { "fileMatch": ["/src/content/islands/rocky/interactions.json"], "url": "./schemas/interactions-rocky.schema.json" },
+    { "fileMatch": ["/src/content/islands/rocky/spots.json"], "url": "./schemas/spots-rocky.schema.json" },
+    { "fileMatch": ["/src/content/islands/rocky/dialogues.json"], "url": "./schemas/dialogues-rocky.schema.json" }
   ]
 }

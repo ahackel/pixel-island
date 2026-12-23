@@ -1,6 +1,8 @@
 // The debug options in the page's address (README: Debug URL options), read once at the start. Plain functions of the
 // query string, so the tests can use them (options.test.ts).
 
+import { ISLANDS } from './voyage.ts';
+
 export interface Options {
   /** `?speed=20`: the game clock 20 times faster (0.1 at least). */
   speed: number;
@@ -10,8 +12,8 @@ export interface Options {
   startQuest: number;
   /** `?cave`: straight into the rocky island's cave, lantern in hand, with no menu, editor or intro. */
   cave: boolean;
-  /** `?island=2` (or `?cave`): the first try at the rocky island and its cave, with a lantern in the bag; never saved. */
-  island2: boolean;
+  /** `?island=2`, `?island=rocky-island`: the island, by its number, name in the address or id (voyage.ts), over the one the address names; `?cave` is on the rocky one. */
+  island: string | null;
   /** `?scene=<name>`: a scene saved from the editor played as the island; never saved. */
   scene: string | null;
   /** `?new`: a new game, not saved until its first sleep. */
@@ -26,6 +28,9 @@ export interface Options {
   seed: number | null;
 }
 
+/** The island `?island=` names, by its story's id. */
+const islandNamed = (x: string | null): string | null => (ISLANDS[Number(x) - 1] ?? ISLANDS.find((i) => i.slug === x || i.id === x))?.id ?? null;
+
 export function optionsOf(search: string, quests: number): Options {
   const params = new URLSearchParams(search);
   const cave = params.has('cave');
@@ -34,7 +39,7 @@ export function optionsOf(search: string, quests: number): Options {
     tryout: params.has('quest'),
     startQuest: Math.min(quests, Math.max(1, Math.floor(Number(params.get('quest'))) || 1)) - 1,
     cave,
-    island2: params.get('island') === '2' || cave,
+    island: cave ? 'rocky' : islandNamed(params.get('island')),
     scene: params.get('scene') || null,
     fresh: params.has('new'),
     cheats: params.has('cheats'),

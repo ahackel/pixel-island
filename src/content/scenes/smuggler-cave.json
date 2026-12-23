@@ -75,7 +75,6 @@
       "eyes": "round",
       "eyeColor": null,
       "brows": "none",
-      "blush": true,
       "freckles": false,
       "glasses": false,
       "lashes": false
@@ -95,9 +94,10 @@
    }
   ],
   "items": [
-   { "item": "chest", "i": 16.561116536458336, "j": 9.595458984375, "loot": ["lantern", "key"] },
-   { "item": "chest", "i": 2.5, "j": 11.5, "turn": 1, "loot": ["rope", "cloth"] },
-   { "item": "ladder", "i": 10.5, "j": 1.5, "id": "ladder1", "to": { "scene": "rocky-island", "id": "hole1" } }
+   { "item": "chest", "i": 16.561116536458336, "j": 9.595458984375, "loot": ["coin"] },
+   { "item": "chest", "i": 2.5, "j": 11.5, "turn": 1, "loot": ["map"] },
+   { "item": "ladder", "i": 10.5, "j": 1.5, "id": "ladder1", "to": { "scene": "rocky-island", "id": "hole1" } },
+   { "item": "ladder", "i": 12.5, "j": 12.5, "id": "ladder2", "to": { "scene": "dog-cave", "id": "stashDoor" } }
   ],
   "props": [],
   "walls": [
@@ -108,10 +108,15 @@
   "ladders": [{ "edge": { "axis": "V", "i": 15, "j": 9 } }],
   "doors": [{ "edge": { "axis": "V", "i": 5, "j": 12 }, "kind": "wood", "state": "locked" }],
   "spawn": { "i": 11.5, "j": 11.5 },
+  "markers": [
+   { "name": "stashWeb", "i": 5.5, "j": 12.5 },
+   { "name": "keyGap", "i": 8.25, "j": 6.5 },
+   { "name": "spider", "i": 7.4, "j": 12.9 }
+  ],
   "origin": { "w": 11, "h": 14 },
   "shift": { "i": 5, "j": 0 },
   "desk": { "i": 42, "j": -42 },
-  "cave": { "tint": "#080e50", "dark": 1, "rubble": 0, "exits": [{ "i": 11.5, "j": 13.5 }] },
+  "cave": { "tint": "#080e50", "dark": 1, "rubble": 0, "exits": [] },
   "settings": { "outside": "void", "light": "dark", "water": -3, "headroom": 5 },
   "shape": [
    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1,

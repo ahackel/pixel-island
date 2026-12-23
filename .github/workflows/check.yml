@@ -1,5 +1,5 @@
 # Checks every push and pull request: the engine boundary, the type checks (game and editors), the tests, the build, and in
-# a browser a playthrough of the whole tutorial and a look at every editor.
+# a browser a playthrough of each island and a look at every editor.
 name: Check
 
 on:
@@ -25,6 +25,10 @@ jobs:
 
   playthrough:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        island: ['playthrough', 'playthrough:rocky']
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +40,7 @@ jobs:
       # Not a dependency of the project: only this check needs a browser.
       - run: npm install --no-save playwright@1
       - run: npx playwright install --with-deps chromium
-      - run: npm run playthrough
+      - run: npm run ${{ matrix.island }}
 
   editors:
     runs-on: ubuntu-latest

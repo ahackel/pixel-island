@@ -1,0 +1,13 @@
+{
+ "smuggler": {
+  "skin": "skinB",
+  "build": "slim",
+  "frame": "m",
+  "wear": 1,
+  "mood": "neutral",
+  "hair": null,
+  "hairColor": "hairGrey",
+  "beardColor": "hairGrey",
+  "worn": { "top": "sprite-formal-1", "bottom": "recipe-bottoms-1", "shoes": "recipe-footwear-0", "hat": "sprite-cap-0", "beard": "beard-long", "tool": null }
+ }
+}

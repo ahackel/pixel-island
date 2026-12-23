@@ -530,5 +530,145 @@
  "think.flintTorch": {
   "en": "Sparks! The stick catches: a torch.",
   "de": "Funken! Der Stock fängt Feuer: eine Fackel."
+ },
+ "eatCrabStew": {
+  "en": "Eat the crab stew",
+  "de": "Krebseintopf essen"
+ },
+ "eatOmelette": {
+  "en": "Eat the omelette",
+  "de": "Omelett essen"
+ },
+ "eatMushroomStew": {
+  "en": "Eat the mushroom stew",
+  "de": "Pilzeintopf essen"
+ },
+ "egg": {
+  "en": "Egg",
+  "de": "Ei"
+ },
+ "mushroom": {
+  "en": "Mushroom",
+  "de": "Pilz"
+ },
+ "shovel": {
+  "en": "Shovel",
+  "de": "Schaufel"
+ },
+ "map": {
+  "en": "Map",
+  "de": "Karte"
+ },
+ "compass": {
+  "en": "Compass",
+  "de": "Kompass"
+ },
+ "silk": {
+  "en": "Spider silk",
+  "de": "Spinnenseide"
+ },
+ "net": {
+  "en": "Net",
+  "de": "Netz"
+ },
+ "coin": {
+  "en": "Gold coin",
+  "de": "Goldmünze"
+ },
+ "skull": {
+  "en": "Skull",
+  "de": "Schädel"
+ },
+ "think.yumStew": {
+  "en": "Hot, thick and filling. I could get used to this.",
+  "de": "Heiß, dick und sättigend. Daran könnte ich mich gewöhnen."
+ },
+ "think.yumOmelette": {
+  "en": "Mmm, omelette.",
+  "de": "Mmm, Omelett."
+ },
+ "think.net": {
+  "en": "A net! Set by the water overnight, it might catch something.",
+  "de": "Ein Netz! Über Nacht ans Wasser gelegt, fängt es vielleicht etwas."
+ },
+ "think.notHere": {
+  "en": "I’d never find it again in here. I’ll put it down outside.",
+  "de": "Hier drin finde ich es nie wieder. Ich lege es draußen ab."
+ },
+ "think.dropped": {
+  "en": "My bag is full, so it lies beside me.",
+  "de": "Mein Beutel ist voll, es liegt neben mir."
+ },
+ "dog.go": {
+  "en": "Go",
+  "de": "Los"
+ },
+ "dog.stay": {
+  "en": "Stay",
+  "de": "Bleib"
+ },
+ "dog.come": {
+  "en": "Come",
+  "de": "Komm"
+ },
+ "dog.sniff": {
+  "en": "Sniff",
+  "de": "Such"
+ },
+ "dog.pet": {
+  "en": "Pet",
+  "de": "Streicheln"
+ },
+ "dog.where": {
+  "en": "Where should the dog go? I’ll tap the place.",
+  "de": "Wohin soll der Hund? Ich tippe die Stelle an."
+ },
+ "dog.what": {
+  "en": "The dog tilts its head. There is nothing for it there.",
+  "de": "Der Hund legt den Kopf schief. Da gibt es nichts für ihn."
+ },
+ "dog.nothing": {
+  "en": "The dog sniffs about… nothing here.",
+  "de": "Der Hund schnüffelt herum… hier ist nichts."
+ },
+ "dog.happy": {
+  "en": "Good dog! Its tail goes like mad.",
+  "de": "Braver Hund! Der Schwanz wedelt wie verrückt."
+ },
+ "map.open": {
+  "en": "Sea chart",
+  "de": "Seekarte"
+ },
+ "map.title": {
+  "en": "Sea chart",
+  "de": "Seekarte"
+ },
+ "map.new": {
+  "en": "Not visited yet",
+  "de": "Noch nicht besucht"
+ },
+ "map.day": {
+  "en": "Day {n}",
+  "de": "Tag {n}"
+ },
+ "map.done": {
+  "en": "Finished",
+  "de": "Geschafft"
+ },
+ "map.here": {
+  "en": "You are here",
+  "de": "Du bist hier"
+ },
+ "map.loses": {
+  "en": "Leaving goes back to this morning.",
+  "de": "Wer ablegt, beginnt hier wieder am Morgen."
+ },
+ "island.tutorial": {
+  "en": "First Island",
+  "de": "Erste Insel"
+ },
+ "island.rocky": {
+  "en": "Rocky Island",
+  "de": "Felseninsel"
  }
 }

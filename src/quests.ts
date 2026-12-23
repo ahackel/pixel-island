@@ -3,6 +3,7 @@
 // done before its quest. A finished quest hands over to the next one the following morning, or at once if the next
 // says `now`, or in the night before if it says `night`. Plain data and rules, no page or engine code, so the tests can use it.
 import { BAG_ITEMS, FOOD, isBagItem, RECIPES, type BagItem } from './crafts.ts';
+import { effectsIn, type Dialogues } from './dialogue.ts';
 import { checkEffects, goalsOf, KINDS, LOCA_ID, type Effect, type Kind } from './effects.ts';
 
 export { KINDS, type Kind };
@@ -13,7 +14,7 @@ export type Goal = string;
 export const CODE_GOALS = ['eat', 'sleep', 'fish', 'crab', 'hut', 'stormSleep', 'log', 'sail'] as const;
 
 /** The pictures a quest can show in the corner (see pictures.ts): any bag item's, and these. */
-export const EXTRA_ICONS = ['moon', 'storm', 'raft'] as const;
+export const EXTRA_ICONS = ['moon', 'storm', 'raft', 'talk', 'dog'] as const;
 export type QuestIcon = BagItem | (typeof EXTRA_ICONS)[number];
 export const isQuestIcon = (x: unknown): x is QuestIcon => isBagItem(x) || EXTRA_ICONS.includes(x as (typeof EXTRA_ICONS)[number]);
 
@@ -31,6 +32,11 @@ export interface Quest {
    * leaves on the beach, stones laid (from then on there is always one to find), lightning for a palm (the first fire).
    */
   start?: Effect[];
+  /**
+   * What the survivor has or has done once it is over that no quest's start brings, for a game that begins later in the story
+   * (`?quest=N`): what the smuggler paid, the web burnt.
+   */
+  skip?: Effect[];
   icon: QuestIcon;
   /** Said when it starts, and again at a tap on its icon: a loca id. */
   thought: string;
@@ -77,8 +83,9 @@ export const stonesOut = (quest: number, quests: readonly Quest[]) => quests.sli
  */
 export const ITEM_GOALS = [...BAG_ITEMS.map((i) => `got:${i}`), ...BAG_ITEMS.filter((i) => FOOD[i]).map((i) => `ate:${i}`), ...RECIPES.map((r) => `made:${r.makes}`)];
 
-/** Every goal something reports: the game's own, those about items, and those interaction rules reach. */
-export const reportedGoals = (rules: readonly { do: readonly Effect[] }[]): string[] => [...CODE_GOALS, ...ITEM_GOALS, ...rules.flatMap((r) => goalsOf(r.do))];
+/** Every goal something reports: the game's own, those about items, and those interaction rules and dialogues reach. */
+export const reportedGoals = (rules: readonly { do: readonly Effect[] }[], dialogues: Dialogues = {}): string[] =>
+  [...CODE_GOALS, ...ITEM_GOALS, ...rules.flatMap((r) => goalsOf(r.do)), ...Object.values(dialogues).flatMap((d) => goalsOf(effectsIn(d)))];
 /** Every goal a quest waits for. */
 export const wantedGoals = (quests: readonly Quest[]): string[] => quests.map((q) => q.goal);
 /** Every goal a rule may reach: all those the game reports, `made:` of any item (cooking), and those quests wait for. */
@@ -109,6 +116,7 @@ export function checkContent(quests: unknown, loca: unknown, items: readonly str
     if (!reported.includes(q.goal)) out.push(`${w}: nothing reports the goal "${q.goal}"`);
     if (q.count !== undefined && !(Number.isInteger(q.count) && q.count >= 1 && q.count <= 20)) out.push(`${w}: count must be 1–20`);
     if (q.start !== undefined) out.push(...checkEffects(q.start, 'start', w, { loca: loca as object, goals: reported, items, markers }));
+    if (q.skip !== undefined) out.push(...checkEffects(q.skip, 'start', `${w}, skip`, { loca: loca as object, goals: reported, items, markers }));
     if (!isQuestIcon(q.icon)) out.push(`${w}: unknown icon "${q.icon}"`);
     if (typeof q.thought !== 'string' || !(q.thought in (loca as object))) out.push(`${w}: unknown text "${q.thought}"`);
   });

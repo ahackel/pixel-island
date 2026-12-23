@@ -10,14 +10,15 @@ function doing(effects: Effect[], full = false): string[] {
   const d: Doer = {
     think: (id) => log.push(`think ${id}`), reach: (g) => log.push(`reach ${g}`), give: (i) => log.push(`give ${i}`), take: (n) => log.push(`take ${n}`), full: () => full, call: (h) => log.push(`call ${h}`),
     weather: (k) => log.push(`weather ${k}`), washUp: (items, near) => log.push(`washUp ${items.join(',')}${near ? ` near ${near}` : ''}`), stones: (n, near) => log.push(`stones ${n}${near ? ` near ${near}` : ''}`), strike: () => log.push('strike'),
+    flag: (n) => log.push(`flag ${n}`), talk: (id) => log.push(`talk ${id}`), tell: (id) => log.push(`tell ${id}`), scare: () => log.push('scare'), end: () => log.push('end'),
   };
   run(effects, d);
   return log;
 }
 
 test('every kind of effect does what it says, in the order written', () => {
-  const all: Effect[] = [{ think: 'think.crate' }, { reach: 'open' }, { give: 'stone' }, { take: 'fish' }, { call: 'fell' }, { weather: 'rain' }, { washUp: ['crate', 'vine'] }, { stones: 3 }, { strike: true }];
-  assert.deepEqual(doing(all), ['think think.crate', 'reach open', 'give stone', 'take fish', 'call fell', 'weather rain', 'washUp crate,vine', 'stones 3', 'strike']);
+  const all: Effect[] = [{ think: 'think.crate' }, { reach: 'open' }, { give: 'stone' }, { take: 'fish' }, { call: 'fell' }, { weather: 'rain' }, { washUp: ['crate', 'vine'] }, { stones: 3 }, { strike: true }, { flag: 'burnt.$' }, { talk: 'hello' }, { tell: 'think.crate' }, { scare: true }, { end: true }];
+  assert.deepEqual(doing(all), ['think think.crate', 'reach open', 'give stone', 'take fish', 'call fell', 'weather rain', 'washUp crate,vine', 'stones 3', 'strike', 'flag burnt.$', 'talk hello', 'tell think.crate', 'scare', 'end']);
 });
 
 test('room stops the list with the bag-full thought, and only when the bag is full', () => {

@@ -4,12 +4,14 @@
 // beach: speared, or grabbed by hand if lucky. A crate smashed gives rope and driftwood; a hut of
 // driftwood keeps the rain and the storm off. Once lightning has burnt a palm, hold a stick to its fire
 // for a torch, and with the torch light driftwood: a campfire. A vine makes an axe, which fells palms;
-// logs, rope and the cloth make a raft, and setting sail ends the game.
+// logs, rope and the cloth make a raft, and setting sail ends the island. On the rocky island the survivor cooks for a
+// smuggler, frees a dog and finds the map to the next one; each island is a page of its own (voyage.ts), on a sea chart.
 import './style.css';
 import { defaultState, lookOf, type State } from '@pixel/engine/character/character.ts';
 import { characterEditor } from '@pixel/engine/character/editor.ts';
 import { characters } from './characters.ts';
 import type { Mood } from '@pixel/engine/character/base.ts';
+import { PALETTE } from '@pixel/engine/core/palette.ts';
 import type { Look } from '@pixel/engine/core/puppet.ts';
 import { FRAMES } from '@pixel/engine/flora/flora.ts';
 import { Actor } from '@pixel/engine/world/actor.ts';
@@ -40,12 +42,18 @@ import { caveScene, tutorialIsland, rockyIsland, savedScene } from './island.ts'
 import { BAG_SLOTS, islandId, loadGame, saveGame, type Game } from './save.ts';
 import { t, type Key } from './i18n.ts';
 import { idle, run } from './effects.ts';
-import { hasRule } from './interactions.ts';
-import { advance, KINDS, next, startProgress, waiting, type Goal, type Kind, type Progress, type QuestIcon } from './quests.ts';
-import { ROCKY, TUTORIAL } from './islands.ts';
+import { hasRule, type Paw } from './interactions.ts';
+import { advance, KINDS, next, startProgress, waiting, type Goal, type Kind, type Progress, type Quest, type QuestIcon } from './quests.ts';
+import { bundleOf, SCENE_OF } from './islands.ts';
+import { DOG_FREE, holdsNow, overnight, spotsNow } from './spots.ts';
+import { PEOPLE } from './people.ts';
+import { animalOf, dogOf } from './dog.ts';
+import { chartView } from './chart.ts';
+import { finishIsland, islandAt, lastPlayed, playing } from './voyage.ts';
+import { item, thingOf } from './rows.ts';
 import { cheatDrawer, statsOverlay } from '@pixel/shared/cheats.ts';
 import { frameDone, part } from '@pixel/shared/stats.ts';
-import { bagWords, FOOD, BUILD_KINDS, HUT_AT, placeHut, recipeFor, takeFrom, type BagItem, type BuildKind } from './crafts.ts';
+import { bagWords, FOOD, BUILD_KINDS, HUT_AT, placeHut, recipeFor, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
 import { AXE, blanketThing, heldOf, HAMMER_HELD, hatThing, hutBuilding, mouthThing, PIECE_KINDS, raftThing } from './things.ts';
 import { dropCoconuts, headSide, lay, layStones, morningGifts, topUpStones, washedUp, washUp, washWood, type Around, type Shore } from './shore.ts';
 import { BLANKET, burning, burnPalm, canSail, fireNear, isTall, onBlanket, sheltered, sleepRefused, stormWakes } from './camp.ts';
@@ -56,15 +64,16 @@ import { BAG_PICTURES, LYING, PICK_NEAR, questPicture } from './pictures.ts';
 import { flight, landed, landing, type Thrown } from './throw.ts';
 import { talkView } from './talk.ts';
 import { optionsOf, withoutQuest } from './options.ts';
-import { actionsOf, SPEAR_REACH, type Pick } from './actions.ts';
+import { actionsOf, SPEAR_REACH, type Pick, type Placed } from './actions.ts';
 import { travelOf } from './travel.ts';
 import type { Play } from './play.ts';
 import { asSeen, nightfall, tintAt, weatherLight } from './sky.ts';
 import { breakOf, Burst, campfireThings, STICK, Strike, stumpThings, TORCH_HELD } from './fire.ts';
 
 /** The debug options in the address (options.ts); a tryout ends when a new game is started from the menu. */
-// Which island's story is played: the rocky island's with `?island=2` (or `?cave`), else the tutorial's.
-const bundle = optionsOf(location.search, 1).island2 ? ROCKY : TUTORIAL;
+// Which island's story is played: the one the address names (`?island=`, or its path, /rocky-island), else the one played last; a scene tried out has the tutorial's.
+const first = optionsOf(location.search, 1);
+const bundle = bundleOf(first.island ?? (first.scene ? 'tutorial' : islandAt(location.pathname)?.id ?? lastPlayed()));
 const opts = optionsOf(location.search, bundle.quests.length);
 /** A new game from the menu is a real one: the first quest, saved, and the tryout's `?quest` gone from the address. */
 function endTryout(): void {
@@ -75,8 +84,9 @@ function endTryout(): void {
 }
 /** The saved scene `?scene=` plays as the island, if there is one by that name. */
 const SCENE_TRY = opts.scene ? savedScene(opts.scene) : null;
-/** Whether this game is the real, saved one: not a tryout, the rocky island or a saved scene. */
-const saves = () => !opts.tryout && !opts.island2 && !SCENE_TRY;
+/** Whether this game is the real, saved one: not a tryout, a look into the cave or a saved scene. */
+const saves = () => !opts.tryout && !opts.cave && !SCENE_TRY;
+if (saves()) playing(bundle.id);
 /** How near the survivor must come to pick something up, in metres. */
 const REACH = 0.7;
 const FADE = { out: 1200, hold: 1000, in: 1200 };
@@ -90,7 +100,7 @@ const CRAB_NIGHT = 5;
 
 // ------------------------------------------------------------------ the world
 
-const rocky = opts.island2 ? rockyIsland() : null;
+const rocky = bundle.id === 'rocky' ? rockyIsland() : null;
 const islandScene = rocky?.scene ?? SCENE_TRY ?? tutorialIsland();
 /** The island; everything of the island's own (its fish, palms, crabs and hut) lives here, wherever the survivor is. */
 const island = new World(islandScene);
@@ -118,11 +128,12 @@ const onIsland = () => world === island && !inCave();
 // The hut and its blanket stand at the island scene's `hut` marker (before the save is read: a hut in it stands there).
 const hutMarker = markerOf(islandScene, 'hut');
 if (hutMarker) placeHut(hutMarker);
-/** Every palm, by the index the save uses; the scene keeps only the ones still standing. */
-const palms = [...islandScene.plants];
+/** Every palm, by the index the save uses; the scene keeps only the ones still standing, and the other plants, which only stand there. */
+const palms = islandScene.plants.filter((q) => q.plant.startsWith('plant-palms-'));
+const greens = islandScene.plants.filter((q) => !palms.includes(q));
 /** The island's fingerprint, kept in the save, so a save of another island (one edited since) is not loaded onto this one. */
 const ISLAND_ID = islandId(islandScene.levels, palms);
-const saved = opts.fresh || !saves() ? null : loadGame(scene.w, palms.length, ISLAND_ID);
+const saved = opts.fresh || !saves() ? null : loadGame(scene.w, palms.length, ISLAND_ID, bundle.id);
 /**
  * What is left to chance in play comes from one seed, in a stream for each part of the game (chance.ts): where the sea
  * leaves things that have no marker, the fish, sharks and crabs, and a grab's luck. A new game's seed is `?seed=`, else
@@ -139,7 +150,7 @@ island.fish = spawnFish(island.floor, FISH_COUNT, fishRandom);
 /** The sharks out in the deep water: never caught, never gone, the reason there is no swimming away. */
 const sharks = spawnSharks(island.floor, SHARK_COUNT, fishRandom);
 /** Shows (and lets block the way) only the palms not cut down. */
-const keepStanding = () => (islandScene.plants = palms.filter((_, k) => !game.felled.includes(k)));
+const keepStanding = () => (islandScene.plants = [...palms.filter((_, k) => !game.felled.includes(k)), ...greens]);
 /** The crabs out today, and how many have come out so far; all gone by the next morning. */
 const crabs: Crab[] = [];
 let crabsOut = 0;
@@ -171,15 +182,21 @@ function around(at: { i: number; j: number }, near?: number, mark?: string): Aro
   return m ? { marker: m } : near ? { at, within: near } : undefined;
 }
 
+/** What a quest leaves the survivor with, for a game that begins after it (`Quest.skip`). */
+const skipped = (g: Game, q: Quest) => run(q.skip ?? [], {
+  ...idle, flag: (f) => void (g.flags.includes(f) || g.flags.push(f)), take: (name) => void takeOne(g.bag, name),
+  give: (it) => void (g.bag.includes(it) || (g.bag.length < BAG_SLOTS ? g.bag.push(it) : lay(g, it, g.at))),
+});
+
 function newGame(who = firstWho(), seed = SEED): Game {
   // Washed ashore along the water's edge, the hat on the sand beyond their head (shore.ts).
   const { at, hat } = washedUp(isle, scene.spawn, dry, !!who.worn.hat);
   const quest: Progress = { ...startProgress(), quest: opts.startQuest };
   const g: Game = {
     day: 1, hunger: 0.5, energy: 1, bag: [], items: [], chests: {}, doors: {}, struck: null, fires: [], lying: [], felled: [],
-    builds: [], at, hat, who, quest, story: bundle.id, weather: kindFor(bundle.quests, opts.startQuest, 1), seed,
+    builds: [], at, hat, who, quest, story: bundle.id, weather: kindFor(bundle.quests, opts.startQuest, 1), seed, flags: [],
   };
-  if (opts.island2) g.bag.push('lantern');
+  if (opts.cave) g.bag.push('lantern');
   // The island starts with two coconuts lying about.
   for (let n = 0; n < 2; n++) dropCoconuts(isle, g);
   washWood(isle, g);
@@ -187,7 +204,8 @@ function newGame(who = firstWho(), seed = SEED): Game {
   // What the quests so far brought (in a tryout, all those before the one it starts at): their start effects, as far as
   // they lie on the island; a strike before then has burnt its palm.
   for (let k = 0; k <= opts.startQuest; k++) {
-    run(bundle.quests[k].start ?? [], { ...idle, washUp: (items, near, mark) => washUp(isle, g, items, around(at, near, mark)), stones: (n, near, mark) => layStones(isle, g, n, around(at, near, mark)), strike: () => { if (k < opts.startQuest) burnPalm(isle, g, at); } });
+    run(bundle.quests[k].start ?? [], { ...idle, washUp: (items, near, mark) => washUp(isle, g, items, around(at, near, mark)), stones: (n, near, mark) => layStones(isle, g, n, around(at, near, mark)), strike: () => { if (k < opts.startQuest) burnPalm(isle, g, at); }, flag: (f) => void g.flags.push(f) });
+    if (k < opts.startQuest) skipped(g, bundle.quests[k]);
   }
   return g;
 }
@@ -384,6 +402,7 @@ let thrown: Thrown[] = [];
 function putDown(n: number, p: { x: number; y: number }): void {
   const item = game.bag[n];
   if (!item || item === 'fire' || paused || sleeping) return;
+  if (!onIsland()) return think('think.notHere');
   // The point on the map under `p`, taken at the survivor's own ground level.
   const s = world.screenOf(actor.i, actor.j);
   const { i: di, j: dj } = mapOffset(p.x - s.x, p.y - s.y);
@@ -420,7 +439,7 @@ function make(recipe: ReturnType<typeof recipeFor> & {}): void {
   reach(`made:${recipe.makes}`);
 }
 
-const { bubble, dialog, think, thinking, tell, telling, forget, follow } = talkView(app, actor, () => paused);
+const { bubble, dialog, think, thinking, tell, talk, goOn, told, telling, forget, follow } = talkView(app, actor, () => paused);
 
 const veil = el('div', 'veil');
 /** The day whose title the veil shows, 0 for none: the title comes up once the screen is black. */
@@ -479,6 +498,7 @@ function startNew(who: State): void {
   setChance(chance, startOf(seed));
   game = newGame(who, seed);
   travel.resetDoors();
+  dog.heel();
   present = true;
   veilDay = 0;
   looks.clear();
@@ -509,6 +529,13 @@ const menu = menuView({
   backToEditor: () => { menuBox.hidden = true; editor!.hidden = false; if (editor!.inert) setPaused(false); },
   newGame: () => { endTryout(); present = false; showMenu(); },
   createCharacter: makeCharacter,
+  chart: () => chart.show(),
+});
+const chart = chartView({
+  here: SCENE_TRY ? null : bundle.id,
+  loses: () => started && present && !ended,
+  stay: () => { if (present && !ended && !editing) play(); },
+  back: () => {},
 });
 const menuBox = menu.el;
 /** Whether the player has played since the page loaded. */
@@ -550,7 +577,7 @@ function showMenu(): void {
   menu.show();
 }
 
-app.append(hudBox, buttons, actions, bag, bubble, dialog, veil, menuBox);
+app.append(hudBox, buttons, actions, bag, bubble, dialog, veil, menuBox, chart.el);
 showBag();
 showQuest();
 
@@ -577,7 +604,7 @@ if (opts.cheats) {
     }),
     {
       words: 'GIVE',
-      more: (['wood', 'stone', 'spear', 'leaf', 'vine', 'axe', 'rope', 'cloth', 'log', 'fire', 'hammer', 'drift', 'lantern', 'key', 'pot', 'flint', 'fishSoup', 'fish', 'crab'] as const).map((it) => cheat(it.toUpperCase(), () => {
+      more: (['wood', 'stone', 'spear', 'leaf', 'vine', 'axe', 'rope', 'cloth', 'log', 'fire', 'hammer', 'drift', 'lantern', 'key', 'pot', 'flint', 'fishSoup', 'fish', 'crab', 'crabStew', 'egg', 'mushroom', 'shovel', 'compass', 'silk', 'map', 'skull'] as const).map((it) => cheat(it.toUpperCase(), () => {
         if (game.bag.length < BAG_SLOTS) game.bag.push(it);
         showBag();
       })),
@@ -588,7 +615,10 @@ if (opts.cheats) {
     ...(cave ? [cheat('CAVE', () => (world === cave.world ? travel.leaveCave() : travel.goInto(cave.world, cave.entry)))] : []),
     // The current quest done, as if its goal had happened as often as it needs.
     cheat('QUEST+', () => {
-      for (let n = 0; n < (questNow().count ?? 1) && !game.quest.done; n++) reach(questNow().goal);
+      const before = questNow();
+      for (let n = 0; n < (questNow().count ?? 1) && !game.quest.done; n++) reach(before.goal);
+      skipped(game, before);
+      showBag();
       think(questThought());
     }),
     // The survivor as bones, and back; looks are kept per mood, so they are dropped.
@@ -652,25 +682,34 @@ function press(p: { x: number; y: number }, start: boolean): void {
       actor.rouse(performance.now());
       return actor.sit(performance.now());
     }
+    const spot = spotAt(p);
+    // The dog waits to be told where to go; else a tap on it asks what it should do.
+    if (sending) {
+      sending = false;
+      return order(spot);
+    }
+    dogAsked = freed() && !dog.busy() && dog.here() && near(p, dog.at(), 9, 6) && !(spot && gap(p, spot.at, upOf(spot.at)) < gap(p, dog.at(), 6));
+    if (dogAsked) return actor.lookAt(dog.at().i - actor.i, dog.at().j - actor.j);
     // Wherever the tap is, the survivor turns to look there first: the screen offset from the feet back onto the map,
     // so only the direction counts.
     const look = mapOffset(p.x - foot.x, p.y - foot.y);
     if (look.i || look.j) actor.lookAt(look.i, look.j);
     // A hole or ladder that leads to another scene: walked up to, and taken; a hole from the top of its ladder.
     const way = world.scene.items.find((o) => o.to && near(p, o, 10, 6));
-    if (way) {
+    if (way && !spot) {
       const down = world.holeLadder(way);
       return goTo(down ? ladderSpots(down).top : nearSide(way), false, { way });
     }
     // A door: walked up to, and through; one locked or hidden, or leading to another scene, is seen to there.
     const door = travel.doorAt(p);
-    if (door) {
+    if (door && !spot) {
       if (door.state === 'open' || (door.state === 'closed' && !door.to)) { const to = travel.behind(door); return walkTo(world.screenOf(to.i, to.j)); }
       return goTo(travel.nearSideOf(door), false, { door });
     }
     // Off the island (in a cave, or a scene a way led to) nothing of the island's is to pick, only a torch off a wall (its
     // picture stands on the wall, a stick and flame some 4 to 22 pixels over the floor) or a chest.
     if (!onIsland()) {
+      if (spot) return toSpot(spot.at);
       const torch = world.scene.decor.find((d) => d.decor === 'torch' && near(p, d, 9, 13));
       if (torch) return goTo(torch, false, { torch });
       // A chest: walked up to, and opened.
@@ -678,7 +717,7 @@ function press(p: { x: number; y: number }, start: boolean): void {
       return chest ? goTo(nearSide(chest), false, { chest }) : walkTo(p);
     }
     // The cave mouth: walked into.
-    if (rocky && near(p, rocky.face, 9, 8)) return goTo(rocky.mouth, false);
+    if (rocky && !spot && near(p, rocky.face, 9, 8)) return goTo(rocky.mouth, false);
     // A crab: grabbed or speared if near enough, else walked up to, stopping just near enough.
     const crab = crabAt(world, crabs, p, 7);
     if (crab) {
@@ -702,6 +741,7 @@ function press(p: { x: number; y: number }, start: boolean): void {
     // blanket: one that washed up beside the blanket lies wholly inside the blanket's reach.
     type Pick = { gap: number; go: () => void };
     const picks: Pick[] = [];
+    if (spot) picks.push({ gap: spot.gap, go: () => toSpot(spot.at) });
     // The burning stump, so a tap on its flames wins over coconuts lying under it but one on a rope beside it does not;
     // it blocks the way like the palm did, so the goal is the near side of it.
     const stump = game.struck === null ? null : palms[game.struck];
@@ -735,31 +775,191 @@ function walkTo(p: { x: number; y: number }): void {
   goTo({ i: tile.i + 0.5, j: tile.j + 0.5 }, far && speedOf(game) === 1);
 }
 
+// ------------------------------------------------------------------ spots and the dog
+
+/** The spots there now in the scene the survivor is in, where they stand (spots.ts); worked out every frame. */
+let spots: Placed[] = [];
+const placedSpots = new Map<string, Placed>();
+/** Works out which spots are here now, and puts those that stand in the way there. */
+function placeSpots(): void {
+  const here = travel.nameOf(world);
+  spots = (SCENE_TRY ? [] : spotsNow(bundle.spots, game, bundle.quests)).filter((s) => (s.scene ?? SCENE_OF[bundle.id]) === here).flatMap((def) => {
+    let s = placedSpots.get(def.id);
+    if (!s) {
+      const m = markerOf(world.scene, def.at);
+      if (!m) return [];
+      placedSpots.set(def.id, (s = { def, i: m.i, j: m.j }));
+    }
+    return [s];
+  });
+  world.obstacles = spots.filter((s) => s.def.r).map((s) => ({ i: s.i, j: s.j, r: s.def.r! }));
+}
+/** How big a spot's picture is, and how far up its middle is, in pixels, for a tap. */
+const sizeOf = (s: Placed) => (s.def.look ? item(s.def.look) : { w: 14, h: s.def.person ? 30 : 14 });
+const upOf = (s: Placed) => sizeOf(s).h / 2;
+/** The spot whose picture is under a ground pixel, the closest first, and how far off its middle the pixel is (1: just in reach). */
+function spotAt(p: { x: number; y: number }): { at: Placed; gap: number } | null {
+  let best: { at: Placed; gap: number } | null = null;
+  for (const s of spots) {
+    // One that does not show is for the dog's nose only.
+    if (!s.def.look && !s.def.person && !s.def.animal) continue;
+    const { w, h } = sizeOf(s), at = world.screenOf(s.i, s.j);
+    const g = Math.hypot((p.x - at.x) / (w / 2 + 3), (p.y - (at.y - h / 2)) / (h / 2 + 3));
+    if (g <= 1 && (!best || g < best.gap)) best = { at: s, gap: g };
+  }
+  return best;
+}
+/** Walks up to a spot, to the side of it nearest the survivor that can be stood on, and acts on it. */
+function toSpot(s: Placed): void {
+  const far = s.def.stand ?? (s.def.r ?? 0) + 0.5;
+  const from = Math.atan2(actor.j - s.j, actor.i - s.i);
+  // Near enough already: no need for a walk.
+  if (Math.hypot(actor.i - s.i, actor.j - s.j) <= far + 0.3) return void (target = null, acts.arrive({ spot: s }));
+  // The near side may be up on a cliff with no way there (the heap of rubble, seen from the cove): then round to one that can be reached.
+  for (const turn of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]) {
+    const a = from + (turn * Math.PI) / 6;
+    const at = { i: s.i + far * Math.cos(a), j: s.j + far * Math.sin(a) };
+    if (!world.canWalk(at, at, passable)) continue;
+    goTo(at, Math.hypot(at.i - actor.i, at.j - actor.j) > 4 && speedOf(game) === 1, { spot: s });
+    if (target) return;
+  }
+}
+/** Spots with a rule for coming near, which run once each time the survivor does: those near now. */
+const nearNow = new Set<string>();
+const COMES_NEAR = 1.6, GOES = 2.4;
+function comeNear(): void {
+  for (const s of spots) {
+    const d = Math.hypot(s.i - actor.i, s.j - actor.j);
+    if (d > GOES) nearNow.delete(s.def.id);
+    else if (d < COMES_NEAR && !nearNow.has(s.def.id) && hasRule('near', hand, bundle.rules, s.def)) {
+      nearNow.add(s.def.id);
+      if (acts.interact('near', s)) return;
+    }
+  }
+}
+/** Where the survivor has been lately, oldest first, half a metre apart: the way they run back when something scares them. */
+let steps: { i: number; j: number }[] = [];
+let stepsIn: World | null = null;
+function remember(): void {
+  if (stepsIn !== world) { steps = []; stepsIn = world; }
+  const last = steps[steps.length - 1];
+  if (!last || Math.hypot(last.i - actor.i, last.j - actor.j) > 0.5) steps.push({ i: actor.i, j: actor.j });
+  if (steps.length > 12) steps.shift();
+}
+function flee(): void {
+  const back = steps[Math.max(0, steps.length - 7)];
+  if (back) goTo(back, true);
+}
+
+/** Whether the dog follows the survivor (else it is still in its cage, or on another island). */
+const freed = () => present && game.flags.includes(DOG_FREE);
+/** The dog's commands show; it waits to be told where to go. */
+let dogAsked = false;
+let sending = false;
+/** How far the dog smells what is buried, in metres. */
+const NOSE = 9;
+const dogButtons = {
+  go: wordButton('dog.go', () => { dogAsked = false; sending = true; think('dog.where'); }),
+  stay: wordButton('dog.stay', () => { dogAsked = false; dog.stay(true); }),
+  come: wordButton('dog.come', () => { dogAsked = false; dog.stay(false); }),
+  sniff: wordButton('dog.sniff', () => sniff()),
+  pet: wordButton('dog.pet', () => {
+    dogAsked = false;
+    actor.emote('use', performance.now());
+    const at = world.screenOf(dog.at().i, dog.at().j);
+    bursts.push(new Burst({ x: at.x, y: at.y - 14 }, at.y, performance.now(), [PALETTE.red.base, PALETTE.pink.base], 8));
+    think('dog.happy');
+  }),
+};
+actions.append(...Object.values(dogButtons));
+const canOrder = () => !paused && !sleeping && !ended;
+/** Sends the dog to the spot tapped, if there is something for it there. */
+function order(spot: ReturnType<typeof spotAt>): void {
+  if (!spot || !hasRule('spot', 'dog', bundle.rules, spot.at.def)) return think('dog.what');
+  send(spot.at, 'dog');
+}
+function send(s: Placed, paw: Paw): void {
+  const from = world;
+  dog.send(s, !!s.def.inside, () => { if (canOrder() && world === from && spots.includes(s)) acts.interact('spot', s, paw); });
+}
+/** The dog goes to the nearest thing it can smell. */
+function sniff(): void {
+  dogAsked = false;
+  if (!canOrder()) return;
+  const d = (s: Placed) => Math.hypot(s.i - dog.at().i, s.j - dog.at().j);
+  const found = spots.filter((s) => d(s) <= NOSE && hasRule('spot', 'sniff', bundle.rules, s.def)).sort((a, b) => d(a) - d(b))[0];
+  if (found) send(found, 'sniff');
+  else think('dog.nothing');
+}
+
+/** The people at spots, each a character of their own standing there. */
+const folk = new Map<string, Actor>();
+function personAt(s: Placed): Actor {
+  const id = s.def.person!;
+  let a = folk.get(s.def.id);
+  if (!a) folk.set(s.def.id, (a = new Actor(lookOf(PEOPLE[id]), s)));
+  return a;
+}
+/** Marks on the ground, which throw no shadow. */
+const FLAT = ['dig-mark', 'dig-hole', 'kitchen-0'];
+const spotPictures = new Map<string, Thing>();
+function spotThings(ms: number): Thing[] {
+  return spots.flatMap((s) => {
+    const { look, person, animal } = s.def;
+    if (person) return [personAt(s).thing(world, ms)];
+    if (animal) return [world.animalSprite(strays.get(s) ?? strays.set(s, { name: animal, animal: animalOf(animal), i: s.i, j: s.j, facing: 0 }).get(s)!, 0, ms)];
+    if (!look) return [];
+    let t = spotPictures.get(s.def.id);
+    if (!t) {
+      // A boat floats: on the water, not on the ground under it.
+      const level = Math.max(standingHeight(world.map, s.i, s.j), onIsland() ? island.water : -Infinity);
+      t = thingOf(look)({ i: s.i, j: s.j, level });
+      spotPictures.set(s.def.id, (t = FLAT.includes(look) ? { ...t, shadow: [] } : t));
+    }
+    return [t];
+  });
+}
+const strays = new Map<Placed, Parameters<World['animalSprite']>[0]>();
+
 /** What the game's other parts read and call (play.ts). */
 const shared: Play = {
   get game() { return game; },
   get world() { return world; },
   get hand() { return hand; },
-  island, actor, hold, showBag, think, reach,
+  island, actor, hold, showBag, think, tell, reach,
   stop: () => { target = null; },
 };
+const dog = dogOf(shared);
 const travel = travelOf(shared, {
-  islandName: rocky ? 'rocky-island' : (opts.scene ?? 'tutorial'), rocky, cave, walkTo,
+  islandName: SCENE_TRY ? opts.scene! : SCENE_OF[bundle.id], rocky, cave, walkTo,
+  finds: (door) => {
+    const d = door.id ? bundle.extra.doors?.[door.id] : undefined;
+    return d ? { found: !!holdsNow(d.when, game, bundle.quests), think: d.think } : null;
+  },
   enter: (to, at) => {
     acts.standOpen(to);
     world = to;
     scene = to.scene;
     Object.assign(actor, { i: at.i, j: at.j });
     target = null;
+    dogAsked = sending = false;
+    nearNow.clear();
+    placeSpots();
     centerOn(actor);
   },
 });
 const acts = actionsOf(shared, {
-  isle, palms, crabs, travel, luck, onIsland, around, keepStanding, rules: bundle.rules,
+  isle, palms, crabs, travel, luck, onIsland, around, keepStanding, rules: bundle.rules, quests: bundle.quests,
   canAct: () => !paused && !sleeping && !ended,
   hatOn: () => { looks.clear(); mood = null; feel(); },
   burst: (b) => void bursts.push(b),
   strikeSoon: () => { strikeNow = true; },
+  talk: (id) => {
+    const d = bundle.dialogues[id];
+    const other = spots.find((s) => s.def.person === d.with);
+    talk(d, other ? personAt(other) : new Actor(lookOf(PEOPLE[d.with]), actor), (effects) => run(effects, acts.doer()));
+  },
+  flee, finish,
 });
 
 /** Where a thing's picture starts on the ground image. */
@@ -825,12 +1025,18 @@ function fleeFire(dt: number): void {
 const END_FADE = 2500;
 function setSail(): void {
   if (!canSail(game, actor, kindNow()) || paused || sleeping || ended) return;
+  reach('sail');
+  finish();
+}
+/** The island's story is over: the end card, and then the menu, from where the chart leads on. */
+function finish(): void {
   target = null;
   forget();
+  if (saves()) finishIsland(bundle.id);
+  const [title, more] = bundle.extra.end ?? ['end', 'end.more'];
   ended = performance.now();
-  veil.replaceChildren(label(caps(t('end')), C.moon, S * 2), ...wrap(t('end.more'), 100).map((line) => label(line, C.paper, S)));
+  veil.replaceChildren(label(caps(t(title)), C.moon, S * 2), ...wrap(t(more), 100).map((line) => label(line, C.paper, S)));
   veilDay = -1;
-  reach('sail');
   setTimeout(() => setPaused(true), END_FADE + 3500);
 }
 
@@ -884,6 +1090,7 @@ function morning(fainted: boolean): void {
     reach('sleep');
   }
   Object.assign(game, wake(game, fainted));
+  game.flags = overnight(game.flags);
   stormWoken = false;
   game.day++;
   time = 0;
@@ -891,6 +1098,7 @@ function morning(fainted: boolean): void {
   // Every night ends on the blanket: one who fainted somewhere crawled back to it in the dark.
   Object.assign(actor, BLANKET);
   game.at = { i: actor.i, j: actor.j };
+  dog.heel();
   // A palm only drops a new coconut once the last one has been eaten.
   morningGifts(isle, game);
   island.fish.push(...spawnFish(island.floor, FISH_COUNT - island.fish.length, fishRandom));
@@ -959,7 +1167,7 @@ function fadeAt(ms: number): number {
   // Morning: lying there, the survivor opens their eyes, and a moment later gets up.
   actor.asleep = false;
   // At the start they wonder first, and get up at the tap that puts the thought away.
-  if (intro) setTimeout(() => (tell('think.howHere'), tell(questThought())), WAKE_MS);
+  if (intro) setTimeout(() => ((bundle.extra.arrives ? undefined : tell('think.howHere')), tell(questThought())), WAKE_MS);
   else setTimeout(() => actor.rouse(performance.now()), WAKE_MS);
   return 0;
 }
@@ -1065,6 +1273,7 @@ function step(ms: number): void {
   // Sleep fades out and back in; setting sail fades out for good.
   const fade = ended ? Math.min(1, (ms - ended) / END_FADE) : fadeAt(ms);
 
+  placeSpots();
   live(dt);
   walk(dt, ms);
   stir(dt, ms);
@@ -1145,6 +1354,9 @@ function walk(dt: number, ms: number): void {
   }
   travel.climbedDown();
   if (present && !sleeping) travel.throughCave();
+  if (!present || paused || sleeping || ended || telling() || travel.warping()) return;
+  remember();
+  comeNear();
 }
 
 /** The island's life: animals fleeing fires, fish and sharks swimming, thrown things landing, crabs coming out on a windy day. */
@@ -1153,6 +1365,13 @@ function stir(dt: number, ms: number): void {
   swim(island.fish, island.floor, dt, fishRandom);
   cruise(sharks, island.floor, paused || sleeping ? 0 : dt, fishRandom);
   land(ms);
+  const still = paused || telling() || !!ended;
+  if (freed()) dog.update(still && !sleeping ? 0 : dt, ms);
+  for (const s of spots) if (s.def.person) {
+    const a = personAt(s);
+    if (Math.hypot(s.i - actor.i, s.j - actor.j) < 3) a.lookAt(actor.i - s.i, actor.j - s.j);
+    a.update(world, paused ? 0 : dt, 0, 0, false, ms);
+  }
   // On a windy day the crabs walk up out of the sea from the morning on, one every so often; only the wind drives them up the beach.
   if (!paused && !sleeping && !telling() && kindNow() === 'windy' && crabsOut < CRAB_NIGHT && fishRandom() < dt / 8) {
     const c = spawnCrab(island, fishRandom);
@@ -1211,7 +1430,8 @@ function sceneThings(ms: number, striking: boolean): { things: Thing[]; me: Thin
   }
   acts.swingLids(ms);
   // The island's own things lie on the island: none of them show in the cave or in another scene a way led to.
-  const scenery = [...plants, ...world.itemThings(), ...world.propThings(windFrame)];
+  const pet = freed() ? dog.thing(ms) : null;
+  const scenery = [...plants, ...world.itemThings(), ...world.propThings(windFrame), ...spotThings(ms), ...(pet ? [pet] : [])];
   const things: Thing[] = inCave() ? [...scenery, ...caveThings(world, actor, ms), ...world.decorThings(ms), ...scene.people.map((p) => propThing(p, ms))]
     : !onIsland() ? [...scenery, ...world.decorThings(ms), ...scene.people.map((p) => propThing(p, ms))] : [
     ...(rocky ? [still(rocky.face, mouthThing)] : []),
@@ -1268,6 +1488,11 @@ function showPage(ms: number, fade: number, weather: Weather): void {
   // Looks disabled while sleep is refused, but still takes a press, which says why not.
   setAttr(sleepButton, 'aria-disabled', String(!!sleepRefused(game, actor, weather)));
   for (const k of BUILD_KINDS) setHidden(buildButtons[k], away || !acts.buildable(k));
+  setHidden(dogButtons.go, !dogAsked);
+  setHidden(dogButtons.stay, !dogAsked || dog.staying());
+  setHidden(dogButtons.come, !dogAsked || !dog.staying());
+  setHidden(dogButtons.sniff, !dogAsked);
+  setHidden(dogButtons.pet, !dogAsked);
   setHidden(sailButton, away || !canSail(game, actor, kindNow()));
   setStyle(veil, 'opacity', String(fade));
   // A new day's title; thunder waking the survivor in the same night gets none.
@@ -1309,6 +1534,8 @@ if (import.meta.env.DEV) {
       builds: game.builds.map((b) => ({ kind: b.kind, stage: b.stage, ...at(b) })),
       fish: island.fish.map(at), crabs: crabs.map(at), beach: beach.map(at),
       blanket: at(BLANKET), hut: at(HUT_AT), canBuild: { hut: !!acts.buildable('hut'), raft: !!acts.buildable('raft') }, canSail: canSail(game, actor, kindNow()),
+      scene: travel.nameOf(world), flags: [...game.flags], spots: spots.map((s) => ({ id: s.def.id, who: s.def.who ?? s.def.id, up: upOf(s), stand: s.def.stand ?? (s.def.r ?? 0) + 0.5, ...at(s) })),
+      dog: freed() ? { ...at(dog.at()), busy: dog.busy(), here: dog.here() } : null, told: told(),
     }),
     /** A tap on the map spot `i`, `j`, `up` pixels over its foot: the game's own `press`. */
     tap: (i: number, j: number, up = 0) => { const s = world.screenOf(i, j); press({ x: s.x, y: s.y - up }, true); },
@@ -1333,6 +1560,14 @@ if (import.meta.env.DEV) {
     free: (i: number, j: number, to: { i: number; j: number }) => dry({ i, j }) && world.canWalk({ i, j }, { i, j }) && findPath(world, { i, j }, nearSide(to), passable).length > 0,
     /** Draws frames, or not: the rules run the same, and far faster, with no drawing. */
     draw: (on: boolean) => { drawing = on; },
+    /** Goes on in the story box as a tap does, picking reply `n` if there are replies. */
+    goOn: (n?: number) => goOn(n),
+    /** Sends the dog to the spot called `id`, as its Go button and a tap there do. */
+    fetch: (id: string) => { const s = spots.find((x) => x.def.id === id); order(s ? { at: s, gap: 0 } : null); },
+    sniff: () => sniff(),
+    /** Where the scene's marker, or way or door called `name`, is. */
+    marker: (name: string) => { const m = markerOf(world.scene, name) ?? world.scene.items.find((o) => o.id === name); return m ? at(m) : null; },
+    door: (id: string) => { const d = world.scene.doors?.find((x) => x.id === id); if (d) travel.atDoor(d); return d ? { state: d.state, at: travel.nearSideOf(d) } : null; },
     /** Puts away the thoughts in the story box. */
     dismiss: () => forget(),
     /** Hunger and energy full, as the FULL cheat. */

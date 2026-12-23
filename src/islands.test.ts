@@ -1,7 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import loca from './content/loca.json' with { type: 'json' };
-import { readFileSync } from 'node:fs';
+import sheet from './content/images/items.json' with { type: 'json' };
+import people from './content/people.json' with { type: 'json' };
+import { existsSync, readFileSync } from 'node:fs';
+import { checkDialogue } from './dialogue.ts';
+import { checkSpots } from './spots.ts';
 import { bundle, BUNDLES, bundleOf, TUTORIAL, isStory, questsOf, ROCKY, SCENE_OF } from './islands.ts';
 import { checkRules, RULES, type Rule } from './interactions.ts';
 import { checkContent, knownGoals, reportedGoals } from './quests.ts';
@@ -11,15 +15,54 @@ import { DRIFT_LYING, STONES_OUT, WOOD_LYING } from './shore.ts';
 /** Every text a bundle's content may name: the game's, and its own. */
 const textsOf = (b: (typeof BUNDLES)[number]) => ({ ...loca, ...b.loca });
 const ALL_QUESTS = BUNDLES.flatMap((b) => b.quests);
-/** The names of the markers of the scene a story is played on, as the scene editor saved it. */
-const markersOf = (id: string): string[] => (JSON.parse(readFileSync(new URL(`./content/scenes/${SCENE_OF[id]}.json`, import.meta.url), 'utf8')).scene.markers ?? []).map((m: { name: string }) => m.name);
+/** The names of the markers of a scene, as the scene editor saved it; null for one there is not. */
+const sceneMarkers = (scene: string): string[] | null => {
+  const file = new URL(`./content/scenes/${scene}.json`, import.meta.url);
+  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')).scene.markers ?? []).map((m: { name: string }) => m.name) : null;
+};
+const markersOf = (id: string): string[] => sceneMarkers(SCENE_OF[id])!;
+const looks = { images: Object.keys(sheet.meta.images), people: Object.keys(people), animals: ['dog'] };
+/** What an island's rules may name. */
+const named = (b: (typeof BUNDLES)[number]) => ({ spots: b.spots.flatMap((s) => [s.id, ...(s.who ? [s.who] : [])]), dialogues: Object.keys(b.dialogues), quests: b.quests.map((q) => q.id) });
 
 test('every island\'s quests are valid, and every goal they wait for is reported by the game or by a rule that island has', () => {
-  for (const b of BUNDLES) assert.deepEqual(checkContent(b.quests, textsOf(b), ['crate', ...LOOSE], reportedGoals(b.rules), markersOf(b.id)), [], b.id);
+  for (const b of BUNDLES) assert.deepEqual(checkContent(b.quests, textsOf(b), ['crate', ...LOOSE], reportedGoals(b.rules, b.dialogues), markersOf(b.id)), [], b.id);
 });
 
 test('every island\'s rules are valid', () => {
-  for (const b of BUNDLES) assert.deepEqual(checkRules(b.rules, textsOf(b), knownGoals(ALL_QUESTS)), [], b.id);
+  for (const b of BUNDLES) assert.deepEqual(checkRules(b.rules, textsOf(b), knownGoals(ALL_QUESTS), named(b)), [], b.id);
+});
+
+test('every island\'s spots stand at markers there are, and look like something there is', () => {
+  for (const b of BUNDLES) assert.deepEqual(checkSpots(b.spots, SCENE_OF[b.id], sceneMarkers, b.quests.map((q) => q.id), looks), [], b.id);
+});
+
+test('every island\'s dialogues are well formed, with effects checked like any other, and each is opened by a rule', () => {
+  for (const b of BUNDLES) {
+    const known = { loca: textsOf(b), goals: knownGoals(ALL_QUESTS), items: [] };
+    for (const [id, d] of Object.entries(b.dialogues)) assert.deepEqual(checkDialogue(id, d, known, looks.people), []);
+    const opened = new Set(b.rules.flatMap((r) => r.do.flatMap((e) => ('talk' in e ? [e.talk] : []))));
+    assert.deepEqual(Object.keys(b.dialogues).filter((id) => !opened.has(id)), []);
+  }
+});
+
+test('nothing written for an island is left over: every text is named, every spot has a rule, every flag asked for is set', () => {
+  for (const b of BUNDLES) {
+    const used = JSON.stringify([b.quests, b.rules, b.dialogues, b.extra]);
+    assert.deepEqual(Object.keys(b.loca).filter((id) => !used.includes(`"${id}"`)), [], b.id);
+    const whos = new Set(b.rules.map((r) => r.who));
+    assert.deepEqual(b.spots.filter((s) => !whos.has(s.id) && !whos.has(s.who)).map((s) => s.id), [], b.id);
+    const set = b.rules.flatMap((r) => r.do.flatMap((e) => ('flag' in e ? [e.flag] : [])));
+    const asked = [...b.rules, ...b.spots].flatMap((x) => [x.when, x.unless].flat()).flatMap((c) => (c?.startsWith('flag:') ? [c.slice(5)] : []));
+    assert.deepEqual(asked.filter((f) => !set.some((s) => s === f || (s.endsWith('.$') && f.startsWith(s.slice(0, -1))))), [], b.id);
+  }
+});
+
+test('every quest that begins later in the story brings only what the story can have given by then', () => {
+  for (const b of BUNDLES) {
+    const set = new Set(b.rules.flatMap((r) => r.do.flatMap((e) => ('flag' in e ? [e.flag.replace(/\$$/, '')] : []))));
+    for (const e of b.quests.flatMap((q) => q.skip ?? [])) if ('flag' in e) assert.ok([...set].some((f) => (f.endsWith('.') ? e.flag.startsWith(f) : e.flag === f)), e.flag);
+  }
 });
 
 test('islands have different ids, and what one island\'s texts name is not another\'s or the game\'s', () => {
@@ -46,11 +89,9 @@ test("a story id names its bundle, and one nobody knows is the tutorial's, as in
   assert.equal(questsOf({ story: 'nowhere' }), TUTORIAL.quests);
 });
 
-test("the rocky island begins with the pot washing up, then the first meal, and its quests are not the tutorial's", () => {
-  assert.deepEqual(ROCKY.quests.map((q) => q.id), ['wreck', 'meal']);
+test("the rocky island begins with the pot washing up and ends sailing off, and its quests are not the tutorial's", () => {
   assert.equal(ROCKY.quests[0].goal, 'got:pot');
-  assert.equal(ROCKY.quests[1].goal, 'made:fishSoup');
-  assert.equal(ROCKY.quests[1].now, true);
+  assert.equal(ROCKY.quests.at(-1)!.goal, 'sailed');
   assert.ok(!TUTORIAL.quests.some((q) => ROCKY.quests.some((r) => r.id === q.id)));
 });
 

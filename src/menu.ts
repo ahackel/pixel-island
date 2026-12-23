@@ -19,6 +19,8 @@ export interface MenuHooks {
   newGame(): void;
   /** Make the first survivor in the character editor. */
   createCharacter(): void;
+  /** The sea chart, to go to another island. */
+  chart(): void;
 }
 
 export function menuView(h: MenuHooks): { el: HTMLElement; show(): void } {
@@ -54,6 +56,7 @@ export function menuView(h: MenuHooks): { el: HTMLElement; show(): void } {
           ...(present && !ended ? [wordButton('continue', h.play)] : []),
           present ? wordButton('newGame', h.newGame) : wordButton('createCharacter', h.createCharacter),
         ]),
+      wordButton('map.open', h.chart),
       wordButton('settings', showSettings),
     );
   }

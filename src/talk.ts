@@ -1,10 +1,13 @@
 // What the survivor says. A passing thought ("Got one!") is a bubble over their head that goes when read or at a tap.
 // A story thought (the morning's, the day plan's, waking to thunder) is a box at the bottom with their face: the island
-// dims and stands still until a tap, and thoughts that come meanwhile wait their turn.
+// dims and stands still until a tap, and thoughts that come meanwhile wait their turn. Talk with someone (dialogue.ts)
+// is told in the same box, with the speaker's face, and with the replies to pick under it.
 import type { Actor } from '@pixel/engine/world/actor.ts';
 import { SHADOW } from '@pixel/engine/core/palette.ts';
-import { C, caps, dialog as storyDialog, S } from '@pixel/shared/game-ui.ts';
+import { C, caps, dialog as storyDialog, pixelButton, S } from '@pixel/shared/game-ui.ts';
 import { speechBubble } from '@pixel/shared/pixel-ui.ts';
+import type { Dialogue, Reply } from './dialogue.ts';
+import type { Effect } from './effects.ts';
 import { t } from './i18n.ts';
 
 /** How long a thought takes to read: a moment, and more for each letter. */
@@ -25,6 +28,12 @@ export interface Talk {
   thinking(): boolean;
   /** A story thought, by its text id, after any still waiting. */
   tell(key: string): void;
+  /** Talk with `other`, after any story thought still waiting; `act` does what its nodes do. */
+  talk(d: Dialogue, other: Actor, act: (effects: readonly Effect[]) => void): void;
+  /** Goes on in the box, picking reply `n` where there are replies. */
+  goOn(n?: number): void;
+  /** What the box says, by its text id, and how many replies it offers; null when it is away. */
+  told(): { key: string; replies: number } | null;
   /** Whether a story thought is up, which holds the game still. */
   telling(): boolean;
   /** Puts away the story thought shown and those waiting, and the passing one: the night (or the end) begins. */
@@ -67,34 +76,63 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
   }, { capture: true });
 
   const dialog = Object.assign(document.createElement('div'), { className: 'dialog', hidden: true });
-  const told: string[] = [];
+  /** One thing told: who says it, what may be replied, and what comes of it: more of the same talk, or null. */
+  interface Told { key: string; by: Actor; replies?: Reply[]; next?: (go?: string) => Told | null }
+  const waiting: Told[] = [];
+  let now: Told | null = null;
   let toldShown = 0;
-  const telling = () => !dialog.hidden;
-  function tell(key: string): void {
-    told.push(key);
-    if (!telling()) showTold();
+  const telling = () => !!now;
+  const add = (x: Told): void => {
+    waiting.push(x);
+    if (!now) show(waiting.shift()!);
+  };
+  const tell = (key: string): void => add({ key, by: who });
+  function talk(d: Dialogue, other: Actor, act: (effects: readonly Effect[]) => void): void {
+    const at = (id: string): Told => {
+      const n = d.nodes[id];
+      return {
+        key: n.say, by: n.me ? who : other, replies: n.replies,
+        next: (go) => {
+          if (n.do) act(n.do);
+          const to = go ?? n.go;
+          return to ? at(to) : null;
+        },
+      };
+    };
+    add(at(d.start));
   }
-  function showTold(): void {
-    const key = told.shift();
-    if (!key) return void (dialog.hidden = true);
+  function show(x: Told | null): void {
+    now = x;
+    dialog.hidden = !x;
+    if (!x) return;
     unthink();
-    dialog.replaceChildren(storyBox(caps(t(key))));
-    dialog.setAttribute('aria-label', t(key));
-    dialog.hidden = false;
+    const words = t(x.key);
+    if (x.by !== who) x.by.talkUntil = performance.now() + Math.min(readMs(words), 4000);
+    const replies = Object.assign(document.createElement('div'), { className: 'replies' });
+    replies.append(...(x.replies ?? []).map((r, n) => pixelButton(t(r.text), { words: t(r.text) }, () => goOn(n))));
+    dialog.replaceChildren(storyBox(caps(words), x.by), ...(x.replies ? [replies] : []));
+    dialog.setAttribute('aria-label', words);
     toldShown = performance.now();
+  }
+  function goOn(n?: number): void {
+    const was = now;
+    if (!was || (was.replies && n === undefined)) return;
+    const next = was.next?.(was.replies?.[n!]?.go) ?? null;
+    // What the talk did may have put everything away (the end).
+    if (now === was) show(next ?? waiting.shift() ?? null);
   }
   dialog.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
-    if (performance.now() - toldShown > TAP_AFTER) showTold();
+    if (performance.now() - toldShown > TAP_AFTER) goOn();
   });
   function forget(): void {
-    told.length = 0;
-    dialog.hidden = true;
+    waiting.length = 0;
+    show(null);
     unthink();
   }
 
-  function drawFace(ctx: CanvasRenderingContext2D, x: number, y: number): void {
-    const me = who.portrait();
+  const drawFace = (by: Actor) => (ctx: CanvasRenderingContext2D, x: number, y: number): void => {
+    const me = by.portrait();
     const ink = (px: number, py: number) => { const c = me.picture.get(px, py); return c && c !== SHADOW ? c : null; };
     // From the top of the hat or hair down, centred on what is drawn in those rows.
     let top = 0;
@@ -107,9 +145,9 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
       ctx.fillStyle = c;
       ctx.fillRect(x + fx, y + fy, 1, 1);
     }
-  }
+  };
   /** The box: the face in a frame on the left, the words beside it; as wide as the screen allows. */
-  const storyBox = (words: string) => storyDialog(words, drawFace, Math.min(200, Math.floor((window.innerWidth - 24) / S)), FACE);
+  const storyBox = (words: string, by: Actor) => storyDialog(words, drawFace(by), Math.min(200, Math.floor((window.innerWidth - 24) / S)), FACE);
 
   function follow(ms: number, x: number, y: number): void {
     if (!bubble.hidden && ms > bubbleUntil) unthink();
@@ -119,5 +157,5 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
     if (transform !== placed) bubble.style.transform = placed = transform;
   }
 
-  return { bubble, dialog, think, unthink, thinking: () => !bubble.hidden, tell, telling, forget, follow };
+  return { bubble, dialog, think, unthink, thinking: () => !bubble.hidden, tell, talk, goOn, told: () => (now ? { key: now.key, replies: now.replies?.length ?? 0 } : null), telling, forget, follow };
 }

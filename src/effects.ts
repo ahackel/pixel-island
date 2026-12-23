@@ -28,6 +28,12 @@ export type Handler = (typeof HANDLERS)[number];
  *   editor), the first on it and the rest close round it, the same every game.
  * - `stones`: stones laid on the beach, a number or `{ n, near }` or `{ n, at }` likewise; from then on there is always one to find.
  * - `strike`: lightning waits to strike a palm.
+ * - `flag`: something that is so from now on, by name (`Game.flags`), which conditions ask for (`flag:<name>`). One starting
+ *   `day.` is forgotten in the morning (a nest emptied). `$` in it is the marker the spot acted on stands at.
+ * - `talk`: a dialogue (dialogue.ts), by its id.
+ * - `tell`: a story thought, in the box (a text id).
+ * - `scare`: the survivor starts, lets go of what is in hand and runs a few steps off.
+ * - `end`: the island's story is over: the end card, and the menu.
  */
 export type Effect =
   | { think: string }
@@ -39,7 +45,12 @@ export type Effect =
   | { weather: Kind }
   | { washUp: string[] | { items: string[]; near?: number; at?: string } }
   | { stones: number | { n: number; near?: number; at?: string } }
-  | { strike: true };
+  | { strike: true }
+  | { flag: string }
+  | { talk: string }
+  | { tell: string }
+  | { scare: true }
+  | { end: true };
 
 /** What an effect does to the game. */
 export interface Doer {
@@ -55,11 +66,17 @@ export interface Doer {
   washUp(items: readonly string[], near?: number, at?: string): void;
   stones(n: number, near?: number, at?: string): void;
   strike(): void;
+  flag(name: string): void;
+  talk(id: string): void;
+  tell(id: string): void;
+  scare(): void;
+  end(): void;
 }
 
 /** A doer that does nothing: spread it and fill in what matters (`{ ...idle, stones }`). */
 export const idle: Doer = {
   think() {}, reach() {}, give() {}, take() {}, full: () => false, call() {}, weather() {}, washUp() {}, stones() {}, strike() {},
+  flag() {}, talk() {}, tell() {}, scare() {}, end() {},
 };
 
 /** Does effects in order. A `room` effect with a full bag says so and stops there. */
@@ -74,9 +91,19 @@ export function run(effects: readonly Effect[], d: Doer): void {
     else if ('washUp' in e) (Array.isArray(e.washUp) ? d.washUp(e.washUp) : d.washUp(e.washUp.items, e.washUp.near, e.washUp.at));
     else if ('stones' in e) (typeof e.stones === 'number' ? d.stones(e.stones) : d.stones(e.stones.n, e.stones.near, e.stones.at));
     else if ('strike' in e) d.strike();
+    else if ('flag' in e) d.flag(e.flag);
+    else if ('talk' in e) d.talk(e.talk);
+    else if ('tell' in e) d.tell(e.tell);
+    else if ('scare' in e) d.scare();
+    else if ('end' in e) d.end();
     else if (d.full()) return d.think('think.full');
   }
 }
+
+/** A flag's name, `$` standing for the marker of the spot acted on. */
+export const FLAG = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9$]+)*$/;
+/** Flags starting so are forgotten in the morning. */
+export const DAILY = 'day.';
 
 /** The goals a list of effects reaches. */
 export const goalsOf = (effects: readonly Effect[]): string[] => effects.flatMap((e) => ('reach' in e ? [e.reach] : []));
@@ -84,10 +111,10 @@ export const goalsOf = (effects: readonly Effect[]): string[] => effects.flatMap
 /** Where a list stands, which says what it may use: a hand on a thing (`rule`), or a quest as it starts (`start`). */
 export type Where = 'rule' | 'start';
 export const ALLOWED: Record<Where, readonly string[]> = {
-  rule: ['think', 'reach', 'give', 'take', 'call', 'room'],
-  start: ['think', 'give', 'take', 'call', 'weather', 'washUp', 'stones', 'strike'],
+  rule: ['think', 'reach', 'give', 'take', 'call', 'room', 'flag', 'talk', 'tell', 'scare', 'end'],
+  start: ['think', 'give', 'take', 'call', 'weather', 'washUp', 'stones', 'strike', 'flag'],
 };
-const ALL = ['think', 'reach', 'give', 'take', 'call', 'room', 'weather', 'washUp', 'stones', 'strike'];
+const ALL = ['think', 'reach', 'give', 'take', 'call', 'room', 'weather', 'washUp', 'stones', 'strike', 'flag', 'talk', 'tell', 'scare', 'end'];
 const NAMES: Record<Where, string> = { rule: 'an interaction', start: "a quest's start" };
 
 /** The farthest `near` may say, in metres. */
@@ -98,9 +125,9 @@ const nearOk = (v: any): boolean =>
 
 /**
  * What a list's effects may name: the texts, the goals that exist, the items the sea may wash up, and the markers of the
- * island's scene (`at`); without `markers` an `at` is only checked to be a name.
+ * island's scene (`at`); without `markers` an `at` is only checked to be a name. `dialogues`: those the island has (none if left out).
  */
-export interface Known { loca: object; goals: readonly string[]; items: readonly string[]; markers?: readonly string[] }
+export interface Known { loca: object; goals: readonly string[]; items: readonly string[]; markers?: readonly string[]; dialogues?: readonly string[] }
 /** Why an `at` cannot be used, or null. */
 const atWrong = (v: any, known: Known): string | null => {
   if (!v || typeof v !== 'object' || v.at === undefined) return null;
@@ -120,7 +147,7 @@ export function checkEffects(effects: unknown, where: Where, label: string, know
     const v = e[key];
     if (!ALL.includes(key)) return void out.push(`${x}: unknown effect "${key}"`);
     if (!ALLOWED[where].includes(key)) return void out.push(`${x}: "${key}" is not for ${NAMES[where]}`);
-    if (key === 'think' && !(typeof v === 'string' && LOCA_ID.test(v) && v in known.loca)) out.push(`${x}: unknown text "${v}"`);
+    if ((key === 'think' || key === 'tell') && !(typeof v === 'string' && LOCA_ID.test(v) && v in known.loca)) out.push(`${x}: unknown text "${v}"`);
     else if (key === 'reach' && !known.goals.includes(v)) out.push(`${x}: unknown goal "${v}"`);
     else if (key === 'give' && !BAG_ITEMS.includes(v)) out.push(`${x}: unknown item "${v}"`);
     else if (key === 'take' && !isThing(v)) out.push(`${x}: unknown thing "${v}"`);
@@ -140,7 +167,9 @@ export function checkEffects(effects: unknown, where: Where, label: string, know
       const at = typeof v === 'object' ? atWrong(v, known) : null;
       if (at) out.push(`${x}: ${at}`);
     }
-    else if (key === 'strike' && v !== true) out.push(`${x}: strike is written as true`);
+    else if (['strike', 'scare', 'end'].includes(key) && v !== true) out.push(`${x}: ${key} is written as true`);
+    else if (key === 'flag' && !(typeof v === 'string' && FLAG.test(v))) out.push(`${x}: "${v}" is not a flag's name`);
+    else if (key === 'talk' && !known.dialogues?.includes(v)) out.push(`${x}: unknown dialogue "${v}"`);
   });
   return out;
 }

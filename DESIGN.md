@@ -47,7 +47,9 @@ Ambient and sparse: mostly waves, wind and birds, with a gentle melody now and t
 ## Scope
 
 - **Demo:** one small island, the first week (done; see **First week**).
-- **Next:** more and bigger islands, and new features (to be decided). Ideas so far:
+- **Island 2:** the rocky island, playable from start to finish as a prototype (see **Island 2: the prototype**).
+- **Sea chart:** opened from the menu, it shows every island and sails to any of them; all are open from the start.
+- **Next:** more islands, and new features (to be decided). Ideas so far:
   - **Caves:**
     - They are pitch dark, so a torch or lamp is needed; this builds on the fire and light systems.
     - They hold resources not found above ground (ore, crystals, clay) for new crafting.
@@ -244,7 +246,7 @@ The raft from the first island lands here and breaks apart on the rocks, so the 
   - **Dog puzzles:** the dog squeezes through a gap to fetch a key or pull a lever.
   - **The smuggler's traps:** the hidden door, locked gates and the web corridor in front of the stash (see **The smuggler**).
 
-**Draft quest chain** (one way it could go; open to change):
+**Draft quest chain** (one way it could go; what the game has now is in **Island 2: the prototype**):
 
 | # | Quest | Teaches |
 |---|-------|---------|
@@ -260,11 +262,37 @@ The raft from the first island lands here and breaks apart on the rocks, so the 
 | 10 | Get through the smuggler's traps to the deepest cave and open the chest | cave puzzles |
 | 11 | Take the map up to the lookout and see the next island on the horizon, then sail off on his boat and fade to the end card | the next island |
 
-Open for this island: nothing right now.
+### Island 2: the prototype
+
+The whole story can be played, in 17 quests (`src/content/islands/rocky/`), with rough scenes and placeholder pictures:
+
+| Quests | What happens |
+|---|---|
+| wreck, meal | the pot from the wreck; a fire struck with flint, a fish soup |
+| smuggler, soup | the smell brings the smuggler out; his bowl of soup pays the lantern |
+| shelter, kitchen | the hut, then a kitchen beside it in four steps: stones, wood, fire, pot |
+| spiders | the way to the cove opens; the three webs in his camp burnt, for spider silk and gossip |
+| crab stew | a net of a stick and silk, set overnight, holds a crab; cooked with a coconut |
+| cave, dog | the web before the cave burnt; the dog's cage broken open, the dog fed |
+| compass, treasure | the dog fetches the compass out of a gap, for the shovel; it smells out what is buried, two of three finds dug up |
+| omelette, mushroom stew | the heap of rubble dug away opens the cliffs with their nests; mushrooms from the cave |
+| stash | the hidden door, the big spider, the key fetched by the dog, the web, the locked store with the map |
+| lookout, sail | the map at the cairn on the cliff top; off with the smuggler |
+
+**Simpler than designed, for now:**
+- The camp is the hut plan of the first island and a kitchen in fixed stages: no free building on the grid.
+- A dish is one or two things put on the kitchen, each with a rule of its own; nothing is found by experimenting.
+- Digging works only where the dog has found something: no blind digging, no junk.
+- Seabirds do not steal food (there are only their nests), and there are no bats.
+- The dog fetches, sniffs, stays and is petted; it pulls no levers, and fears and chases nothing.
+- The net trap has one place and holds only a crab.
+- The end is the end card: the next island is told of, not seen.
+
+Open for this island: how much of the above is worth building, and the look of the scenes (all three can be changed in the scene editor; the story hangs on their markers).
 
 ### Island 2: what it needs
 
-Based on what pixel-engine and this repo have today. Engine work is anything another game could use; the rest stays here.
+Written before the prototype, which covers most of it in a simple form. Based on what pixel-engine and this repo have today. Engine work is anything another game could use; the rest stays here.
 
 **Already there to build on:**
 - **Heights and cliffs:** the terrain height map, with slopes, cliffs and walking blocked across cliffs (`engine/world/terrain.ts`, `path.ts`).
@@ -349,25 +377,7 @@ Based on what pixel-engine and this repo have today. Engine work is anything ano
 
 ### Can the story be finished?
 
-`src/story.ts` answers it from the data alone, for every island, in `npm test`: it walks the quests in order and, at each, works out what can be had by then and whether the quest's goal can be reached with it. Moving a quest, dropping a wash-up or changing a weather in the content shows up as "quest 6 "hut": the goal "hut" cannot be reached: nothing gives hammer". What it does not know: how many (four logs, four leaves), what is used up, and anything `main.ts` does that its small model leaves out (`HANDLER_YIELDS`, what each goal the code reports takes). `npm run playthrough` is the check for those: it plays the first island's tutorial in a real browser, from the first coconut to the raft sailing off (see the README).
-
-### Island 2 as data (a spike)
-
-The first three quests of the draft chain, written as the content they should be in `src/content/drafts/island2/` (quests, interaction rules, one dialogue, texts in English and German), and checked with the game's own checks by `src/island2-draft.test.ts`. The test lists exactly what the game cannot do yet; when the vocabulary grows to cover a line, the test fails until the line is removed, and when the list is empty the draft moves out of `drafts/` into the game.
-
-What the draft showed is missing, most useful first:
-
-| Gap | What the draft needed | The way to close it |
-|---|---|---|
-| **Items are code** | a pot, flint, fish soup | **Done.** `content/items.json` (loose, fish group, food values) and `content/recipes.json`, checked by the tests; `BagItem` is the file's keys, so a missing picture is a type error. The pot, flint and fish soup exist (pictures in `things.ts`, texts in `loca.json`, the cheats' GIVE row). A quest's corner picture is any item's picture or one of three extras, so the closed icon list is gone |
-| **Events keyed by item** | a quest "get the pot", "cook fish soup" | **Done.** The game reports `got:<item>` (into the bag), `ate:<item>` and `made:<item>` (a recipe); a rule may `reach` `made:` of anything, as cooking does. The checks know these goals |
-| **Things to act on** | a lit campfire (cooking), a person | **Campfire done:** the `campfire` target, which a tap walks up to only if a rule fits what is in hand (so a campfire is still just a walk for any other hand). `person` with a `who` is still to do, with the smuggler scene |
-| **Conditions with a value** | "the bag holds a fish" | **Done:** `has:<item or group>` (`has:fish` is any fish) beside `tall`, `byHut`, `wantsFire` |
-| **Effects** | using up what is in the hand, a person turning up, talking | `take` is **done** (an item or a group out of the bag). `show` (a person placed hidden in the scene appears) and `talk` (starts a dialogue) wait for the smuggler scene |
-| **Dialogue** | the smuggler's first words | a graph of nodes in `dialogues.json`: each says one text, then offers 2–3 replies, goes on, or ends, and a node's `do` is the same effects. `src/island2-draft.test.ts` already checks one (texts exist, every reply goes somewhere, every node is reachable). The UI is `talk.ts`'s story box with reply buttons. Ink only if the branching outgrows this |
-| **Island scoping** | Island 2's own quest chain and rules | **Done.** Each island is a bundle (`src/islands.ts`, content in `content/islands/<island>/`): its quests, its own rules (before the shared ones, so it can override) and its texts. A game says which story it is on (`Game.story`, kept in the save, `tutorial` for older saves, among them those from when it was called `first`), and the quests, weather, camp and stone rules all read the bundle. Wash-ups and stones that a quest brings may say `at` (a marker of the island's scene) or `near` (metres from the survivor); both islands now lay all of them at markers, and the morning's sticks, driftwood, coconuts and kept stones go at markers named for them (`wood1`, …), so the rocky island's things lie in view and in reach instead of anywhere on a beach five times as long. `?island=2` plays the rocky island's chain. The hut and its blanket stand at the scene's `hut` marker (`placeHut`; `byHut` reads it too) |
-
-Suggested order: items as data and the item events, `campfire`, `has:` and `take` (all done: the pot cooks fish soup at a lit campfire in the real game, rules in `interactions.json`), island bundles (done: the rocky island's first two quests are in the game), and the dialogue UI last, once the smuggler scene is there to try it in.
+`src/story.ts` answers it from the data alone, for every island, in `npm test`: it walks the quests in order and, at each, works out what can be had by then and whether the quest's goal can be reached with it. Moving a quest, dropping a wash-up or changing a weather in the content shows up as "quest 6 "hut": the goal "hut" cannot be reached: nothing gives hammer". What it does not know: how many (four logs, four leaves), what is used up, and anything `main.ts` does that its small model leaves out (`HANDLER_YIELDS`, what each goal the code reports takes). `npm run playthrough` is the check for those: it plays the first island's tutorial in a real browser, from the first coconut to the raft sailing off, and `npm run playthrough:rocky` does the same for the rocky island (see the README).
 
 ## Survivor
 

@@ -1,14 +1,15 @@
-// Plays the tutorial with many random seeds at once (scripts/playthrough.mjs, SEED=<n>), to find bugs that the fixed
+// Plays an island with many random seeds at once (scripts/playthrough.mjs or playthrough-rocky.mjs, SEED=<n>), to find bugs that the fixed
 // seed of `npm run playthrough` never meets, and lists the seeds that failed with the first line of why. Each failing
 // seed plays the same again: `SEED=<n> npm run playthrough`.
 //
 //   npm run playthrough:hunt                 16 seeds, 8 at a time
 //   RUNS=40 JOBS=6 npm run playthrough:hunt
+//   ISLAND=rocky npm run playthrough:hunt    the rocky island instead of the tutorial
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-const script = path.join(path.dirname(fileURLToPath(import.meta.url)), 'playthrough.mjs');
+const script = path.join(path.dirname(fileURLToPath(import.meta.url)), process.env.ISLAND === 'rocky' ? 'playthrough-rocky.mjs' : 'playthrough.mjs');
 const RUNS = Number(process.env.RUNS) || 16;
 const JOBS = Number(process.env.JOBS) || 8;
 const seeds = Array.from({ length: RUNS }, () => Math.floor(Math.random() * 1e9));

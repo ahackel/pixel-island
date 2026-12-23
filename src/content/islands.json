@@ -1,0 +1,4 @@
+[
+ { "id": "tutorial", "slug": "tutorial", "name": "island.tutorial" },
+ { "id": "rocky", "slug": "rocky-island", "name": "island.rocky" }
+]

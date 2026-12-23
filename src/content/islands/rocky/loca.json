@@ -4,7 +4,463 @@
   "de": "Das Floß ist an den Felsen zerbrochen… In der Bucht ist etwas vom Wrack angespült worden."
  },
  "i2.meal": {
-  "en": "A pot! With a fire under it and a fish in it, that’s a proper meal. I need a spark first…",
-  "de": "Ein Topf! Mit einem Feuer darunter und einem Fisch darin wird das ein richtiges Essen. Erst brauche ich einen Funken…"
+  "en": "A pot! With a fire under it and a fish in it, that’s a proper meal. A stick and a flint make a torch, a torch on driftwood makes a fire…",
+  "de": "Ein Topf! Mit einem Feuer darunter und einem Fisch darin wird das ein richtiges Essen. Stock und Feuerstein geben eine Fackel, eine Fackel an Treibholz ein Feuer…"
+ },
+ "i2.smell": {
+  "en": "Something moved on the rocks… someone is watching me. The smell of the soup must have drawn them.",
+  "de": "Auf den Felsen hat sich etwas bewegt… jemand beobachtet mich. Der Duft der Suppe hat ihn wohl angelockt."
+ },
+ "smuggler.hello": {
+  "en": "Ahem! Don’t be alarmed. I was just… passing by. Is that fish soup?",
+  "de": "Ähm! Keine Angst. Ich war nur… auf der Durchreise. Ist das Fischsuppe?"
+ },
+ "smuggler.r.who": {
+  "en": "Who are you?",
+  "de": "Wer bist du?"
+ },
+ "smuggler.r.soup": {
+  "en": "Would you like some?",
+  "de": "Möchtest du welche?"
+ },
+ "smuggler.r.joke": {
+  "en": "Were you hiding?",
+  "de": "Versteckst du dich?"
+ },
+ "smuggler.who": {
+  "en": "Me? A… trader. A very brave trader. Never been afraid of anything in my life. Except spiders. And the dark. And caves.",
+  "de": "Ich? Ein… Händler. Ein sehr mutiger Händler. Ich hatte noch nie vor irgendetwas Angst. Außer vor Spinnen. Und vor der Dunkelheit. Und vor Höhlen."
+ },
+ "smuggler.joke": {
+  "en": "Hiding? Certainly not! I was… scouting. With great courage.",
+  "de": "Verstecken? Auf keinen Fall! Ich habe… erkundet. Mit großem Mut."
+ },
+ "smuggler.soup": {
+  "en": "Well, if you insist! And in return… I could do you a favour or two. I know this island.",
+  "de": "Nun, wenn du darauf bestehst! Und dafür… könnte ich dir ein, zwei Gefallen tun. Ich kenne diese Insel."
+ },
+ "i2.soup": {
+  "en": "A bowl of fish soup for the stranger. He seems hungry, and he knows this island.",
+  "de": "Eine Schale Fischsuppe für den Fremden. Er wirkt hungrig, und er kennt diese Insel."
+ },
+ "i2.shelter": {
+  "en": "A hammer and boards from the wreck! I’m staying a while, so I’ll build a hut round my blanket: four boards, four palm leaves.",
+  "de": "Ein Hammer und Bretter vom Wrack! Ich bleibe eine Weile, also baue ich eine Hütte um meine Decke: vier Bretter, vier Palmblätter."
+ },
+ "i2.kitchen": {
+  "en": "A roof! Now a kitchen beside it: a ring of stone, driftwood, a flame, and the pot on top. I’ve marked the place.",
+  "de": "Ein Dach! Jetzt eine Küche daneben: ein Ring aus Stein, Treibholz, eine Flamme und der Topf darauf. Die Stelle habe ich markiert."
+ },
+ "i2.spiders": {
+  "en": "A scream from the other side of the island! The smuggler has cleared the way to his cove. He sounds… terrified.",
+  "de": "Ein Schrei von der anderen Seite der Insel! Der Schmuggler hat den Weg zu seiner Bucht freigeräumt. Er klingt… entsetzt."
+ },
+ "i2.crabStew": {
+  "en": "Wind! The crabs are out. The smuggler wants crab stew the way his mum made it: a crab and a coconut in the pot.",
+  "de": "Wind! Die Krebse sind unterwegs. Der Schmuggler will Krebseintopf wie bei seiner Mama: ein Krebs und eine Kokosnuss in den Topf."
+ },
+ "i2.cave": {
+  "en": "The smuggler hears whining from the cave in the west cliff at night. He won’t go near it. I’ll burn the web away and look — with a light.",
+  "de": "Der Schmuggler hört nachts ein Winseln aus der Höhle in der Westklippe. Er traut sich nicht hin. Ich brenne das Netz weg und sehe nach — mit einem Licht."
+ },
+ "i2.dog": {
+  "en": "A dog, shut in a cage! Something hard could break the lock. And the poor thing must be starving: a cooked meal would do it good.",
+  "de": "Ein Hund, in einen Käfig gesperrt! Mit etwas Hartem ließe sich das Schloss aufbrechen. Und der Arme muss hungrig sein: Etwas Gekochtes täte ihm gut."
+ },
+ "i2.compass": {
+  "en": "The smuggler lost his compass down a gap in the cave wall. Too small for me… but not for the dog. I tap the dog, then Go.",
+  "de": "Der Schmuggler hat seinen Kompass in einem Spalt in der Höhlenwand verloren. Zu eng für mich… aber nicht für den Hund. Ich tippe den Hund an, dann Los."
+ },
+ "i2.treasure": {
+  "en": "A shovel! They say there is treasure buried here. The dog can sniff it out: on the beach, near the camp… two finds would be a start.",
+  "de": "Eine Schaufel! Hier soll ein Schatz vergraben sein. Der Hund kann ihn erschnüffeln: am Strand, beim Lager… zwei Funde wären ein Anfang."
+ },
+ "i2.omelette": {
+  "en": "Birds nest up on the plateau. A rockfall blocks the way up in the west, but now I have a shovel. An egg in the pot makes an omelette.",
+  "de": "Oben auf dem Plateau nisten Vögel. Im Westen versperrt ein Erdrutsch den Weg hinauf, aber jetzt habe ich eine Schaufel. Ein Ei in den Topf gibt ein Omelett."
+ },
+ "i2.mushroomStew": {
+  "en": "One last dish: mushroom stew. The mushrooms grow in the dog’s cave.",
+  "de": "Ein letztes Gericht: Pilzeintopf. Die Pilze wachsen in der Höhle des Hundes."
+ },
+ "i2.stash": {
+  "en": "So he IS a smuggler! His stash lies behind a hidden door in the dog’s cave, where the wall sounds hollow. In it is a map.",
+  "de": "Also IST er ein Schmuggler! Sein Versteck liegt hinter einer Geheimtür in der Höhle des Hundes, dort wo die Wand hohl klingt. Darin ist eine Karte."
+ },
+ "i2.lookout": {
+  "en": "The map of the area! From the highest point of the island I can compare it with the sea. Up to the flag, map in hand.",
+  "de": "Die Karte der Gegend! Vom höchsten Punkt der Insel kann ich sie mit dem Meer vergleichen. Hinauf zur Fahne, die Karte in der Hand."
+ },
+ "i2.sail": {
+  "en": "An island on the horizon, just where the map says! The smuggler has a boat. Time to talk to him.",
+  "de": "Eine Insel am Horizont, genau wo die Karte es sagt! Der Schmuggler hat ein Boot. Zeit, mit ihm zu reden."
+ },
+ "i2.torch": {
+  "en": "The stick catches: a torch.",
+  "de": "Der Stock fängt Feuer: eine Fackel."
+ },
+ "i2.potInHand": {
+  "en": "Not straight into the flames. With the pot in my hand I could cook it.",
+  "de": "Nicht direkt in die Flammen. Mit dem Topf in der Hand könnte ich ihn kochen."
+ },
+ "i2.coveGate": {
+  "en": "Rocks, piled up on purpose. Someone wants to be left alone back there.",
+  "de": "Felsen, absichtlich aufgetürmt. Da hinten will jemand seine Ruhe haben."
+ },
+ "i2.boat": {
+  "en": "A real boat! The stranger’s, I suppose. I can’t just take it.",
+  "de": "Ein richtiges Boot! Wohl das des Fremden. Ich kann es nicht einfach nehmen."
+ },
+ "i2.kitchenStone": {
+  "en": "Here goes the kitchen. First a stone in my hand, for the ring.",
+  "de": "Hier kommt die Küche hin. Zuerst ein Stein in die Hand, für den Ring."
+ },
+ "i2.kitchen1": {
+  "en": "A ring of stone. Now driftwood on it.",
+  "de": "Ein Ring aus Stein. Jetzt Treibholz darauf."
+ },
+ "i2.kitchen2": {
+  "en": "The wood is laid. Now a torch to light it.",
+  "de": "Das Holz liegt. Jetzt eine Fackel zum Anzünden."
+ },
+ "i2.kitchen3": {
+  "en": "It burns! Now the pot goes on.",
+  "de": "Es brennt! Jetzt kommt der Topf darauf."
+ },
+ "i2.kitchen4": {
+  "en": "A kitchen! The pot hangs over the fire, and stays there. Whatever I hold to it gets cooked.",
+  "de": "Eine Küche! Der Topf hängt über dem Feuer und bleibt dort. Was ich daran halte, wird gekocht."
+ },
+ "i2.kitchenIdle": {
+  "en": "Smells of dinner already. I need something to cook in my hand.",
+  "de": "Es riecht schon nach Essen. Ich brauche etwas zum Kochen in der Hand."
+ },
+ "i2.needCoconut": {
+  "en": "A crab alone is no stew. A coconut would go well with it.",
+  "de": "Ein Krebs allein ist kein Eintopf. Eine Kokosnuss würde gut passen."
+ },
+ "i2.needCrab": {
+  "en": "Warm coconut… It needs a crab in it.",
+  "de": "Warme Kokosnuss… Da gehört ein Krebs hinein."
+ },
+ "i2.crabCooked": {
+  "en": "Crab stew with coconut! It smells of holidays.",
+  "de": "Krebseintopf mit Kokosnuss! Das riecht nach Urlaub."
+ },
+ "i2.omeletteCooked": {
+  "en": "A golden omelette!",
+  "de": "Ein goldgelbes Omelett!"
+ },
+ "i2.mushroomCooked": {
+  "en": "Mushroom stew. Dark, earthy, delicious.",
+  "de": "Pilzeintopf. Dunkel, erdig, köstlich."
+ },
+ "i2.web": {
+  "en": "A thick web. My hands just stick to it. Fire would go through.",
+  "de": "Ein dickes Spinnennetz. Meine Hände bleiben nur kleben. Feuer käme da durch."
+ },
+ "i2.webBurnt": {
+  "en": "Whoosh! The web is gone, and its spiders with it.",
+  "de": "Wusch! Das Netz ist weg, und die Spinnen sind es auch."
+ },
+ "i2.caveOpen": {
+  "en": "The web burns away. It’s pitch dark in there… I’ll keep a light in my hand.",
+  "de": "Das Netz verbrennt. Da drin ist es stockdunkel… Ich behalte ein Licht in der Hand."
+ },
+ "i2.caveLater": {
+  "en": "A cave, closed off by a thick web. I’ve no business in there. Not yet.",
+  "de": "Eine Höhle, von einem dicken Netz verschlossen. Da habe ich nichts verloren. Noch nicht."
+ },
+ "i2.spider": {
+  "en": "AAH! A spider as big as a cat!",
+  "de": "AAH! Eine Spinne, so groß wie eine Katze!"
+ },
+ "i2.spiderGone": {
+  "en": "The light! It scuttles off into a crack. Shoo!",
+  "de": "Das Licht! Sie huscht in eine Ritze davon. Husch!"
+ },
+ "i2.netPlace": {
+  "en": "A good spot for the net: with it in my hand I can set it here.",
+  "de": "Eine gute Stelle fürs Netz: Mit ihm in der Hand kann ich es hier auslegen."
+ },
+ "i2.netSet": {
+  "en": "The net is set. Let’s see what is in it tomorrow morning.",
+  "de": "Das Netz liegt. Mal sehen, was morgen früh darin ist."
+ },
+ "i2.netEmpty": {
+  "en": "Nothing in the net. It needs a night.",
+  "de": "Nichts im Netz. Es braucht eine Nacht."
+ },
+ "i2.netFull": {
+  "en": "A crab in the net! No pinched fingers.",
+  "de": "Ein Krebs im Netz! Ganz ohne gezwickte Finger."
+ },
+ "i2.heap": {
+  "en": "Earth and rocks have slid across the way up. My hands won’t do. A shovel would.",
+  "de": "Erde und Steine sind über den Weg nach oben gerutscht. Mit den Händen geht das nicht. Mit einer Schaufel schon."
+ },
+ "i2.heapDug": {
+  "en": "Phew! The way up to the plateau is clear.",
+  "de": "Puh! Der Weg aufs Plateau ist frei."
+ },
+ "i2.egg": {
+  "en": "An egg! I only take one, the bird will forgive me.",
+  "de": "Ein Ei! Ich nehme nur eins, der Vogel wird mir verzeihen."
+ },
+ "i2.nestEmpty": {
+  "en": "No egg today. Tomorrow, perhaps.",
+  "de": "Heute kein Ei mehr. Morgen vielleicht."
+ },
+ "i2.boards": {
+  "en": "Boards over a hole in the ground, nailed down from below. Odd.",
+  "de": "Bretter über einem Loch im Boden, von unten vernagelt. Seltsam."
+ },
+ "i2.cairn": {
+  "en": "A pile of stones with a flag, the highest point of the island. What a view!",
+  "de": "Ein Steinhaufen mit Fahne, der höchste Punkt der Insel. Was für eine Aussicht!"
+ },
+ "i2.cairnMap": {
+  "en": "I want the map in my hand to compare.",
+  "de": "Zum Vergleichen will ich die Karte in der Hand haben."
+ },
+ "i2.seen": {
+  "en": "This bay here, that rock there… and past it, on the horizon: land! The next island, exactly where the map shows it.",
+  "de": "Diese Bucht hier, der Felsen dort… und dahinter, am Horizont: Land! Die nächste Insel, genau da, wo die Karte sie zeigt."
+ },
+ "i2.dogFound": {
+  "en": "Woof! The dog scratches at the ground. Something is buried here!",
+  "de": "Wuff! Der Hund scharrt am Boden. Hier ist etwas vergraben!"
+ },
+ "i2.dugCoin": {
+  "en": "A gold coin! Old, with a crowned skull on it.",
+  "de": "Eine Goldmünze! Alt, mit einem gekrönten Totenkopf darauf."
+ },
+ "i2.dugRope": {
+  "en": "A chest’s lid, rotten… and a coil of good rope under it.",
+  "de": "Ein morscher Truhendeckel… und darunter eine Rolle gutes Seil."
+ },
+ "i2.mark": {
+  "en": "The dog’s mark. A shovel in my hand, and I’ll see what is down there.",
+  "de": "Die Stelle vom Hund. Mit der Schaufel in der Hand sehe ich nach, was da liegt."
+ },
+ "i2.hole": {
+  "en": "The hole I dug. Nothing left in it.",
+  "de": "Mein Loch. Da ist nichts mehr drin."
+ },
+ "i2.cage": {
+  "en": "A rusty lock. A hammer or a stone in my hand would break it.",
+  "de": "Ein rostiges Schloss. Mit einem Hammer oder Stein in der Hand bekäme ich es auf."
+ },
+ "i2.cageOpen": {
+  "en": "Crack! The cage is open. But the dog doesn’t dare come out… it sniffs at my bag. Hungry?",
+  "de": "Knack! Der Käfig ist offen. Aber der Hund traut sich nicht heraus… er schnuppert an meinem Beutel. Hunger?"
+ },
+ "i2.stray": {
+  "en": "It’s all right, little one. A cooked meal from my hand might win it over.",
+  "de": "Schon gut, Kleiner. Etwas Gekochtes aus meiner Hand könnte ihn überzeugen."
+ },
+ "i2.dogFed": {
+  "en": "Gone in one gulp! It wags its tail and won’t leave my side.",
+  "de": "Mit einem Happs weg! Er wedelt mit dem Schwanz und weicht mir nicht mehr von der Seite."
+ },
+ "i2.mushroom": {
+  "en": "A cave mushroom. It smells better than it looks.",
+  "de": "Ein Höhlenpilz. Er riecht besser, als er aussieht."
+ },
+ "i2.skull": {
+  "en": "A skull! I know someone who would love to see this…",
+  "de": "Ein Totenschädel! Ich kenne jemanden, der den unbedingt sehen muss…"
+ },
+ "i2.gap": {
+  "en": "A gap in the rock. Something glints in there, but my arm is too thick. The dog would fit through.",
+  "de": "Ein Spalt im Fels. Da drin glitzert etwas, aber mein Arm ist zu dick. Der Hund käme durch."
+ },
+ "i2.keyGap": {
+  "en": "A gap, and a hook with a key behind it! Out of my reach. But the dog…",
+  "de": "Ein Spalt, und dahinter ein Haken mit einem Schlüssel! Zu weit weg für mich. Aber der Hund…"
+ },
+ "i2.compassOut": {
+  "en": "Good dog! A brass compass. The needle still points north.",
+  "de": "Braver Hund! Ein Kompass aus Messing. Die Nadel zeigt noch nach Norden."
+ },
+ "i2.keyOut": {
+  "en": "Good dog! The key!",
+  "de": "Braver Hund! Der Schlüssel!"
+ },
+ "i2.gapEmpty": {
+  "en": "Nothing more in there.",
+  "de": "Da ist nichts mehr drin."
+ },
+ "i2.hollow": {
+  "en": "Knock, knock… It sounds hollow. Strange.",
+  "de": "Klopf, klopf… Das klingt hohl. Merkwürdig."
+ },
+ "i2.end": {
+  "en": "Westward!",
+  "de": "Nach Westen!"
+ },
+ "i2.end.more": {
+  "en": "With a smuggler, a dog and a map. The next island is on the horizon…",
+  "de": "Mit einem Schmuggler, einem Hund und einer Karte. Die nächste Insel ist am Horizont…"
+ },
+ "smuggler.sniff": {
+  "en": "*sniff* … That soup, though. Is there any left?",
+  "de": "*schnupper* … Aber diese Suppe. Ist davon noch was da?"
+ },
+ "smuggler.soupAsk": {
+  "en": "Fish soup, warm, in a pot. Hold it out to me and I’ll be your friend for life. Or for the afternoon.",
+  "de": "Fischsuppe, warm, aus dem Topf. Halt sie mir hin, und ich bin dein Freund fürs Leben. Oder für den Nachmittag."
+ },
+ "smuggler.soupEaten": {
+  "en": "*slurp* … Oh! Oh, that is good! I’ve lived on raw limpets for weeks. A man keeps his word: here, my lantern. It never goes out.",
+  "de": "*schlürf* … Oh! Oh, ist das gut! Ich habe wochenlang nur rohe Muscheln gegessen. Ein Mann hält sein Wort: Hier, meine Laterne. Die geht nie aus."
+ },
+ "smuggler.soupAfter": {
+  "en": "I don’t need it, I’m not afraid of the dark. … Is it getting dark? I’ll sit right here by your fire.",
+  "de": "Ich brauche sie nicht, ich habe keine Angst im Dunkeln. … Wird es schon dunkel? Ich setze mich hier an dein Feuer."
+ },
+ "smuggler.shelter": {
+  "en": "A hut? Splendid idea. I’ll supervise. From over here. Sitting down.",
+  "de": "Eine Hütte? Großartige Idee. Ich beaufsichtige das. Von hier aus. Im Sitzen."
+ },
+ "smuggler.kitchen": {
+  "en": "A kitchen! Stone, wood, fire, pot. In that order. My mum always said: never the pot first.",
+  "de": "Eine Küche! Stein, Holz, Feuer, Topf. In der Reihenfolge. Meine Mama hat immer gesagt: nie zuerst den Topf."
+ },
+ "smuggler.spiders": {
+  "en": "SPIDERS! In MY camp! Three webs as big as sails! I’m not scared, mind you. I just… can’t look at them. Or be near them.",
+  "de": "SPINNEN! In MEINEM Lager! Drei Netze, groß wie Segel! Ich habe keine Angst, wohlgemerkt. Ich kann nur… nicht hinsehen. Oder in der Nähe sein."
+ },
+ "smuggler.r.how": {
+  "en": "How do I fight them?",
+  "de": "Wie werde ich sie los?"
+ },
+ "smuggler.r.big": {
+  "en": "How big are they?",
+  "de": "Wie groß sind sie?"
+ },
+ "smuggler.spidersBig": {
+  "en": "Like THIS! No — like THIS! With teeth! And hats!",
+  "de": "SO groß! Nein — SO! Mit Zähnen! Und Hüten!"
+ },
+ "smuggler.spidersHow": {
+  "en": "They hate fire. A torch or the lantern to each web, and pfft. All three, please. I’ll guard this rock.",
+  "de": "Sie hassen Feuer. Eine Fackel oder die Laterne an jedes Netz, und pfft. Alle drei, bitte. Ich bewache solange diesen Felsen."
+ },
+ "smuggler.spidersGone": {
+  "en": "All gone? Truly? I would have done it myself, of course, but my back… Here, I saved some of their silk. Tied to a stick it makes a fine net.",
+  "de": "Alle weg? Wirklich? Ich hätte es natürlich selbst gemacht, aber mein Rücken… Hier, etwas von ihrer Seide. An einem Stock wird ein feines Netz daraus."
+ },
+ "smuggler.gossip1": {
+  "en": "Funny thing about your ship, by the way. The night it went down, somebody was waving a light from these cliffs. Not me! Good night.",
+  "de": "Komische Sache übrigens, mit deinem Schiff. In der Nacht, als es sank, hat jemand von den Klippen hier mit einem Licht gewinkt. Ich nicht! Gute Nacht."
+ },
+ "smuggler.crabAsk": {
+  "en": "Crab stew, the way Mum made it! One crab, one coconut, into the pot over a proper fire. The crabs come out in the wind. They pinch. I’ll wait here.",
+  "de": "Krebseintopf, wie Mama ihn gemacht hat! Ein Krebs, eine Kokosnuss, in den Topf über einem richtigen Feuer. Die Krebse kommen bei Wind. Sie zwicken. Ich warte hier."
+ },
+ "smuggler.crabEaten": {
+  "en": "*sob* … Just like Mum’s. No, it’s the steam. The STEAM.",
+  "de": "*schluchz* … Genau wie bei Mama. Nein, das ist der Dampf. Der DAMPF."
+ },
+ "smuggler.gossip2": {
+  "en": "You cook, so I’ll tell you: your ship wasn’t carrying coconuts. There was something in the hold that people wanted. And at night there’s a whining from the cave in the west cliff. Coincidence? I didn’t go and look. Out of politeness.",
+  "de": "Du kochst, also sage ich es dir: Dein Schiff hatte keine Kokosnüsse geladen. Da war etwas im Laderaum, das Leute haben wollten. Und nachts winselt es aus der Höhle in der Westklippe. Zufall? Ich habe nicht nachgesehen. Aus Höflichkeit."
+ },
+ "smuggler.cave": {
+  "en": "The cave is in the west cliff, behind a web. Take the lantern. And if something eats you, please do it quietly.",
+  "de": "Die Höhle ist in der Westklippe, hinter einem Netz. Nimm die Laterne mit. Und falls dich etwas frisst, dann bitte leise."
+ },
+ "smuggler.dog": {
+  "en": "A dog? In a cage? I have NO idea who would keep cages in a cave. None. Feed it something cooked, they like that.",
+  "de": "Ein Hund? In einem Käfig? Ich habe KEINE Ahnung, wer Käfige in Höhlen hat. Keine. Gib ihm etwas Gekochtes, das mögen die."
+ },
+ "smuggler.compassAsk": {
+  "en": "Is that a DOG? Keep it away! … Oh. It’s licking my boot. Listen, since you go into caves: I dropped my compass down a gap in the wall in there. A year ago. By accident. While running.",
+  "de": "Ist das ein HUND? Halt ihn fern! … Oh. Er leckt meinen Stiefel. Hör mal, wo du doch in Höhlen gehst: Mir ist da drin mein Kompass in einen Spalt gefallen. Vor einem Jahr. Aus Versehen. Beim Rennen."
+ },
+ "smuggler.compassDeal": {
+  "en": "Bring it back and my shovel is yours. The dog is small enough for the gap.",
+  "de": "Bring ihn mir, und meine Schaufel gehört dir. Der Hund ist klein genug für den Spalt."
+ },
+ "smuggler.compassBack": {
+  "en": "My compass! Now I always know which way to run. Here, the shovel. They say there’s treasure buried on this island. The dog will smell it before you do.",
+  "de": "Mein Kompass! Jetzt weiß ich immer, wohin ich rennen muss. Hier, die Schaufel. Auf dieser Insel soll ein Schatz vergraben sein. Der Hund riecht ihn eher als du."
+ },
+ "smuggler.treasure": {
+  "en": "Tell the dog to sniff. Try the beach below the cave, the slope behind your hut, and… well, not under my bed.",
+  "de": "Lass den Hund schnüffeln. Versuch es am Strand unter der Höhle, am Hang hinter deiner Hütte und… na ja, nicht unter meinem Bett."
+ },
+ "smuggler.omeletteAsk": {
+  "en": "I dream of omelette. The birds nest up on the plateau in the west. There was a landslide, but you have my shovel! My former shovel.",
+  "de": "Ich träume von Omelett. Oben auf dem Plateau im Westen nisten Vögel. Da war ein Erdrutsch, aber du hast ja meine Schaufel! Meine ehemalige Schaufel."
+ },
+ "smuggler.omeletteEaten": {
+  "en": "Fluffy! With a crust! You are an artist.",
+  "de": "Luftig! Mit Kruste! Du bist ein Genie."
+ },
+ "smuggler.gossip3": {
+  "en": "All right. The light on the cliffs, that night… I know whose it was. I’ll tell you, but not on half a stomach. Mushroom stew. Then I’ll tell you everything. Nearly.",
+  "de": "Na gut. Das Licht auf den Klippen, in jener Nacht… Ich weiß, wessen es war. Ich erzähle es dir, aber nicht auf halb leeren Magen. Pilzeintopf. Dann erzähle ich dir alles. Fast."
+ },
+ "smuggler.mushroomAsk": {
+  "en": "The mushrooms grow in the cave where you found the dog. The red ones. Those are the good ones. I think. You taste first.",
+  "de": "Die Pilze wachsen in der Höhle, wo du den Hund gefunden hast. Die roten. Das sind die guten. Glaube ich. Du probierst zuerst."
+ },
+ "smuggler.mushroomEaten": {
+  "en": "*burp* … I owe you the truth. I’m no trader. I’m a smuggler. A very small one.",
+  "de": "*rülps* … Ich schulde dir die Wahrheit. Ich bin kein Händler. Ich bin Schmuggler. Ein ganz kleiner."
+ },
+ "smuggler.r.knew": {
+  "en": "I knew it!",
+  "de": "Ich wusste es!"
+ },
+ "smuggler.r.light": {
+  "en": "And that light?",
+  "de": "Und das Licht?"
+ },
+ "smuggler.light": {
+  "en": "A signal for a ship that never came. Yours did instead. I’m sorry. Truly.",
+  "de": "Ein Zeichen für ein Schiff, das nie kam. Deines kam stattdessen. Es tut mir leid. Wirklich."
+ },
+ "smuggler.stashTold": {
+  "en": "There’s a map of these waters in my stash. In the dog’s cave there is a door you can’t see: knock where the wall sounds hollow, west of the cage. Mind the web. And the spider. And I hung the key where only a small dog gets at it.",
+  "de": "In meinem Versteck liegt eine Karte dieser Gewässer. In der Höhle des Hundes ist eine Tür, die man nicht sieht: Klopf, wo die Wand hohl klingt, westlich vom Käfig. Achte auf das Netz. Und die Spinne. Und den Schlüssel habe ich so gehängt, dass nur ein kleiner Hund herankommt."
+ },
+ "smuggler.stash": {
+  "en": "Hidden door, web, spider, key, chest. I was very thorough. I haven’t dared go back in myself since.",
+  "de": "Geheimtür, Netz, Spinne, Schlüssel, Truhe. Ich war sehr gründlich. Ich habe mich selbst nie wieder hineingetraut."
+ },
+ "smuggler.map": {
+  "en": "You have the map! Go up to the flag on the plateau with it and look west. I get dizzy.",
+  "de": "Du hast die Karte! Geh damit hinauf zur Fahne auf dem Plateau und schau nach Westen. Mir wird da schwindlig."
+ },
+ "smuggler.sail": {
+  "en": "An island? A real one? I have a boat, you know. I’ve just never… sailed it. Alone. There are waves out there.",
+  "de": "Eine Insel? Eine richtige? Ich habe ja ein Boot. Ich bin nur nie… damit gefahren. Allein. Da draußen gibt es Wellen."
+ },
+ "smuggler.r.together": {
+  "en": "Let’s sail together!",
+  "de": "Fahren wir zusammen!"
+ },
+ "smuggler.r.later": {
+  "en": "I’m not ready yet.",
+  "de": "Noch nicht."
+ },
+ "smuggler.later": {
+  "en": "No hurry! None at all. Take a year.",
+  "de": "Keine Eile! Überhaupt keine. Lass dir ein Jahr Zeit."
+ },
+ "smuggler.sailYes": {
+  "en": "Together? You, me, the dog… and you do the cooking? Then what are we waiting for! Anchors… whatever one does with anchors!",
+  "de": "Zusammen? Du, ich, der Hund… und du kochst? Worauf warten wir dann noch! Anker… was immer man mit Ankern macht!"
+ },
+ "smuggler.skull": {
+  "en": "AAAAAH! … Oh. Ha. Ha ha. That’s only Bernd. We used to work together. Put him somewhere nice. FAR AWAY.",
+  "de": "AAAAAH! … Oh. Ha. Haha. Das ist nur Bernd. Wir haben früher zusammengearbeitet. Leg ihn irgendwo hin, wo es schön ist. WEIT WEG."
+ },
+ "smuggler.idle": {
+  "en": "Lovely weather for sitting. I’m keeping watch. With my eyes shut, so nobody notices.",
+  "de": "Herrliches Wetter zum Sitzen. Ich halte Wache. Mit geschlossenen Augen, damit es keiner merkt."
  }
 }

@@ -7,14 +7,16 @@ import { openFrames, type PlacedItem } from '@pixel/engine/world/props.ts';
 import type { SceneDoor } from '@pixel/engine/world/ways.ts';
 import type { World } from '@pixel/engine/world/world.ts';
 import { byHut, hutOf, isTall, wantsFire } from './camp.ts';
-import { BUILDS, FISH_ITEMS, holds, HUT_AT, isLoose, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
+import { BUILDS, FISH_ITEMS, HUT_AT, isLoose, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
 import { run, type Doer, type Handler } from './effects.ts';
 import { Burst } from './fire.ts';
-import { HAS, ruleFor, type Rule, type StaticCondition, type Target } from './interactions.ts';
+import { ruleFor, type Paw, type Rule, type StaticCondition, type Target } from './interactions.ts';
 import { chestKey, takeFromChest } from './places.ts';
 import type { Play, Spot } from './play.ts';
 import { BAG_SLOTS, type Game, type Lying } from './save.ts';
 import { buildSpot, lay, layStones, spotNear, spotsNear, washUp, type Around, type Shore } from './shore.ts';
+import type { Quest } from './quests.ts';
+import { holdsNow, named, type SpotDef } from './spots.ts';
 import type { Travel } from './travel.ts';
 
 /** How near a fish must swim to be speared, in metres. */
@@ -26,9 +28,11 @@ const GRAB_LUCK = 0.25;
 const LID_MS = 150;
 
 /** What the survivor was sent to, done once there (`arrive`). */
-export type Pick = { crab: Crab } | { item: PlacedItem } | { stump: true } | { loose: Lying } | { palm: number } | { hat: true } | { blanket: true } | { campfire: Game['fires'][number] } | { torch: PlacedDecor } | { chest: PlacedItem } | { way: PlacedItem } | { door: SceneDoor };
-/** What a rule may act on: a crate, a palm's index, driftwood on the ground, or nothing (the stump). */
-type Subject = PlacedItem | number | Lying | Game['fires'][number] | null;
+export type Pick = { crab: Crab } | { item: PlacedItem } | { stump: true } | { loose: Lying } | { palm: number } | { hat: true } | { blanket: true } | { campfire: Game['fires'][number] } | { torch: PlacedDecor } | { chest: PlacedItem } | { way: PlacedItem } | { door: SceneDoor } | { spot: Placed };
+/** A spot (spots.ts) where it stands in its scene. */
+export interface Placed extends Spot { def: SpotDef }
+/** What a rule may act on: a crate, a palm's index, driftwood on the ground, a spot, or nothing (the stump). */
+type Subject = Placed | PlacedItem | number | Lying | Game['fires'][number] | null;
 
 /** What the actions need of the game besides what all its parts share. */
 export interface ActionHooks {
@@ -37,6 +41,7 @@ export interface ActionHooks {
   /** The crabs out today: one caught is taken out of the list. */
   crabs: Crab[];
   rules: readonly Rule[];
+  quests: readonly Quest[];
   travel: { takeWay: Travel['takeWay']; atDoor: Travel['atDoor'] };
   luck: () => number;
   /** Not paused, asleep or sailing off. */
@@ -50,6 +55,12 @@ export interface ActionHooks {
   burst: (b: Burst) => void;
   /** The fire quest's lightning strikes as soon as it may. */
   strikeSoon: () => void;
+  /** Opens a dialogue, by its id. */
+  talk: (id: string) => void;
+  /** The survivor runs back the way they came. */
+  flee: () => void;
+  /** The island's story is over. */
+  finish: () => void;
 }
 
 export type Actions = ReturnType<typeof actionsOf>;
@@ -121,11 +132,17 @@ export function actionsOf(p: Play, o: ActionHooks) {
     },
   };
 
+  const markerOf = (s: Subject) => (s && typeof s === 'object' && 'def' in s ? s.def.at : undefined);
   /** What effects do in the game (effects.ts): the same for an interaction and a quest's start. `subject`: what a rule acts on. */
   const doer = (subject: Subject = null): Doer => ({
     think,
     reach,
-    give: pocket,
+    // With no room for it, what is given lies beside the survivor (in a cave a rule asks for `room` first).
+    give: (item) => {
+      if (!bagFull() || !o.onIsland()) return pocket(item);
+      lay(p.game, item, spotNear(isle, actor, 0.5, 0.3) ?? { i: actor.i, j: actor.j });
+      think('think.dropped');
+    },
     take: (name) => {
       takeOne(p.game.bag, name);
       // Used up what was in the hand: the hand is empty.
@@ -138,11 +155,21 @@ export function actionsOf(p: Play, o: ActionHooks) {
     washUp: (items, near, mark) => washUp(isle, p.game, items, o.around(actor, near, mark)),
     stones: (n, near, mark) => layStones(isle, p.game, n, o.around(actor, near, mark)),
     strike: o.strikeSoon,
+    flag: (name) => {
+      const f = named(name, markerOf(subject));
+      if (!p.game.flags.includes(f)) p.game.flags.push(f);
+    },
+    talk: o.talk,
+    tell: p.tell,
+    // What was in hand drops back into the bag.
+    scare: () => { hold(null); o.flee(); },
+    end: o.finish,
   });
 
   /** The hand on a thing: the first rule in content/interactions.json that fits is done. False if none fits. */
-  function interact(on: Target, subject: Subject): boolean {
-    const rule = ruleFor(on, p.hand, (c) => (c.startsWith(HAS) ? holds(p.game.bag, c.slice(HAS.length)) : IS[c as StaticCondition](subject)), o.rules);
+  function interact(on: Target, subject: Subject, paw?: Paw): boolean {
+    const spot = subject && typeof subject === 'object' && 'def' in subject ? subject.def : undefined;
+    const rule = ruleFor(on, paw ?? p.hand, (c) => holdsNow(c, p.game, o.quests, spot?.at) ?? IS[c as StaticCondition](subject), o.rules, spot);
     if (rule) run(rule.do, doer(subject));
     return !!rule;
   }
@@ -169,6 +196,11 @@ export function actionsOf(p: Play, o: ActionHooks) {
     if ('way' in pick) return o.travel.takeWay(pick.way);
     if ('door' in pick) return o.travel.atDoor(pick.door);
     if ('chest' in pick) return openChest(pick.chest);
+    if ('spot' in pick) {
+      actor.lookAt(pick.spot.i - actor.i, pick.spot.j - actor.j);
+      if (interact('spot', pick.spot) && !pick.spot.def.person) actor.emote('use', performance.now());
+      return;
+    }
     // Once on the blanket, the sleep button shows, by day too: sleep then lasts till the next morning.
     if ('blanket' in pick) return;
     // The hat goes straight on the head, not into the bag.
@@ -271,5 +303,5 @@ export function actionsOf(p: Play, o: ActionHooks) {
     if (kind === 'hut' && hutOf(p.game)) reach('hut');
   }
 
-  return { arrive, bagFull, build, buildable, catchCrab, crabReach, doer, spear, standOpen, swingLids };
+  return { arrive, bagFull, build, buildable, catchCrab, crabReach, doer, interact, spear, standOpen, swingLids };
 }

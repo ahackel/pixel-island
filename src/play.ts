@@ -21,6 +21,8 @@ export interface Play {
   showBag(): void;
   /** A passing thought over the survivor's head, by its text's key. */
   think(key: string): void;
+  /** A story thought in the box, by its text's key: the game stands still until it is read. */
+  tell(key: string): void;
   /** Something happened a quest may be waiting for. */
   reach(goal: Goal): void;
   /** Where the survivor was going is given up. */

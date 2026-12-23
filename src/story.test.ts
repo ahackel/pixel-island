@@ -18,8 +18,19 @@ test('the first island can be finished: every goal, in order, can be reached wit
   assert.deepEqual(story(TUTORIAL.quests), []);
 });
 
-test('the rocky island, as far as it goes, can be finished too: the pot, the torch from flint, the spear from stones, the soup', () => {
-  assert.deepEqual(checkStory(ROCKY.quests, ROCKY.rules), []);
+test('the rocky island can be finished too, through its spots, its dialogues and the stash', () => {
+  assert.deepEqual(checkStory(ROCKY.quests, ROCKY.rules, ROCKY), []);
+});
+
+test('what an island lacks to be finished is caught: a spot, a favour paid, the dog, the chest', () => {
+  const rocky = (more: Partial<typeof ROCKY>) => { const b = { ...ROCKY, ...more }; return checkStory(b.quests, b.rules, b); };
+  assert.ok(about(rocky({ spots: ROCKY.spots.filter((s) => s.id !== 'cairn') }), 'lookout')[0].includes('no cairn'));
+  assert.ok(about(rocky({ extra: {} }), 'stash')[0].includes('nothing gives map'));
+  // Without its rule the dog is never freed, so nothing it fetches or smells is had.
+  const noDog = rocky({ rules: ROCKY.rules.filter((r) => r.who !== 'stray') });
+  assert.ok(about(noDog, 'dog').length && about(noDog, 'compass').length && about(noDog, 'treasure').length, noDog.join('\n'));
+  const { 'smuggler.compassBack': _, ...unpaid } = ROCKY.dialogues;
+  assert.ok(about(rocky({ dialogues: unpaid }), 'treasure').length);
 });
 
 test('every handler says what it yields, and what is always to be had is only what grows or washes up by itself', () => {

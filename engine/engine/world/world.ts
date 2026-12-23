@@ -1844,6 +1844,9 @@ export class World {
     return via([b[0], a[1]]) || via([a[0], b[1]]);
   }
 
+  /** What a game puts in a walker's way that is no part of the scene (a person, rocks that may go), each a circle `r` metres round a scene point. */
+  obstacles: readonly { i: number; j: number; r: number }[] = [];
+
   /**
    * Whether a walker can stand at a point: land or the shallows, reached without a cliff or too steep a slope, clear of
    * big plants, through no wall and no door but an open one or one `pass` lets through (path finding plans through
@@ -1860,6 +1863,10 @@ export class World {
     for (const p of this.viewPlants()) {
       const r = BLOCK[plantById(p.plant)!.category] * p.size;
       if (r && bumps(from, to, p.vi, p.vj, r)) return false;
+    }
+    for (const o of this.obstacles) {
+      const v = this.toView(o);
+      if (bumps(from, to, v.i, v.j, o.r)) return false;
     }
     // Objects block their footprint the same way.
     for (const p of this.viewProps()) {

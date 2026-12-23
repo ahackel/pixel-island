@@ -47,9 +47,9 @@ test('every way between scenes leads somewhere and back, and can be walked to', 
     }
     // The cave walked into at its mouth: without an exit, or one at its entry, the survivor is put straight out again.
     const { scene, entry, exit } = caveScene();
-    assert.ok(scene.cave.exits.length, 'the smuggler cave has no exit');
-    assert.ok(Math.hypot(exit.i - entry.i, exit.j - entry.j) > 1.5, 'the smuggler cave is left where it is entered');
-    assert.ok(reached(scene, exit), 'the exit of the smuggler cave cannot be walked to');
+    assert.ok(scene.cave.exits.length, 'the cave has no exit');
+    assert.ok(Math.hypot(exit.i - entry.i, exit.j - entry.j) > 1.5, 'the cave is left where it is entered');
+    assert.ok(reached(scene, exit), 'the exit of the cave cannot be walked to');
   } finally {
     await vite.close();
   }

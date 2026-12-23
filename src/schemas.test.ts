@@ -15,6 +15,7 @@ function wrong(s: any, v: any, path = '$'): string[] {
   for (const [word, x] of Object.entries<any>(s)) {
     if (['$schema', 'title', 'description'].includes(word)) continue;
     else if (word === 'type') { if (!(x === 'array' ? Array.isArray(v) : x === 'object' ? isObject : x === 'integer' ? Number.isInteger(v) : typeof v === x)) no(`not of type ${x}`); }
+    else if (word === 'pattern') { if (!new RegExp(x).test(v)) no(`does not look like ${x}`); }
     else if (word === 'enum') { if (!x.includes(v)) no(`"${v}" is not one of the known names`); }
     else if (word === 'const') { if (v !== x) no(`not ${x}`); }
     else if (word === 'minimum') { if (v < x) no('too small'); }
@@ -43,7 +44,7 @@ test('the schemas in schemas/ are those the game makes now (npm run schemas writ
 });
 
 test('the content fits its schemas, and every file written by hand has one', () => {
-  const files = ['items', 'recipes', 'interactions', 'loca'].map((f) => `src/content/${f}.json`);
+  const files = ['items', 'recipes', 'interactions', 'loca', 'islands'].map((f) => `src/content/${f}.json`);
   for (const b of BUNDLES) files.push(...readdirSync(at(`src/content/islands/${b.id}`)).map((f) => `src/content/islands/${b.id}/${f}`));
   for (const f of files) {
     const schema = schemaOf(f);
@@ -59,5 +60,9 @@ test('mistakes in content are marked', () => {
   for (const bad of [{ goal: 'dance' }, { count: 0 }, { icon: 'dragon' }, { thought: 'nope' }, { coutn: 2 }, { start: [{ reach: 'eat' }] }, { start: [{ weather: 'rain', strike: true }] },
     { start: [{ stones: { n: 2, at: 'nowhere' } }] }, { start: [{ stones: { n: 2, at: 'stones', near: 3 } }] }]) assert.ok(quests(bad), JSON.stringify(bad));
   assert.ok(wrong(read('schemas/interactions.schema.json'), [{ on: 'crate', hand: 'sword', do: [{ think: 'think.crate' }] }]).length);
+  const rule = { on: 'spot', who: 'web', do: [{ think: 'i2.web' }] };
+  const rules = (r: object) => wrong(read('schemas/interactions-rocky.schema.json'), [{ ...rule, ...r }]).length;
+  assert.equal(rules({ when: ['flag:burnt.$', 'quest:dog', 'has:fire'] }), 0);
+  for (const bad of [{ who: 'dragon' }, { when: 'quest:nap' }, { when: 'flag:' }, { do: [{ talk: 'nobody' }] }]) assert.ok(rules(bad), JSON.stringify(bad));
   assert.ok(wrong(read('schemas/texts.schema.json'), { a: { en: 'only English' } }).length, 'a text needs both languages');
 });

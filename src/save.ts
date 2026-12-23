@@ -7,7 +7,9 @@ import { CARRIED } from '@pixel/engine/world/props.ts';
 import { DOOR_STATES, type DoorState } from '@pixel/engine/world/ways.ts';
 import { cleanState, type State } from '@pixel/engine/character/character.ts';
 import { BUILDS, BUILD_KINDS, HUT_AT, isBagItem, type BagItem, type Build } from './crafts.ts';
+import { FLAG } from './effects.ts';
 import { bundleOf, isStory } from './islands.ts';
+import { saveKey } from './voyage.ts';
 import { KINDS, type Kind, type Progress } from './quests.ts';
 import { kindFor } from './weather.ts';
 
@@ -45,6 +47,8 @@ export interface Game {
   chests: Record<string, BagItem[]>;
   /** Doors opened, unlocked or found, by scene and edge (`scene|H3,4`): the state each is in now. */
   doors: Record<string, DoorState>;
+  /** What has happened that conditions ask for (`flag` effects, effects.ts); those of the day go in the morning. */
+  flags: string[];
   /** The seed the game's chance came from (see `chance.ts`); older saves have none and get a new one. */
   seed?: number;
   /** Where each of its streams had got to when saved, so a game loaded from the save goes on the same way every time. */
@@ -53,7 +57,6 @@ export interface Game {
 
 export interface Lying { item: BagItem; i: number; j: number }
 
-const KEY = 'pixel-island-save';
 /**
  * 4: more sea round the island, so every place on it has moved; older saves start a new game. 5: the roof is laid a
  * leaf at a time. 6: coconuts, sticks and stones lie with everything else in `lying`.
@@ -70,13 +73,15 @@ const spots = (v: unknown, size: number) => (Array.isArray(v) ? v.filter((c) => 
 /**
  * Reads the saved game; fields older saves lack start empty. `island` is the fingerprint of the island played now
  * (`islandId`): a save of another island is no use on this one. Saves from before the fingerprint count as this island's.
+ * Each story has its own save (`saveKey`).
  */
-export function loadGame(size: number, palms: number, island: number): Game | null {
-  const g = readLocal<any>(KEY, null);
+export function loadGame(size: number, palms: number, island: number, played = 'tutorial'): Game | null {
+  const g = readLocal<any>(saveKey(played), null);
   if (!g || (g.island !== undefined && g.island !== island)) return null;
   if (![4, 5, VERSION].includes(g.v) || !num(g.day, 1, 1e6) || !num(g.hunger, 0, 1) || !num(g.energy, 0, 1) || !spot(g.at, size)) return null;
   if (!Array.isArray(g.bag) || !Array.isArray(g.items)) return null;
   const story = isStory(g.story) ? g.story : 'tutorial';
+  if (story !== played) return null;
   const quests = bundleOf(story).quests;
   const q = g.quest;
   if (!q || !int(q.quest, 0, quests.length - 1) || !int(q.count, 0, 99) || typeof q.done !== 'boolean') return null;
@@ -112,13 +117,14 @@ export function loadGame(size: number, palms: number, island: number): Game | nu
       .map(([k, v]) => [k, (v as unknown[]).filter(isBagItem)])),
     doors: Object.fromEntries(Object.entries(g.doors && typeof g.doors === 'object' ? g.doors : {})
       .filter(([k, v]) => /^[\w-]{1,60}\|[HV]-?\d+,-?\d+$/.test(k) && (DOOR_STATES as readonly unknown[]).includes(v))) as Record<string, DoorState>,
+    flags: Array.isArray(g.flags) ? [...new Set<string>(g.flags.filter((f: unknown) => typeof f === 'string' && f.length < 60 && FLAG.test(f)))] : [],
     ...(int(g.seed, 0, 2 ** 32 - 1) ? { seed: g.seed } : {}),
     ...(Array.isArray(g.chance) && g.chance.length === 3 && g.chance.every((c: unknown) => int(c, 0, 2 ** 32 - 1)) ? { chance: [...g.chance] } : {}),
   };
 }
 
 /** Saves the game on island `island` (`islandId`). False when the browser refused it. */
-export const saveGame = (g: Game, island: number): boolean => writeLocal(KEY, { v: VERSION, island, ...g });
+export const saveGame = (g: Game, island: number): boolean => writeLocal(saveKey(g.story), { v: VERSION, island, ...g });
 
 /** A fingerprint of an island: its ground and where its palms stand, which is what the save's places and palm numbers depend on. */
 export const islandId = (levels: readonly number[], palms: readonly { plant: string; i: number; j: number }[]) =>

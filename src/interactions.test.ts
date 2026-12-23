@@ -28,7 +28,7 @@ test('the shipped interactions are valid', () => {
 });
 
 test('every handler is used by a rule, so none is left over', () => {
-  const used = new Set(RULES.flatMap((r) => r.do.flatMap((e) => ('call' in e ? [e.call] : []))));
+  const used = new Set(BUNDLES.flatMap((b) => b.rules).flatMap((r) => r.do.flatMap((e) => ('call' in e ? [e.call] : []))));
   assert.deepEqual(HANDLERS.filter((h) => !used.has(h)), []);
 });
 
@@ -131,7 +131,32 @@ test('has: conditions name an item or a group, and an unknown one is caught', ()
   assert.deepEqual(rule('has:fish'), []);
   assert.deepEqual(rule('has:coconut'), []);
   assert.deepEqual(rule(['has:fish', 'wantsFire']), []);
+  assert.deepEqual(rule(['flag:day.web1', 'flag:burnt.$', 'from:anything']), []);
+  assert.equal(rule('flag:').length, 1);
+  assert.equal(rule('quest:').length, 1);
   assert.equal(rule('has:gold').length, 1);
   assert.equal(rule('has:').length, 1);
   assert.equal(rule('hasfish').length, 1);
+});
+
+test('a rule for a spot names it by its id or its who, the island must have it, and only a rule that names the dog is for it', () => {
+  const rules: Rule[] = [
+    { on: 'spot', who: 'gap', hand: 'dog', do: [{ think: 'a' }] },
+    { on: 'spot', who: 'gap', do: [{ think: 'b' }] },
+    { on: 'spot', who: 'web', hand: ['fire'], do: [{ think: 'c' }] },
+  ];
+  const gap = { id: 'gap' }, web = { id: 'web2', who: 'web' };
+  assert.equal(ruleFor('spot', 'dog', none, rules, gap), rules[0]);
+  assert.equal(ruleFor('spot', null, none, rules, gap), rules[1]);
+  assert.equal(ruleFor('spot', 'sniff', none, rules, gap), null);
+  assert.equal(ruleFor('spot', 'fire', none, rules, web), rules[2]);
+  assert.equal(ruleFor('spot', null, none, rules, web), null);
+  assert.ok(hasRule('spot', 'dog', rules, gap) && !hasRule('spot', 'dog', rules, web));
+  const check = (r: object, more = {}) => checkRules([{ do: [{ think: 'think.crate' }], ...r }], loca, GOALS, more).length;
+  assert.equal(check({ on: 'spot', who: 'web' }, { spots: ['web'] }), 0);
+  assert.equal(check({ on: 'spot', who: 'web' }), 1);
+  assert.equal(check({ on: 'spot' }, { spots: ['web'] }), 1);
+  assert.equal(check({ on: 'crate', who: 'web' }, { spots: ['web'] }), 1);
+  assert.equal(check({ on: 'spot', who: 'web', when: 'quest:nap' }, { spots: ['web'], quests: ['eat'] }), 1);
+  assert.equal(check({ on: 'spot', who: 'web', do: [{ talk: 'nobody' }] }, { spots: ['web'], dialogues: ['hello'] }), 1);
 });

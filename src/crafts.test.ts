@@ -62,7 +62,7 @@ test('the shipped items and recipes are valid', () => {
 
 // What the lists were while they were written in code: the data must give the same.
 test('the items as data give the bag, the loose things, the fish and the food the game had, and the Island 2 additions', () => {
-  assert.deepEqual(BAG_ITEMS, ['coconut', 'wood', 'fire', 'stone', 'spear', 'fish', 'wrasse', 'snapper', 'crab', 'leaf', 'vine', 'axe', 'rope', 'cloth', 'log', 'hammer', 'crate', 'drift', 'lantern', 'key', 'pot', 'flint', 'fishSoup']);
+  assert.deepEqual(BAG_ITEMS, ['coconut', 'wood', 'fire', 'stone', 'spear', 'fish', 'wrasse', 'snapper', 'crab', 'leaf', 'vine', 'axe', 'rope', 'cloth', 'log', 'hammer', 'crate', 'drift', 'lantern', 'key', 'pot', 'flint', 'fishSoup', 'crabStew', 'omelette', 'mushroomStew', 'egg', 'mushroom', 'shovel', 'map', 'compass', 'silk', 'net', 'coin', 'skull']);
   assert.deepEqual(LOOSE, ['vine', 'rope', 'cloth', 'log', 'hammer', 'drift', 'pot', 'flint']);
   assert.deepEqual(FISH_ITEMS, ['fish', 'wrasse', 'snapper']);
   assert.deepEqual(FOOD, {
@@ -72,8 +72,11 @@ test('the items as data give the bag, the loose things, the fish and the food th
     snapper: { fills: 0.5, label: 'eatFish', yum: 'think.yumFish' },
     crab: { fills: 0.5, label: 'eatCrab', yum: 'think.yumCrab' },
     fishSoup: { fills: 0.8, label: 'eatSoup', yum: 'think.yumSoup' },
+    crabStew: { fills: 0.9, label: 'eatCrabStew', yum: 'think.yumStew' },
+    omelette: { fills: 0.7, label: 'eatOmelette', yum: 'think.yumOmelette' },
+    mushroomStew: { fills: 0.8, label: 'eatMushroomStew', yum: 'think.yumStew' },
   });
-  assert.deepEqual(RECIPES.map((r) => [r.needs, r.makes]), [[['wood', 'stone'], 'spear'], [['wood', 'stone', 'vine'], 'axe'], [['wood', 'flint'], 'fire']]);
+  assert.deepEqual(RECIPES.map((r) => [r.needs, r.makes]), [[['wood', 'stone'], 'spear'], [['wood', 'stone', 'vine'], 'axe'], [['wood', 'flint'], 'fire'], [['wood', 'silk'], 'net']]);
 });
 
 test('bad items and recipes are caught', () => {
@@ -86,7 +89,7 @@ test('bad items and recipes are caught', () => {
 });
 
 test('an item is called by its own name or its group: "fish" is every kind of fish', () => {
-  assert.deepEqual(GROUPS, ['fish']);
+  assert.deepEqual(GROUPS, ['fish', 'dish']);
   assert.ok(isA('wrasse', 'fish') && isA('fish', 'fish') && isA('wrasse', 'wrasse'));
   assert.ok(!isA('crab', 'fish') && !isA('wrasse', 'snapper'));
   assert.ok(isThing('fish') && isThing('pot') && !isThing('gold') && !isThing(3));
