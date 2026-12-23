@@ -60,3 +60,15 @@ test('only the last steps are kept', () => {
   while (hist.canUndo()) hist.undo();
   assert.equal(n, 6);
 });
+
+test('a big state is kept as given, its unchanged parts shared', () => {
+  let state = { a: { n: 0 }, b: { n: 0 } };
+  const hist = history(() => state, (v) => (state = v), { same: (x, y) => x.a === y.a && x.b === y.b });
+  const { a, b } = state;
+  hist.commit();
+  assert.equal(hist.canUndo(), false);
+  state = { ...state, b: { n: 1 } }; hist.commit();
+  hist.undo();
+  assert.ok(state.a === a && state.b === b, 'the very parts come back');
+  hist.redo(); assert.equal(state.b.n, 1);
+});

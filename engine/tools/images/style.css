@@ -4,6 +4,8 @@
 /* The canvas pans in room main.ts gives it (PAN_ROOM): a margin almost the view's size on every side, no scroll bars. */
 .imgview__scroll { position: absolute; inset: 0; overflow: auto; touch-action: pan-x pan-y; display: grid; place-items: safe center; scrollbar-width: none; }
 .imgview__scroll > * { margin: var(--pan-y, 0px) var(--pan-x, 0px); }
+/* Space held: the canvas is dragged about. */
+.imgview--pan .imgview__scroll, .imgview--pan .imgview__scroll * { cursor: grab !important; }
 .imgview__canvas { position: relative; line-height: 0; }
 /* The compared variant's window, dragged by its bar. */
 .imgview__win { position: absolute; z-index: 5; }

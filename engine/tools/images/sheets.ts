@@ -15,7 +15,8 @@ import { BODY_WINDOW } from '../../engine/core/puppet.ts';
 
 /** What the page's parts are asked for from the modules below them; main.ts fills it in. */
 export const page = {
-  render: () => {},
+  /** Draws the page again; `painted`: only pixels changed, so the library may follow a moment later. */
+  render: (_painted?: boolean) => {},
   /** The open image played in its preview windows. */
   preview: (_img: Img) => {},
   selectTool: () => {},
@@ -121,15 +122,56 @@ if (askedSheet && edits[askedSheet]) {
 }
 export const owner = () => OWNER[sheetName];
 
-/** A sheet as plain JSON, for undo and to see whether it changed since saving. */
-export const snap = (e: Edit) => ({
-  colors: e.colors,
-  // As painted (roomy), not as lined up beside variants (lineUp).
-  images: Object.fromEntries(Object.entries(e.images).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, img]) => [k, roomy(e.name, img)] as const).map(([k, i]) => [k, { w: i.w, h: i.h, frames: i.frames, fps: i.fps, points: i.points, data: i.data, px: Array.from(i.px) }])),
-});
-export const unsnap = (e: Edit, v: ReturnType<typeof snap>) => {
+/** An image as undo keeps it: never changed once made, and shared by all the steps in which the image is the same. */
+type ImgSnap = Pick<Img, 'w' | 'h' | 'frames' | 'fps' | 'points' | 'data' | 'px'>;
+/** A sheet as undo keeps it. */
+export interface Snap { colors: SheetColor[]; images: Record<string, ImgSnap> }
+const samePixels = (a: Uint8Array, b: Uint8Array) => {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+};
+const sizesOf = (i: ImgSnap) => JSON.stringify([i.w, i.h, i.frames, i.fps, i.points, i.data]);
+/**
+ * What was last worked out of each image (by sheet and name): its snapshot for undo and its text for unsaved changes. Painting
+ * changes pixels in place, so an image is known by its content, compared each time: far quicker than cropping them all again.
+ */
+interface Known { sizes: string; px: Uint8Array; room: number; snap?: ImgSnap; kept?: string }
+const known = new Map<string, Known>();
+function knownOf(e: Edit, name: string, img: Img): Known {
+  const key = `${e.name}/${name}`, had = known.get(key), sizes = sizesOf(img), room = roomOf();
+  if (had && had.room === room && had.sizes === sizes && samePixels(had.px, img.px)) return had;
+  // The last snapshot is kept to compare with: an image only grown beside its variants (lineUp) is still the same.
+  const now: Known = { sizes, px: img.px.slice(), room };
+  if (had?.snap) {
+    const next = snapOf(e, img);
+    now.snap = sizesOf(next) === sizesOf(had.snap) && samePixels(next.px, had.snap.px) ? had.snap : next;
+  }
+  known.set(key, now);
+  return now;
+}
+/** As painted (roomy), not as lined up beside variants (lineUp). */
+function snapOf(e: Edit, img: Img): ImgSnap {
+  const i = roomy(e.name, img);
+  return { w: i.w, h: i.h, frames: i.frames, fps: i.fps, points: structuredClone(i.points), data: structuredClone(i.data), px: i.px.slice() };
+}
+const snapped = (e: Edit, name: string, img: Img): ImgSnap => { const k = knownOf(e, name, img); return (k.snap ??= snapOf(e, img)); };
+export const snap = (e: Edit): Snap => ({ colors: [...e.colors], images: Object.fromEntries(Object.entries(e.images).map(([k, img]) => [k, snapped(e, k, img)])) });
+export const sameSnap = (a: Snap, b: Snap): boolean => {
+  const names = Object.keys(a.images);
+  return a.colors.length === b.colors.length && a.colors.every((c, i) => c === b.colors[i])
+    && names.length === Object.keys(b.images).length && names.every((n) => a.images[n] === b.images[n]);
+};
+/** Puts a sheet back; images that are the same stay the same objects, so nothing drawn from them is worked out again. */
+export const unsnap = (e: Edit, v: Snap) => {
+  const now = e.images;
+  const stays = new Set(Object.keys(v.images).filter((k) => now[k] && snapped(e, k, now[k]) === v.images[k]));
   e.colors.splice(0, e.colors.length, ...v.colors);
-  e.images = Object.fromEntries(Object.entries(v.images).map(([k, i]) => [k, { name: k, ...i, px: Uint8Array.from(i.px), colors: e.colors, palette: e.palette, from: 'game' as const }]));
+  e.images = Object.fromEntries(Object.entries(v.images).map(([k, i]) => {
+    if (stays.has(k)) return [k, now[k]];
+    known.set(`${e.name}/${k}`, { sizes: sizesOf(i), px: i.px, room: roomOf(), snap: i });
+    return [k, { name: k, ...i, points: structuredClone(i.points), data: structuredClone(i.data), px: i.px.slice(), colors: e.colors, palette: e.palette, from: 'game' as const }];
+  }));
 };
 /** A hash of pixels (FNV-1a). */
 export function pixelHash(px: Uint8Array): number {
@@ -142,10 +184,11 @@ export function pixelHash(px: Uint8Array): number {
  * it must be quick): an image with no pixels has no size worth keeping (lineUp grows empty ones).
  * shortcut: a 32-bit hash per image, so one change in billions could read as unchanged; compare the pixels if that ever matters.
  */
-const kept = (e: Edit) => JSON.stringify(e.colors) + Object.entries(e.images).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, img]) => {
+const kept = (e: Edit) => JSON.stringify(e.colors) + Object.keys(e.images).sort().map((k) => k + (knownOf(e, k, e.images[k]).kept ??= keptText(e, e.images[k]))).join('|');
+function keptText(e: Edit, img: Img): string {
   const i = FIXED.has(e.name) ? img : cropped(img, 0, pivotOf(e.name, img), true);
-  return k + (i.px.some(Boolean) ? JSON.stringify([i.w, i.h, i.frames, i.fps, i.points, i.data, pixelHash(i.px)]) : JSON.stringify([i.frames, i.fps, { ...i.data, x: 0, y: 0 }]));
-}).join('|');
+  return i.px.some(Boolean) ? JSON.stringify([i.w, i.h, i.frames, i.fps, i.points, i.data, pixelHash(i.px)]) : JSON.stringify([i.frames, i.fps, { ...i.data, x: 0, y: 0 }]);
+}
 const saved = new Map(Object.values(edits).map((e) => [e.name, kept(e)]));
 const changedSheets = () => Object.values(edits).filter((e) => kept(e) !== saved.get(e.name));
 

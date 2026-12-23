@@ -13,7 +13,7 @@ import { toolHref, toolIcon, toolName } from '../../shared/tools.ts';
 import { CLOTHES, partOf, partSibling, setParts } from '../../engine/character/garments.ts';
 import { partsFrontFirst, SKELETON, SKELETON_PIECES, SPRITES } from '../../engine/character/body-sprites.ts';
 import { alphaOf, colorOfName, cropped, hexOfColor, type Img, NAME, paintedBox, setEditorColors, type SheetColor, splitName, withAlpha } from '../../engine/core/images.ts';
-import { brushGizmo, caps, colorPicker, confirmDialog, field, fields, filterToggles, iconPicture, library, numberField, opener, type Option, panelTabs, pixelButton, swatchGrid, textField, toast, toggle, viewTools, workspace } from '../../ui/components.ts';
+import { brushGizmo, caps, choice, colorPicker, confirmDialog, field, fields, iconPicture, library, numberField, opener, type Option, panelTabs, pixelButton, swatchGrid, textField, toast, toggle, viewTools, workspace } from '../../ui/components.ts';
 import { C, EDITOR_COLORS, S } from '../../ui/theme.ts';
 import { TRIPLE_KEYS } from '../../engine/core/palette.ts';
 import { h01 } from '../../engine/world/faces.ts';
@@ -23,8 +23,8 @@ import { BROW_STATES, EYE_STATES, MOODS } from '../../engine/character/base.ts';
 import { adopt, type Beside, current, edit, type Edit, engineImages, filter, FIXED, GRID, type Guides, imageName, inked, keepPrefs, makeRoom, openImage, openSheet, own, owner, page, pivotOf, prefs, roomOf, sameColor, saver, setFilter, setImage, sheetName, sheetNames, sheetWords, shownOf, slotOf } from './sheets.ts';
 import { isLimb, isMask, listedAs, maskTwin, namesUnder, variants } from './names.ts';
 import { BESIDE, besideAt, besides, byRows, freeBase, layered, oneFrame, pieceFor, replaced, spriteOf, uniqueName, variantOf, withClips } from './sprites.ts';
-import { changed, clipText, copySel, deselect, fillSel, flipSel, floating, fromClipboard, here, keyOf, lift, lineUp, paintPreview, paste, redrawShown, relay, sel, select, shownCanvases, takeCopy, toClipboard, undo, unselect } from './selection.ts';
-import { figureOptions, figurePanel, figureWin, frame, hasFigure, playing, preview, showFrame, stepFrame, win } from './figure.ts';
+import { changed, clipText, copySel, deselect, duplicateSel, fillSel, flipSel, floating, fromClipboard, here, keyOf, land, lift, lineUp, nudge, nudged, paintPreview, paste, redrawShown, relay, sel, select, selectAll, shownCanvases, takeCopy, toClipboard, undo, unselect } from './selection.ts';
+import { figureOptions, figurePanel, figureWin, frame, FIGURE_W, hasFigure, playing, preview, showFrame, stepFrame, win } from './figure.ts';
 import { boxCells, lineCells, lookOf, offsetOf, type P, pictureOf, setPicture, thumb, tilePicture, tinted, words } from './pictures.ts';
 import { bonesOf, underlayOf } from './underlay.ts';
 
@@ -90,12 +90,13 @@ const list = library({
     keepPrefs();
     render();
   },
-  filters: () => [filterToggles([{ id: 'all', words: L('All', 'Alle') }, ...sheetNames().map((s) => ({ id: s, words: sheetWords(s) }))], () => filter, (id) => {
+  // A list, not a button per sheet: those took half the panel from the pictures.
+  filters: () => [choice(L('Sheet', 'Blatt'), [{ id: 'all', words: L('All', 'Alle') }, ...sheetNames().map((s) => ({ id: s, words: sheetWords(s) }))], () => filter, (id) => {
     setFilter(id);
     prefs.filter = id;
     keepPrefs();
     list.redraw();
-  })],
+  }, 'list')],
 });
 
 const barSlot = h('div', { style: 'display: contents' });
@@ -129,7 +130,7 @@ const layersPanel = h('div', { class: 'opts__body' });
 function showSide(): void {
   const on = prefs.side ?? 'assets';
   sideTabs.replaceChildren(panelTabs(L('What the panel shows', 'Was das Feld zeigt'), [{ id: 'assets', icon: 'box', words: L('Assets', 'Bilder') }, { id: 'layers', icon: 'layers', words: L('Layers', 'Ebenen') }, { id: 'figure', icon: 'person', words: L('Preview', 'Vorschau') }],
-    () => on, (id) => { prefs.side = id as typeof on; keepPrefs(); showSide(); if (id === 'assets') list.redraw(); }));
+    () => on, (id) => { prefs.side = id as typeof on; keepPrefs(); showSide(); if (id === 'assets') list.redraw(); if (id === 'figure' && current()) preview(current()!); }));
   list.style.display = on === 'assets' ? '' : 'none';
   layersPanel.style.display = on === 'layers' ? '' : 'none';
   figurePanel.style.display = on === 'figure' ? '' : 'none';
@@ -189,15 +190,19 @@ function renderBar(): void {
     redo: undo.redo,
     // The tool that names this sheet's images: back to it (it opens on what it had picked).
     extra: mine ? pixelButton(L(`Back to ${toolName(mine)}`, `Zurück zu ${toolName(mine)}`), { icon: toolIcon(mine), words: toolName(mine), flat: true, lit: true }, () => void leaveTo(toolHref(mine))) : undefined,
-    relabel: render,
+    relabel: () => render(),
     keys: [
       ...TOOL_LIST.map(([, , en, de, key]) => ({ keys: key, words: L(en, de) })),
       { keys: 'E', words: L('Paint transparent', 'Durchsichtig malen') }, { keys: 'M', words: L('Mirror while painting', 'Beim Malen spiegeln') },
+      { keys: 'Right-drag', words: L('Erase, with any tool', 'Radieren, mit jedem Werkzeug') },
       { keys: 'Alt+click', words: L('Pick the colour of a pixel', 'Die Farbe eines Pixels nehmen') },
       { keys: 'Ctrl+drag', words: L('Tint: the colour, each pixel at its own brightness', 'Tönen: die Farbe, jedes Pixel in seiner Helligkeit') },
       { keys: '[ / ]', words: L('Darker or lighter colour', 'Dunklere oder hellere Farbe') }, { keys: ', / .', words: L('Previous or next frame', 'Voriges oder nächstes Bild') },
       { keys: '1–9', words: L('Pick a layer', 'Eine Ebene wählen') }, { keys: '\\', words: L('Hold: compare with the variant chosen', 'Halten: mit der gewählten Variante vergleichen') },
       { keys: 'Ctrl+C / Ctrl+X / Ctrl+V', words: L('Copy, cut or paste pixels', 'Pixel kopieren, ausschneiden oder einfügen') },
+      { keys: 'Ctrl+A', words: L('Select the whole image', 'Das ganze Bild auswählen') }, { keys: 'Ctrl+D', words: L('Duplicate the selected pixels', 'Die ausgewählten Pixel verdoppeln') },
+      { keys: '← / → / ↑ / ↓', words: L('Move the selected pixels', 'Die ausgewählten Pixel verschieben') },
+      { keys: 'Space+drag', words: L('Pan', 'Ansicht verschieben') }, { keys: '+ / -', words: L('Zoom in or out', 'Vergrößern oder verkleinern') }, { keys: '0', words: L('Fit the image into the view', 'Das Bild in die Ansicht einpassen') },
       { keys: 'Delete', words: L('Empty the selection', 'Die Auswahl leeren') }, { keys: 'Escape', words: L('Drop the selection', 'Die Auswahl aufheben') },
     ],
   });
@@ -237,6 +242,25 @@ function zoomBy(f: number, x: number, y: number): void {
     if (from && to) { scroller.scrollLeft += to.left - from.left; scroller.scrollTop += to.top - from.top; }
   }, 150);
 }
+/** Zooms round the middle of the view. */
+function zoomStep(f: number): void {
+  const r = scroller.getBoundingClientRect();
+  zoomBy(f, r.left + r.width / 2, r.top + r.height / 2);
+}
+/** Zooms so that all that is painted on fits between the tools, the palette and the view's buttons, and centres it. */
+function zoomToFit(): void {
+  if (!current()) return;
+  clearTimeout(zoomRedraw);
+  renderCanvas();
+  const all = scroller.firstElementChild!.getBoundingClientRect(), free = freeRoom();
+  // What grows with the zoom is the canvases; the rulers, names and gaps round them keep their size.
+  const rs = [...scroller.querySelectorAll('.imgview__canvas, .imgview__tiled canvas')].map((c) => c.getBoundingClientRect());
+  const w = Math.max(...rs.map((r) => r.right)) - Math.min(...rs.map((r) => r.left)), hh = Math.max(...rs.map((r) => r.bottom)) - Math.min(...rs.map((r) => r.top));
+  zoom = prefs.zoom = Math.max(2, Math.min(48, Math.floor(drawnCell * Math.min((free.w - (all.width - w)) / w, (free.h - (all.height - hh)) / hh))));
+  keepPrefs();
+  renderCanvas();
+  settle();
+}
 /** What of the view stays round the canvas panned furthest (two fingers on a trackpad or screen, the mouse wheel): it scrolls in this much room. */
 const PAN_ROOM = 48;
 // The room follows the view's size; the canvas stays where it lies in the view (resizing a panel does not move it).
@@ -251,14 +275,49 @@ new ResizeObserver(() => {
 }).observe(view);
 /** The images the canvas was last laid for, unpanned. */
 let settledFor: string | undefined;
-/** Lays the canvas unpanned: centred between the tools above, the palette below and the view's buttons beside it (72px). */
-function settle(): void {
-  const c = scroller.firstElementChild?.getBoundingClientRect(), r = scroller.getBoundingClientRect();
-  if (!c) return;
-  const top = toolBox.offsetTop + toolBox.offsetHeight + 12, bottom = r.height - paletteBox.offsetTop + 12;
-  scroller.scrollLeft += c.left - (r.left + 72 + Math.max(0, (r.width - 144 - c.width) / 2));
-  scroller.scrollTop += c.top - (r.top + top + Math.max(0, (r.height - top - bottom - c.height) / 2));
+/** The part of the view left free between the tools above, the palette below and the view's buttons beside it (72px). */
+function freeRoom(): { left: number; top: number; w: number; h: number } {
+  const top = toolBox.offsetTop + toolBox.offsetHeight + 12, bottom = view.clientHeight - paletteBox.offsetTop + 12;
+  return { left: 72, top, w: view.clientWidth - 144, h: view.clientHeight - top - bottom };
 }
+/** Lays the canvas unpanned: centred in the free room. */
+function settle(): void {
+  const c = scroller.firstElementChild?.getBoundingClientRect(), r = scroller.getBoundingClientRect(), free = freeRoom();
+  if (!c) return;
+  scroller.scrollLeft += c.left - (r.left + free.left + Math.max(0, (free.w - c.width) / 2));
+  scroller.scrollTop += c.top - (r.top + free.top + Math.max(0, (free.h - c.height) / 2));
+}
+/** The character's window stands on the palette's line, or above the palette where that would lie under it. */
+const placeFigure = () => {
+  figureWin.style.bottom = paletteBox.offsetLeft - paletteBox.offsetWidth / 2 < 12 + FIGURE_W + 8 ? `${view.clientHeight - paletteBox.offsetTop + 8}px` : '';
+};
+const figureRoom = new ResizeObserver(placeFigure);
+figureRoom.observe(view);
+figureRoom.observe(paletteBox);
+// Space held: a drag pans, whatever the tool. Caught before the canvas sees it.
+let spaced = false;
+let panning: { id: number; at: P } | null = null;
+const holdSpace = (on: boolean) => { spaced = on; view.classList.toggle('imgview--pan', on || !!panning); };
+scroller.addEventListener('pointerdown', (e) => {
+  if (!spaced || e.button || e.pointerType === 'touch') return;
+  e.stopPropagation();
+  e.preventDefault();
+  scroller.setPointerCapture(e.pointerId);
+  panning = { id: e.pointerId, at: [e.clientX, e.clientY] };
+}, true);
+scroller.addEventListener('pointermove', (e) => {
+  if (panning?.id !== e.pointerId) return;
+  e.stopPropagation();
+  scroller.scrollLeft -= e.clientX - panning.at[0];
+  scroller.scrollTop -= e.clientY - panning.at[1];
+  panning.at = [e.clientX, e.clientY];
+}, true);
+for (const type of ['pointerup', 'pointercancel']) scroller.addEventListener(type, (e) => {
+  if (panning?.id !== (e as PointerEvent).pointerId) return;
+  e.stopPropagation();
+  panning = null;
+  holdSpace(spaced);
+}, true);
 // A trackpad pinch comes as scrolling with Ctrl held; two fingers moving without it scroll, which pans.
 scroller.addEventListener('wheel', (e) => {
   if (!e.ctrlKey) return;
@@ -451,11 +510,13 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
   const tonedSlot = (t: Img, slot: number) => { const c = slot && toned(t.colors[slot], step); return c ? slotOf(edit(), c) || slot : slot; };
   // Draw with Cmd (Ctrl) held tints: each pixel takes the ink's colour at its own tone, from what it was before the stroke.
   let tint = false;
+  /** Dragging with the right button empties pixels, whatever the tool. */
+  let erasing = false;
   const tintedSlot = (t: Img, slot: number) => { const c = slot && tintedBy(t.colors[slot], ink); return c ? slotOf(edit(), c) || slot : slot; };
   const set = (t: Img, p: P) => {
     for (const [x, y] of brushAt(p)) if (inside([x, y])) {
       const was = base![y * stride + x];
-      t.px[y * stride + x] = alphaMode ? alphaSlot(t, was) : tool === 'tone' ? tonedSlot(t, was) : tint ? tintedSlot(t, was) : inked(t, was, v);
+      t.px[y * stride + x] = erasing ? 0 : alphaMode ? alphaSlot(t, was) : tool === 'tone' ? tonedSlot(t, was) : tint ? tintedSlot(t, was) : inked(t, was, v);
     }
   };
   let from: P | null = null, last: P = [0, 0], base: Uint8Array | null = null;
@@ -466,15 +527,16 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
   canvas.addEventListener('pointerdown', (e) => {
     const p = at(e);
     if (!inside(p)) return;
+    erasing = e.button === 2 && !e.altKey;
     // Painting a variant beside the open image opens it (Alt only picks its colour).
     if (img.name !== imageName && !e.altKey) {
       openImage(img.name);
       keepPrefs();
-      if (tool === 'settings') return render();
+      if (tool === 'settings' && !erasing) return render();
     }
     // A hidden layer is locked: nothing is painted, filled, moved or set on it (Alt still picks a colour).
-    if (locked && !e.altKey && tool !== 'settings') return;
-    if (tool === 'select' && !e.altKey) {
+    if (locked && !e.altKey && (erasing || tool !== 'settings')) return;
+    if (tool === 'select' && !e.altKey && !erasing) {
       canvas.setPointerCapture(e.pointerId);
       from = p;
       if (here().some((b) => b.of === keyOf(img.name) && p[0] >= b.x && p[1] >= b.y && p[0] < b.x + b.w && p[1] < b.y + b.h)) {
@@ -497,19 +559,20 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
       render();
       return;
     }
-    if (tool === 'settings') return;
+    if (tool === 'settings' && !erasing) return;
     // Painting an engine image makes the game's copy, in the sheet's colours; the ink gets a slot there.
     target = own() ?? null;
     if (!target) return;
-    if (tool === 'point') { target.points[pointName] = { x: p[0] % img.w, y: p[1] }; return changed(); }
+    if (erasing) land();
+    else if (tool === 'point') { target.points[pointName] = { x: p[0] % img.w, y: p[1] }; return changed(); }
     tint = !alphaMode && tool === 'draw' && (e.metaKey || e.ctrlKey) && !clear;
-    if (alphaMode) { /* each pixel's slot follows from its own colour (alphaSlot) */ }
+    if (erasing || alphaMode) { /* each pixel's slot follows from its own colour (alphaSlot) */ }
     else if (tool === 'tone') step = darken !== e.shiftKey ? -1 : 1;
     else {
       v = clear ? 0 : slotOf(edit(), ink);
       if (!clear && !v) return;
     }
-    if (tool === 'fill') {
+    if (tool === 'fill' && !erasing) {
       const t = target;
       for (const q of twins(p)) {
         const was = t.px[q[1] * stride + q[0]], nv = alphaMode ? alphaSlot(t, was) : inked(t, was, v);
@@ -571,7 +634,7 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
     }
     if (!from || !target || !base) return;
     const p = at(e);
-    if (tool === 'draw' || tool === 'tone') { for (const q of lineCells(last, p)) set(target, q); last = p; }
+    if (erasing || tool === 'draw' || tool === 'tone') { for (const q of lineCells(last, p)) set(target, q); last = p; }
     else { target.px.set(base); for (const q of tool === 'line' ? lineCells(from, p) : boxCells(from, p, tool === 'ellipse')) set(target, q); }
     redraw();
     paintPreview(target.name);
@@ -765,7 +828,7 @@ function toolOptions(img: Img): Node[] {
         act(['Flip', 'Spiegeln'], ['Flip left to right', 'Links und rechts tauschen'], 'flip', () => flipSel(true)),
         act(['Flip', 'Spiegeln'], ['Flip top to bottom', 'Oben und unten tauschen'], 'flipv', () => flipSel(false)),
         act(['Let go', 'Loslassen'], ['Let go (Esc)', 'Loslassen (Esc)'], 'close', deselect)),
-      h('p', { class: 'opts__tip' }, L('Drag a box, across views too, then drag inside it to move its pixels. A paste lands at the box, across images too; views copied together go into the same views.', 'Ein Feld aufziehen, auch über mehrere Ansichten, dann darin ziehen, um seine Pixel zu verschieben. Eingefügt wird am Feld, auch in anderen Bildern; zusammen kopierte Ansichten in dieselben Ansichten.')),
+      h('p', { class: 'opts__tip' }, L('Drag a box, across views too, then drag inside it to move its pixels, or use the arrow keys. ⌘A selects the whole image, ⌘D duplicates. A paste lands at the box, across images too; views copied together go into the same views.', 'Ein Feld aufziehen, auch über mehrere Ansichten, dann darin ziehen oder die Pfeiltasten nehmen, um seine Pixel zu verschieben. ⌘A wählt das ganze Bild, ⌘D verdoppelt. Eingefügt wird am Feld, auch in anderen Bildern; zusammen kopierte Ansichten in dieselben Ansichten.')),
     ];
   }
   return [
@@ -776,7 +839,7 @@ function toolOptions(img: Img): Node[] {
       h('p', { class: 'opts__tip' }, L('Paint over pixels to move them one tone along their colour. Shift does the other.', 'Über Pixel malen, um sie einen Ton entlang ihrer Farbe zu verschieben. Mit Umschalt das Gegenteil.')),
     ] : []),
     field({ words: L('Mirror', 'Spiegeln') }, toggle(L('Paint both halves (M)', 'Beide Hälften malen (M)'), { icon: 'mirror', flat: true }, !!prefs.mirror, (on) => { prefs.mirror = on; keepPrefs(); render(); })),
-    h('p', { class: 'opts__tip' }, L('Alt-click picks the colour of a pixel; [ and ] make it darker or lighter. Draw with ⌘ held to tint: pixels take the colour, keeping their brightness.', 'Alt-Klick nimmt die Farbe eines Pixels auf; [ und ] machen sie dunkler oder heller. Mit gehaltenem ⌘ malen färbt: Pixel nehmen die Farbe an und behalten ihre Helligkeit.')),
+    h('p', { class: 'opts__tip' }, L('Drag with the right button to erase, with any tool. Alt-click picks the colour of a pixel; [ and ] make it darker or lighter. Draw with ⌘ held to tint: pixels take the colour, keeping their brightness.', 'Mit der rechten Taste ziehen radiert, mit jedem Werkzeug. Alt-Klick nimmt die Farbe eines Pixels auf; [ und ] machen sie dunkler oder heller. Mit gehaltenem ⌘ malen färbt: Pixel nehmen die Farbe an und behalten ihre Helligkeit.')),
   ];
 }
 
@@ -1025,7 +1088,9 @@ function ruled(panes: HTMLElement, shown: { img: Img; el: HTMLElement }[], cell:
 }
 
 let renderCanvas = () => {};
-export function render(): void {
+/** The image the library was last drawn for, and its drawing put off while painting. */
+let listedFor = '', listSoon = 0;
+export function render(painted = false): void {
   if (!current()) setImage(Object.keys(shownOf(sheetName)).sort()[0] ?? '');
   // A limb sprite the rig replaces opens as its rig piece.
   const piece = pieceFor(sheetName, imageName);
@@ -1035,7 +1100,11 @@ export function render(): void {
   undo.look();
   renderBar();
   // The library is drawn while it shows, and again when its tab opens.
-  if ((prefs.side ?? 'assets') === 'assets') list.redraw();
+  // After a stroke its picture follows once the painting pauses, so the next stroke does not wait for it.
+  clearTimeout(listSoon);
+  const drawList = () => { if ((prefs.side ?? 'assets') === 'assets') list.redraw(); };
+  if (painted && listedFor === keyOf(imageName)) listSoon = window.setTimeout(drawList, 250); else drawList();
+  listedFor = keyOf(imageName);
   const img = current();
   if (!img) {
     inspector.replaceChildren(words(L('No image', 'Kein Bild')));
@@ -1114,11 +1183,39 @@ addEventListener('paste', (e) => {
   if (typing(e)) return;
   if (takeCopy(e.clipboardData?.getData('text/plain') ?? '')) { e.preventDefault(); paste(); }
 });
+// The right button erases (canvasOf), so it opens no menu here, nor where such a drag ends outside.
+let rightUp = -Infinity;
+addEventListener('pointerup', (e) => { if (e.button === 2 && scroller.contains(e.target as Node)) rightUp = performance.now(); }, true);
+addEventListener('contextmenu', (e) => { if (view.contains(e.target as Node) || performance.now() - rightUp < 200) e.preventDefault(); });
+/** Whether the open image's layer is hidden, which locks it. */
+const lockedNow = () => layersOf(current()!).some((l) => l.on && prefs.hidden?.includes(l.id));
+const ARROWS: Record<string, P> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+// Space and, with a selection, the arrows: caught first, as buttons and the turning character (turnView) take them too.
+addEventListener('keydown', (e) => {
+  if (typing(e) || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.umodal, .upop')) return;
+  if (e.key === ' ' && (spaced || view.matches(':hover'))) { e.preventDefault(); e.stopPropagation(); if (!spaced) holdSpace(true); return; }
+  const by = ARROWS[e.key];
+  if (!by || !here().length) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (!lockedNow()) nudge(...by, e.repeat);
+}, true);
+addEventListener('keyup', (e) => {
+  if (e.key === ' ' && spaced) { e.preventDefault(); holdSpace(false); }
+  if (ARROWS[e.key]) nudged();
+}, true);
+addEventListener('blur', () => { holdSpace(false); nudged(); });
 addEventListener('keydown', (e) => {
   if ((e.target as HTMLElement).closest('input, textarea')) return;
   if (e.key === '\\') { if (!flipped && current() && variantOf(current()!)) { flipped = true; renderCanvas(); } return; }
   const k = e.key.toLowerCase();
   if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); (e.shiftKey ? undo.redo : undo.undo)(); return; }
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && (k === 'a' || k === 'd')) {
+    e.preventDefault();
+    if (!current() || lockedNow()) return;
+    if (k === 'a') selectAll(); else duplicateSel();
+    return;
+  }
   if (here().length && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); fillSel(0); return; }
   if (here().length && e.key === 'Escape') { deselect(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1127,6 +1224,9 @@ addEventListener('keydown', (e) => {
   else if (k === 'e') pickInk(null);
   else if (k === 'm') { prefs.mirror = !prefs.mirror; keepPrefs(); render(); }
   else if (/^[1-9]$/.test(e.key) && pickLayer(Number(e.key) - 1)) return;
+  else if (e.key === '0') zoomToFit();
+  else if (e.key === '+' || e.key === '=') zoomStep(1.25);
+  else if (e.key === '-') zoomStep(1 / 1.25);
   else if (e.key === '[') stepTone(-1);
   else if (e.key === ']') stepTone(1);
   else if (e.key === ',') stepFrame(-1);
