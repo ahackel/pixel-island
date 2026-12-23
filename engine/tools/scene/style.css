@@ -151,3 +151,40 @@ body.desk-dragging, body.desk-dragging * { cursor: grabbing !important; }
   background: #2f74c8;
   outline: 2px solid #e8f1fb;
 }
+
+/* The game's story (story.ts): the quest shown, floating at the top of the view, and what uses the markers picked, under their list. */
+.story {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+.story[hidden] { display: none; }
+.story .urow { flex-wrap: nowrap; }
+.story__name {
+  padding: 1px 6px;
+  border-radius: 3px;
+  box-shadow: 0 3px 0 #00000040;
+  background: var(--ui-paper);
+  font: 500 14px/1.4 'Pixelify Sans', ui-monospace, monospace;
+  color: #2b1d12;
+  white-space: nowrap;
+}
+.story-uses {
+  align-self: stretch;
+  flex: none;
+  max-height: 45%;
+  overflow-y: auto;
+  display: grid;
+  gap: 8px;
+}
+.story-use {
+  margin: 0;
+  font-size: 12px;
+  color: #2b1d12;
+  overflow-wrap: anywhere;
+}

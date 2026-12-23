@@ -6,14 +6,12 @@ import type { PlacedItem } from '@pixel/engine/world/props.ts';
 import { CARRIED } from '@pixel/engine/world/props.ts';
 import { DOOR_STATES, type DoorState } from '@pixel/engine/world/ways.ts';
 import { cleanState, type State } from '@pixel/engine/character/character.ts';
-import { BUILDS, BUILD_KINDS, HUT_AT, isBagItem, type BagItem, type Build } from './crafts.ts';
+import { BAG_SLOTS, BUILDS, BUILD_KINDS, HUT_AT, isBagItem, type BagItem, type Build } from './crafts.ts';
 import { FLAG } from './effects.ts';
 import { bundleOf, isStory } from './islands.ts';
 import { saveKey } from './voyage.ts';
 import { KINDS, type Kind, type Progress } from './quests.ts';
 import { kindFor } from './weather.ts';
-
-export const BAG_SLOTS = 6;
 
 export interface Game {
   day: number;

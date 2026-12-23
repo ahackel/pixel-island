@@ -2,8 +2,7 @@
 // slot to tie the two together (crafts.ts `recipeOnto`), or dragged out over the island to put the thing down. While a
 // slot is dragged, the slots it goes with light up. The game's state comes in through `BagHooks`.
 import { slot } from '@pixel/shared/game-ui.ts';
-import { BAG_SLOTS } from './save.ts';
-import { partsOf, recipeOnto, type BagItem, type Recipe } from './crafts.ts';
+import { BAG_SLOTS, partsOf, recipeOnto, type BagItem, type Recipe } from './crafts.ts';
 import type { Rows } from './rows.ts';
 
 export interface BagHooks {

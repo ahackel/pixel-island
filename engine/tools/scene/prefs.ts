@@ -121,13 +121,16 @@ export interface Prefs {
   bright: boolean;
   /** The scene's markers drawn while editing (the Marker tool always shows them). */
   markers: boolean;
+  /** What the game's story puts at the markers drawn while editing (story.ts), and the step of each story shown, by its name. */
+  story: boolean;
+  storyStep: Record<string, number>;
   /** The scene being edited and those open on the desk, by project file name; the scenes themselves are only in the project. */
   scene: string;
   open: string[];
 }
 const PREFS_KEY = 'pixel-scenes-ui';
 function loadPrefs(): Prefs {
-  const prefs: Prefs = { mode: 'edit', tool: 'ground', paint: 2, levelTo: null, edges: 'hard', groundMode: 'ground', wall: 'brick', way: 'ladder', brush: 1, plant: FLORA.find((e) => e.category === 'palm')?.id ?? FLORA[0].id, prop: propKinds()[0]?.id ?? '', propQuery: '', decor: DECOR[0].id, item: 'crate', itemTurn: 0, animal: `preset:${PRESETS[0].id}`, character: '', person: '', pose: '', poseFrame: 0, rot: 0, grid: false, water: true, colliders: false, fps: false, bright: false, markers: true, scene: '', open: [] };
+  const prefs: Prefs = { mode: 'edit', tool: 'ground', paint: 2, levelTo: null, edges: 'hard', groundMode: 'ground', wall: 'brick', way: 'ladder', brush: 1, plant: FLORA.find((e) => e.category === 'palm')?.id ?? FLORA[0].id, prop: propKinds()[0]?.id ?? '', propQuery: '', decor: DECOR[0].id, item: 'crate', itemTurn: 0, animal: `preset:${PRESETS[0].id}`, character: '', person: '', pose: '', poseFrame: 0, rot: 0, grid: false, water: true, colliders: false, fps: false, bright: false, markers: true, story: true, storyStep: {}, scene: '', open: [] };
   try {
     const saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null');
     if (saved?.mode === 'edit' || saved?.mode === 'play') prefs.mode = saved.mode;
@@ -157,6 +160,8 @@ function loadPrefs(): Prefs {
     prefs.fps = saved?.fps === true;
     prefs.bright = saved?.bright === true;
     prefs.markers = saved?.markers !== false;
+    prefs.story = saved?.story !== false;
+    for (const [id, n] of Object.entries(saved?.storyStep ?? {})) if (Number.isInteger(n) && (n as number) >= 0) prefs.storyStep[id] = n as number;
     if (typeof saved?.scene === 'string') prefs.scene = saved.scene;
     if (Array.isArray(saved?.open)) prefs.open = saved.open.filter((f: unknown) => typeof f === 'string');
   } catch {

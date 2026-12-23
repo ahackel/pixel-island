@@ -39,22 +39,23 @@ import { C, caps, hud, pixelButton, S, slot } from '@pixel/shared/game-ui.ts';
 import { label } from '@pixel/shared/pixel-ui.ts';
 import { wrap } from '@pixel/shared/pixel-font.ts';
 import { caveScene, tutorialIsland, rockyIsland, savedScene } from './island.ts';
-import { BAG_SLOTS, islandId, leftGame, loadGame, saveGame, type Game } from './save.ts';
+import { islandId, leftGame, loadGame, saveGame, type Game } from './save.ts';
 import { t, type Key } from './i18n.ts';
 import { idle, run } from './effects.ts';
 import { hasRule, type Paw } from './interactions.ts';
 import { advance, KINDS, next, startProgress, waiting, type Goal, type Kind, type Progress, type Quest, type QuestIcon } from './quests.ts';
 import { bundleOf, SCENE_OF } from './islands.ts';
 import { DOG_FREE, holdsNow, overnight, spotsNow } from './spots.ts';
+import { passed } from './story-view.ts';
 import { PEOPLE } from './people.ts';
 import { animalOf, dogOf } from './dog.ts';
 import { chartView } from './chart.ts';
 import { finishIsland, islandAt, lastPlayed, playing } from './voyage.ts';
-import { item, thingOf } from './rows.ts';
+import { item } from './rows.ts';
 import { cheatDrawer, statsOverlay } from '@pixel/shared/cheats.ts';
 import { frameDone, part } from '@pixel/shared/stats.ts';
-import { bagWords, FOOD, BUILD_KINDS, HUT_AT, placeHut, recipeFor, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
-import { AXE, blanketThing, heldOf, HAMMER_HELD, hatThing, hutBuilding, mouthThing, PIECE_KINDS, raftThing } from './things.ts';
+import { BAG_SLOTS, bagWords, FOOD, BUILD_KINDS, HUT_AT, placeHut, recipeFor, takeFrom, type BagItem, type BuildKind } from './crafts.ts';
+import { AXE, blanketThing, heldOf, HAMMER_HELD, hatThing, hutBuilding, mouthThing, PIECE_KINDS, raftThing, spotThing } from './things.ts';
 import { dropCoconuts, headSide, lay, layStones, morningGifts, topUpStones, washedUp, washUp, washWood, type Around, type Shore } from './shore.ts';
 import { BLANKET, burning, burnPalm, canSail, fireNear, isTall, onBlanket, sheltered, sleepRefused, stormWakes } from './camp.ts';
 import { passable as canPass } from './places.ts';
@@ -191,10 +192,7 @@ function around(at: { i: number; j: number }, near?: number, mark?: string): Aro
 }
 
 /** What a quest leaves the survivor with, for a game that begins after it (`Quest.skip`). */
-const skipped = (g: Game, q: Quest) => run(q.skip ?? [], {
-  ...idle, flag: (f) => void (g.flags.includes(f) || g.flags.push(f)), take: (name) => void takeOne(g.bag, name),
-  give: (it) => void (g.bag.includes(it) || (g.bag.length < BAG_SLOTS ? g.bag.push(it) : lay(g, it, g.at))),
-});
+const skipped = (g: Game, q: Quest) => passed(g, q, (it) => lay(g, it, g.at));
 
 function newGame(who = firstWho(), seed = SEED): Game {
   // Washed ashore along the water's edge, the hat on the sand beyond their head (shore.ts).
@@ -927,8 +925,6 @@ function personAt(s: Placed): Actor {
   if (!a) folk.set(s.def.id, (a = new Actor(lookOf(PEOPLE[id]), s)));
   return a;
 }
-/** Marks on the ground, which throw no shadow. */
-const FLAT = ['dig-mark', 'dig-hole', 'kitchen-0'];
 const spotPictures = new Map<string, Thing>();
 function spotThings(ms: number): Thing[] {
   return spots.flatMap((s) => {
@@ -937,12 +933,7 @@ function spotThings(ms: number): Thing[] {
     if (animal) return [world.animalSprite(strays.get(s) ?? strays.set(s, { name: animal, animal: animalOf(animal), i: s.i, j: s.j, facing: 0 }).get(s)!, 0, ms)];
     if (!look) return [];
     let t = spotPictures.get(s.def.id);
-    if (!t) {
-      // A boat floats: on the water, not on the ground under it.
-      const level = Math.max(standingHeight(world.map, s.i, s.j), onIsland() ? island.water : -Infinity);
-      t = thingOf(look)({ i: s.i, j: s.j, level });
-      spotPictures.set(s.def.id, (t = FLAT.includes(look) ? { ...t, shadow: [] } : t));
-    }
+    if (!t) spotPictures.set(s.def.id, (t = spotThing(look, s, world)));
     return [t];
   });
 }

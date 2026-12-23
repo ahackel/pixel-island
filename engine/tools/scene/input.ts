@@ -11,6 +11,7 @@ import { aimAt, aimNow, hover, pointAt, setAimed, setAway, setHover } from './ai
 import { dragEdge, edgeAt, type EdgeDrag } from './borders.ts';
 import { markerAt } from './markers.ts';
 import { showCut, stepCut } from './cut.ts';
+import { mayLose } from './story.ts';
 import { page, redoStack, redraw, remember, sceneChanged, syncUndo, toolNow, undoStack, world } from './store.ts';
 import { BRUSHED, cellWay, PICKING, prefs, readMods, savePrefs, SHAPING, withMods, type Work } from './prefs.ts';
 import { cam, canvas, centerOn, glideTo, groundPixel, setZoom, tileUnder, zoom, zoomToward } from './view.ts';
@@ -41,7 +42,7 @@ export function rotate(step: number): void {
 }
 
 export const keys = new Set<string>();
-const typing = (e: Event) => e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || !!document.querySelector('dialog[open]');
+const typing = (e: Event) => e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || !!document.querySelector('dialog[open], .umodal');
 window.addEventListener('keydown', (e) => {
   readMods(e);
   if (typing(e)) return;
@@ -78,11 +79,18 @@ window.addEventListener('keydown', (e) => {
     glideTo(thing ? { x: foot.x - thing.foot.x + thing.w / 2, y: foot.y - thing.foot.y + thing.h / 2 } : { x: foot.x, y: foot.y - 16 });
   }
   if (prefs.mode === 'edit' && selected && selected.kind !== 'spawn' && (e.code === 'Delete' || e.code === 'Backspace')) {
-    remember();
-    for (const gone of selected.kind === 'marker' ? pickedMarkers() : [selected.obj]) removeObject(gone);
-    select(null);
-    sceneChanged();
-    page.showOptions();
+    const scene = world.scene, going = selected.kind === 'marker' ? pickedMarkers() : [selected.obj];
+    const remove = () => {
+      // Asked first, the scene may be another one by now.
+      if (world.scene !== scene) return;
+      remember();
+      for (const gone of going) removeObject(gone);
+      select(null);
+      sceneChanged();
+      page.showOptions();
+    };
+    if (selected.kind !== 'marker') remove();
+    else void mayLose((going as Marker[]).map((m) => m.name), 'marker.deleteUsed').then((yes) => yes && remove());
   }
   // T turns the selected prop or plant an eighth; the next one set down is turned the same way.
   if (prefs.mode === 'edit' && selected && (selected.kind === 'prop' || selected.kind === 'plant') && e.code === 'KeyT') {

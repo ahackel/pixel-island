@@ -13,6 +13,7 @@ import { canvas, covers, groundPixel } from './view.ts';
 import { flagOf, iconMark } from './desk-view.ts';
 import { offsetOf } from './desk.ts';
 import type { Pin } from './overlay.ts';
+import { storyThings } from './story.ts';
 
 /** Whether the scene's markers show: always with the Marker tool, otherwise as the view's toggle says. */
 export const markersShown = () => prefs.mode === 'edit' && (prefs.markers || toolNow() === 'marker');
@@ -29,6 +30,8 @@ export function markerThing(m: Marker): Thing {
 export function markerAt(x: number, y: number): Selected | null {
   const hits: Selected[] = (world.scene.markers ?? []).filter((m) => covers(markerThing(m), x, y)).map((m) => ({ kind: 'marker', obj: m }));
   if (covers(flagOf(world), x, y)) hits.push({ kind: 'spawn', obj: world.scene.spawn });
+  // What the story has standing at a marker stands for it, where no pin is.
+  if (!hits.length) for (const s of storyThings(performance.now())) if (covers(s.thing, x, y)) hits.push({ kind: 'marker', obj: s.marker });
   const depth = (s: Selected) => { const v = world.toView(s.obj); return v.i + v.j; };
   return hits.sort((a, b) => depth(b) - depth(a))[0] ?? null;
 }

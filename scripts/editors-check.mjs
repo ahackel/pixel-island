@@ -47,7 +47,7 @@ const cutOff = () => {
     if (over > 3 && !e.closest('.desk-label')) out.add(`${e.title || e.ariaLabel || e.className} (${Math.round(over)}px)`);
   }
   // The buttons floating over a view cover neither each other nor the tools.
-  const floating = [...document.querySelectorAll('.uview > *, .uturn, .zoom > *, .toolwrap')].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => [e, e.getBoundingClientRect()]);
+  const floating = [...document.querySelectorAll('.uview > *, .uturn, .zoom > *, .toolwrap, .brushgizmo, .story .urow > *')].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => [e, e.getBoundingClientRect()]);
   floating.forEach(([a, p], n) => floating.slice(n + 1).forEach(([b, q]) => {
     if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3) out.add(`${a.title || a.ariaLabel || a.className} under ${b.title || b.ariaLabel || b.className}`);
   }));
@@ -157,6 +157,70 @@ async function checkThereAndBack() {
   return problems;
 }
 
+/** The story in the scene editor: its quests stepped through, a person picked where they stand, and a warning before a marker the game uses is renamed or deleted. */
+async function checkStory() {
+  const problems = [], saved = [];
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en' });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => HARMLESS.test(e.message) || problems.push(`error: ${e.message}`));
+  await page.route('**/__save/**', (route) => {
+    saved.push(route.request().postDataJSON());
+    return route.fulfill({ json: { version: `v${saved.length}` } });
+  });
+  const expect = (ok, words) => { if (!ok) problems.push(words); };
+  const answer = async (yes) => {
+    await page.waitForSelector('.umodal', { timeout: 3000 });
+    await page.keyboard.press(yes ? 'Enter' : 'Escape');
+    await page.waitForTimeout(200);
+  };
+  const names = () => page.locator('.unames .uname').evaluateAll((rows) => rows.map((r) => r.title));
+  try {
+    const { markers } = JSON.parse(readFileSync(path.join(root, 'src/content/scenes/rocky-island.json'), 'utf8')).scene;
+    const cove = markers.find((m) => m.name === 'smugglerCove');
+    await context.addInitScript(() => localStorage.getItem('pixel-scenes-ui') ?? localStorage.setItem('pixel-scenes-ui', JSON.stringify({ tool: 'marker', storyStep: { rocky: 7 } })));
+    await page.goto(`${base}engine/tools/scene/?scene=rocky-island&at=${cove.i},${cove.j}`);
+    await page.waitForSelector('.story__name', { timeout: 20000 });
+    await page.waitForTimeout(700);
+    await page.locator('.story .pbtn').nth(1).click();
+    expect(await page.textContent('.story__name') === '9 cave', `the quest after the eighth is "${await page.textContent('.story__name')}"`);
+    await page.waitForTimeout(200);
+    // The smuggler stands in the middle of the view: a click on them, above their marker's pin, picks it.
+    const view = await page.locator('.viewport__canvas').boundingBox();
+    await page.mouse.click(view.x + view.width / 2, view.y + view.height / 2 - 40);
+    await page.waitForTimeout(200);
+    expect(await page.locator('.uname--on').getAttribute('title').catch(() => '') === 'smugglerCove', 'a click on the smuggler does not pick their marker');
+    expect(await page.locator('.story-uses .usection').count() >= 3, 'what uses the marker is not listed');
+    await page.keyboard.press('Delete');
+    await page.waitForSelector('.umodal', { timeout: 3000 });
+    await page.keyboard.press('Delete');
+    expect(await page.locator('.umodal').count() === 1, 'a key pressed over the question asks it again');
+    await answer(false);
+    const rename = async (to) => {
+      await page.locator('.uname[title="smugglerCove"]').dblclick();
+      await page.locator('.unames__list input').fill(to);
+      await page.locator('.unames__list input').press('Enter');
+    };
+    await rename('elsewhere');
+    await answer(false);
+    expect((await names()).includes('smugglerCove'), 'a marker is changed though the answer was no');
+    await page.waitForTimeout(700);
+    expect(!saved.length, 'something is saved though nothing changed');
+    await rename('elsewhere');
+    await answer(true);
+    expect((await names()).includes('elsewhere'), 'a marker is not renamed though the answer was yes');
+    expect((await page.textContent('.story-uses')).includes('Nothing'), 'a marker under a new name is still said to be used');
+    await page.waitForTimeout(1200);
+    expect(saved.length === 1 && !JSON.stringify(saved[0]).includes('storyStep'), `the renamed marker was saved ${saved.length} times, expected once`);
+    await page.keyboard.press('Control+z');
+    await page.waitForTimeout(1200);
+    expect((await names()).includes('smugglerCove') && JSON.stringify(saved.at(-1)).includes('smugglerCove'), 'undo does not give the marker its name back');
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await context.close();
+  return problems;
+}
+
 const only = process.env.ONLY?.split(',');
 const jobs = TOOLS.filter((t) => t.id !== 'home' && (!only || only.includes(t.id))).flatMap((t) => VIEWS.map((view) => ({ tool: t.id, view })));
 if (!jobs.length) { console.error(`ONLY names no editor: ${process.env.ONLY}`); process.exit(2); }
@@ -177,6 +241,8 @@ if (!only || only.includes('particles')) {
 if (!only || only.includes('scene')) {
   const problems = await checkThereAndBack();
   if (problems.length) { failed++; console.error(`scene, from the game and back\n${problems.map((p) => `  ${p}`).join('\n')}`); }
+  const story = await checkStory();
+  if (story.length) { failed++; console.error(`scene, the story\n${story.map((p) => `  ${p}`).join('\n')}`); }
 }
 await browser.close();
 await server.close();

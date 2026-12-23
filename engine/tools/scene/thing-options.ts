@@ -15,6 +15,7 @@ import { edit, pickedMarkers, pickMarkers, select, type Selected, selected } fro
 import { moveTo, turnItem } from './things.ts';
 import { addMarker, PIN_COLORS, pinColors, START } from './markers.ts';
 import { objectChoices } from './place.ts';
+import { mayLose, usesPanel } from './story.ts';
 import { library, page, projectCanon, projectScenes, redraw, remember, sceneChanged, sceneNow, slug, world } from './store.ts';
 import { say } from './view.ts';
 import { type Key, t } from './i18n.ts';
@@ -114,6 +115,7 @@ export function selectionOptions(sel: Selected): Node[] {
   }
   out.push(fields(...rows));
   if (sel.kind === 'item') out.push(...itemOptions(o as PlacedItem));
+  if (sel.kind === 'marker') out.push(...usesPanel([o.name]));
   return out;
 }
 
@@ -125,6 +127,10 @@ let markerQuery = '';
 export function markerOptions(): Node[] {
   const marker = () => (selected?.kind === 'marker' ? (selected.obj as Marker) : null);
   const markers = () => world.scene.markers ?? [];
+  // What the game has at the markers picked, under the list.
+  const uses = h('div', { class: 'story-uses' });
+  const showUses = () => uses.replaceChildren(...usesPanel(pickedMarkers().map((m) => m.name)));
+  showUses();
   markerList = nameList({
     label: t('marker.list'), search: t('marker.search'), empty: t('marker.none'), query: markerQuery, searched: (q) => (markerQuery = q),
     // Each marker's pin, in its colour: a tap on it picks another colour.
@@ -152,15 +158,21 @@ export function markerOptions(): Node[] {
       } else pickMarkers(names.flatMap((n) => markers().find((o) => o.name === n) ?? []));
       clone.disabled = !marker();
       markerList?.redraw();
+      showUses();
     },
     rename: (from, to) => {
       const m = markers().find((o) => o.name === from);
       if (!m) return;
       if (!MARKER_NAME.test(to)) return say(t('marker.badName'));
       if (to === START || markers().some((o) => o.name === to)) return say(t('marker.taken'));
-      edit(() => (m.name = to));
+      const scene = world.scene;
+      void mayLose([from], 'marker.renameUsed').then((yes) => {
+        if (!yes || world.scene !== scene) return;
+        edit(() => (m.name = to));
+        page.showOptions();
+      });
     },
   });
   const clone = Object.assign(pixelButton(t('marker.clone'), { icon: 'copy' }, () => { const m = marker(); if (m) addMarker(m); }), { disabled: !marker() });
-  return [h('div', { class: 'urow' }, pixelButton(t('marker.new'), { icon: 'plus' }, () => addMarker()), clone), markerList];
+  return [h('div', { class: 'urow' }, pixelButton(t('marker.new'), { icon: 'plus' }, () => addMarker()), clone), markerList, uses];
 }
