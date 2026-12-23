@@ -422,12 +422,11 @@ export class World {
     weatherSea(w);
   }
   /**
-   * Where on the map each pixel of the last window composed lies, while `trackSpots` is set: the map point of the ground
-   * seen there, or for a thing's pixel the thing's own spot, so a thing is lit as one by the light where it stands.
-   * NaN where nothing is. For lighting tile by tile (daylight.ts `lightByTile`).
+   * Where on the map each pixel of the last window composed lies, while the scene is dark (`settingsOf`), cave or not:
+   * the map point of the ground seen there, or for a thing's pixel the thing's own spot, so a thing is lit as one by
+   * the light where it stands. NaN where nothing is. For lighting tile by tile (daylight.ts `lightByTile`).
    */
   spots: { i: Float32Array; j: Float32Array } | null = null;
-  trackSpots = false;
 
   /**
    * Light from lamps, as the old isometric games lit their dungeons but without their steps: for each lamp, how much
@@ -1483,7 +1482,7 @@ export class World {
       }
     }
     t0 = part('shadows', t0);
-    const spots = this.trackSpots ? this.spotsOf(view, g) : null;
+    const spots = settingsOf(this.scene).light === 'dark' ? this.spotsOf(view, g) : null;
     if (spots) t0 = part('spots', t0);
     // `hiddenBehind`, with the ground's per-pixel table looked up once for the frame.
     const { diags, highs } = frontOf(this.map, g);

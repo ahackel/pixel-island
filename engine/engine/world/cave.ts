@@ -214,7 +214,6 @@ const cellAt = (key: string) => (key ? { i: Number(key.split(',')[0]), j: Number
  * has to.
  */
 export function setUpCave(world: World, at?: { i: number; j: number }): void {
-  world.trackSpots = true;
   world.shadowDepth = 2.4;
   if (!world.pieceKinds.rock || !world.pieceKinds.mine) {
     world.pieceKinds = {

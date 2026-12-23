@@ -54,3 +54,22 @@ test('every way between scenes leads somewhere and back, and can be walked to', 
     await vite.close();
   }
 });
+
+test('a dark scene can be lit, cave or not', async () => {
+  const vite = await viteServer();
+  try {
+    const { World } = await vite.ssrLoadModule('@pixel/engine/world/world.ts');
+    const { createScene, setSettings, settingsOf } = await vite.ssrLoadModule('@pixel/engine/world/scene.ts');
+    const { caveLamps, caveTint } = await vite.ssrLoadModule('@pixel/engine/world/cave.ts');
+    const { lightByTile } = await vite.ssrLoadModule('@pixel/engine/world/daylight.ts');
+    const scene = createScene('dark', 12, 12, true);
+    const world = new World(scene);
+    // Made dark once it is shown, as the scene editor's settings do.
+    setSettings(scene, { ...settingsOf(scene), light: 'dark' });
+    const image = world.compose({ x: 0, y: 0, w: 64, h: 64 }, []);
+    assert.ok(world.spots, 'the world says where each pixel lies');
+    lightByTile(image, caveTint(scene), 0, world.spots, world.lightField(caveLamps(world, 0)));
+  } finally {
+    await vite.close();
+  }
+});
