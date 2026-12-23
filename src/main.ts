@@ -40,22 +40,23 @@ import { C, caps, hud, pixelButton, S, slot } from '@pixel/shared/game-ui.ts';
 import { label, panel, pixelCanvas } from '@pixel/shared/pixel-ui.ts';
 import { wrap } from '@pixel/shared/pixel-font.ts';
 import { caveScene, tutorialIsland, rockyIsland, savedScene } from './island.ts';
-import { BAG_SLOTS, islandId, loadGame, saveGame, saveLooks, type Game } from './save.ts';
+import { islandId, leftGame, loadGame, saveGame, saveLooks, type Game } from './save.ts';
 import { t, type Key } from './i18n.ts';
 import { idle, run } from './effects.ts';
 import { hasRule, type Paw } from './interactions.ts';
 import { advance, KINDS, next, startProgress, waiting, type Goal, type Kind, type Progress, type Quest, type QuestIcon } from './quests.ts';
 import { bundleOf, SCENE_OF } from './islands.ts';
 import { DOG_FREE, holdsNow, overnight, spotsNow } from './spots.ts';
+import { passed } from './story-view.ts';
 import { PEOPLE } from './people.ts';
 import { animalOf, dogOf } from './dog.ts';
 import { chartView } from './chart.ts';
 import { finishIsland, islandAt, lastPlayed, playing } from './voyage.ts';
-import { item, thingOf } from './rows.ts';
+import { item } from './rows.ts';
 import { cheatDrawer, statsOverlay } from '@pixel/shared/cheats.ts';
 import { frameDone, part } from '@pixel/shared/stats.ts';
-import { bagWords, FOOD, BUILD_KINDS, HUT_AT, placeHut, recipeFor, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
-import { AXE, blanketThing, heldOf, HAMMER_HELD, hatThing, hutBuilding, mouthThing, PIECE_KINDS, raftThing } from './things.ts';
+import { BAG_SLOTS, bagWords, FOOD, BUILD_KINDS, HUT_AT, placeHut, recipeFor, takeFrom, type BagItem, type BuildKind } from './crafts.ts';
+import { AXE, blanketThing, heldOf, HAMMER_HELD, hatThing, hutBuilding, mouthThing, PIECE_KINDS, raftThing, spotThing } from './things.ts';
 import { dropCoconuts, headSide, lay, layStones, morningGifts, topUpStones, washedUp, washUp, washWood, type Around, type Shore } from './shore.ts';
 import { BLANKET, burning, burnPalm, canSail, fireNear, isTall, onBlanket, sheltered, sleepRefused, stormWakes } from './camp.ts';
 import { passable as canPass } from './places.ts';
@@ -68,6 +69,8 @@ import { optionsOf, withoutQuest } from './options.ts';
 import { actionsOf, SPEAR_REACH, type Pick, type Placed } from './actions.ts';
 import { travelOf } from './travel.ts';
 import type { Play } from './play.ts';
+import { BACK, keepMoment, momentText, readMoment, takeMoment } from './moment.ts';
+import { setReturn } from '@pixel/shared/return.ts';
 import { asSeen, nightfall, tintAt, weatherLight } from './sky.ts';
 import { breakOf, Burst, campfireThings, STICK, Strike, stumpThings, TORCH_HELD } from './fire.ts';
 
@@ -134,7 +137,13 @@ const palms = islandScene.plants.filter((q) => q.plant.startsWith('plant-palms-'
 const greens = islandScene.plants.filter((q) => !palms.includes(q));
 /** The island's fingerprint, kept in the save, so a save of another island (one edited since) is not loaded onto this one. */
 const ISLAND_ID = islandId(islandScene.levels, palms);
-const saved = opts.fresh || !saves() ? null : loadGame(scene.w, palms.length, ISLAND_ID, bundle.id);
+/** The moment the game was left at for the editor, when F2 there came back to it (moment.ts). */
+const back = import.meta.env.DEV ? readMoment(takeMoment(), islandScene, palms, (g) => leftGame(g, scene.w, palms.length, bundle.id)) : null;
+if (import.meta.env.DEV) {
+  setReturn(null);
+  if (location.hash === BACK) history.replaceState(null, '', location.pathname + location.search);
+}
+const saved = back ? back.game : opts.fresh || !saves() ? null : loadGame(scene.w, palms.length, ISLAND_ID, bundle.id);
 /**
  * What is left to chance in play comes from one seed, in a stream for each part of the game (chance.ts): where the sea
  * leaves things that have no marker, the fish, sharks and crabs, and a grab's luck. A new game's seed is `?seed=`, else
@@ -184,10 +193,7 @@ function around(at: { i: number; j: number }, near?: number, mark?: string): Aro
 }
 
 /** What a quest leaves the survivor with, for a game that begins after it (`Quest.skip`). */
-const skipped = (g: Game, q: Quest) => run(q.skip ?? [], {
-  ...idle, flag: (f) => void (g.flags.includes(f) || g.flags.push(f)), take: (name) => void takeOne(g.bag, name),
-  give: (it) => void (g.bag.includes(it) || (g.bag.length < BAG_SLOTS ? g.bag.push(it) : lay(g, it, g.at))),
-});
+const skipped = (g: Game, q: Quest) => passed(g, q, (it) => lay(g, it, g.at));
 
 function newGame(who = firstWho(), seed = SEED): Game {
   // Washed ashore along the water's edge, the hat on the sand beyond their head (shore.ts).
@@ -229,8 +235,8 @@ const isle: Shore = {
 let game = saved ?? newGame();
 // Saves from before doors kept them have none opened.
 game.doors ??= {};
-/** Game seconds since the morning. Every load starts in the morning, since the game is saved on waking. */
-let time = 0;
+/** Game seconds since the morning. Every load starts in the morning, since the game is saved on waking; one back from the editor when it was left. */
+let time = back?.time ?? 0;
 world.loose = game.items;
 keepStanding();
 const actor = new Actor(lookOf(game.who), game.at);
@@ -455,7 +461,7 @@ function make(recipe: ReturnType<typeof recipeFor> & {}): void {
   reach(`made:${recipe.makes}`);
 }
 
-const { bubble, dialog, think, thinking, tell, talk, goOn, told, telling, forget, follow } = talkView(app, actor, () => paused);
+const { bubble, dialog, think, thinking, tell, talk, pending, goOn, told, telling, forget, follow } = talkView(app, actor, () => paused);
 
 const veil = el('div', 'veil');
 /** The day whose title the veil shows, 0 for none: the title comes up once the screen is black. */
@@ -623,8 +629,27 @@ app.append(hudBox, buttons, actions, bag, bubble, dialog, veil, menuBox, chart.e
 showBag();
 showQuest();
 
+/**
+ * To the scene editor, at the scene the survivor is in and where they stand; the game is kept as it is now, and F2 there
+ * comes back to it. Before there is a survivor, or after the end, there is no moment to come back to, only the island.
+ */
+function toEditor(): void {
+  const name = travel.nameOf(world), here = present && !editing && !ended;
+  if (here) {
+    // What is in the air has landed by the time anyone is back.
+    land(Infinity);
+    game.chance = stateOf(chance);
+    const kept = keepMoment(momentText({
+      game, time, home: travel.nameOf(island), scene: name, at: { i: actor.i, j: actor.j }, facing: actor.facing, hand, outside: travel.outside(),
+      crabs, crabsOut, stormWoken, strikeNow, dogStays: dog.staying(), taught: [...taught], warned: [...warned], pending: [...pending(), ...soon.map((key) => ({ key }))], paused,
+    }, islandScene, palms));
+    if (kept) setReturn(location.pathname + location.search + BACK);
+  }
+  const at = here ? `&at=${actor.i.toFixed(2)},${actor.j.toFixed(2)}` : '';
+  location.href = `/engine/tools/scene/index.html?scene=${encodeURIComponent(name)}${at}`;
+}
 // F2 jumps to the scene editor and back (in the editors too). Dev server only: the published build has no editors.
-if (import.meta.env.DEV) addEventListener('keydown', (e) => e.key === 'F2' && (location.href = '/engine/tools/scene/index.html'));
+if (import.meta.env.DEV) addEventListener('keydown', (e) => e.key === 'F2' && !e.repeat && toEditor());
 
 // ?cheats: an orange button in the corner opens a drawer of buttons to get somewhere quickly while developing.
 let fast = 1;
@@ -636,7 +661,7 @@ if (opts.cheats) {
   const stats = statsOverlay(app, S);
   cheatDrawer(app, [
     cheat('STATS', stats),
-    ...(import.meta.env.DEV ? [cheat('EDITOR', () => (location.href = '/engine/tools/scene/index.html'))] : []),
+    ...(import.meta.env.DEV ? [cheat('EDITOR', toEditor)] : []),
     cheat('FULL', () => Object.assign(game, { hunger: 1, energy: 1 })),
     cheat('HUNGRY', () => (game.hunger = LOW - 0.01)),
     cheat('TIRED', () => (game.energy = LOW - 0.01)),
@@ -942,8 +967,6 @@ function personAt(s: Placed): Actor {
   if (!a) folk.set(s.def.id, (a = new Actor(lookOf(PEOPLE[id]), s)));
   return a;
 }
-/** Marks on the ground, which throw no shadow. */
-const FLAT = ['dig-mark', 'dig-hole', 'kitchen-0'];
 const spotPictures = new Map<string, Thing>();
 function spotThings(ms: number): Thing[] {
   return spots.flatMap((s) => {
@@ -952,12 +975,7 @@ function spotThings(ms: number): Thing[] {
     if (animal) return [world.animalSprite(strays.get(s) ?? strays.set(s, { name: animal, animal: animalOf(animal), i: s.i, j: s.j, facing: 0 }).get(s)!, 0, ms)];
     if (!look) return [];
     let t = spotPictures.get(s.def.id);
-    if (!t) {
-      // A boat floats: on the water, not on the ground under it.
-      const level = Math.max(standingHeight(world.map, s.i, s.j), onIsland() ? island.water : -Infinity);
-      t = thingOf(look)({ i: s.i, j: s.j, level });
-      spotPictures.set(s.def.id, (t = FLAT.includes(look) ? { ...t, shadow: [] } : t));
-    }
+    if (!t) spotPictures.set(s.def.id, (t = spotThing(look, s, world)));
     return [t];
   });
 }
@@ -996,13 +1014,16 @@ const acts = actionsOf(shared, {
   hatOn: () => { looks.clear(); mood = null; feel(); },
   burst: (b) => void bursts.push(b),
   strikeSoon: () => { strikeNow = true; },
-  talk: (id) => {
-    const d = bundle.dialogues[id];
-    const other = spots.find((s) => s.def.person === d.with);
-    talk(d, other ? personAt(other) : new Actor(lookOf(PEOPLE[d.with]), actor), (effects) => run(effects, acts.doer()));
-  },
+  talk: (id) => talkTo(id),
   flee, finish,
 });
+
+/** Talk with someone, from the dialogue's start or the node `from`. */
+function talkTo(id: string, from?: string): void {
+  const d = bundle.dialogues[id];
+  const other = spots.find((s) => s.def.person === d.with);
+  talk(id, d, other ? personAt(other) : new Actor(lookOf(PEOPLE[d.with]), actor), (effects) => run(effects, acts.doer()), from);
+}
 
 /** Where a thing's picture starts on the ground image. */
 function topLeft(t: Thing): { x: number; y: number } {
@@ -1170,7 +1191,12 @@ function store(): void {
   if (saves() && !saveGame(game, ISLAND_ID)) tellAfterFade('think.notSaved');
 }
 /** Tells a thought once the fade has come back in. */
-const tellAfterFade = (key: string) => setTimeout(() => tell(key), FADE.hold + FADE.in);
+const tellAfterFade = (key: string) => {
+  soon.push(key);
+  setTimeout(() => { soon.splice(soon.indexOf(key), 1); tell(key); }, FADE.hold + FADE.in);
+};
+/** The thoughts waiting for the fade. */
+const soon: string[] = [];
 /** How dark the fade is now, and runs the morning at its darkest. */
 function fadeAt(ms: number): number {
   const between = travel.fade(ms);
@@ -1550,12 +1576,33 @@ function showPage(ms: number, fade: number, weather: Weather): void {
 requestAnimationFrame(frame);
 
 // `?cave`: a default survivor, straight into the cave with the lantern in hand, playing at once.
-if (opts.cave && cave) {
+if (opts.cave && cave && !back) {
   startNew(firstWho());
   hold('lantern');
   travel.goInto(cave.world, cave.entry);
   started = true;
   setPaused(false);
+}
+
+// Back from the editor: on with the game where it was left.
+if (back) {
+  travel.arrive(back.scene, back.at, back.outside);
+  actor.facing = back.facing as typeof actor.facing;
+  hold(back.hand);
+  crabs.push(...back.crabs);
+  ({ crabsOut, stormWoken, strikeNow } = back);
+  dog.heel();
+  dog.stay(back.dogStays);
+  back.taught.forEach((k) => taught.add(k as Key));
+  back.warned.forEach((k) => warned.add(k as Key));
+  // No title of the day: it has been going on.
+  veilDay = game.day;
+  started = true;
+  for (const p of back.pending) {
+    if ('key' in p) tell(p.key);
+    else if (bundle.dialogues[p.talk]?.nodes[p.node]) talkTo(p.talk, p.node);
+  }
+  setPaused(back.paused);
 }
 
 // The dev server's test hook, for scripts/playthrough.mjs: the game's own state to read, and its own handlers to call
@@ -1572,7 +1619,7 @@ if (import.meta.env.DEV) {
       at: at(actor), walking: !!target, sleeping: !!sleeping, warping: travel.warping(), telling: telling(), thinking: thinking(), ended: ended !== null, paused, present,
       lying: game.lying.map((l) => ({ item: l.item, ...at(l) })), crates: game.items.map((it) => ({ item: it.item, ...at(it) })),
       fires: game.fires.map(at), struck: game.struck, felled: [...game.felled],
-      palms: palms.map((p, k) => ({ k, ...at(p), tall: isTall(p), felled: game.felled.includes(k), struck: game.struck === k })),
+      time, palms: palms.map((p, k) => ({ k, ...at(p), tall: isTall(p), felled: game.felled.includes(k), struck: game.struck === k })),
       builds: game.builds.map((b) => ({ kind: b.kind, stage: b.stage, ...at(b) })),
       fish: island.fish.map(at), crabs: crabs.map(at), beach: beach.map(at),
       blanket: at(BLANKET), hut: at(HUT_AT), canBuild: { hut: !!acts.buildable('hut'), raft: !!acts.buildable('raft') }, canSail: canSail(game, actor, kindNow()),

@@ -206,7 +206,22 @@ export function travelOf(p: Play, o: TravelHooks) {
     return state === 'open';
   }
 
+  /** Into a scene by its file name, at a spot of it or the nearest that can be stood on (it may have been edited since): a game gone back to. */
+  function arrive(name: string, at: Spot, left: Spot | null): void {
+    const to = worldOf(name);
+    outside = left;
+    const from = to ? at : left ?? island.scene.spawn;
+    const w = to ?? island;
+    let best: Spot | null = w.canWalk(from, from) ? from : null;
+    if (!best) for (let j = 0, near = Infinity; j < w.map.h; j++) for (let i = 0; i < w.map.w; i++) {
+      const q = { i: i + 0.5, j: j + 0.5 }, d = Math.hypot(q.i - from.i, q.j - from.j);
+      if (d < near && w.canWalk(q, q)) { near = d; best = q; }
+    }
+    goInto(w, best ?? w.scene.spawn);
+  }
+
   return {
+    arrive, outside: () => outside,
     atDoor, nameOf, climbedDown, doorAt, fade, goInto, leaveCave, nearSideOf, openDoor, resetDoors, takeWay, throughCave,
     /** The middle of the cell on the far side of a door. */
     behind: (door: SceneDoor): Spot => { const [i, j] = centreOf(farSide(door)); return { i, j }; },

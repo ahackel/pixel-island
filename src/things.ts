@@ -8,7 +8,8 @@ import { withHatSprite } from '@pixel/engine/character/body-sprites.ts';
 import { STAND } from '@pixel/engine/core/poses.ts';
 import { drawCharacter, PART_COLORS, SPRITE_H, SPRITE_W } from '@pixel/engine/core/puppet.ts';
 import type { Picture } from '@pixel/engine/world/island.ts';
-import { rasterOf, type Thing } from '@pixel/engine/world/world.ts';
+import { rasterOf, type Thing, type World } from '@pixel/engine/world/world.ts';
+import { standingHeight } from '@pixel/engine/world/terrain.ts';
 import { TURNS } from '@pixel/engine/flora/flora.ts';
 import { tool } from './fire.ts';
 import { HUT_AT, HUT_PLAN } from './crafts.ts';
@@ -17,6 +18,15 @@ import { plankWall } from '@pixel/engine/world/building/pieces/plank-wall.ts';
 import { wallKind } from '@pixel/engine/world/building/walls.ts';
 import { thatchRoof } from '@pixel/engine/world/building/pieces/thatch-roof.ts';
 import { item, itemPicture, spriteRowsOf, thingOf, type Rows } from './rows.ts';
+
+/** Marks on the ground, which throw no shadow. */
+const FLAT = ['dig-mark', 'dig-hole', 'kitchen-0'];
+/** What a spot (spots.ts) with a `look` shows, standing at `at` as the view has it: on the ground, or on an island's water (a boat floats). */
+export function spotThing(look: string, at: { i: number; j: number }, world: World): Thing {
+  const level = Math.max(standingHeight(world.map, at.i, at.j), world.scene.cave ? -Infinity : world.water);
+  const thing = thingOf(look)({ i: at.i, j: at.j, level });
+  return FLAT.includes(look) ? { ...thing, shadow: [] } : thing;
+}
 
 const driftInBag = thingOf('drift');
 /** Driftwood lying on the ground: the engine's bleached log or forked branch, small, turned by where it lies. */

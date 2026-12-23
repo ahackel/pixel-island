@@ -10,13 +10,14 @@ import { currentLang } from '../../shared/lang.ts';
 import { select } from './selection.ts';
 import { deleteScene, importScene, openInGame, renameScene, sceneDialog } from './settings.ts';
 import { cutSlot, showCut } from './cut.ts';
+import { showStory, storyHere, storySlot } from './story.ts';
 import { inspect, inspector } from './tool-options.ts';
 import { rotate } from './input.ts';
 import { dock, dockBox, gizmo, showGizmo, toolbar } from './dock.ts';
 import { setAway, setHover } from './aim.ts';
 import { fpsLine, frame } from './draw.ts';
 import { sceneList, side } from './scene-list.ts';
-import { fileText, page, redraw, saver, sceneChanged, sceneNow, syncUndo, undoButtons, world } from './store.ts';
+import { askedAt, fileText, page, redraw, saver, sceneChanged, sceneNow, syncUndo, undoButtons, world } from './store.ts';
 import { prefs, type Prefs, savePrefs } from './prefs.ts';
 import { canvas, centerOn, fitCanvas, setZoom, stepZoom, viewport } from './view.ts';
 import { actor, characterLook, drop, emote, held, herd, readRoster, startPlay, stopPlay } from './play.ts';
@@ -40,6 +41,8 @@ function showActions(): void {
 }
 /** Switches the cave's even light, built in `mount` (hidden outside a cave). */
 let brightToggle: HTMLElement | null = null;
+/** Shows what the game's story puts at the markers (hidden in a scene of no story). */
+let storyToggle: HTMLElement | null = null;
 
 /** The options panel again, as the selection changed. */
 function showOptions(): void {
@@ -103,7 +106,9 @@ function render(): void {
   inspect();
   showActions();
   if (brightToggle) brightToggle.hidden = !editing || !isDark(sceneNow());
+  if (storyToggle) storyToggle.hidden = !editing || !storyHere();
   showCut();
+  showStory();
   showGizmo();
   // While editing, the scene lies on the desk; in Play it is seen as in the game, with open sea (or a cave's dark) round it.
   world.alone = editing;
@@ -117,12 +122,14 @@ function mount(): void {
   document.title = t('title');
   canvas.setAttribute('aria-label', t('view'));
   brightToggle = toggle(t('bright'), { icon: 'sun' }, prefs.bright, (bright) => set({ bright }));
+  storyToggle = toggle(t('zoom.story'), { icon: 'person' }, prefs.story, (story) => set({ story }));
   viewport.replaceChildren(
     canvas,
     overlay.el,
     dockBox,
     gizmo,
     cutSlot,
+    storySlot,
     h('div', { class: 'zoom' },
       pixelButton(t('zoom.in'), { icon: 'zoomin' }, () => stepZoom(1)),
       pixelButton(t('zoom.out'), { icon: 'zoomout' }, () => stepZoom(-1)),
@@ -133,6 +140,7 @@ function mount(): void {
       toggle(t('zoom.water'), { icon: 'water' }, prefs.water, (water) => set({ water })),
       toggle(t('zoom.colliders'), { icon: 'collider' }, prefs.colliders, (colliders) => set({ colliders })),
       toggle(t('zoom.markers'), { icon: 'pin' }, prefs.markers, (markers) => set({ markers })),
+      storyToggle,
       toggle(t('zoom.fps'), { icon: 'gauge' }, prefs.fps, (fps) => set({ fps })),
       fpsLine,
     ),
@@ -166,8 +174,10 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 new ResizeObserver(fitCanvas).observe(viewport);
+// The view's buttons keep clear of the tools, however many rows those take.
+new ResizeObserver(() => viewport.style.setProperty('--dock', `${dockBox.offsetHeight}px`)).observe(dockBox);
 setZoom(Math.max(2, Math.min(5, Math.floor(window.innerWidth / 360))));
-centerOn(world.toView(sceneNow().spawn));
+centerOn(world.toView(askedAt ?? sceneNow().spawn));
 if (prefs.mode === 'play') {
   startPlay();
   render();

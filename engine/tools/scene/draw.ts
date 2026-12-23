@@ -19,6 +19,7 @@ import { ghost } from './scene-list.ts';
 import { aimed, away, hover } from './aim.ts';
 import { brushCells, dirtyGround, redrawGround } from './ground.ts';
 import { markerPin, markersShown, markerThing } from './markers.ts';
+import { storyThings } from './story.ts';
 import { cannotEdit, repeatStroke } from './stroke.ts';
 import { onGround, toolNow, version, world } from './store.ts';
 import { mods, PICKING, prefs, toolIn } from './prefs.ts';
@@ -160,6 +161,7 @@ export function frame(ms: number): void {
     ];
     if (prefs.mode === 'play' && actor) all.push({ ...actor.thing(world, ms), silhouette: true }, ...actor.dropThings());
     else {
+      all.push(...storyThings(ms).map((s) => s.thing));
       if (markersShown()) all.push(flagOf(world), ...(world.scene.markers ?? []).map(markerThing));
       for (const e of cave?.exits ?? []) {
         const v = world.toView(e);

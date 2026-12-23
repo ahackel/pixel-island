@@ -41,6 +41,17 @@ export function openFile(p: { name: string; text: string }): Scene {
   return scene;
 }
 export const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'scene';
+/**
+ * The scene and spot the address asks for (`?scene=rocky-island&at=25.1,12.3`), as a game's F2 does: that scene is edited,
+ * with the spot in the middle. Only for this visit: it goes from the address, so a reload stays with what is edited then.
+ */
+const asked = new URLSearchParams(location.search);
+const [askedI, askedJ] = (asked.get('at') ?? '').split(',').map(parseFloat);
+export const askedAt = Number.isFinite(askedI) && Number.isFinite(askedJ) ? { i: askedI, j: askedJ } : null;
+if (asked.has('scene')) {
+  prefs.mode = 'edit';
+  history.replaceState(null, '', location.pathname);
+}
 /** The editor's scenes: the project's files, read afresh on every visit (the editor keeps no copy of its own), and any made here. */
 export const library = (() => {
   const scenes: Scene[] = [];
@@ -53,7 +64,7 @@ export const library = (() => {
     } catch { /* a broken file shows its name in the list */ }
   }
   if (!scenes.length) scenes.push(createScene(t('scene.first'), 28, 28, true, 7));
-  const current = byFile.get(prefs.scene) ?? scenes[0].id;
+  const current = byFile.get(asked.get('scene') ?? '') ?? byFile.get(prefs.scene) ?? scenes[0].id;
   const open = [...new Set([...prefs.open.flatMap((f) => byFile.get(f) ?? []), current])];
   return { current, open, scenes };
 })();

@@ -8,6 +8,8 @@ import recipes from './content/recipes.json' with { type: 'json' };
 /** Every thing that can be in the bag, by id: the keys of content/items.json. Its picture is in pictures.ts, its name a text. */
 export type BagItem = keyof typeof data;
 export const BAG_ITEMS = Object.keys(data) as BagItem[];
+/** The most things the bag holds. */
+export const BAG_SLOTS = 6;
 
 /** What is eaten from the bag: how much it fills, what its slot says and the thought on eating it (text ids). */
 export interface Food { fills: number; label: string; yum: string }

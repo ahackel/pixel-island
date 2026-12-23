@@ -4,6 +4,7 @@
 import './ui.css';
 import { currentLang, L, LANGS, setLang, type Lang } from './lang.ts';
 import { choice, field, fields, panelTabs, header, sidebarButton, slider as pixelSlider, textField, section as pixelSection, shortcutList, toggle as pixelToggle, pixelButton, type Option as Pick } from '../ui/components.ts';
+import { returnHref } from './return.ts';
 import { toolLinks, type ToolId } from './tools.ts';
 import { tooltips } from '../ui/tips.ts';
 import { autosave, leaveTo, revertFiles, saveKeys, type Saver } from './autosave.ts';
@@ -211,11 +212,11 @@ export interface TopBar {
   keys?: Shortcut[];
 }
 let keysReady = false;
-/** F2 goes to where the dev server starts (the game when a game serves the tools, else the start page), Cmd/Ctrl+S saves at once. Set up once a page. */
+/** F2 goes back to the game where it was left for the editor (return.ts), else to where the dev server starts (the game when a game serves the tools, else the start page), Cmd/Ctrl+S saves at once. Set up once a page. */
 export function pageKeys(): void {
   if (keysReady) return;
   keysReady = true;
-  if (import.meta.env.DEV) addEventListener('keydown', (e) => { if (e.key === 'F2') void leaveTo('/'); });
+  if (import.meta.env.DEV) addEventListener('keydown', (e) => { if (e.key === 'F2') void leaveTo(returnHref()); });
   saveKeys();
   tooltips();
   addEventListener('keydown', (e) => {

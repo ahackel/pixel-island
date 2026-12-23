@@ -130,13 +130,14 @@ Three layers; dependencies point down only (`tools` → `engine` → `shared`):
   - `prefs.ts` tools and settings, `store.ts` the scenes, the edited `world`, saving and the undo lists, `view.ts` canvas, camera and pointer, `people.ts`, `play.ts`, `open.ts` switching scenes and stepping through edits, `links.ts` ways between scenes, `desk.ts` where scenes lie, `desk-view.ts` the desk drawn, `thumbs.ts`.
   - The tools: `aim.ts` what the pointer is on, `cut.ts` the cutaway, `ground.ts` shaping and painting the ground, `place.ts` setting things down, `stroke.ts` a tool drawn over tiles (`apply`; Walls and Ways too), `borders.ts` resizing by the edges, `dock.ts` their buttons and the brush size.
   - What is placed: `selection.ts` what is selected, `markers.ts`, `things.ts` finding, moving, copying and removing.
+  - `story.ts` the game's story in the scene: what stands at the markers at the quest chosen, its slider, what uses a marker, and the question before one in use is renamed or deleted. A game tells of it in `src/content/scene-editor.ts` (default export a `SceneStory`, `story-hook.ts`); without that file none of it shows.
   - The panels: `tool-options.ts` the inspector, `thing-options.ts` its fields for the selection and the marker list, `settings.ts` the scene's settings, making and renaming one, `scene-list.ts` the list at the left.
   - `input.ts` keyboard and gestures, `draw.ts` the loop, `main.ts` the bar and the page. A new tool: its id and icon in `prefs.ts`, its case in `apply` and `cannotEdit` (`stroke.ts`), its options in `tool-options.ts`, its texts in `i18n.ts`.
 - The files of `images` and `scene` import only downwards, `main.ts` at the top. What a lower part asks of the page goes through `page` (`sheets.ts`, `store.ts`), which `main.ts` fills in. Shared state is an `export let` that only its own file changes, through a function (`setWorld`, `openImage`); the others read it.
 
 ## Games
 
-A game vendors this repo as a git subtree in its own `engine/` folder (pinned by the game's `.engine-version`) and imports it through a Vite alias `@pixel`. The game's dev server also serves the editors at `/engine/tools/*` (F2 switches), and the editors save into the game's `src/content/` through `shared/project.ts` and `dev/content-plugin.ts`. Anything any game could use belongs here; game rules and content stay in the game. Never import from a game in here.
+A game vendors this repo as a git subtree in its own `engine/` folder (pinned by the game's `.engine-version`) and imports it through a Vite alias `@pixel`. The game's dev server also serves the editors at `/engine/tools/*` (F2 switches: a game leaves the address to come back to with `setReturn`, `shared/return.ts`, and opens the scene editor at a place with `?scene=<file>&at=<i>,<j>`), and the editors save into the game's `src/content/` through `shared/project.ts` and `dev/content-plugin.ts`. Anything any game could use belongs here; game rules and content stay in the game. Never import from a game in here.
 
 ## Conventions
 

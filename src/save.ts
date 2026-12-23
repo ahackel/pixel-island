@@ -6,14 +6,12 @@ import type { PlacedItem } from '@pixel/engine/world/props.ts';
 import { CARRIED } from '@pixel/engine/world/props.ts';
 import { DOOR_STATES, type DoorState } from '@pixel/engine/world/ways.ts';
 import { cleanState, type State } from '@pixel/engine/character/character.ts';
-import { BUILDS, BUILD_KINDS, HUT_AT, isBagItem, type BagItem, type Build } from './crafts.ts';
+import { BAG_SLOTS, BUILDS, BUILD_KINDS, HUT_AT, isBagItem, type BagItem, type Build } from './crafts.ts';
 import { FLAG } from './effects.ts';
 import { bundleOf, isStory } from './islands.ts';
 import { saveKey } from './voyage.ts';
 import { KINDS, type Kind, type Progress } from './quests.ts';
 import { kindFor } from './weather.ts';
-
-export const BAG_SLOTS = 6;
 
 export interface Game {
   day: number;
@@ -78,6 +76,13 @@ const spots = (v: unknown, size: number) => (Array.isArray(v) ? v.filter((c) => 
 export function loadGame(size: number, palms: number, island: number, played = 'tutorial'): Game | null {
   const g = readLocal<any>(saveKey(played), null);
   if (!g || (g.island !== undefined && g.island !== island)) return null;
+  return readGame(g, size, palms, played);
+}
+
+/** A game as it was left for the editor (moment.ts), checked like a save. */
+export const leftGame = (g: unknown, size: number, palms: number, played: string): Game | null => readGame({ ...(g as object), v: VERSION }, size, palms, played);
+
+function readGame(g: any, size: number, palms: number, played: string): Game | null {
   if (![4, 5, VERSION].includes(g.v) || !num(g.day, 1, 1e6) || !num(g.hunger, 0, 1) || !num(g.energy, 0, 1) || !spot(g.at, size)) return null;
   if (!Array.isArray(g.bag) || !Array.isArray(g.items)) return null;
   const story = isStory(g.story) ? g.story : 'tutorial';

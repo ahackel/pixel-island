@@ -5,7 +5,7 @@ import { pageKeys } from '../shared/shell.ts';
 
 export type PageId = 'images' | 'ui';
 
-/** The page's root with its header. Links come from `toolHref`; `/` is the game (or the start page) and F2 goes there too. */
+/** The page's root with its header. Links come from `toolHref`; `/` is the game (or the start page); F2 goes back to the game (shared/return.ts). */
 export function uiPage(current: PageId, actions: Partial<HeaderOptions> = {}): HTMLElement {
   document.body.className = 'upage';
   pageKeys();
