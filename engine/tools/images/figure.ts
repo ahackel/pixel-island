@@ -45,6 +45,8 @@ export function stepFrame(by: number): void {
 }
 /** Screen pixels a pixel of the character in its window. */
 const FIGURE_SCALE = 8;
+/** How wide the character's window is. */
+export const FIGURE_W = BODY_WINDOW.w * FIGURE_SCALE;
 /** Who the character is, as chosen in the left panel's preview. */
 export const figureOptions = (): FigureOptions => ({ type: { ...DEFAULT_TYPE, ...prefs.figure?.type }, skin: prefs.figure?.skin ?? 'skinB', hair: prefs.figure?.hair ?? 'hairBrown', clip: prefs.figure?.clip, cloth: prefs.figure?.cloth, accent: prefs.figure?.accent, length: prefs.figure?.length, eyes: prefs.figure?.eyes, hidden: prefs.hidden });
 function setFigure(change: NonNullable<typeof prefs.figure>): void {
@@ -145,8 +147,10 @@ export function preview(img: Img): void {
   if (fig && figureFacing?.of !== img.name) { figureFacing = { of: img.name, facing: fig.facing }; }
   const show = () => {
     figureWin.hidden = !fig || prefs.figureWin === false;
-    if (!fig) return figurePanel.replaceChildren(words(L('This image is not worn by a character', 'Dieses Bild trägt keine Figur')));
-    figurePanel.replaceChildren(...figureControls());
+    // The controls are built while their tab shows (main.ts showSide draws them as it opens).
+    const controls = prefs.side === 'figure';
+    if (!fig) return void (controls && figurePanel.replaceChildren(words(L('This image is not worn by a character', 'Dieses Bild trägt keine Figur'))));
+    if (controls) figurePanel.replaceChildren(...figureControls());
     figureWin.replaceChildren(figureStage);
     showFigure = () => {
       const f = figureFacing!.facing;
