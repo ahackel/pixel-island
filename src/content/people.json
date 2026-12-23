@@ -8,6 +8,15 @@
   "hair": null,
   "hairColor": "hairGrey",
   "beardColor": "hairGrey",
-  "worn": { "top": "sprite-formal-1", "bottom": "recipe-bottoms-1", "shoes": "recipe-footwear-0", "hat": "sprite-cap-0", "beard": "beard-long", "tool": null }
+  "worn": {
+   "top": "top-uniform",
+   "bottom": "bottom-trousers",
+   "shoes": "shoes-boots",
+   "hat": "hat-captain",
+   "beard": "beard-long",
+   "tool": null
+  },
+  "colors": { "top": { "yellow": "yellow" }, "bottom": { "blue": "tan" } },
+  "cut": { "top": { "length": 1 }, "bottom": { "length": 0.7 } }
  }
 }

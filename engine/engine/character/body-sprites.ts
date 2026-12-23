@@ -1,7 +1,7 @@
 // The body workshop's part sprites, shared with the image editor and the game: the body types they are kept by, the part groups
 // and the pieces they are painted in, the shape a type sets, and how the pieces are laid on the puppet by the baked rig (their
 // order and the bones' places per frame, body-rig.json), with no mesh: the workshop bakes the rig from it (body-bake.ts).
-import { picture, sheet, type Img } from '../core/images.ts';
+import { cellOfName, names, picture, sheet, type Img } from '../core/images.ts';
 import { readContent, writeContent } from '../core/content.ts';
 import { BODY_WINDOW as B, BUILDS, drawCharacter, mixed, FACING_VIEWS, lying, mirroredPose, project, HEAD_FRAME, LIMB_CELLS, TORSO_FRAME, PART_COLORS, SLOTS, SPRITE_H, SPRITE_W, type DrawOptions, type Facing, type Item, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
 import { AUTHORED, STAND } from '../core/poses.ts';
@@ -9,8 +9,8 @@ import { DEFAULT_FACE, facesFor, headFor, viewsFor, type NOSES } from './base.ts
 import { BLACK, darker, hexOf, PALETTE, TRIPLE_KEYS, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
 import { BONE, skullFaces } from './skeleton.ts';
 import { BODY_PARTS, type BodyPart, type BodyPicture, type BodyShape } from './primitives.ts';
-import { blankOwners, clothHex as tagged, clothKey, clothName, fittedCloth, cutCloth, dressedImg, fromClothes, PART_ON, swappedImg, type Owners } from './garments.ts';
-import { facingOn, laid, laidImage, laidLimb, paintedSide, RIG_PIECES, scale2x, TURN_STEP, rigPieceName, rigPieceOf, wrapAngle, type Px } from './bone-rig.ts';
+import { clothHex as tagged, clothKey, dressedImg, fittedCloth, fromClothes, hatImg, PART_ON, skirtImg } from './garments.ts';
+import { facingOn, laid, laidImage, laidLimb, RIG_PIECES, scale2x, TURN_STEP, rigPieceName, rigPieceOf, wrapAngle, type Px } from './bone-rig.ts';
 
 /** A puppet's body type: build, frame, head shape and nose. The body workshop paints a sprite set per type. */
 export interface BodyType { build: string; frame: 'm' | 'f'; nose: (typeof NOSES)[number] }
@@ -478,31 +478,6 @@ function torsoCloth(items: Item[], view: Facing, frame: Baked, turn: number): ((
   };
 }
 
-const cuts = new WeakMap<Img, Map<string, Map<string, Img>>>();
-/**
- * A worn item's painted garment for a body type and drawn view, cut into the pieces the rig lays (garments.ts), its colours
- * swapped as the item's are; the other body frame's where this one has none. Null where it has none.
- * shortcut: cut on the body it is drawn on, as painted for the slim one; refit it once other builds have rig pieces.
- */
-function clothPieces(item: Item, t: BodyType, view: Facing, find: (name: string) => Img | undefined, findCloth: (name: string) => Img | undefined): Map<string, Img> | null {
-  if (!item.cloth) return null;
-  const frame = findCloth(clothName(item.cloth, t.frame, view)) ? t.frame : t.frame === 'm' ? 'f' : 'm', img = findCloth(clothName(item.cloth, frame, view));
-  if (!img) return null;
-  const key = `${t.build}|${frame}|${JSON.stringify(item.swap ?? {})}`, byKey = cuts.get(img) ?? new Map<string, Map<string, Img>>();
-  cuts.set(img, byKey);
-  let pieces = byKey.get(key);
-  if (!pieces) {
-    // Which piece lies where on the bare body standing, which the garment was painted over.
-    const type = { ...t, build: rigBuild(t), frame }, owners = blankOwners(), idle = bakedAt(type, view, 'idle', 0);
-    drawBody(typeLook(type), AUTHORED.idle.frames[0], view, { face: 'neutral' }, 'idle', 0, { find, on: true, rig: true, owners });
-    const side = (id: string) => { const p = find(rigPieceName(id, t.build, view)); return p ? paintedSide(p) : 'R'; };
-    const hipY = img.data.skirt && idle?.j?.legL ? Math.round(idle.j.legL[0][1]) + 1 : null;
-    pieces = cutCloth(swappedImg(img, item.swap as Record<string, string> | undefined), owners, { arm: side('upperArm'), leg: side('thigh') }, hipY);
-    byKey.set(key, pieces);
-  }
-  return pieces;
-}
-
 /**
  * The puppet as `drawCharacter` draws it, with every part the look's body type has sprites of in this view (frame `n` of `clip`
  * for the limbs; standing still is `idle`) drawn from them instead, laid on back to front as the baked rig orders them; what is
@@ -510,12 +485,10 @@ function clothPieces(item: Item, t: BodyType, view: Facing, find: (name: string)
  * The image editor passes its own `find`.
  */
 export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOptions = {}, clip = 'idle', n = 0,
-  { find = fromSheet, findCloth = fromClothes, on = spriteBodies, rig = rigBodies, bones, held, owners }: {
+  { find = fromSheet, findCloth = fromClothes, on = spriteBodies, rig = rigBodies, bones, held }: {
     find?: (name: string) => Img | undefined; on?: boolean; rig?: boolean;
-    /** Where painted garments are found (garments.ts), the clothes sheet by default. */
+    /** Where cloth parts are found (garments.ts), the clothes sheet by default. */
     findCloth?: (name: string) => Img | undefined;
-    /** Filled with which piece lies on top at each pixel, before mirroring (garments.ts Owners). */
-    owners?: Owners;
     /** With the rig, drawn in this frame instead of the clip's (held.ts heldFrame): the torso turned by `lean`, the feet flat while `planted`. */
     held?: { frame: Baked; lean: number; planted: boolean };
     /**
@@ -525,7 +498,9 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     bones?: Partial<Record<Limb, [[number, number], [number, number]][]>>;
   } = {}): Sprite {
   // Lying, the sprite body is drawn standing (the idle's first frame, as lying clips are not baked) and laid down, underwear and all.
-  if (on && pose.lie && typeOfLook(look)) return lying(look, pose, facing, options, (l, p, f) => drawBody(l, p, f, options, 'idle', 0, { find, on, rig }));
+  if (on && pose.lie && typeOfLook(look)) return lying(look, pose, facing, options, (l, p, f) => drawBody(l, p, f, options, 'idle', 0, { find, findCloth, on, rig }));
+  // A hat of the clothes sheet, as the stamps the puppet lays on the head, wherever the look is drawn from.
+  look = { ...look, items: look.items.map((i) => (i.parts && i.slot === 'hat' ? hatOf(i, findCloth) ?? { ...i, parts: undefined } : i)) };
   const t = on ? typeOfLook(look) : null;
   const { drawn: view, mirror } = FACING_VIEWS[facing];
   // The rig where the build has rig pieces in this view; elsewhere the limb sprites per frame.
@@ -547,7 +522,6 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   // shortcut: looking aside (`pose.look`) is dropped while the head is a sprite; turn the head sprite itself to keep it.
   if (groups.has('head') && pose.look) pose = { ...pose, look: 0 };
   // Sleeves, trouser legs and shoes are coloured onto the limb sprites below, so the puppet leaves them off its own limbs.
-  // Painted garments, laid by the rig over the body pieces they lie on (garments.ts), bottom slot first; nothing else draws their items.
   // Items made of shared cloth parts: pasted onto the body pieces' images before they are laid (garments.ts dressedImg).
   const parted = rig && t ? [...look.items].filter((i) => i.parts).sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot)) : [];
   const partFind = fittedCloth(findCloth, find), dressedFind = (name: string) => (parted.length ? dressedImg(find(name), name, parted, partFind) : find(name));
@@ -558,9 +532,9 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     .flatMap((c) => (['light', 'base', 'shade'] as const).map((k) => [tagged(PALETTE[c as PaletteKey][k], c), rank] as const))));
   const wornTones = new Map<string, string>();
   for (const c of wornKeys) rampDown(c, wornTones);
-  const worn = rig && t ? [...look.items].sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot))
-    .flatMap((item) => { const pieces = clothPieces(item, t, view, find, findCloth); return pieces ? [{ item, pieces }] : []; }) : [];
-  if (worn.length) look = { ...look, items: look.items.filter((i) => !worn.some((w) => w.item === i)) };
+  // What hangs over the legs, the lowest slot first (a coat's tails over a skirt).
+  const torsoPiece = PIECES.find((p) => p.id === 'torso')!;
+  const skirts = parted.flatMap((i) => skirtImg(i.parts!, spriteName(torsoPiece, t!, view, 'idle'), partFind) ?? []);
   const strips = look.items;
   if (groups.has('arm') || groups.has('leg')) look = { ...look, items: look.items.map((i) => ({ ...i,
     ...(groups.has('arm') && { arm: undefined }), ...(groups.has('leg') && { leg: undefined, foot: undefined, sole: undefined, footOpen: undefined }) })) };
@@ -570,7 +544,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   const move: [number, number] = groups.has('head') ? headMove(t!, view, frame!, mirror ? mirroredPose(pose) : pose, mirror ? mirroredPose(STAND) : STAND) : [0, 0];
   if (groups.has('head')) options = { ...options, headMove: [move[0], move[1] + (look.build?.chin ? 1 : 0)] };
   // Painted hair is drawn from its own stamps, laid at the head bone as the head sprite is, never by the puppet: what hangs behind
-  // under the body sprites, the rest over everything but the pieces in front of the head (an arm). Under a hat the puppet still draws it, tucked under the hat (no hat sprites yet).
+  // under the body sprites, the rest over everything but the pieces in front of the head (an arm). Under a hat the puppet still draws it, tucked under the hat.
   const hair = groups.has('head') && !look.items.some((i) => i.slot === 'hat') ? look.items.find((i) => i.slot === 'hair' && i.painted) : undefined;
   if (hair) look = { ...look, items: look.items.filter((i) => i !== hair) };
   // A painted beard's head the puppet draws (the face shows through it); what of it hangs behind is laid here as hair's is, under the
@@ -612,10 +586,12 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     layStamp(top, head, hx, hy);
   }
   // Pieces after the head in the order (an arm in front) cover the hair too.
-  let headDone = false, torsoDone = false, owner = '';
+  let headDone = false, torsoDone = false;
   /** Lays a sprite pixel of a piece at (X, Y), a tone darker where `far`. */
   // Where a near arm's cloth part lies: the torso's bare skin does not cover it (a sleeve's shoulder over a tank top's cut-out).
   const sleeve = new Uint8Array(N);
+  // Where an arm lies in front of the torso: a skirt does not cover it.
+  const armOver = new Uint8Array(N);
   const put = (p: Piece, X: number, Y: number, hex: string, skin: number, wear: ((x: number, y: number) => Cell | null) | null, far = false) => {
     const px = readPixel(hex, skin), i = Y * SPRITE_W + X, under = px.colour && !px.cloth ? UNDERWEAR[px.colour] : undefined;
     if (p.id === 'torso' && !px.cloth && sleeve[i]) return;
@@ -625,23 +601,10 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     const out = hp && p.anchor === 'head' ? hp : pic;
     if (headDone && p.anchor !== 'head') ahead[i] = 1;
     if (out === pic) front[i] = torsoDone && p.side ? 1 : 0;
-    if (owners && out === pic) { owners.top[i] = owner; owners.all[i].push(owner); if (p.id === 'torso') owners.torso[i] = 1; }
+    if (out === pic) armOver[i] = torsoDone && p.group === 'arm' ? 1 : 0;
     out.tone[i] = far ? Math.max(1, px.tone - 1) : px.tone; out.part[i] = px.part;
     out.face![i] = cell ? hexOf({ ...cell, shade: cell.shade || px.tone === 1, light: !cell.shade && px.tone === 3 })
       : dye ? PALETTE[look.underwear!][dye] : far && px.ramp && rampDown(px.ramp).has(px.colour!) ? rampDown(px.ramp).get(px.colour!)! : far && px.colour ? farTone(px.colour, wornTones) : px.colour;
-  };
-  // Per pixel, the worn garment (1 the lowest) whose torso piece lies there: a leg never covers a higher garment there (a top's
-  // hem stays over the trousers' legs and the bare thigh).
-  const onTorso = new Uint8Array(N);
-  /** Lays a garment's pixel over a piece, its colour as painted; `rank` its garment's place among the worn, `torso` for its torso piece. */
-  const putCloth = (p: Piece, X: number, Y: number, hex: string, rank = 0, torso = false, far = false) => {
-    if (X < 0 || Y < 0 || X >= SPRITE_W || Y >= SPRITE_H) return;
-    const i = Y * SPRITE_W + X;
-    if (p.group === 'leg' && onTorso[i] > rank) return;
-    if (torso) onTorso[i] = rank;
-    if (headDone) ahead[i] = 1;
-    front[i] = torsoDone && p.side ? 1 : 0;
-    pic.tone[i] ||= 2; pic.part[i] = BODY_PARTS.indexOf('torso'); pic.face![i] = far ? farTone(hex, wornTones) : hex;
   };
   // With the rig, every piece in the baked order, the limbs' from their rig pieces on the frame's joints.
   const torsoAt = frame.o.indexOf('t');
@@ -656,7 +619,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     return depth(side) < depth(side === 'L' ? 'R' : 'L') - 1;
   };
   // Each limb's pieces laid once (bone-rig.ts), painted standing: from the idle's joints of the limb a piece is painted for.
-  const limbs = new Map<string, { body: Map<string, Px[]>; cloth: Map<string, Px[]>[] }>();
+  const limbs = new Map<string, { body: Map<string, Px[]> }>();
   const seenPose = mirror ? mirroredPose(pose) : pose;
   // How far the torso is turned, which the arms hang from.
   const torsoTurn = held ? held.lean : leanOf(seenPose, view).drawn;
@@ -685,8 +648,6 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
       body: cur ? laidLimb((id) => dressedFind(rigPieceName(id, t.build, view)), kind, side, view, restOf, cur, {
         end, shift, ...(bones && { bones: (bones[key as Limb] = []) }), ...(root && { root }), over: clothHex,
       }) : new Map<string, Px[]>(),
-      // Garment pieces on the same bones from the same rest.
-      cloth: cur ? worn.map((w) => laidLimb((id) => w.pieces.get(id), kind, side, view, restOf, cur, { end, shift, ...(root && { root }), like: (id) => find(rigPieceName(id, t.build, view)) })) : [],
     };
     limbs.set(key, laidPx);
     return laidPx;
@@ -713,20 +674,18 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     return { follow: 1, extra: before ? Math.min(Math.PI / 6, Math.max(-Math.PI / 6, -0.8 * wrapAngle(at(js) - at(before)))) : 0 };
   };
   const order = rig && have.some((g) => !g.anchor) ? rigOrder(frame.o) : layerOrder(frame.o);
-  // A skirt hangs over both legs, laid after the last of them.
-  const lastLeg = groups.has('leg') ? order.map((p) => p.group).lastIndexOf('leg') : -1;
-  let skirted = false;
+  // A skirt hangs over both legs and the trousers' waist, laid after the last of them.
+  const underSkirt = Math.max(groups.has('leg') ? order.map((p) => p.group).lastIndexOf('leg') : -1, order.findIndex((p) => p.id === 'torso'));
   /**
    * The garments' skirts, moved with the pelvis as the torso is, each row widened towards its hem as far as the knees are
-   * further apart than standing, so the legs stay under it.
+   * further apart than standing, so the legs stay under it. Sitting, it ends on the ground, where the lowest of the body lies.
    */
-  const laySkirts = (p: Piece) => {
-    skirted = true;
+  const laySkirts = () => {
+    let last = N - 1;
+    while (last > 0 && !pic.tone[last]) last--;
+    const ground = Math.floor(last / SPRITE_W);
     const idle = bakedAt(t, view, 'idle', 0), rest = [idle?.j?.legL, idle?.j?.legR], cur = [frame.j?.legL, frame.j?.legR];
-    const torsoPiece = PIECES.find((q) => q.id === 'torso')!;
-    for (const [rank, w] of worn.entries()) {
-      const g = w.pieces.get('skirt');
-      if (!g) continue;
+    for (const g of skirts) {
       const at = spriteTopLeft(torsoPiece, g, t, clip, n, view, frame), stand = spriteTopLeft(torsoPiece, g, t, 'idle', 0, view, idle);
       const dx = at.x - stand.x, sprite = picture(g, 0);
       let dl = 0, dr = 0, knee = at.y + g.h;
@@ -743,30 +702,18 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
         const k = Math.min(2, y / span), L2 = L - dl * k, R2 = R + dr * k;
         for (let X = Math.floor(L2); X <= Math.ceil(R2); X++) {
           const sx = Math.floor(L + ((X + 0.5 - L2) * (R + 1 - L)) / (R2 + 1 - L2)), hex = sx >= L && sx <= R ? sprite.get(sx, y) : null;
-          if (hex) putCloth(p, at.x + X, at.y + y, hex, rank + 1);
+          const px = at.x + X, py = at.y + y, i = py * SPRITE_W + px;
+          if (!hex || px < 0 || py < 0 || px >= SPRITE_W || py > ground || armOver[i]) continue;
+          if (headDone) ahead[i] = 1;
+          front[i] = 0;
+          pic.tone[i] ||= 2; pic.part[i] = BODY_PARTS.indexOf('torso'); pic.face![i] = hex;
         }
-      }
-    }
-  };
-  /** The garments' torso pieces over the torso sprite, laid as it is (turned by `lean` on the pelvis). */
-  const layTorsoCloth = (p: Piece, lean: number) => {
-    for (const [k, w] of worn.entries()) {
-      const g = w.pieces.get('torso');
-      if (!g) continue;
-      const at = spriteTopLeft(p, g, t, clip, n, view, frame);
-      if (lean) {
-        const a: [number, number] = [frame.p[0], frame.p[1]], a0: [number, number] = [a[0] - at.x, a[1] - at.y];
-        for (const q of laidImage(g, a0, [a0[0], a0[1] - 10], a, [a[0] + 10 * Math.sin(lean), a[1] - 10 * Math.cos(lean)])) putCloth(p, q.x, q.y, q.hex, k + 1, true);
-      } else {
-        const sprite = picture(g, 0);
-        for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) { const hex = sprite.get(x, y); if (hex) putCloth(p, at.x + x, at.y + y, hex, k + 1, true); }
       }
     }
   };
   for (const [k, p] of order.entries()) {
     if (p.id === 'head') headDone = true;
     if (p.id === 'torso') torsoDone = true;
-    owner = p.id;
     const r = rig && p.side ? rigPieceOf(p.id) : undefined;
     if (r) {
       if (!groups.has(p.group)) continue;
@@ -776,13 +723,8 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
       // A forearm or shin brings its hand or foot, over it.
       const laidPx = limbOf(r.kind, p.side!);
       const ids = r.from === 1 ? [r.id, r.kind === 'arm' ? 'hand' : 'foot'] : [r.id];
-      for (const id of ids) {
-        owner = id + p.side;
-        for (const { x, y, hex } of laidPx.body.get(id) ?? []) if (x >= 0 && y >= 0 && x < SPRITE_W && y < SPRITE_H && !(r.kind === 'leg' && onTorso[y * SPRITE_W + x])) put(p, x, y, hex, skin, wear, far);
-      }
-      // The garment over the body pieces, a sleeve's cuff over the hand where it overlaps the forearm.
-      for (const id of ids) for (const [k, c] of laidPx.cloth.entries()) for (const { x, y, hex } of c.get(id) ?? []) putCloth(p, x, y, hex, k + 1, false, far);
-      if (k === lastLeg) laySkirts(p);
+      for (const id of ids) for (const { x, y, hex } of laidPx.body.get(id) ?? []) if (x >= 0 && y >= 0 && x < SPRITE_W && y < SPRITE_H) put(p, x, y, hex, skin, wear, far);
+      if (k === underSkirt) laySkirts();
       continue;
     }
     if (rig && p.side) continue;
@@ -801,7 +743,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
       const a: [number, number] = [frame.p[0], frame.p[1]], a0: [number, number] = [a[0] - at.x, a[1] - at.y];
       for (const q of laidImage(img, a0, [a0[0], a0[1] - 10], a, [a[0] + 10 * Math.sin(lean), a[1] - 10 * Math.cos(lean)]))
         if (q.x >= 0 && q.y >= 0 && q.x < SPRITE_W && q.y < SPRITE_H) put(p, q.x, q.y, q.hex, skin, torsoWear);
-      layTorsoCloth(p, lean);
+      if (k === underSkirt) laySkirts();
       continue;
     }
     const wear = p.id === 'torso' ? torsoWear : !p.anchor && clothOn(strips, p, frame);
@@ -814,9 +756,8 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
       if (!p.anchor && !!cover?.get(x - mx, y - my) !== !!p.back) continue;
       put(p, X, Y, hex, skin, wear || null);
     }
-    if (p.id === 'torso') layTorsoCloth(p, 0);
+    if (k === underSkirt) laySkirts();
   }
-  if (!skirted && worn.length) laySkirts(order.find((p) => p.id === 'torso')!);
   // A skull's face is painted on the head sprite: it never changes.
   if (groups.has('head') && !look.skeleton) layFace(hp ?? pic, faceStamp(look, options.face ?? 'neutral', view), [frame.h[0], frame.h[1]]);
   if (hp) {
@@ -869,6 +810,37 @@ function hairStamps(hair: Item, view: Facing): { head: Stamp; behind?: Stamp } {
 function hairAnchor(pose: Pose, view: Facing, move: [number, number]): [number, number] {
   const neck = project(pose.neck, view === 4 ? 'S' : view === 6 ? 'N' : view === 7 ? 'E' : (view as 0 | 3));
   return [Math.floor(neck.x) + move[0], Math.round(neck.y) + 1 + move[1]];
+}
+
+/** A look with its hat of the clothes sheet as the stamps the body sprites wear it by, for the puppet to draw it alone (drawCharacter). */
+export const withHatSprite = (look: Look): Look => ({ ...look, items: look.items.map((i) => (i.parts && i.slot === 'hat' ? hatOf(i, fromClothes) ?? i : i)) });
+
+const hats = new WeakMap<Img, { imgs: (Img | undefined)[]; made: Pick<Item, 'head' | 'views' | 'painted'> }>();
+/**
+ * A hat of the clothes sheet (garments.ts hatImg) with the stamps the puppet lays on the head: each view's image from where it
+ * is painted, on the slim body standing, moved into the head's frame. Null where a view it needs is not painted.
+ */
+function hatOf(item: Item, findCloth: (name: string) => Img | undefined): Item | null {
+  const imgs = ([0, 3, 4, 6, 7] as Facing[]).map((view) => hatImg(item.parts!, `head-${HEAD}-${view}`, findCloth));
+  const [first, back] = imgs;
+  if (!first || !back) return null;
+  const hit = hats.get(first);
+  if (hit && imgs.every((i, k) => i === hit.imgs[k])) return { ...item, ...hit.made, parts: undefined };
+  const stamp = (view: Facing, i: Img): Stamp => {
+    const idle = bakedAt(DEFAULT_TYPE, view, 'idle', 0), pose = AUTHORED.idle.frames[0];
+    const [hx, hy] = hairAnchor(pose, view, idle ? headMove(DEFAULT_TYPE, view, idle, pose, STAND) : [0, 0]), at = spriteAt(i);
+    const rows: Stamp = Array.from({ length: HEAD_FRAME.h }, () => Array(HEAD_FRAME.w).fill(null));
+    names(i).forEach((row, y) => row.forEach((n, x) => {
+      const X = B.x + at.x + x - hx + HEAD_FRAME.ax, Y = B.y + at.y + y - hy + HEAD_FRAME.ay;
+      if (n && rows[Y] && X >= 0 && X < HEAD_FRAME.w) rows[Y][X] = cellOfName(n);
+    }));
+    return rows;
+  };
+  const views: Item['views'] = {};
+  for (const [k, view, key] of [[2, 4, 'S'], [3, 6, 'N'], [4, 7, 'E']] as const) { const i = imgs[k]; if (i) views[key] = { head: stamp(view, i) }; }
+  const made = { head: { front: stamp(0, first), back: stamp(3, back) }, views, painted: true };
+  hats.set(first, { imgs, made });
+  return { ...item, ...made, parts: undefined };
 }
 
 /** Paints a head-frame stamp into a body picture, its colours kept as they are. */

@@ -4,6 +4,7 @@
 import { PALETTE, PALETTE_KEYS } from '@pixel/engine/core/palette.ts';
 import { rgb } from '@pixel/engine/world/ocean.ts';
 import { lookOf, type State } from '@pixel/engine/character/character.ts';
+import { withHatSprite } from '@pixel/engine/character/body-sprites.ts';
 import { STAND } from '@pixel/engine/core/poses.ts';
 import { drawCharacter, PART_COLORS, SPRITE_H, SPRITE_W } from '@pixel/engine/core/puppet.ts';
 import type { Picture } from '@pixel/engine/world/island.ts';
@@ -81,7 +82,7 @@ const hats = new WeakMap<State, (spot: Thing['spot']) => Thing>();
 export function hatThing(who: State): (spot: Thing['spot']) => Thing {
   let made = hats.get(who);
   if (made) return made;
-  const look = lookOf(who);
+  const look = withHatSprite(lookOf(who));
   const plain = drawCharacter(look, STAND, 0);
   const parts = drawCharacter(look, STAND, 0, { parts: true });
   const cells: [number, number, string][] = [];

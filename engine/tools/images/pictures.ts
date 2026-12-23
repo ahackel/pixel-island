@@ -1,7 +1,7 @@
 // Images drawn small or large: tiles, garments as worn, the character; and the cells a line, box or ellipse covers.
 import { label, pixelCanvas } from '../../shared/pixel-ui.ts';
 import { AUTHORED, poseAt } from '../../engine/core/poses.ts';
-import { CLOTHES, PART_KEY, setSlot } from '../../engine/character/garments.ts';
+import { ACCENT_KEY, CLOTHES, PART_KEY, setSlot } from '../../engine/character/garments.ts';
 import { DEFAULT_TYPE, drawBody, typeLook } from '../../engine/character/body-sprites.ts';
 import { hexOfColor, type Img } from '../../engine/core/images.ts';
 import { C, S } from '../../ui/theme.ts';
@@ -61,7 +61,7 @@ export function boxCells(a: P, b: P, round = false): P[] {
 }
 /** A garment set's tile: the whole garment as the standing body wears it (where it differs from the bare body), from the images as they are painted. */
 export function setPicture(set: string): HTMLCanvasElement {
-  const item: Item = { name: set, slot: setSlot(set), parts: { set, color: PART_KEY as PaletteKey } };
+  const item: Item = { name: set, slot: setSlot(set), parts: { set, color: PART_KEY as PaletteKey, accent: ACCENT_KEY as PaletteKey } };
   const draw = (items: Item[]) => drawBody({ ...typeLook(DEFAULT_TYPE), items }, poseAt(AUTHORED.idle, 0), 4, { face: 'neutral' }, 'idle', 0, { findCloth: (n) => shownOf(CLOTHES)[n], rig: true });
   const bare = draw([]), worn = draw([item]), px: { x: number; y: number; hex: string }[] = [];
   for (let y = 0; y < SPRITE_H; y++) for (let x = 0; x < SPRITE_W; x++) { const hex = worn.get(x, y); if (hex && hex !== bare.get(x, y)) px.push({ x, y, hex }); }

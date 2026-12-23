@@ -275,221 +275,173 @@
   "en": "Short beard",
   "de": "Kurzer Bart"
  },
- "char.top.recipe-everyday-0": {
-  "en": "T-shirt",
-  "de": "T-Shirt"
+ "char.top.top-plain": {
+  "en": "Plain top",
+  "de": "Schlichtes Top"
  },
- "char.top.recipe-everyday-1": {
-  "en": "Pullover",
-  "de": "Pullover"
- },
- "char.top.recipe-tops-0": {
-  "en": "T-shirt",
-  "de": "T-Shirt"
- },
- "char.top.recipe-tops-1": {
-  "en": "Tank top",
-  "de": "Trägertop"
- },
- "char.top.recipe-tops-2": {
-  "en": "Blouse",
-  "de": "Bluse"
- },
- "char.top.recipe-tops-3": {
+ "char.top.top-shirt": {
   "en": "Shirt",
   "de": "Hemd"
  },
- "char.top.recipe-tops-4": {
-  "en": "Polo shirt",
-  "de": "Poloshirt"
- },
- "char.top.sprite-casual-0": {
-  "en": "Sailor shirt",
-  "de": "Matrosenhemd"
- },
- "char.top.sprite-casual-1": {
-  "en": "Hoodie",
-  "de": "Kapuzenpulli"
- },
- "char.top.sprite-casual-2": {
-  "en": "Blouse",
-  "de": "Bluse"
- },
- "char.top.sprite-dresses-0": {
-  "en": "Sundress",
-  "de": "Sommerkleid"
- },
- "char.top.sprite-dresses-1": {
-  "en": "Evening dress",
-  "de": "Abendkleid"
- },
- "char.top.sprite-dresses-2": {
-  "en": "Pinafore",
-  "de": "Trägerkleid"
- },
- "char.top.sprite-formal-0": {
-  "en": "Suit jacket",
-  "de": "Sakko"
- },
- "char.top.sprite-formal-1": {
-  "en": "Officer jacket",
-  "de": "Offiziersjacke"
- },
- "char.top.sprite-formal-2": {
-  "en": "Cook jacket",
-  "de": "Kochjacke"
- },
- "char.top.sprite-vest-0": {
-  "en": "Sail vest",
-  "de": "Segelweste"
- },
- "char.top.sprite-vest-1": {
-  "en": "Long vest",
-  "de": "Lange Weste"
- },
- "char.top.parts-sweater-0": {
-  "en": "Sweater vest",
-  "de": "Pullunder"
- },
- "char.top.parts-sweater-1": {
-  "en": "Short-sleeved sweater",
-  "de": "Kurzarmpullover"
- },
- "char.top.parts-sweater-2": {
+ "char.top.top-sweater": {
   "en": "Sweater",
   "de": "Pullover"
  },
- "char.top.parts-hoodie-0": {
-  "en": "Sleeveless hoodie",
-  "de": "Ärmelloser Hoodie"
- },
- "char.top.parts-hoodie-1": {
-  "en": "Short-sleeved hoodie",
-  "de": "Kurzarm-Hoodie"
- },
- "char.top.parts-hoodie-2": {
+ "char.top.top-hoodie": {
   "en": "Hoodie",
   "de": "Hoodie"
  },
- "char.shoes.recipe-everyday-6": {
-  "en": "Shoes",
-  "de": "Schuhe"
+ "char.top.top-sailor": {
+  "en": "Sailor shirt",
+  "de": "Matrosenhemd"
  },
- "char.shoes.recipe-footwear-1": {
-  "en": "Ankle boots",
-  "de": "Stiefeletten"
+ "char.top.top-jacket": {
+  "en": "Suit jacket",
+  "de": "Sakko"
  },
- "char.shoes.recipe-footwear-0": {
-  "en": "Boots",
-  "de": "Stiefel"
+ "char.top.top-uniform": {
+  "en": "Officer jacket",
+  "de": "Offiziersjacke"
  },
- "char.bottom.recipe-bottoms-0": {
+ "char.top.top-chef": {
+  "en": "Cook jacket",
+  "de": "Kochjacke"
+ },
+ "char.top.top-vest": {
+  "en": "Laced vest",
+  "de": "Schnürweste"
+ },
+ "char.sleeves": {
+  "en": "Sleeves",
+  "de": "Ärmel"
+ },
+ "char.sleeves.0": {
+  "en": "None",
+  "de": "Keine"
+ },
+ "char.sleeves.0.4": {
+  "en": "Short",
+  "de": "Kurz"
+ },
+ "char.sleeves.1": {
+  "en": "Long",
+  "de": "Lang"
+ },
+ "char.sleeveStyle": {
+  "en": "Sleeve style",
+  "de": "Ärmelart"
+ },
+ "char.sleeveStyle.plain": {
+  "en": "Plain",
+  "de": "Schlicht"
+ },
+ "char.sleeveStyle.shirt": {
+  "en": "Shirt",
+  "de": "Hemd"
+ },
+ "char.sleeveStyle.sweater": {
+  "en": "Sweater",
+  "de": "Pullover"
+ },
+ "char.sleeveStyle.hoodie": {
+  "en": "Hoodie",
+  "de": "Hoodie"
+ },
+ "char.bottom.bottom-trousers": {
   "en": "Trousers",
   "de": "Hose"
  },
- "char.bottom.recipe-bottoms-1": {
-  "en": "Rolled-up",
-  "de": "Hochgekrempelt"
+ "char.bottom.bottom-skirt": {
+  "en": "Skirt",
+  "de": "Rock"
  },
- "char.bottom.recipe-bottoms-3": {
-  "en": "Wrap skirt",
-  "de": "Wickelrock"
- },
- "char.bottom.recipe-bottoms-5": {
-  "en": "Briefs",
-  "de": "Unterhose"
- },
- "char.bottom.recipe-everyday-4": {
-  "en": "Shorts",
-  "de": "Shorts"
- },
- "char.bottom.recipe-everyday-5": {
-  "en": "Long skirt",
-  "de": "Langer Rock"
- },
- "char.bottom.sprite-everyday-bottoms-0": {
-  "en": "Jeans",
-  "de": "Jeans"
- },
- "char.bottom.sprite-everyday-bottoms-1": {
-  "en": "Suit trousers",
-  "de": "Anzughose"
- },
- "char.bottom.sprite-everyday-bottoms-2": {
+ "char.bottom.bottom-pleated": {
   "en": "Pleated skirt",
   "de": "Faltenrock"
  },
- "char.bottom.sprite-leafskirt-0": {
+ "char.bottom.bottom-wrap": {
+  "en": "Wrap skirt",
+  "de": "Wickelrock"
+ },
+ "char.bottom.bottom-leaf": {
   "en": "Leaf skirt",
   "de": "Blätterrock"
  },
- "char.bottom.sprite-leafskirt-1": {
-  "en": "Frond skirt",
-  "de": "Palmrock"
+ "char.length": {
+  "en": "Length",
+  "de": "Länge"
  },
- "char.bottom.sprite-leafskirt-2": {
-  "en": "Short leaves",
-  "de": "Blätterschurz"
+ "char.length.0.3": {
+  "en": "Short",
+  "de": "Kurz"
  },
- "char.hat.recipe-everyday-hats-0": {
-  "en": "Sailor cap",
-  "de": "Matrosenmütze"
+ "char.length.0.5": {
+  "en": "Knee",
+  "de": "Knie"
  },
- "char.hat.recipe-everyday-hats-1": {
-  "en": "Chef hat",
-  "de": "Kochmütze"
+ "char.length.0.7": {
+  "en": "Calf",
+  "de": "Wade"
  },
- "char.hat.recipe-everyday-hats-2": {
-  "en": "Ribbon hat",
-  "de": "Bänderhut"
+ "char.length.1": {
+  "en": "Long",
+  "de": "Lang"
  },
- "char.hat.recipe-hat-0": {
+ "char.shoes.shoes-plain": {
+  "en": "Shoes",
+  "de": "Schuhe"
+ },
+ "char.shoes.shoes-ankle": {
+  "en": "Ankle boots",
+  "de": "Stiefeletten"
+ },
+ "char.shoes.shoes-boots": {
+  "en": "Boots",
+  "de": "Stiefel"
+ },
+ "char.shoes.shoes-sandals": {
+  "en": "Sandals",
+  "de": "Sandalen"
+ },
+ "char.shoes.shoes-flipflops": {
+  "en": "Flip-flops",
+  "de": "Flip-Flops"
+ },
+ "char.shoes.shoes-wraps": {
+  "en": "Foot wraps",
+  "de": "Fußwickel"
+ },
+ "char.hat.hat-sun": {
   "en": "Sun hat",
   "de": "Sonnenhut"
  },
- "char.hat.recipe-hat-1": {
-  "en": "Field hat",
-  "de": "Feldhut"
- },
- "char.hat.recipe-hat-2": {
+ "char.hat.hat-floppy": {
   "en": "Floppy hat",
   "de": "Schlapphut"
  },
- "char.hat.sprite-bandana-0": {
-  "en": "Headband",
-  "de": "Stirnband"
+ "char.hat.hat-cone": {
+  "en": "Cone hat",
+  "de": "Kegelhut"
  },
- "char.hat.sprite-bandana-1": {
-  "en": "Head wrap",
-  "de": "Kopftuch"
- },
- "char.hat.sprite-bandana-2": {
-  "en": "Bandana",
-  "de": "Bandana"
- },
- "char.hat.sprite-cap-0": {
+ "char.hat.hat-captain": {
   "en": "Captain cap",
   "de": "Kapitänsmütze"
  },
- "char.hat.sprite-cap-1": {
-  "en": "Gold braid cap",
-  "de": "Tressenmütze"
+ "char.hat.hat-sailor": {
+  "en": "Sailor cap",
+  "de": "Matrosenmütze"
  },
- "char.hat.sprite-cap-2": {
-  "en": "Skipper cap",
-  "de": "Schiffermütze"
+ "char.hat.hat-chef": {
+  "en": "Chef hat",
+  "de": "Kochmütze"
  },
- "char.hat.sprite-hat-0": {
-  "en": "Straw hat",
-  "de": "Strohhut"
+ "char.hat.hat-headband": {
+  "en": "Headband",
+  "de": "Stirnband"
  },
- "char.hat.sprite-hat-1": {
-  "en": "Conical hat",
-  "de": "Kegelhut"
- },
- "char.hat.sprite-hat-2": {
-  "en": "Floppy straw",
-  "de": "Strohschlapphut"
+ "char.hat.hat-scarf": {
+  "en": "Headscarf",
+  "de": "Kopftuch"
  },
  "char.eyeColor": {
   "en": "Eye colour",

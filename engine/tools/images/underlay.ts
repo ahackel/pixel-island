@@ -14,8 +14,8 @@ import { generatedViews, propKind, PROPS_FILE } from '../../engine/world/prop.ts
 import { edgeKindOf, wallKinds, WALLS_FILE } from '../../engine/world/building/walls.ts';
 import { freezeWall } from '../../engine/world/building/pieces/painted-wall.ts';
 import { LEVEL_PX } from '../../engine/world/terrain.ts';
-import { CATALOG, entryById } from '../../engine/character/catalog.ts';
-import { ACCENT_KEY, CLOTHES, clothName, PART_KEY, partOf, partSibling, setParts, setSlot } from '../../engine/character/garments.ts';
+import { CATALOG } from '../../engine/character/catalog.ts';
+import { ACCENT_KEY, CLOTHES, PART_KEY, partOf, partSibling, setParts, setSlot } from '../../engine/character/garments.ts';
 import { hairOf } from '../../engine/character/hair-sheet.ts';
 import { compileSprite } from '../../engine/character/items.ts';
 import { spriteInput } from '../../engine/character/wear-sheet.ts';
@@ -206,21 +206,13 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
     try { item = compileSprite(spriteInput(img)).item; } catch { return null; }
     return figure(wear(typeLook(workType, o.skin), item), 'idle', 0, () => img.name);
   }
-  // A cloth part (`trousers-thigh-slim-4`, garments.ts): its whole set worn, as in the game, in the colour and length asked, walking.
+  // A cloth part (`bottom-trousers-thigh-slim-4`, garments.ts): its whole set worn, as in the game, in the colour and length asked, walking.
   const part = sheet === CLOTHES ? partOf(img.name) : null, body = part && clothBody(img.name, o.type.frame);
   if (part && body) {
     const clip = o.clip && AUTHORED[o.clip] && !AUTHORED[o.clip].frames[0].lie ? o.clip : 'walk';
     const item: Item = { name: part.set, slot: setSlot(part.set), parts: { set: part.set, color: o.cloth ?? (PART_KEY as PaletteKey), accent: o.accent ?? (ACCENT_KEY as PaletteKey), length: o.length ?? 1 } };
     const nameOf = (f: Facing) => { const n = img.name.replace(/-\d$/, `-${FACING_VIEWS[f].drawn}`); return !FACING_VIEWS[f].mirror && images[n] ? n : undefined; };
     return figure({ ...typeLook(body.type, o.skin), items: [item] }, clip, body.view, nameOf, undefined, true, body.type, (n) => (o.hidden?.includes(partOf(n)?.part ?? '') ? undefined : images[n]));
-  }
-  // A garment (`recipe-tops-0-f-4`, garments.ts): worn by the slim body of its frame, moving with the rig, as painted.
-  const cm = sheet === CLOTHES ? img.name.match(/^(.+)-([mf])-(\d)$/) : null, entry = cm && entryById(cm[1]);
-  if (cm && entry) {
-    const type: BodyType = { ...workType, build: 'slim', frame: cm[2] as 'm' | 'f' }, name = (f: Facing) => clothName(cm[1], type.frame, FACING_VIEWS[f].drawn);
-    const clip = o.clip && AUTHORED[o.clip] && !AUTHORED[o.clip].frames[0].lie ? o.clip : 'walk';
-    return figure({ ...typeLook(type, o.skin), items: [entry.item] }, clip, Number(cm[3]) as Facing, (f) => (!FACING_VIEWS[f].mirror && images[name(f)] ? name(f) : undefined),
-      undefined, true, type, (n) => images[n]);
   }
   // A rig piece (`thigh-slim-0`): the body walking with the rig, whatever the preview's switch says.
   const rp = sheet === SPRITES ? img.name.match(/^([a-zA-Z]+)-([a-z]+)-(\d)$/) : null;
@@ -278,13 +270,12 @@ function moved(u: Underlay, img: Img, full: Img): Underlay {
 }
 
 /**
- * The body a clothes image is painted on: a garment's (`recipe-tops-0-f-4`) the slim one of its frame, a part's
- * (`trousers-waist-slim-f-4`, `trousers-thigh-slim-4`) that of the body piece it lies on; and its drawn view.
+ * The body a cloth part (`bottom-trousers-waist-slim-f-4`, `bottom-trousers-thigh-slim-4`) is painted on, that of the body piece it
+ * lies on (a head is every build's, seen on the slim body), and its drawn view.
  */
 function clothBody(name: string, frame: 'm' | 'f' = 'm'): { type: BodyType; view: Facing } | null {
-  const on = partOf(name)?.body.match(/^[a-zA-Z]+-([a-z]+)(?:-([mf]))?-(\d)$/), whole = name.match(/-([mf])-(\d)$/);
-  if (on) return { type: { ...DEFAULT_TYPE, build: on[1], frame: (on[2] as 'm' | 'f' | undefined) ?? frame }, view: Number(on[3]) as Facing };
-  return whole ? { type: { ...DEFAULT_TYPE, frame: whole[1] as 'm' | 'f' }, view: Number(whole[2]) as Facing } : null;
+  const on = partOf(name)?.body.match(/^([a-zA-Z]+)-([a-z]+)(?:-([mf]))?-(\d)$/);
+  return on ? { type: { ...DEFAULT_TYPE, ...(on[1] !== 'head' && { build: on[2] }), frame: (on[3] as 'm' | 'f' | undefined) ?? frame }, view: Number(on[4]) as Facing } : null;
 }
 
 /** The onion skin and guides of an image of a sheet, or null for none. */
@@ -318,8 +309,7 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
     } };
   }
   // A rig piece (`thigh-slim-0`): the body standing as the rig draws it in the piece's view, the piece among the others; a
-  // garment (`recipe-tops-0-f-4`): the bare slim body of its frame standing in its view; a cloth part (`trousers-thigh-slim-4`)
-  // the body of `frame` with the other parts of its garment over it, stronger.
+  // cloth part (`bottom-trousers-thigh-slim-4`) the body of `frame` with the other parts of its garment over it, stronger.
   const rp = sheet === SPRITES ? img.name.match(/^([a-zA-Z]+)-([a-z]+)-(\d)$/) : null, cloth = sheet === CLOTHES ? clothBody(img.name, frame) : null;
   const part = sheet === CLOTHES ? partOf(img.name) : null;
   const siblings = part ? setParts(part.set).filter((p) => p !== part.part && !hidden.includes(p)).map((p) => images[partSibling(img.name, p, cloth?.type.frame)!]).filter((i): i is Img => !!i) : [];

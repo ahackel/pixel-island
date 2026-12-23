@@ -139,12 +139,11 @@ export interface StampPair {
 export interface Item {
   name: string;
   slot: Slot;
-  /** Its wardrobe id (catalog.ts), which names its painted garment (garments.ts). */
-  cloth?: string;
-  /** The colours swapped from its own, which its painted garment takes too. */
-  swap?: Partial<Record<PaletteKey, PaletteKey>>;
-  /** Made of a set of cloth parts (garments.ts `setParts`), each painted once on a body piece, drawn in `color` (its trim in `accent`), down the limb to `length` (0 to 1). */
-  parts?: { set: string; color: PaletteKey; accent?: PaletteKey; length?: number };
+  /**
+   * Made of a set of cloth parts (garments.ts `setParts`), each painted once on a body piece, drawn in `color` (its trim in
+   * `accent`), down the limb to `length` (0 to 1); a top's arms those of `sleeves` (garments.ts SLEEVES), else its own.
+   */
+  parts?: { set: string; color: PaletteKey; accent?: PaletteKey; length?: number; sleeves?: string };
   /** Hair, beard, hat: rigid on the head. */
   head?: StampPair;
   /** Painted in an image sheet (hair-sheet.ts): drawn from its own stamps where the head is a sprite, not by the puppet's rules. */

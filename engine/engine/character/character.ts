@@ -7,13 +7,14 @@ import {
 } from './base.ts';
 import { CATALOG, entryById, OLD_BEARDS, recolor, type Entry } from './catalog.ts';
 import { HAIR_KEYS, PALETTE, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
-import { BUILDS, type Item, type Look, type Slot } from '../core/puppet.ts';
+import { BUILDS, LIMB_CELLS, type Item, type Look, type Slot } from '../core/puppet.ts';
 import { newId } from '../../shared/files.ts';
 import { readContent, writeContent } from '../core/content.ts';
 import { BONE, boneHead, PELVIS, RIBS, skullFaces } from './skeleton.ts';
 import { paintedBody } from './body.ts';
 import { paintedHair } from './hair-sheet.ts';
-import { ACCENT_KEY } from './garments.ts';
+import { ACCENT_KEY, SLEEVES } from './garments.ts';
+import { OLD_BRIEFS, translated, type Cut } from './old-clothes.ts';
 import { spriteTorso } from './body-sprites.ts';
 import { WEAR_MAX, weathered, type Wear } from './wear.ts';
 
@@ -22,6 +23,10 @@ export { download, newId, pickFile } from '../../shared/files.ts';
 
 export type WornSlot = Exclude<Slot, 'hair'>;
 export const WORN_SLOTS: WornSlot[] = ['top', 'bottom', 'shoes', 'hat', 'beard', 'tool'];
+
+/** The slots whose cut can be chosen. */
+export const CUT_SLOTS = ['top', 'bottom'] as const;
+export type CutSlot = (typeof CUT_SLOTS)[number];
 
 export interface State {
   skin: PaletteKey;
@@ -40,6 +45,8 @@ export interface State {
   worn: Record<WornSlot, string | null>;
   /** Per slot: which of the item's own colours is replaced by which palette colour. */
   colors: Partial<Record<WornSlot, Partial<Record<PaletteKey, PaletteKey>>>>;
+  /** How the top and the bottom are cut, where not as they come: sleeves of another length or another top's, longer or shorter legs. */
+  cut?: Partial<Record<CutSlot, Cut>>;
   ground: string;
   /** The underwear's colour, shown where no top or no bottom is worn; missing keeps it as painted. */
   underwear?: PaletteKey;
@@ -72,10 +79,10 @@ export function defaultState(): State {
     hairColor: 'hairBrown',
     beardColor: null,
     worn: {
-      top: firstOf('top', /recipe-everyday-0/) ?? firstOf('top', /./),
-      bottom: firstOf('bottom', /sprite-everyday-bottoms-0/) ?? firstOf('bottom', /./),
+      top: firstOf('top', /top-plain/) ?? firstOf('top', /./),
+      bottom: firstOf('bottom', /bottom-trousers/) ?? firstOf('bottom', /./),
       shoes: null,
-      hat: firstOf('hat', /sprite-hat-2/),
+      hat: firstOf('hat', /hat-floppy/),
       beard: null,
       tool: firstOf('tool', /sprite-spear-0/),
     },
@@ -115,6 +122,24 @@ export async function stateFromCode(code: string): Promise<State | null> {
   }
 }
 
+/** A colour swap read back: palette colours only. */
+const cleanSwap = (swap: unknown): Partial<Record<PaletteKey, PaletteKey>> =>
+  Object.fromEntries(Object.entries(swap ?? {}).filter(([from, to]) => from in PALETTE && typeof to === 'string' && to in PALETTE));
+/** A cut read back; undefined for none. */
+function cleanCut(input: unknown): Cut | undefined {
+  const { length, sleeves } = (input ?? {}) as Cut;
+  const cut: Cut = { ...(typeof length === 'number' && length >= 0 && length <= 1 && { length }), ...(SLEEVES.includes(sleeves ?? '') && { sleeves }) };
+  return Object.keys(cut).length ? cut : undefined;
+}
+/** Gives a slot's piece a cut, or its own for none. */
+export function setCut(s: State, slot: CutSlot, cut: Cut | undefined): void {
+  const next = { ...s.cut };
+  if (cut && Object.keys(cut).length) next[slot] = { ...cut };
+  else delete next[slot];
+  if (Object.keys(next).length) s.cut = next;
+  else delete s.cut;
+}
+
 /** A character from storage or a file, checked field by field; anything unknown keeps the default. */
 export function cleanState(input: unknown): State {
   const state = defaultState();
@@ -142,12 +167,33 @@ export function cleanState(input: unknown): State {
       if (face.glassesColor && GLASSES_COLORS.includes(face.glassesColor)) state.face.glassesColor = face.glassesColor;
       if (GLASSES_STYLES.includes(face.glassesStyle ?? '')) state.face.glassesStyle = face.glassesStyle;
     }
+    for (const slot of CUT_SLOTS) setCut(state, slot, cleanCut(saved.cut?.[slot]));
+    let dress: ReturnType<typeof translated>;
     for (const slot of WORN_SLOTS) {
+      // A piece from before the clothes were made of parts, as what it is now.
+      const old = translated(saved.worn?.[slot], cleanSwap(saved.colors?.[slot]));
+      if (old && entryById(old.id)?.slot === slot) {
+        state.worn[slot] = old.id;
+        if (Object.keys(old.colors).length) state.colors[slot] = old.colors;
+        if (slot === 'top' || slot === 'bottom') setCut(state, slot, old.cut);
+        dress = old.skirt ? old : dress;
+        continue;
+      }
+      if (slot === 'bottom' && saved.worn?.bottom === OLD_BRIEFS) {
+        state.worn.bottom = null;
+        state.underwear ??= cleanSwap(saved.colors?.bottom).cream ?? 'cream';
+        continue;
+      }
       const id = saved.worn?.[slot] && (OLD_BEARDS[saved.worn[slot]!] ?? saved.worn[slot]);
       if (id === null || entryById(id)?.slot === slot) state.worn[slot] = id ?? null;
-      const swap = saved.colors?.[slot];
-      const clean = Object.entries(swap ?? {}).filter(([from, to]) => from in PALETTE && to && to in PALETTE);
-      if (clean.length) state.colors[slot] = Object.fromEntries(clean);
+      const swap = cleanSwap(saved.colors?.[slot]);
+      if (Object.keys(swap).length) state.colors[slot] = swap;
+    }
+    // An old dress is a top and a skirt, which takes the place of what was worn under it.
+    if (dress?.skirt) {
+      state.worn.bottom = dress.skirt.id;
+      state.colors.bottom = dress.skirt.colors;
+      setCut(state, 'bottom', dress.skirt.cut);
     }
     if (GROUNDS.some((g) => g.id === saved.ground)) state.ground = saved.ground!;
     if (saved.skeleton === true) state.skeleton = true;
@@ -165,6 +211,14 @@ function inColors(entry: Entry, swap: Partial<Record<PaletteKey, PaletteKey>>): 
   const main = first && (swap[first] ?? first);
   return recolor(entry.item, second && main && !swap[second] ? { ...swap, [second]: main } : swap);
 }
+/** A worn piece in its chosen cut; the puppet's own limbs, where it draws them, clothed as far. */
+function inCut(item: Item, cut: Cut | undefined): Item {
+  if (!cut || !item.parts) return item;
+  const { length } = cut, limb = item.slot === 'top' ? 'arm' : 'leg', strip = item[limb];
+  const clothed = length !== undefined && (strip || limb === 'arm')
+    ? { [limb]: Array.from({ length: LIMB_CELLS }, (_, i) => (i < Math.round(LIMB_CELLS * length) ? strip?.[i] ?? { key: item.parts!.color, shade: false } : null)) } : {};
+  return { ...item, ...clothed, parts: { ...item.parts, ...cut } };
+}
 /** Hair and beards are drawn in one colour: the hair colour, or the beard's own when it has one. */
 const inHairColor = (entry: Entry, color: PaletteKey): Item =>
   entry.colors.length ? recolor(entry.item, { [entry.colors[0]]: color }) : entry.item;
@@ -179,7 +233,10 @@ function hairItem(source: State): Item | null {
 function wornItem(source: State, slot: WornSlot): Item | null {
   const entry = entryById(source.worn[slot]);
   if (!entry) return null;
-  if (slot !== 'beard') return inColors(entry, source.colors[slot] ?? {});
+  if (slot !== 'beard') {
+    const item = inColors(entry, source.colors[slot] ?? {});
+    return slot === 'top' || slot === 'bottom' ? inCut(item, source.cut?.[slot]) : item;
+  }
   const color = source.beardColor ?? source.hairColor;
   const painted = paintedHair(entry.id, color, 'beard');
   // A painted beard kept short (stubble) stays short: wear does not grow it.
@@ -188,7 +245,7 @@ function wornItem(source: State, slot: WornSlot): Item | null {
 
 /** A character in a fixed outfit of catalogue items, for the pictures that show one for scale or for show. */
 export function outfitLook(skin: PaletteKey, hair: PaletteKey, mood: Mood, condition: Wear, ids: string[]): Look {
-  const items = ids.map((id) => entryById(id)?.item).filter((i): i is Item => !!i).map((i) => weathered(i, condition));
+  const items = ids.map((id) => entryById(translated(id)?.id ?? id)?.item).filter((i): i is Item => !!i).map((i) => weathered(i, condition));
   const look = wear(baseLook(skin, hair), ...items);
   return { ...look, faces: facesFor(skin, DEFAULT_FACE, hair, mood), items: look.items.map((i) => weathered(i, condition)) };
 }
@@ -292,8 +349,8 @@ export function readCharacterFile(text: string): Saved {
 /** The slots worn as presets outside the wardrobe. */
 export const PRESET_SLOTS = ['top', 'bottom', 'shoes', 'hat'] as const;
 export type PresetSlot = (typeof PRESET_SLOTS)[number];
-/** A garment kept by name in the wardrobe: a catalogue piece in chosen colours. Outside the wardrobe clothes are picked only from these. */
-export interface Preset { id: string; name: string; slot: PresetSlot; item: string; colors: Partial<Record<PaletteKey, PaletteKey>> }
+/** A garment kept by name in the wardrobe: a catalogue piece in chosen colours and cut. Outside the wardrobe clothes are picked only from these. */
+export interface Preset { id: string; name: string; slot: PresetSlot; item: string; colors: Partial<Record<PaletteKey, PaletteKey>>; cut?: Cut }
 
 /** The presets: the project's presets.json. */
 export const PRESETS_KEY = 'presets.json';
@@ -302,24 +359,30 @@ export const PRESETS_KEY = 'presets.json';
 export function loadPresets(): Preset[] {
   const list = readContent<unknown>(PRESETS_KEY, []);
   if (!Array.isArray(list)) return [];
-  return list.filter((p) => p && typeof p.id === 'string' && typeof p.name === 'string' && PRESET_SLOTS.includes(p.slot) && entryById(p.item)?.slot === p.slot)
-    .map((p) => ({ id: p.id, name: p.name.slice(0, 40), slot: p.slot, item: p.item,
-      colors: Object.fromEntries(Object.entries(p.colors ?? {}).filter(([from, to]) => from in PALETTE && typeof to === 'string' && to in PALETTE)) }));
+  return list.flatMap((p): Preset[] => {
+    if (!p || typeof p.id !== 'string' || typeof p.name !== 'string' || !PRESET_SLOTS.includes(p.slot)) return [];
+    // A piece from before the clothes were made of parts, as what it is now.
+    const colors = cleanSwap(p.colors), old = translated(p.item, colors), item = old?.id ?? p.item, cut = old ? old.cut : cleanCut(p.cut);
+    return entryById(item)?.slot === p.slot ? [{ id: p.id, name: p.name.slice(0, 40), slot: p.slot, item, colors: old?.colors ?? colors, ...(cut && { cut }) }] : [];
+  });
 }
 /** Changes the presets (in memory; its page saves them). */
 export const savePresets = (list: Preset[]): void => writeContent(PRESETS_KEY, list);
 
+const cutOf = (s: State, slot: PresetSlot): Cut | undefined => (slot === 'top' || slot === 'bottom' ? s.cut?.[slot] : undefined);
 /** A preset of what `s` wears in its slot. */
-export const presetOf = (s: State, slot: PresetSlot, name: string): Preset => ({ id: newId(), name, slot, item: s.worn[slot]!, colors: { ...s.colors[slot] } });
-/** Puts a preset on, in its colours. */
+export const presetOf = (s: State, slot: PresetSlot, name: string): Preset => ({ id: newId(), name, slot, item: s.worn[slot]!, colors: { ...s.colors[slot] }, ...(cutOf(s, slot) && { cut: { ...cutOf(s, slot) } }) });
+/** Puts a preset on, in its colours and cut. */
 export function wearPreset(s: State, p: Preset): void {
   s.worn[p.slot] = p.item;
   if (Object.keys(p.colors).length) s.colors[p.slot] = { ...p.colors };
   else delete s.colors[p.slot];
+  if (p.slot === 'top' || p.slot === 'bottom') setCut(s, p.slot, p.cut);
 }
-/** The preset `s` wears in a slot: its piece in just its colours. */
+/** The preset `s` wears in a slot: its piece in just its colours and cut. */
 export function presetWorn(s: State, slot: PresetSlot, list: Preset[]): Preset | undefined {
-  const mine = s.colors[slot] ?? {}, n = Object.keys(mine).length;
+  const mine = s.colors[slot] ?? {}, n = Object.keys(mine).length, cut = cutOf(s, slot);
   return list.find((p) => p.slot === slot && p.item === s.worn[slot] && Object.keys(p.colors).length === n
-    && Object.entries(p.colors).every(([from, to]) => mine[from as PaletteKey] === to));
+    && Object.entries(p.colors).every(([from, to]) => mine[from as PaletteKey] === to)
+    && p.cut?.length === cut?.length && p.cut?.sleeves === cut?.sleeves);
 }

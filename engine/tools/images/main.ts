@@ -55,7 +55,40 @@ let pointName = 'foot';
 export let zoom = prefs.zoom ?? 0;
 
 /** A garment set's name in the library. */
-const SET_WORDS: Record<string, [string, string]> = { 'bottom-trousers': ['Trousers', 'Hose'], 'top-plain': ['Top', 'Oberteil'], 'top-shirt': ['Shirt', 'Hemd'], 'top-sweater': ['Sweater', 'Pullover'], 'top-hoodie': ['Hoodie', 'Hoodie'], 'shoes-plain': ['Shoes', 'Schuhe'] };
+const SET_WORDS: Record<string, [string, string]> = {
+  'top-plain': ['Top', 'Oberteil'],
+  'top-shirt': ['Shirt', 'Hemd'],
+  'top-sweater': ['Sweater', 'Pullover'],
+  'top-hoodie': ['Hoodie', 'Hoodie'],
+  'top-sailor': ['Sailor shirt', 'Matrosenhemd'],
+  'top-jacket': ['Suit jacket', 'Sakko'],
+  'top-uniform': ['Officer’s jacket', 'Offiziersjacke'],
+  'top-chef': ['Chef’s jacket', 'Kochjacke'],
+  'top-vest': ['Laced vest', 'Schnürweste'],
+  'top-coat': ['Vet’s coat', 'Arztkittel'],
+  'top-tunic': ['Scrubs top', 'Kasack'],
+  'top-cardigan': ['Cardigan', 'Strickjacke'],
+  'top-overalls': ['Overalls', 'Latzhose'],
+  'top-keeper': ['Keeper’s vest', 'Pflegerweste'],
+  'bottom-trousers': ['Trousers', 'Hose'],
+  'bottom-skirt': ['Skirt', 'Rock'],
+  'bottom-pleated': ['Pleated skirt', 'Faltenrock'],
+  'bottom-wrap': ['Wrap skirt', 'Wickelrock'],
+  'bottom-leaf': ['Leaf skirt', 'Blätterrock'],
+  'shoes-plain': ['Shoes', 'Schuhe'],
+  'shoes-sandals': ['Sandals', 'Sandalen'],
+  'shoes-flipflops': ['Flip-flops', 'Flip-Flops'],
+  'shoes-wraps': ['Foot wraps', 'Fußwickel'],
+  'hat-sun': ['Sun hat', 'Sonnenhut'],
+  'hat-floppy': ['Floppy hat', 'Schlapphut'],
+  'hat-cone': ['Cone hat', 'Kegelhut'],
+  'hat-captain': ['Captain’s cap', 'Kapitänsmütze'],
+  'hat-sailor': ['Sailor cap', 'Matrosenmütze'],
+  'hat-chef': ['Chef’s hat', 'Kochmütze'],
+  'hat-headband': ['Headband', 'Stirnband'],
+  'hat-scarf': ['Headscarf', 'Kopftuch'],
+  'hat-surgical': ['Surgical cap', 'OP-Haube'],
+};
 /** The images of a sheet that get a tile (one per garment set, one per image's views and clips): worked out again only when its names change. */
 const listed = new Map<string, { names: string; keep: Set<string> }>();
 function listedIn(sheet: string, names: string[]): Set<string> {
@@ -756,7 +789,7 @@ export function tiled(img: Img): Node {
 // ---- the inspector ----
 
 /** The kinds a sheet's images are, by their name's first part, which the game reads them by (base.ts faces, hair-sheet.ts, wear-sheet.ts). */
-const KINDS: Record<string, string[]> = { faces: ['eyes', 'brows', 'mouths', 'glasses'], hair: ['hair', 'beard'], wear: ['sprite'], [CLOTHES]: ['top', 'bottom', 'shoes'] };
+const KINDS: Record<string, string[]> = { faces: ['eyes', 'brows', 'mouths', 'glasses'], hair: ['hair', 'beard'], wear: ['sprite'], [CLOTHES]: ['top', 'bottom', 'shoes', 'hat'] };
 /** Renames the open image's sprite: all its views and clips, each keeping its own end (`glasses-round-4` for `glasses-classic-4`). */
 function rename(to: string) {
   to = to.trim().toLowerCase();
@@ -865,13 +898,6 @@ function settingsOptions(img: Img): Node[] {
       else delete data.glow;
       changed();
     })),
-    // A garment's skirt hangs below the hips as one piece over both legs (data `skirt`, garments.ts).
-    ...(sheetName !== CLOTHES ? [] : [field({ words: L('Skirt', 'Rock') }, toggle(L('Below the hips it hangs over both legs, its hem widening as they swing', 'Unter der Hüfte hängt es über beiden Beinen, der Saum weitet sich mit ihrem Schwung'), { icon: 'lower', flat: true }, img.data.skirt === true, (on) => {
-      const data = own()!.data;
-      if (on) data.skirt = true;
-      else delete data.skirt;
-      changed();
-    }))]),
   ];
   const unused = e.colors.map((_, i) => i).filter((i) => i && !usedSlots(e).has(i));
   if (unused.length) rows.push(pixelButton(L(`Remove ${unused.length} unused colours`, `${unused.length} ungenutzte Farben entfernen`), { icon: 'trash', words: L('Unused', 'Ungenutzte') }, () => {
@@ -898,7 +924,7 @@ function renderInspector(img: Img): void {
 /** The facings' names, by facing number, for the tags over the paint areas. */
 const VIEW_WORDS: [string, string][] = [['Front right', 'Vorne rechts'], ['Front left', 'Vorne links'], ['Back left', 'Hinten links'], ['Back right', 'Hinten rechts'], ['Front', 'Vorne'], ['Left', 'Links'], ['Back', 'Hinten'], ['Right', 'Rechts']];
 /** A layer's name in the layers list. */
-const LAYER_WORDS: Record<string, [string, string]> = { head: ['Head', 'Kopf'], hand: ['Hand', 'Hand'], foot: ['Foot', 'Fuß'], boot: ['Shaft', 'Schaft'], torso: ['Torso', 'Rumpf'], upperArm: ['Upper arm', 'Oberarm'], forearm: ['Forearm', 'Unterarm'], waist: ['Waist', 'Bund'], thigh: ['Thigh', 'Oberschenkel'], shin: ['Shin', 'Unterschenkel'], front: ['Front', 'Vorne'], behind: ['Behind', 'Hinten'] };
+const LAYER_WORDS: Record<string, [string, string]> = { head: ['Head', 'Kopf'], hand: ['Hand', 'Hand'], foot: ['Foot', 'Fuß'], boot: ['Shaft', 'Schaft'], torso: ['Torso', 'Rumpf'], upperArm: ['Upper arm', 'Oberarm'], forearm: ['Forearm', 'Unterarm'], waist: ['Waist', 'Bund'], skirt: ['Below the hips', 'Unter der Hüfte'], hat: ['Hat', 'Hut'], thigh: ['Thigh', 'Oberschenkel'], shin: ['Shin', 'Unterschenkel'], front: ['Front', 'Vorne'], behind: ['Behind', 'Hinten'] };
 /** A layer's name at length, where the short one leaves it unclear. */
 const LAYER_TITLES: Record<string, [string, string]> = { front: ['Over the head', 'Über dem Kopf'], behind: ['Behind the body', 'Hinter dem Körper'] };
 /**

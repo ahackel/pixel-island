@@ -22,8 +22,6 @@ export interface Entry {
   colors: PaletteKey[];
   /** The item as the rules made it, when it was polished by hand in the parts editor. */
   original?: Item;
-  /** Not offered to choose: the same as another but for its colour, which is chosen anyway (trousers of one length). */
-  hidden?: boolean;
 }
 
 const recipeFiles = import.meta.glob<unknown[]>('./data/recipe-*.json', { eager: true, import: 'default' });
@@ -62,9 +60,8 @@ const SUPERSEDED: Record<string, string> = {
   'recipe-beard-1': 'deleted (the straggly beard)',
 };
 
-// Things made or found on the island. Everything else could have been in a passenger's luggage.
-const ISLAND_SETS = ['leafskirt', 'vest', 'spear', 'axe', 'rod', 'bandana'];
-const ISLAND_IDS = ['recipe-shoes-2', 'sprite-hat-1'];
+// Things made or found on the island (its garments say so themselves, GARMENTS). Everything else could have been in a passenger's luggage.
+const ISLAND_SETS = ['spear', 'axe', 'rod'];
 
 /** Sentence case, so names from different model calls read alike. Words such as "T-shirt" keep their capital. */
 const sentence = (text: string) =>
@@ -112,18 +109,58 @@ function colorsOf(item: Item): PaletteKey[] {
 /** A copy of an item with some palette entries replaced by others. Shading is kept. */
 export function recolor(item: Item, swap: Partial<Record<PaletteKey, PaletteKey>>): Item {
   if (!Object.keys(swap).length) return item;
-  // The swap from its own colours, for its painted garment: earlier swaps carried on, and its own colours this one swaps.
-  const prev = item.swap ?? {}, all: Partial<Record<PaletteKey, PaletteKey>> = {};
-  for (const [k, v] of Object.entries(prev) as [PaletteKey, PaletteKey][]) all[k] = swap[v] ?? v;
-  for (const [k, v] of Object.entries(swap) as [PaletteKey, PaletteKey][]) if (!(k in prev)) all[k] ??= v;
   // A garment of parts without a second colour takes a trim chosen apart under ACCENT_KEY (editor.ts colorRow).
   const accent = item.parts && (item.parts.accent ? swap[item.parts.accent] ?? item.parts.accent : swap[ACCENT_KEY]);
   const parts = item.parts && { ...item.parts, color: swap[item.parts.color] ?? item.parts.color, ...(accent && { accent }) };
-  return { ...mapCells(item, (c) => (c && swap[c.key] ? { ...c, key: swap[c.key]! } : c)), swap: all, ...(parts && { parts }) };
+  return { ...mapCells(item, (c) => (c && swap[c.key] ? { ...c, key: swap[c.key]! } : c)), ...(parts && { parts }) };
 }
 
-/** The catalogue's buttoned shirts and their sleeves: the shirt, the polo shirt, the sleeveless blouse. */
-const SHIRTS: Record<string, number> = { 'recipe-tops-3': 1, 'recipe-tops-4': SLEEVE_SHORT, 'recipe-tops-2': 0 };
+/**
+ * The garments offered, each a set of cloth parts (garments.ts) in its own colours, the second its trim's, and as long as it comes
+ * (sleeves, legs, a shaft); a player chooses all three. `from` is the recipe or sprite item the puppet's own rules draw it by where
+ * there are no body sprites: those items are no longer offered themselves (old-clothes.ts has what each became).
+ */
+interface Garment { id: string; label: string; set?: string; colors: PaletteKey[]; length?: number; from: string; island?: true }
+const GARMENTS: Garment[] = [
+  { id: 'top-plain', label: 'Plain top', colors: ['white'], length: SLEEVE_SHORT, from: 'recipe-everyday-0' },
+  { id: 'top-shirt', label: 'Shirt', colors: ['red'], length: 1, from: 'recipe-tops-3' },
+  { id: 'top-sweater', label: 'Sweater', colors: ['green'], length: 1, from: 'recipe-everyday-1' },
+  { id: 'top-hoodie', label: 'Hoodie', colors: ['green'], length: 1, from: 'sprite-casual-1' },
+  { id: 'top-sailor', label: 'Sailor shirt', colors: ['white', 'blue'], length: 1, from: 'sprite-casual-0' },
+  { id: 'top-jacket', label: 'Suit jacket', colors: ['hairBlack', 'red'], length: 1, from: 'sprite-formal-0' },
+  { id: 'top-uniform', label: "Officer's jacket", colors: ['navy', 'yellow'], length: 1, from: 'sprite-formal-1' },
+  { id: 'top-chef', label: "Chef's jacket", colors: ['white', 'red'], length: 1, from: 'sprite-formal-2' },
+  { id: 'top-vest', label: 'Laced vest', colors: ['cream', 'brown'], length: 0, from: 'sprite-vest-1', island: true },
+  { id: 'bottom-trousers', label: 'Trousers', colors: ['blue'], length: 1, from: 'sprite-everyday-bottoms-0' },
+  { id: 'bottom-skirt', label: 'Skirt', colors: ['teal'], length: 0.7, from: 'recipe-everyday-5' },
+  { id: 'bottom-pleated', label: 'Pleated skirt', colors: ['red'], length: 0.5, from: 'sprite-everyday-bottoms-2' },
+  { id: 'bottom-wrap', label: 'Wrap skirt', colors: ['cream', 'red'], length: 0.7, from: 'recipe-bottoms-3' },
+  { id: 'bottom-leaf', label: 'Leaf skirt', colors: ['green', 'leaf'], length: 0.7, from: 'sprite-leafskirt-0', island: true },
+  { id: 'shoes-plain', label: 'Shoes', colors: ['black'], length: 0, from: 'recipe-everyday-6' },
+  { id: 'shoes-ankle', set: 'shoes-plain', label: 'Ankle boots', colors: ['brown'], length: BOOT_ANKLE, from: 'recipe-footwear-1' },
+  { id: 'shoes-boots', set: 'shoes-plain', label: 'Boots', colors: ['black'], length: 1, from: 'recipe-footwear-0' },
+  { id: 'shoes-sandals', label: 'Sandals', colors: ['tan', 'brown'], from: 'recipe-footwear-5' },
+  { id: 'shoes-flipflops', label: 'Flip-flops', colors: ['teal', 'orange'], from: 'recipe-footwear-6' },
+  { id: 'shoes-wraps', label: 'Foot wraps', colors: ['cream'], from: 'recipe-shoes-2', island: true },
+  { id: 'hat-sun', label: 'Sun hat', colors: ['straw', 'brown'], from: 'sprite-hat-0' },
+  { id: 'hat-floppy', label: 'Floppy straw hat', colors: ['straw', 'red'], from: 'sprite-hat-2' },
+  { id: 'hat-cone', label: 'Woven cone hat', colors: ['straw'], from: 'sprite-hat-1', island: true },
+  { id: 'hat-captain', label: "Captain's cap", colors: ['navy', 'black'], from: 'sprite-cap-0' },
+  { id: 'hat-sailor', label: 'Sailor cap', colors: ['white', 'blue'], from: 'recipe-everyday-hats-0' },
+  { id: 'hat-chef', label: "Chef's hat", colors: ['white'], from: 'recipe-everyday-hats-1' },
+  { id: 'hat-headband', label: 'Headband', colors: ['red', 'white'], from: 'sprite-bandana-0', island: true },
+  { id: 'hat-scarf', label: 'Headscarf', colors: ['red'], from: 'sprite-bandana-1', island: true },
+  // Animal Hospital's staff (jobs.ts).
+  { id: 'job-vet-coat', set: 'top-coat', label: "Vet's coat", colors: ['white', 'teal'], length: 1, from: 'job-vet-coat' },
+  { id: 'job-scrubs', set: 'top-tunic', label: 'Scrubs top', colors: ['teal'], length: SLEEVE_SHORT, from: 'job-scrubs' },
+  { id: 'job-cardigan', set: 'top-cardigan', label: 'Cardigan with badge', colors: ['blue', 'white'], length: 1, from: 'job-cardigan' },
+  { id: 'job-overalls', set: 'top-overalls', label: 'Overalls', colors: ['green', 'cream'], length: SLEEVE_SHORT, from: 'job-overalls' },
+  { id: 'job-keeper-vest', set: 'top-keeper', label: "Keeper's vest", colors: ['leaf', 'tan'], length: SLEEVE_SHORT, from: 'job-keeper-vest' },
+  { id: 'job-scrub-trousers', set: 'bottom-trousers', label: 'Scrubs trousers', colors: ['teal'], length: 1, from: 'job-scrub-trousers' },
+  { id: 'job-work-trousers', set: 'bottom-trousers', label: 'Work trousers', colors: ['green'], length: 1, from: 'job-work-trousers' },
+  { id: 'job-surgical-cap', set: 'hat-surgical', label: 'Surgical cap', colors: ['teal'], from: 'job-surgical-cap' },
+];
+const WORN_SLOTS: Slot[] = ['top', 'bottom', 'shoes', 'hat'];
 
 function build(): Entry[] {
   const entries: Entry[] = [];
@@ -153,7 +190,7 @@ function build(): Entry[] {
         label: sentence(item.name),
         slot: item.slot,
         format: format === 'sprite' ? 'paint' : 'recipe',
-        island: ISLAND_SETS.includes(set) || ISLAND_IDS.includes(`${format}-${set}-${index}`),
+        island: ISLAND_SETS.includes(set),
         item,
         colors: colorsOf(item),
       });
@@ -182,48 +219,15 @@ function build(): Entry[] {
     const item = editedItem(entry.id, entry.item);
     if (item !== entry.item) Object.assign(entry, { item, original: entry.item, colors: colorsOf(item) });
   }
-  // Each item knows its id, which names its painted garment (garments.ts).
-  for (const entry of entries) { entry.item.cloth = entry.id; if (entry.original) entry.original.cloth = entry.id; }
-  // Trousers and shorts are made of the shared cloth parts, as long as their legs reach (garments.ts), and so are the plain tops,
-  // as tank top, t-shirt or pullover by their sleeves.
-  // shortcut: plain tops and bottoms only; dresses, jackets, skirts and details keep their own pictures until they have parts.
-  for (const entry of entries) {
-    const legs = entry.item.leg?.filter(Boolean).length ?? 0, color = entry.colors[0] ?? entry.item.leg?.find(Boolean)?.key;
-    // Its second colour, if any, the trim's (garments.ts ACCENT_KEY): a player's colour choice swaps it too (recolor).
-    const accent = entry.colors[1] ? { accent: entry.colors[1] } : {};
-    if (entry.slot === 'bottom' && legs >= 2 && color) entry.item.parts = { set: 'bottom-trousers', color, ...accent, length: legs / (entry.item.leg?.length || 10) };
-    const arms = entry.item.arm?.filter(Boolean).length ?? 0;
-    // Buttoned shirts by their sleeves (SHIRTS), the rest plain tops by theirs.
-    const shirt = SHIRTS[entry.id];
-    if (entry.slot === 'top' && /^recipe-(tops|everyday)-\d+$/.test(entry.id) && entry.colors[0])
-      entry.item.parts = { set: shirt === undefined ? 'top-plain' : 'top-shirt', color: entry.colors[0], ...accent, length: shirt ?? (arms === 0 ? 0 : arms <= 5 ? SLEEVE_SHORT : 1) };
-  }
-  // A sweater of its own parts, one item per sleeve length, made from the first top's items.
-  for (const length of [0, SLEEVE_SHORT, 1]) {
-    const from = entries.find((e) => e.item.parts?.set === 'top-plain' && e.item.parts.length === length), id = `parts-sweater-${[0, SLEEVE_SHORT, 1].indexOf(length)}`;
-    if (from) entries.push({ ...from, id, label: `Sweater (${from.label})`, item: { ...from.item, cloth: id, parts: { ...from.item.parts!, set: 'top-sweater' } }, original: undefined });
-  }
-  // A hoodie the same way, from the shirt's items.
-  for (const length of [0, SLEEVE_SHORT, 1]) {
-    const from = entries.find((e) => e.item.parts?.set === 'top-shirt' && e.item.parts.length === length), id = `parts-hoodie-${[0, SLEEVE_SHORT, 1].indexOf(length)}`;
-    if (from) entries.push({ ...from, id, label: `Hoodie (${from.label})`, item: { ...from.item, cloth: id, parts: { ...from.item.parts!, set: 'top-hoodie' } }, original: undefined });
-  }
-  // Shoes and boots of the shared parts, as high as their legs reach: shoes, ankle boots, knee-high boots.
-  // shortcut: sandals, flip-flops and foot wraps become shoes too until an open foot is painted.
-  for (const entry of entries) {
-    const legs = entry.item.leg?.filter(Boolean).length ?? 0;
-    if (entry.slot === 'shoes' && !entry.id.startsWith('job-') && entry.colors[0])
-      entry.item.parts = { set: 'shoes-plain', color: entry.colors[0], ...(entry.colors[1] && { accent: entry.colors[1] }), length: legs === 0 ? 0 : legs <= 3 ? BOOT_ANKLE : 1 };
-  }
-  // One garment per set and length is offered; the others only differ in colour.
-  const lengths = new Set<string>();
-  for (const entry of entries) {
-    const p = entry.item.parts, key = p && `${p.set}:${p.length}`;
-    if (!key || entry.id.startsWith('job-')) continue;
-    if (lengths.has(key)) entry.hidden = true;
-    lengths.add(key);
-  }
-  return entries;
+  const garments = GARMENTS.flatMap(({ id, label, set = id, colors, length, from, island }): Entry[] => {
+    const drawn = entries.find((e) => e.id === from);
+    if (!drawn) return [];
+    const parts: Item['parts'] = { set, color: colors[0], ...(colors[1] && { accent: colors[1] }), ...(length !== undefined && { length }) };
+    const own = { ...drawn.item, name: label, parts }, item = from === id ? own : editedItem(id, own);
+    const original = item !== own ? own : from === id && drawn.original ? { ...drawn.original, parts } : undefined;
+    return [{ id, label, slot: drawn.slot, format: drawn.format, island: !!island, item, colors, ...(original && { original }) }];
+  });
+  return [...entries.filter((e) => !WORN_SLOTS.includes(e.slot)), ...garments];
 }
 
 /** Beards by their old ids, from before every beard was named `beard-<name>` (character.ts reads saves with it). */

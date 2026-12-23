@@ -1,111 +1,23 @@
-// Garments painted whole, in the game's `clothes` sheet: an image `<catalogue id>-<m|f>-<view>` per wardrobe item, body frame
-// and drawn view, the item as the slim body wears it standing (its top left at its data `x`, `y` in the body window, as the
-// body sprites). Its pixels cover the body as painted, so nothing under them shows through.
-// The rig moves it (body-sprites.ts drawBody): `cutCloth` gives each pixel to the body piece under it standing (a pixel off the
-// body to the nearest), and what lies on the near limb becomes that limb's pieces, laid on its bones as the body's rig pieces
-// are, for both limbs as they are. With data `skirt`, what hangs below the hips is one piece over both legs.
+// Garments made of shared cloth parts, in the game's `clothes` sheet: a garment (Item.parts) names a set, and each part of the set is
+// painted once per body piece in neutral grey (`PART_KEY`), as an image `<set>-<part>-<the body piece image's type and view>`
+// (`bottom-trousers-thigh-slim-4`, `bottom-trousers-waist-slim-f-4`). A set's name is its slot, then one word (`top-hoodie`):
+// the slot says what it is and which parts it can have. A part lies where the body piece does standing (its top left at its data
+// `x`, `y` in the body window, as the body sprites) and is drawn in the garment's colour, its trim in the accent, any other
+// colour as painted (gold buttons). Parts are pasted onto the body piece before the rig lays it, so they move as it does.
+// Three are shared or laid apart:
+// - Sleeves: a top's arms are any top set's (`SLEEVES`), so a jacket needs only its torso painted.
+// - `skirt`: what hangs below the hips, over both legs (body-sprites.ts laySkirts): a skirt, a coat's tails.
+// - `hat`: painted on the head, turned into the stamps the puppet lays on it (body-sprites.ts hatOf).
 import { hexOfColor, paintedBox, sheet, splitName, swapped, type Img } from '../core/images.ts';
 import { PALETTE, type PaletteKey } from '../core/palette.ts';
-import { BODY_WINDOW as B, SPRITE_W, SPRITE_H } from '../core/puppet.ts';
+import type { Item } from '../core/puppet.ts';
 
 export const CLOTHES = 'clothes';
-/** A garment's image: `recipe-tops-0-f-4`. */
-export const clothName = (id: string, frame: 'm' | 'f', view: number) => `${id}-${frame}-${view}`;
 export const fromClothes = (name: string): Img | undefined => sheet(CLOTHES).images[name];
-
-/** The bare body standing, per sprite pixel: the piece on top (`torso`, `head`, `upperArmL`, `handR`, …), every piece laid there, and whether the torso lies there. */
-export interface Owners { top: (string | null)[]; all: string[][]; torso: Uint8Array }
-export const blankOwners = (): Owners => {
-  const N = SPRITE_W * SPRITE_H;
-  return { top: new Array(N).fill(null), all: Array.from({ length: N }, () => []), torso: new Uint8Array(N) };
-};
-
-const LIMB = /^(upperArm|forearm|hand|thigh|shin|foot)([LR])$/;
-const LEG = /^(thigh|shin|foot)/;
 
 /** An image with its named colours swapped (`{ white: 'blue' }`), as an item's colour swap does its stamps. */
 export const swappedImg = (img: Img, swap?: Record<string, string>): Img => !swap || !Object.keys(swap).length ? img
   : { ...img, colors: img.colors.map((c) => (c.name ? { hex: hexOfColor(img.palette, c, swap), name: swapped(c.name, swap) } : c)) };
-
-/**
- * A garment image cut into the pieces it is laid in, by piece id: `torso`, the near limbs' `upperArm`, `forearm`, `thigh` and
- * `shin` (data `side` the limb), and `skirt` where `hipY` is given (the sprite row below which it hangs). A pixel goes with the
- * piece on top of the body there (a hand's with the torso but at the wrist, a foot's with the shin), and with a near leg under it too, so a leg
- * swinging out from under the torso is clothed; a pixel off the body goes with the nearest of the garment's on it. Torso the
- * garment covers in its row but an arm hides standing is filled from the nearest of its torso pixels in that row, so a swinging
- * arm uncovers cloth, not the body.
- */
-export function cutCloth(img: Img, owners: Owners, near: { arm: 'L' | 'R'; leg: 'L' | 'R' }, hipY: number | null): Map<string, Img> {
-  const ox = B.x + (Number(img.data.x) || 0), oy = B.y + (Number(img.data.y) || 0), stride = img.w * img.frames;
-  const sets = new Map<string, Map<number, number>>();
-  const add = (piece: string, i: number, c: number) => {
-    if (!sets.has(piece)) sets.set(piece, new Map());
-    sets.get(piece)!.set(i, c);
-  };
-  /** The piece a body piece's pixel of the garment goes with, or null for the far limb's. */
-  const pieceOf = (o: string, Y: number): string | null => {
-    const limb = o.match(LIMB);
-    if (hipY !== null && Y > hipY && (!limb || LEG.test(o))) return 'skirt';
-    if (!limb || limb[1] === 'hand') return 'torso';
-    if (limb[2] !== near[LEG.test(o) ? 'leg' : 'arm']) return null;
-    return limb[1] === 'foot' ? 'shin' : limb[1];
-  };
-  const first = new Map<number, string | null>(), off: [number, number][] = [];
-  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
-    const c = img.px[y * stride + x], X = ox + x, Y = oy + y, i = Y * SPRITE_W + X;
-    if (!c || X < 0 || Y < 0 || X >= SPRITE_W || Y >= SPRITE_H) continue;
-    let top = owners.top[i];
-    if (!top) { off.push([i, c]); continue; }
-    // A hand over its forearm at the wrist: a sleeve's cuff.
-    if (top.startsWith('hand') && owners.all[i].includes(`forearm${top.slice(-1)}`)) top = `forearm${top.slice(-1)}`;
-    const piece = pieceOf(top, Y);
-    first.set(i, piece);
-    if (piece) add(piece, i, c);
-    for (const o of owners.all[i]) {
-      const under = LEG.test(o) ? pieceOf(o, Y) : null;
-      if (under && under !== piece) add(under, i, c);
-    }
-  }
-  // Off the body: with the nearest of the garment's pixels on it (the torso where it has none near).
-  for (const [i, c] of off) {
-    const X = i % SPRITE_W, Y = Math.floor(i / SPRITE_W);
-    let best: string | null | undefined, bd = Infinity;
-    for (const [j, piece] of first) {
-      const d = (j % SPRITE_W - X) ** 2 + (Math.floor(j / SPRITE_W) - Y) ** 2;
-      if (d < bd) { bd = d; best = piece; }
-    }
-    const piece = best === undefined || bd > 64 ? pieceOf('torso', Y) : best;
-    if (piece) add(piece, i, c);
-  }
-  const torso = sets.get('torso');
-  if (torso) {
-    const fill: [number, number][] = [];
-    for (let i = 0; i < owners.top.length; i++) {
-      if (!owners.torso[i] || torso.has(i) || !/^(upperArm|forearm|hand)/.test(owners.top[i] ?? '')) continue;
-      const Y = Math.floor(i / SPRITE_W), X = i % SPRITE_W;
-      let best = -1, bd = Infinity;
-      for (const j of torso.keys()) if (Math.floor(j / SPRITE_W) === Y && Math.abs((j % SPRITE_W) - X) < bd) { best = j; bd = Math.abs((j % SPRITE_W) - X); }
-      if (best >= 0) fill.push([i, torso.get(best)!]);
-    }
-    for (const [i, c] of fill) torso.set(i, c);
-  }
-  const out = new Map<string, Img>();
-  for (const [piece, px] of sets) {
-    const xs = [...px.keys()].map((i) => i % SPRITE_W), ys = [...px.keys()].map((i) => Math.floor(i / SPRITE_W));
-    const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 + 1, h = Math.max(...ys) - y0 + 1, own = new Uint8Array(w * h);
-    for (const [i, c] of px) own[(Math.floor(i / SPRITE_W) - y0) * w + (i % SPRITE_W) - x0] = c;
-    const side = LEG.test(piece) ? near.leg : piece === 'torso' || piece === 'skirt' ? undefined : near.arm;
-    out.set(piece, { ...img, name: `${img.name}-${piece}`, w, h, frames: 1, fps: 0, px: own, points: {}, data: { x: x0 - B.x, y: y0 - B.y, ...(side && { side }) } });
-  }
-  return out;
-}
-
-// ---- shared cloth parts ----
-// A garment can instead be made of a set of parts (Item.parts, `length` how far down the legs they reach): each part painted once
-// per body piece in neutral grey (`PART_KEY`), as an image `<set>-<part>-<the body piece image's type and view>`
-// (`bottom-trousers-thigh-slim-4`, `bottom-trousers-waist-slim-f-4`). A set's name is its slot, then one word (`top-hoodie`):
-// the slot says what it is, and which parts it has where it lies on that piece standing, and drawn in the garment's colour.
-// They are pasted onto the body piece before the rig lays it, so they move as it does.
 
 /** The colour parts are painted in, swapped for the garment's. */
 export const PART_KEY = 'neutral';
@@ -124,15 +36,35 @@ export const clothHex = (hex: string, key: string): string => {
 export const clothKey = (hex: string): PaletteKey | undefined => PALETTE_KEYS[parseInt(hex.slice(7, 9), 16)];
 const PALETTE_KEYS = Object.keys(PALETTE) as PaletteKey[];
 /** The body piece each part is painted on. */
-export const PART_ON: Record<string, string> = { waist: 'torso', thigh: 'thigh', shin: 'shin', torso: 'torso', upperArm: 'upperArm', forearm: 'forearm', foot: 'foot', boot: 'shin' };
+export const PART_ON: Record<string, string> = { waist: 'torso', thigh: 'thigh', shin: 'shin', torso: 'torso', upperArm: 'upperArm', forearm: 'forearm', foot: 'foot', boot: 'shin', skirt: 'torso', hat: 'head' };
 /** Each slot's parts, front first as the rig draws them (the torso over the legs, a shin over its thigh). */
-const SLOT_PARTS: Record<string, string[]> = { bottom: ['waist', 'shin', 'thigh'], top: ['torso', 'forearm', 'upperArm'], shoes: ['foot', 'boot'] };
+const SLOT_PARTS: Record<string, string[]> = { bottom: ['waist', 'skirt', 'shin', 'thigh'], top: ['torso', 'skirt', 'forearm', 'upperArm'], shoes: ['foot', 'boot'], hat: ['hat'] };
 /** The slot a set is worn in: its name's first part (`top-hoodie`). */
-export const setSlot = (set: string) => set.split('-')[0] as 'top' | 'bottom' | 'shoes';
+export const setSlot = (set: string) => set.split('-')[0] as 'top' | 'bottom' | 'shoes' | 'hat';
 /** A set's parts, front first (`SLOT_PARTS`); none for a name that is no set. */
 export const setParts = (set: string): string[] => SLOT_PARTS[setSlot(set)] ?? [];
 /** The limb a set's `length` runs down, upper part first, by its slot: trouser legs, sleeves. */
 const LENGTH_PARTS: Record<string, [string, string]> = { bottom: ['thigh', 'shin'], top: ['upperArm', 'forearm'] };
+/** The sleeves a top can have, each the arms of the top set of that word (`top-hoodie`). */
+export const SLEEVES = ['plain', 'shirt', 'sweater', 'hoodie'];
+/** The sleeves a set without arms of its own is worn with, unless others are chosen. */
+const SLEEVES_OF: Record<string, string> = {
+  'top-sailor': 'plain', 'top-jacket': 'plain', 'top-uniform': 'shirt', 'top-chef': 'shirt', 'top-vest': 'plain',
+  'top-coat': 'plain', 'top-tunic': 'plain', 'top-cardigan': 'plain', 'top-overalls': 'plain', 'top-keeper': 'plain',
+};
+/** The sets worn over a shirt in the accent, whose sleeves are that shirt's. */
+const OVER_SHIRT = ['top-overalls', 'top-keeper'];
+/** The set a garment's part is painted in: a top's arms may be another set's (`SLEEVES`). */
+const setOf = (p: Parts, part: string) => (part === 'upperArm' || part === 'forearm' ? `top-${p.sleeves ?? SLEEVES_OF[p.set] ?? p.set.split('-')[1]}` : p.set);
+type Parts = NonNullable<Item['parts']>;
+/** A garment's colour swaps for one of its parts. */
+const swapOf = (p: Parts, part = ''): Record<string, string> => {
+  const accent = p.accent ?? p.color, arm = part === 'upperArm' || part === 'forearm';
+  return { [PART_KEY]: arm && OVER_SHIRT.includes(p.set) ? accent : p.color, [ACCENT_KEY]: accent };
+};
+/** The sleeves a top is worn with when none are chosen, by its set. */
+export const ownSleeves = (set: string): string => setOf({ set, color: PART_KEY }, 'upperArm').slice(4);
+
 /** A t-shirt's sleeve length: half the upper arm. */
 export const SLEEVE_SHORT = 0.4;
 /** An ankle boot's height: part of the shin. */
@@ -251,18 +183,19 @@ const dressedCache = new WeakMap<Img, Map<string, { parts: Img[]; img: Img }>>()
  * A body piece's image (`base`, named `body`) with the worn items' parts on it, in the items' order, each in its item's colour;
  * the image itself where none lies on it. Kept while the images are the same, so the rig's upscaling is kept too.
  */
-export function dressedImg(base: Img | undefined, body: string, items: { parts?: { set: string; color: string; accent?: string; length?: number } }[], findCloth: (name: string) => Img | undefined): Img | undefined {
+export function dressedImg(base: Img | undefined, body: string, items: Pick<Item, 'parts'>[], findCloth: (name: string) => Img | undefined): Img | undefined {
   if (!base) return base;
   const piece = body.split('-')[0];
-  const found = items.flatMap(({ parts: p }) => (p ? setParts(p.set) : []).filter((id) => PART_ON[id] === piece)
-    .map((id) => ({ img: findCloth(partName(p!.set, id, body)), color: p!.color, accent: p!.accent ?? p!.color, cut: hemAt(p!.set, id, body, p!.length, findCloth), from: shaftFrom(p!.set, id, body, p!.length, findCloth) })))
-    .filter((o): o is { img: Img; color: string; accent: string; cut: number; from: number } => !!o.img);
+  const found = items.flatMap(({ parts: p }) => (p ? setParts(p.set) : []).filter((id) => PART_ON[id] === piece && id !== 'skirt').map((id) => {
+    const set = setOf(p!, id), swap = swapOf(p!, id);
+    return { img: findCloth(partName(set, id, body)), swap, colors: Object.values(swap).join(':'), cut: hemAt(set, id, body, p!.length, findCloth), from: shaftFrom(set, id, body, p!.length, findCloth) };
+  })).filter((o): o is typeof o & { img: Img } => !!o.img);
   if (!found.length) return base;
-  const key = found.map((o) => `${o.img.name}:${o.color}:${o.accent}:${o.cut}:${o.from}`).join('|'), byKey = dressedCache.get(base) ?? new Map<string, { parts: Img[]; img: Img }>();
+  const key = found.map((o) => `${o.img.name}:${o.colors}:${o.cut}:${o.from}`).join('|'), byKey = dressedCache.get(base) ?? new Map<string, { parts: Img[]; img: Img }>();
   dressedCache.set(base, byKey);
   const hit = byKey.get(key);
   if (hit && hit.parts.every((p, k) => p === found[k].img)) return hit.img;
-  const layers = [base, ...found.map((o) => cutAt(swappedImg(o.img, { [PART_KEY]: o.color, [ACCENT_KEY]: o.accent }), o.cut, o.from))];
+  const layers = [base, ...found.map((o) => cutAt(swappedImg(o.img, o.swap), o.cut, o.from))];
   const at = (i: Img) => [Number(i.data.x) || 0, Number(i.data.y) || 0];
   const x0 = Math.min(...layers.map((i) => at(i)[0])), y0 = Math.min(...layers.map((i) => at(i)[1]));
   const w = Math.max(...layers.map((i) => at(i)[0] + i.w)) - x0, h = Math.max(...layers.map((i) => at(i)[1] + i.h)) - y0;
@@ -281,4 +214,47 @@ export function dressedImg(base: Img | undefined, body: string, items: { parts?:
   const img: Img = { ...base, w, h, frames: 1, fps: 0, px, colors, points: {}, data: { ...base.data, x: x0, y: y0 } };
   byKey.set(key, { parts: found.map((o) => o.img), img });
   return img;
+}
+const hatCache = new WeakMap<Img, Map<string, Img>>();
+/** A hat's image on a head image named `head`, in its colours; undefined where none is painted. */
+export function hatImg(p: Parts, head: string, findCloth: (name: string) => Img | undefined): Img | undefined {
+  const part = findCloth(partName(p.set, 'hat', head));
+  if (!part) return undefined;
+  const swap = swapOf(p), key = Object.values(swap).join(':'), byKey = hatCache.get(part) ?? new Map<string, Img>();
+  hatCache.set(part, byKey);
+  const img = byKey.get(key) ?? swappedImg(part, swap);
+  byKey.set(key, img);
+  return img;
+}
+/** Rows at a skirt's foot kept as its hem when it is worn shorter. */
+const HEM = 2;
+const skirtCache = new WeakMap<Img, Map<string, Img>>();
+/**
+ * What a garment hangs over the legs (its `skirt` part) on a torso image named `body`, in its colours; undefined for none. A skirt
+ * worn shorter (`length`) loses rows above its hem, which moves up, squeezed to the width it has there. A coat's tails stay whole:
+ * a top's length is its sleeves'.
+ */
+export function skirtImg(p: Parts, body: string, findCloth: (name: string) => Img | undefined): Img | undefined {
+  const part = findCloth(partName(p.set, 'skirt', body));
+  if (!part) return undefined;
+  const length = setSlot(p.set) === 'bottom' ? p.length ?? 1 : 1, swap = swapOf(p), key = `${Object.values(swap).join(':')}|${length}`;
+  const byKey = skirtCache.get(part) ?? new Map<string, Img>();
+  skirtCache.set(part, byKey);
+  let img = byKey.get(key);
+  if (!img) byKey.set(key, (img = shortened(swappedImg(part, swap), length)));
+  return img;
+}
+function shortened(img: Img, length: number): Img {
+  const b = paintedBox(img);
+  if (length >= 1 || !b) return img;
+  const h = Math.max(HEM + 1, Math.round((b.y1 + 1) * length)), cut = b.y1 + 1 - h;
+  if (cut <= 0) return img;
+  const spans = rowSpans({ ...img, data: {} }), stride = img.w * img.frames, px = img.px.slice(0, h * stride);
+  for (let y = h - HEM; y < h; y++) {
+    const to = spans[y], from = spans[y + cut];
+    if (!to || !from) continue;
+    px.fill(0, y * stride, (y + 1) * stride);
+    for (let x = to[0]; x <= to[1]; x++) px[y * stride + x] = img.px[(y + cut) * stride + from[0] + Math.floor(((x - to[0] + 0.5) * (from[1] - from[0] + 1)) / (to[1] - to[0] + 1))];
+  }
+  return { ...img, h, px };
 }

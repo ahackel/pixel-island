@@ -4,12 +4,13 @@
 // tab of its own for the preview, and keeps the character itself (`state`). Laid out for an iPad on its side.
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, HAIR_STYLES, NOSES } from './base.ts';
 import { CATALOG, CLOTH_KEYS, entryById } from './catalog.ts';
-import { ACCENT_KEY } from './garments.ts';
-import { characterCode, HAIR_COLORS, loadPresets, lookOf, presetWorn, stateFromCode, wearPreset, type PresetSlot, type State, type WornSlot } from './character.ts';
+import { ACCENT_KEY, ownSleeves, SLEEVE_SHORT, SLEEVES } from './garments.ts';
+import type { Cut } from './old-clothes.ts';
+import { characterCode, HAIR_COLORS, loadPresets, lookOf, presetWorn, setCut, stateFromCode, wearPreset, type CutSlot, type PresetSlot, type State, type WornSlot } from './character.ts';
 import TEXT from './editor-text.json' with { type: 'json' };
 import { PALETTE, SHADOW, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
 import { AUTHORED, STAND } from '../core/poses.ts';
-import { BUILDS, CHARACTER_ORIGIN, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Sprite } from '../core/puppet.ts';
+import { BUILDS, CHARACTER_ORIGIN, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Item, type Sprite } from '../core/puppet.ts';
 import { withSunShadow } from '../world/island.ts';
 import { drawBody } from './body-sprites.ts';
 import { C, caps, pixelButton, S, turnView, type Icon } from '../../shared/game-ui.ts';
@@ -40,7 +41,7 @@ const TEXTS: Record<string, { en: string; de?: string }> = TEXT;
 /** An editor text in the current language, else in English, else its id. */
 const say = (id: string) => (TEXTS[id]?.[currentLang()] || TEXTS[id]?.en) ?? id;
 
-const ids = (slot: string, all = false) => CATALOG.filter((e) => e.slot === slot && (all || (!e.id.startsWith('job-') && !e.hidden))).map((e) => e.id);
+const ids = (slot: string, all = false) => CATALOG.filter((e) => e.slot === slot && (all || !e.id.startsWith('job-'))).map((e) => e.id);
 /**
  * The palette colour a piece's `n`th own colour is swapped for, or null for its own; a second colour's null is none, the first
  * colour (character.ts inColors). A garment of parts always has a second: its trim, swapped under its own colour or, with none,
@@ -80,10 +81,33 @@ const wornRow = (key: string, slot: WornSlot, optional: boolean, none = 0, all =
   key,
   values: [...(optional ? [null] : []), ...ids(slot, all)],
   get: (s) => s.worn[slot],
-  // A new piece starts in its own colours.
-  set: (s, v) => { s.worn[slot] = v as string | null; delete s.colors[slot]; },
+  // A new piece starts in its own colours, its second as chosen (null would be none), and in its own cut.
+  set: (s, v) => {
+    const accent = entryById(v as string | null)?.colors[1];
+    s.worn[slot] = v as string | null;
+    delete s.colors[slot];
+    if (accent) s.colors[slot] = { [accent]: accent };
+    if (slot === 'top' || slot === 'bottom') setCut(s, slot, undefined);
+  },
   none,
 });
+/** How the worn top's sleeves or the bottom's legs are cut (character.ts State.cut): its own values are kept as none. */
+const cutRow = <K extends keyof Cut>(key: string, slot: CutSlot, field: K, values: NonNullable<Cut[K]>[], own: (parts: NonNullable<Item['parts']>) => Cut[K]): Row => {
+  const parts = (s: State) => entryById(s.worn[slot])?.item.parts;
+  const now = (s: State) => s.cut?.[slot]?.[field] ?? (parts(s) && own(parts(s)!));
+  return {
+    key, values: values as Value[],
+    get: (s) => (now(s) ?? values[0]) as Value,
+    set: (s, v) => {
+      const p = parts(s);
+      if (!p) return;
+      const { [field]: _, ...rest } = s.cut?.[slot] ?? {};
+      setCut(s, slot, (v === own(p) ? rest : { ...rest, [field]: v }) as Cut);
+    },
+    shown: (s) => !!parts(s) && (field !== 'sleeves' || (s.cut?.[slot]?.length ?? parts(s)!.length) !== 0),
+    full: true,
+  };
+};
 /** The wardrobe's presets (presets.json): outside the wardrobe clothes are picked only from these. */
 const PRESETS = loadPresets();
 const presetRow = (key: string, slot: PresetSlot, none = 0): Row => {
@@ -132,24 +156,25 @@ const TABS: Tab[] = [
     { key: 'char.beardColor', values: HAIR_COLORS, get: (s) => s.beardColor ?? s.hairColor, set: (s, v) => (s.beardColor = v === s.hairColor ? null : (v as PaletteKey)), swatches: true, full: true, shown: (s) => !!s.worn.beard },
   ] },
   { key: 'char.clothes', icon: 'clothes', rows: [
-    full(wornRow('char.top', 'top', true)), full(colorRow('top')), full(colorRow('top', 1)), presetRow('char.top', 'top'),
-    full(wornRow('char.bottom', 'bottom', true)), full(colorRow('bottom')), full(colorRow('bottom', 1)), presetRow('char.bottom', 'bottom'),
+    full(wornRow('char.top', 'top', true)), full(colorRow('top')), full(colorRow('top', 1)),
+    cutRow('char.sleeves', 'top', 'length', [0, SLEEVE_SHORT, 1], (p) => p.length), cutRow('char.sleeveStyle', 'top', 'sleeves', SLEEVES, (p) => ownSleeves(p.set)), presetRow('char.top', 'top'),
+    full(wornRow('char.bottom', 'bottom', true)), full(colorRow('bottom')), full(colorRow('bottom', 1)),
+    cutRow('char.length', 'bottom', 'length', [0.3, 0.5, 0.7, 1], (p) => p.length), presetRow('char.bottom', 'bottom'),
     { key: 'char.underwear', values: [null, ...CLOTH_KEYS], get: (s) => s.underwear ?? null, set: (s, v) => { if (v) s.underwear = v as PaletteKey; else delete s.underwear; },
       none: 0.5, unset: 'char.own', swatches: true, shown: (s) => !s.skeleton && (!s.worn.top || !s.worn.bottom) },
     full(wornRow('char.shoes', 'shoes', true, 0.3)), full(colorRow('shoes')), full(colorRow('shoes', 1)), presetRow('char.shoes', 'shoes', 0.3),
-    full(wornRow('char.hat', 'hat', true, 0.3)), full(colorRow('hat')), presetRow('char.hat', 'hat', 0.3),
+    full(wornRow('char.hat', 'hat', true, 0.3)), full(colorRow('hat')), full(colorRow('hat', 1)), presetRow('char.hat', 'hat', 0.3),
   ] },
   { key: 'char.tool', icon: 'tool', full: true, rows: [wornRow('char.tool', 'tool', true, 0.5, true), colorRow('tool')] },
 ];
 
-/** The dresses and skirts, by name: what reaches below the hips is no guide, as long shirts and jeans do too. */
-// shortcut: a list by hand; give catalog entries a flag when there are more of them.
-const SKIRTED = /^(sprite-dresses-|sprite-leafskirt-|recipe-bottoms-3$|recipe-everyday-5$|sprite-everyday-bottoms-2$)/;
+/** The skirts, by name. */
+const SKIRTED = /^bottom-(skirt|pleated|wrap|leaf)$/;
 const skirted = (id: string | null) => !!id && SKIRTED.test(id);
 
 /**
  * A whole new character: each row at random, the optional ones (beard, hat, own colours) often left as they come. Rolled,
- * a woman has no beard and a man wears no dress or skirt; chosen by hand, anyone may have either.
+ * a woman has no beard and a man wears no skirt; chosen by hand, anyone may have either.
  */
 export function roll(s: State, tabs: Tab[] = TABS): void {
   for (const { rows } of tabs) for (const row of rows) {
@@ -158,11 +183,10 @@ export function roll(s: State, tabs: Tab[] = TABS): void {
     row.set(s, pick);
   }
   if (s.frame === 'f') s.worn.beard = null;
-  else for (const slot of ['top', 'bottom'] as const) {
-    if (!skirted(s.worn[slot])) continue;
-    const plain = ids(slot).filter((id) => !skirted(id));
-    s.worn[slot] = plain[Math.floor(Math.random() * plain.length)] ?? null;
-    delete s.colors[slot];
+  else if (skirted(s.worn.bottom)) {
+    const plain = ids('bottom').filter((id) => !skirted(id));
+    s.worn.bottom = plain[Math.floor(Math.random() * plain.length)] ?? null;
+    delete s.colors.bottom;
   }
 }
 

@@ -76,6 +76,7 @@ function figureControls(): Node[] {
       ...(() => {
         const slot = setSlot(partOf(imageName)!.set), top = slot === 'top';
         const words = top ? L('Sleeves', 'Ärmel') : slot === 'shoes' ? L('Height', 'Höhe') : L('Length', 'Länge');
+        if (slot === 'hat') return [];
         const lengths = slot === 'shoes' ? [{ id: '0', words: L('Shoe', 'Schuh') }, { id: String(BOOT_ANKLE), words: L('Ankle', 'Knöchel') }, { id: '1', words: L('Knee', 'Knie') }] : top ? [{ id: '0', words: L('None', 'Keine') }, { id: String(SLEEVE_SHORT), words: L('Short', 'Kurz') }, { id: '1', words: L('Long', 'Lang') }]
           : [{ id: '0.3', words: L('Short', 'Kurz') }, { id: '0.6', words: L('Medium', 'Mittel') }, { id: '1', words: L('Long', 'Lang') }];
         return [fields(field({ words }, choice(words, lengths, () => String(o.length ?? 1), (id) => setFigure({ length: Number(id) }), 'list')))];

@@ -32,10 +32,10 @@ const SLOT_WORDS: Record<Slot, [string, string]> = {
 
 interface Prefs { id: string; slot: Slot | 'all'; layer: string; facing: Facing; wear: number; skin: PaletteKey; hair: PaletteKey; frame?: 'm' | 'f' }
 const PREFS_KEY = 'pixel-parts-tool';
-/** The bare bodies first, then the wardrobe. */
-const ENTRIES = [...bodyEntries(), ...CATALOG];
-const prefs: Prefs = { id: CATALOG[0].id, slot: 'all', layer: '', facing: 4, wear: 0, skin: 'skinC', hair: 'hairBrown', ...readLocal<Partial<Prefs>>(PREFS_KEY, {}) };
-if (!ENTRIES.some((e) => e.id === prefs.id)) prefs.id = CATALOG[0].id;
+/** The bare bodies first, then the wardrobe but its clothes, which are painted in the image editor (garments.ts). */
+const ENTRIES = [...bodyEntries(), ...CATALOG.filter((e) => !e.item.parts)];
+const prefs: Prefs = { id: ENTRIES[0].id, slot: 'all', layer: '', facing: 4, wear: 0, skin: 'skinC', hair: 'hairBrown', ...readLocal<Partial<Prefs>>(PREFS_KEY, {}) };
+if (!ENTRIES.some((e) => e.id === prefs.id)) prefs.id = ENTRIES[0].id;
 const savePrefs = () => writeLocal(PREFS_KEY, prefs);
 const entry = (): Entry => ENTRIES.find((e) => e.id === prefs.id)!;
 const originalOf = (e: Entry) => e.original ?? e.item;
@@ -58,7 +58,7 @@ function layEdits(): void {
 }
 const undo = contentHistory([PARTS_FILE], () => prefs.id, (id) => {
   reloadParts();
-  prefs.id = ENTRIES.some((e) => e.id === id) ? id : CATALOG[0].id;
+  prefs.id = ENTRIES.some((e) => e.id === id) ? id : ENTRIES[0].id;
   savePrefs();
   layEdits();
   render();
@@ -225,7 +225,7 @@ function render(): void {
 
 function layout() {
   stage.replaceChildren(big, stageTag, ...arrows, viewTools(snapButton(() => savePicture(big, entry().label))));
-  const slots = () => SLOTS.map((id) => ({ id, icon: SLOT_ICON[id], words: L(...SLOT_WORDS[id]) }));
+  const slots = () => SLOTS.filter((id) => ENTRIES.some((e) => e.slot === id)).map((id) => ({ id, icon: SLOT_ICON[id], words: L(...SLOT_WORDS[id]) }));
   shelf = library({
     key: 'pixel-parts', label: word('search'), empty: word('nothing'), items: libraryItems, selected: () => prefs.id, pick,
     filters: () => [filterToggles(slots(), () => prefs.slot, (id) => { prefs.slot = id as typeof prefs.slot; savePrefs(); render(); })],

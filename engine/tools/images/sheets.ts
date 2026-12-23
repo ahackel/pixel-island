@@ -65,15 +65,15 @@ export const roomOf = () => Math.max(0, Math.min(8, prefs.room ?? 2));
 export const pivotOf = (sheet: string, img: Img) => (rigged(sheet, img.name) ? { x: -spriteAt(img).x, y: -spriteAt(img).y } : sheet === SPRITES ? middleOf(img) : footOf(img));
 /** A sprite as it is painted: cropped round its pixels, with the margin, reaching its pivot; a fixed sheet's image as it is. */
 export const roomy = (sheet: string, img: Img) => (FIXED.has(sheet) ? img : inBody(sheet, img) ?? cropped(img, roomOf(), pivotOf(sheet, img), true));
-/** Whether an image moves with the rig in any clip: a rig piece (`thigh-slim-0`) or a garment (`recipe-tops-0-f-4`, garments.ts). */
+/** Whether an image moves with the rig in any clip: a rig piece (`thigh-slim-0`) or a cloth part (`top-hoodie-torso-slim-f-4`, garments.ts). */
 export const rigged = (sheet: string, name: string) => (sheet === SPRITES && RIG_PIECES.some((r) => name.startsWith(`${r.id}-`))) || sheet === CLOTHES;
 /** A rig piece or garment painted in the whole body window where it lies standing, the body under it (underlay.ts); null for others or paint outside the window. */
 function inBody(sheet: string, img: Img): Img | null {
   if (!rigged(sheet, img.name)) return null;
   const { x, y } = spriteAt(img), b = paintedBox(img), foot = footOf(img);
   if (b && (x + b.x0 < 0 || y + b.y0 < 0 || x + b.x1 >= BODY_WINDOW.w || y + b.y1 >= BODY_WINDOW.h)) return null;
-  // A rig piece round its paint; a cloth part (`trousers-thigh-slim-4`) round its whole garment in its view, every part of it and
-  // the body pieces they lie on, so all are painted in one frame; with the room. A garment in the whole window.
+  // A rig piece round its paint; a cloth part (`bottom-trousers-thigh-slim-4`) round its whole garment in its view, every part of it and
+  // the body pieces they lie on, so all are painted in one frame; with the room.
   const part = sheet === CLOTHES ? partOf(img.name) : null;
   const boxOf = (i: Img | undefined) => { const q = i && paintedBox(i), o = i && spriteAt(i); return q && o ? [{ x0: o.x + q.x0, y0: o.y + q.y0, x1: o.x + q.x1, y1: o.y + q.y1 }] : []; };
   const boxes = b && (sheet === SPRITES || part) ? [{ x0: x + b.x0, y0: y + b.y0, x1: x + b.x1, y1: y + b.y1 }] : [];

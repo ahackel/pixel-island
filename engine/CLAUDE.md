@@ -46,7 +46,9 @@ Three layers; dependencies point down only (`tools` → `engine` → `shared`):
     - `items.ts` — two item formats, validation, conversion.
     - `shell.ts` — hair as one shape round the skull.
     - `wear.ts` — condition ageing.
-    - `catalog.ts` — wardrobe items: recipes from `data/` via `import.meta.glob`, sprite items from the `wear` sheet; colour swaps.
+    - `catalog.ts` — wardrobe items: hair, beards and tools from recipes in `data/` (`import.meta.glob`) and the `wear` sheet; tops, bottoms, shoes and hats from its `GARMENTS` table, each a set of cloth parts in its own colours; colour swaps.
+    - `garments.ts` — the cloth parts: a game's `clothes` sheet (`images/clothes.png`), each part painted once per body piece and view in grey with a pink trim, pasted on the body piece and drawn in the garment's colours; a top's sleeves can be another top's, a skirt or coat tails hang over the legs, a hat lies on the head. A new garment: paint its set, add it to `GARMENTS` and its name to `editor-text.json`, `tools/wardrobe/i18n.ts` and `tools/images/main.ts` (`SET_WORDS`).
+    - `old-clothes.ts` — what the garments of older saves became (`translated`, read by `character.ts`).
     - `wear-sheet.ts` — the `wear` sheet, `images/wear.png`: an image `sprite-<set>-<n>` per sprite item, front and back as frames, its fields as data.
     - `hair-sheet.ts` — the `hair` sheet, `images/hair.png`: hairstyles painted in grey and drawn in the hair colour, an image `hair-<style>-<view>` per drawn view, its frame 1 what hangs behind the body (painted with it as a layer in `tools/images`), mirrored for the left-hand facings; each pivoted on the head's anchor and cropped; `scripts/hair-seed.mjs` adds what the rules draw for styles not painted yet, never overwriting.
     - `character.ts` — model and saved roster.
