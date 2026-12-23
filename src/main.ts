@@ -8,7 +8,8 @@
 // smuggler, frees a dog and finds the map to the next one; each island is a page of its own (voyage.ts), on a sea chart.
 import './style.css';
 import { defaultState, lookOf, type State } from '@pixel/engine/character/character.ts';
-import { characterEditor } from '@pixel/engine/character/editor.ts';
+import { characterShop } from '@pixel/engine/character/shop.ts';
+import { characterGallery } from '@pixel/engine/character/gallery.ts';
 import { characters } from './characters.ts';
 import type { Mood } from '@pixel/engine/character/base.ts';
 import { PALETTE } from '@pixel/engine/core/palette.ts';
@@ -36,10 +37,10 @@ import { cruise, finShows, finThing, sharkNear, spawnSharks } from './shark.ts';
 import { chanceAt, newSeed, setChance, startOf, stateOf } from './chance.ts';
 import { DAY_S, drain, DUSK_S, faints, LOW, phaseAt, speedOf, SUNSET_S, wake } from './clock.ts';
 import { C, caps, hud, pixelButton, S, slot } from '@pixel/shared/game-ui.ts';
-import { label } from '@pixel/shared/pixel-ui.ts';
+import { label, panel, pixelCanvas } from '@pixel/shared/pixel-ui.ts';
 import { wrap } from '@pixel/shared/pixel-font.ts';
 import { caveScene, tutorialIsland, rockyIsland, savedScene } from './island.ts';
-import { islandId, leftGame, loadGame, saveGame, type Game } from './save.ts';
+import { islandId, leftGame, loadGame, saveGame, saveLooks, type Game } from './save.ts';
 import { t, type Key } from './i18n.ts';
 import { idle, run } from './effects.ts';
 import { hasRule, type Paw } from './interactions.ts';
@@ -63,7 +64,7 @@ import { bagView } from './bag-ui.ts';
 import { menuView, wordButton } from './menu.ts';
 import { BAG_PICTURES, heldThing, LYING, PICK_NEAR, questPicture } from './pictures.ts';
 import { flight, landed, landing, type Thrown } from './throw.ts';
-import { talkView } from './talk.ts';
+import { drawFace, FACE, talkView } from './talk.ts';
 import { optionsOf, withoutQuest } from './options.ts';
 import { actionsOf, SPEAR_REACH, type Pick, type Placed } from './actions.ts';
 import { travelOf } from './travel.ts';
@@ -166,7 +167,7 @@ let crabsOut = 0;
 /** When the survivor set sail, which ends the game. */
 let ended: number | null = null;
 
-/** The survivor as the editor first shows them: the default, with no spear, which they must make. */
+/** The survivor as the gallery first shows them: the default, with no spear, which they must make. */
 const firstWho = (): State => {
   const who = defaultState();
   who.worn.tool = null;
@@ -281,8 +282,18 @@ function dress(): void {
     byMood.set(m, look);
   }
   actor.setLook(look);
+  drawPortrait();
 }
 const looks = new Map<Item | null, Map<Mood, Look>>();
+/** The survivor's face, their mood on it, as the button at the top left that opens the shop. */
+const portrait = Object.assign(document.createElement('button'), { className: 'pbtn' });
+function drawPortrait(): void {
+  // As tall as the bars beside it.
+  const w = FACE + 6, h = 31, { canvas, ctx } = pixelCanvas(w, h + 1, S);
+  panel(ctx, 0, 0, w, h, C.paper, C.shadow);
+  drawFace(actor)(ctx, 3, 5);
+  portrait.replaceChildren(canvas);
+}
 feel();
 /** A minute with nothing to do and the survivor sits down; any tap gets them up. */
 actor.sitAfter = 60_000;
@@ -345,7 +356,12 @@ questButton.addEventListener('click', (e) => {
   e.stopPropagation();
   if (!paused && !sleeping) think(questThought());
 });
-hudBox.append(status.canvas, questButton);
+portrait.title = portrait.ariaLabel = t('dress');
+portrait.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!paused && !sleeping && !ended && !telling() && !travel.warping()) openShop();
+});
+hudBox.append(portrait, status.canvas, questButton);
 
 const buttons = el('div', 'buttons');
 const sleepButton = pixelButton(t('sleep'), { icon: 'moon', words: t('sleep'), dark: true }, () => sleep(false));
@@ -521,18 +537,17 @@ function startNew(who: State): void {
 
 // The menu, which is also the pause (menu.ts).
 const menu = menuView({
-  state: () => ({ editing, present, ended: !!ended, started }),
+  state: () => ({ editing: !!editor, present, ended: !!ended, started }),
   play,
   // Over the editor, play goes on once the survivor is made and the screen is fading to the island.
   backToEditor: () => { menuBox.hidden = true; editor!.hidden = false; if (editor!.inert) setPaused(false); },
-  newGame: () => { endTryout(); present = false; showMenu(); },
-  createCharacter: makeCharacter,
+  newGame: () => { endTryout(); present = false; makeCharacter(); },
   chart: () => chart.show(),
 });
 const chart = chartView({
   here: SCENE_TRY ? null : bundle.id,
   loses: () => started && present && !ended,
-  stay: () => { if (present && !ended && !editing) play(); },
+  stay: () => { if (present && !ended && !editor) play(); },
   back: () => {},
 });
 const menuBox = menu.el;
@@ -545,18 +560,45 @@ function play(): void {
   started = true;
 }
 /**
- * The character editor, over the menu. Once confirmed the whole screen fades to black over it, and only then is it
+ * The gallery the survivor is picked in, and dressed in its shop, over the menu. Once confirmed the whole screen fades to black over it, and only then is it
  * closed and the survivor washed up on the beach (see `fadeAt`).
  */
 let editor: HTMLElement | null = null;
-/** Whether the character editor is open: then, as before the first game, only the sea behind it. */
+/** Opens the shop on the island, the game standing still meanwhile, and puts on the survivor what they come out in. */
+function openShop(): void {
+  if (editor) return;
+  forget();
+  paused = true;
+  const { who, hat } = game;
+  // A hat still lying on the beach is not on their head.
+  const start = hat ? { ...who, worn: { ...who.worn, hat: null } } : who;
+  editor = characterShop(start, { done: (next) => {
+    editor!.remove();
+    editor = null;
+    // Another hat takes the place of the one on the beach; with none, that one stays theirs to find.
+    const hatOn = !!hat && !!next.worn.hat;
+    if (hatOn) game.hat = null;
+    else if (hat) {
+      next.worn.hat = who.worn.hat;
+      if (who.colors.hat) next.colors.hat = who.colors.hat;
+    }
+    game.who = next;
+    characters().change(who, next);
+    if (saves()) saveLooks(game, hatOn);
+    looks.clear();
+    dress();
+    setPaused(false);
+  } });
+  buttons.before(editor);
+}
+/** Whether the gallery is open: then, as before the first game, only the sea behind it. */
 let editing = false;
 function makeCharacter(): void {
   if (editor) return;
   editing = true;
-  // The character picked last to start from, else the last survivor's looks; before any, the default.
   const people = characters();
-  editor = characterEditor(people.picked ?? game.who, { tabs: [people.tab], done: (who) => people.keep(who, () => {
+  editor = characterGallery({ people, first: game.who, done: (who, id) => {
+    people.play(id);
     // Nothing more to press while it fades.
     editor!.inert = true;
     clearVeil();
@@ -564,14 +606,14 @@ function makeCharacter(): void {
     forget();
     started = true;
     sleeping = { start: performance.now(), fainted: false, woken: false, wakes: false, intro: who };
-  }) });
+  } });
   menuBox.hidden = true;
   // Under the menu button and the veil, so it fades to black with everything else.
   buttons.before(editor);
 }
 function showMenu(): void {
   // Over the editor, it steps aside meanwhile, so the two do not show through each other.
-  if (editing) editor!.hidden = true;
+  if (editor) editor.hidden = true;
   menu.show();
 }
 
@@ -1286,8 +1328,8 @@ function step(ms: number): void {
   last = ms;
   view.update(dt);
   keepInView();
-  // Before the first survivor and while making one, only the menu or editor over the sea, and the menu button.
-  for (const b of [hudBox, actions, bag]) setHidden(b, !present || editing);
+  // Before the first survivor, while making one and in the shop, only the menu or editor, and the menu button.
+  for (const b of [hudBox, actions, bag]) setHidden(b, !present || !!editor);
   // Sleep fades out and back in; setting sail fades out for good.
   const fade = ended ? Math.min(1, (ms - ended) / END_FADE) : fadeAt(ms);
 

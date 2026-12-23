@@ -9,16 +9,14 @@ import { t } from './i18n.ts';
 export const wordButton = (key: string, on: () => void) => pixelButton(t(key), { words: t(key) }, on);
 
 export interface MenuHooks {
-  /** Where the game stands: the character editor open, a survivor on the island, the game ended, played since the page loaded. */
+  /** Where the game stands: the gallery of characters open, a survivor on the island, the game ended, played since the page loaded. */
   state(): { editing: boolean; present: boolean; ended: boolean; started: boolean };
   /** Play on. */
   play(): void;
-  /** Back to the character editor, which is a new game already. */
+  /** Back to the gallery, which is a new game already. */
   backToEditor(): void;
-  /** Start over: back to the first menu, out at sea; the old game stays saved until a survivor is made. */
+  /** Start over: to the gallery, to pick a survivor; an old game stays saved until one is played. */
   newGame(): void;
-  /** Make the first survivor in the character editor. */
-  createCharacter(): void;
   /** The sea chart, to go to another island. */
   chart(): void;
 }
@@ -54,7 +52,7 @@ export function menuView(h: MenuHooks): { el: HTMLElement; show(): void } {
         ? [wordButton('continue', h.backToEditor)]
         : [
           ...(present && !ended ? [wordButton('continue', h.play)] : []),
-          present ? wordButton('newGame', h.newGame) : wordButton('createCharacter', h.createCharacter),
+          wordButton('newGame', h.newGame),
         ]),
       wordButton('map.open', h.chart),
       wordButton('settings', showSettings),

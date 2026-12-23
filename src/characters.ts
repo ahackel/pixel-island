@@ -1,8 +1,8 @@
-// The player's characters: named and kept on this device, beside the project's own (characters.json) to start from. Picked
-// in a tab of the character editor; named as a game starts, which keeps the one played on this device.
-import { cleanRoster, loadRoster, newId, type Saved, type State } from '@pixel/engine/character/character.ts';
-import type { Tab } from '@pixel/engine/character/editor.ts';
-import { formDialog, textField } from '@pixel/ui/components.ts';
+// The player's characters: kept on this device as a game starts, beside the project's own (characters.json), and picked again
+// in the gallery (engine/character/gallery.ts). `play` notes who is played, to have them picked the next time;
+// `change` gives one the new looks they got on the island, if they are kept.
+import { cleanRoster, cleanState, loadRoster, newId, type State } from '@pixel/engine/character/character.ts';
+import type { People } from '@pixel/engine/character/gallery.ts';
 import { t } from './i18n.ts';
 
 const KEY = 'pixel-island-characters';
@@ -23,43 +23,35 @@ function write(key: string, value: unknown): void {
   }
 }
 
-/** The character picked last (to start the editor from), the editor's tab of characters to pick, and `keep`, which names the one about to be played and keeps it. */
-export function characters(): { picked?: State; tab: Tab; keep(s: State, then: () => void): void } {
+export function characters(): People & { play(id: string): void; change(from: State, to: State): void } {
   const mine = cleanRoster(read(KEY));
-  const all = (): Saved[] => [...mine, ...loadRoster()];
-  let picked = read(PICKED);
-  if (!all().some((c) => c.id === picked)) picked = null;
-  const tab: Tab = { key: 'who', icon: 'person', title: t('who.tab'), rows: [{
-    key: 'who', title: t('who.pick'), values: [null, ...all().map((c) => c.id)],
-    // A random roll is a new character.
-    none: 1,
-    get: () => picked as string | null,
-    set: (s, v) => {
-      picked = v;
-      const c = all().find((x) => x.id === v);
-      if (!c) return;
-      for (const k of Object.keys(s)) delete (s as unknown as Record<string, unknown>)[k];
-      Object.assign(s, structuredClone(c.state));
+  const all = () => [...mine, ...loadRoster()];
+  const store = () => write(KEY, mine);
+  return {
+    all,
+    picked: () => { const last = read(PICKED); return all().find((c) => c.id === last)?.id ?? null; },
+    own: (id) => mine.some((c) => c.id === id),
+    keep(id, s) {
+      const was = all().find((c) => c.id === id), own = mine.find((c) => c.id === id);
+      if (own) own.state = s;
+      // One of the project's is copied here only once it is changed.
+      else if (was && JSON.stringify(was.state) === JSON.stringify(s)) return was.id;
+      // shortcut: everyone has the same name, which only a tooltip shows; ask for one again once there are player profiles.
+      else mine.push({ id: (id = newId()), name: was?.name ?? t('who.default'), state: s });
+      store();
+      return id!;
     },
-    nameOf: (v) => all().find((c) => c.id === v)?.name ?? t('who.new'),
-  }] };
-  const keep = (s: State, then: () => void) => {
-    const was = all().find((c) => c.id === picked);
-    let typed = was?.name ?? '';
-    formDialog(t('who.name'), [textField(t('who.name'), typed, (v) => (typed = v), { width: 120, placeholder: t('who.default') })], () => {
-      const name = typed.trim().slice(0, 40) || t('who.default');
-      const own = mine.find((c) => c.id === picked);
-      if (own) Object.assign(own, { name, state: s });
-      // One of the project's is copied here only once it is changed or renamed.
-      else if (!was || was.name !== name || JSON.stringify(was.state) !== JSON.stringify(s)) {
-        const c = { id: newId(), name, state: s };
-        mine.push(c);
-        picked = c.id;
-      }
-      write(KEY, mine);
-      write(PICKED, picked);
-      then();
-    });
+    remove(id) {
+      const at = mine.findIndex((c) => c.id === id), [gone] = mine.splice(at, 1);
+      store();
+      return () => { mine.splice(at, 0, gone); store(); };
+    },
+    play: (id) => write(PICKED, id),
+    change(from, to) {
+      const looks = (s: State) => JSON.stringify(cleanState(s)), own = mine.find((c) => looks(c.state) === looks(from));
+      if (!own) return;
+      own.state = to;
+      store();
+    },
   };
-  return { picked: all().find((c) => c.id === picked)?.state, tab, keep };
 }

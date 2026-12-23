@@ -32,7 +32,6 @@
        "compass",
        "continue",
        "crate",
-       "createCharacter",
        "day",
        "dog.come",
        "dog.go",
@@ -43,6 +42,7 @@
        "dog.stay",
        "dog.what",
        "dog.where",
+       "dress",
        "drift",
        "eat",
        "eatCrab",
@@ -185,10 +185,6 @@
        "think.yumStew",
        "vine",
        "who.default",
-       "who.name",
-       "who.new",
-       "who.pick",
-       "who.tab",
        "wood"
       ],
       "description": "What its bag slot says: the id of a text."
@@ -205,7 +201,6 @@
        "compass",
        "continue",
        "crate",
-       "createCharacter",
        "day",
        "dog.come",
        "dog.go",
@@ -216,6 +211,7 @@
        "dog.stay",
        "dog.what",
        "dog.where",
+       "dress",
        "drift",
        "eat",
        "eatCrab",
@@ -358,10 +354,6 @@
        "think.yumStew",
        "vine",
        "who.default",
-       "who.name",
-       "who.new",
-       "who.pick",
-       "who.tab",
        "wood"
       ],
       "description": "The thought on eating it: the id of a text."

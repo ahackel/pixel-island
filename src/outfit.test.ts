@@ -1,0 +1,122 @@
+// The shop's clothes rules (engine/character/outfit.ts): whoever is rolled looks good and can be kept, and what hangs on a rack
+// suits what is worn. Loaded through Vite, as the catalogue is (see clothes.test.ts).
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const server = await createServer({ root, configFile: `${root}vite.config.ts`, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error' });
+after(() => server.close());
+const load = (path: string) => server.ssrLoadModule(`${root}engine/engine/${path}`);
+const { cleanState, defaultState } = await load('character/character.ts') as typeof import('@pixel/engine/character/character.ts');
+const { readContent } = await load('core/content.ts') as typeof import('@pixel/engine/core/content.ts');
+const O = await load('character/outfit.ts') as typeof import('@pixel/engine/character/outfit.ts');
+
+/** A steady stand-in for Math.random. */
+const steady = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+test('someone rolled wears at most one bright piece, holds nothing and survives being saved', () => {
+  const random = steady(7);
+  for (let n = 0; n < 300; n++) {
+    const s = defaultState();
+    O.rollOutfit(s, random);
+    const colors = O.DRESSED.map((slot) => O.colorOf(s, slot));
+    assert.ok(colors.filter((c) => O.BRIGHT.includes(c!)).length <= 1, colors.join());
+    assert.ok(colors.every((c) => c === null || O.SHOP_COLORS.includes(c)), colors.join());
+    assert.ok(s.worn.top && s.worn.bottom && !s.worn.tool);
+    if (s.frame === 'm') assert.equal(s.worn.bottom, 'bottom-trousers');
+    else assert.equal(s.worn.beard, null);
+    const plain = JSON.parse(JSON.stringify(s));
+    assert.deepEqual(JSON.parse(JSON.stringify(cleanState(plain))), plain);
+  }
+});
+
+test('beside something bright a rack hangs only in quiet colours', () => {
+  const s = defaultState();
+  O.putOn(s, 'top', 'top-sweater', 'red');
+  assert.equal(O.colorOf(s, 'top'), 'red');
+  for (const id of O.piecesFor('bottom')) assert.ok(O.QUIET.includes(O.hangingColor(s, 'bottom', id)), id);
+  // Its own colour does not count against it.
+  O.putOn(s, 'hat', null);
+  O.putOn(s, 'bottom', 'bottom-trousers', 'navy');
+  assert.ok(O.piecesFor('top').some((id) => O.BRIGHT.includes(O.hangingColor(s, 'top', id))));
+});
+
+test('the grip goes through every length and back to the start', () => {
+  const s = defaultState();
+  O.putOn(s, 'bottom', 'bottom-trousers', 'navy');
+  const seen = Array.from({ length: 5 }, () => { O.nextLength(s, 'bottom'); return O.lengthOf(s, 'bottom'); });
+  assert.deepEqual(seen, [0.3, 0.5, 0.7, 1, 0.3]);
+  // Another piece starts in its own cut.
+  O.putOn(s, 'bottom', 'bottom-skirt', 'navy');
+  assert.equal(s.cut?.bottom, undefined);
+  O.putOn(s, 'bottom', null);
+  O.nextLength(s, 'bottom');
+  assert.equal(O.lengthOf(s, 'bottom'), undefined);
+});
+
+test('a pull sets the nearest length', () => {
+  const s = defaultState();
+  O.putOn(s, 'top', 'top-plain', 'red');
+  O.setLength(s, 'top', 0.9);
+  assert.equal(O.lengthOf(s, 'top'), 1);
+  O.setLength(s, 'top', -3);
+  assert.equal(O.lengthOf(s, 'top'), 0);
+  // Back at its own length nothing is kept.
+  O.setLength(s, 'top', 0.45);
+  assert.equal(s.cut?.top, undefined);
+});
+
+test('what comes off hangs on a hook, but never over what was hung by hand', () => {
+  const s = defaultState(), hooks: import('@pixel/engine/character/outfit.ts').Hooks = [null, null];
+  const top = (id: string) => ({ slot: 'top' as const, id });
+  const hung = () => hooks.map((h) => h?.piece.id);
+  O.putOn(s, 'top', 'top-plain');
+  O.change(s, hooks, 'top', top('top-shirt'));
+  O.change(s, hooks, 'top', top('top-hoodie'));
+  assert.deepEqual(hung(), ['top-plain', 'top-shirt']);
+  // Full: the one that came off first makes room.
+  O.change(s, hooks, 'top', top('top-vest'));
+  assert.deepEqual(hung(), ['top-hoodie', 'top-shirt']);
+  // Put on again, it leaves its hook to what comes off.
+  O.change(s, hooks, 'top', top('top-shirt'));
+  assert.deepEqual(hung(), ['top-hoodie', 'top-vest']);
+  O.hang(hooks, top('top-chef'), 0);
+  O.change(s, hooks, 'top', top('top-jacket'));
+  O.change(s, hooks, 'top', null);
+  assert.deepEqual(hung(), ['top-chef', 'top-jacket']);
+  O.swapHook(s, hooks, 0);
+  assert.equal(s.worn.top, 'top-chef');
+  assert.deepEqual(hung(), [undefined, 'top-jacket']);
+});
+
+test('a garment taken off and put on again is as it was', () => {
+  const s = defaultState();
+  O.putOn(s, 'bottom', 'bottom-trousers', 'red');
+  O.setLength(s, 'bottom', 0.5);
+  const was = structuredClone(s), piece = O.pieceOn(s, 'bottom')!;
+  O.putOn(s, 'bottom', null);
+  O.wearPiece(s, piece);
+  assert.deepEqual(s, was);
+});
+
+test('a garment without its star is neither on a rack nor on anyone rolled, and the other racks stay as they were', () => {
+  const s = defaultState(), rest = O.piecesFor('hat').filter((id) => id !== 'hat-chef');
+  const colors = rest.map((id) => O.hangingColor(s, 'hat', id));
+  O.sell('hat-chef', false);
+  assert.deepEqual(O.piecesFor('hat'), rest);
+  assert.deepEqual(rest.map((id) => O.hangingColor(s, 'hat', id)), colors);
+  // Without trousers a man takes what there is; without anything at all, nothing.
+  O.sell('bottom-trousers', false);
+  for (const id of O.allPieces('shoes')) O.sell(id, false);
+  const random = steady(3);
+  for (let n = 0; n < 100; n++) {
+    O.rollOutfit(s, random);
+    assert.ok(s.worn.bottom && s.worn.bottom !== 'bottom-trousers' && s.worn.hat !== 'hat-chef');
+    assert.equal(s.worn.shoes, null);
+  }
+  for (const id of ['hat-chef', 'bottom-trousers', ...O.allPieces('shoes')]) O.sell(id, true);
+  assert.ok(O.forSale('hat-chef'));
+  assert.equal(readContent(O.SHOP_FILE, null), null);
+});

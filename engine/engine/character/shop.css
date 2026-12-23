@@ -1,0 +1,40 @@
+/* The shop (shop.ts): a stall on the beach, the survivor standing on its sand at the left, the rack beside them. */
+.shop { position: absolute; inset: 0; overflow: hidden; display: flex; justify-content: center; align-items: center; gap: 24px; background: #dcc596;
+  padding: calc(44px + env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right)) max(76px, env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left)); }
+.shop > * { position: relative; }
+.shop .shop__sand { position: absolute; pointer-events: none; }
+.shop .shop__awning { position: absolute; left: 0; top: 0; pointer-events: none; }
+.shop .shop__stand { flex: none; display: flex; align-items: flex-end; gap: 12px; }
+.shop .shop__zones { display: flex; flex-direction: column; justify-content: center; }
+/* The hooks hang from a rod over the survivor. */
+.shop .shop__rail { position: relative; z-index: 1; display: flex; height: 96px; border-top: 8px solid #7d5139; box-shadow: 0 -4px 0 #a16c50; }
+.shop .shop__hook { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+.shop .shop__hook:disabled { cursor: default; }
+.shop .shop__hook .shop__peg { flex: none; margin-bottom: -4px; }
+/* While something is dragged the hooks say that it can hang there, the one under the finger most. */
+.shop--drag .shop__hook { background: #f6ecd266; }
+.shop--drag .shop__hook.shop__hook--over { background: #ec8132; }
+.shop .shop__ghost { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; filter: drop-shadow(0 8px 0 #00000030); }
+/* Small to see, a whole fingertip to touch. */
+.shop .shop__zone { display: grid; place-content: center; width: 44px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; }
+/* The canvas reaches further right than its place, over the sand, for the shadow. */
+.shop .shop__figure { position: relative; }
+.shop .shop__figure canvas { touch-action: none; }
+.shop .shop__figure > canvas { position: absolute; left: 0; top: 0; cursor: pointer; }
+.shop .shop__figure > canvas.shop__hop { animation: shop-hop 0.35s ease-out; }
+@keyframes shop-hop { 40% { transform: translateY(-16px); } }
+/* Under their feet, clear of the grip. */
+.shop .shop__figure .uturn { bottom: -48px; }
+.shop .shop__grip { position: absolute; touch-action: none; cursor: ns-resize; transition: top 0.12s; }
+/* Above the figure's canvas, whose shadow reaches under it. */
+.shop .shop__rack { z-index: 1; flex: 0 1 516px; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.shop .shop__tiles { display: flex; flex-wrap: wrap; gap: 12px; overflow-y: auto; scrollbar-width: none; min-height: 0; }
+.shop .shop__tiles .pbtn { flex: none; touch-action: none; }
+.shop .shop__tiles--scroll .pbtn { touch-action: pan-y; }
+.shop .shop__break { flex-basis: 100%; height: 0; }
+.shop .shop__colors { flex: none; display: flex; flex-wrap: wrap; gap: 8px 6px; }
+.shop .shop__back { position: absolute; left: max(var(--gap), env(safe-area-inset-left)); top: max(var(--gap), env(safe-area-inset-top)); }
+.shop .shop__end { z-index: 1; position: absolute; right: max(var(--gap), env(safe-area-inset-right)); bottom: max(var(--gap), env(safe-area-inset-bottom)); display: flex; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .shop .shop__figure > canvas.shop__hop { animation: none; } /* Under their feet, clear of the grip. */
+.shop .shop__figure .uturn { bottom: -48px; }
+.shop .shop__grip { transition: none; } }

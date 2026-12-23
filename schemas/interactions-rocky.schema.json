@@ -523,7 +523,6 @@
         "compass",
         "continue",
         "crate",
-        "createCharacter",
         "day",
         "dog.come",
         "dog.go",
@@ -534,6 +533,7 @@
         "dog.stay",
         "dog.what",
         "dog.where",
+        "dress",
         "drift",
         "eat",
         "eatCrab",
@@ -792,10 +792,6 @@
         "think.yumStew",
         "vine",
         "who.default",
-        "who.name",
-        "who.new",
-        "who.pick",
-        "who.tab",
         "wood"
        ],
        "description": "A thought: the id of a text."
@@ -1037,7 +1033,6 @@
         "compass",
         "continue",
         "crate",
-        "createCharacter",
         "day",
         "dog.come",
         "dog.go",
@@ -1048,6 +1043,7 @@
         "dog.stay",
         "dog.what",
         "dog.where",
+        "dress",
         "drift",
         "eat",
         "eatCrab",
@@ -1306,10 +1302,6 @@
         "think.yumStew",
         "vine",
         "who.default",
-        "who.name",
-        "who.new",
-        "who.pick",
-        "who.tab",
         "wood"
        ],
        "description": "A story thought in the box: the id of a text."

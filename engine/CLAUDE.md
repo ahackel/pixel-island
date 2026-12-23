@@ -52,6 +52,8 @@ Three layers; dependencies point down only (`tools` → `engine` → `shared`):
     - `wear-sheet.ts` — the `wear` sheet, `images/wear.png`: an image `sprite-<set>-<n>` per sprite item, front and back as frames, its fields as data.
     - `hair-sheet.ts` — the `hair` sheet, `images/hair.png`: hairstyles painted in grey and drawn in the hair colour, an image `hair-<style>-<view>` per drawn view, its frame 1 what hangs behind the body (painted with it as a layer in `tools/images`), mirrored for the left-hand facings; each pivoted on the head's anchor and cropped; `scripts/hair-seed.mjs` adds what the rules draw for styles not painted yet, never overwriting.
     - `character.ts` — model and saved roster.
+    - `gallery.ts` (`characterGallery`) — where a game's players pick who to play: everyone kept, then new castaways without end; opens the shop to change one. The game gives it the kept characters (`People`). The sand under both is `beach.ts`.
+    - `shop.ts` (`characterShop`) — where a game's players dress their character: pictures, zones tapped on the character, eight colours; its rules for good-looking clothes, colours, lengths and rolls are `outfit.ts`, with no page. It sells every garment but those whose star was taken away in the wardrobe tool (`shop.json`, `forSale`). `editor.ts` (`characterEditor`) is the wardrobe tool's, with every choice there is. Both stand on `preview.ts`: their texts (`editor-text.json`), the idling character and the character code button.
     - `parts.ts` — hand edits to wardrobe items, per catalogue id, laid over by `catalog.ts`.
     - `data/` — the language model's unedited JSON: `recipe-*`, `shell-hair`; its `sprite-*` answers are imported into the `wear` sheet with `scripts/to-sheets.mjs wear <file>`, which deletes the answer: the sheet is the only copy.
   - `flora/`: `flora.ts` (plants grown by rule from part recipes), `flora-catalog.ts` (reads `data/plant-*.json`).
@@ -107,7 +109,7 @@ Three layers; dependencies point down only (`tools` → `engine` → `shared`):
 - A file another tab saved is loaded again, or, with changes of its own here, asked about.
 - A tool gives `topBar` a `saver`: `contentSaver(files)` for content files with `contentHistory` for undo (`commit()` after every change).
 - A thing just rolled is a draft, in no file until it is named or added.
-- Content files go through `engine/core/content.ts` (`readContent`, `writeContent`, `saveContent`, `contentSaver`, `contentHistory`, `contentList`): `parts.json`, `props.json`, `walls.json`, `objects.json`, `animals.json`, `flora.json`, `particles.json`, `characters.json` in the game's `src/content/`, every painted `Art` in them saved as an image of the file's own sheet (`images/parts.png`, `props.png`, `walls.png`); the scene editor writes `scenes/*.json` itself.
+- Content files go through `engine/core/content.ts` (`readContent`, `writeContent`, `saveContent`, `contentSaver`, `contentHistory`, `contentList`): `parts.json`, `props.json`, `walls.json`, `objects.json`, `animals.json`, `flora.json`, `particles.json`, `characters.json`, `shop.json` in the game's `src/content/`, every painted `Art` in them saved as an image of the file's own sheet (`images/parts.png`, `props.png`, `walls.png`); the scene editor writes `scenes/*.json` itself.
 - Links out of a tool go through `leaveTo`, which saves first.
 - Browser storage (`readLocal`/`writeLocal` in `shared/files.ts`) holds only preferences (language, tool, zoom, panel widths, what is picked) and a player's saved game.
 - The game reads the same files.

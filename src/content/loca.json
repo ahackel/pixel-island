@@ -27,6 +27,10 @@
   "en": "Eat the coconut",
   "de": "Kokosnuss essen"
  },
+ "dress": {
+  "en": "Change clothes",
+  "de": "Umziehen"
+ },
  "newGame": {
   "en": "New game",
   "de": "Neues Spiel"
@@ -338,26 +342,6 @@
  "think.scared": {
   "en": "Too scared to sleep out here. If only I were in the hut…",
   "de": "Zu viel Angst, um hier draußen zu schlafen. Wäre ich nur in der Hütte…"
- },
- "createCharacter": {
-  "en": "Create character",
-  "de": "Figur erstellen"
- },
- "who.tab": {
-  "en": "Characters",
-  "de": "Figuren"
- },
- "who.pick": {
-  "en": "Character",
-  "de": "Figur"
- },
- "who.new": {
-  "en": "New",
-  "de": "Neu"
- },
- "who.name": {
-  "en": "Name",
-  "de": "Name"
  },
  "who.default": {
   "en": "Castaway",

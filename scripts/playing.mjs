@@ -263,11 +263,9 @@ export async function begin(name, address = '') {
   // Clicked from inside the page: Playwright's own click waits for animation frames to see the button stand still, and
   // those would let the game run on real time, a few frames more or less each run.
   const press = (label) => within(page.evaluate((l) => { const b = document.querySelector(`button[aria-label="${l}"]`); if (!b) throw new Error(`no ${l} button`); b.click(); }, label), 15000, label);
-  await press('Create character');
+  await press('New game');
   await wait(1200);
   await press('Start');
-  // The survivor's name: the one offered.
-  await press('Yes');
   await until('the survivor to wake on the beach', (s) => s.present && !s.sleeping && s.telling, 30000);
   await settle();
 }

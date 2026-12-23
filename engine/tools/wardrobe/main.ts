@@ -1,16 +1,16 @@
-// The wardrobe: the character editor the island game opens before each new game (engine/character/editor.ts), with every
-// row and a tab for how the preview shows the character, and around it the tools' bar: the characters kept in
+// The wardrobe: the character editor (engine/character/editor.ts) with a tab for how the preview shows the character, and around it the tools' bar: the characters kept in
 // the project, undo, a random one, and a link to the faces in the image editor, where eyes, mouths and brows are painted.
-import { confirmDialog, filterToggles, formDialog, library, pixelButton, sidePanel, textField, type Library } from '../../ui/components.ts';
+import { confirmDialog, filterToggles, library, pixelButton, sidePanel, type Library } from '../../ui/components.ts';
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, HAIR_STYLES, MOODS, NOSES } from '../../engine/character/base.ts';
 import { contentHistory, contentSaver } from '../../engine/core/content.ts';
-import { loadPresets, presetOf, PRESET_SLOTS, PRESETS_KEY, presetWorn, ROSTER_KEY, savePresets, wearPreset, type Preset } from '../../engine/character/character.ts';
 import { CATALOG, CLOTH_KEYS, entryById, type Entry } from '../../engine/character/catalog.ts';
 import {
-  characterFile, cleanState, defaultState, download, HAIR_COLORS, lookOf, newId, pickCharacter, pickedCharacter, pickFile, readCharacterFile, saveRoster, loadRoster,
+  characterFile, cleanState, defaultState, download, HAIR_COLORS, lookOf, newId, pickCharacter, pickedCharacter, pickFile, readCharacterFile, ROSTER_KEY, saveRoster, loadRoster,
   WORN_SLOTS, type Saved, type State, type WornSlot,
 } from '../../engine/character/character.ts';
-import { characterEditor, type Editor, type Tab } from '../../engine/character/editor.ts';
+import { characterEditor, wearNew, type Editor, type Tab } from '../../engine/character/editor.ts';
+import { allPieces, DRESSED, forSale, sell, SHOP_FILE } from '../../engine/character/outfit.ts';
+import { CROPS } from '../../engine/character/preview.ts';
 import { SKIN_KEYS } from '../../engine/core/palette.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { BODY_WINDOW, BUILDS } from '../../engine/core/puppet.ts';
@@ -68,44 +68,13 @@ const current = () => roster.find((c) => c.id === currentId);
 // Opening the wardrobe shows the character picked in My things.
 if (current()) state = cleanState(structuredClone(current()!.state));
 
-// Presets: garments in chosen colours, kept by name (presets.json); outside the wardrobe clothes are picked only from these.
-let presets = loadPresets();
-/** What the library lists, and the preset picked there. */
-let shelfShows: 'characters' | 'presets' = 'characters';
-let presetId: string | null = null;
-const preset = () => presets.find((p) => p.id === presetId);
-
-/** A dialog asking for a name, then `done` with it (trimmed, at most 40 letters, never empty). */
-function askName(title: string, start: string, done: (name: string) => void): void {
-  let typed = start;
-  formDialog(title, [textField(t('preset.name'), start, (v) => (typed = v), { width: 120 })], () => done(typed.trim().slice(0, 40) || start || t('preset.default')));
-}
-/** Keeps what is worn in a slot as a new preset. */
-function keepPreset(slot: Preset['slot']): void {
-  askName(t('preset.keep'), pieceName(state.worn[slot]!) ?? '', (name) => {
-    const p = presetOf(state, slot, name);
-    presets.push(p);
-    savePresets(presets);
-    presetId = p.id;
-    shelfShows = 'presets';
-    message = t('preset.kept', { name });
-    undo.commit();
-    render();
-  });
-}
-function renamePreset(): void {
-  const p = preset();
-  if (p) askName(t('preset.rename'), p.name, (name) => { p.name = name; savePresets(presets); undo.commit(); render(); });
-}
-async function deletePreset(): Promise<void> {
-  const p = preset();
-  if (!p || !(await confirmDialog(t('preset.confirmDelete', { name: p.name })))) return;
-  presets = presets.filter((x) => x !== p);
-  presetId = null;
-  savePresets(presets);
-  undo.commit();
-  render();
-}
+/** What the library lists: the characters, or every garment with its star, lit while the shop (engine/character/shop.ts) sells it. */
+let shelfShows: 'characters' | 'clothes' = 'characters';
+/** A garment's star, as a tile's mark or a button's icon, and what a tap on it does. */
+const starOf = (id: string) => {
+  const on = forSale(id);
+  return { icon: on ? 'star' : 'star-off', words: t(on ? 'shop.in' : 'shop.out'), run: () => { sell(id, !on); undo.commit(); render(); } };
+};
 
 function setCurrent(id: string | null): void {
   currentId = id;
@@ -119,12 +88,10 @@ function storeRoster(note = ''): void {
 
 /** What is being dressed while none of My things is picked. */
 let draft = structuredClone(state);
-const undo = contentHistory([ROSTER_KEY, PRESETS_KEY], () => ({ id: currentId, shelfShows, presetId }), (view) => {
+const undo = contentHistory([ROSTER_KEY, SHOP_FILE], () => ({ id: currentId, shelfShows }), (view) => {
   roster = loadRoster();
-  presets = loadPresets();
   setCurrent(roster.some((c) => c.id === view.id) ? view.id : null);
   shelfShows = view.shelfShows;
-  presetId = presets.some((p) => p.id === view.presetId) ? view.presetId : null;
   state = structuredClone(current()?.state ?? draft);
   version++;
   render();
@@ -235,16 +202,26 @@ const thumbOf = (source: State) => thumbs.of(JSON.stringify(source), () => {
   paintSprite(canvas, standing(source), BODY_WINDOW);
   return fitWhole(canvas, 52, 4);
 });
-const wearing = (p: Preset) => { const s = structuredClone(state); wearPreset(s, p); return s; };
-const shelfItems = () => shelfShows === 'presets' ? presets.map((p) => ({ id: p.id, picture: thumbOf(wearing(p)), words: p.name, find: p.slot })) : [
+/** A garment in its own colours on a plain body, so its picture stays the same whoever is dressed. */
+const garmentThumb = (slot: (typeof DRESSED)[number], id: string) => thumbs.of(id, () => {
+  const s = defaultState(), crop = CROPS[slot];
+  for (const other of WORN_SLOTS) wearNew(s, other, other === slot ? id : null);
+  const canvas = h('canvas', { class: 'thumb', width: String(crop.w), height: String(crop.h) });
+  paintSprite(canvas, standing(s), crop);
+  return fitWhole(canvas, 56, 4);
+});
+const shelfItems = () => shelfShows === 'clothes' ? DRESSED.flatMap((slot) => allPieces(slot).map((id) => {
+  const star = starOf(id);
+  return { id, picture: () => garmentThumb(slot, id), words: itemName(id, entryById(id)!.label), find: slot, lit: state.worn[slot] === id, mark: star.icon, tapMark: star };
+})) : [
   ...(current() ? [] : [{ id: '', picture: thumbOf(state), words: t('saved.none'), mark: 'pencil' }]),
   ...roster.map((c) => ({ id: c.id, picture: thumbOf(c.state), words: c.name })),
 ];
 function pickThing(id: string): void {
-  if (shelfShows === 'presets') {
-    const p = presets.find((x) => x.id === id);
-    presetId = p?.id ?? null;
-    if (p) wearPreset(state, p);
+  if (shelfShows === 'clothes') {
+    // On, or off again.
+    const slot = entryById(id)!.slot as WornSlot;
+    wearNew(state, slot, state.worn[slot] === id ? null : id);
     return changed();
   }
   const saved = roster.find((c) => c.id === id);
@@ -344,36 +321,33 @@ function render(): void {
 
 /** Builds the page. Called again when the language changes, since every label is rebuilt. */
 function layout() {
-  editor = characterEditor(state, {
-    full: true,
+  editor = characterEditor({
     tabs: [previewTab()],
     state: () => state,
     changed,
     random: shuffle,
     preview: () => ({ clip: clipKey, look: gaze, aside: eyesAside, worn: true }),
     nameOf: (_, v) => (typeof v === 'string' ? pieceName(v) : undefined),
-    // A garment worn in a preset slot can be kept as a preset; one that already is one shows its name, lit.
     after: (row) => {
-      const slot = PRESET_SLOTS.find((sl) => row.key === `char.${sl}`);
-      if (!slot || !state.worn[slot]) return;
-      const kept = presetWorn(state, slot, presets);
-      return pixelButton(kept ? kept.name : t('preset.keep'), { icon: 'save', flat: true, lit: !!kept }, () => { if (!kept) keepPreset(slot); });
+      const slot = DRESSED.find((sl) => row.key === `char.${sl}`), id = slot && state.worn[slot];
+      if (!id || !allPieces(slot).includes(id)) return;
+      const star = starOf(id);
+      return pixelButton(star.words, { icon: star.icon }, star.run);
     },
   });
   stage.replaceChildren(editor);
   shelf = library({
     key: 'pixel-wardrobe', label: word('search'), empty: word('nothing'), items: shelfItems, pick: pickThing,
-    selected: () => (shelfShows === 'presets' ? presetId : currentId ?? ''),
+    selected: () => currentId ?? '',
     filters: () => [
-      filterToggles([{ id: 'characters', icon: 'person', words: t('things') }, { id: 'presets', icon: 'clothes', words: t('presets') }], () => shelfShows, (id) => { shelfShows = id === 'presets' ? 'presets' : 'characters'; render(); }, 'characters'),
-      ...(shelfShows === 'presets' && preset() ? [pixelButton(t('preset.rename'), { icon: 'pencil', flat: true }, renamePreset), pixelButton(t('preset.delete'), { icon: 'trash', flat: true }, () => void deletePreset())] : []),
+      filterToggles([{ id: 'characters', icon: 'person', words: t('things') }, { id: 'clothes', icon: 'clothes', words: t('clothes') }], () => shelfShows, (id) => { shelfShows = id === 'clothes' ? 'clothes' : 'characters'; render(); }, 'characters'),
     ],
   });
   shelfSide.body.replaceChildren(shelf);
   return h('main', { class: 'shell__main wardrobe__main' }, shelfSide.panel, h('div', { class: 'wardrobe__room' }, stage));
 }
 
-const page = editorPage({ tool: 'wardrobe', saver: contentSaver([ROSTER_KEY, PRESETS_KEY]), undo, bar, layout, render });
+const page = editorPage({ tool: 'wardrobe', saver: contentSaver([ROSTER_KEY, SHOP_FILE]), undo, bar, layout, render });
 
 
 if (import.meta.env.DEV) {

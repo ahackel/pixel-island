@@ -16,7 +16,23 @@ const readMs = (words: string) => Math.min(12_000, Math.max(3000, 1500 + 70 * wo
 /** A tap only puts a thought away once it has shown this long, so the tap that caused it does not. */
 const TAP_AFTER = 700;
 /** The face in the box: the survivor's head in the same three-quarter view always, cut from their picture. */
-const FACE = 22;
+export const FACE = 22;
+/** Paints someone's face, `FACE` square, at x, y. */
+export const drawFace = (by: Actor) => (ctx: CanvasRenderingContext2D, x: number, y: number): void => {
+  const me = by.portrait();
+  const ink = (px: number, py: number) => { const c = me.picture.get(px, py); return c && c !== SHADOW ? c : null; };
+  // From the top of the hat or hair down, centred on what is drawn in those rows.
+  let top = 0;
+  while (top < me.h && ![...Array(me.w).keys()].some((px) => ink(px, top))) top++;
+  const xs = [...Array(me.w).keys()].filter((px) => [...Array(FACE).keys()].some((fy) => ink(px, top + fy)));
+  const x0 = Math.round((xs[0] + xs[xs.length - 1] + 1) / 2 - FACE / 2);
+  for (let fy = 0; fy < FACE; fy++) for (let fx = 0; fx < FACE; fx++) {
+    const c = ink(x0 + fx, top + fy - 1);
+    if (!c) continue;
+    ctx.fillStyle = c;
+    ctx.fillRect(x + fx, y + fy, 1, 1);
+  }
+};
 
 export interface Talk {
   /** The bubble and the box, for the page. */
@@ -134,21 +150,6 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
     unthink();
   }
 
-  const drawFace = (by: Actor) => (ctx: CanvasRenderingContext2D, x: number, y: number): void => {
-    const me = by.portrait();
-    const ink = (px: number, py: number) => { const c = me.picture.get(px, py); return c && c !== SHADOW ? c : null; };
-    // From the top of the hat or hair down, centred on what is drawn in those rows.
-    let top = 0;
-    while (top < me.h && ![...Array(me.w).keys()].some((px) => ink(px, top))) top++;
-    const xs = [...Array(me.w).keys()].filter((px) => [...Array(FACE).keys()].some((fy) => ink(px, top + fy)));
-    const x0 = Math.round((xs[0] + xs[xs.length - 1] + 1) / 2 - FACE / 2);
-    for (let fy = 0; fy < FACE; fy++) for (let fx = 0; fx < FACE; fx++) {
-      const c = ink(x0 + fx, top + fy - 1);
-      if (!c) continue;
-      ctx.fillStyle = c;
-      ctx.fillRect(x + fx, y + fy, 1, 1);
-    }
-  };
   /** The box: the face in a frame on the left, the words beside it; as wide as the screen allows. */
   const storyBox = (words: string, by: Actor) => storyDialog(words, drawFace(by), Math.min(200, Math.floor((window.innerWidth - 24) / S)), FACE);
 
