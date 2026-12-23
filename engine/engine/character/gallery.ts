@@ -51,8 +51,6 @@ const same = (a: State, b: State) => JSON.stringify(a) === JSON.stringify(b);
 
 export function characterGallery({ people, first, done }: GalleryOptions): HTMLElement {
   const box = el('div', 'gallery'), beach = el('div', 'gallery__beach'), row = el('div', 'gallery__row'), end = el('div', 'gallery__end');
-  /** Screen pixels per pixel of the beach and everyone on it. */
-  let big = 6;
   const someone = (): State => { const s = defaultState(); rollOutfit(s); return s; };
 
   // ---------------------------------------------------------------- everyone
@@ -69,7 +67,7 @@ export function characterGallery({ people, first, done }: GalleryOptions): HTMLE
   const leave = (one: One) => { one.hide?.(); delete one.hide; };
   /** Puts someone's picture in their place, alive until taken out again. */
   const enter = (one: One): (() => void) => {
-    const { canvas, ctx } = pixelCanvas(FIGURE.w + SHADOW_W, FIGURE.h, big);
+    const { canvas, ctx } = pixelCanvas(FIGURE.w + SHADOW_W, FIGURE.h, S);
     one.el.prepend(canvas);
     livePreview(canvas, () => one.state, (cast) => paintCast(ctx, cast), undefined, Math.random() * 10000).changed();
     return () => canvas.remove();
@@ -105,7 +103,7 @@ export function characterGallery({ people, first, done }: GalleryOptions): HTMLE
 
   // ---------------------------------------------------------------- the row
 
-  const size = (e: HTMLElement, w: number, h: number) => { e.style.width = `${w * big}px`; e.style.height = `${h * big}px`; };
+  const size = (e: HTMLElement, w: number, h: number) => { e.style.width = `${w * S}px`; e.style.height = `${h * S}px`; };
   const lay = () => {
     sight.disconnect();
     row.replaceChildren(...kept.map((o) => o.el), ...(kept.length ? [sign] : []), ...fresh.map((o) => o.el));
@@ -115,20 +113,15 @@ export function characterGallery({ people, first, done }: GalleryOptions): HTMLE
   };
   /** Gives someone their place's size and watches for them coming into sight. */
   const prepare = (o: One) => { size(o.el, FIGURE.w - 4, FIGURE.h); sight.observe(o.el); };
-  /** Sizes everything to the window. */
+  /** Lays the sand over the window's height. */
   const fit = () => {
     if (!box.clientHeight) return;
-    const next = Math.max(4, Math.min(8, Math.floor((box.clientHeight * 0.5) / 50), Math.floor(box.clientWidth / 140)));
-    if (next !== big || !row.childElementCount) {
-      big = next;
-      everyone().forEach(leave);
-      lay();
-    }
+    if (!row.childElementCount) lay();
     // One picture of sand over and over, wider than the window, so its end is never next to its start.
-    const canvas = el('canvas', ''), w = Math.ceil(box.clientWidth / big / 32) * 32 + 64, h = Math.ceil(box.clientHeight / big);
+    const canvas = el('canvas', ''), w = Math.ceil(box.clientWidth / S / 32) * 32 + 64, h = Math.ceil(box.clientHeight / S);
     Object.assign(canvas, { width: w, height: h });
     canvas.getContext('2d')!.putImageData(sand(w, h), 0, 0);
-    row.style.background = `url(${canvas.toDataURL()}) 0 0 / ${w * big}px ${h * big}px repeat-x`;
+    row.style.background = `url(${canvas.toDataURL()}) 0 0 / ${w * S}px ${h * S}px repeat-x`;
     show(picked);
     more();
   };

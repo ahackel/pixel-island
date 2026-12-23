@@ -183,9 +183,7 @@ export function characterEditor(options: EditorOptions): Editor {
   // The character large and neat (not yet worn by the island), idling as on the island: blinking, now and then a smile.
   // Dragged sideways (or the arrows below), they turn round.
   const SIZE = 56;
-  // shortcut: fixed so the longest German names still fit beside it on a 1024-wide iPad; size it from the window if wider screens should get more.
-  const BIG = 6;
-  const { canvas, ctx } = pixelCanvas(SIZE, SIZE, BIG);
+  const { canvas, ctx } = pixelCanvas(SIZE, SIZE, S);
   canvas.className = 'editor__preview';
   const preview = livePreview(box, cur, (cast) => {
     ctx.clearRect(0, 0, SIZE, SIZE);

@@ -1,9 +1,10 @@
 // The shop: where a player dresses their survivor, with pictures instead of words. The survivor stands on the beach at the
-// left; tapping a part of them (or its dot beside them) shows that part's rack at the right: every choice as the survivor
+// left; tapping a part of them (or its button beside them) shows that part's rack at the right: every choice as the survivor
 // wearing it, and under it the colours. Sleeves and legs have a grip at their hem: pulled, it sets their length, tapped, it
 // takes the next. Clothes can also be dragged: onto the survivor, or onto one of the four hooks over them to compare, where
 // what comes off hangs itself too.
-// The wardrobe tool has its own editor with every choice there is (editor.ts). Laid out for an iPad and a desktop.
+// The wardrobe tool has its own editor with every choice there is (editor.ts). Laid out for an iPad and a desktop, and all of
+// it, the survivor and the sand too, drawn in pixels of one size, the interface's (S).
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, NOSES } from './base.ts';
 import { FIGURE, paintCast, sand, SHADOW_W } from './beach.ts';
 import { drawBody } from './body-sprites.ts';
@@ -26,6 +27,7 @@ import './shop.css';
 /** What can be tapped on the survivor, from head to toe. */
 export const ZONES = ['hat', 'hair', 'face', 'beard', 'top', 'skin', 'bottom', 'shoes'] as const;
 export type Zone = (typeof ZONES)[number];
+const ZONE_ICONS: Record<Zone, string> = { hat: 'hat', hair: 'hair', face: 'face', beard: 'beard', top: 'shirt', skin: 'body', bottom: 'trousers', shoes: 'shoe' };
 
 export interface ShopOptions {
   /** Done: dressed and ready to go. */
@@ -56,31 +58,21 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
 
   const ground = el('canvas', 'shop__sand'), awning = el('canvas', 'shop__awning');
   const figure = el('div', 'shop__figure'), zones = el('div', 'shop__zones'), rail = el('div', 'shop__rail'), stand = el('div', 'shop__stand');
-  const { canvas, ctx } = pixelCanvas(FIGURE.w + SHADOW_W, FIGURE.h, 1);
-  /** Screen pixels per pixel of the survivor and the sand under them. */
-  let big = 8;
+  const { canvas, ctx } = pixelCanvas(FIGURE.w + SHADOW_W, FIGURE.h, S);
+  Object.assign(figure.style, { width: `${FIGURE.w * S}px`, height: `${FIGURE.h * S}px` });
   const preview = livePreview(box, () => me, (cast) => paintCast(ctx, cast));
 
-  /** Sizes everything to the window; the sand lies on the survivor's pixels, so they stand in it. */
+  /** Lays the ground and the awning over the window; the sand lies on the survivor's pixels, so they stand in it. */
   const fit = () => {
     if (!box.clientWidth) return;
-    // Under the awning: the hooks, the survivor, the arrows that turn them, and the buttons at the bottom.
-    big = Math.max(5, Math.min(12, Math.floor((box.clientHeight - 276) / FIGURE.h), Math.floor((box.clientWidth * 0.36) / 44)));
-    const size = (c: HTMLCanvasElement, scale: number) => { c.style.width = `${c.width * scale}px`; c.style.height = `${c.height * scale}px`; };
-    size(canvas, big);
-    figure.style.width = `${FIGURE.w * big}px`;
-    zones.style.height = figure.style.height = `${FIGURE.h * big}px`;
-    drawHooks();
-    placeGrip();
     const at = figure.getBoundingClientRect(), to = box.getBoundingClientRect();
-    const left = ((at.left - to.left) % big) - big, top = ((at.top - to.top) % big) - big;
-    const w = Math.ceil(box.clientWidth / big) + 2, h = Math.ceil(box.clientHeight / big) + 2;
+    const left = ((at.left - to.left) % S) - S, top = ((at.top - to.top) % S) - S;
+    const w = Math.ceil(box.clientWidth / S) + 2, h = Math.ceil(box.clientHeight / S) + 2;
     if (ground.width !== w || ground.height !== h) {
       Object.assign(ground, { width: w, height: h });
       ground.getContext('2d')!.putImageData(sand(w, h), 0, 0);
     }
-    Object.assign(ground.style, { left: `${left}px`, top: `${top}px` });
-    size(ground, big);
+    Object.assign(ground.style, { left: `${left}px`, top: `${top}px`, width: `${w * S}px`, height: `${h * S}px` });
     drawAwning();
   };
   /** The stall's awning along the top, striped, each stripe ending in a rounded flap over its shade. */
@@ -132,21 +124,15 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
     const tap = pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 10;
     pressed = null;
     if (!tap) return;
-    const at = canvas.getBoundingClientRect(), x = Math.floor((e.clientX - at.left) / big), y = Math.floor((e.clientY - at.top) / big);
+    const at = canvas.getBoundingClientRect(), x = Math.floor((e.clientX - at.left) / S), y = Math.floor((e.clientY - at.top) / S);
     if (x < FIGURE.w) show(zoneAt(x + FIGURE.x, y + FIGURE.y));
   });
   const arrows = turnView(canvas, preview.turn, { left: say('char.turnLeft'), right: say('char.turnRight') });
 
-  /** A dot for each zone beside them, the one shown an arrow. */
+  /** A button for each zone beside them, the one shown lit. */
   const drawZones = () => zones.replaceChildren(...ZONES.map((z) => {
-    const b = el('button', 'shop__zone'), on = z === zone;
-    const dot = pixelCanvas(on ? 6 : 5, on ? 9 : 6, S);
-    if (on) drawRows(dot.ctx, ['o.....', 'ooo...', 'oooo..', 'ooooo.', 'oooooo', 'ooooo.', 'oooo..', 'ooo...', 'o.....'], 0, 0, { o: C.lit });
-    else panel(dot.ctx, 0, 0, 5, 5, C.paper, C.shadow);
-    b.title = b.ariaLabel = say(`char.${z}`);
-    b.setAttribute('aria-pressed', String(on));
-    b.append(dot.canvas);
-    b.addEventListener('click', () => show(z));
+    const b = pixelButton(say(`char.${z}`), { icon: ZONE_ICONS[z], lit: z === zone }, () => show(z));
+    b.setAttribute('aria-pressed', String(z === zone));
     return b;
   }));
 
@@ -172,7 +158,7 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
     const by = e.clientY - pull.y, was = lengthOf(me, zone);
     if (Math.abs(by) > 6) pulled = true;
     if (!pulled) return;
-    setLength(me, zone, pull.length + by / big / HEMS[zone].long);
+    setLength(me, zone, pull.length + by / S / HEMS[zone].long);
     if (lengthOf(me, zone) !== was) changed();
   });
   for (const over of ['pointerup', 'pointercancel']) grip.addEventListener(over, () => (pull = null));
@@ -181,8 +167,8 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
     grip.hidden = length === undefined;
     if (!limb || length === undefined) return;
     const hem = HEMS[limb].at + HEMS[limb].long * length;
-    grip.style.left = `${(43 - FIGURE.x) * big}px`;
-    grip.style.top = `${(hem - FIGURE.y) * big - (13 * S) / 2}px`;
+    grip.style.left = `${(43 - FIGURE.x) * S}px`;
+    grip.style.top = `${(hem - FIGURE.y) * S - (13 * S) / 2}px`;
   };
 
   // ---------------------------------------------------------------- the rack
@@ -271,17 +257,19 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
     };
     b.addEventListener('pointerdown', (e) => {
       dragged = false;
-      if (e.button === 0) from = { x: e.clientX, y: e.clientY };
+      if (e.button !== 0) return;
+      from = { x: e.clientX, y: e.clientY };
+      // At once: a quick mouse is off the button before it has moved far enough to be a drag.
+      b.setPointerCapture(e.pointerId);
     });
     b.addEventListener('pointermove', (e) => {
       if (!from) return;
       if (!ghost) {
         if (Math.hypot(e.clientX - from.x, e.clientY - from.y) < 8) return;
         dragged = true;
-        b.setPointerCapture(e.pointerId);
         ghost = el('div', 'shop__ghost');
         // As large as on the survivor, so it lands on them in its own size.
-        ghost.append(alone(piece(), SPRITE_W * big, big));
+        ghost.append(alone(piece(), SPRITE_W * S, S));
         box.append(ghost);
         box.classList.add('shop--drag');
       }
@@ -304,12 +292,10 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
     b.addEventListener('click', () => { if (!dragged) on.tap(); });
   };
   const drawHooks = () => {
-    const room = Math.floor((FIGURE.w * big) / hooks.length);
     rail.replaceChildren(...hooks.map((hung, n) => {
       const b = el('button', 'shop__hook'), hook = pixelCanvas(3, 5, S);
       drawRows(hook.ctx, ['.g.', '.g.', '..g', 'g.g', '.g.'], 0, 0, { g: C.ink });
       hook.canvas.className = 'shop__peg';
-      b.style.width = `${room}px`;
       b.append(hook.canvas);
       if (!hung) {
         b.disabled = true;
@@ -318,7 +304,7 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
       }
       const { piece } = hung;
       b.title = b.ariaLabel = named(`char.${piece.slot}`, piece.id);
-      b.append(alone(piece, Math.min(room - 6, 68), S));
+      b.append(alone(piece, 62, S));
       const put = () => { swapHook(me, hooks, n); show(piece.slot); changed(); };
       drag(b, () => piece, {
         tap: put, wear: put,
@@ -441,6 +427,7 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
   stand.append(zones, place);
   box.append(ground, stand, rack, awning, back, end);
   show(zone);
+  drawHooks();
   preview.changed();
   return box;
 }
