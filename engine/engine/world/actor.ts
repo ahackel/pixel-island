@@ -447,7 +447,7 @@ export class Actor {
       let kept = this.held.get(held.picture);
       if (!kept) this.held.set(held.picture, (kept = new Map()));
       let both = kept.get(key);
-      if (!both) kept.set(key, (both = drew('holding', () => holding(body, held, handsOn(pose, facing)), () => slots(SPRITE_W, SPRITE_H))));
+      if (!both) kept.set(key, (both = drew('holding', () => holding(body, held, { ...handsOn(pose, facing), ...body.hands }), () => slots(SPRITE_W, SPRITE_H))));
       sprite = both;
     }
     // A carried thing puts the tool away, so only the body's own tool brings its particle system.

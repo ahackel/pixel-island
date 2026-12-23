@@ -176,11 +176,8 @@ export interface Item {
   footOpen?: 'strap' | 'toe';
   /** A carried object. Its grip is pinned to the nearer hand in every frame. */
   tool?: StampPair;
-  /**
-   * How a tool is carried when it is not being swung. 'pole' is long: the arm is held out so the
-   * shaft clears the head. 'carry' is short: the arm hangs and swings as usual.
-   */
-  hold?: 'pole' | 'carry';
+  /** How a tool is held when it is not being swung (`HOLDS`). */
+  hold?: Hold;
   /** Columns from the tool stamp's anchor to its shaft, front and back, so the fist closes on the shaft itself. */
   gripDx?: { front: number; back: number };
   /**
@@ -282,6 +279,14 @@ export type Part = keyof typeof PART_COLORS;
 // ------------------------------------------------------------------ drawing
 
 
+/**
+ * The ways a tool is held while it is not swung. `hang`: the arm hangs and swings as usual, the tool in its hand. `raised`: held up
+ * before the body in one hand, the forearm raised (a torch, an axe). `staff`: a long one, the arm held out to the side so the shaft
+ * clears the head (a spear).
+ */
+export const HOLDS = ['hang', 'raised', 'staff'] as const;
+export type Hold = (typeof HOLDS)[number];
+
 export class Sprite {
   readonly pixels: (string | null)[] = new Array(SPRITE_W * SPRITE_H).fill(null);
   /** While set, everything is drawn in this colour instead: the parts drawing. */
@@ -290,6 +295,8 @@ export class Sprite {
   drawingNearArm = false;
   /** 1 where such an arm (with its hand) shows in the finished picture, for drawing it over something carried. */
   readonly nearArm = new Uint8Array(SPRITE_W * SPRITE_H);
+  /** The point between the two hands as drawn, where a body draws its own arms (body-sprites.ts), for something carried in them. */
+  hands: { x: number; y: number } | null = null;
   /** Where the held tool's particle system landed (its `fx`), if it has one. */
   fx: { x: number; y: number; system: string } | null = null;
   set(x: number, y: number, color: string): void {
@@ -311,6 +318,7 @@ export class Sprite {
       }
     }
     if (this.fx) out.fx = { ...this.fx, x: SPRITE_W - this.fx.x };
+    if (this.hands) out.hands = { ...this.hands, x: SPRITE_W - this.hands.x };
     return out;
   }
 }
@@ -541,6 +549,40 @@ function turned(stamp: Stamp, pivotX: number, pivotY: number, steps: number): Tu
   }
   cache.set(key, out);
   return out;
+}
+
+/**
+ * A tool with its grip at the origin, turned by `steps` eighths about it, seen from the front or `back`: its pixels, and where its
+ * particle system sits. Whoever draws the hand lays it there, so the grip is always in the hand.
+ */
+export function gripped(tool: Item, back: boolean, steps: number): { cells: Turned; fx: { system: string; x: number; y: number } | null } {
+  const side = back ? 'back' : 'front', pivotX = TOOL_FRAME.ax + (tool.gripDx?.[side] ?? 0);
+  const a = (steps * Math.PI) / 4, u = (tool.fx?.[side].x ?? 0) - pivotX, v = (tool.fx?.[side].y ?? 0) - TOOL_FRAME.ay;
+  return {
+    cells: turned(tool.tool![side], pivotX, TOOL_FRAME.ay, steps),
+    fx: tool.fx ? { system: tool.fx.system, x: u * Math.cos(a) - v * Math.sin(a), y: u * Math.sin(a) + v * Math.cos(a) } : null,
+  };
+}
+
+/** How many eighths a swung tool is turned: with the forearm (`elbow` to `hand` on screen), a long one tilted `ahead`, the way the character faces. */
+export function swungSteps(hold: Hold | undefined, elbow: { x: number; y: number }, hand: { x: number; y: number }, ahead: number): number {
+  // A long tool does not turn with the arm: it is thrust with the hand, which also keeps it on the canvas.
+  if (hold === 'staff') return ahead;
+  // As if held like a hammer: upright when the forearm points forward.
+  const fromDown = (Math.atan2(hand.x - elbow.x, hand.y - elbow.y) * 180) / Math.PI;
+  return Math.max(-3, Math.min(3, Math.round((90 - fromDown) / 45)));
+}
+
+/**
+ * An arm holding a tool up (`raised`, `staff`), from its shoulder: where its elbow and hand go, in the character's own space.
+ * `sideOn`: seen from the side, where out to the side does not show: what is raised is held out ahead, clear of the face, a staff
+ * straight at the side.
+ */
+export function holdArm(hold: Hold, side: 'L' | 'R', sideOn = false): { elbow: Vec3; hand: Vec3 } {
+  const out = side === 'R' ? 1 : -1;
+  const elbow: Vec3 = hold === 'raised' ? (sideOn ? [out, -3, 3.2] : [out * 2.4, -3.4, 0.4]) : [out * 3.4, -2.9, sideOn ? 0 : 0.4];
+  const fore: Vec3 = hold === 'raised' ? (sideOn ? [0, 1, 5] : [out * 4.2, 1.6, 0.8]) : [out * 3.6, -0.6, sideOn ? 0.6 : 2.6];
+  return { elbow, hand: add(elbow, fore) };
 }
 
 /**
@@ -870,8 +912,7 @@ function drawFigure(look: Look, pose: Pose, facing: Facing, options: DrawOptions
   const tool = ordered.find((i) => i.tool);
   // A short tool held up in one hand (a torch, a stick) would hide behind the arm, so it is drawn
   // in front of the arm with the hand over it; a long one shows past the head anyway.
-  const toolRows = tool?.tool?.front.map((row) => row.some(Boolean)) ?? [];
-  const shortTool = tool?.hold === 'pole' && toolRows.lastIndexOf(true) - toolRows.indexOf(true) < 26;
+  const shortTool = tool?.hold === 'raised', heldUp = shortTool || tool?.hold === 'staff';
   const body = look.build ?? BUILDS.find((b) => b.id === 'slim')!;
   // A skeleton's limbs are thin lines, but hang where a body's would.
   const build = look.skeleton ? { ...body, arm: 1, leg: 2 } : body;
@@ -1127,21 +1168,11 @@ function drawFigure(look: Look, pose: Pose, facing: Facing, options: DrawOptions
     const holding = tool && s === holder;
     // Side on, a long tool is carried upright at the side, just behind the head: leaned forward it
     // ran across the face, and in front of the head it hid it.
-    const upright = holding && tool.hold === 'pole' && !options.swing && own === 'E';
-    if (holding && tool.hold === 'pole' && !options.swing) {
-      const side3 = s === 'R' ? 1 : -1;
-      if (shortTool) {
-        // A short one (a torch) is held up before the body, the forearm raised forward and out to
-        // shoulder height, so its top shows past the head from every side.
-        const elbow3 = add(shoulder3, [side3 * 1.6, -3.3, 1.2]);
-        elbow = P(elbow3);
-        hand = P(add(elbow3, [side3 * 3, 2.8, 3.6]));
-      } else {
-        // A long tool is carried with the arm held out to the side, so the shaft clears the head.
-        const elbow3 = add(shoulder3, [side3 * 3.4, -2.9, upright ? 0 : 0.4]);
-        elbow = P(elbow3);
-        hand = P(add(elbow3, [side3 * 3.6, -0.6, upright ? 0.6 : 2.6]));
-      }
+    const upright = holding && heldUp && !options.swing && own === 'E';
+    if (holding && heldUp && !options.swing) {
+      const arm = holdArm(tool.hold!, s, own === 'E');
+      elbow = P(add(shoulder3, arm.elbow));
+      hand = P(add(shoulder3, arm.hand));
     }
     const inner = Math.sign(chest.x - shoulder.x);
     // A near arm raised past the shoulder, waving or swinging, is in front of the head.
@@ -1151,27 +1182,10 @@ function drawFigure(look: Look, pose: Pose, facing: Facing, options: DrawOptions
       draw: () => {
         as('tool');
         if (holding) {
-          // The grip is pinned to the hand in every frame. While swinging, the tool turns with
-          // the forearm as if held like a hammer: upright when the forearm points forward.
-          let steps = 0;
-          if (options.swing) {
-            const fromDown = (Math.atan2(hand.x - elbow.x, hand.y - elbow.y) * 180) / Math.PI;
-            steps = Math.round((90 - fromDown) / 45);
-            // A long tool does not turn with the arm: it stays tilted the way the character
-            // faces and is thrust with the hand, which also keeps it on the canvas.
-            steps = tool.hold === 'pole' ? ahead : Math.max(-3, Math.min(3, steps));
-          }
-          const pivotX = TOOL_FRAME.ax + (tool.gripDx?.[back ? 'back' : 'front'] ?? 0);
-          for (const { dx, dy, cell } of turned(side(tool.tool!), pivotX, TOOL_FRAME.ay, steps)) {
-            sprite.set(Math.round(hand.x) + dx, Math.round(hand.y) + dy, hexOf(cell));
-          }
-          if (tool.fx) {
-            // The particle system's point, turned about the grip the same way as the stamp (see `turned`).
-            const g = back ? tool.fx.back : tool.fx.front;
-            const u = g.x - pivotX, v = g.y - TOOL_FRAME.ay;
-            const cos = Math.cos((steps * Math.PI) / 4), sin = Math.sin((steps * Math.PI) / 4);
-            sprite.fx = { system: tool.fx.system, x: Math.round(hand.x) + u * cos - v * sin, y: Math.round(hand.y) + u * sin + v * cos };
-          }
+          // The grip is pinned to the hand in every frame.
+          const { cells, fx } = gripped(tool, back, options.swing ? swungSteps(tool.hold, elbow, hand, ahead) : 0);
+          for (const { dx, dy, cell } of cells) sprite.set(Math.round(hand.x) + dx, Math.round(hand.y) + dy, hexOf(cell));
+          if (fx) sprite.fx = { system: fx.system, x: Math.round(hand.x) + fx.x, y: Math.round(hand.y) + fx.y };
         }
       },
     });

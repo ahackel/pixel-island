@@ -120,13 +120,16 @@
      "skull",
      "snapper",
      "spear",
+     "spear-held",
      "spider",
      "stone",
      "talk-icon",
      "torch",
+     "torch-held",
      "vine",
      "web",
      "wood",
+     "wood-held",
      "wrasse"
     ],
     "description": "Its picture, an image of the items sheet. Without look, person or animal it does not show: only the dog smells it."

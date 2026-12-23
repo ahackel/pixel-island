@@ -829,7 +829,7 @@ const usedSlots = (e: Edit) => new Set(Object.values(e.images).flatMap((i) => [.
 function toolOptions(img: Img): Node[] {
   if (tool === 'settings') return settingsOptions(img);
   if (tool === 'point') {
-    const names = [...new Set(['foot', 'fx', ...Object.keys(img.points)])];
+    const names = [...new Set(['foot', 'fx', 'grip', ...Object.keys(img.points)])];
     return [
       ...names.map((n) => {
         const p = img.points[n];

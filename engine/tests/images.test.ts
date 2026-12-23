@@ -26,7 +26,7 @@ test('a packed sheet reads back with its frames, points, names and data', () => 
   const torch = imgFromRows('torch', 'game', [['.a.', 'bab'], ['a..', 'bab']], { a: 'flame', b: 'wood-' });
   torch.fps = 8;
   torch.points = { foot: { x: 1, y: 1 }, fx: { x: 1, y: 0 } };
-  torch.data = { hold: 'pole' };
+  torch.data = { hold: 'raised' };
   const stone = imgFromRows('stone', 'game', [['cc', 'cd']], { c: '#c9c5bd', d: 'stone' });
   const packed = pack('items', 'game', [torch, stone]);
   const png = decodePng(encodePng(packed, deflate), inflate);
@@ -35,7 +35,7 @@ test('a packed sheet reads back with its frames, points, names and data', () => 
   assert.equal(t.frames, 2);
   assert.equal(t.fps, 8);
   assert.deepEqual(t.points, torch.points);
-  assert.deepEqual(t.data, { hold: 'pole' });
+  assert.deepEqual(t.data, { hold: 'raised' });
   assert.equal(picture(t, 1).get(0, 0), PALETTE.flame.base);
   assert.equal(picture(t, 0).get(0, 1), PALETTE.wood.shade);
   assert.equal(picture(t, 0).get(0, 0), null);

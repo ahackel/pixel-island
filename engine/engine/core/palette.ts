@@ -139,6 +139,8 @@ export interface Cell {
   under?: Cell;
   /** Warmed a little towards the blush colour: ears and nose. */
   flush?: boolean;
+  /** Shown in this colour as it is, whatever the palette entry: a held thing's picture (items.ts heldItem). */
+  hex?: string;
 }
 
 /** How far ears and the nose are warmed towards the blush colour. */
@@ -146,6 +148,7 @@ const FLUSH = 0.3;
 
 const flushed = new Map<string, string>();
 export const hexOf = (cell: Cell): string => {
+  if (cell.hex) return cell.hex;
   const hex = PALETTE[cell.key][cell.shade ? 'shade' : cell.light ? 'light' : 'base'];
   if (!cell.flush) return hex;
   let out = flushed.get(hex);

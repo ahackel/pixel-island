@@ -27,26 +27,6 @@ export function fxOf(img: Img): Attach | undefined {
   return p && typeof img.data.fx === 'string' ? { x: p.x, y: p.y, system: img.data.fx } : undefined;
 }
 
-/**
- * An item image as a wardrobe tool's rows and legend (`tool` in fire.ts): a capital letter per palette colour, its small
- * letter for the colour's shade. Every colour of the image must be a palette name in its base or shade tone.
- */
-export function spriteRowsOf(name: string): { rows: string[]; legend: Record<string, string> } {
-  const img = item(name);
-  const keys: string[] = [];
-  const used = new Set(img.px.subarray(0, img.w * img.frames * img.h));
-  const letterOf = img.colors.map((c, i) => {
-    if (!i || !c.name || !used.has(i)) return '.';
-    const shade = c.name.endsWith('-'), key = shade ? c.name.slice(0, -1) : c.name;
-    if (!keys.includes(key)) keys.push(key);
-    const ch = 'WSABCDEGHIJKLMNOPQRTUVXZ'[keys.indexOf(key)];
-    return shade ? ch.toLowerCase() : ch;
-  });
-  const legend = Object.fromEntries(keys.map((k, n) => ['WSABCDEGHIJKLMNOPQRTUVXZ'[n], k]));
-  const rows = Array.from({ length: img.h }, (_, y) => Array.from({ length: img.w }, (_, x) => letterOf[img.px[y * img.w * img.frames + x]]).join(''));
-  return { rows, legend };
-}
-
 /** A frame of an item image as rows of letters, one letter per colour (for the bag's slots, which draw rows). */
 export function rowsOf(name: string, frame = 0): Rows {
   const img = item(name);

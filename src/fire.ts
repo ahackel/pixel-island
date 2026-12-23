@@ -6,33 +6,9 @@ import { rgb } from '@pixel/engine/world/ocean.ts';
 import type { Picture } from '@pixel/engine/world/island.ts';
 import type { Attach } from '@pixel/engine/world/island.ts';
 import type { Thing } from '@pixel/engine/world/world.ts';
-import { compileSprite } from '@pixel/engine/character/items.ts';
-import { FLAME_COLORS, FLAME_GLOW, flameFrame, flameOn, shaft, TORCH } from '@pixel/engine/world/flame.ts';
+import { FLAME_COLORS, FLAME_GLOW, flameFrame, flameOn } from '@pixel/engine/world/flame.ts';
 import { footOf } from '@pixel/engine/core/images.ts';
 import { fxOf, item, itemPicture } from './rows.ts';
-
-/**
- * The stick and the torch held upright in one hand, like the spear: tool items in the wardrobe's
- * sprite format, the shaft in the spear's column, gripped near its foot (the hand is at row 35).
- * Short, so they are told to be held as a pole, not carried in both arms. `fx`: a particle system
- * attached at a point of `rows` (the torch's sparks and halo).
- */
-export function tool(name: string, rows: readonly string[], more: Record<string, string> = {}, o: { bottom?: number; hold?: 'pole' | 'carry'; fx?: Attach } = {}): ReturnType<typeof compileSprite>['item'] {
-  const top = (o.bottom ?? 40) - rows.length;
-  // Centred on the spear's column, however wide.
-  const w = Math.max(...rows.map((r) => r.length));
-  const left = (x: number) => x - Math.floor(w / 2);
-  const grid = (x: number) => Array.from({ length: 48 }, (_, y) => {
-    const r = (rows[y - top] ?? '').padEnd(w, '.');
-    return ('.'.repeat(left(x)) + r).padEnd(32, '.').slice(0, 32);
-  });
-  const legend = { W: 'wood', ...more };
-  const at = (x: number) => o.fx && { x: left(x) + o.fx.x, y: top + o.fx.y };
-  return compileSprite({ name, slot: 'tool', legend, front: grid(9), back: grid(23), hold: o.hold ?? 'pole', fx: o.fx && { system: o.fx.system, front: at(9), back: at(23) } }).item;
-}
-export const STICK = tool('Stick', shaft(14));
-/** The torch in hand: the engine's torch (the one on cave walls), its particle system with it. Its flame is drawn apart (`flameOn` at its `fx`). */
-export const TORCH_HELD = tool('Torch', TORCH.rows, {}, { fx: TORCH.fx });
 
 // A campfire: crossed logs (the items sheet's `campfire`) with a flame on them (`campfire-flame`, which glows, a frame per frame of the flicker).
 const CAMPFIRE = item('campfire');

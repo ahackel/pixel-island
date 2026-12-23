@@ -1,17 +1,29 @@
 // The pictures of the bag's things: in the bag's slots, lying on the ground, and the quests' pictures in the corner;
 // and how near a tap must come to a thing on the ground to pick it.
 import { ICONS, PAINT } from '@pixel/shared/game-ui.ts';
+import { heldItem } from '@pixel/engine/character/items.ts';
+import type { Item } from '@pixel/engine/core/puppet.ts';
 import { BAG_ITEMS, type BagItem } from './crafts.ts';
 import { EXTRA_ICONS, type QuestIcon } from './quests.ts';
-import { item, rowsOf, thingOf, type Rows } from './rows.ts';
+import { item, ITEMS, rowsOf, thingOf, type Rows } from './rows.ts';
 import { driftThing } from './things.ts';
 
 /** The image of the items sheet that is each bag thing's picture, where its name is not the bag thing's. */
 const IMAGE: Partial<Record<BagItem, string>> = { fire: 'torch', fishSoup: 'fish-soup', crabStew: 'crab-stew', mushroomStew: 'mushroom-stew' };
 const imageOf = (k: BagItem) => IMAGE[k] ?? k;
 
-/** Each bag thing's picture in its slot (and hanging from the hand). */
+/** Each bag thing's picture in its slot. */
 export const BAG_PICTURES = Object.fromEntries(BAG_ITEMS.map((k) => [k, rowsOf(imageOf(k))])) as Record<BagItem, Rows>;
+const inHand = new Map<BagItem, Item>();
+/**
+ * A bag thing as the survivor holds it: its image `<name>-held` where the sheet has one, else its own picture. Where the fist closes
+ * and how it is held are the image's (`heldItem`). Made once, so the looks kept per held thing are found again.
+ */
+export function heldThing(k: BagItem): Item {
+  let made = inHand.get(k);
+  if (!made) inHand.set(k, (made = heldItem(ITEMS.images[`${imageOf(k)}-held`] ?? item(imageOf(k)))));
+  return made;
+}
 /** The quests' pictures in the corner that are no bag item's. */
 const EXTRA_PICTURES: Record<(typeof EXTRA_ICONS)[number], Rows> = { moon: { rows: ICONS.moon, colors: PAINT }, storm: { rows: ICONS.storm, colors: PAINT }, raft: rowsOf('raft-icon'), talk: rowsOf('talk-icon'), dog: rowsOf('dog-icon') };
 /** A quest's picture in the corner: a bag item's own, or one of the extras. */

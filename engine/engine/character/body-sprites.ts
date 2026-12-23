@@ -3,7 +3,7 @@
 // order and the bones' places per frame, body-rig.json), with no mesh: the workshop bakes the rig from it (body-bake.ts).
 import { cellOfName, names, picture, sheet, type Img } from '../core/images.ts';
 import { readContent, writeContent } from '../core/content.ts';
-import { BODY_WINDOW as B, BUILDS, drawCharacter, mixed, FACING_VIEWS, lying, mirroredPose, project, HEAD_FRAME, LIMB_CELLS, TORSO_FRAME, PART_COLORS, SLOTS, SPRITE_H, SPRITE_W, type DrawOptions, type Facing, type Item, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
+import { BODY_WINDOW as B, BUILDS, drawCharacter, mixed, FACING_VIEWS, lying, gripped, holdArm, mirroredPose, project, swungSteps, HEAD_FRAME, LIMB_CELLS, TORSO_FRAME, PART_COLORS, SLOTS, SPRITE_H, SPRITE_W, type DrawOptions, type Facing, type Item, type Look, type Pose, type Sprite, type Stamp } from '../core/puppet.ts';
 import { AUTHORED, STAND } from '../core/poses.ts';
 import { DEFAULT_FACE, facesFor, headFor, viewsFor, type NOSES } from './base.ts';
 import { BLACK, darker, hexOf, PALETTE, TRIPLE_KEYS, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
@@ -555,6 +555,9 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     ...(i.views && { views: Object.fromEntries(Object.entries(i.views).map(([k, v]) => [k, { head: v!.head }])) }) })) };
   // Arms drawn from sprites, the puppet's are left out: where they lay over the clothes, the torso sprite would show through.
   if (groups.has('arm')) options = { ...options, noArms: true };
+  // What is held goes with the arm that is seen: laid in the rig's hand below, never by the puppet.
+  const tool = groups.has('arm') ? look.items.find((i) => i.tool) : undefined;
+  if (tool) look = { ...look, items: look.items.filter((i) => i !== tool) };
   // On a torso sprite a top and trousers tint it (torsoCloth), so the puppet leaves them off; a skirt it still draws.
   // A skeleton's ribs would show the top only on its bones, so the puppet draws it whole.
   if (groups.has('torso') && !look.skeleton) look = { ...look, items: look.items.filter((i) => !i.torso || skirt(i)) };
@@ -592,6 +595,8 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   const sleeve = new Uint8Array(N);
   // Where an arm lies in front of the torso: a skirt does not cover it.
   const armOver = new Uint8Array(N);
+  // Where an arm on the camera's side shows, and where what is held shows in front of the head, and so of a hat.
+  let nearArm: Uint8Array = new Uint8Array(N), toolOver: Uint8Array = new Uint8Array(N);
   const put = (p: Piece, X: number, Y: number, hex: string, skin: number, wear: ((x: number, y: number) => Cell | null) | null, far = false) => {
     const px = readPixel(hex, skin), i = Y * SPRITE_W + X, under = px.colour && !px.cloth ? UNDERWEAR[px.colour] : undefined;
     if (p.id === 'torso' && !px.cloth && sleeve[i]) return;
@@ -601,7 +606,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     const out = hp && p.anchor === 'head' ? hp : pic;
     if (headDone && p.anchor !== 'head') ahead[i] = 1;
     if (out === pic) front[i] = torsoDone && p.side ? 1 : 0;
-    if (out === pic) armOver[i] = torsoDone && p.group === 'arm' ? 1 : 0;
+    if (out === pic) { armOver[i] = torsoDone && p.group === 'arm' ? 1 : 0; nearArm[i] = p.group === 'arm' && !far ? 1 : 0; toolOver[i] = 0; }
     out.tone[i] = far ? Math.max(1, px.tone - 1) : px.tone; out.part[i] = px.part;
     out.face![i] = cell ? hexOf({ ...cell, shade: cell.shade || px.tone === 1, light: !cell.shade && px.tone === 3 })
       : dye ? PALETTE[look.underwear!][dye] : far && px.ramp && rampDown(px.ramp).has(px.colour!) ? rampDown(px.ramp).get(px.colour!)! : far && px.colour ? farTone(px.colour, wornTones) : px.colour;
@@ -626,6 +631,17 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   // The torso sprite tinted by the top and trousers; its underwear, under trousers, in their colour at the hip.
   const torsoWear = groups.has('torso') ? torsoCloth(strips, view, frame, rig ? torsoTurn : 0) : null;
   const pants = groups.has('torso') ? [...strips].reverse().find((i) => i.slot === 'bottom' && i.leg?.[0])?.leg?.[0] ?? null : null;
+  // The hand that holds: the one nearer the viewer, but for a staff, which stays in the right hand wherever that is not hidden
+  // behind the body from the side. Where only that arm is raised in the clip (a wave), the other hand takes over (the baked
+  // clip is drawn the same in a mirrored view, so its arms are asked for as drawn).
+  const hold = tool?.hold ?? 'hang', other = (s: 'L' | 'R') => (s === 'L' ? 'R' : 'L');
+  const lifted = (s: 'L' | 'R') => !options.swing && (AUTHORED[clip]?.frames ?? []).some((q) => q[`hand${s}`][1] > q[`shoulder${s}`][1] + 2);
+  const nearest = mirror && hold === 'staff' && view !== 7 ? 'L' : 'R', holder = lifted(nearest) && !lifted(other(nearest)) ? other(nearest) : nearest;
+  // Held up, the arm leaves the clip for the hold's own pose; both arms busy (climbing), or dangling, it follows them.
+  const heldUp = !!tool && hold !== 'hang' && !options.swing && !held && !lifted(holder);
+  const armPose = holdArm(hold, holder, view === 7), shoulder3 = seenPose[`shoulder${holder}`];
+  const onScreen = (v: readonly number[]) => project(v as [number, number, number], view === 4 ? 'S' : view === 6 ? 'N' : view === 7 ? 'E' : (view as 0 | 3));
+  const seen = (v: readonly number[] = [0, 0, 0]) => onScreen(v.map((x, i) => shoulder3[i] + x));
   const limbOf = (kind: 'arm' | 'leg', side: 'L' | 'R') => {
     const key = kind + side, baked = frame.j?.[key as Limb];
     if (limbs.has(key)) return limbs.get(key)!;
@@ -638,12 +654,16 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
       const l = torsoTurn, [c, s] = [Math.cos(l), Math.sin(l)], x = rest[0][0] - idle.p[0], y = rest[0][1] - idle.p[1];
       cur[0] = [frame.p[0] + x * c - y * s, frame.p[1] + x * s + y * c];
     }
+    if (cur && heldUp && kind === 'arm' && side === holder) {
+      const from = seen();
+      [armPose.elbow, armPose.hand].forEach((v, i) => { const to = seen(v); cur[i + 1] = [cur[0][0] + to.x - from.x, cur[0][1] + to.y - from.y]; });
+    }
     const root = idle && stand && {
       exact: [0, 1].map((i) => frame.p[i] - idle.p[i]) as [number, number],
       whole: [0, 1].map((i) => Math.round(frame.p[i] - stand.p[i]) - Math.round(idle.p[i] - stand.p[i])) as [number, number],
     };
     // A skeleton's far limbs lie as painted, not shifted across their bones: its thin bones would part from their hands.
-    const shift = t.build !== SKELETON, end = cur ? endTurn(kind, side, key as Limb, baked) : undefined, restOf = (s: 'L' | 'R') => idle?.j?.[`${kind}${s}`];
+    const shift = t.build !== SKELETON, end = cur ? endTurn(kind, side, key as Limb, cur) : undefined, restOf = (s: 'L' | 'R') => idle?.j?.[`${kind}${s}`];
     const laidPx = {
       body: cur ? laidLimb((id) => dressedFind(rigPieceName(id, t.build, view)), kind, side, view, restOf, cur, {
         end, shift, ...(bones && { bones: (bones[key as Limb] = []) }), ...(root && { root }), over: clothHex,
@@ -666,6 +686,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
    */
   const endTurn = (kind: 'arm' | 'leg', side: 'L' | 'R', key: Limb, js: [number, number][]) => {
     if (held) return { follow: kind === 'leg' && held.planted ? 0 : 1, extra: 0 };
+    if (heldUp && kind === 'arm' && side === holder) return { follow: 1, extra: 0 };
     if (kind === 'leg') {
       const lift = seenPose[`foot${side}`][1] - Math.min(seenPose.footL[1], seenPose.footR[1]);
       return { follow: Math.min(1, Math.max(0, lift - 0.3)), extra: 0 };
@@ -674,6 +695,33 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     return { follow: 1, extra: before ? Math.min(Math.PI / 6, Math.max(-Math.PI / 6, -0.8 * wrapAngle(at(js) - at(before)))) : 0 };
   };
   const order = rig && have.some((g) => !g.anchor) ? rigOrder(frame.o) : layerOrder(frame.o);
+  // A forearm held up on the viewer's side is in front of everything, the head too.
+  const fore = order.findIndex((p) => p.id === `forearm${holder}`);
+  const inFront = view === 4 || fore > order.findIndex((p) => p.id === 'torso');
+  if (heldUp && fore >= 0 && inFront) order.push(...order.splice(fore, 1));
+  /** The middle of a hand as drawn. */
+  const handAt = (side: 'L' | 'R') => {
+    const px = limbOf('arm', side).body.get('hand');
+    return px?.length ? { x: Math.round(px.reduce((s, q) => s + q.x, 0) / px.length), y: Math.round(px.reduce((s, q) => s + q.y, 0) / px.length) } : null;
+  };
+  // What is held is laid right before the hand holding it, which closes over it; a staff seen from the side goes behind the head.
+  const toolAt = heldUp && hold === 'staff' && view === 7 ? 'head' : `forearm${holder}`;
+  let toolFx: Sprite['fx'] = null;
+  const layTool = () => {
+    const at = tool && handAt(holder);
+    if (!at) return;
+    const steps = options.swing ? swungSteps(hold, onScreen(seenPose[`elbow${holder}`]), onScreen(seenPose[`hand${holder}`]), 1) : 0;
+    const { cells, fx } = gripped(tool, view === 3 || view === 6, steps);
+    for (const { dx, dy, cell } of cells) {
+      const x = at.x + dx, y = at.y + dy, i = y * SPRITE_W + x;
+      if (x < 0 || y < 0 || x >= SPRITE_W || y >= SPRITE_H) continue;
+      pic.tone[i] = 2; pic.part[i] = BODY_PARTS.indexOf('hand'); pic.face![i] = hexOf(cell);
+      ahead[i] = toolOver[i] = headDone ? 1 : 0;
+      front[i] = armOver[i] = torsoDone ? 1 : 0;
+      nearArm[i] = sleeve[i] = 0;
+    }
+    if (fx) toolFx = { system: fx.system, x: at.x + fx.x, y: at.y + fx.y };
+  };
   // A skirt hangs over both legs and the trousers' waist, laid after the last of them.
   const underSkirt = Math.max(groups.has('leg') ? order.map((p) => p.group).lastIndexOf('leg') : -1, order.findIndex((p) => p.id === 'torso'));
   /**
@@ -712,6 +760,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     }
   };
   for (const [k, p] of order.entries()) {
+    if (p.id === toolAt) layTool();
     if (p.id === 'head') headDone = true;
     if (p.id === 'torso') torsoDone = true;
     const r = rig && p.side ? rigPieceOf(p.id) : undefined;
@@ -771,7 +820,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   }
   if (mirror) {
     const flip = (a: Uint8Array) => mirrored({ tone: a, part: a }).tone;
-    pic = mirrored(pic); ahead = flip(ahead); front = flip(front);
+    pic = mirrored(pic); ahead = flip(ahead); front = flip(front); nearArm = flip(nearArm); toolOver = flip(toolOver);
     if (top) top = mirrored(top);
   }
   const shown = new Uint8Array(N);
@@ -780,7 +829,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     const tone = TONE_NAMES[pic.tone[i]], part = BODY_PARTS[pic.part[i]] as string;
     // The body's own pixels give way where a sprite stands in for them, and to the nose in front of the face; what is worn stays,
     // but on the body under a limb in front of the torso (its sleeve is on the limb).
-    if (own && !(tone && front[i] && parts.pixels[i]) && !(own === bare.pixels[i] && (covered.has(parts.pixels[i] ?? '') || (tone && part === 'nose')))) continue;
+    if (own && !toolOver[i] && !(tone && front[i] && parts.pixels[i]) && !(own === bare.pixels[i] && (covered.has(parts.pixels[i] ?? '') || (tone && part === 'nose')))) continue;
     const kept = pic.face?.[i];
     if (tone) {
       const body = part === 'nose' ? noseColour(look.skin, tone) : PALETTE[part in RAMPS && part !== 'skin' ? RAMPS[part as keyof typeof RAMPS] : look.skin][tone];
@@ -792,6 +841,14 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   // The hair over all but a piece in front of the head where that piece shows.
   // A pixel painted see-through blends with what is under it, nothing where nothing is.
   if (top) for (let i = 0; i < top.tone.length; i++) if (top.tone[i] && !(ahead[i] && shown[i])) dressed.pixels[i] = over(dressed.pixels[i], top.face![i]!);
+  // The arms as drawn, for what is carried in both (actor.ts) and for the held tool's particle system.
+  if (groups.has('arm')) {
+    dressed.nearArm.set(nearArm);
+    const flipX = (x: number) => (mirror ? SPRITE_W - x : x), l = handAt('L'), r = handAt('R');
+    if (l && r) dressed.hands = { x: flipX((l.x + r.x) / 2), y: (l.y + r.y) / 2 };
+    const g = toolFx as Sprite['fx'];
+    if (g) dressed.fx = { ...g, x: flipX(g.x) };
+  }
   return dressed;
 }
 

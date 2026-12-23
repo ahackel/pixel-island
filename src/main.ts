@@ -12,7 +12,7 @@ import { characterEditor } from '@pixel/engine/character/editor.ts';
 import { characters } from './characters.ts';
 import type { Mood } from '@pixel/engine/character/base.ts';
 import { PALETTE } from '@pixel/engine/core/palette.ts';
-import type { Look } from '@pixel/engine/core/puppet.ts';
+import type { Item, Look } from '@pixel/engine/core/puppet.ts';
 import { FRAMES } from '@pixel/engine/flora/flora.ts';
 import { Actor } from '@pixel/engine/world/actor.ts';
 import { markerOf, settingsOf, type PlacedPerson } from '@pixel/engine/world/scene.ts';
@@ -55,13 +55,13 @@ import { item } from './rows.ts';
 import { cheatDrawer, statsOverlay } from '@pixel/shared/cheats.ts';
 import { frameDone, part } from '@pixel/shared/stats.ts';
 import { BAG_SLOTS, bagWords, FOOD, BUILD_KINDS, HUT_AT, placeHut, recipeFor, takeFrom, type BagItem, type BuildKind } from './crafts.ts';
-import { AXE, blanketThing, heldOf, HAMMER_HELD, hatThing, hutBuilding, mouthThing, PIECE_KINDS, raftThing, spotThing } from './things.ts';
+import { blanketThing, hatThing, hutBuilding, mouthThing, PIECE_KINDS, raftThing, spotThing } from './things.ts';
 import { dropCoconuts, headSide, lay, layStones, morningGifts, topUpStones, washedUp, washUp, washWood, type Around, type Shore } from './shore.ts';
 import { BLANKET, burning, burnPalm, canSail, fireNear, isTall, onBlanket, sheltered, sleepRefused, stormWakes } from './camp.ts';
 import { passable as canPass } from './places.ts';
 import { bagView } from './bag-ui.ts';
 import { menuView, wordButton } from './menu.ts';
-import { BAG_PICTURES, LYING, PICK_NEAR, questPicture } from './pictures.ts';
+import { BAG_PICTURES, heldThing, LYING, PICK_NEAR, questPicture } from './pictures.ts';
 import { flight, landed, landing, type Thrown } from './throw.ts';
 import { talkView } from './talk.ts';
 import { optionsOf, withoutQuest } from './options.ts';
@@ -71,7 +71,7 @@ import type { Play } from './play.ts';
 import { BACK, keepMoment, momentText, readMoment, takeMoment } from './moment.ts';
 import { setReturn } from '@pixel/shared/return.ts';
 import { asSeen, nightfall, tintAt, weatherLight } from './sky.ts';
-import { breakOf, Burst, campfireThings, STICK, Strike, stumpThings, TORCH_HELD } from './fire.ts';
+import { breakOf, Burst, campfireThings, Strike, stumpThings } from './fire.ts';
 
 /** The debug options in the address (options.ts); a tryout ends when a new game is started from the menu. */
 // Which island's story is played: the one the address names (`?island=`, or its path, /rocky-island), else the one played last; a scene tried out has the tutorial's.
@@ -265,19 +265,11 @@ function feel(): void {
   mood = next;
   dress();
 }
-/** The spear, as the default survivor holds it. */
-const SPEAR = lookOf(defaultState()).items.find((it) => it.slot === 'tool')!;
-/** The tool item in the survivor's hand, if any. */
-let held: typeof STICK | null = null;
-/** Other bag things in hand, hanging from it in their bag picture; made when first held. */
-const HELD = new Map<BagItem, typeof STICK>();
-/** The survivor's look: their face, and in hand whatever they took out of the bag (the stick, torch, spear and axe their own way). */
+/** The thing in the survivor's hand as it is held, if any. */
+let held: Item | null = null;
+/** The survivor's look: their face, and in hand whatever they took out of the bag (`heldThing`). */
 function dress(): void {
-  held = hand === 'wood' ? STICK : hand === 'fire' ? TORCH_HELD : hand === 'spear' ? SPEAR : hand === 'axe' ? AXE : hand === 'hammer' ? HAMMER_HELD : null;
-  if (!held && hand) {
-    if (!HELD.has(hand)) HELD.set(hand, heldOf(hand, BAG_PICTURES[hand]));
-    held = HELD.get(hand)!;
-  }
+  held = hand && heldThing(hand);
   const m = mood ?? 'happy';
   // Kept per face and held thing, so a look the actor has drawn already is taken again.
   let byMood = looks.get(held);
@@ -290,7 +282,7 @@ function dress(): void {
   }
   actor.setLook(look);
 }
-const looks = new Map<typeof STICK | null, Map<Mood, Look>>();
+const looks = new Map<Item | null, Map<Mood, Look>>();
 feel();
 /** A minute with nothing to do and the survivor sits down; any tap gets them up. */
 actor.sitAfter = 60_000;

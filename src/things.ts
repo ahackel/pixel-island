@@ -1,8 +1,7 @@
 // The week's new things as the game uses them (their pictures are the items sheet's, src/content/images/items.png):
-// driftwood, held tools, the blanket, the survivor's hat on the sand, the raft at each stage of building, the cave
+// driftwood, the blanket, the survivor's hat on the sand, the raft at each stage of building, the cave
 // mouth; and the hut, laid from the engine's building pieces.
-import { PALETTE, PALETTE_KEYS } from '@pixel/engine/core/palette.ts';
-import { rgb } from '@pixel/engine/world/ocean.ts';
+import { PALETTE } from '@pixel/engine/core/palette.ts';
 import { lookOf, type State } from '@pixel/engine/character/character.ts';
 import { withHatSprite } from '@pixel/engine/character/body-sprites.ts';
 import { STAND } from '@pixel/engine/core/poses.ts';
@@ -11,13 +10,12 @@ import type { Picture } from '@pixel/engine/world/island.ts';
 import { rasterOf, type Thing, type World } from '@pixel/engine/world/world.ts';
 import { standingHeight } from '@pixel/engine/world/terrain.ts';
 import { TURNS } from '@pixel/engine/flora/flora.ts';
-import { tool } from './fire.ts';
 import { HUT_AT, HUT_PLAN } from './crafts.ts';
 import { cellKey, edgeKey, emptyBuilding, type Building, type PieceKind } from '@pixel/engine/world/building/building.ts';
 import { plankWall } from '@pixel/engine/world/building/pieces/plank-wall.ts';
 import { wallKind } from '@pixel/engine/world/building/walls.ts';
 import { thatchRoof } from '@pixel/engine/world/building/pieces/thatch-roof.ts';
-import { item, itemPicture, spriteRowsOf, thingOf, type Rows } from './rows.ts';
+import { item, itemPicture, thingOf } from './rows.ts';
 
 /** Marks on the ground, which throw no shadow. */
 const FLAT = ['dig-mark', 'dig-hole', 'kitchen-0'];
@@ -36,40 +34,6 @@ export function driftThing(spot: Thing['spot']): Thing {
   if (!r) return driftInBag(spot);
   return { spot, picture: r, w: r.w, h: r.h, foot: r.foot };
 }
-/** The palette colour, and whether its shade, nearest a colour: held things are painted in the palette. */
-function nearest(hex: string): [string, boolean] {
-  const [r, g, b] = rgb(hex);
-  let best: [string, boolean] = ['wood', false], d = Infinity;
-  for (const key of PALETTE_KEYS) for (const shade of [false, true]) {
-    const [r2, g2, b2] = rgb(PALETTE[key][shade ? 'shade' : 'base']);
-    const e = (r - r2) ** 2 + (g - g2) ** 2 + (b - b2) ** 2;
-    if (e < d) [best, d] = [[key, shade], e];
-  }
-  return best;
-}
-/** A bag thing held in one hand, hanging from it: its bag picture repainted in palette colours. */
-export function heldOf(name: string, r: Rows): ReturnType<typeof tool> {
-  const letters = Object.keys(r.colors);
-  const legend: Record<string, string> = {};
-  const map: Record<string, string> = {};
-  letters.forEach((ch, n) => {
-    const [key, shade] = nearest(r.colors[ch]);
-    const letter = String.fromCharCode(65 + n);
-    legend[letter] = key;
-    map[ch] = shade ? letter.toLowerCase() : letter;
-  });
-  const rows = r.rows.map((row) => [...row].map((ch) => map[ch] ?? '.').join(''));
-  // The fist is round row 35: the thing hangs just below it, so it is seen.
-  return tool(name, rows, legend, { bottom: 37 + rows.length, hold: 'carry', fx: r.fx });
-}
-
-const held = (name: string, image: string) => { const r = spriteRowsOf(image); return tool(name, r.rows, r.legend, { hold: item(image).data.hold === 'carry' ? 'carry' : 'pole' }); };
-/** The hammer held upright in one hand, like the axe: its iron head on top of the handle. */
-export const HAMMER_HELD = held('Hammer', 'hammer-held');
-/** The axe held upright in one hand, its stone head on top. */
-export const AXE = held('Axe', 'axe-held');
-
-
 /**
  * The blanket the survivor sleeps on, lying flat: red, cream and blue stripes across, an edge of shade in front.
  * Long across the screen, as the survivor lies.

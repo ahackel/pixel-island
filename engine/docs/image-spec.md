@@ -80,7 +80,7 @@ format's additions under `meta`.
     "names": { "1": "wood", "2": "wood-", "3": "wood+", "7": "coconut" },
     // per image: the data the game needs besides pixels (kept as is by the editor, shown as fields where it knows them)
     "images": {
-      "torch": { "fps": 8, "data": { "hold": "pole" } },
+      "torch": { "fps": 8, "data": { "hold": "raised" } },
       "coconut": { "fps": 0, "data": { "pick": [5, 2] } }
     }
   }
@@ -94,10 +94,13 @@ Rules:
 - An image's name is unique in its sheet: lower case letters, digits and `-`. Frame keys are `"<name> <n>"`.
 - `duration` (ms per frame) is written for other tools and comes from `images.<name>.fps` (0 or a single frame: 100).
 - Points are 1×1 slices named `<image>/<point>`, with one key at frame 0 (they hold for every frame). Known points:
-  `foot` (where it stands on the ground: the pivot), `fx` (where a particle system is attached). The editor can add others
+  `foot` (where it stands on the ground: the pivot), `fx` (where a particle system is attached), `grip` (where the fist closes on a thing held in the hand; without it
+  the thing hangs from the middle of its top). The editor can add others
   by name. An image with no `foot` stands at its bottom middle (a body sprite: its middle). The image editor saves images cropped to their pixels (but for the icons, textures and faces sheets), keeping `foot` (and `data.x`/`data.y`) where they were, so a pivot may lie outside its image; code that needs a fixed size lays the image back by its pivot (`framed`).
 - `meta.names` is the only place names live. Pixels only store indices.
-- What the game must not lose but the format doesn't define goes in `images.<name>.data`. One key the engine reads:
+- What the game must not lose but the format doesn't define goes in `images.<name>.data`. The keys the engine reads: `hold`,
+  how a thing is held in the hand (`hang`, the default: the arm hangs; `raised`: up before the body; `staff`: a long one, the arm
+  out to the side; `heldItem` in `character/items.ts`), and
   `glow: true`, the image gives its own light (a flame): it keeps its colours at night and in any weather and casts no
   shadow. Glow is per image, never per colour; a thing that only partly glows is two images laid over each other (the
   campfire's logs and its `campfire-flame`).

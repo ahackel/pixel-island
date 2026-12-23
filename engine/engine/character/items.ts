@@ -1,9 +1,10 @@
 import { checkShell, compileShell } from './shell.ts';
+import { picture, type Img } from '../core/images.ts';
 import { PALETTE, type Cell, type PaletteKey } from '../core/palette.ts';
 import { hashOf } from '../../shared/random.ts';
 import {
   HEAD_FRAME, HEAD_STAMP, LIMB_CELLS, PAINT_H, PAINT_W, TOOL_FRAME, TOOL_STAMP, TORSO_FRAME,
-  SLOTS, type Item, type Layout, type Slot, type Stamp, type StampPair,
+  SLOTS, HOLDS, type Hold, type Item, type Layout, type Slot, type Stamp, type StampPair,
 } from '../core/puppet.ts';
 
 /**
@@ -27,13 +28,35 @@ const REFERENCE: Record<'front' | 'back', Layout> = {
 };
 
 /** Tall tools stand on the ground beside the body; short ones are carried in the hand. */
-function holdOf(pair: StampPair): 'pole' | 'carry' {
+function holdOf(pair: StampPair): Hold {
   const rows = pair.front.map((row) => row.some(Boolean));
-  return rows.lastIndexOf(true) - rows.indexOf(true) >= 26 ? 'pole' : 'carry';
+  return rows.lastIndexOf(true) - rows.indexOf(true) >= 26 ? 'staff' : 'hang';
 }
 
 /** How a tool is held: as the item says (a short torch or wand held up in one hand), or by its height. */
-const holdFor = (said: unknown, pair: StampPair): 'pole' | 'carry' => (said === 'pole' || said === 'carry' ? said : holdOf(pair));
+const holdFor = (said: unknown, pair: StampPair): Hold => (isHold(said) ? said : holdOf(pair));
+const isHold = (v: unknown): v is Hold => HOLDS.includes(v as Hold);
+
+/**
+ * An image as a tool held in the hand, in its own colours. Its `grip` point is where the fist closes (by default just over the
+ * middle of its top, so it hangs from the hand), its data `hold` how it is held (`HOLDS`, by default `hang`), its `fx` point and
+ * data the particle system it carries.
+ */
+export function heldItem(img: Img): Item {
+  const p = picture(img, 0), top = (y: number) => Array.from({ length: img.w }, (_, x) => x).filter((x) => p.get(x, y));
+  const row = Array.from({ length: img.h }, (_, y) => y).find((y) => top(y).length) ?? 0, across = top(row);
+  const grip = img.points.grip ?? { x: across[across.length >> 1] ?? 0, y: row - 1 };
+  const stamp = blank(TOOL_FRAME.w, TOOL_FRAME.h), dx = TOOL_FRAME.ax - grip.x, dy = TOOL_FRAME.ay - grip.y;
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
+    const hex = p.get(x, y);
+    if (hex && stamp[y + dy] && x + dx >= 0 && x + dx < TOOL_FRAME.w) stamp[y + dy][x + dx] = { key: 'wood', shade: false, hex };
+  }
+  const at = img.points.fx && { x: img.points.fx.x + dx, y: img.points.fx.y + dy };
+  return {
+    name: img.name, slot: 'tool', tool: { front: stamp, back: stamp }, hold: isHold(img.data.hold) ? img.data.hold : 'hang', gripDx: { front: 0, back: 0 },
+    ...(at && typeof img.data.fx === 'string' && { fx: { system: img.data.fx, front: at, back: at } }),
+  };
+}
 
 /** Finds the shaft: the middle painted column in the rows around the grip. */
 function gripOf(pair: StampPair): { front: number; back: number } {
