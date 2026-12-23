@@ -34,7 +34,9 @@ body {
   right: 12px;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  /* A second column to the left of the first where the view is too low for one: clear of the tools at its bottom. */
+  flex-wrap: wrap-reverse;
+  max-height: calc(100% - 36px - var(--dock, 0px));
   gap: 8px;
 }
 .actions {

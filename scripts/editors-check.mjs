@@ -24,7 +24,7 @@ await server.listen();
 const base = server.resolvedUrls.local[0];
 const browser = await chromium.launch();
 
-const VIEWS = [{ lang: 'en', width: 1440 }, { lang: 'de', width: 1440 }, { lang: 'en', width: 1100 }, { lang: 'de', width: 1100 }];
+const VIEWS = [{ lang: 'en', width: 1440 }, { lang: 'de', width: 1440 }, { lang: 'en', width: 1100 }, { lang: 'de', width: 1100 }, { lang: 'en', width: 1280, height: 800 }];
 /** At once: more pages than this only wait for each other. */
 const AT_ONCE = 4;
 /** Known and harmless: the browser's note that a resize is drawn a frame later. */
@@ -46,12 +46,17 @@ const cutOff = () => {
     // Labels lying in a scene are cut by its edge like everything in it.
     if (over > 3 && !e.closest('.desk-label')) out.add(`${e.title || e.ariaLabel || e.className} (${Math.round(over)}px)`);
   }
+  // The buttons floating over a view cover neither each other nor the tools.
+  const floating = [...document.querySelectorAll('.uview > *, .uturn, .zoom > *, .toolwrap')].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => [e, e.getBoundingClientRect()]);
+  floating.forEach(([a, p], n) => floating.slice(n + 1).forEach(([b, q]) => {
+    if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3) out.add(`${a.title || a.ariaLabel || a.className} under ${b.title || b.ariaLabel || b.className}`);
+  }));
   return [...out];
 };
 
-async function check(tool, { lang, width }) {
+async function check(tool, { lang, width, height = 900 }) {
   const problems = [];
-  const context = await browser.newContext({ viewport: { width, height: 900 }, locale: lang });
+  const context = await browser.newContext({ viewport: { width, height }, locale: lang });
   const page = await context.newPage();
   page.on('pageerror', (e) => HARMLESS.test(e.message) || problems.push(`error: ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && !HARMLESS.test(m.text()) && problems.push(`console: ${m.text()}`));
@@ -114,6 +119,44 @@ async function checkSaving() {
   return problems;
 }
 
+/** F2 in the game opens the scene editor where the survivor stands, and F2 there goes on with the game where it was left. */
+async function checkThereAndBack() {
+  const problems = [];
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en' });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => HARMLESS.test(e.message) || problems.push(`error: ${e.message}`));
+  await page.route('**/__save/**', (route) => {
+    problems.push(`saves without a change: ${new URL(route.request().url()).pathname}`);
+    return route.fulfill({ status: 503, body: 'not in this check' });
+  });
+  const ready = () => page.waitForFunction(() => window.__test, null, { timeout: 30000 });
+  const state = () => page.evaluate(() => window.__test.state());
+  try {
+    await page.goto(`${base}?cave&seed=1`);
+    await ready();
+    await page.waitForTimeout(600);
+    const left = await state();
+    await page.keyboard.press('F2');
+    await page.waitForSelector('.uheader .pbtn', { timeout: 20000 });
+    const name = await page.locator('.uheader .name input').inputValue();
+    if (name !== 'Dog cave') problems.push(`F2 in the cave opens "${name}"`);
+    if (new URL(page.url()).search) problems.push('the scene asked for stays in the address');
+    await page.waitForTimeout(500);
+    await page.keyboard.press('F2');
+    await ready();
+    const now = await state();
+    for (const key of ['seed', 'day', 'scene', 'hand', 'bag', 'at', 'quest', 'present', 'paused', 'lying', 'flags']) {
+      if (JSON.stringify(now[key]) !== JSON.stringify(left[key])) problems.push(`back in the game, ${key} is ${JSON.stringify(now[key])}, was ${JSON.stringify(left[key])}`);
+    }
+    if (now.time < left.time || now.time > left.time + 10) problems.push(`back in the game, the time is ${now.time}, was ${left.time}`);
+    if (new URL(page.url()).hash) problems.push('the way back stays in the address');
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await context.close();
+  return problems;
+}
+
 const only = process.env.ONLY?.split(',');
 const jobs = TOOLS.filter((t) => t.id !== 'home' && (!only || only.includes(t.id))).flatMap((t) => VIEWS.map((view) => ({ tool: t.id, view })));
 if (!jobs.length) { console.error(`ONLY names no editor: ${process.env.ONLY}`); process.exit(2); }
@@ -130,6 +173,10 @@ await Promise.all(Array.from({ length: AT_ONCE }, async () => {
 if (!only || only.includes('particles')) {
   const problems = await checkSaving();
   if (problems.length) { failed++; console.error(`particles, saving\n${problems.map((p) => `  ${p}`).join('\n')}`); }
+}
+if (!only || only.includes('scene')) {
+  const problems = await checkThereAndBack();
+  if (problems.length) { failed++; console.error(`scene, from the game and back\n${problems.map((p) => `  ${p}`).join('\n')}`); }
 }
 await browser.close();
 await server.close();

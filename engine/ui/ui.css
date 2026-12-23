@@ -134,7 +134,9 @@ canvas { image-rendering: pixelated; }
 .uturn--left { left: 10px; }
 .uturn--right { right: 10px; }
 /* The options of a preview, a column at its top right. */
-.uview { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.uview { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; flex-flow: column wrap-reverse; gap: 8px; max-height: calc(100% - 24px); }
+/* Above the arrow that turns the preview; what does not fit goes into a second column to the left. */
+.uturn ~ .uview { max-height: calc(100% - 84px); }
 .uframe { position: relative; display: block; }
 .uframe__tag { position: absolute; left: 8px; top: 8px; }
 .uframe__tools { position: absolute; right: 8px; top: 8px; }

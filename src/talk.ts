@@ -9,6 +9,7 @@ import { speechBubble } from '@pixel/shared/pixel-ui.ts';
 import type { Dialogue, Reply } from './dialogue.ts';
 import type { Effect } from './effects.ts';
 import { t } from './i18n.ts';
+import type { Pending } from './moment.ts';
 
 /** How long a thought takes to read: a moment, and more for each letter. */
 const readMs = (words: string) => Math.min(12_000, Math.max(3000, 1500 + 70 * words.length));
@@ -28,8 +29,10 @@ export interface Talk {
   thinking(): boolean;
   /** A story thought, by its text id, after any still waiting. */
   tell(key: string): void;
-  /** Talk with `other`, after any story thought still waiting; `act` does what its nodes do. */
-  talk(d: Dialogue, other: Actor, act: (effects: readonly Effect[]) => void): void;
+  /** Talk with `other`, the dialogue called `id`, after any story thought still waiting; `act` does what its nodes do. `from`: another node than its first. */
+  talk(id: string, d: Dialogue, other: Actor, act: (effects: readonly Effect[]) => void, from?: string): void;
+  /** What is told now and what waits, to tell again in a game gone back to. */
+  pending(): Pending[];
   /** Goes on in the box, picking reply `n` where there are replies. */
   goOn(n?: number): void;
   /** What the box says, by its text id, and how many replies it offers; null when it is away. */
@@ -77,7 +80,7 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
 
   const dialog = Object.assign(document.createElement('div'), { className: 'dialog', hidden: true });
   /** One thing told: who says it, what may be replied, and what comes of it: more of the same talk, or null. */
-  interface Told { key: string; by: Actor; replies?: Reply[]; next?: (go?: string) => Told | null }
+  interface Told { key: string; by: Actor; replies?: Reply[]; next?: (go?: string) => Told | null; again?: Pending }
   const waiting: Told[] = [];
   let now: Told | null = null;
   let toldShown = 0;
@@ -87,11 +90,11 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
     if (!now) show(waiting.shift()!);
   };
   const tell = (key: string): void => add({ key, by: who });
-  function talk(d: Dialogue, other: Actor, act: (effects: readonly Effect[]) => void): void {
-    const at = (id: string): Told => {
-      const n = d.nodes[id];
+  function talk(id: string, d: Dialogue, other: Actor, act: (effects: readonly Effect[]) => void, from = d.start): void {
+    const at = (node: string): Told => {
+      const n = d.nodes[node];
       return {
-        key: n.say, by: n.me ? who : other, replies: n.replies,
+        key: n.say, by: n.me ? who : other, replies: n.replies, again: { talk: id, node },
         next: (go) => {
           if (n.do) act(n.do);
           const to = go ?? n.go;
@@ -99,7 +102,7 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
         },
       };
     };
-    add(at(d.start));
+    add(at(from));
   }
   function show(x: Told | null): void {
     now = x;
@@ -157,5 +160,5 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
     if (transform !== placed) bubble.style.transform = placed = transform;
   }
 
-  return { bubble, dialog, think, unthink, thinking: () => !bubble.hidden, tell, talk, goOn, told: () => (now ? { key: now.key, replies: now.replies?.length ?? 0 } : null), telling, forget, follow };
+  return { bubble, dialog, think, unthink, thinking: () => !bubble.hidden, tell, talk, goOn, pending: () => [...(now ? [now] : []), ...waiting].map((x) => x.again ?? { key: x.key }), told: () => (now ? { key: now.key, replies: now.replies?.length ?? 0 } : null), telling, forget, follow };
 }

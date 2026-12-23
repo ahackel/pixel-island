@@ -16,7 +16,7 @@ import { dock, dockBox, gizmo, showGizmo, toolbar } from './dock.ts';
 import { setAway, setHover } from './aim.ts';
 import { fpsLine, frame } from './draw.ts';
 import { sceneList, side } from './scene-list.ts';
-import { fileText, page, redraw, saver, sceneChanged, sceneNow, syncUndo, undoButtons, world } from './store.ts';
+import { askedAt, fileText, page, redraw, saver, sceneChanged, sceneNow, syncUndo, undoButtons, world } from './store.ts';
 import { prefs, type Prefs, savePrefs } from './prefs.ts';
 import { canvas, centerOn, fitCanvas, setZoom, stepZoom, viewport } from './view.ts';
 import { actor, characterLook, drop, emote, held, herd, readRoster, startPlay, stopPlay } from './play.ts';
@@ -166,8 +166,10 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 new ResizeObserver(fitCanvas).observe(viewport);
+// The view's buttons keep clear of the tools, however many rows those take.
+new ResizeObserver(() => viewport.style.setProperty('--dock', `${dockBox.offsetHeight}px`)).observe(dockBox);
 setZoom(Math.max(2, Math.min(5, Math.floor(window.innerWidth / 360))));
-centerOn(world.toView(sceneNow().spawn));
+centerOn(world.toView(askedAt ?? sceneNow().spawn));
 if (prefs.mode === 'play') {
   startPlay();
   render();
