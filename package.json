@@ -15,6 +15,7 @@
     "schemas": "node scripts/schemas.ts",
     "playthrough": "node scripts/playthrough.mjs",
     "playthrough:rocky": "node scripts/playthrough-rocky.mjs",
+    "playthrough:all": "node scripts/playthrough-all.mjs",
     "playthrough:hunt": "node scripts/playthrough-hunt.mjs"
   },
   "devDependencies": {

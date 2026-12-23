@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BUNDLES, SCENE_OF } from './islands.ts';
@@ -45,5 +46,17 @@ test('the last island played and those finished are remembered, and nonsense in 
   } finally {
     if (before) Object.defineProperty(globalThis, 'localStorage', before);
     else delete (globalThis as any).localStorage;
+  }
+});
+
+test('every island has a playthrough, which the checks on GitHub run', () => {
+  const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  const scripts = JSON.parse(read('package.json')).scripts as Record<string, string>;
+  const matrix = read('.github/workflows/check.yml').match(/island: \[(.*)\]/)?.[1] ?? '';
+  for (const { id } of ISLANDS) {
+    const [name, file] = id === 'tutorial' ? ['playthrough', 'scripts/playthrough.mjs'] : [`playthrough:${id}`, `scripts/playthrough-${id}.mjs`];
+    assert.equal(scripts[name], `node ${file}`, `package.json has no script "${name}" for ${id}`);
+    assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${file} is missing`);
+    assert.ok(matrix.includes(`'${name}'`), `check.yml does not run ${name}`);
   }
 });

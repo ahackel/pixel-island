@@ -58,15 +58,17 @@ const t0 = Date.now();
 export const log = (msg) => console.log(`[${String(Math.round((Date.now() - t0) / 1000)).padStart(3)}s] ${msg}`);
 
 export async function fail(msg) {
+  // One for each island, as they may be played at once.
+  const picture = `${script.replace(':', '-')}-failure.png`;
   let state = '(no state)';
   try {
     const { beach, ...rest } = await S();
     state = JSON.stringify(rest);
     await T('draw', true);
     await wait(200);
-    await page.screenshot({ path: path.join(root, 'playthrough-failure.png') });
+    await page.screenshot({ path: path.join(root, picture) });
   } catch { /* the page is gone */ }
-  console.error(`\nFAILED (seed ${SEED}): ${msg}\n${state}\n${errors.length ? `\nBrowser errors:\n${errors.join('\n')}` : ''}\n(screenshot: playthrough-failure.png; play it again with SEED=${SEED} npm run ${script})`);
+  console.error(`\nFAILED (seed ${SEED}): ${msg}\n${state}\n${errors.length ? `\nBrowser errors:\n${errors.join('\n')}` : ''}\n(screenshot: ${picture}; play it again with SEED=${SEED} npm run ${script})`);
   await Promise.race([Promise.allSettled([browser.close(), server.close()]), realWait(5000)]);
   process.exit(1);
 }
