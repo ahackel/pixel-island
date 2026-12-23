@@ -1,6 +1,7 @@
 // The player's characters: kept on this device as a game starts, beside the project's own (characters.json), and picked again
-// in the shop (engine/character/shop.ts).
-import { cleanRoster, loadRoster, newId, type Saved, type State } from '@pixel/engine/character/character.ts';
+// in the gallery (engine/character/gallery.ts). `play` notes who is played, to have them picked the next time.
+import { cleanRoster, loadRoster, newId } from '@pixel/engine/character/character.ts';
+import type { People } from '@pixel/engine/character/gallery.ts';
 import { t } from './i18n.ts';
 
 const KEY = 'pixel-island-characters';
@@ -21,36 +22,29 @@ function write(key: string, value: unknown): void {
   }
 }
 
-export interface Characters {
-  /** The player's own, then the project's. */
-  all(): Saved[];
-  /** The id of the one played last or picked since; null for someone new. */
-  picked(): string | null;
-  pick(id: string | null): void;
-  /** Keeps the one about to be played: as the one picked, else as a new one. */
-  keep(s: State): void;
-}
-export function characters(): Characters {
+export function characters(): People & { play(id: string): void } {
   const mine = cleanRoster(read(KEY));
   const all = () => [...mine, ...loadRoster()];
-  const last = read(PICKED);
-  let picked = all().find((c) => c.id === last)?.id ?? null;
+  const store = () => write(KEY, mine);
   return {
     all,
-    picked: () => picked,
-    pick: (id) => { picked = id; },
-    keep(s) {
-      const was = all().find((c) => c.id === picked), own = mine.find((c) => c.id === picked);
+    picked: () => { const last = read(PICKED); return all().find((c) => c.id === last)?.id ?? null; },
+    own: (id) => mine.some((c) => c.id === id),
+    keep(id, s) {
+      const was = all().find((c) => c.id === id), own = mine.find((c) => c.id === id);
       if (own) own.state = s;
       // One of the project's is copied here only once it is changed.
-      else if (!was || JSON.stringify(was.state) !== JSON.stringify(s)) {
-        // shortcut: everyone has the same name, which only a tooltip shows; ask for one again once there are player profiles.
-        const c = { id: newId(), name: was?.name ?? t('who.default'), state: s };
-        mine.push(c);
-        picked = c.id;
-      }
-      write(KEY, mine);
-      write(PICKED, picked);
+      else if (was && JSON.stringify(was.state) === JSON.stringify(s)) return was.id;
+      // shortcut: everyone has the same name, which only a tooltip shows; ask for one again once there are player profiles.
+      else mine.push({ id: (id = newId()), name: was?.name ?? t('who.default'), state: s });
+      store();
+      return id!;
     },
+    remove(id) {
+      const at = mine.findIndex((c) => c.id === id), [gone] = mine.splice(at, 1);
+      store();
+      return () => { mine.splice(at, 0, gone); store(); };
+    },
+    play: (id) => write(PICKED, id),
   };
 }

@@ -29,17 +29,18 @@ export interface Preview {
 /**
  * The character neat (not yet worn by the island) and idling as on the island: blinking, now and then a smile; or what
  * `playing` says. `draw` is called with each new picture and its shadow on flat ground; it stops once `on` is off the page.
+ * `late`: how many milliseconds behind the clock they are, so several do not blink together.
  */
-export function livePreview(on: HTMLElement, cur: () => State, draw: (cast: Cast) => void, playing?: () => Playing): Preview {
+export function livePreview(on: HTMLElement, cur: () => State, draw: (cast: Cast) => void, playing?: () => Playing, late = 0): Preview {
   // Three-quarters from the front, looking right.
   let facing: Facing = 0;
   let fidget: { face: string; until: number } | null = null;
-  let nextFidget = performance.now() + 2500;
+  let nextFidget = performance.now() + late + 2500;
   let shown = '';
   /** Drawn pictures by what they show; emptied when the character changes. */
   const casts = new Map<string, Cast>();
   const now = () => {
-    const time = performance.now(), p = playing?.();
+    const time = performance.now() + late, p = playing?.();
     const clip = AUTHORED[p?.clip ?? 'idle'] ?? AUTHORED.idle;
     const frame = Math.floor((time / 1000) * clip.rate) % clip.frames.length;
     if (!p) {

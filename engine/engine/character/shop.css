@@ -23,6 +23,7 @@
 .shop .shop__tiles .pbtn { flex: none; }
 .shop .shop__break { flex-basis: 100%; height: 0; }
 .shop .shop__colors { flex: none; display: flex; flex-wrap: wrap; gap: 8px 6px; }
+.shop .shop__back { position: absolute; left: max(var(--gap), env(safe-area-inset-left)); top: max(var(--gap), env(safe-area-inset-top)); }
 .shop .shop__end { z-index: 1; position: absolute; right: max(var(--gap), env(safe-area-inset-right)); bottom: max(var(--gap), env(safe-area-inset-bottom)); display: flex; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { .shop .shop__figure > canvas.shop__hop { animation: none; } /* Under their feet, clear of the grip. */
 .shop .shop__figure .uturn { bottom: -48px; }

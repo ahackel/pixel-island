@@ -381,10 +381,11 @@ Written before the prototype, which covers most of it in a simple form. Based on
 
 ## Survivor
 
-- Players dress their own survivor before each game in **the shop**: a stall on the beach, the survivor on its sand at the left, pictures instead of words. Tapping a part of them shows that part's rack: every choice as the survivor wearing it, and the colours under it. Sleeves and legs have a grip that takes the next length.
+- A new game starts in **the gallery**: everyone stands on one long beach, scrolled sideways, the player's own characters first, then, past a sign with a plus, new castaways without end. A tap picks one, to play, to change in the shop, or, of one's own, to let go (which can be taken back). A new castaway is kept once changed or played.
+- Players dress their survivor in **the shop**: a stall on the beach, the survivor on its sand at the left, pictures instead of words. Tapping a part of them shows that part's rack: every choice as the survivor wearing it, and the colours under it. Sleeves and legs have a grip that takes the next length.
 - Clothes always look good together without anyone making presets: eight shop colours (white, cream, navy, grey, red, green, turquoise, yellow), racks and the dice put at most one bright piece in an outfit, and the trim follows from the colour. Players may break the rule by tapping a colour.
 - Laid out for iPad and desktop; no phone layout for now. Characters have no names until there are player profiles.
-- Next: a gallery of the characters made so far (own ones first, then new castaways, scrolled sideways) in place of "Create character"; a portrait on the island that opens the shop at any time; pulling a hem, dragging clothes on and hooks to keep some at hand; stars in the wardrobe tool for what the shop offers.
+- Next: a portrait on the island that opens the shop at any time; pulling a hem, dragging clothes on and hooks to keep some at hand; stars in the wardrobe tool for what the shop offers.
 - Later: player profiles, each with a character made at the start, and from then on only clothes to change.
 - Clothes can wear out over the days through the engine's `wear.ts`.
 
