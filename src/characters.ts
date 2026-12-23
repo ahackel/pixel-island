@@ -1,6 +1,7 @@
 // The player's characters: kept on this device as a game starts, beside the project's own (characters.json), and picked again
-// in the gallery (engine/character/gallery.ts). `play` notes who is played, to have them picked the next time.
-import { cleanRoster, loadRoster, newId } from '@pixel/engine/character/character.ts';
+// in the gallery (engine/character/gallery.ts). `play` notes who is played, to have them picked the next time;
+// `change` gives one the new looks they got on the island, if they are kept.
+import { cleanRoster, cleanState, loadRoster, newId, type State } from '@pixel/engine/character/character.ts';
 import type { People } from '@pixel/engine/character/gallery.ts';
 import { t } from './i18n.ts';
 
@@ -22,7 +23,7 @@ function write(key: string, value: unknown): void {
   }
 }
 
-export function characters(): People & { play(id: string): void } {
+export function characters(): People & { play(id: string): void; change(from: State, to: State): void } {
   const mine = cleanRoster(read(KEY));
   const all = () => [...mine, ...loadRoster()];
   const store = () => write(KEY, mine);
@@ -46,5 +47,11 @@ export function characters(): People & { play(id: string): void } {
       return () => { mine.splice(at, 0, gone); store(); };
     },
     play: (id) => write(PICKED, id),
+    change(from, to) {
+      const looks = (s: State) => JSON.stringify(cleanState(s)), own = mine.find((c) => looks(c.state) === looks(from));
+      if (!own) return;
+      own.state = to;
+      store();
+    },
   };
 }

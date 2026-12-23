@@ -27,6 +27,10 @@
   "en": "Eat the coconut",
   "de": "Kokosnuss essen"
  },
+ "dress": {
+  "en": "Change clothes",
+  "de": "Umziehen"
+ },
  "newGame": {
   "en": "New game",
   "de": "Neues Spiel"

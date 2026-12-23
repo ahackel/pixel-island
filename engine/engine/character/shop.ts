@@ -25,10 +25,10 @@ export type Zone = (typeof ZONES)[number];
 export interface ShopOptions {
   /** Done: dressed and ready to go. */
   done(s: State): void;
-  /** Back to where the shop was opened from, and whether anything was changed. */
-  back(s: State, touched: boolean): void;
-  /** The dice made someone else of them. */
-  rolled(): void;
+  /** Back to where the shop was opened from, and whether anything was changed. Left out, there is only `done`. */
+  back?(s: State, touched: boolean): void;
+  /** The dice made someone else of them. Left out, they stay who they are: no dice, and no character code to load. */
+  rolled?(): void;
 }
 
 /** One thing on a rack: the survivor as they would be with it, seen through `crop`. `off`: a cross instead; `bareheaded`: shown without their hat. */
@@ -290,18 +290,21 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
   };
 
   const end = el('div', 'shop__end');
-  end.append(codeButton(() => me, changed), pixelButton(say('char.random'), { icon: 'dice' }, () => {
+  const { rolled } = options;
+  if (rolled) end.append(codeButton(() => me, changed), pixelButton(say('char.random'), { icon: 'dice' }, () => {
     rollOutfit(me);
-    options.rolled();
+    rolled();
     changed();
     // A little hop, so a new roll shows even where little changed.
     canvas.classList.remove('shop__hop');
     void canvas.offsetWidth;
     canvas.classList.add('shop__hop');
-  }), pixelButton(say('char.start'), { icon: 'play', lit: true }, () => options.done(structuredClone(me))));
+  }));
+  end.append(pixelButton(say('char.start'), { icon: 'play', lit: true }, () => options.done(structuredClone(me))));
 
-  const back = pixelButton(say('char.back'), { icon: 'left' }, () => options.back(structuredClone(me), JSON.stringify(me) !== before));
+  const back = pixelButton(say('char.back'), { icon: 'left' }, () => options.back?.(structuredClone(me), JSON.stringify(me) !== before));
   back.classList.add('shop__back');
+  back.hidden = !options.back;
   figure.append(canvas, grip, ...arrows);
   stand.append(zones, figure);
   box.append(ground, stand, rack, awning, back, end);
