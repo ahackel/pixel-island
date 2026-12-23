@@ -1,4 +1,5 @@
 // The scenes open on the desk: opening, closing, moving and switching between them, and stepping back and forward through edits.
+import { select } from './selection.ts';
 import { createScene, type Scene } from '../../engine/world/scene.ts';
 import { World } from '../../engine/world/world.ts';
 import { h } from '../../shared/shell.ts';
@@ -41,7 +42,7 @@ export function show(scene: Scene): void {
   if (scene.id !== world.scene.id) switchTo(now, library.open.includes(now.id));
   putBack(scene);
   setWorld(worldFor(scene));
-  page.deselect();
+  select(null);
   sceneChanged();
   page.showOptions();
   page.showCut();
@@ -92,7 +93,7 @@ export function switchTo(scene: Scene, keepView = false): void {
   // The scene edited so far lies on the desk as it is now (its world is kept, so it need not be worked out again).
   if (world.scene.id !== scene.id && library.open.includes(world.scene.id)) lay(world);
   library.current = scene.id;
-  page.deselect();
+  select(null);
   const kept = lying.get(scene.id);
   setWorld(kept?.world.scene === scene ? kept.world : worldFor(scene));
   dropLying(scene.id);

@@ -1,7 +1,7 @@
 // A pixel canvas with a camera, for any game or tool: whole-pixel zoom that eases, two-finger pinch
 // and pan, trackpad scroll and pinch, mouse wheel. One-finger or mouse presses are handed to the
 // page as `press` (the down and each move while held), in ground-image pixels.
-// shortcut: tools/scene/main.ts still has its own copy of this logic; move it onto Viewport when that page is next reworked.
+// shortcut: tools/scene (view.ts, input.ts) still has its own copy of this logic; move it onto Viewport when that page is next reworked.
 
 export interface ViewportOptions {
   zoom?: number;

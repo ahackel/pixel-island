@@ -5,7 +5,7 @@ import { versionOf } from '../../shared/json.ts';
 import { loadedFile, removeFromProject, saveToProject } from '../../shared/project.ts';
 import { createScene, readSceneFile, type Scene, sceneFile } from '../../engine/world/scene.ts';
 import { World } from '../../engine/world/world.ts';
-import { cellWay, GROUND_TOOLS, prefs, savePrefs, toolIn, toolsFor } from './prefs.ts';
+import { cellWay, GROUND_TOOLS, type Prefs, prefs, savePrefs, toolIn, toolsFor } from './prefs.ts';
 import { t } from './i18n.ts';
 
 /** What the page's parts are asked for from the modules below them; main.ts fills it in. */
@@ -16,8 +16,8 @@ export const page = {
   showCut: () => {},
   showList: () => {},
   showActions: () => {},
-  /** Nothing is selected any more. */
-  deselect: () => {},
+  /** Changes the editor's settings (tool, mode, what it lays down) and draws the page again. */
+  set: (_change: Partial<Prefs>) => {},
 };
 
 export const toolsHere = () => toolsFor(sceneNow());
