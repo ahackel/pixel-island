@@ -88,8 +88,7 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
     figure.style.height = `${FIGURE.h * big}px`;
     // The dots start below the back button; sideways they take the whole height.
     zones.style.height = `${phone === 'low' ? Math.min(384, room.h - 28) : FIGURE.h * big - (phone ? 12 : 0)}px`;
-    if (phone !== was) drawRack();
-    else fitTiles();
+    drawRack(phone !== was);
     // A phone's hooks hang from the awning, clear of a notch, as wide as the buttons at its corners leave.
     const notch = px(css.paddingTop) - (phone === 'tall' ? 72 : 44);
     hookRoom = !phone ? Math.floor((FIGURE.w * big) / hooks.length) : Math.min(56, Math.floor((phone === 'tall' ? box.clientWidth - 136 : FIGURE.w * big + 120) / hooks.length));
@@ -426,7 +425,8 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
   };
 
   const rack = el('div', 'shop__rack');
-  const drawRack = () => {
+  /** `turned`: the screen is laid out anew, so where the rack was scrolled to says nothing. */
+  const drawRack = (turned = false) => {
     const { rows, colors } = rackOf(zone), was = rack.querySelector('.shop__tiles'), at = { left: was?.scrollLeft ?? 0, top: was?.scrollTop ?? 0 };
     const wasBars = [...rack.querySelectorAll('.shop__colors')].map((b) => b.scrollLeft), wasLines = [...rack.querySelectorAll('.shop__line')].map((b) => b.scrollLeft);
     const tiles = el('div', 'shop__tiles');
@@ -445,31 +445,89 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
       }));
       return bar;
     }));
+    // Where a phone has little height, two lines of colours are one, scrolled sideways.
+    const bars = [...rack.querySelectorAll('.shop__colors')];
+    if (phone && bars.length > 1 && rack.clientHeight < 440) {
+      bars[0].append(...bars.slice(1).flatMap((b) => [el('div', 'shop__between'), ...b.children]));
+      bars.slice(1).forEach((b) => b.remove());
+    }
     fitTiles();
+    for (const e of rack.querySelectorAll('.shop__tiles, .shop__line, .shop__colors')) e.addEventListener('scroll', hint, { passive: true });
+    if (!was || turned) return seek();
     tiles.scrollTo({ ...at, behavior: 'instant' });
     rack.querySelectorAll('.shop__line').forEach((line, n) => (line.scrollLeft = wasLines[n] ?? 0));
-    rack.querySelectorAll('.shop__colors').forEach((bar, n) => {
-      if (wasBars[n] !== undefined) return void (bar.scrollLeft = wasBars[n]);
-      // Just opened: the colour worn is in sight.
-      const lit = bar.querySelector<HTMLElement>('[aria-pressed="true"]');
-      if (lit) bar.scrollLeft += lit.getBoundingClientRect().right - bar.getBoundingClientRect().right + 60;
-    });
+    rack.querySelectorAll('.shop__colors').forEach((bar, n) => (bar.scrollLeft = wasBars[n] ?? 0));
+    hint();
   };
-  /** On a phone a tile is never taller than the rack: there its picture is drawn smaller, by whole pixels. */
+  /**
+   * On a phone the tiles are drawn, by whole pixels, at the size that shows the most of the rack whole: smaller where that makes
+   * room for another row, larger only where all of them still fit.
+   */
   const fitTiles = () => {
     const tiles = rack.querySelector<HTMLElement>('.shop__tiles');
     if (!tiles) return;
-    const pictures = [...tiles.querySelectorAll('canvas')], tall = Math.max(...pictures.map((c) => c.height));
-    const colors = [...rack.querySelectorAll<HTMLElement>('.shop__colors')].reduce((sum, c) => sum + c.offsetHeight, 0);
-    const scale = phone ? Math.max(2, Math.min(S, Math.floor((rack.clientHeight - colors) / tall))) : S;
+    const pictures = [...tiles.querySelectorAll('canvas')], { width: w, height: h } = pictures[0], GAP = 12;
+    const lines = tiles.querySelectorAll('.shop__line').length, room = { w: rack.clientWidth, h: tiles.clientHeight };
+    const rowsAt = (scale: number) => Math.floor((room.h + GAP) / (h * scale + GAP)), colsAt = (scale: number) => (room.w + GAP) / (w * scale + GAP);
+    let scale = S, rows = 1;
+    if (phone) {
+      const fits = [5, 4, 3, 2].filter((n) => rowsAt(n) >= 1);
+      if (lines) scale = [4, 3].find((n) => rowsAt(n) >= lines) ?? Math.min(3, fits[0] ?? 2);
+      else {
+        const all = (n: number) => rowsAt(n) * Math.floor(colsAt(n)) >= pictures.length;
+        const shown = (n: number) => (all(n) ? pictures.length * 1.3 : Math.min(pictures.length, rowsAt(n) * (phone === 'tall' ? colsAt(n) : Math.floor(colsAt(n))))) * n * n;
+        scale = fits.filter((n) => (n < 5 || all(n)) && (n > 2 || fits[0] === 2)).reduce((x, y) => (shown(y) > shown(x) ? y : x), fits.includes(4) ? 4 : fits[0] ?? 2);
+        // No more rows than it takes to show them all.
+        rows = Math.max(1, Math.min(rowsAt(scale), Math.ceil(pictures.length / Math.floor(colsAt(scale)))));
+      }
+    }
     for (const c of pictures) Object.assign(c.style, { width: `${c.width * scale}px`, height: `${c.height * scale}px` });
-    tiles.style.setProperty('--tile', `${tall * scale}px`);
+    tiles.style.setProperty('--rows', String(rows));
     scrolls();
   };
   /** A rack that scrolls keeps the finger's way up and down for that. */
   const scrolls = () => {
     const tiles = rack.querySelector('.shop__tiles');
     tiles?.classList.toggle('shop__tiles--scroll', tiles.scrollHeight > tiles.clientHeight + 1);
+    hint();
+  };
+  /** On a phone, where no scroll bar shows, an arrow at each edge that has more behind it. */
+  const hint = () => {
+    rack.querySelectorAll('.shop__more').forEach((m) => m.remove());
+    const tiles = rack.querySelector('.shop__tiles');
+    if (!phone || !tiles) return;
+    const at = rack.getBoundingClientRect(), whole = tiles.getBoundingClientRect();
+    const arrow = (x: number, y: number, turn: number) => {
+      const { canvas, ctx } = pixelCanvas(5, 7, S);
+      drawRows(ctx, ['oo...', 'oio..', 'oiio.', 'oiiio', 'oiio.', 'oio..', 'oo...'], 0, 0, { i: C.ink, o: C.paper });
+      canvas.classList.add('shop__more');
+      Object.assign(canvas.style, { left: `${x - at.left}px`, top: `${y - at.top}px`, transform: `translate(-50%, -50%) rotate(${turn}deg)` });
+      rack.append(canvas);
+    };
+    for (const e of [tiles, ...rack.querySelectorAll('.shop__line, .shop__colors')]) {
+      const r = e.getBoundingClientRect(), colors = e.classList.contains('shop__colors');
+      // Over the colours' buttons, not the room for their triangle.
+      const y = colors ? r.top + 42 : (r.top + r.bottom) / 2, inside = colors || (y > whole.top + 10 && y < whole.bottom - 10);
+      if (inside && e.scrollWidth > e.clientWidth + 1) {
+        if (e.scrollLeft > 4) arrow(r.left + 10, y, 180);
+        if (e.scrollLeft < e.scrollWidth - e.clientWidth - 4) arrow(r.right - 10, y, 0);
+      }
+      if (e === tiles && e.scrollHeight > e.clientHeight + 1) {
+        const x = at.right - 10;
+        if (e.scrollTop > 4) arrow(x, r.top + 6, 270);
+        if (e.scrollTop < e.scrollHeight - e.clientHeight - 4) arrow(x, r.bottom - 6, 90);
+      }
+    }
+  };
+  /** Scrolls what is chosen to the middle of its line, or of the rack. */
+  const seek = () => {
+    for (const e of rack.querySelectorAll<HTMLElement>('.shop__tiles:not(:has(.shop__line)), .shop__line, .shop__colors')) {
+      const lit = e.querySelector('[aria-pressed="true"]');
+      if (!lit) continue;
+      const a = lit.getBoundingClientRect(), b = e.getBoundingClientRect();
+      e.scrollBy({ left: (a.left + a.right - b.left - b.right) / 2, top: (a.top + a.bottom - b.top - b.bottom) / 2, behavior: 'instant' });
+    }
+    hint();
   };
   const show = (z: Zone) => {
     zone = z;
@@ -497,6 +555,7 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
     rollOutfit(me);
     rolled();
     changed();
+    seek();
     hop();
   }));
   end.append(pixelButton(say('char.start'), { icon: 'play', lit: true }, () => options.done(structuredClone(me))));
