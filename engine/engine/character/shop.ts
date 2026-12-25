@@ -3,7 +3,8 @@
 // wearing it, and under it the colours. Sleeves and legs have a grip at their hem: pulled, it sets their length, tapped, it
 // takes the next. Clothes can also be dragged: onto the survivor, or onto one of the four hooks over them to compare, where
 // what comes off hangs itself too.
-// The wardrobe tool has its own editor with every choice there is (editor.ts). Laid out for an iPad and a desktop.
+// The wardrobe tool has its own editor with every choice there is (editor.ts). Laid out for an iPad and a desktop; on a
+// phone the hooks hang beside the survivor, over the rack held upright (`tall`), beside it held sideways (`low`).
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, NOSES } from './base.ts';
 import { FIGURE, paintCast, sand, SHADOW_W } from './beach.ts';
 import { drawBody } from './body-sprites.ts';
@@ -59,17 +60,34 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
   const { canvas, ctx } = pixelCanvas(FIGURE.w + SHADOW_W, FIGURE.h, 1);
   /** Screen pixels per pixel of the survivor and the sand under them. */
   let big = 8;
+  /** How a phone is held; null on anything larger. */
+  let phone: 'tall' | 'low' | null = null;
   const preview = livePreview(box, () => me, (cast) => paintCast(ctx, cast));
 
   /** Sizes everything to the window; the sand lies on the survivor's pixels, so they stand in it. */
   const fit = () => {
     if (!box.clientWidth) return;
+    const was = phone;
+    phone = box.clientHeight < 500 && box.clientWidth > box.clientHeight ? 'low' : box.clientWidth < 700 && box.clientHeight >= box.clientWidth ? 'tall' : null;
+    box.classList.toggle('shop--phone', !!phone);
+    box.classList.toggle('shop--tall', phone === 'tall');
+    box.classList.toggle('shop--low', phone === 'low');
+    // What the padding leaves, which keeps clear of the awning, a notch and the buttons.
+    const css = getComputedStyle(box), px = (v: string) => parseFloat(v) || 0;
+    const room = { w: box.clientWidth - px(css.paddingLeft) - px(css.paddingRight), h: box.clientHeight - px(css.paddingTop) - px(css.paddingBottom) };
+    // Upright, the rack keeps room for its colours and two rows of clothes, and the hooks theirs beside the survivor.
+    if (phone === 'tall') big = Math.max(4, Math.min(8, Math.floor((room.h - 306) / FIGURE.h), Math.floor((room.w - 168) / FIGURE.w)));
+    else if (phone) big = Math.max(4, Math.min(8, Math.floor(room.h / FIGURE.h)));
     // Under the awning: the hooks, the survivor, the arrows that turn them, and the buttons at the bottom.
-    big = Math.max(5, Math.min(12, Math.floor((box.clientHeight - 276) / FIGURE.h), Math.floor((box.clientWidth * 0.36) / 44)));
+    else big = Math.max(5, Math.min(12, Math.floor((box.clientHeight - 276) / FIGURE.h), Math.floor((box.clientWidth * 0.36) / 44)));
     const size = (c: HTMLCanvasElement, scale: number) => { c.style.width = `${c.width * scale}px`; c.style.height = `${c.height * scale}px`; };
     size(canvas, big);
     figure.style.width = `${FIGURE.w * big}px`;
-    zones.style.height = figure.style.height = `${FIGURE.h * big}px`;
+    figure.style.height = `${FIGURE.h * big}px`;
+    // Sideways the dots take the whole height below the back button.
+    zones.style.height = `${phone === 'low' ? Math.min(384, room.h - 28) : FIGURE.h * big}px`;
+    if (phone !== was) drawRack();
+    else scrolls();
     drawHooks();
     placeGrip();
     const at = figure.getBoundingClientRect(), to = box.getBoundingClientRect();
@@ -304,7 +322,7 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
     b.addEventListener('click', () => { if (!dragged) on.tap(); });
   };
   const drawHooks = () => {
-    const room = Math.floor((FIGURE.w * big) / hooks.length);
+    const room = phone ? 56 : Math.floor((FIGURE.w * big) / hooks.length);
     rail.replaceChildren(...hooks.map((hung, n) => {
       const b = el('button', 'shop__hook'), hook = pixelCanvas(3, 5, S);
       drawRows(hook.ctx, ['.g.', '.g.', '..g', 'g.g', '.g.'], 0, 0, { g: C.ink });
@@ -385,8 +403,14 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
 
   const rack = el('div', 'shop__rack');
   const drawRack = () => {
-    const { rows, colors } = rackOf(zone), was = rack.querySelector('.shop__tiles')?.scrollTop ?? 0;
+    const { rows, colors } = rackOf(zone), was = rack.querySelector('.shop__tiles'), at = { left: was?.scrollLeft ?? 0, top: was?.scrollTop ?? 0 };
+    const wasBars = [...rack.querySelectorAll('.shop__colors')].map((b) => b.scrollLeft);
     const tiles = el('div', 'shop__tiles');
+    // On an upright phone a rack of one kind scrolls sideways, so a pull up takes a piece off it to the survivor.
+    if (phone === 'tall' && rows.length === 1) {
+      tiles.classList.add('shop__tiles--across');
+      tiles.style.setProperty('--tile', `${(rows[0][0].crop.h + 3) * S}px`);
+    }
     rows.forEach((row, n) => tiles.append(...(n ? [el('div', 'shop__break')] : []), ...row.map(card)));
     rack.replaceChildren(tiles, ...colors.map((line) => {
       const bar = el('div', 'shop__colors');
@@ -398,9 +422,19 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
       }));
       return bar;
     }));
-    tiles.scrollTop = was;
-    // A rack that scrolls keeps the finger's way up and down for that.
-    tiles.classList.toggle('shop__tiles--scroll', tiles.scrollHeight > tiles.clientHeight + 1);
+    tiles.scrollTo({ ...at, behavior: 'instant' });
+    rack.querySelectorAll('.shop__colors').forEach((bar, n) => {
+      if (wasBars[n] !== undefined) return void (bar.scrollLeft = wasBars[n]);
+      // Just opened: the colour worn is in sight.
+      const lit = bar.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (lit) bar.scrollLeft += lit.getBoundingClientRect().right - bar.getBoundingClientRect().right + 60;
+    });
+    scrolls();
+  };
+  /** A rack that scrolls keeps the finger's way up and down for that. */
+  const scrolls = () => {
+    const tiles = rack.querySelector('.shop__tiles');
+    tiles?.classList.toggle('shop__tiles--scroll', tiles.scrollHeight > tiles.clientHeight + 1);
   };
   const show = (z: Zone) => {
     zone = z;

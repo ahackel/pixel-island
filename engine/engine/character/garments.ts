@@ -46,7 +46,7 @@ export const setParts = (set: string): string[] => SLOT_PARTS[setSlot(set)] ?? [
 /** The limb a set's `length` runs down, upper part first, by its slot: trouser legs, sleeves. */
 const LENGTH_PARTS: Record<string, [string, string]> = { bottom: ['thigh', 'shin'], top: ['upperArm', 'forearm'] };
 /** The sleeves a top can have, each the arms of the top set of that word (`top-hoodie`). */
-export const SLEEVES = ['plain', 'shirt', 'sweater', 'hoodie'];
+export const SLEEVES = ['plain', 'shirt', 'sweater', 'hoodie', 'santa'];
 /** The sleeves a set without arms of its own is worn with, unless others are chosen. */
 const SLEEVES_OF: Record<string, string> = {
   'top-sailor': 'plain', 'top-jacket': 'plain', 'top-uniform': 'shirt', 'top-chef': 'shirt', 'top-vest': 'plain',

@@ -307,6 +307,10 @@
   "en": "Cook jacket",
   "de": "Kochjacke"
  },
+ "char.top.top-santa": {
+  "en": "Santa coat",
+  "de": "Weihnachtsmantel"
+ },
  "char.top.top-vest": {
   "en": "Laced vest",
   "de": "Schnürweste"
@@ -346,6 +350,10 @@
  "char.sleeveStyle.hoodie": {
   "en": "Hoodie",
   "de": "Hoodie"
+ },
+ "char.sleeveStyle.santa": {
+  "en": "Fur cuffs",
+  "de": "Fellbesatz"
  },
  "char.bottom.bottom-trousers": {
   "en": "Trousers",
@@ -438,6 +446,10 @@
  "char.hat.hat-headband": {
   "en": "Headband",
   "de": "Stirnband"
+ },
+ "char.hat.hat-santa": {
+  "en": "Santa hat",
+  "de": "Weihnachtsmütze"
  },
  "char.hat.hat-scarf": {
   "en": "Headscarf",

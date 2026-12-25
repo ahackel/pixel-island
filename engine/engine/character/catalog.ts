@@ -20,6 +20,8 @@ export interface Entry {
   item: Item;
   /** The item's own colours, most used first. These are the ones a player may swap. */
   colors: PaletteKey[];
+  /** Only right in its own colours (Santa's): it hangs in them on the shop's racks, and the dice put it on nobody. */
+  costume?: true;
   /** The item as the rules made it, when it was polished by hand in the parts editor. */
   original?: Item;
 }
@@ -120,7 +122,7 @@ export function recolor(item: Item, swap: Partial<Record<PaletteKey, PaletteKey>
  * (sleeves, legs, a shaft); a player chooses all three. `from` is the recipe or sprite item the puppet's own rules draw it by where
  * there are no body sprites: those items are no longer offered themselves (old-clothes.ts has what each became).
  */
-interface Garment { id: string; label: string; set?: string; colors: PaletteKey[]; length?: number; from: string; island?: true }
+interface Garment { id: string; label: string; set?: string; colors: PaletteKey[]; length?: number; from: string; island?: true; costume?: true }
 const GARMENTS: Garment[] = [
   { id: 'top-plain', label: 'Plain top', colors: ['white'], length: SLEEVE_SHORT, from: 'recipe-everyday-0' },
   { id: 'top-shirt', label: 'Shirt', colors: ['red'], length: 1, from: 'recipe-tops-3' },
@@ -131,6 +133,7 @@ const GARMENTS: Garment[] = [
   { id: 'top-uniform', label: "Officer's jacket", colors: ['navy', 'yellow'], length: 1, from: 'sprite-formal-1' },
   { id: 'top-chef', label: "Chef's jacket", colors: ['white', 'red'], length: 1, from: 'sprite-formal-2' },
   { id: 'top-vest', label: 'Laced vest', colors: ['cream', 'brown'], length: 0, from: 'sprite-vest-1', island: true },
+  { id: 'top-santa', label: "Santa's coat", colors: ['red'], length: 1, from: 'job-vet-coat', costume: true },
   { id: 'bottom-trousers', label: 'Trousers', colors: ['blue'], length: 1, from: 'sprite-everyday-bottoms-0' },
   { id: 'bottom-skirt', label: 'Skirt', colors: ['teal'], length: 0.7, from: 'recipe-everyday-5' },
   { id: 'bottom-pleated', label: 'Pleated skirt', colors: ['red'], length: 0.5, from: 'sprite-everyday-bottoms-2' },
@@ -150,6 +153,7 @@ const GARMENTS: Garment[] = [
   { id: 'hat-chef', label: "Chef's hat", colors: ['white'], from: 'recipe-everyday-hats-1' },
   { id: 'hat-headband', label: 'Headband', colors: ['red', 'white'], from: 'sprite-bandana-0', island: true },
   { id: 'hat-scarf', label: 'Headscarf', colors: ['red'], from: 'sprite-bandana-1', island: true },
+  { id: 'hat-santa', label: 'Santa hat', colors: ['red'], from: 'sprite-bandana-1', costume: true },
   // Animal Hospital's staff (jobs.ts).
   { id: 'job-vet-coat', set: 'top-coat', label: "Vet's coat", colors: ['white', 'teal'], length: 1, from: 'job-vet-coat' },
   { id: 'job-scrubs', set: 'top-tunic', label: 'Scrubs top', colors: ['teal'], length: SLEEVE_SHORT, from: 'job-scrubs' },
@@ -219,13 +223,13 @@ function build(): Entry[] {
     const item = editedItem(entry.id, entry.item);
     if (item !== entry.item) Object.assign(entry, { item, original: entry.item, colors: colorsOf(item) });
   }
-  const garments = GARMENTS.flatMap(({ id, label, set = id, colors, length, from, island }): Entry[] => {
+  const garments = GARMENTS.flatMap(({ id, label, set = id, colors, length, from, island, costume }): Entry[] => {
     const drawn = entries.find((e) => e.id === from);
     if (!drawn) return [];
     const parts: Item['parts'] = { set, color: colors[0], ...(colors[1] && { accent: colors[1] }), ...(length !== undefined && { length }) };
     const own = { ...drawn.item, name: label, parts }, item = from === id ? own : editedItem(id, own);
     const original = item !== own ? own : from === id && drawn.original ? { ...drawn.original, parts } : undefined;
-    return [{ id, label, slot: drawn.slot, format: drawn.format, island: !!island, item, colors, ...(original && { original }) }];
+    return [{ id, label, slot: drawn.slot, format: drawn.format, island: !!island, item, colors, ...(costume && { costume }), ...(original && { original }) }];
   });
   return [...entries.filter((e) => !WORN_SLOTS.includes(e.slot)), ...garments];
 }

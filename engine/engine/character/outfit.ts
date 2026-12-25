@@ -62,8 +62,10 @@ export function putOn(s: State, slot: Dressed, id: string | null, color?: Palett
 }
 /** Whether anything worn but in `slot` is bright. */
 const brightBeside = (s: State, slot: Dressed) => DRESSED.some((d) => d !== slot && BRIGHT.includes(colorOf(s, d)!));
-/** The colour a piece hangs in on its rack: one that suits what else is worn, the same while that stays the same. */
+/** The colour a piece hangs in on its rack: one that suits what else is worn, the same while that stays the same; a costume's is its own. */
 export function hangingColor(s: State, slot: Dressed, id: string): PaletteKey {
+  const entry = entryById(id);
+  if (entry?.costume) return entry.colors[0];
   const n = allPieces(slot).indexOf(id), colors = brightBeside(s, slot) ? QUIET : MIXED;
   return colors[Math.max(0, n) % colors.length];
 }
@@ -155,7 +157,7 @@ export function rollOutfit(s: State, random: () => number = Math.random): void {
   const bright = pick(DRESSED);
   for (const slot of DRESSED) {
     const bare = random() < (slot === 'hat' ? 0.4 : slot === 'shoes' ? 0.3 : 0);
-    const sold = piecesFor(slot), trousers = sold.filter((id) => id === 'bottom-trousers');
+    const sold = piecesFor(slot).filter((id) => !entryById(id)?.costume), trousers = sold.filter((id) => id === 'bottom-trousers');
     const pieces = slot === 'bottom' && s.frame === 'm' && trousers.length ? trousers : sold;
     putOn(s, slot, bare ? null : pick(pieces) ?? null, pick(slot === bright ? BRIGHT : QUIET));
   }

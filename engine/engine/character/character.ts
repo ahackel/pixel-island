@@ -54,9 +54,9 @@ export interface State {
   skeleton?: boolean;
 }
 
-export const HAIR_COLORS: PaletteKey[] = [...HAIR_KEYS, 'pink', 'teal', 'purple', 'blue'];
-/** Hair colours no longer offered, read back as their nearest: the old tomato red as ginger, white as silver. */
-const OLD_HAIR: Partial<Record<string, PaletteKey>> = { hairRed: 'hairGinger', white: 'hairSilver' };
+export const HAIR_COLORS: PaletteKey[] = [...HAIR_KEYS, 'white', 'pink', 'teal', 'purple', 'blue'];
+/** Hair colours no longer offered, read back as their nearest: the old tomato red as ginger. */
+const OLD_HAIR: Partial<Record<string, PaletteKey>> = { hairRed: 'hairGinger' };
 export const GROUNDS = [
   { id: 'sand', color: '#e9d9a0' },
   { id: 'grass', color: '#8fcf78' },

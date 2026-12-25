@@ -43,6 +43,29 @@ test('beside something bright a rack hangs only in quiet colours', () => {
   assert.ok(O.piecesFor('top').some((id) => O.BRIGHT.includes(O.hangingColor(s, 'top', id))));
 });
 
+test('a costume hangs in its own colours beside anything, and nobody is rolled in it', () => {
+  const s = defaultState(), random = steady(3);
+  O.putOn(s, 'bottom', 'bottom-trousers', 'red');
+  for (const [slot, id] of [['top', 'top-santa'], ['hat', 'hat-santa']] as const) {
+    assert.ok(O.piecesFor(slot).includes(id), `${id} is for sale`);
+    assert.equal(O.hangingColor(s, slot, id), 'red');
+  }
+  for (let n = 0; n < 300; n++) {
+    O.rollOutfit(s, random);
+    assert.ok(!Object.values(s.worn).some((id) => id?.endsWith('-santa')));
+  }
+});
+
+test('Santa survives being saved, white beard and all', () => {
+  const s = defaultState();
+  O.putOn(s, 'top', 'top-santa', 'red');
+  O.putOn(s, 'hat', 'hat-santa', 'red');
+  Object.assign(s.worn, { beard: 'beard-bushy' });
+  Object.assign(s, { hairColor: 'white', beardColor: 'white' });
+  const back = cleanState(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual([back.worn.top, back.worn.hat, back.worn.beard, back.hairColor, back.beardColor], ['top-santa', 'hat-santa', 'beard-bushy', 'white', 'white']);
+});
+
 test('the grip goes through every length and back to the start', () => {
   const s = defaultState();
   O.putOn(s, 'bottom', 'bottom-trousers', 'navy');

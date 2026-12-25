@@ -65,6 +65,7 @@ const SET_WORDS: Record<string, [string, string]> = {
   'top-uniform': ['Officer’s jacket', 'Offiziersjacke'],
   'top-chef': ['Chef’s jacket', 'Kochjacke'],
   'top-vest': ['Laced vest', 'Schnürweste'],
+  'top-santa': ['Santa coat', 'Weihnachtsmantel'],
   'top-coat': ['Vet’s coat', 'Arztkittel'],
   'top-tunic': ['Scrubs top', 'Kasack'],
   'top-cardigan': ['Cardigan', 'Strickjacke'],
@@ -87,6 +88,7 @@ const SET_WORDS: Record<string, [string, string]> = {
   'hat-chef': ['Chef’s hat', 'Kochmütze'],
   'hat-headband': ['Headband', 'Stirnband'],
   'hat-scarf': ['Headscarf', 'Kopftuch'],
+  'hat-santa': ['Santa hat', 'Weihnachtsmütze'],
   'hat-surgical': ['Surgical cap', 'OP-Haube'],
 };
 /** The images of a sheet that get a tile (one per garment set, one per image's views and clips): worked out again only when its names change. */
