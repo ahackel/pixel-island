@@ -36,30 +36,35 @@
 .shop .shop__back { position: absolute; left: max(var(--gap), env(safe-area-inset-left)); top: max(var(--gap), env(safe-area-inset-top)); }
 .shop .shop__end { z-index: 1; position: absolute; right: max(var(--gap), env(safe-area-inset-right)); bottom: max(var(--gap), env(safe-area-inset-bottom)); display: flex; gap: 8px; }
 
-/* On a phone: the hooks two by two beside the survivor, each pair on its own rod, and the arrows under them. */
-.shop.shop--phone .shop__place { display: grid; grid-template-columns: auto 112px; column-gap: 12px; }
-.shop.shop--phone .shop__figure { grid-area: 1 / 1; }
-.shop.shop--phone .shop__rail { grid-area: 1 / 2; align-self: start; flex-wrap: wrap; height: auto; padding-top: 4px; border: 0; box-shadow: none; }
-.shop.shop--phone .shop__hook { height: 80px; border-top: 8px solid #7d5139; box-shadow: 0 -4px 0 #a16c50; }
-.shop.shop--phone .shop__hook:nth-child(n + 3) { margin-top: 4px; }
+/* On a phone: the hooks in one row under the awning, between the buttons (placed in shop.ts), over the survivor with an arrow at each side of their feet. */
+.shop.shop--phone .shop__place { position: relative; }
+.shop.shop--phone .shop__rail { position: absolute; left: 50%; transform: translateX(-50%); height: 72px; }
 .shop.shop--phone .shop__figure .uturn { bottom: 0; }
-.shop.shop--phone .shop__figure .uturn--left { left: calc(100% + 12px); }
-.shop.shop--phone .shop__figure .uturn--right { right: auto; left: calc(100% + 72px); }
+.shop.shop--phone .shop__figure .uturn--left { left: -38px; }
+/* Clear of the grip, wherever the hem is. */
+.shop.shop--phone .shop__figure .uturn--right { right: -82px; }
 .shop.shop--phone .shop__zone { flex: 0 1 48px; min-height: 0; }
 .shop.shop--phone .shop__stand { gap: 0; }
-/* One line of colours, scrolled sideways. */
+/* One line for each kind of tile where there are several, and for the colours, scrolled sideways. */
+.shop.shop--phone .shop__line { flex: none; display: flex; gap: 12px; width: 100%; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.shop.shop--phone .shop__line .pbtn { touch-action: pan-x pan-y; }
 .shop.shop--phone .shop__colors { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .shop.shop--phone .shop__colors .pbtn { flex: none; touch-action: pan-x; }
 .shop.shop--phone .shop__rack { gap: 12px; justify-content: flex-start; }
 /* Upright: the survivor over their rack, which runs from edge to edge. */
-.shop.shop--tall { flex-direction: column; justify-content: flex-start; gap: 12px; padding-top: calc(68px + env(safe-area-inset-top)); }
+.shop.shop--tall { flex-direction: column; justify-content: flex-start; gap: 12px; padding-top: calc(72px + env(safe-area-inset-top)); }
+.shop.shop--tall .shop__zones { position: absolute; bottom: 0; left: calc(var(--gap) - (100vw - 100%) / 2); }
+/* As far out as the right one where the dots leave room. */
+.shop.shop--tall .shop__figure .uturn--left { left: max(-82px, 58px - (100vw - 100%) / 2); }
 .shop.shop--tall .shop__rack { flex: 1 1 0; width: 100%; height: auto; }
 .shop.shop--tall .shop__tiles, .shop.shop--tall .shop__colors { margin: 0 calc(-1 * var(--gap)); padding: 0 var(--gap); }
 .shop.shop--tall .shop__tiles { flex: 1 1 0; align-content: flex-start; }
+.shop.shop--tall .shop__line { width: 100vw; margin: 0 calc(-1 * var(--gap)); padding: 0 var(--gap); }
 .shop.shop--tall .shop__tiles--across { display: grid; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, var(--tile)); justify-content: start; overflow: auto hidden; overscroll-behavior: contain; }
 .shop.shop--tall .shop__tiles--across .pbtn { touch-action: pan-x; }
 /* Sideways: the survivor beside their rack, which starts under the menu button. */
 .shop.shop--low { gap: 16px; padding-bottom: max(var(--gap), env(safe-area-inset-bottom)); }
 .shop.shop--low .shop__stand { align-self: flex-end; }
+.shop.shop--low .shop__place { padding: 0 82px 0 38px; }
 .shop.shop--low .shop__rack { flex: 1 1 0; max-width: 516px; align-self: stretch; height: auto; margin: 28px 0 64px; }
 @media (prefers-reduced-motion: reduce) { .shop .shop__figure > canvas.shop__hop { animation: none; } .shop .shop__grip { transition: none; } }

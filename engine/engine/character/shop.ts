@@ -62,6 +62,8 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
   let big = 8;
   /** How a phone is held; null on anything larger. */
   let phone: 'tall' | 'low' | null = null;
+  /** How wide a hook's place is. */
+  let hookRoom = 56;
   const preview = livePreview(box, () => me, (cast) => paintCast(ctx, cast));
 
   /** Sizes everything to the window; the sand lies on the survivor's pixels, so they stand in it. */
@@ -75,8 +77,8 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
     // What the padding leaves, which keeps clear of the awning, a notch and the buttons.
     const css = getComputedStyle(box), px = (v: string) => parseFloat(v) || 0;
     const room = { w: box.clientWidth - px(css.paddingLeft) - px(css.paddingRight), h: box.clientHeight - px(css.paddingTop) - px(css.paddingBottom) };
-    // Upright, the rack keeps room for its colours and two rows of clothes, and the hooks theirs beside the survivor.
-    if (phone === 'tall') big = Math.max(4, Math.min(8, Math.floor((room.h - 306) / FIGURE.h), Math.floor((room.w - 168) / FIGURE.w)));
+    // Upright, the rack keeps room for its colours and two rows of clothes, and the dots and arrows theirs beside the survivor.
+    if (phone === 'tall') big = Math.max(4, Math.min(8, Math.floor((room.h - 306) / FIGURE.h), Math.floor((room.w - 164) / FIGURE.w)));
     else if (phone) big = Math.max(4, Math.min(8, Math.floor(room.h / FIGURE.h)));
     // Under the awning: the hooks, the survivor, the arrows that turn them, and the buttons at the bottom.
     else big = Math.max(5, Math.min(12, Math.floor((box.clientHeight - 276) / FIGURE.h), Math.floor((box.clientWidth * 0.36) / 44)));
@@ -84,10 +86,14 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
     size(canvas, big);
     figure.style.width = `${FIGURE.w * big}px`;
     figure.style.height = `${FIGURE.h * big}px`;
-    // Sideways the dots take the whole height below the back button.
-    zones.style.height = `${phone === 'low' ? Math.min(384, room.h - 28) : FIGURE.h * big}px`;
+    // The dots start below the back button; sideways they take the whole height.
+    zones.style.height = `${phone === 'low' ? Math.min(384, room.h - 28) : FIGURE.h * big - (phone ? 12 : 0)}px`;
     if (phone !== was) drawRack();
-    else scrolls();
+    else fitTiles();
+    // A phone's hooks hang from the awning, clear of a notch, as wide as the buttons at its corners leave.
+    const notch = px(css.paddingTop) - (phone === 'tall' ? 72 : 44);
+    hookRoom = !phone ? Math.floor((FIGURE.w * big) / hooks.length) : Math.min(56, Math.floor((phone === 'tall' ? box.clientWidth - 136 : FIGURE.w * big + 120) / hooks.length));
+    rail.style.top = phone ? `${box.getBoundingClientRect().top + notch + 28 - figure.getBoundingClientRect().top}px` : '';
     drawHooks();
     placeGrip();
     const at = figure.getBoundingClientRect(), to = box.getBoundingClientRect();
@@ -322,7 +328,7 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
     b.addEventListener('click', () => { if (!dragged) on.tap(); });
   };
   const drawHooks = () => {
-    const room = phone ? 56 : Math.floor((FIGURE.w * big) / hooks.length);
+    const room = hookRoom;
     rail.replaceChildren(...hooks.map((hung, n) => {
       const b = el('button', 'shop__hook'), hook = pixelCanvas(3, 5, S);
       drawRows(hook.ctx, ['.g.', '.g.', '..g', 'g.g', '.g.'], 0, 0, { g: C.ink });
@@ -404,14 +410,15 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
   const rack = el('div', 'shop__rack');
   const drawRack = () => {
     const { rows, colors } = rackOf(zone), was = rack.querySelector('.shop__tiles'), at = { left: was?.scrollLeft ?? 0, top: was?.scrollTop ?? 0 };
-    const wasBars = [...rack.querySelectorAll('.shop__colors')].map((b) => b.scrollLeft);
+    const wasBars = [...rack.querySelectorAll('.shop__colors')].map((b) => b.scrollLeft), wasLines = [...rack.querySelectorAll('.shop__line')].map((b) => b.scrollLeft);
     const tiles = el('div', 'shop__tiles');
     // On an upright phone a rack of one kind scrolls sideways, so a pull up takes a piece off it to the survivor.
     if (phone === 'tall' && rows.length === 1) {
       tiles.classList.add('shop__tiles--across');
-      tiles.style.setProperty('--tile', `${(rows[0][0].crop.h + 3) * S}px`);
     }
-    rows.forEach((row, n) => tiles.append(...(n ? [el('div', 'shop__break')] : []), ...row.map(card)));
+    // A phone is too narrow for some kinds of a rack of several: each stays one line, scrolled sideways.
+    if (phone && rows.length > 1) tiles.append(...rows.map((row) => { const line = el('div', 'shop__line'); line.append(...row.map(card)); return line; }));
+    else rows.forEach((row, n) => tiles.append(...(n ? [el('div', 'shop__break')] : []), ...row.map(card)));
     rack.replaceChildren(tiles, ...colors.map((line) => {
       const bar = el('div', 'shop__colors');
       bar.append(...line.map((c, n) => {
@@ -422,13 +429,25 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
       }));
       return bar;
     }));
+    fitTiles();
     tiles.scrollTo({ ...at, behavior: 'instant' });
+    rack.querySelectorAll('.shop__line').forEach((line, n) => (line.scrollLeft = wasLines[n] ?? 0));
     rack.querySelectorAll('.shop__colors').forEach((bar, n) => {
       if (wasBars[n] !== undefined) return void (bar.scrollLeft = wasBars[n]);
       // Just opened: the colour worn is in sight.
       const lit = bar.querySelector<HTMLElement>('[aria-pressed="true"]');
       if (lit) bar.scrollLeft += lit.getBoundingClientRect().right - bar.getBoundingClientRect().right + 60;
     });
+  };
+  /** On a phone a tile is never taller than the rack: there its picture is drawn smaller, by whole pixels. */
+  const fitTiles = () => {
+    const tiles = rack.querySelector<HTMLElement>('.shop__tiles');
+    if (!tiles) return;
+    const pictures = [...tiles.querySelectorAll('canvas')], tall = Math.max(...pictures.map((c) => c.height));
+    const colors = [...rack.querySelectorAll<HTMLElement>('.shop__colors')].reduce((sum, c) => sum + c.offsetHeight + 12, 0);
+    const scale = phone ? Math.max(2, Math.min(S, Math.floor((rack.clientHeight - colors) / tall))) : S;
+    for (const c of pictures) Object.assign(c.style, { width: `${c.width * scale}px`, height: `${c.height * scale}px` });
+    tiles.style.setProperty('--tile', `${tall * scale}px`);
     scrolls();
   };
   /** A rack that scrolls keeps the finger's way up and down for that. */
