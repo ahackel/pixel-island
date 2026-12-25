@@ -535,6 +535,10 @@
   "en": "Grey",
   "de": "Grau"
  },
+ "char.color.hairBlack": {
+  "en": "Dark grey",
+  "de": "Dunkelgrau"
+ },
  "char.color.red": {
   "en": "Red",
   "de": "Rot"

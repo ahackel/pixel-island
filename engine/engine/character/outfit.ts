@@ -1,4 +1,4 @@
-// The shop's rules for good-looking clothes (shop.ts), so nothing has to be put together by hand: eight colours that go
+// The shop's rules for good-looking clothes (shop.ts), so nothing has to be put together by hand: nine colours that go
 // together, at most one bright piece in an outfit, and a trim that follows from the colour.
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, HAIR_STYLES, NOSES } from './base.ts';
 import { CATALOG, entryById } from './catalog.ts';
@@ -11,11 +11,12 @@ import { HAIR_KEYS, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
 export const DRESSED = ['hat', 'top', 'bottom', 'shoes'] as const;
 export type Dressed = (typeof DRESSED)[number];
 
-export const QUIET: PaletteKey[] = ['white', 'cream', 'navy', 'cool'];
+/** The last is a very dark grey rather than black, so black is left for its shade. */
+export const QUIET: PaletteKey[] = ['white', 'cream', 'navy', 'cool', 'hairBlack'];
 export const BRIGHT: PaletteKey[] = ['red', 'green', 'teal', 'yellow'];
 export const SHOP_COLORS: PaletteKey[] = [...QUIET, ...BRIGHT];
 /** The colours a rack hangs in, one piece after the other: quiet and bright in turn. */
-const MIXED = QUIET.flatMap((q, n) => [q, BRIGHT[n]]);
+const MIXED = QUIET.flatMap((q, n) => (BRIGHT[n] ? [q, BRIGHT[n]] : [q]));
 
 /** Every piece for a slot but the jobs' clothes, which are never for sale. */
 export const allPieces = (slot: string): string[] => CATALOG.filter((e) => e.slot === slot && !e.id.startsWith('job-')).map((e) => e.id);
