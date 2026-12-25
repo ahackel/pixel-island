@@ -205,7 +205,8 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
     if (!limb || length === undefined) return;
     const hem = HEMS[limb].at + HEMS[limb].long * length;
     grip.style.left = `${(43 - FIGURE.x) * big}px`;
-    grip.style.top = `${(hem - FIGURE.y) * big - (13 * S) / 2}px`;
+    // On a phone never lower than the arrows, clear of the rack under them.
+    grip.style.top = `${Math.min((hem - FIGURE.y) * big - (13 * S) / 2, phone ? FIGURE.h * big - 14 * S : Infinity)}px`;
   };
 
   // ---------------------------------------------------------------- the rack
