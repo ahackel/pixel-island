@@ -32,7 +32,8 @@
 .shop .shop__tiles .pbtn { flex: none; touch-action: none; }
 .shop .shop__tiles--scroll .pbtn { touch-action: pan-y; }
 .shop .shop__break { flex-basis: 100%; height: 0; }
-.shop .shop__colors { flex: none; display: flex; flex-wrap: wrap; gap: 8px 6px; }
+/* The room for the triangle over a colour lies in the gap above. */
+.shop .shop__colors { flex: none; display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: -12px; }
 .shop .shop__back { position: absolute; left: max(var(--gap), env(safe-area-inset-left)); top: max(var(--gap), env(safe-area-inset-top)); }
 .shop .shop__end { z-index: 1; position: absolute; right: max(var(--gap), env(safe-area-inset-right)); bottom: max(var(--gap), env(safe-area-inset-bottom)); display: flex; gap: 8px; }
 
@@ -57,7 +58,7 @@
 /* As far out as the right one where the dots leave room. */
 .shop.shop--tall .shop__figure .uturn--left { left: max(-82px, 58px - (100vw - 100%) / 2); }
 .shop.shop--tall .shop__rack { flex: 1 1 0; width: 100%; height: auto; }
-.shop.shop--tall .shop__tiles, .shop.shop--tall .shop__colors { margin: 0 calc(-1 * var(--gap)); padding: 0 var(--gap); }
+.shop.shop--tall .shop__tiles, .shop.shop--tall .shop__colors { margin-inline: calc(-1 * var(--gap)); padding: 0 var(--gap); }
 .shop.shop--tall .shop__tiles { flex: 1 1 0; align-content: flex-start; }
 .shop.shop--tall .shop__line { width: 100vw; margin: 0 calc(-1 * var(--gap)); padding: 0 var(--gap); }
 .shop.shop--tall .shop__tiles--across { display: grid; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, var(--tile)); justify-content: start; overflow: auto hidden; overscroll-behavior: contain; }

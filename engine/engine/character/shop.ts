@@ -407,6 +407,24 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
     };
   };
 
+  /** A colour: a button of nothing but it, lit at its top edge and shaded at its foot, a triangle over the one chosen. */
+  const dyeButton = (label: string, { key, lit, run }: Colour): HTMLButtonElement => {
+    const { base, light, shade } = PALETTE[key], { canvas, ctx } = pixelCanvas(11, 17, S);
+    if (lit) drawRows(ctx, ['ooooooo', '.ooooo.', '..ooo..', '...o...'], 2, 0, { o: C.lit });
+    panel(ctx, 0, 5, 11, 11, shade, C.shadow);
+    // The palest would be lost on the sand: they are shaded all round.
+    const [r, g, b] = [1, 3, 5].map((n) => parseInt(base.slice(n, n + 2), 16)), pale = r * 0.3 + g * 0.59 + b * 0.11 > 215;
+    ctx.fillStyle = base;
+    if (pale) ctx.fillRect(1, 6, 9, 8);
+    else { ctx.fillRect(1, 5, 9, 9); ctx.fillRect(0, 6, 11, 8); ctx.fillStyle = light; ctx.fillRect(1, 5, 9, 1); }
+    const button = el('button', 'pbtn');
+    button.title = button.ariaLabel = label;
+    button.setAttribute('aria-pressed', String(lit));
+    button.append(canvas);
+    button.addEventListener('click', run);
+    return button;
+  };
+
   const rack = el('div', 'shop__rack');
   const drawRack = () => {
     const { rows, colors } = rackOf(zone), was = rack.querySelector('.shop__tiles'), at = { left: was?.scrollLeft ?? 0, top: was?.scrollTop ?? 0 };
@@ -423,9 +441,7 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
       const bar = el('div', 'shop__colors');
       bar.append(...line.map((c, n) => {
         const id = `char.color.${c.key}`, name = say(id);
-        const b = pixelButton(name === id ? `${say('char.color')} ${n + 1}` : name, { color: PALETTE[c.key].base, lit: c.lit }, c.run);
-        b.setAttribute('aria-pressed', String(c.lit));
-        return b;
+        return dyeButton(name === id ? `${say('char.color')} ${n + 1}` : name, c);
       }));
       return bar;
     }));
@@ -444,7 +460,7 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
     const tiles = rack.querySelector<HTMLElement>('.shop__tiles');
     if (!tiles) return;
     const pictures = [...tiles.querySelectorAll('canvas')], tall = Math.max(...pictures.map((c) => c.height));
-    const colors = [...rack.querySelectorAll<HTMLElement>('.shop__colors')].reduce((sum, c) => sum + c.offsetHeight + 12, 0);
+    const colors = [...rack.querySelectorAll<HTMLElement>('.shop__colors')].reduce((sum, c) => sum + c.offsetHeight, 0);
     const scale = phone ? Math.max(2, Math.min(S, Math.floor((rack.clientHeight - colors) / tall))) : S;
     for (const c of pictures) Object.assign(c.style, { width: `${c.width * scale}px`, height: `${c.height * scale}px` });
     tiles.style.setProperty('--tile', `${tall * scale}px`);
