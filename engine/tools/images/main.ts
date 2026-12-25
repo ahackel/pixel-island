@@ -926,7 +926,7 @@ function renderInspector(img: Img): void {
 /** The facings' names, by facing number, for the tags over the paint areas. */
 const VIEW_WORDS: [string, string][] = [['Front right', 'Vorne rechts'], ['Front left', 'Vorne links'], ['Back left', 'Hinten links'], ['Back right', 'Hinten rechts'], ['Front', 'Vorne'], ['Left', 'Links'], ['Back', 'Hinten'], ['Right', 'Rechts']];
 /** A layer's name in the layers list. */
-const LAYER_WORDS: Record<string, [string, string]> = { head: ['Head', 'Kopf'], hand: ['Hand', 'Hand'], foot: ['Foot', 'Fuß'], boot: ['Shaft', 'Schaft'], torso: ['Torso', 'Rumpf'], upperArm: ['Upper arm', 'Oberarm'], forearm: ['Forearm', 'Unterarm'], waist: ['Waist', 'Bund'], skirt: ['Below the hips', 'Unter der Hüfte'], hat: ['Hat', 'Hut'], thigh: ['Thigh', 'Oberschenkel'], shin: ['Shin', 'Unterschenkel'], front: ['Front', 'Vorne'], behind: ['Behind', 'Hinten'] };
+const LAYER_WORDS: Record<string, [string, string]> = { head: ['Head', 'Kopf'], tail: ['Tail', 'Zipfel'], hand: ['Hand', 'Hand'], foot: ['Foot', 'Fuß'], boot: ['Shaft', 'Schaft'], torso: ['Torso', 'Rumpf'], upperArm: ['Upper arm', 'Oberarm'], forearm: ['Forearm', 'Unterarm'], waist: ['Waist', 'Bund'], skirt: ['Below the hips', 'Unter der Hüfte'], hat: ['Hat', 'Hut'], thigh: ['Thigh', 'Oberschenkel'], shin: ['Shin', 'Unterschenkel'], front: ['Front', 'Vorne'], behind: ['Behind', 'Hinten'] };
 /** A layer's name at length, where the short one leaves it unclear. */
 const LAYER_TITLES: Record<string, [string, string]> = { front: ['Over the head', 'Über dem Kopf'], behind: ['Behind the body', 'Hinter dem Körper'] };
 /**

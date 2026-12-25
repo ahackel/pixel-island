@@ -872,13 +872,13 @@ function hairAnchor(pose: Pose, view: Facing, move: [number, number]): [number, 
 /** A look with its hat of the clothes sheet as the stamps the body sprites wear it by, for the puppet to draw it alone (drawCharacter). */
 export const withHatSprite = (look: Look): Look => ({ ...look, items: look.items.map((i) => (i.parts && i.slot === 'hat' ? hatOf(i, fromClothes) ?? i : i)) });
 
-const hats = new WeakMap<Img, { imgs: (Img | undefined)[]; made: Pick<Item, 'head' | 'views' | 'painted'> }>();
+const hats = new WeakMap<Img, { imgs: (Img | undefined)[]; made: Pick<Item, 'head' | 'headBehind' | 'views' | 'painted'> }>();
 /**
  * A hat of the clothes sheet (garments.ts hatImg) with the stamps the puppet lays on the head: each view's image from where it
  * is painted, on the slim body standing, moved into the head's frame. Null where a view it needs is not painted.
  */
 function hatOf(item: Item, findCloth: (name: string) => Img | undefined): Item | null {
-  const imgs = ([0, 3, 4, 6, 7] as Facing[]).map((view) => hatImg(item.parts!, `head-${HEAD}-${view}`, findCloth));
+  const imgs = (['hat', 'tail'] as const).flatMap((id) => ([0, 3, 4, 6, 7] as Facing[]).map((view) => hatImg(item.parts!, `head-${HEAD}-${view}`, findCloth, id)));
   const [first, back] = imgs;
   if (!first || !back) return null;
   const hit = hats.get(first);
@@ -894,8 +894,9 @@ function hatOf(item: Item, findCloth: (name: string) => Img | undefined): Item |
     return rows;
   };
   const views: Item['views'] = {};
-  for (const [k, view, key] of [[2, 4, 'S'], [3, 6, 'N'], [4, 7, 'E']] as const) { const i = imgs[k]; if (i) views[key] = { head: stamp(view, i) }; }
-  const made = { head: { front: stamp(0, first), back: stamp(3, back) }, views, painted: true };
+  for (const [k, view, key] of [[2, 4, 'S'], [3, 6, 'N'], [4, 7, 'E']] as const) { const i = imgs[k]; const tail = imgs[k + 5]; if (i) views[key] = { head: stamp(view, i), ...(tail && { behind: stamp(view, tail) }) }; }
+  const [tail, tailBack] = imgs.slice(5);
+  const made = { head: { front: stamp(0, first), back: stamp(3, back) }, ...(tail && tailBack && { headBehind: { front: stamp(0, tail), back: stamp(3, tailBack) } }), views, painted: true };
   hats.set(first, { imgs, made });
   return { ...item, ...made, parts: undefined };
 }

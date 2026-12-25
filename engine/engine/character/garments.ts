@@ -7,6 +7,7 @@
 // Three are shared or laid apart:
 // - Sleeves: a top's arms are any top set's (`SLEEVES`), so a jacket needs only its torso painted.
 // - `skirt`: what hangs below the hips, over both legs (body-sprites.ts laySkirts): a skirt, a coat's tails.
+// - `tail`: what of a hat hangs behind the head, its hair too, in a view (empty where it hangs in front, on `hat`).
 // - `hat`: painted on the head, turned into the stamps the puppet lays on it (body-sprites.ts hatOf).
 import { hexOfColor, paintedBox, sheet, splitName, swapped, type Img } from '../core/images.ts';
 import { PALETTE, type PaletteKey } from '../core/palette.ts';
@@ -36,9 +37,9 @@ export const clothHex = (hex: string, key: string): string => {
 export const clothKey = (hex: string): PaletteKey | undefined => PALETTE_KEYS[parseInt(hex.slice(7, 9), 16)];
 const PALETTE_KEYS = Object.keys(PALETTE) as PaletteKey[];
 /** The body piece each part is painted on. */
-export const PART_ON: Record<string, string> = { waist: 'torso', thigh: 'thigh', shin: 'shin', torso: 'torso', upperArm: 'upperArm', forearm: 'forearm', foot: 'foot', boot: 'shin', skirt: 'torso', hat: 'head' };
+export const PART_ON: Record<string, string> = { waist: 'torso', thigh: 'thigh', shin: 'shin', torso: 'torso', upperArm: 'upperArm', forearm: 'forearm', foot: 'foot', boot: 'shin', skirt: 'torso', hat: 'head', tail: 'head' };
 /** Each slot's parts, front first as the rig draws them (the torso over the legs, a shin over its thigh). */
-const SLOT_PARTS: Record<string, string[]> = { bottom: ['waist', 'skirt', 'shin', 'thigh'], top: ['torso', 'skirt', 'forearm', 'upperArm'], shoes: ['foot', 'boot'], hat: ['hat'] };
+const SLOT_PARTS: Record<string, string[]> = { bottom: ['waist', 'skirt', 'shin', 'thigh'], top: ['torso', 'skirt', 'forearm', 'upperArm'], shoes: ['foot', 'boot'], hat: ['hat', 'tail'] };
 /** The slot a set is worn in: its name's first part (`top-hoodie`). */
 export const setSlot = (set: string) => set.split('-')[0] as 'top' | 'bottom' | 'shoes' | 'hat';
 /** A set's parts, front first (`SLOT_PARTS`); none for a name that is no set. */
@@ -216,9 +217,9 @@ export function dressedImg(base: Img | undefined, body: string, items: Pick<Item
   return img;
 }
 const hatCache = new WeakMap<Img, Map<string, Img>>();
-/** A hat's image on a head image named `head`, in its colours; undefined where none is painted. */
-export function hatImg(p: Parts, head: string, findCloth: (name: string) => Img | undefined): Img | undefined {
-  const part = findCloth(partName(p.set, 'hat', head));
+/** A hat's image on a head image named `head`, or its `tail`'s, in its colours; undefined where none is painted. */
+export function hatImg(p: Parts, head: string, findCloth: (name: string) => Img | undefined, id: 'hat' | 'tail' = 'hat'): Img | undefined {
+  const part = findCloth(partName(p.set, id, head));
   if (!part) return undefined;
   const swap = swapOf(p), key = Object.values(swap).join(':'), byKey = hatCache.get(part) ?? new Map<string, Img>();
   hatCache.set(part, byKey);

@@ -143,3 +143,27 @@ test('a garment without its star is neither on a rack nor on anyone rolled, and 
   assert.ok(O.forSale('hat-chef'));
   assert.equal(readContent(O.SHOP_FILE, null), null);
 });
+
+test('the tip of the Santa hat hangs behind the head where the face is seen, and over it from behind', async () => {
+  const { sheet } = await load('core/images.ts') as typeof import('@pixel/engine/core/images.ts');
+  const { drawBody } = await load('character/body-sprites.ts') as typeof import('@pixel/engine/character/body-sprites.ts');
+  const { lookOf } = await load('character/character.ts') as typeof import('@pixel/engine/character/character.ts');
+  const { STAND } = await load('core/poses.ts') as typeof import('@pixel/engine/core/poses.ts');
+  assert.ok(sheet('clothes'));
+  const picture = (view: 0 | 3 | 4 | 6 | 7, hat: string | null) => {
+    const s = defaultState();
+    s.wear = 0;
+    s.hair = null; // hair tucks in under any hat
+    s.worn = { ...s.worn, hat };
+    return drawBody(lookOf(s), STAND, view);
+  };
+  // Below the brim the hat hides nothing of the bare head from the front and the side, and some of it from behind.
+  const hidden = (view: 0 | 3 | 4 | 6 | 7) => {
+    const bare = picture(view, null), worn = picture(view, 'hat-santa');
+    let n = 0;
+    for (let y = 19; y < 26; y++) for (let x = 0; x < 64; x++) if (bare.get(x, y) && bare.get(x, y) !== worn.get(x, y)) n++;
+    return n;
+  };
+  for (const view of [0, 4, 7] as const) assert.equal(hidden(view), 0, `view ${view}`);
+  for (const view of [3, 6] as const) assert.ok(hidden(view) > 0, `view ${view}`);
+});
