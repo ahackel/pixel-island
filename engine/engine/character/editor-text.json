@@ -191,6 +191,10 @@
   "en": "Long",
   "de": "Lang"
  },
+ "char.hairStyle.half-bald": {
+  "en": "Half bald",
+  "de": "Halbglatze"
+ },
  "char.hairStyle.recipe-hair-loose-0": {
   "en": "Wavy",
   "de": "Wellig"

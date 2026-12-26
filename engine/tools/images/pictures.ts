@@ -88,12 +88,14 @@ export function tinted(hex: string, tint: string): string {
   const c = (s: string, i: number) => parseInt(s.slice(1 + i * 2, 3 + i * 2), 16);
   return `rgb(${[0, 1, 2].map((i) => Math.round((c(hex, i) + c(tint, i)) / 2)).join(' ')})`;
 }
-/** A figure (underlay.ts) in a facing at a frame, `scale` screen pixels a pixel. */
+/** The rows a figure's picture has over the body window, up to the sprite's top: a tall hat, and its wearer jumping. */
+export const OVERHEAD = BODY_WINDOW.y;
+/** A figure (underlay.ts) in a facing at a frame, `scale` screen pixels a pixel, with OVERHEAD rows on top. */
 export function figureCanvas(fig: Figure, facing: Facing, n: number, scale: number, get = fig.picture(facing, n)) {
-  const { w, h: hh } = BODY_WINDOW, out = pixelCanvas(w, hh, scale);
-  for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) {
+  const { w, h: hh } = BODY_WINDOW, out = pixelCanvas(w, OVERHEAD + hh, scale);
+  for (let y = -OVERHEAD; y < hh; y++) for (let x = 0; x < w; x++) {
     const c = get(x, y);
-    if (c) { out.ctx.fillStyle = c; out.ctx.fillRect(x, y, 1, 1); }
+    if (c) { out.ctx.fillStyle = c; out.ctx.fillRect(x, y + OVERHEAD, 1, 1); }
   }
   return out;
 }

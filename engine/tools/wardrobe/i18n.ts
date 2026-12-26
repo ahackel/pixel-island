@@ -343,6 +343,7 @@ const deItems: Record<string, string> = {
   'beard-bushy': 'Wilder Rausche|bart',
   'short': 'Kurz und zerzaust',
   'long': 'Lang',
+  'half-bald': 'Halb|glatze',
   'recipe-hair-loose-0': 'Lange Wellen mit Seiten|scheitel',
   'recipe-hair-loose-1': 'Kurze enge Locken',
   'recipe-hair-loose-2': 'Schulter|lang mit Mittel|scheitel',

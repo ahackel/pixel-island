@@ -208,7 +208,11 @@ function renderBar(): void {
       { label: L('Copy', 'Kopieren'), icon: 'copy', disabled: !!mine || !img, run: () => {
         if (!img || !sprite) return;
         const names = namesUnder(freeBase(sprite.base, sprite.ends), sprite.ends);
-        sprite.members.forEach((m, k) => { edit().images[names[k]] = adopt(edit(), shownOf(sheetName)[m], names[k]); });
+        sprite.members.forEach((m, k) => {
+          const copy = edit().images[names[k]] = adopt(edit(), shownOf(sheetName)[m], names[k]);
+          // The id its hairstyle goes by (hair-sheet.ts): with the same one, the game would never draw the copy.
+          delete copy.data.style;
+        });
         setImage(names[sprite.members.indexOf(img.name)]);
         changed();
       } },

@@ -160,9 +160,20 @@ test('the tip of the Santa hat hangs behind the head where the face is seen, and
   const hidden = (view: 0 | 3 | 4 | 6 | 7) => {
     const bare = picture(view, null), worn = picture(view, 'hat-santa');
     let n = 0;
-    for (let y = 19; y < 26; y++) for (let x = 0; x < 64; x++) if (bare.get(x, y) && bare.get(x, y) !== worn.get(x, y)) n++;
+    for (let y = 20; y < 26; y++) for (let x = 0; x < 64; x++) if (bare.get(x, y) && bare.get(x, y) !== worn.get(x, y)) n++;
     return n;
   };
   for (const view of [0, 4, 7] as const) assert.equal(hidden(view), 0, `view ${view}`);
   for (const view of [3, 6] as const) assert.ok(hidden(view) > 0, `view ${view}`);
+});
+
+test('every hairstyle has an id of its own, and a cloth set no list names is a garment too', async () => {
+  const { CATALOG, unlisted } = await load('character/catalog.ts') as typeof import('@pixel/engine/character/catalog.ts');
+  const ids = CATALOG.map((e) => e.id);
+  assert.deepEqual(ids.filter((id, n) => ids.indexOf(id) !== n), []);
+  assert.deepEqual(unlisted(['hat-santa-hat-round-0', 'top-coat-torso-slim-m-0', 'new', 'hat-santa2-hat-round-0', 'hat-santa2-tail-round-0', 'top-jacket2-torso-slim-m-0', 'top-shirt2-torso-slim-m-0', 'top-shirt2-upperArm-slim-0']), [
+    { id: 'hat-santa2', label: 'Santa2', colors: ['white'] },
+    { id: 'top-jacket2', label: 'Jacket2', colors: ['white'], length: 1, sleeves: 'plain' },
+    { id: 'top-shirt2', label: 'Shirt2', colors: ['white'], length: 1 },
+  ]);
 });

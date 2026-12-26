@@ -14,7 +14,7 @@ import { PALETTE, type PaletteKey, SKIN_KEYS } from '../../engine/core/palette.t
 import { BODY_WINDOW, BUILDS, type Facing, turnFacing } from '../../engine/core/puppet.ts';
 import { EYE_COLORS, NOSES } from '../../engine/character/base.ts';
 import { FIXED, imageName, keepPrefs, openImage, page, prefs, rigged, sheetName, shownOf } from './sheets.ts';
-import { figureCanvas, thumb, words } from './pictures.ts';
+import { figureCanvas, OVERHEAD, thumb, words } from './pictures.ts';
 import { isClip, partWhere, variants } from './names.ts';
 import { variantOf } from './sprites.ts';
 import { bonesOf, figureOf, type FigureOptions } from './underlay.ts';
@@ -159,7 +159,7 @@ export function preview(img: Img): void {
       const name = fig.nameOf(f), k = FIGURE_SCALE;
       // In the open image's own facing, a frame round where a body part lies, just outside its pixels.
       const b = f === fig.facing && fig.box?.(frame);
-      const mark = b ? h('div', { style: `position:absolute;pointer-events:none;outline:1px solid ${C.ink};left:${b.x * k}px;top:${b.y * k}px;width:${b.w * k}px;height:${b.h * k}px` }) : '';
+      const mark = b ? h('div', { style: `position:absolute;pointer-events:none;outline:1px solid ${C.ink};left:${b.x * k}px;top:${(b.y + OVERHEAD) * k}px;width:${b.w * k}px;height:${b.h * k}px` }) : '';
       figureOpens = name !== imageName ? name : undefined;
       // The paint area of the view the character shows has its tag lit.
       for (const t of document.querySelectorAll<HTMLElement>('.imgview__tag')) t.classList.toggle('imgview__tag--shown', t.dataset.image === name);
@@ -169,7 +169,7 @@ export function preview(img: Img): void {
       const bones = prefs.bones !== false && bonesOf(sheetName, img) ? fig.bones?.(f, frame) ?? [] : [];
       const over = bones.length ? pixelCanvas(BODY_WINDOW.w * k, BODY_WINDOW.h * k, 1) : null;
       if (over) {
-        over.canvas.style.cssText += ';position:absolute;left:0;top:0;pointer-events:none';
+        over.canvas.style.cssText += `;position:absolute;left:0;top:${OVERHEAD * k}px;pointer-events:none`;
         const g = over.ctx;
         g.lineWidth = 2;
         for (const b of bones) {

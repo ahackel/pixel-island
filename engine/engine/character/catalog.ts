@@ -1,7 +1,7 @@
 // The wardrobe: every hairstyle, beard, tool and garment there is, read from the sheets they are painted in.
 import { toolItem, WEAR } from './items.ts';
 import { HAIR, paintedHair } from './hair-sheet.ts';
-import { ACCENT_KEY, BOOT_ANKLE, SLEEVE_SHORT } from './garments.ts';
+import { ACCENT_KEY, BOOT_ANKLE, CLOTH, partOf, setSlot, SLEEVE_SHORT } from './garments.ts';
 import { ANIMAL_KEYS, FIRE_KEYS, FIXED_KEYS, PALETTE, PLANT_KEYS, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
 import type { Item, Slot, Stamp } from '../core/puppet.ts';
 
@@ -38,7 +38,7 @@ export function recolor(item: Item, swap: Partial<Record<PaletteKey, PaletteKey>
  * The garments offered, each a set of cloth parts (garments.ts) in its own colours, the second its trim's, and as long as it comes
  * (sleeves, legs, a shaft); a player chooses all three. What the clothes of older saves became is in old-clothes.ts.
  */
-interface Garment { id: string; label: string; set?: string; colors: PaletteKey[]; length?: number; costume?: true }
+interface Garment { id: string; label: string; set?: string; colors: PaletteKey[]; length?: number; sleeves?: string; costume?: true }
 const GARMENTS: Garment[] = [
   { id: 'top-plain', label: 'Plain top', colors: ['white'], length: SLEEVE_SHORT },
   { id: 'top-shirt', label: 'Shirt', colors: ['red'], length: 1 },
@@ -81,9 +81,22 @@ const GARMENTS: Garment[] = [
   { id: 'job-surgical-cap', set: 'hat-surgical', label: 'Surgical cap', colors: ['teal'] },
 ];
 
-const garments = GARMENTS.map(({ id, label, set = id, colors, length, costume }): Entry => {
+/** A garment for each set painted (by its images' names) that the list above lacks, such as a copy made in the image editor: white, long, in plain sleeves if it has none. */
+export function unlisted(names: string[]): Garment[] {
+  const listed = new Set(GARMENTS.map((g) => g.set ?? g.id)), sets = new Set(names.flatMap((n) => partOf(n)?.set ?? []));
+  return [...sets].filter((set) => !listed.has(set)).map((set) => {
+    const slot = setSlot(set), word = set.slice(slot.length + 1);
+    return {
+      id: set, label: word[0].toUpperCase() + word.slice(1), colors: ['white'],
+      ...(slot !== 'hat' && { length: slot === 'shoes' ? 0 : 1 }),
+      ...(slot === 'top' && !names.some((n) => n.startsWith(`${set}-upperArm-`)) && { sleeves: 'plain' }),
+    };
+  });
+}
+
+const garments = [...GARMENTS, ...unlisted(Object.keys(CLOTH.images))].map(({ id, label, set = id, colors, length, sleeves, costume }): Entry => {
   const slot = set.split('-')[0] as Slot;
-  const parts: Item['parts'] = { set, color: colors[0], ...(colors[1] && { accent: colors[1] }), ...(length !== undefined && { length }) };
+  const parts: Item['parts'] = { set, color: colors[0], ...(colors[1] && { accent: colors[1] }), ...(length !== undefined && { length }), ...(sleeves && { sleeves }) };
   return { id, label, slot, item: { name: label, slot, parts }, colors, ...(costume && { costume }) };
 });
 /** The hairstyles and beards painted in the hair sheet, by the front right view of each. */

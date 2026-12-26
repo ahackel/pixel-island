@@ -345,7 +345,7 @@ if (import.meta.env.DEV) {
   // A new item without a translated name still works; this only points it out while developing.
   for (const l of LANGS) {
     const missing = missingItemNames(CATALOG.map((e) => e.id), l.id);
-    if (missing.length) console.error(`No ${l.name} name for: ${missing.join(', ')}`);
+    if (missing.length) console.warn(`No ${l.name} name for: ${missing.join(', ')}`);
   }
 }
 

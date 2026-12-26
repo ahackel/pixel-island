@@ -8,6 +8,7 @@
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, NOSES } from './base.ts';
 import { FIGURE, paintCast, sand, SHADOW_W } from './beach.ts';
 import { drawBody, OFFERED_BUILDS } from './body-sprites.ts';
+import { entryById } from './catalog.ts';
 import { HAIR_COLORS, lookOf, type State } from './character.ts';
 import {
   change, colorOf, dye, HAIRS, hang, hangingColor, lengthOf, nextLength, pieceOn, piecesFor, putOn, rollOutfit, setLength, SHOP_COLORS, swapHook, wearPiece,
@@ -353,7 +354,11 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
       return b;
     }));
   };
-  const named = (key: string, v: string | null) => (v === null ? say('char.none') : say(`${key}.${v}`));
+  const named = (key: string, v: string | null) => {
+    const id = `${key}.${v}`, text = v === null ? say('char.none') : say(id);
+    // One without a text, newly painted: by the name it was painted under.
+    return text === id ? entryById(v)?.label ?? id : text;
+  };
   const colours = (keys: readonly PaletteKey[], now: PaletteKey | null, set: (k: PaletteKey) => void): Colour[] =>
     keys.map((key) => ({ key, lit: key === now, run: () => { set(key); changed(); } }));
 

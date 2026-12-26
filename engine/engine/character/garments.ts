@@ -15,7 +15,7 @@ import { PALETTE, type PaletteKey } from '../core/palette.ts';
 import type { Item } from '../core/puppet.ts';
 
 export const CLOTHES = 'clothes';
-const CLOTH = sheet(CLOTHES, clothesSheet);
+export const CLOTH = sheet(CLOTHES, clothesSheet);
 export const fromClothes = (name: string): Img | undefined => CLOTH.images[name];
 
 /** An image with its named colours swapped (`{ white: 'blue' }`), as an item's colour swap does its stamps. */
