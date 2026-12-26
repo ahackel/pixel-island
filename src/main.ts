@@ -79,9 +79,9 @@ import { breakOf, Burst, campfireThings, Strike, stumpThings } from './fire.ts';
 const first = optionsOf(location.search, 1);
 const bundle = bundleOf(first.island ?? (first.scene ? 'tutorial' : islandAt(location.pathname)?.id ?? lastPlayed()));
 const opts = optionsOf(location.search, bundle.quests.length);
-/** A new game from the menu is a real one: the first quest, saved, and the tryout's `?quest` gone from the address. */
+/** Starting over from the menu is a real game: the first quest, saved, and the tryout's `?quest` gone from the address. The first start is the tryout itself. */
 function endTryout(): void {
-  if (!opts.tryout) return;
+  if (!opts.tryout || !started) return;
   opts.tryout = false;
   opts.startQuest = 0;
   history.replaceState(null, '', location.pathname + withoutQuest(location.search));
@@ -507,11 +507,13 @@ const kindTomorrow = () => {
 };
 
 function startNew(who: State): void {
+  // The new survivor washes up on the island, wherever the last one was.
+  if (world !== island) travel.leaveCave();
   // A new game draws from a new seed (or `?seed=`'s), from its start.
   const seed = opts.seed ?? newSeed();
   setChance(chance, startOf(seed));
   game = newGame(who, seed);
-  travel.resetDoors();
+  travel.renew();
   dog.heel();
   present = true;
   veilDay = 0;
@@ -1354,7 +1356,8 @@ function live(dt: number): void {
     warnOnce('think.shark', !dry(actor) && !!sharkNear(sharks, actor, SHARK_SEEN));
     teach('think.canTie', canTie);
     teach('think.canDrop', acts.bagFull);
-    if (faints(game)) {
+    // Not on the way to another scene: they would wake up there.
+    if (faints(game) && !travel.warping()) {
       think('think.faint');
       sleep(true);
     }

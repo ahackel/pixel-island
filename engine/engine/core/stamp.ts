@@ -35,7 +35,6 @@ function cellOf(code: string): Cell | null {
 }
 
 export const blankGrid = (w: number, h: number): Grid => Array.from({ length: h }, () => Array<Cell | null>(w).fill(null));
-export const copyGrid = (g: Grid): Grid => g.map((row) => row.map((c) => (c ? { ...c } : null)));
 
 /** Grids of one size to text, with one legend for all of them. */
 export function toArt(grids: Grid[], ox: number, oy: number): Art {

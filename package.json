@@ -5,7 +5,8 @@
   "description": "A shipwreck survivor on a tiny island, built on pixel-engine",
   "type": "module",
   "scripts": {
-    "dev": "vite --host",
+    "dev": "vite",
+    "dev:lan": "vite --host",
     "build": "npm run check:engine && tsc --noEmit && vite build",
     "check:engine": "node engine/scripts/check-boundary.mjs",
     "check:editors": "tsc --noEmit -p engine",
@@ -16,6 +17,7 @@
     "playthrough": "node scripts/playthrough.mjs",
     "playthrough:rocky": "node scripts/playthrough-rocky.mjs",
     "playthrough:all": "node scripts/playthrough-all.mjs",
+    "check:restart": "node scripts/restart-check.mjs",
     "playthrough:hunt": "node scripts/playthrough-hunt.mjs"
   },
   "devDependencies": {

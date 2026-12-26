@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host",
+    "dev": "vite",
+    "dev:lan": "vite --host",
     "build": "tsc --noEmit && tsc --noEmit -p tests && vite build",
     "bake": "node --import ./scripts/hooks.mjs scripts/bake.mjs",
     "preview": "vite preview --host",

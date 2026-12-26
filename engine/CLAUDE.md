@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run build` — `tsc --noEmit` (the engine), `tsc --noEmit -p tests` (the tests, with Node's types) and `vite build` into `dist/`; `.github/workflows/pages.yml` publishes it on push to `main`. There is no linter.
 - `npm test` — `node --test tests/*.test.ts`: unit tests of the plain rules (ground, terrain and water, walls, ways, front rock). Node only strips types, so tested modules must load in plain Node: no `import.meta.glob` on their import chain (or only inside a try), and image sheets load through `scripts/hooks.mjs` (`node --import ./scripts/hooks.mjs`; a game's `scripts/pixel-alias.mjs` registers it too) and no constructor parameter properties or enums. A game runs these with its own tests.
 - `npm run bake` (`scripts/bake.mjs`) — bakes characters and flora into texture atlases with pivots and animations (see `docs/export.md`).
-- `node --import ./scripts/hooks.mjs scripts/images-check.mjs` checks every image sheet; `scripts/to-sheets.mjs` converted the old picture formats once.
+- `node --import ./scripts/hooks.mjs scripts/images-check.mjs` checks every image sheet.
 - Other checks are plain scripts: `node --import ./scripts/hooks.mjs scripts/<name>.mjs` (the hook loads image sheets; scripts that load through Vite add `dev/sheet-plugin.ts` themselves) (`animals-check`, `objects-check`, `brush-check`, `review`). Scripts that need `import.meta.glob` load the code through Vite SSR with the repo root as `root`.
 
 ## Layout

@@ -1,9 +1,11 @@
-# Publishes the game with GitHub Pages: andreashackel.de/pixel-island/.
+# Publishes the game with GitHub Pages, andreashackel.de/pixel-island/, once a push to main has passed every check (check.yml).
 # The engine is the engine/ subtree (the @pixel alias), at the version this repo has pulled.
 name: Publish game
 
 on:
-  push:
+  workflow_run:
+    workflows: [Check]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -18,9 +20,12 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22

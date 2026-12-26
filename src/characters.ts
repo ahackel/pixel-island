@@ -3,33 +3,19 @@
 // `change` gives one the new looks they got on the island, if they are kept.
 import { cleanRoster, cleanState, loadRoster, newId, type State } from '@pixel/engine/character/character.ts';
 import type { People } from '@pixel/engine/character/gallery.ts';
+import { readLocal, writeLocal } from '@pixel/shared/files.ts';
 import { t } from './i18n.ts';
 
 const KEY = 'pixel-island-characters';
 const PICKED = 'pixel-island-character';
-function read(key: string): unknown {
-  try {
-    return JSON.parse(localStorage.getItem(key) ?? 'null');
-  } catch {
-    // Unreadable or no storage: nothing kept.
-    return null;
-  }
-}
-function write(key: string, value: unknown): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Without storage they last for this visit only.
-  }
-}
 
 export function characters(): People & { play(id: string): void; change(from: State, to: State): void } {
-  const mine = cleanRoster(read(KEY));
+  const mine = cleanRoster(readLocal(KEY, null));
   const all = () => [...mine, ...loadRoster()];
-  const store = () => write(KEY, mine);
+  const store = () => writeLocal(KEY, mine);
   return {
     all,
-    picked: () => { const last = read(PICKED); return all().find((c) => c.id === last)?.id ?? null; },
+    picked: () => { const last = readLocal<unknown>(PICKED, null); return all().find((c) => c.id === last)?.id ?? null; },
     own: (id) => mine.some((c) => c.id === id),
     keep(id, s) {
       const was = all().find((c) => c.id === id), own = mine.find((c) => c.id === id);
@@ -46,7 +32,7 @@ export function characters(): People & { play(id: string): void; change(from: St
       store();
       return () => { mine.splice(at, 0, gone); store(); };
     },
-    play: (id) => write(PICKED, id),
+    play: (id) => void writeLocal(PICKED, id),
     change(from, to) {
       const looks = (s: State) => JSON.stringify(cleanState(s)), own = mine.find((c) => looks(c.state) === looks(from));
       if (!own) return;

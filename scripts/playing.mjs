@@ -243,6 +243,10 @@ export const questIs = (id) => async (what) => { const s = await S(); if (s.ques
 process.on('unhandledRejection', (e) => fail(String(e?.message ?? e)));
 process.on('uncaughtException', (e) => fail(String(e?.message ?? e)));
 
+// Clicked from inside the page: Playwright's own click waits for animation frames to see the button stand still, and
+// those would let the game run on real time, a few frames more or less each run.
+export const press = (label) => within(page.evaluate((l) => { const b = document.querySelector(`button[aria-label="${l}"]`); if (!b) throw new Error(`no ${l} button`); b.click(); }, label), 15000, label);
+
 /** Opens the game at `address` (a slug, a query, or both) and makes a character: until the survivor wakes on the beach. `name`: the npm script. */
 export async function begin(name, address = '') {
   script = name;
@@ -260,9 +264,6 @@ export async function begin(name, address = '') {
   const framesNow = async () => (await S()).frames;
   for (let f = await framesNow(), n = 0; n < 40 && (await framesNow()) === f; n++) await page.clock.runFor(1);
   await wait(1500);
-  // Clicked from inside the page: Playwright's own click waits for animation frames to see the button stand still, and
-  // those would let the game run on real time, a few frames more or less each run.
-  const press = (label) => within(page.evaluate((l) => { const b = document.querySelector(`button[aria-label="${l}"]`); if (!b) throw new Error(`no ${l} button`); b.click(); }, label), 15000, label);
   await press('New game');
   await wait(1200);
   await press('Start');

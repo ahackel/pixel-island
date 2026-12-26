@@ -128,13 +128,13 @@ function readGame(g: any, size: number, palms: number, played: string): Game | n
   };
 }
 
-/** Saves the game on island `island` (`islandId`). False when the browser refused it. */
 /** Puts the survivor's new looks into this game's save, leaving the rest as it was saved; `hatOn`: the hat lying on the beach is theirs no more. */
 export function saveLooks(g: Game, hatOn: boolean): void {
   const was = readLocal<any>(saveKey(g.story), null);
   // Another game's save (this one is not saved yet) is not touched.
   if (was && was.seed === g.seed) writeLocal(saveKey(g.story), { ...was, who: g.who, ...(hatOn && { hat: null }) });
 }
+/** Saves the game on island `island` (`islandId`). False when the browser refused it. */
 export const saveGame = (g: Game, island: number): boolean => writeLocal(saveKey(g.story), { v: VERSION, island, ...g });
 
 /** A fingerprint of an island: its ground and where its palms stand, which is what the save's places and palm numbers depend on. */

@@ -17,13 +17,18 @@ function indexOf(hex: string): number {
 }
 
 export class Cropped {
-  constructor(
-    readonly w: number,
-    readonly h: number,
-    /** Where the thing stands, in the cropped box. */
-    readonly foot: { x: number; y: number },
-    private readonly px: Uint16Array,
-  ) {}
+  readonly w: number;
+  readonly h: number;
+  /** Where the thing stands, in the cropped box. */
+  readonly foot: { x: number; y: number };
+  private readonly px: Uint16Array;
+  // No parameter properties: plain Node only strips types.
+  constructor(w: number, h: number, foot: { x: number; y: number }, px: Uint16Array) {
+    this.w = w;
+    this.h = h;
+    this.foot = foot;
+    this.px = px;
+  }
   get(x: number, y: number): string | null {
     return x < 0 || y < 0 || x >= this.w || y >= this.h ? null : colors[this.px[y * this.w + x]];
   }

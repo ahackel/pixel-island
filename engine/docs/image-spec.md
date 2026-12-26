@@ -289,7 +289,7 @@ keeps its preview of moods and links to the faces in `tools/images`.
 
 ## Converting what exists
 
-Done once by a script (`engine/scripts/to-sheets.mjs`). The old data and the code that read it are removed in the same
+Done once by a script, since removed. The old data and the code that read it are removed in the same
 change. **The engine keeps no compatibility with the old formats.** Other games pick this up when they upgrade the engine;
 the upgrade notes say so.
 

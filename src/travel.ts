@@ -174,18 +174,29 @@ export function travelOf(p: Play, o: TravelHooks) {
   const nameOf = (w: World) => [...visited].find(([, v]) => v === w)?.[0] ?? 'tutorial';
   /** Each door's state as its scene has it, before the game changed any. */
   const doorsAsMade = new WeakMap<SceneDoor, SceneDoor['state']>();
+  /** Each world's decorations as its scene has them, before a torch was taken off a wall. */
+  const decorAsMade = new WeakMap<World, World['scene']['decor']>();
   /** A door's key in the save (`scene|edge`). */
   const doorKeyOf = (w: World, d: SceneDoor) => doorKey(nameOf(w), edgeKey(d.edge));
   /** Puts a world's doors in the states the game left them in, the rest as their scene has them. */
   function doorsOf(w: World): void {
+    if (!decorAsMade.has(w)) decorAsMade.set(w, w.scene.decor);
     for (const d of w.scene.doors ?? []) {
       if (!doorsAsMade.has(d)) doorsAsMade.set(d, d.state);
       d.state = doorState(p.game, doorKeyOf(w, d), doorsAsMade.get(d)!);
     }
   }
-  /** The doors of every world there is so far as the game has them: at the start, and in a new game. */
-  const resetDoors = () => { for (const w of visited.values()) doorsOf(w); };
-  resetDoors();
+  /** Every world there is so far as a new game finds it: its torches on the walls, its chests shut, its doors as the game has them. */
+  function renew(): void {
+    // A climb the last survivor had begun is not the new one's.
+    climbing = null;
+    for (const w of visited.values()) {
+      doorsOf(w);
+      w.scene.decor = decorAsMade.get(w)!;
+      for (const it of w.scene.items) delete it.open;
+    }
+  }
+  renew();
   /** Sets a door of the world the survivor is in, and keeps it so. */
   function setDoor(door: SceneDoor, state: SceneDoor['state']): void {
     door.state = state;
@@ -222,11 +233,11 @@ export function travelOf(p: Play, o: TravelHooks) {
 
   return {
     arrive, outside: () => outside,
-    atDoor, nameOf, climbedDown, doorAt, fade, goInto, leaveCave, nearSideOf, openDoor, resetDoors, takeWay, throughCave,
+    atDoor, nameOf, climbedDown, doorAt, fade, goInto, leaveCave, nearSideOf, openDoor, renew, takeWay, throughCave,
     /** The middle of the cell on the far side of a door. */
     behind: (door: SceneDoor): Spot => { const [i, j] = centreOf(farSide(door)); return { i, j }; },
-    /** Whether a fade into another scene is under way. */
-    warping: () => !!warp,
+    /** Whether the survivor is on the way into another scene: the fade, or the climb down a hole before it. */
+    warping: () => !!warp || !!climbing,
     /** Down a hole and out of sight. */
     hidden: () => downHole,
   };

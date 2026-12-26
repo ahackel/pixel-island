@@ -79,8 +79,6 @@ export function artImages(file: string): { name: string; path: string[] }[] {
   const { images, paths } = withoutArt(value);
   return images.map((img, i) => ({ name: img.name, path: paths[i] }));
 }
-/** The image an art at `path` of a content file is saved as. */
-export const artImage = (file: string, path: string[]): string | undefined => artImages(file).find((a) => a.path.join('/') === path.join('/'))?.name;
 
 /** Art as an image: its views as frames, its pivot as the `foot` point, its legend's codes as palette names. */
 export function imgOfArt(name: string, art: Art): Img {

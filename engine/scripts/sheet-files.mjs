@@ -1,4 +1,4 @@
-// Writing sheets from Node scripts (to-sheets.mjs, rig-seed.mjs): the PNG and its atlas,
+// Writing sheets from Node scripts (rig-seed.mjs): the PNG and its atlas,
 // written as the dev server's save endpoint writes them.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

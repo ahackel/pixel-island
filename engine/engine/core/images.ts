@@ -96,13 +96,6 @@ export function colorOfName(palette: PaletteId, name: string): string | null {
 export const knownName = (palette: PaletteId, name: string): boolean =>
   colorOfName(palette, name) !== null || (palette === 'game' && /^(face|role)\.[a-z-]+[-+]?$/.test(name));
 
-/** Every name a palette offers to paint with, in order. */
-export function paletteNames(palette: PaletteId): string[] {
-  if (palette === 'editor') return Object.keys(editorColors);
-  const keys = [...new Set([...Object.keys(PALETTE), ...Object.keys(gameColors).map((n) => splitName(n).key)])];
-  return keys.flatMap((k) => ['', '-', '+'].map((s) => k + s)).filter((n) => colorOfName('game', n) !== null);
-}
-
 /** A name with a swap applied: `{ red: 'blue' }` turns `red`, `red-` and `red+` into `blue`, `blue-`, `blue+`. */
 export function swapped(name: string, swap?: Record<string, string>): string {
   if (!swap) return name;
@@ -123,8 +116,6 @@ export function cellOfName(name: string): Cell | null {
   if (!(key in PALETTE)) return null;
   return { key: key as PaletteKey, shade: tone === 'shade', ...(tone === 'light' ? { light: true } : {}) };
 }
-/** A paint cell's name in the game palette. */
-export const nameOfCell = (c: Cell): string => c.key + (c.shade ? '-' : c.light ? '+' : '');
 
 // ---- decoding ----
 

@@ -93,7 +93,7 @@ export function contentSave(options: { dir: string }): Plugin {
   return {
     name: 'content-save',
     configResolved: (config) => void (root = config.root),
-    // Vite 6 and later: called for files made, changed and removed. A folder read with import.meta.glob would otherwise
+    // Called for files made, changed and removed. A folder read with import.meta.glob would otherwise
     // reload the page when the editor adds a file to it or removes one; last, so it comes after Vite's own glob update.
     hotUpdate: {
       order: 'post',
@@ -109,13 +109,6 @@ export function contentSave(options: { dir: string }): Plugin {
         if (text === undefined) return;
         return Promise.resolve(read()).then((now) => (now === text ? quiet() : undefined));
       },
-    },
-    // Older Vite: called for changed files only.
-    handleHotUpdate({ file, read }) {
-      if (removed.has(file) && !existsSync(file)) return [];
-      const text = written.get(file);
-      if (text === undefined) return;
-      return Promise.resolve(read()).then((now) => (now === text ? [] : undefined));
     },
     configureServer(server) {
       const base = path.resolve(root, options.dir);
