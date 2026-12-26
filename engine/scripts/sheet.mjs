@@ -1,10 +1,10 @@
 // Renders sprite sheets to PNG for inspection. Usage: node scripts/sheet.mjs <out.png> [scale]
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
-import { drawCharacter, SPRITE_W, SPRITE_H } from '../engine/core/puppet.ts';
+import { SPRITE_W, SPRITE_H } from '../engine/core/puppet.ts';
 // Sheets show the whole drawing canvas, margins included, so swung tools are visible.
 import { AUTHORED } from '../engine/core/poses.ts';
-import { baseLook } from '../engine/character/base.ts';
+import { drawBody, typeLook, DEFAULT_TYPE } from '../engine/character/body-sprites.ts';
 
 /**
  * Writes rows of pictures as one PNG. `cell` is the size of one picture, a character sprite by
@@ -36,8 +36,8 @@ export function writeSheet(file, rows, scale = 6, background = [233, 217, 160], 
 }
 
 if (process.argv[1].endsWith('sheet.mjs')) {
-  const look = baseLook();
-  const frames = [...AUTHORED.idle.frames, ...AUTHORED.walk.frames, ...AUTHORED.wave.frames];
-  const rows = [0, 1, 2, 3].map((facing) => frames.map((pose) => drawCharacter(look, pose, facing)));
+  const look = typeLook(DEFAULT_TYPE);
+  const frames = ['idle', 'walk', 'wave'].flatMap((clip) => AUTHORED[clip].frames.map((pose, n) => [pose, clip, n]));
+  const rows = [0, 1, 2, 3].map((facing) => frames.map(([pose, clip, n]) => drawBody(look, pose, facing, {}, clip, n)));
   writeSheet(process.argv[2], rows, Number(process.argv[3] ?? 6));
 }

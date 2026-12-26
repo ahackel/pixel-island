@@ -2,7 +2,7 @@
 
 Tools for a pixel-art game in isometric view about a shipwreck survivor on an island: stylized characters with good animation, plants, rocks and terrain, with the content written by a language model and drawn by rules. People only review and touch up.
 
-The tools are published at [andreashackel.de/pixel-art](https://andreashackel.de/pixel-art/): a start page, the [wardrobe](https://andreashackel.de/pixel-art/tools/wardrobe/), the [animal editor](https://andreashackel.de/pixel-art/tools/animals/), the [object editor](https://andreashackel.de/pixel-art/tools/objects/) ([`docs/animal-spec.md`](docs/animal-spec.md), [`docs/object-spec.md`](docs/object-spec.md), made for Animal Hospital), the [flora tool](https://andreashackel.de/pixel-art/tools/flora/), the [props tool](https://andreashackel.de/pixel-art/tools/props/), the [wall editor](https://andreashackel.de/pixel-art/tools/walls/), the [parts editor](https://andreashackel.de/pixel-art/tools/parts/) and the [scene editor](https://andreashackel.de/pixel-art/tools/scene/).
+The tools are published at [andreashackel.de/pixel-art](https://andreashackel.de/pixel-art/): a start page, the [wardrobe](https://andreashackel.de/pixel-art/tools/wardrobe/), the [animal editor](https://andreashackel.de/pixel-art/tools/animals/), the [object editor](https://andreashackel.de/pixel-art/tools/objects/) ([`docs/animal-spec.md`](docs/animal-spec.md), [`docs/object-spec.md`](docs/object-spec.md), made for Animal Hospital), the [flora tool](https://andreashackel.de/pixel-art/tools/flora/), the [props tool](https://andreashackel.de/pixel-art/tools/props/), the [wall editor](https://andreashackel.de/pixel-art/tools/walls/) and the [scene editor](https://andreashackel.de/pixel-art/tools/scene/).
 
 The repository started as an exploration of customizable characters, and the earlier work is still here:
 
@@ -35,16 +35,15 @@ builds the start page and the tools into `dist/`, which is what gets published. 
 
 ## The 2D wardrobe
 
-With the dev server running, open `/tools/wardrobe/` to dress a pixel person: gender, skin, three builds, face options, hair, beard, hat, top, bottom, shoes and a held item, with colour swaps, five actions and four facings. A condition from neat to tattered is a value of the character and ages everything worn, and the hair, by rule (`engine/character/wear.ts`). A mood drives the facial expression. **Saved characters** keeps named characters on this device (save, save as new, delete, export and import as JSON); the scene editor plays them. The character model and that list are in `engine/character/character.ts`. Its items are the model-generated ones from `engine/character/data/`, assembled by `engine/character/catalog.ts`. The text is in English and German (`tools/wardrobe/i18n.ts`).
+With the dev server running, open `/tools/wardrobe/` to dress a pixel person: gender, skin, build, face options, hair, beard, hat, top, bottom, shoes and a held item, with colour swaps, five actions and four facings. A mood drives the facial expression. **Saved characters** keeps named characters on this device (save, save as new, delete, export and import as JSON); the scene editor plays them. The character model and that list are in `engine/character/character.ts`. Everything a character is drawn from is painted: the body, faces, hair, beards, clothes and tools are the sheets in `engine/character/images/`, edited in `tools/images`, and `engine/character/catalog.ts` lists what there is to wear. The text is in English and German (`tools/wardrobe/i18n.ts`).
 
 
-## Polishing by hand: props, walls and parts
+## Polishing by hand: props and walls
 
-Everything is drawn by rule first; these three tools let a person freeze what a rule drew into pixels and touch it up in the image editor (`tools/images`: pencil, line, rectangle, fill, points, transparent as a colour, a right-drag to erase with any tool, Alt-click to pick a colour, arrow keys to move the selected pixels, Space-drag, `+`, `-` and `0` for the view, mirror painting, a floating palette of the palette's tones, the rule-drawn version as an onion skin), which their "Edit pixels" button opens on the thing's image. Paint is always a palette entry in one of its three tones (`engine/core/stamp.ts`), so frozen things can still be recoloured and lit.
+Props and walls are drawn by rule first; these two tools let a person freeze what a rule drew into pixels and touch it up in the image editor (`tools/images`: pencil, line, rectangle, fill, points, transparent as a colour, a right-drag to erase with any tool, Alt-click to pick a colour, arrow keys to move the selected pixels, Space-drag, `+`, `-` and `0` for the view, mirror painting, a floating palette of the palette's tones, the rule-drawn version as an onion skin), which their "Edit pixels" button opens on the thing's image. Paint is always a palette entry in one of its three tones (`engine/core/stamp.ts`), so frozen things can still be recoloured and lit.
 
 - **Props** (`/tools/props/`, `engine/world/prop.ts`, plan in [`docs/props.md`](docs/props.md)): one searchable library over every plant, object, decoration and the crate, and props painted on this device. A stage shows the picked prop beside the survivor from all eight directions; tabs set how many views it has and which are mirrored, its shape (a flora recipe, or an object's parts), its features (wind, loop, glow, blocks, carry) and its pixels. Freezing a catalogue prop **locks** it: scenes and games draw the painted pixels until it is unlocked. Scenes carry the painted props and locks they use, so a game shows them too. The scene editor's Props tool searches the same library.
 - **Walls** (`/tools/walls/`, `engine/world/building/walls.ts`): the wall pieces of buildings on a test ground with a hut, a ramp, a cliff and the thatch roof. A painted wall is kept per screen column from its foot up (`pieces/painted-wall.ts`), so it still follows slopes and cliffs. A frozen built-in wall is locked, and `wallKind()` hands games the painted one.
-- **Parts** (`/tools/parts/`, `engine/character/parts.ts`): every wardrobe item as the stamps the puppet draws, layer by layer, on a figure from all eight sides with wear. Edits are laid over the catalogue, so the wardrobe and everything else here wears them.
 
 ## Island flora
 
@@ -73,19 +72,19 @@ Known limit: every ground edit redraws the whole ground, about 70 ms for a 28 by
 |---|---|
 | `shared/` | Utilities with no knowledge of the game: seeded random, local storage and file helpers, undo history, brush, language switch, the page shell and styles shared by every tool |
 | `engine/` | Everything that draws or simulates, no page code |
-| `tools/` | The editors, one folder per page: `wardrobe/`, `parts/`, `animals/`, `props/`, `objects/`, `flora/`, `walls/`, `scene/`, `images/` (every image, and the only pixel painter) |
+| `tools/` | The editors, one folder per page: `wardrobe/`, `body/`, `animals/`, `props/`, `objects/`, `flora/`, `walls/`, `scene/`, `images/` (every image, and the only pixel painter) |
 | `home/` | The start page (`index.html` at the root loads it) |
-| `scripts/` | Node scripts: baking, format descriptions, preview sheets and checks |
-| `docs/` | Specs and research; `docs/specs/` holds the format descriptions given to the model |
+| `scripts/` | Node scripts: baking, preview sheets and checks |
+| `docs/` | Specs and research; `docs/specs/` holds the plant format given to the model |
 
 Inside `engine/`:
 
 | Folder | Purpose |
 |---|---|
-| `core/` | `puppet.ts` draws a 32 by 48 character from joint positions by fixed pixel rules, in four facings (eight with mirroring); `poses.ts` has the hand-written key poses and clips; `palette.ts` is the 64-colour palette (transparent, white, black, 20 triples; older names are aliases) |
-| `character/` | `base.ts` (generated base body, faces, hairstyles), `items.ts` (the two item formats, their checks, conversion to one item shape), `shell.ts` (hair as one shape round the skull), `wear.ts` (condition ages everything worn), `catalog.ts` (turns every file in `data/` into wardrobe items and handles colour swaps), `character.ts` (the character model and saved list); `data/` holds the model's unedited answers |
+| `core/` | `puppet.ts` has a character's geometry, facings (eight with mirroring) and how tools are held; `poses.ts` has the hand-written key poses and clips; `palette.ts` is the 64-colour palette (transparent, white, black, 20 triples; older names are aliases) |
+| `character/` | `body-sprites.ts` (draws a character from its sprites), `base.ts` (faces), `garments.ts` (clothes), `hair-sheet.ts`, `items.ts` (held tools), `catalog.ts` (everything to wear, and colour swaps), `character.ts` (the character model and saved list); `images/` holds the sheets |
 | `flora/` | `flora.ts` grows plants from recipes by rule; `flora-catalog.ts` lists them; `data/` holds the model's plant files |
 | `animals/`, `objects/` | The renderers and presets of the animal and object editors |
 | `world/` | The height-map terrain and island generator, and the game runtime: scene format, world, actor, herd, ocean, decor, props |
 
-`node scripts/make-specs.mjs` rewrites the format descriptions in `docs/specs/` for the current body; items in `engine/character/data/` belong to the first base body and should be generated again afterwards. Scripts: `review.mjs` renders wardrobe characters in every facing and walking; `parts-check.mjs` draws every hairstyle, hat and tool in flat part colours from all sides and reports broken frames; `turntable-check.mjs` (`npm run check:turntable`) measures each hairstyle, hat and garment in the five drawn views and reports where they disagree; `check-all.mjs` compiles every generated item and reports what was valid, repaired or rejected; `animals-check.mjs` and `objects-check.mjs` check the presets.
+Scripts: `review.mjs` renders wardrobe characters in every facing and walking; `images-check.mjs` checks every sheet; `animals-check.mjs` and `objects-check.mjs` check the presets.

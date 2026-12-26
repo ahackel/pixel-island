@@ -1,8 +1,8 @@
 // Converts the old picture formats into image sheets, once (docs/image-spec.md, Converting what exists). Each step reads
 // the old files, writes the sheets and removes what it read; the engine keeps no reader of the old formats.
 // Run from the game's root: node --import ./scripts/pixel-alias.mjs engine/scripts/to-sheets.mjs <step> [files]
-// (steps: icons, wear, faces). `wear` is also how a new answer of the model is imported: give its file.
-import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+// (steps: icons, faces, repack).
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { imgFromRows, readSheet } from '../engine/core/images.ts';
 import { sheetSource } from '../dev/sheet-module.ts';
@@ -22,7 +22,7 @@ async function existing(dir, name) {
   return readSheet(raw.default, 'engine').images;
 }
 
-/** Rows cut or padded to w by h, as the item compiler reads them. */
+/** Rows cut or padded to w by h, as the sheet has them. */
 const fit = (rows, w, h) => Array.from({ length: h }, (_, y) => (rows[y] ?? '').padEnd(w, '.').slice(0, w));
 
 /** The face roles: the letters of a face stamp and their names in the game palette. */
@@ -39,32 +39,6 @@ const STEPS = {
       rmSync(file);
       console.log(`${path.relative(game, file)} -> ${path.relative(game, dir)}/icons.png (${images.length} icons)`);
     }
-  },
-  /**
-   * Wardrobe items in the `sprite` format (the model's answers, `engine/character/data/sprite-<set>.json`, or the files
-   * given) into the engine's `wear` sheet: one image per item, `sprite-<set>-<n>`, its front and back views as frames, its
-   * legend as named colours (a capital letter the colour, a small one its shade), its other fields as data. Each answer is
-   * removed once imported: the sheet is the only copy.
-   */
-  async wear(...files) {
-    const data = path.join(engine, 'engine', 'character', 'data');
-    const dir = path.join(engine, 'engine', 'character', 'images');
-    const list = files.length ? files : readdirSync(data).filter((f) => /^sprite-.*\.json$/.test(f)).sort().map((f) => path.join(data, f));
-    const images = await existing(dir, 'wear');
-    for (const file of list) {
-      const set = path.basename(file).match(/^sprite-(.*)\.json$/)?.[1];
-      if (!set) throw new Error(`${file}: not a sprite-<set>.json answer`);
-      read(file).forEach(({ front, back, legend, ...rest }, n) => {
-        const names = {};
-        for (const [ch, key] of Object.entries(legend)) { names[ch.toUpperCase()] = key; names[ch.toLowerCase()] = `${key}-`; }
-        const img = imgFromRows(`sprite-${set}-${n}`, 'game', [fit(front, 32, 48), fit(back, 32, 48)], names);
-        img.data = rest;
-        images[img.name] = img;
-      });
-      rmSync(file);
-      console.log(`${path.relative(game, file)} -> wear`);
-    }
-    writeSheetFiles(dir, 'wear', 'game', Object.values(images));
   },
   /** The eyes, mouths and brows (`face-shapes.json`, the engine's and a game's) into the `faces` sheets, in the face roles. */
   async faces() {

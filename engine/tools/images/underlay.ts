@@ -1,12 +1,12 @@
-// What the image editor shows faintly under an image while it is painted (an onion skin), and lines to help: for wardrobe
-// items the bare body standing, front and back; for faces the head of the view; for props and walls the rule-drawn picture
-// they were frozen from (and a wall's foot and height); for parts the layer as the rules made it.
+// What the image editor shows faintly under an image while it is painted (an onion skin), and lines to help: for held
+// tools the bare body standing, front and back; for faces the head of the view; for props and walls the rule-drawn picture
+// they were frozen from (and a wall's foot and height).
 import { footOf, framed, picture, type Img, type Rect } from '../../engine/core/images.ts';
-import { BODY_WINDOW, drawCharacter, FACING_VIEWS, HEAD_FRAME, HEAD_STAMP, SPRITE_H, SPRITE_W, type Facing, type Item, type Look } from '../../engine/core/puppet.ts';
+import { BODY_WINDOW, FACING_VIEWS, HEAD_FRAME, SPRITE_W, type Facing, type Item, type Look } from '../../engine/core/puppet.ts';
 
-import { bakedAt, DEFAULT_TYPE, drawBody, rigBodies, SKELETON, upright, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType, type Limb } from '../../engine/character/body-sprites.ts';
+import { bakedAt, DEFAULT_TYPE, drawBody, headAnchor, rigBodies, SKELETON, upright, SPRITE_PIECES, spriteAt, SPRITES, spriteTopLeft, typeLook, type BodyType, type Limb } from '../../engine/character/body-sprites.ts';
 import { AUTHORED, poseAt, STAND } from '../../engine/core/poses.ts';
-import { baseLook, BROW_STATES, DEFAULT_FACE, EYE_STATES, FACE_REGIONS, FACE_VIEW_DRAWN, FACE_VIEWS, facesFor, MOODS, setFaceImages, viewsFor, wear, type FaceOptions, type Mood } from '../../engine/character/base.ts';
+import { BROW_STATES, DEFAULT_FACE, EYE_STATES, FACE_KINDS, FACE_REGIONS, FACE_VIEW_DRAWN, FACE_VIEWS, facesFor, HEAD_STAMP, LASH_STATES, MOODS, setFaceImages, TALKS, type FaceKind, type FaceOptions, type Mood } from '../../engine/character/base.ts';
 import { hexOf, type PaletteKey } from '../../engine/core/palette.ts';
 import { artImages } from '../../engine/core/content.ts';
 import { freeze, gridsOf, type Art, type Grid } from '../../engine/core/stamp.ts';
@@ -14,14 +14,13 @@ import { generatedViews, propKind, PROPS_FILE } from '../../engine/world/prop.ts
 import { edgeKindOf, wallKinds, WALLS_FILE } from '../../engine/world/building/walls.ts';
 import { freezeWall } from '../../engine/world/building/pieces/painted-wall.ts';
 import { LEVEL_PX } from '../../engine/world/terrain.ts';
-import { CATALOG } from '../../engine/character/catalog.ts';
 import { ACCENT_KEY, CLOTHES, PART_KEY, partOf, partSibling, setParts, setSlot } from '../../engine/character/garments.ts';
 import { hairOf } from '../../engine/character/hair-sheet.ts';
-import { compileSprite } from '../../engine/character/items.ts';
-import { spriteInput } from '../../engine/character/wear-sheet.ts';
+import { toolItem } from '../../engine/character/items.ts';
 import { paintedSide, pieceBone, restIn, RIG_PIECES } from '../../engine/character/bone-rig.ts';
-import { bodyEntries } from '../../engine/character/body.ts';
-import { layersOf, PARTS_FILE } from '../../engine/character/parts.ts';
+
+/** A face image's name (`eyes-round-4`): its kind, its style if it has any, and its view. */
+const FACE_NAME = new RegExp(`^(${FACE_KINDS.join('|')})(?:-(.+))?-([047])$`);
 
 /** A line over the canvas, in image pixels of one frame. */
 export interface Guide { x0: number; y0: number; x1: number; y1: number; color: string }
@@ -108,7 +107,7 @@ export interface FigureOptions {
  * The character an image of a character's sprite is seen on, or null for other images: the bare body of a type and skin
  * (`o`), walking or standing, drawn from the body sprites as the game draws it, with every part that has a sprite in a
  * view drawn from it (`head-round-4`, `torso-slim-f-4`, `legs-slim-0-walk`, laid on as the workshop lays them); a hairstyle
- * (`hair-short-0`) or a garment of the wear sheet (`sprite-shirt-0`) worn by it, from the images as they are painted.
+ * (`hair-short-0`) or a tool of the wear sheet (`sprite-axe-0`) held by it, from the images as they are painted.
  */
 export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o: FigureOptions): Figure | null {
   images = withoutHidden(sheet, img, images, o.hidden);
@@ -123,7 +122,7 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
       facing, frames: length * steps, steps, rate: AUTHORED[clip].rate, nameOf,
       picture: (f, frame) => {
         const n = (frame / steps) % length;
-        const pic = drawBody(look, poseAt(AUTHORED[clip], n), f, { face: 'neutral' }, clip, n, { ...(find && { find }), ...(findCloth && { findCloth }), on: true, ...(rig && { rig }) });
+        const pic = drawBody(look, poseAt(AUTHORED[clip], n), f, { face: 'neutral' }, clip, n, { ...(find && { find }), ...(findCloth && { findCloth }), ...(rig && { rig }) });
         return (x, y) => pic.get(x + bx, y + by);
       },
       bones: (f, frame) => {
@@ -132,7 +131,7 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
         // The head where the rig draws it, on the torso as it is turned.
         const baked = rig ?? rigBodies ? upright(raw, poseAt(AUTHORED[clip], n), drawn as Facing) : raw;
         // With the rig, each piece's own bone through its middle, as drawn (hands and feet turned as they are): from drawing the frame.
-        const laid: Parameters<typeof drawBody>[6] & {} = { ...(find && { find }), ...(findCloth && { findCloth }), on: true, rig: !!(rig ?? rigBodies), bones: {} };
+        const laid: Parameters<typeof drawBody>[6] & {} = { ...(find && { find }), ...(findCloth && { findCloth }), rig: !!(rig ?? rigBodies), bones: {} };
         const pic = drawBody(look, poseAt(AUTHORED[clip], n), f, { face: 'neutral' }, clip, n, laid);
         // Mirrored facings: pixel x lies at SPRITE_W - x (body-sprites.ts mirrored), a point X at SPRITE_W + 1 - X.
         const at = ([x, y]: [number, number]): [number, number] => [(mirror ? SPRITE_W + 1 - x : x) - bx, y - by];
@@ -157,19 +156,21 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
       },
     };
   };
-  // A face's eyes, brows, mouth or glasses (`eyes-round-4`): the standing body's face in the frame's state, as the game makes
+  // A face's eyes, brows, mouth, glasses and so on (`eyes-round-4`): the standing body's face in the frame's state, as the game makes
   // it (a mood, blinking or looking aside), from the faces as they are painted; it turns to the view each image is for.
-  const fm = sheet === 'faces' ? img.name.match(/^(eyes|brows|mouths|glasses)(?:-(.+))?-([047])$/) : null;
+  const fm = sheet === 'faces' ? img.name.match(FACE_NAME) : null;
   if (fm) {
     try { setFaceImages(images); } catch { return null; }
     const [, kind, style, view] = fm;
     const face: FaceOptions = { ...DEFAULT_FACE, nose: workType.nose, eyeColor: o.eyes && o.eyes !== 'ink' ? o.eyes : null,
       ...(kind === 'eyes' && { eyes: style as FaceOptions['eyes'] }), ...(kind === 'brows' && { brows: style as FaceOptions['brows'] }),
-      ...(kind === 'glasses' && { glasses: true, glassesStyle: style }) };
-    /** A frame's state as a mood and the face of it shown (base.ts faceSet: 'neutral', 'blink' or 'aside'). */
+      ...(kind === 'glasses' && { glasses: true, glassesStyle: style }), ...(kind === 'lashes' && { lashes: true }), ...(kind === 'freckles' && { freckles: true }) };
+    /** A frame's state as a mood and the face of it shown (base.ts faceSet: 'neutral', 'blink', 'aside' or talking). */
     const stateOf = (f: number): [Mood, string] => {
       if (kind === 'mouths') return [MOODS[f] ?? 'neutral', 'neutral'];
       if (kind === 'brows') { const b = BROW_STATES[f]; return [b === 'plain' || !b ? 'neutral' : b, 'neutral']; }
+      if (kind === 'lashes') return [LASH_STATES[f] === 'surprised' ? 'surprised' : 'neutral', 'neutral'];
+      if (kind === 'talk') return ['neutral', TALKS[f] === 'open' ? 'talkOpen' : 'talkHalf'];
       if (kind !== 'eyes') return ['neutral', 'neutral'];
       const e = EYE_STATES[f] ?? 'open', [mood, aside] = e.split('-');
       return mood === 'open' || mood === 'aside' || mood === 'blink' ? ['neutral', mood === 'open' ? 'neutral' : mood] : [mood as Mood, aside ? 'aside' : 'neutral'];
@@ -182,8 +183,8 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
       },
       picture: (f, frame) => {
         const [mood, shown] = stateOf(frame % img.frames);
-        const look = { ...typeLook(workType, o.skin), faces: facesFor(o.skin, face, o.hair, mood), views: viewsFor(o.skin, face, o.hair, mood) };
-        const pic = drawBody(look, pose, f, { face: shown }, 'idle', 0, { on: true });
+        const look = { ...typeLook(workType, o.skin), faces: facesFor(o.skin, face, o.hair, mood) };
+        const pic = drawBody(look, pose, f, { face: shown }, 'idle', 0, {});
         return (x, y) => pic.get(x + bx, y + by);
       },
     };
@@ -201,11 +202,7 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
     const look = { ...typeLook(workType, o.skin), items: [item] };
     return figure(look, 'idle', Number(m[3]) as Facing, (f) => (images[`${base}${FACING_VIEWS[f].drawn}`] ? `${base}${FACING_VIEWS[f].drawn}` : undefined));
   }
-  if (sheet === 'wear' && img.name.startsWith('sprite-')) {
-    let item: Item;
-    try { item = compileSprite(spriteInput(img)).item; } catch { return null; }
-    return figure(wear(typeLook(workType, o.skin), item), 'idle', 0, () => img.name);
-  }
+  if (sheet === 'wear') return figure({ ...typeLook(workType, o.skin), items: [toolItem(img)] }, 'idle', 0, () => img.name);
   // A cloth part (`bottom-trousers-thigh-slim-4`, garments.ts): its whole set worn, as in the game, in the colour and length asked, walking.
   const part = sheet === CLOTHES ? partOf(img.name) : null, body = part && clothBody(img.name, o.type.frame);
   if (part && body) {
@@ -227,7 +224,7 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
   const piece = m && SPRITE_PIECES.find((p) => p.id === m[1]);
   if (!m || !piece) return null;
   const [, id, key, view, clipName] = m, group = piece.group;
-  // Always sprites: where this body type has none of a piece, another type's painted one stands in for the puppet's.
+  // Always sprites: where this body type has none of a piece, another type's painted one stands in.
   const find = (name: string) => images[name] ?? (() => {
     const [, pid, , v, c] = name.match(/^([a-zA-Z]+)-(.+)-(\d)(-[a-z]+)?$/) ?? [];
     const other = pid && Object.keys(images).filter((n) => n.startsWith(`${pid}-`) && n.endsWith(`-${v}${c ?? ''}`)).sort()[0];
@@ -279,7 +276,7 @@ function clothBody(name: string, frame: 'm' | 'f' = 'm'): { type: BodyType; view
 }
 
 /** The onion skin and guides of an image of a sheet, or null for none. */
-/** A skeleton's hidden pieces (the image editor's eyes) left empty in every view, so the rig draws nothing there, not the puppet. */
+/** A skeleton's hidden pieces (the image editor's eyes) left empty in every view, so the rig draws nothing there. */
 function withoutHidden(sheet: string, img: Img, images: Record<string, Img>, hidden: string[] = []): Record<string, Img> {
   if (sheet !== SPRITES || !hidden.length || !/-skeleton-\d$/.test(img.name)) return images;
   const gone = Object.entries(images).filter(([n]) => hidden.includes(n.match(/^([a-zA-Z]+)-skeleton-\d$/)?.[1] ?? ''));
@@ -315,8 +312,8 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
   const siblings = part ? setParts(part.set).filter((p) => p !== part.part && !hidden.includes(p)).map((p) => images[partSibling(img.name, p, cloth?.type.frame)!]).filter((i): i is Img => !!i) : [];
   if ((rp && RIG_PIECES.some((r) => r.id === rp[1])) || cloth) {
     const body = rp ? drawBody(typeLook({ ...DEFAULT_TYPE, build: rp[2] }), poseAt(AUTHORED.idle, 0), Number(rp[3]) as Facing, { face: 'neutral' }, 'idle', 0,
-      { find: (n) => images[n], on: true, rig: true })
-      : drawBody(typeLook(cloth!.type), poseAt(AUTHORED.idle, 0), cloth!.view, { face: 'neutral' }, 'idle', 0, { on: true, rig: true });
+      { find: (n) => images[n], rig: true })
+      : drawBody(typeLook(cloth!.type), poseAt(AUTHORED.idle, 0), cloth!.view, { face: 'neutral' }, 'idle', 0, { rig: true });
     const { x: ox, y: oy } = spriteAt(img);
     return { alpha: siblings.length ? 0.35 : 0.5, layers: siblings.length > 0, draw: (ctx, left, _frame, bare) => {
       if (!bare) for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
@@ -335,11 +332,11 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
       }
     } };
   }
-  if (sheet === 'wear' && img.name.startsWith('sprite-')) {
-    // The model's grids: front then back, over the standing body.
+  if (sheet === 'wear') {
+    // Front then back, over the standing body.
     const full = framed(img, BODY_WINDOW.w, BODY_WINDOW.h);
-    const look = baseLook();
-    const bodies = [drawCharacter(look, STAND, 0), drawCharacter(look, STAND, 3)];
+    const look = typeLook(DEFAULT_TYPE);
+    const bodies = [drawBody(look, STAND, 0), drawBody(look, STAND, 3)];
     return moved({ draw: (ctx, x0, frame) => {
       const body = bodies[frame];
       if (!body) return;
@@ -354,7 +351,7 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
   if (hair) {
     const at = bodyUnderHair(Number(hair[1]) as Facing);
     const full = framed(img, HEAD_FRAME.w, HEAD_FRAME.h, { x: HEAD_FRAME.ax, y: HEAD_FRAME.ay });
-    return at && moved({ alpha: 0.6, draw: (ctx, x0) => {
+    return moved({ alpha: 0.6, draw: (ctx, x0) => {
       for (let y = 0; y < full.h; y++) for (let x = 0; x < full.w; x++) {
         const c = at(x, y);
         if (c) { ctx.fillStyle = c; ctx.fillRect(x0 + x, y, 1, 1); }
@@ -362,12 +359,12 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
     } }, img, full);
   }
   // A face feature (`eyes-round-4`): the bare head of its view as the game draws it, without a face, where the feature lies on it.
-  const m = sheet === 'faces' ? img.name.match(/^(eyes|mouths|brows|glasses)(?:-.+)?-([047])$/) : null;
+  const m = sheet === 'faces' ? img.name.match(FACE_NAME) : null;
   if (m) {
-    const view = FACE_VIEWS.find((v) => FACE_VIEW_DRAWN[v] === Number(m[2]))!, [x0, y0] = FACE_REGIONS[m[1] as 'eyes'][view];
-    const at = bodyUnderHair(Number(m[2]) as Facing, true), dx = HEAD_FRAME.ax - HEAD_STAMP.ax + x0, dy = HEAD_FRAME.ay - HEAD_STAMP.ay + y0;
+    const view = FACE_VIEWS.find((v) => FACE_VIEW_DRAWN[v] === Number(m[3]))!, [x0, y0] = FACE_REGIONS[m[1] as FaceKind][view];
+    const at = bodyUnderHair(Number(m[3]) as Facing, true), dx = HEAD_FRAME.ax - HEAD_STAMP.ax + x0, dy = HEAD_FRAME.ay - HEAD_STAMP.ay + y0;
     // The head's skin is near the editor's checker, so it shows stronger.
-    return at && { alpha: 0.8, draw: (ctx, left) => {
+    return { alpha: 0.8, draw: (ctx, left) => {
       for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
         const c = at(dx + x, dy + y);
         if (c) { ctx.fillStyle = c; ctx.fillRect(left + x, y, 1, 1); }
@@ -397,37 +394,11 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
       ],
     };
   }
-  if (sheet === 'parts') {
-    // [item id, layer key]: the layer as the rules made it.
-    const [id, key] = pathOf(PARTS_FILE, img.name) ?? [];
-    const e = [...bodyEntries(), ...CATALOG].find((x) => x.id === id);
-    const original = e && (e.original ?? e.item);
-    const g = original && layersOf(original).find((l) => l.key === key)?.get(original);
-    if (!original || !g?.[0]) return null;
-    // A layer's pivot is its top left (parts.ts editedItem).
-    const full = framed(img, g[0].length, g.length, { x: 0, y: 0 });
-    return moved({ draw: gridUnder([g], full) }, img, full);
-  }
   return null;
 }
 
-/**
- * The bald body of the default type standing in a facing, drawn from the body sprites as the game draws it, as a lookup in a
- * hair image's head frame: found by drawing it once more wearing hair of one pixel at the frame's top middle, above the head,
- * where the body covers it in no facing (at the anchor, the neck, it does side on). A `left` image is
- * painted as its right-hand twin, so the body is mirrored back.
- */
-function bodyUnderHair(facing: Facing, faceless = false): ((x: number, y: number) => string | null) | null {
-  const look = typeLook(DEFAULT_TYPE);
-  const stamp = () => Array.from({ length: HEAD_FRAME.h }, (_, y) => Array.from({ length: HEAD_FRAME.w }, (_, x) =>
-    (x === HEAD_FRAME.ax && y === 1 ? { key: 'white' as PaletteKey, shade: false } : null)));
-  const own = () => ({ head: stamp() });
-  const probe: Item = { name: 'probe', slot: 'hair', head: { front: stamp(), back: stamp() },
-    views: { S: own(), N: own(), E: own() } };
-  const draw = (l: typeof look) => drawBody(l, STAND, facing, faceless ? { face: '' } : {}, 'idle', 0, { on: true });
-  const bare = draw(look), marked = draw({ ...look, items: [probe] });
-  for (let y = 0; y < SPRITE_H; y++) for (let x = 0; x < SPRITE_W; x++) if (bare.get(x, y) !== marked.get(x, y))
-    return (fx, fy) => bare.get(fx + x - HEAD_FRAME.ax, fy + y - 1);
-  return null;
+/** The bald body of the default type standing in a drawn view, as the game draws it, as a lookup in a hair image's head frame. */
+function bodyUnderHair(view: Facing, faceless = false): (x: number, y: number) => string | null {
+  const bare = drawBody(typeLook(DEFAULT_TYPE), STAND, view, faceless ? { face: '' } : {}), [hx, hy] = headAnchor(DEFAULT_TYPE, view);
+  return (x, y) => bare.get(x + hx - HEAD_FRAME.ax, y + hy - HEAD_FRAME.ay);
 }
-

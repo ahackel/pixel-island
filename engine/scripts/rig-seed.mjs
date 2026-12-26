@@ -1,17 +1,16 @@
-// Seeds a game's `body-parts` sheet with rig pieces (engine/character/bone-rig.ts) for a build, to be painted over: upper and
+// Seeds the engine's `body-parts` sheet with rig pieces (engine/character/bone-rig.ts) for a build, to be painted over: upper and
 // lower limb, hand and foot, each cut from the build's idle limb sprite of a view (`legs-slim-0-idle`), the pixels nearest its bone on the nearer limb and, so the
 // two pieces overlap where a bend would open a gap, those of the other piece within JOIN of the elbow or knee. Its rest bone is the
 // baked rig's idle one (bone-rig.ts). Images the sheet already has are kept, so nothing painted is overwritten.
-// Usage: node scripts/rig-seed.mjs <content dir> [build]   (e.g. node engine/scripts/rig-seed.mjs src/content slim, from a game)
+// Usage: node engine/scripts/rig-seed.mjs [build]
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createServer } from 'vite';
 import { sheets } from '../dev/sheet-plugin.ts';
 
-const [content, build = 'slim'] = process.argv.slice(2);
-if (!content) throw new Error('Usage: node scripts/rig-seed.mjs <content dir> [build]');
+const [build = 'slim'] = process.argv.slice(2);
 const root = path.resolve(import.meta.dirname, '..');
-const dir = path.resolve(content, 'images');
+const dir = path.join(root, 'engine/character/images');
 const server = await createServer({ root, configFile: false, plugins: [sheets()], server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
 const load = (p) => server.ssrLoadModule(path.join(root, p));
 const { writeSheetFiles } = await load('scripts/sheet-files.mjs');
@@ -21,8 +20,8 @@ const { RIG_PIECES, rigPieceName } = await load('engine/character/bone-rig.ts');
 const { sheetSource } = await load('dev/sheet-module.ts');
 
 const raw = await import('data:text/javascript,' + encodeURIComponent(sheetSource(path.join(dir, 'body-parts.png'))));
-const { images, palette } = readSheet(raw.default, 'game');
-const rig = JSON.parse(readFileSync(path.resolve(content, 'body-rig.json'), 'utf8'));
+const { images, palette } = readSheet(raw.default);
+const rig = JSON.parse(readFileSync(path.join(root, 'engine/character/body-rig.json'), 'utf8'));
 const added = [], JOIN = 2;
 for (const view of [0, 3, 4, 6, 7]) {
   const idle = rig.baked[build]?.[view]?.clips.idle?.[0];

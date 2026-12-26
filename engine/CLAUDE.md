@@ -4,13 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-- `npm install`, then `npm run dev` — Vite dev server: start page at `/`, tools at `/tools/wardrobe/`, `/tools/parts/`, `/tools/body/`, `/tools/animals/`, `/tools/props/`, `/tools/objects/`, `/tools/flora/`, `/tools/walls/`, `/tools/particles/`, `/tools/scene/`, `/tools/images/`.
+- `npm install`, then `npm run dev` — Vite dev server: start page at `/`, tools at `/tools/wardrobe/`, `/tools/body/`, `/tools/animals/`, `/tools/props/`, `/tools/objects/`, `/tools/flora/`, `/tools/walls/`, `/tools/particles/`, `/tools/scene/`, `/tools/images/`.
 - `npm run build` — `tsc --noEmit` (the engine), `tsc --noEmit -p tests` (the tests, with Node's types) and `vite build` into `dist/`; `.github/workflows/pages.yml` publishes it on push to `main`. There is no linter.
 - `npm test` — `node --test tests/*.test.ts`: unit tests of the plain rules (ground, terrain and water, walls, ways, front rock). Node only strips types, so tested modules must load in plain Node: no `import.meta.glob` on their import chain (or only inside a try), and image sheets load through `scripts/hooks.mjs` (`node --import ./scripts/hooks.mjs`; a game's `scripts/pixel-alias.mjs` registers it too) and no constructor parameter properties or enums. A game runs these with its own tests.
 - `npm run bake` (`scripts/bake.mjs`) — bakes characters and flora into texture atlases with pivots and animations (see `docs/export.md`).
-- `npm run check:turntable` — measures hairstyles, hats and garments across the five drawn views.
 - `node --import ./scripts/hooks.mjs scripts/images-check.mjs` checks every image sheet; `scripts/to-sheets.mjs` converted the old picture formats once.
-- Other checks are plain scripts: `node --import ./scripts/hooks.mjs scripts/<name>.mjs` (the hook loads image sheets; scripts that load through Vite add `dev/sheet-plugin.ts` themselves) (`parts-check`, `animals-check`, `objects-check`, `check-all`, `brush-check`, `review`). Scripts that need `import.meta.glob` load the code through Vite SSR with the repo root as `root`.
+- Other checks are plain scripts: `node --import ./scripts/hooks.mjs scripts/<name>.mjs` (the hook loads image sheets; scripts that load through Vite add `dev/sheet-plugin.ts` themselves) (`animals-check`, `objects-check`, `brush-check`, `review`). Scripts that need `import.meta.glob` load the code through Vite SSR with the repo root as `root`.
 
 ## Layout
 
@@ -36,26 +35,22 @@ Three layers; dependencies point down only (`tools` → `engine` → `shared`):
   - Edited in `tools/images`, all shown in `tools/ui`. How editor pages are built from it: *Editor pages* below.
 - `engine/` — everything that draws or simulates, no page code:
   - `core/`:
-    - `puppet.ts` — draws a 32x48 character from joint positions, four facings plus mirrors.
+    - `puppet.ts` — a character's geometry: joints on the 64x64 canvas, facings and their mirrors, how tools are held, lying down. It draws nothing itself.
     - `poses.ts` — hand-written poses and `AUTHORED` clips.
     - `palette.ts` — the 64-colour palette: transparent, white, black and 20 triples; older colour names are aliases to the nearest.
     - `stamp.ts` — painted art as text over palette cells, freezing drawn pictures into it, drawing it back with wind sway.
     - `images.ts` — image sheets: indexed PNGs with a JSON atlas, decoded at build time by `?sheet` imports, `dev/sheet-plugin.ts`; drawing, colour names and swaps, packing; see `docs/image-spec.md`.
   - `character/`:
-    - `base.ts` — body, faces, hairstyles; the eyes, mouths and brows are the `faces` sheet, `images/faces.png`, in the face roles `face.ink`, `face.eye`, `face.white`, `face.mouth`, `face.skin-`, `face.brow`.
-    - `items.ts` — two item formats, validation, conversion.
-    - `shell.ts` — hair as one shape round the skull.
-    - `wear.ts` — condition ageing.
-    - `catalog.ts` — wardrobe items: hair, beards and tools from recipes in `data/` (`import.meta.glob`) and the `wear` sheet; tops, bottoms, shoes and hats from its `GARMENTS` table, each a set of cloth parts in its own colours; colour swaps.
-    - `garments.ts` — the cloth parts: a game's `clothes` sheet (`images/clothes.png`), each part painted once per body piece and view in grey with a pink trim, pasted on the body piece and drawn in the garment's colours; a top's sleeves can be another top's, a skirt or coat tails hang over the legs, a hat lies on the head. A new garment: paint its set, add it to `GARMENTS` and its name to `editor-text.json`, `tools/wardrobe/i18n.ts` and `tools/images/main.ts` (`SET_WORDS`).
+    - `body-sprites.ts` — `drawBody` draws a character, from sprites alone: the `body-parts` sheet (`images/body-parts.png`) laid by the baked rig (`body-rig.json`), dressed, with face, beard, hair and hat. A project paints over any image by its name; its own `body-rig.json` replaces the engine's. A build is offered (`OFFERED_BUILDS`) once its rig pieces are painted.
+    - `base.ts` — faces: their choices and moods; every pixel but the nose (a body sprite) is in the `faces` sheet, `images/faces.png`, in the face roles `face.ink`, `face.eye`, `face.white`, `face.mouth`, `face.skin-`, `face.brow`.
+    - `items.ts` — what is held in the hand: the `wear` sheet's tools (`images/wear.png`, `sprite-<name>-<n>`, front and back as frames) and a game's own pictures (`heldItem`).
+    - `catalog.ts` — the wardrobe, read from the sheets: hair and beards, tools, and the garments of its `GARMENTS` table, each a set of cloth parts in its own colours; colour swaps. A new hairstyle, beard or tool is there once it is painted.
+    - `garments.ts` — the cloth parts: the `clothes` sheet (`images/clothes.png`, a game's laid over it), each part painted once per body piece and view in grey with a pink trim, pasted on the body piece and drawn in the garment's colours; a top's sleeves can be another top's, a skirt or coat tails hang over the legs, a hat lies on the head. A new garment: paint its set, add it to `GARMENTS` and its name to `editor-text.json`, `tools/wardrobe/i18n.ts` and `tools/images/main.ts` (`SET_WORDS`).
     - `old-clothes.ts` — what the garments of older saves became (`translated`, read by `character.ts`).
-    - `wear-sheet.ts` — the `wear` sheet, `images/wear.png`: an image `sprite-<set>-<n>` per sprite item, front and back as frames, its fields as data.
-    - `hair-sheet.ts` — the `hair` sheet, `images/hair.png`: hairstyles painted in grey and drawn in the hair colour, an image `hair-<style>-<view>` per drawn view, its frame 1 what hangs behind the body (painted with it as a layer in `tools/images`), mirrored for the left-hand facings; each pivoted on the head's anchor and cropped; `scripts/hair-seed.mjs` adds what the rules draw for styles not painted yet, never overwriting.
+    - `hair-sheet.ts` — the `hair` sheet, `images/hair.png`: hairstyles painted in grey and drawn in the hair colour, an image `hair-<style>-<view>` per drawn view, its frame 1 what hangs behind the body (painted with it as a layer in `tools/images`), mirrored for the left-hand facings; each pivoted on the head's anchor and cropped.
     - `character.ts` — model and saved roster.
     - `gallery.ts` (`characterGallery`) — where a game's players pick who to play: everyone kept, then new castaways without end; opens the shop to change one. The game gives it the kept characters (`People`). The sand under both is `beach.ts`.
     - `shop.ts` (`characterShop`) — where a game's players dress their character: pictures, zones tapped on the character, nine colours; its rules for good-looking clothes, colours, lengths and rolls are `outfit.ts`, with no page. It sells every garment but those whose star was taken away in the wardrobe tool (`shop.json`, `forSale`). `editor.ts` (`characterEditor`) is the wardrobe tool's, with every choice there is. Both stand on `preview.ts`: their texts (`editor-text.json`), the idling character and the character code button.
-    - `parts.ts` — hand edits to wardrobe items, per catalogue id, laid over by `catalog.ts`.
-    - `data/` — the language model's unedited JSON: `recipe-*`, `shell-hair`; its `sprite-*` answers are imported into the `wear` sheet with `scripts/to-sheets.mjs wear <file>`, which deletes the answer: the sheet is the only copy.
   - `flora/`: `flora.ts` (plants grown by rule from part recipes), `flora-catalog.ts` (reads `data/plant-*.json`).
   - `animals/`, `objects/`: renderers and presets behind the animal and object editors.
   - `world/`:
@@ -79,7 +74,7 @@ Three layers; dependencies point down only (`tools` → `engine` → `shared`):
       - `ways.ts` — ladders, holes and doors, no drawing: `Scene.ladders` up a step of two levels or more, the ladder down a `hole` object, which stands on a hole-shaped cell and keeps its `id`/`to` link (`digHole` upgrades older holes as they are read), and `Scene.doors` on edges, closed, open, locked or hidden, standing in a wall's place and fading with its run; only open doors let a walker through, `canWalk`'s `pass` lets more through for planning.
       - `path.ts` — A* for walking where the player taps; ladders are one more step, a waypoint with a `climb` the actor climbs (`Actor.climb`, the `climb` clip), and closed doors are planned through for the game to open on the way, `World.doorAhead`.
       - `daylight.ts` — time-of-day tints and fade to black over a composed picture.
-      - `particles.ts` — particle systems as data, kept in the project's `particles.json`: the sparks a fire throws and the glow halo round it; an asset attaches one at a point of its picture with `Thing.fx` or a tool item's `fx`, the puppet says where a held tool's point lands, and `emittersOf`/`halos`/`Particles` run them.
+      - `particles.ts` — particle systems as data, kept in the project's `particles.json`: the sparks a fire throws and the glow halo round it; an asset attaches one at a point of its picture with `Thing.fx` or a tool item's `fx`, `drawBody` says where a held tool's point lands, and `emittersOf`/`halos`/`Particles` run them.
     - Spec: `docs/engine-spec.md`.
 - `tools/<name>/` — the editor pages, each an `index.html` + `main.ts` (often `i18n.ts`, `style.css`); see *The tools* below. `home/` is the start page loaded by the root `index.html`.
 - `tests/` — `node:test` unit tests of the engine's plain rules (no DOM).
@@ -109,7 +104,7 @@ Three layers; dependencies point down only (`tools` → `engine` → `shared`):
 - A file another tab saved is loaded again, or, with changes of its own here, asked about.
 - A tool gives `topBar` a `saver`: `contentSaver(files)` for content files with `contentHistory` for undo (`commit()` after every change).
 - A thing just rolled is a draft, in no file until it is named or added.
-- Content files go through `engine/core/content.ts` (`readContent`, `writeContent`, `saveContent`, `contentSaver`, `contentHistory`, `contentList`): `parts.json`, `props.json`, `walls.json`, `objects.json`, `animals.json`, `flora.json`, `particles.json`, `characters.json`, `shop.json` in the game's `src/content/`, every painted `Art` in them saved as an image of the file's own sheet (`images/parts.png`, `props.png`, `walls.png`); the scene editor writes `scenes/*.json` itself.
+- Content files go through `engine/core/content.ts` (`readContent`, `writeContent`, `saveContent`, `contentSaver`, `contentHistory`, `contentList`): `props.json`, `walls.json`, `objects.json`, `animals.json`, `flora.json`, `particles.json`, `characters.json`, `shop.json` in the game's `src/content/`, every painted `Art` in them saved as an image of the file's own sheet (`images/parts.png`, `props.png`, `walls.png`); the scene editor writes `scenes/*.json` itself.
 - Links out of a tool go through `leaveTo`, which saves first.
 - Browser storage (`readLocal`/`writeLocal` in `shared/files.ts`) holds only preferences (language, tool, zoom, panel widths, what is picked) and a player's saved game.
 - The game reads the same files.
@@ -121,9 +116,9 @@ Three layers; dependencies point down only (`tools` → `engine` → `shared`):
 
 ### The tools
 
-- `wardrobe`, `parts`, `animals`, `props`, `objects`, `flora`, `walls`, `particles`: each makes the things of its name. `tools/objects/build-panel.ts` has the object panels the props tool reuses.
-- `body`, the body workshop: the bare body as a skinned low-poly mesh seen from any angle (`engine/character/mesh-body.ts`), or from 3D primitives (`primitives.ts`), beside the puppet; it saves the sprites and `body-rig.json`.
-- `images`: every image of every sheet, and the only place pixels are painted: the props, walls and parts tools keep theirs in their own sheets and open them there (`link.ts`).
+- `wardrobe`, `animals`, `props`, `objects`, `flora`, `walls`, `particles`: each makes the things of its name. `tools/objects/build-panel.ts` has the object panels the props tool reuses.
+- `body`, the body workshop: the bare body as a skinned low-poly mesh seen from any angle (`engine/character/mesh-body.ts`), or from 3D primitives (`primitives.ts`); it saves the sprites and `body-rig.json`.
+- `images`: every image of every sheet, and the only place pixels are painted: the props and walls tools keep theirs in their own sheets and open them there (`link.ts`).
   - `names.ts` what an image's name says, `sheets.ts` the sheets, the open image, saving and settings, `sprites.ts` an image's variants and layers, `pictures.ts` images drawn, `selection.ts` the selection, copy and paste, and undo, `figure.ts` the previews on a character. `underlay.ts` has the onion skins and guides, and the turning character a body part, hairstyle or garment is seen on (`figureOf`).
   - `main.ts` has the canvas, the tools and the panels.
 - `scene`:

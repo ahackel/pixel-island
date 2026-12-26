@@ -8,7 +8,8 @@ import { contentHistory, contentSaver, readContent, writeContent } from '../../e
 import { PROPS_FILE } from '../../engine/world/prop.ts';
 import { outfitLook } from '../../engine/character/character.ts';
 import { AUTHORED } from '../../engine/core/poses.ts';
-import { CHARACTER_ORIGIN as FEET, drawCharacter, SPRITE_H, SPRITE_W, type Sprite } from '../../engine/core/puppet.ts';
+import { CHARACTER_ORIGIN as FEET, SPRITE_H, SPRITE_W, type Sprite } from '../../engine/core/puppet.ts';
+import { drawBody } from '../../engine/character/body-sprites.ts';
 import { FRAMES, tryPlant } from '../../engine/flora/flora.ts';
 import { FLORA_STORE, plantById } from '../../engine/flora/flora-catalog.ts';
 import { cleanBuild, OBJECT_STORE, savedProps, type Build } from '../../engine/objects/object.ts';
@@ -117,13 +118,13 @@ function thumb(k: PropKind, box = 56): HTMLCanvasElement {
   });
 }
 
-const SURVIVOR = outfitLook('skinC', 'hairBlack', 'happy', 2, ['recipe-everyday-0', 'sprite-everyday-bottoms-0', 'sprite-hat-2']);
+const SURVIVOR = outfitLook('skinC', 'hairBlack', 'happy', ['top-plain', 'bottom-trousers', 'hat-floppy']);
 const survivorFrames = new Map<number, Sprite>();
 function survivor(frame: number): Sprite {
   const clip = AUTHORED.idle;
   const i = frame % clip.frames.length;
   let s = survivorFrames.get(i);
-  if (!s) survivorFrames.set(i, (s = drawCharacter(SURVIVOR, clip.frames[i], 0, { face: clip.faces?.[i] })));
+  if (!s) survivorFrames.set(i, (s = drawBody(SURVIVOR, clip.frames[i], 0, { face: clip.faces?.[i] })));
   return s;
 }
 

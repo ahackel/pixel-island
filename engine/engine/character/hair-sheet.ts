@@ -1,8 +1,8 @@
 // Hairstyles painted by hand: the `hair` sheet (images/hair.png), painted in neutral grey and drawn in a character's hair colour.
 // An image `hair-<name>-<view>` per drawn view (0, 3, 4, 6, 7), each the head frame's size
-// (puppet.ts HEAD_FRAME) round its pivot, the head's anchor (HEAD_FRAME ax, ay), so it lies on the head as the puppet lays hair.
+// (puppet.ts HEAD_FRAME) round its pivot, the head's anchor (HEAD_FRAME ax, ay), so it lies on the head as it is.
 // Its frame 0 is the hair over the head, frame 1 what hangs behind the body (empty for none), painted together as layers.
-// Facing left, a style is its painting mirrored. The name is the style's hair id (base.ts HAIR_STYLES, catalog.ts),
+// Facing left, a style is its painting mirrored. The name is the style's hair id (catalog.ts),
 // or a short one of its own (`hair-buzz-0`) whose view 0 image keeps the hair id as its `style` data.
 // Beards are painted here too, the same way: an image `<beard id>-<view>` (`beard-goatee-0`), its frame 1 what hangs behind the body.
 // No glob, so scripts can read it under plain Node (with scripts/hooks.mjs).
@@ -59,7 +59,7 @@ export function hairOf(images: Record<string, Img>, style: string, color: Palett
     return h && { head: h, ...(behind ? { behind } : {}) };
   };
   const { name } = images[`${base}-0`].data;
-  const item: Item = { name: typeof name === 'string' ? name : style, slot, head: { front, back }, painted: true };
+  const item: Item = { name: typeof name === 'string' ? name : style, slot, head: { front, back } };
   const bf = stamp(0, 1), bb = stamp(3, 1);
   if (bf || bb) item.headBehind = { front: bf ?? blank(), back: bb ?? blank() };
   for (const [view, key] of Object.entries(HAIR_VIEWS)) {

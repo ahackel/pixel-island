@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import { writeSheet } from './sheet.mjs';
 import { tryPlant, grow, drawPlant, canvasFor, FLORA_ORIGIN, FRAMES, Raster } from '../engine/flora/flora.ts';
 import { withSunShadow } from '../engine/world/island.ts';
-import { drawCharacter, BUILDS } from '../engine/core/puppet.ts';
 import { STAND } from '../engine/core/poses.ts';
-import { baseLook } from '../engine/character/base.ts';
+import { drawBody } from '../engine/character/body-sprites.ts';
+import { outfitLook } from '../engine/character/character.ts';
 
 /** Rows of plants as one PNG, each in a cell the size of the largest, with their ground shadows cast from the sun. */
 export function writeRasters(file, rows, scale = 3, background = [233, 217, 160]) {
@@ -18,7 +18,7 @@ export function writeRasters(file, rows, scale = 3, background = [233, 217, 160]
 
 /** Draws the default character beside the plant, for scale. */
 function withPerson(raster, origin = FLORA_ORIGIN) {
-  const sprite = drawCharacter({ ...baseLook('skinB', 'hairBrown'), build: BUILDS[1] }, STAND, 0);
+  const sprite = drawBody(outfitLook('skinB', 'hairBrown', 'happy', []), STAND, 0);
   const dx = origin.x - 34 - 32;
   const dy = origin.y - 52;
   for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {

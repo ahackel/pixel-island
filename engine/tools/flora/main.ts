@@ -10,7 +10,8 @@ import { castShadow, layShadow, middleOf, paintIsland, scatter, stamp, withSunSh
 import { cleanSwap, FLORA, FLORA_CALLS, FLORA_REJECTED, FLORA_STORE, plantById, type PlantEntry } from '../../engine/flora/flora-catalog.ts';
 import { PALETTE, type PaletteKey } from '../../engine/core/palette.ts';
 import { AUTHORED } from '../../engine/core/poses.ts';
-import { CHARACTER_ORIGIN as FEET, drawCharacter, SPRITE_H, SPRITE_W, type Sprite } from '../../engine/core/puppet.ts';
+import { CHARACTER_ORIGIN as FEET, SPRITE_H, SPRITE_W, type Sprite } from '../../engine/core/puppet.ts';
+import { drawBody } from '../../engine/character/body-sprites.ts';
 import { cheer, h, pick, row, savePicture, section, segmented, snapButton, tabs, tabTools, word, type IconName, rangeInput } from '../../shared/shell.ts';
 import { editorPage, type BarParts } from '../../shared/page.ts';
 import { currentLang } from '../../shared/lang.ts';
@@ -195,13 +196,13 @@ function rasterOf(entry: PlantEntry, seed: number, frame: number, wind: number, 
 
 // ------------------------------------------------------------------ the survivor, for scale
 
-const SURVIVOR = outfitLook('skinC', 'hairBlack', 'happy', 2, ['recipe-everyday-0', 'sprite-everyday-bottoms-0', 'sprite-hat-2']);
+const SURVIVOR = outfitLook('skinC', 'hairBlack', 'happy', ['top-plain', 'bottom-trousers', 'hat-floppy']);
 const survivorFrames = new Map<number, Sprite>();
 function survivorAt(ms: number): Sprite {
   const clip = AUTHORED.idle;
   const i = Math.floor((ms / 1000) * clip.rate) % clip.frames.length;
   let sprite = survivorFrames.get(i);
-  if (!sprite) survivorFrames.set(i, (sprite = drawCharacter(SURVIVOR, clip.frames[i], 0, { face: clip.faces?.[i] })));
+  if (!sprite) survivorFrames.set(i, (sprite = drawBody(SURVIVOR, clip.frames[i], 0, { face: clip.faces?.[i] })));
   return sprite;
 }
 

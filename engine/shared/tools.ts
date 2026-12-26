@@ -5,7 +5,6 @@ import { currentLang } from './lang.ts';
 const PAGES = [
   { id: 'home', icon: 'home', en: 'Home', de: 'Start' },
   { id: 'wardrobe', icon: 'clothes', en: 'Wardrobe', de: 'Garderobe', does: ['Dress up a castaway.', 'Zieh eine Figur an.'] },
-  { id: 'parts', icon: 'scissors', en: 'Parts', de: 'Teile', does: ['Touch up hats, hair and clothes.', 'Bessere Hüte, Haare und Kleidung nach.'] },
   { id: 'body', icon: 'body', en: 'Body workshop', de: 'Körperwerkstatt', does: ['Try ways of generating the bare body.', 'Probiere Wege, den nackten Körper zu erzeugen.'] },
   { id: 'animals', icon: 'paw', en: 'Animals', de: 'Tiere', does: ['Make your own animal.', 'Mach dein eigenes Tier.'] },
   { id: 'props', icon: 'tool', en: 'Props', de: 'Requisiten', does: ['Find any prop, freeze it, polish its pixels.', 'Finde jede Requisite, friere sie ein, poliere ihre Pixel.'] },

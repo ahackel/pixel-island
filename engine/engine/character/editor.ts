@@ -1,14 +1,15 @@
 // The wardrobe tool's character editor: the character large on the left, turning; on the right a row of tabs and under them
 // a row per choice, each a box with arrows either side of what is chosen, or a bar of colours; random in the corner.
 // Every choice there is, for making a game's people; players dress theirs in the shop (shop.ts).
-import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, HAIR_STYLES, NOSES } from './base.ts';
+import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, NOSES } from './base.ts';
+import { OFFERED_BUILDS } from './body-sprites.ts';
 import { CATALOG, CLOTH_KEYS, entryById } from './catalog.ts';
 import { ACCENT_KEY, ownSleeves, SLEEVE_SHORT, SLEEVES } from './garments.ts';
 import type { Cut } from './old-clothes.ts';
 import { HAIR_COLORS, setCut, type CutSlot, type State, type WornSlot } from './character.ts';
 import { codeButton, livePreview, say, type Playing } from './preview.ts';
 import { PALETTE, SHADOW, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
-import { BUILDS, SPRITE_W, type Facing, type Item } from '../core/puppet.ts';
+import { SPRITE_W, type Facing, type Item } from '../core/puppet.ts';
 import { C, caps, pixelButton, S, turnView, type Icon } from '../../shared/game-ui.ts';
 import { choice } from '../../ui/components.ts';
 import { textWidth } from '../../shared/pixel-font.ts';
@@ -104,7 +105,7 @@ const TABS: Tab[] = [
     flag('char.skeleton', (s) => !!s.skeleton, (s, on) => (s.skeleton = on || undefined)),
     { key: 'char.skin', values: SKIN_KEYS, get: (s) => s.skin, set: (s, v) => (s.skin = v as never), swatches: true, shown: (s) => !s.skeleton },
     { key: 'char.figure', values: ['m', 'f'], get: (s) => s.frame, set: (s, v) => (s.frame = v as 'm' | 'f'), icon: (v) => (v === 'f' ? 'female' : 'male') },
-    { key: 'char.build', values: BUILDS.map((b) => b.id), get: (s) => s.build, set: (s, v) => (s.build = v as string) },
+    { key: 'char.build', values: OFFERED_BUILDS, get: (s) => s.build, set: (s, v) => (s.build = v as string) },
   ] },
   { key: 'char.face', icon: 'face', rows: [
     { key: 'char.eyes', values: EYE_SHAPES, get: (s) => s.face.eyes, set: (s, v) => (s.face.eyes = v as never) },
@@ -119,7 +120,7 @@ const TABS: Tab[] = [
     { key: 'char.glassesColor', values: GLASSES_COLORS, get: (s) => s.face.glassesColor ?? 'black', set: (s, v) => (s.face.glassesColor = v as PaletteKey), swatches: true, shown: (s) => s.face.glasses },
   ] },
   { key: 'char.hair', icon: 'hair', rows: [
-    { key: 'char.hairStyle', values: [null, ...HAIR_STYLES.map((h) => h.id), ...ids('hair')], get: (s) => s.hair, set: (s, v) => (s.hair = v as string | null) },
+    { key: 'char.hairStyle', values: [null, ...ids('hair')], get: (s) => s.hair, set: (s, v) => (s.hair = v as string | null) },
     { key: 'char.color', values: HAIR_COLORS, get: (s) => s.hairColor, set: (s, v) => (s.hairColor = v as never), swatches: true },
     wornRow('char.beard', 'beard', true),
     // The beard's own colour, else the hair's: picking the hair's is the same as none.
@@ -147,7 +148,7 @@ export interface EditorOptions {
   changed?: () => void;
   /** Makes a random character. */
   random: () => void;
-  /** What the preview plays, else the idle with a smile now and then, neat. */
+  /** What the preview plays, else the idle with a smile now and then. */
   preview?: () => Playing;
   /** A value's name where the texts have none, such as any catalog piece's. */
   nameOf?: (row: Row, v: Value) => string | undefined;
@@ -180,7 +181,7 @@ export function characterEditor(options: EditorOptions): Editor {
   const titled = (row: Row) => row.title ?? say(row.key);
   const box = el('div', 'editor');
 
-  // The character large and neat (not yet worn by the island), idling as on the island: blinking, now and then a smile.
+  // The character large, idling as on the island: blinking, now and then a smile.
   // Dragged sideways (or the arrows below), they turn round.
   const SIZE = 56;
   // shortcut: fixed so the longest German names still fit beside it on a 1024-wide iPad; size it from the window if wider screens should get more.

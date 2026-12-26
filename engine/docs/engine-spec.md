@@ -6,7 +6,7 @@ Turn the 2D pixel-art tools into a small game engine with a scene editor, plus a
 ## Decisions
 | Area | Decision |
 |---|---|
-| Character system | The 2D puppet from the wardrobe (`engine/core/puppet.ts`, `engine/core/poses.ts`, `engine/character/wear.ts`). The 3D prototype is removed |
+| Character system | The 2D character from the wardrobe (`engine/core/puppet.ts`, `engine/core/poses.ts`, `engine/character/body-sprites.ts`). The 3D prototype is removed |
 | Engine | A shared runtime (iso world, terrain, sprites, input, camera, collision, saving) and a general scene editor on top of it. The island is one scene built with it |
 | Terrain | Built on `engine/world/terrain.ts` height map. Tools: paint tile type, raise and lower height. A tile lowered below sea level becomes seafloor |
 | Foliage | Plants from the flora tool (`engine/flora/flora.ts`), including plants saved in the flora tool |

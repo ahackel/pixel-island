@@ -1,6 +1,7 @@
 // The shop's rules for good-looking clothes (shop.ts), so nothing has to be put together by hand: nine colours that go
 // together, at most one bright piece in an outfit, and a trim that follows from the colour.
-import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, HAIR_STYLES, NOSES } from './base.ts';
+import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, NOSES } from './base.ts';
+import { OFFERED_BUILDS } from './body-sprites.ts';
 import { CATALOG, entryById } from './catalog.ts';
 import { ACCENT_KEY, SLEEVE_SHORT } from './garments.ts';
 import type { Cut } from './old-clothes.ts';
@@ -36,10 +37,8 @@ export function sell(id: string, on: boolean): void {
 }
 /** The pieces the shop has for a slot. */
 export const piecesFor = (slot: string): string[] => { const out = unsold(); return allPieces(slot).filter((id) => !out.includes(id)); };
-/** Every hair there is: painted by rule or from the catalogue, null for bald. */
-export const HAIRS: (string | null)[] = [...HAIR_STYLES.map((h) => h.id), ...piecesFor('hair'), null];
-/** The builds the clothes are fitted to; the very slim one has no arm and leg pieces to fit them to yet. */
-export const FITTED_BUILDS = ['slim', 'sturdy'];
+/** Every hair there is, null for bald. */
+export const HAIRS: (string | null)[] = [...piecesFor('hair'), null];
 
 /** The trim that goes with a colour: dark on light pieces, light on dark ones. */
 export const trimFor = (color: PaletteKey): PaletteKey => (['white', 'cream', 'yellow'].includes(color) ? 'navy' : 'cream');
@@ -140,7 +139,7 @@ export function swapHook(s: State, hooks: Hooks, at: number): void {
 export function rollOutfit(s: State, random: () => number = Math.random): void {
   const pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)];
   s.skin = pick(SKIN_KEYS);
-  s.build = pick(FITTED_BUILDS);
+  s.build = pick(OFFERED_BUILDS);
   s.frame = pick(['m', 'f'] as const);
   s.face = {
     ...s.face, eyes: pick(EYE_SHAPES), eyeColor: pick(EYE_COLORS), brows: pick(BROWS), nose: pick(NOSES),

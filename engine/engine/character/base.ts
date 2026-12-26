@@ -1,87 +1,12 @@
+// The face: the choices a character has, and their eyes, mouths, brows, glasses, lashes and freckles as stamps laid on the head
+// sprite (body-sprites.ts layFace), all painted in the `faces` sheet (images/faces.png). The nose is a body sprite of its own.
 import { PALETTE, type Cell, type PaletteKey } from '../core/palette.ts';
 import facesSheet from './images/faces.png?sheet';
-import { paintedHair } from './hair-sheet.ts';
 import { alphaOf, cellOfName, indexAt, names, sheet, splitName, swapped, type Img } from '../core/images.ts';
-import { beardBehind, HEAD_FRAME, HEAD_STAMP, TORSO_FRAME, parseStamp, type Item, type Look, type OwnView, type Slot, type Stamp, type StampPair } from '../core/puppet.ts';
+import { HEAD_FRAME, type Faces, type Stamp } from '../core/puppet.ts';
 
-// The foundation set: the bare head, its faces, a first hairstyle and the undershorts.
-// These stamps were written as text by a language model and corrected over several rounds by
-// looking at the rendered result, the same loop the content pipeline would run.
-//
-// All head stamps are drawn facing right, 21 wide, with row 21 on the neck. The skull occupies
-// rows 6 to 19 and columns 3 to 17. Characters: # skin, % shaded skin, + lit skin, . empty.
-
-/** Places rows written at stamp size into the renderer's larger head frame. */
-const pad = (rows: string[], above: number): string[] => {
-  const dx = HEAD_FRAME.ax - HEAD_STAMP.ax;
-  const dy = HEAD_FRAME.ay - HEAD_STAMP.ay;
-  const blank = '.'.repeat(HEAD_FRAME.w);
-  const wide = rows.map((row) => '.'.repeat(dx) + row + '.'.repeat(HEAD_FRAME.w - dx - row.length));
-  return [...Array(above + dy).fill(blank), ...wide, ...Array(Math.max(0, HEAD_FRAME.h - above - dy - rows.length)).fill(blank)];
-};
-
-// Three-quarter view: the skull is round on top, the jaw sits towards the facing side, and the
-// near ear shows on the left edge. A lit pixel on the brow side and shade under the jaw.
-const ROUND_FRONT = [
-  '......#########......',
-  '....#############....',
-  '...###############...',
-  '...###############...',
-  '...###############...',
-  '...###############...',
-  '..%###############...',
-  '..%%##############...',
-  '...###############...',
-  '...###############...',
-  '...###############...',
-  '....##############...',
-  '.....###########%....',
-  '.......%%%%%%%%......',
-  '.........%%%%........',
-  '.........%%%%........',
-];
-
-const ROUND_BACK = [
-  '......#########......',
-  '....#############....',
-  '...###############...',
-  '...###############...',
-  '...###############...',
-  '...###############...',
-  '...###############%..',
-  '...##############%%..',
-  '...###############...',
-  '...###############...',
-  '...###############...',
-  '....#############....',
-  '.....###########.....',
-  '.......%%%%%%%.......',
-  '.........%%%%........',
-  '.........%%%%........',
-];
-
-/** A view's head rows with its ears, padded to the head stamp. */
-const shaped = (rows: string[]) => pad(eared(rows, rows === ROUND_FRONT ? [-1] : rows === ROUND_BACK ? [1] : [-1, 1]), 6);
-
-/**
- * Ears seen from the front, from behind and in 3/4 are drawn by one rule, as tall as the ear side
- * on (rows 6 to 9): a column standing out past the head, its lobe in shade, with a
- * two-pixel shaded hollow where it meets the head. Whatever lies between it and the head is filled.
- * Side -1 is the left edge, 1 the right.
- */
-const EAR_ROWS = [6, 7, 8, 9];
-function eared(rows: string[], sides: number[]): string[] {
-  const out = rows.map((row) => [...row]);
-  for (const side of sides) {
-    const outer = side < 0 ? 2 : 18;
-    for (const y of EAR_ROWS) {
-      for (let x = outer - side; out[y][x] !== '#' && x > 0 && x < out[y].length - 1; x -= side) out[y][x] = '#';
-      out[y][outer] = y === EAR_ROWS[3] ? '%' : '#';
-    }
-    out[7][outer - side] = out[8][outer - side] = '%';
-  }
-  return out.map((row) => row.join(''));
-}
+/** The grid faces are laid out on, inside the head frame: columns, rows and the anchor on the neck. */
+export const HEAD_STAMP = { w: 21, h: 30, ax: 10, ay: 21 };
 
 // Faces are composed from options, pixel by pixel, on the 21-wide head grid. The near eye is at
 // columns 9 and 10, the far eye at 14 and 15, rows 12 to 14; the face looks towards the right.
@@ -118,68 +43,6 @@ export const GLASSES_COLORS: PaletteKey[] = ['black', 'brown', 'steel', 'straw',
 export const DEFAULT_FACE: FaceOptions = {
   eyes: 'round', eyeColor: null, brows: 'none', freckles: false, glasses: false, lashes: false,
 };
-
-// Straight front and back views: the head seen face on or from behind, symmetric about stamp
-// column 10, with both ears showing and the shade on the right, away from the light.
-const ROUND_SOUTH = [
-  '......#########......',
-  '....#############....',
-  '...###############...',
-  '...###############...',
-  '...###############...',
-  '...###############...',
-  '..%###############%..',
-  '..%###############%..',
-  '...###############...',
-  '...##############%...',
-  '....############%....',
-  '.....##########%.....',
-  '......########%......',
-  '.......%%%%%%%.......',
-  '........%%%%%........',
-  '........%%%%%........',
-];
-
-/**
- * Side on the head is a pixel shallower than drawn below: one column in front of the ear is left
- * out, so the face moves back a pixel and the back of the head and the neck stay. Hair drawn side
- * on loses the same column.
- */
-const FRONT_IN = 13;
-const shallow = (row: string) => row.slice(0, FRONT_IN) + row.slice(FRONT_IN + 1) + '.';
-/** The side head, a pixel shallower. Rows 14 and on are the neck. */
-const sideRows = () =>
-  ROUND_EAST.map((row, i) => (i < 14 ? shallow(i >= 6 && i <= 9 ? earForward(row) : row) : row));
-/** The ear drawn in a side row moved a pixel towards the face, next to the sideburn. */
-const earForward = (row: string) => {
-  const cells = [...row];
-  const ear = cells.flatMap((c, x) => (c === '%' && x < 11 ? [x] : []));
-  for (const x of ear) cells[x] = '#';
-  for (const x of ear) cells[x + 1] = '%';
-  return cells.join('');
-};
-
-// Side on, facing right: the ear in the middle, the brow and nose breaking the outline in front.
-const ROUND_EAST = [
-  '......#########......',
-  '....#############....',
-  '...###############...',
-  '...###############...',
-  '...################..',
-  '...################..',
-  '...####%%##########..',
-  '...###%############..',
-  '...###%############..',
-  '...####%%###########.',
-  '....###############..',
-  '....###############..',
-  '.....#############%..',
-  '.......%%%%%%%%%%....',
-  '........%%%%%........',
-  '........%%%%%........',
-];
-
-
 // ------------------------------------------------------------------ eye and mouth shapes
 
 /**
@@ -199,10 +62,19 @@ export const FACE_VIEW_DRAWN: Record<FaceView, 0 | 4 | 7> = { diagonal: 0, front
 export const faceImage = (kind: string, view: FaceView, style?: string) => `${kind}-${style ? `${style}-` : ''}${FACE_VIEW_DRAWN[view]}`;
 export const EYE_STATES = ['open', 'aside', 'blink', 'laughing', 'surprised', 'surprised-aside', 'angry', 'angry-aside', 'sad', 'sad-aside'] as const;
 export type EyeState = (typeof EYE_STATES)[number];
+export const LASH_STATES = ['plain', 'surprised'] as const;
+export type LashState = (typeof LASH_STATES)[number];
+export const TALKS = ['half', 'open'] as const;
+export type Talk = (typeof TALKS)[number];
 export interface FaceShapes {
   eyes: Record<FaceView, Record<(typeof EYE_SHAPES)[number], Record<EyeState, string[]>>>;
   mouths: Record<FaceView, Record<Mood, string[]>>;
   brows: Record<FaceView, Record<(typeof BROWS)[number], Record<BrowState, string[]>>>;
+  /** The lashes over open eyes, and over eyes opened wide. */
+  lashes: Record<FaceView, Record<LashState, string[]>>;
+  freckles: Record<FaceView, string[]>;
+  /** Mouths talking: a talking character flips between these and its mood's own mouth. The mood stays in the eyes and brows. */
+  talk: Record<FaceView, Record<Talk, string[]>>;
   glasses: Record<FaceView, Record<string, string[]>>;
   /** Each glasses pixel's alpha, 0 to 1, as painted: a see-through lens. */
   glassesAlpha: Record<FaceView, Record<string, number[][]>>;
@@ -228,14 +100,14 @@ function letterOf(name: string, kind: string): string {
   const { key, tone } = splitName(name), hex = PALETTE[key as PaletteKey]?.[tone];
   return key === 'blue' ? 'C' : hex === PALETTE.white.base ? 'T' : hex === PALETTE.ink.base ? (glasses ? 'G' : 'I') : '.';
 }
-/** The faces sheet's images (or `images`, as the image editor paints them) as stamps of role letters: a frame per state (EYE_STATES, MOODS, BROW_STATES). */
+/** The faces sheet's images (or `images`, as the image editor paints them) as stamps of role letters: a frame per state (EYE_STATES, MOODS, BROW_STATES, LASH_STATES, TALKS). */
 function shapesOf(images: Record<string, Img> = sheet('faces', facesSheet).images): FaceShapes {
   const frames = (name: string) => {
     const img = images[name];
     if (!img) throw new Error(`the faces sheet has no image ${name}`);
     return (f: number) => names(img, f).map((row) => row.map((n) => (n ? letterOf(n, name.split('-')[0]) : '.')).join(''));
   };
-  const out = { eyes: {}, mouths: {}, brows: {}, glasses: {}, glassesAlpha: {}, glassesNames: {} } as FaceShapes;
+  const out = { eyes: {}, mouths: {}, brows: {}, lashes: {}, freckles: {}, talk: {}, glasses: {}, glassesAlpha: {}, glassesNames: {} } as FaceShapes;
   const alphas = (img: Img) => Array.from({ length: img.h }, (_, y) => Array.from({ length: img.w }, (_, x) => alphaOf(img.colors[indexAt(img, 0, x, y)] ?? { hex: '' }) / 255));
   const styles = Object.keys(images).flatMap((n) => n.match(/^glasses-(.+)-0$/)?.slice(1) ?? [])
     .filter((st) => FACE_VIEWS.every((v) => images[faceImage('glasses', v, st)])).sort();
@@ -243,6 +115,10 @@ function shapesOf(images: Record<string, Img> = sheet('faces', facesSheet).image
     out.eyes[view] = Object.fromEntries(EYE_SHAPES.map((shape) => { const f = frames(faceImage('eyes', view, shape)); return [shape, Object.fromEntries(EYE_STATES.map((st, i) => [st, f(i)]))]; })) as FaceShapes['eyes'][FaceView];
     const m = frames(faceImage('mouths', view));
     out.mouths[view] = Object.fromEntries(MOODS.map((mood, i) => [mood, m(i)])) as FaceShapes['mouths'][FaceView];
+    const l = frames(faceImage('lashes', view)), t = frames(faceImage('talk', view));
+    out.lashes[view] = Object.fromEntries(LASH_STATES.map((st, i) => [st, l(i)])) as FaceShapes['lashes'][FaceView];
+    out.talk[view] = Object.fromEntries(TALKS.map((st, i) => [st, t(i)])) as FaceShapes['talk'][FaceView];
+    out.freckles[view] = frames(faceImage('freckles', view))(0);
     out.glasses[view] = Object.fromEntries(styles.map((st) => [st, frames(faceImage('glasses', view, st))(0)]));
     out.glassesAlpha[view] = Object.fromEntries(styles.map((st) => [st, alphas(images[faceImage('glasses', view, st)])]));
     out.glassesNames[view] = Object.fromEntries(styles.map((st) => [st, names(images[faceImage('glasses', view, st)])]));
@@ -256,29 +132,19 @@ export const FACE_SHAPES: FaceShapes = shapesOf();
 export const setFaceImages = (images: Record<string, Img>): void => void Object.assign(FACE_SHAPES, shapesOf(images));
 /** The glasses to pick from: every style the faces sheet has in all three views, 'classic' first. */
 export const GLASSES_STYLES = Object.keys(FACE_SHAPES.glasses.diagonal).sort((a, b) => +(b === 'classic') - +(a === 'classic'));
+/** The kinds of images in the faces sheet, by their name's first part. */
+export const FACE_KINDS = ['eyes', 'lashes', 'brows', 'mouths', 'talk', 'freckles', 'glasses'] as const;
+export type FaceKind = (typeof FACE_KINDS)[number];
 /** Where each stamp sits on the 21-wide head grid: column, row, width, height. */
-export const FACE_REGIONS: Record<'eyes' | 'mouths' | 'brows' | 'glasses', Record<FaceView, [number, number, number, number]>> = {
+export const FACE_REGIONS: Record<FaceKind, Record<FaceView, [number, number, number, number]>> = {
   eyes: { diagonal: [8, 11, 9, 4], front: [6, 11, 9, 4], side: [13, 11, 4, 4] },
   mouths: { diagonal: [10, 16, 6, 3], front: [7, 16, 7, 3], side: [15, 16, 3, 3] },
   brows: { diagonal: [8, 10, 9, 4], front: [5, 10, 11, 4], side: [13, 10, 4, 4] },
+  lashes: { diagonal: [8, 11, 9, 4], front: [6, 11, 9, 4], side: [13, 11, 4, 4] },
+  talk: { diagonal: [10, 16, 6, 3], front: [7, 16, 7, 3], side: [15, 16, 3, 3] },
+  freckles: { diagonal: [6, 14, 12, 3], front: [4, 14, 12, 3], side: [12, 14, 4, 3] },
   // The whole head's width, temples and all, from above the brows to the mouth.
   glasses: { diagonal: [0, 8, 21, 9], front: [0, 8, 21, 9], side: [0, 8, 21, 9] },
-};
-
-/** The bare head's rows in a face view, on the 21-wide head grid: the shape editor draws its faces on it. */
-export function headRows(view: FaceView): string[] {
-  const rows = view === 'diagonal' ? ROUND_FRONT : view === 'front' ? ROUND_SOUTH : sideRows();
-  return [...Array<string>(6).fill('.'.repeat(HEAD_STAMP.w)), ...rows];
-}
-
-/**
- * Talking mouths, half open and open, per view: a talking character flips between these and its
- * mood's own mouth, as in the old point-and-click adventures. The mood stays in the eyes and brows.
- */
-export const TALK_MOUTHS: Record<FaceView, Record<'half' | 'open', string[]>> = {
-  diagonal: { half: ['.MMMM.', '..II..', '......'], open: ['.MMMM.', '.MIIM.', '..MM..'] },
-  front: { half: ['.MMMMM.', '..III..', '.......'], open: ['.MMMMM.', '.MIIIM.', '..MMM..'] },
-  side: { half: ['.MM', '.I.', '...'], open: ['.MM', '.II', '.M.'] },
 };
 
 /** Which eye stamp a mood shows. A laugh squeezes the eyes shut even mid-blink; dark moods keep their lids looking aside. */
@@ -289,37 +155,19 @@ export function eyeState(mood: Mood, blink: boolean, aside: boolean): EyeState {
   return aside ? 'aside' : 'open';
 }
 
-/** The face features of one view as rows on the head grid: eye, brow, mouth and glasses stamps, with nose, blush and freckles by rule. */
-export function faceRows(o: FaceOptions, mood: Mood, blink: boolean, aside: boolean, view: FaceView, talk?: 'half' | 'open'): string[] {
+/** The face features of one view as rows on the head grid: eye, lash, freckle, brow, glasses and mouth stamps. */
+export function faceRows(o: FaceOptions, mood: Mood, blink: boolean, aside: boolean, view: FaceView, talk?: Talk): string[] {
   const grid = Array.from({ length: HEAD_STAMP.h }, () => Array<string>(HEAD_STAMP.w).fill('.'));
-  const at = (x: number, y: number, ch: string) => {
-    if (grid[y]?.[x] !== undefined) grid[y][x] = ch;
-  };
   const place = (rows: string[] | undefined, [x0, y0]: [number, number, number, number]) =>
-    rows?.forEach((row, j) => [...row].forEach((ch, i) => ch !== '.' && at(x0 + i, y0 + j, ch)));
+    rows?.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.' && grid[y0 + j]?.[x0 + i] !== undefined) grid[y0 + j][x0 + i] = ch; }));
   const state = eyeState(mood, blink, aside);
-  const small = o.eyes === 'small';
-  const top = mood === 'surprised' ? 11 : 12;
-  const open = !small && state !== 'laughing' && state !== 'blink';
-  place(FACE_SHAPES.eyes[view][o.eyes][state], FACE_REGIONS.eyes[view]);
-  // The rules below are written for the diagonal head; side on for the deeper one, a column further forward.
-  const shift = view === 'side' ? -1 : view === 'front' ? -2 : 0;
-  const put: Put = (x, y, ch) => at(x + shift, y, ch);
-  if (view === 'side') {
-    if (o.lashes && open) put(17, top, 'I');
-    sideRules(o, put);
-  } else {
-    if (o.lashes && open) {
-      put(8, top, 'I');
-      put(16, top, 'I');
-    }
-    frontRules(o, put);
-  }
-  place(FACE_SHAPES.brows[view][o.brows][browState(mood)], FACE_REGIONS.brows[view]);
-  if (o.glasses) place(FACE_SHAPES.glasses[view][glassesStyle(o, view)], FACE_REGIONS.glasses[view]);
-  // The nose goes over the glasses' bridge, as it stands in front of them; the mouth over the nose's tip.
-  if (view !== 'side') frontNose(o, put, view === 'front');
-  place(talk ? TALK_MOUTHS[view][talk] : FACE_SHAPES.mouths[view][mood], FACE_REGIONS.mouths[view]);
+  const { eyes, lashes, freckles, brows, glasses, mouths, talk: talking } = FACE_SHAPES;
+  place(eyes[view][o.eyes][state], FACE_REGIONS.eyes[view]);
+  if (o.lashes && o.eyes !== 'small' && state !== 'laughing' && state !== 'blink') place(lashes[view][mood === 'surprised' ? 'surprised' : 'plain'], FACE_REGIONS.lashes[view]);
+  if (o.freckles) place(freckles[view], FACE_REGIONS.freckles[view]);
+  place(brows[view][o.brows][browState(mood)], FACE_REGIONS.brows[view]);
+  if (o.glasses) place(glasses[view][glassesStyle(o, view)], FACE_REGIONS.glasses[view]);
+  place(talk ? talking[view][talk] : mouths[view][mood], FACE_REGIONS.mouths[view]);
   return grid.map((row) => row.join(''));
 }
 
@@ -331,100 +179,38 @@ export const glassesCell = (name: string, color: PaletteKey): Cell => cellOfName
 /** The glasses style a face wears in a view: its own where painted, else the first. */
 const glassesStyle = (o: FaceOptions, view: FaceView): string => (FACE_SHAPES.glasses[view][o.glassesStyle ?? ''] ? o.glassesStyle! : GLASSES_STYLES[0]);
 
-type Put = (x: number, y: number, ch: string) => void;
+/** Places rows written on the face grid into the larger head frame. */
+const pad = (rows: string[]): string[] => {
+  const dx = HEAD_FRAME.ax - HEAD_STAMP.ax, dy = HEAD_FRAME.ay - HEAD_STAMP.ay, blank = '.'.repeat(HEAD_FRAME.w);
+  const wide = rows.map((row) => '.'.repeat(dx) + row + '.'.repeat(HEAD_FRAME.w - dx - row.length));
+  return [...Array(dy).fill(blank), ...wide, ...Array(Math.max(0, HEAD_FRAME.h - dy - rows.length)).fill(blank)];
+};
 
-/** Freckles in the diagonal and face-on views. */
-function frontRules(o: FaceOptions, put: Put): void {
-  if (o.freckles) for (const [x, y] of [[6, 15], [8, 16], [8, 14], [17, 15], [16, 16]]) put(x, y, '%');
-}
-
-/** The nose in the diagonal and face-on views. */
-function frontNose(o: FaceOptions, put: Put, south: boolean): void {
-  // The nose: its shaded underside and, up and towards the light, the rest of it, all warmed. A long one
-  // starts a row higher, between the eyes, and reaches a pixel further at the tip (the way the head
-  // turns, face on straight down); a thick one is a pixel wider on the lit side and at the tip.
-  const nose = south ? 12 : 13;
-  const kind = o.nose ?? 'small';
-  const lit: [number, number][] = [[nose - 1, 14], [nose, 14], [nose - 1, 15]];
-  const shade: [number, number][] = [[nose, 15]];
-  // Turned (3/4), both reach a pixel further still the way the head faces.
-  if (kind === 'long') {
-    lit.push([nose - 1, 13]);
-    if (south) shade.push([nose - 1, 16]);
-    else lit.push([nose + 1, 14]), shade.push([nose + 1, 15], [nose + 2, 15]);
-  }
-  if (kind === 'thick') {
-    lit.push([nose - 2, 14], [nose - 2, 15]);
-    shade.push([nose + 1, 15]);
-    if (!south) lit.push([nose + 1, 14]), shade.push([nose + 2, 15]);
-  }
-  for (const [x, y] of lit) put(x, y, 'N');
-  for (const [x, y] of shade) put(x, y, 'n');
-}
-
-
-/** Freckles side on. */
-function sideRules(o: FaceOptions, put: Put): void {
-  if (o.freckles) for (const [x, y] of [[14, 15], [16, 15], [13, 16]]) put(x, y, '%');
-}
-
-
-
-/** The bare head side on, its nose warmed: one stands out two pixels further when long, and a pixel further and a pixel taller at the tip when thick (up, the mouth is under it). */
-function sideHead(skin: PaletteKey, nose: FaceOptions['nose'] = 'small'): Stamp {
-  const side = parseStamp(pad(sideRows(), 6), {}, skin);
-  // The tip of the nose side on is the one pixel that stands out furthest in front.
-  const reach = side.map((row) => row.reduce((last, cell, x) => (cell ? x : last), -1));
-  const tip = reach.indexOf(Math.max(...reach));
-  if (reach.filter((r) => r === reach[tip]).length === 1) {
-    // The tip, the pixel behind it and the bridge above that: the whole nose side on.
-    const x0 = reach[tip];
-    const more: [number, number, boolean][] = nose === 'long' ? [[x0 + 1, tip, false], [x0 + 2, tip, false], [x0, tip - 1, false], [x0 + 1, tip - 1, false]] : nose === 'thick' ? [[x0, tip - 1, false], [x0 + 1, tip, false], [x0 + 1, tip - 1, false]] : [];
-    for (const [x, y, shade] of more) if (side[y] && x < side[y].length) side[y][x] = { key: skin, shade, light: false };
-    for (const [x, y] of [[x0, tip], [x0 - 1, tip], [x0 - 1, tip - 1], ...more]) if (side[y]?.[x]) side[y][x] = { ...side[y][x]!, flush: true };
-  }
-  return side;
-}
-
-/** The bare head and its faces seen from the front, from behind and side on. */
-export function viewsFor(skin: PaletteKey, options: FaceOptions = DEFAULT_FACE, hair: PaletteKey = 'hairBrown', mood: Mood = 'happy'): NonNullable<Look['views']> {
-  const straight = parseStamp(shaped(ROUND_SOUTH), {}, skin);
-  const side = sideHead(skin, options.nose);
-  return {
-    S: { head: straight, faces: faceSet(straight, 'front', skin, options, hair, mood) },
-    N: { head: straight, faces: {} },
-    E: { head: side, faces: faceSet(side, 'side', skin, options, hair, mood) },
-  };
-}
-
-export function headFor(skin: PaletteKey): StampPair {
-  return { front: parseStamp(shaped(ROUND_FRONT), {}, skin), back: parseStamp(shaped(ROUND_BACK), {}, skin) };
-}
+/** Role letters as cells: a capital a colour's base, a small letter its shade, '%' the shaded skin. */
+const cellsOf = (rows: string[], legend: Record<string, PaletteKey>, skin: PaletteKey): Stamp => rows.map((row) => [...row].map((ch) =>
+  (ch === '.' ? null : ch === '%' ? { key: skin, shade: true } : { key: legend[ch.toUpperCase()], shade: ch !== ch.toUpperCase() })));
 
 /**
- * Builds the faces a character can show: 'neutral' is the mood itself, 'blink' the same with the
+ * Builds the faces a character can show, for each view a face is seen in: 'neutral' is the mood itself, 'blink' the same with the
  * eyes shut, 'happy' what a cheerful action such as waving puts on, which is a laugh unless
  * the mood is a dark one, and 'talkHalf' and 'talkOpen' the mood with its mouth open. Brows take the hair colour.
  */
-export function facesFor(skin: PaletteKey, options: FaceOptions = DEFAULT_FACE, hair: PaletteKey = 'hairBrown', mood: Mood = 'happy'): Record<string, Stamp> {
-  return faceSet(headFor(skin).front, 'diagonal', skin, options, hair, mood);
+export function facesFor(skin: PaletteKey, options: FaceOptions = DEFAULT_FACE, hair: PaletteKey = 'hairBrown', mood: Mood = 'happy'): Faces {
+  return { 0: faceSet('diagonal', skin, options, hair, mood), 4: faceSet('front', skin, options, hair, mood), 7: faceSet('side', skin, options, hair, mood) };
 }
 
 /** The faces of one view of the head, see `facesFor`. */
-function faceSet(head: Stamp, view: FaceView, skin: PaletteKey, options: FaceOptions, hair: PaletteKey, mood: Mood): Record<string, Stamp> {
-  const legend = { N: skin, I: 'ink', M: 'mouth', T: 'tooth', B: 'blush', C: options.eyeColor ?? 'ink', E: hair, G: options.glassesColor ?? 'black' } as const;
-  // Features stay on the head: a freckle or a glasses arm off its edge is left out.
-  const make = (as: Mood, blink: boolean, aside = false, talk?: 'half' | 'open') => {
-    const rows = pad(faceRows(options, as, blink, aside, view, talk), 0);
+function faceSet(view: FaceView, skin: PaletteKey, options: FaceOptions, hair: PaletteKey, mood: Mood): Record<string, Stamp> {
+  const legend = { I: 'ink', M: 'mouth', T: 'tooth', C: options.eyeColor ?? 'ink', E: hair, G: options.glassesColor ?? 'black' } as const;
+  const make = (as: Mood, blink: boolean, aside = false, talk?: Talk) => {
+    const rows = pad(faceRows(options, as, blink, aside, view, talk));
     // A glasses pixel painted see-through blends with the face under it (its alpha laid as the glasses stamp is, through pad).
     const style = options.glasses ? glassesStyle(options, view) : '', lens = style ? FACE_SHAPES.glassesAlpha[view][style] : undefined;
     const painted = style ? FACE_SHAPES.glassesNames[view][style] : undefined;
     // The face without glasses: what a see-through lens lies over (an eye, a brow), blended with it rather than the skin.
-    const bare = style ? parseStamp(pad(faceRows({ ...options, glasses: false }, as, blink, aside, view, talk), 0), legend, skin) : undefined;
+    const bare = style ? cellsOf(pad(faceRows({ ...options, glasses: false }, as, blink, aside, view, talk)), legend, skin) : undefined;
     const [gx, gy] = FACE_REGIONS.glasses[view], dx = HEAD_FRAME.ax - HEAD_STAMP.ax + gx, dy = HEAD_FRAME.ay - HEAD_STAMP.ay + gy;
-    return parseStamp(rows, legend, skin).map((row, y) => row.map((cell, x) => {
-      if (!head[y]?.[x]) return null;
-      if (rows[y][x] === 'n' || rows[y][x] === 'N') return { ...cell!, flush: true };
+    return cellsOf(rows, legend, skin).map((row, y) => row.map((cell, x) => {
       if (rows[y][x] !== 'G') return cell;
       const name = painted?.[y - dy]?.[x - dx], own = name ? glassesCell(name, options.glassesColor ?? 'black') : cell!, a = lens?.[y - dy]?.[x - dx] ?? 1;
       const under = bare?.[y]?.[x];
@@ -439,622 +225,4 @@ function faceSet(head: Stamp, view: FaceView, skin: PaletteKey, options: FaceOpt
     smile: make(cheerful ? 'smile' : mood, false), surprised: make('surprised', false),
     talkHalf: make(mood, false, false, 'half'), talkOpen: make(mood, false, false, 'open'),
   };
-}
-
-// Short, slightly unruly hair: one tuft breaking the outline on top, a lit band across the
-// crown, a fringe cut in clumps, and a sideburn in front of the ear.
-const SHORT_HAIR_FRONT = pad([
-  '........HH...H.......',
-  '......HHHHHHHHH......',
-  '....HHHLLLLHHHHHH....',
-  '..HHHHLLLHHHHHHHHHH..',
-  '..HHHHHHHHHHHHHHHHH..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..HHHHhhHHHhhHHHHhh..',
-  '..HHHh..hHh..hhHhh...',
-  '..hHh.............h..',
-  '....h................',
-  '....h................',
-], 2);
-
-const SHORT_HAIR_BACK = pad([
-  '.......H...HH........',
-  '......HHHHHHHHH......',
-  '....HHHHHHLLLLHHH....',
-  '..HHHHHHHHHHLLLHHHH..',
-  '..HHHHHHHHHHHHHHHHH..',
-  '..hHHHHHHHHHHHHHHHH..',
-  '..hHHHHHHHHHHHHHHHH..',
-  '..hHHHHHHHHHHHHHHHH..',
-  '..hHHHHHHHHHHHHHHHH..',
-  '..hHHHHHHHHHHHHHHH...',
-  '..hhHHHHHHHHHHHHHH...',
-  '...hhHHHHHHHHHHHH....',
-  '....hhhHHHhHHhHh.....',
-  '......hh.hh..h.......',
-], 2);
-
-// Long hair to the shoulders: a smooth crown with a parting, a lock in front of the near ear,
-// and a mass that falls behind the neck in front views and over the upper back from behind.
-const LONG_HAIR_FRONT = pad([
-  '......HHHHHHHHH......',
-  '....HHHHLLLLHHHHH....',
-  '..HHHHHLLLHHHHHHHHH..',
-  '..HHHHHHHHHHHHHHHHH..',
-  '.HHHHHHHHHHHHHHHHHH..',
-  '.HHHHHHHHHHHHHHHHHh..',
-  '.HHHHHHHHhHHHHHHHHh..',
-  '.HHHHHhh..hhhhHHHHhh.',
-  '.HHHh.............hh.',
-  '.HHh..............hh.',
-  '.HHh..............hh.',
-  '.HHh..............hh.',
-  '.HHh...............h.',
-  '.HHH.................',
-  '.hHH.................',
-  '.hHH.................',
-  '.hHHh................',
-  '..hHh................',
-  '..hhh................',
-  '...h.................',
-], 3);
-
-const LONG_HAIR_BEHIND = pad([
-  '....hhhhhhhhhhhhhh...',
-  '....hhhhhhhhhhhhhh...',
-  '....hhhhhhhhhhhhhh...',
-  '....hhhhhhhhhhhhhh...',
-  '.....hhhhhhhhhhhh....',
-  '.....hhhhhhhhhhhh....',
-  '......hhhhhhhhhh.....',
-  '.......hh.hhh.hh.....',
-], 16);
-
-const LONG_HAIR_BACK = pad([
-  '......HHHHHHHHH......',
-  '....HHHHHHLLLLHHH....',
-  '..HHHHHHHHHHLLLHHHH..',
-  '..HHHHHHHHHHHHHHHHH..',
-  '..hHHHHHHHHHHHHHHHH..',
-  '..hHHHHHHHHHHHHHHHH..',
-  '..hHHHHHHHHHHHHHHHH..',
-  '..hHHHHHHHHHHHHHHHH..',
-  '..hHHHHHHHHHHHHHHHH..',
-  '..hHHHHHHHHHHHHHHHH..',
-  '..hHHHHHHHHHHHHHHHH..',
-  '..hHHHHHHHHHHHHHHHH..',
-  '..hHHHHHHHHHHHHHHHH..',
-  '..hHHHHHhHHHHHHHHHH..',
-  '..hHHHHHhHHHHHhHHHH..',
-  '..hHHHHHhHHHHHhHHHH..',
-  '..hhHHHHhHHHHHhHHHH..',
-  '...hHHHHhHHHHHhHHH...',
-  '...hHHHHhHHHHHhHHH...',
-  '...hhHHHhHHHHHhHHh...',
-  '....hHHhhHHHHhhHH....',
-  '....hhHh.hHHh.hHh....',
-  '.....hh...hh...h.....',
-], 3);
-
-/** A beard seen from behind a round head: the back stamp an item carries. The renderer works it out again for the head worn. */
-export const beardFromBehind = (front: Stamp): Stamp => beardBehind(front, parseStamp(shaped(ROUND_BACK), {}, 'skinB'));
-
-/** How strongly stubble and shaved hair tint the skin. */
-const STUBBLE = 0.4;
-
-/**
- * Beards drawn by hand, in the face grid (rows from 12, the eyes' top row). The mouth is drawn
- * over any beard by the renderer, so these cover the lips freely. H hair, L lit, h shaded.
- */
-const BEARD_ROWS: Record<string, { label: string; rows: string[]; side: string[]; short?: boolean }> = {
-  stubble: {
-    label: 'Stubble',
-    short: true,
-    // Side on, facing right: the side head's ear is at columns 7 to 9, the mouth at 16 and 17.
-    side: [
-      '..........H..........',
-      '..........H..........',
-      '..........HH.........',
-      '..........HHH...HH...',
-      '.........HHHHHHHHH...',
-      '.........HHHHHHHHH...',
-      '..........HHHHHHHH...',
-      '..........HHHHHH.....',
-    ],
-    rows: [
-      '...H.................',
-      '...H.................',
-      '...HH................',
-      '...HHH...HHHHHH..H...',
-      '...HHHHHHHHHHHHHHH...',
-      '....HHHHHHHHHHHHHH...',
-      '.....HHHHHHHHHHHH....',
-      '.......HHHHHHHH......',
-    ],
-  },
-  moustache: {
-    label: 'Moustache',
-    side: [
-      '.....................',
-      '.....................',
-      '.....................',
-      '..............HHHH...',
-      '..............hH.....',
-      '..............h......',
-    ],
-    rows: [
-      '.....................',
-      '.....................',
-      '.....................',
-      '.........HHHHHHHH....',
-      '........hHHHHHHHHh...',
-      '........h........h...',
-    ],
-  },
-  goatee: {
-    label: 'Goatee',
-    side: [
-      '.....................',
-      '.....................',
-      '.....................',
-      '..............HHHH...',
-      '..............HH.....',
-      '..............HHHH...',
-      '..............HHHH...',
-      '...............HHh...',
-      '...............HH....',
-      '...............hh....',
-    ],
-    rows: [
-      '.....................',
-      '.....................',
-      '.....................',
-      '.........HHHHHHHH....',
-      '........HHH....HHH...',
-      '........HH......HH...',
-      '.........HHHHHHHHh...',
-      '..........HHHHHHh....',
-      '..........hHHHHh.....',
-      '...........hhhh......',
-    ],
-  },
-  sideburns: {
-    label: 'Sideburns',
-    side: [
-      '..........HH.........',
-      '..........HH.........',
-      '..........HH.........',
-      '..........HHH........',
-      '..........HHH........',
-      '...........HH........',
-    ],
-    rows: [
-      '...HH................',
-      '...HH................',
-      '...HH................',
-      '...HHH...........H...',
-      '...HHH...........H...',
-      '....HH...............',
-    ],
-  },
-  chinstrap: {
-    label: 'Chin strap',
-    side: [
-      '..........HH.........',
-      '..........HH.........',
-      '..........HH.........',
-      '..........HH.........',
-      '..........HHH........',
-      '..........HHH........',
-      '...........HHH.......',
-      '............HHHHHH...',
-      '.............hhhhh...',
-    ],
-    rows: [
-      '...HH................',
-      '...HH................',
-      '...HH................',
-      '...HHH..........HH...',
-      '...HHHH.........HH...',
-      '....HHHH.......HHh...',
-      '.....HHHH.....HHh....',
-      '......HHHHHHHHHHh....',
-      '........hhhhhhhh.....',
-    ],
-  },
-  short: {
-    label: 'Short beard',
-    side: [
-      '..........H..........',
-      '..........H..........',
-      '..........HH.........',
-      '..........HH..HHHH...',
-      '.........HHHHHHHH....',
-      '.........HHHHHHHHh...',
-      '..........HHHHHHHh...',
-      '...........HHHHHh....',
-      '.............hhh.....',
-    ],
-    rows: [
-      '...H.................',
-      '...H.................',
-      '...HH................',
-      '...HHH...HHHHHH..H...',
-      '...HHHHHHHHHHHHHHH...',
-      '....HHHHHHHHHHHHHh...',
-      '.....HHHHHHHHHHHh....',
-      '......HHHHHHHHHh.....',
-      '........hhhhhh.......',
-    ],
-  },
-};
-
-/**
- * Front, back and side views drawn by hand for catalog hairstyles whose 3/4 views do not turn
- * well by rule, keyed by catalog id. Rows are in the 3/4 stamps' grid: the skull starts on row 6.
- * 'back' replaces the 3/4 back view. H hair, h its shade, L its highlight, s shaved stubble. Side rows are drawn a pixel shallow
- * already, the face at the right.
- */
-const CATALOG_HAIR_ROWS: Record<string, Partial<Record<OwnView | 'back', string[]>>> = {
-  // Mohawk: a crest along the middle of the head from the brow to the nape, the sides shaved.
-  'recipe-hair-short-0': {
-    back: [
-      '.........H...........',
-      '........HH...........',
-      '........HHh..........',
-      '........HHh..........',
-      '........HHh..........',
-      '........HLh..........',
-      '......ssHLhssss......',
-      '....ssssHHhssssss....',
-      '...sssssHHhsssssss...',
-      '...sssssHHhsssssss...',
-      '...sssssHHhsssssss...',
-      '...sssssHHhsssssss...',
-      '...sssssHHhsssssss...',
-      '...sssssHHhsssssss...',
-      '...sssssHHhsssssss...',
-      '...sssssHHhsssssss...',
-      '...sssssHHhsssssss...',
-      '....ssssHhhsssss.....',
-      '.......sshhsss.......',
-    ],
-    S: [
-      '..........H..........',
-      '.........HH..........',
-      '.........HHh.........',
-      '.........HHh.........',
-      '.........HHh.........',
-      '.........HLh.........',
-      '......sssHLhsss......',
-      '....sssssHHhsssss....',
-      '...ssssssHHhssssss...',
-      '...sssssshhhssssss...',
-      '...ss...........ss...',
-      '...s.............s...',
-      '...s.............s...',
-    ],
-    N: [
-      '..........H..........',
-      '.........HH..........',
-      '.........HHh.........',
-      '.........HHh.........',
-      '.........HHh.........',
-      '.........HLh.........',
-      '......sssHLhsss......',
-      '....sssssHHhsssss....',
-      '...ssssssHHhssssss...',
-      '...ssssssHHhssssss...',
-      '...ssssssHHhssssss...',
-      '...ssssssHHhssssss...',
-      '...ssssssHHhssssss...',
-      '...ssssssHHhssssss...',
-      '...ssssssHHhssssss...',
-      '....sssssHHhsssss....',
-      '.....ssssHhhssss.....',
-      '.......sshhhss.......',
-    ],
-    E: [
-      '......H..............',
-      '.....HH..H...........',
-      '.....HHH.HH..H.......',
-      '....HHHHHHHH.HH......',
-      '....hHHLLHHHHHH......',
-      '...hhHHHLLLHHHHH.....',
-      '...hhhHHHHHHHHHHh....',
-      '...shhhhhhhhhhhhs....',
-      '...ssssssssssssss....',
-      '...sssssssssssss.....',
-      '...ssssssssss........',
-      '...sssssssss.........',
-      '...ssss....s.........',
-      '...sss....s..........',
-      '...sss...............',
-      '....ss...............',
-      '....s................',
-    ],
-  },
-};
-
-/** The hand-drawn views of a catalog hairstyle, in its hair colour, or undefined. */
-export function catalogHairViews(id: string, key: PaletteKey): { views: Item['views']; back?: Stamp } | undefined {
-  const { back, ...views } = CATALOG_HAIR_ROWS[id] ?? {};
-  if (!CATALOG_HAIR_ROWS[id]) return undefined;
-  const cell = (ch: string): Cell | null =>
-    ch === 'H' ? { key, shade: false } : ch === 'h' ? { key, shade: true } : ch === 'L' ? { key, shade: false, light: true } : ch === 's' ? { key, shade: true, mix: STUBBLE } : null;
-  const stamp = (rows: string[]) => pad(rows, 0).map((row) => [...row].map(cell));
-  return { views: Object.fromEntries(Object.entries(views).map(([view, rows]) => [view, { head: stamp(rows) }])), ...(back ? { back: stamp(back) } : {}) };
-}
-
-export const BEARD_STYLES = Object.entries(BEARD_ROWS).map(([id, { label, rows, side, short }]) => {
-  const parse = (lines: string[]) => {
-    const parsed = parseStamp(pad(lines, 12), { H: 'hairBrown', L: 'hairBrown+' });
-    return short ? parsed.map((row) => row.map((c) => c && { ...c, shade: true, mix: STUBBLE })) : parsed;
-  };
-  const front = parse(rows);
-  const item: Item = { name: label, slot: 'beard', head: { front, back: beardFromBehind(front) }, views: { E: { head: parse(side) } }, ...(short ? { short } : {}) };
-  return { id, label, item };
-});
-
-/**
- * Hair shaved to stubble, which the model paints as a chequer of single pixels, becomes an even
- * see-through shade: each lone pixel and each gap between two of them, and any hole left inside.
- */
-export function stubbled(stamp: Stamp): Stamp {
-  const lone = (x: number, y: number) =>
-    !!stamp[y]?.[x] && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => stamp[y + dy]?.[x + dx]);
-  const shade = (c: Cell): Cell => ({ key: c.key, shade: true, mix: STUBBLE });
-  const even = stamp.map((row, y) =>
-    row.map((cell, x) => {
-      if (cell) return lone(x, y) ? shade(cell) : cell;
-      const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => lone(x + dx, y + dy));
-      return near.length >= 2 ? shade(stamp[y + near[0][1]][x + near[0][0]]!) : null;
-    }),
-  );
-  // A bare pixel left inside the stubble, between hair on either side, is stubble too.
-  return even.map((row, y) =>
-    row.map((cell, x) => {
-      if (cell) return cell;
-      const [r, l, d, u] = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => even[y + dy]?.[x + dx] ?? null);
-      const stubble = [r, l, d, u].find((c) => c?.mix);
-      return stubble && ((r && l) || (u && d)) ? shade(stubble) : null;
-    }),
-  );
-}
-
-/**
- * Tidies a beard drawn by the model: pixels that hang on by one side or none are dropped and
- * gaps closed on three or four sides are filled, so a neat beard has a clean edge. Wear makes it
- * ragged again by rule.
- */
-export function tidyBeard(stamp: Stamp): Stamp {
-  const on = (x: number, y: number) => !!stamp[y]?.[x];
-  const around = (x: number, y: number) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => on(x + dx, y + dy));
-  return stamp.map((row, y) =>
-    row.map((cell, x) => {
-      const next = around(x, y);
-      if (cell) return next.length >= 2 ? cell : null;
-      if (next.length < 3) return null;
-      const [dx, dy] = next[0];
-      return { ...stamp[y + dy][x + dx]!, light: false };
-    }),
-  );
-}
-
-export interface HairStyle {
-  id: string;
-  label: string;
-  make: (color: PaletteKey) => Item;
-}
-
-// Short hair seen from the front: a fringe in clumps and both sideburns.
-const SHORT_HAIR_SOUTH = pad([
-  '.........HH..H.......',
-  '......HHHHHHHHH......',
-  '....HHHLLLLHHHHHH....',
-  '...HHLLLHHHHHHHHHH...',
-  '..HHHHHHHHHHHHHHHHH..',
-  '..HHHHHHHHHHHHHHHHH..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..HHHHhhHHHHHhhHHhh..',
-  '..HHh..hHHHHh..hHh...',
-  '...h.....hHh.....h...',
-  '...H.............h...',
-  '...h.............h...',
-], 2);
-
-// From behind, down to the nape, the ears showing.
-const SHORT_HAIR_NORTH = pad([
-  '.........H..HH.......',
-  '......HHHHHHHHH......',
-  '....HHHHHLLLLHHHH....',
-  '...HHHHHHLLLHHHHHH...',
-  '..HHHHHHHHHHHHHHHHH..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..hHHHHHHHHHHHHHHHh..',
-  '...hHHHHHHHHHHHHHh...',
-  '...hhHHHHHHHHHHHhh...',
-  '....hhHHHhHHhHHhh....',
-  '......hh.hh..hh......',
-], 2);
-
-// Side on: the fringe over the forehead, the back of the head down to the nape, a sideburn in
-// front of the ear.
-const SHORT_HAIR_EAST = pad(([
-  '.......H..HH.........',
-  '......HHHHHHHH.......',
-  '....HHHHLLLLHHHH.....',
-  '..HHHHHLLLHHHHHHHH...',
-  '..HHHHHHHHHHHHHHHHH..',
-  '..HHHHHHHHHHHHHHHHHH.',
-  '..HHHHHHHHHHHHHHHHHh.',
-  '..HHHHHHHHHHHHHHHhhh.',
-  '..HHHHHHHHHHHHHh.....',
-  '..hHHHHHHHHHh........',
-  '..hHHH....h..........',
-  '..hHHH....h..........',
-  '...hHH...............',
-  '...hhH...............',
-  '....h................',
-] as string[]).map(shallow), 2);
-
-// Long hair from the front: parted over the brow, falling either side of the face.
-const LONG_HAIR_SOUTH = pad([
-  '......HHHHHHHHH......',
-  '....HHHHHLLLLHHHH....',
-  '...HHHHLLLHHHHHHHH...',
-  '..HHHHHHHHHHHHHHHHH..',
-  '.HHHHHHHHHHHHHHHHHHH.',
-  '.HHHHHHHHHHHHHHHHHHh.',
-  '.HHHHHHHHhhhHHHHHHHh.',
-  '.HHHHhh.......hhHHHh.',
-  '.HHHh..........hHHhh.',
-  '.HHh............hHhh.',
-  '.HHh.............Hhh.',
-  '.HHh.............Hhh.',
-  '.HHh.............Hhh.',
-  '.HHH.............HHh.',
-  '.hHH.............HHh.',
-  '.hHH.............HHh.',
-  '.hHHh...........hHHh.',
-  '..hHh...........hHh..',
-  '..hhh...........hhh..',
-  '...h.............h...',
-], 3);
-
-const LONG_HAIR_BEHIND_SOUTH = pad([
-  '...hhhhhhhhhhhhhhh...',
-  '...hhhhhhhhhhhhhhh...',
-  '...hhhhhhhhhhhhhhh...',
-  '...hhhhhhhhhhhhhhh...',
-  '....hhhhhhhhhhhhh....',
-  '....hhhhhhhhhhhhh....',
-  '.....hhhhhhhhhhh.....',
-  '.....hh.hhhhh.hh.....',
-], 16);
-
-const LONG_HAIR_NORTH = pad([
-  '......HHHHHHHHH......',
-  '....HHHHHLLLLHHHH....',
-  '...HHHHHHLLLHHHHHH...',
-  '..HHHHHHHHHHHHHHHHH..',
-  '..HHHHHHHHHHHHHHHHH..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..HHHHHHHHHHHHHHHHh..',
-  '..HHHHHhHHHHHhHHHHh..',
-  '..HHHHHhHHHHHhHHHHh..',
-  '..HHHHHhHHHHHhHHHHh..',
-  '..hHHHHhHHHHHhHHHHh..',
-  '...hHHHhHHHHHhHHHh...',
-  '...hHHHhHHHHHhHHHh...',
-  '...hhHHhHHHHHhHHhh...',
-  '....hHHhhHHHhhHHh....',
-  '....hhHh.hHh.hHhh....',
-  '.....hh...h...hh.....',
-], 3);
-
-// Long hair side on: the fringe in front, the mass falling down the back to the shoulders.
-const LONG_HAIR_EAST = pad(([
-  '......HHHHHHHHH......',
-  '....HHHHLLLLHHHHH....',
-  '..HHHHHLLLHHHHHHHH...',
-  '..HHHHHHHHHHHHHHHHH..',
-  '.HHHHHHHHHHHHHHHHHHH.',
-  '.HHHHHHHHHHHHHHHHHHh.',
-  '.HHHHHHHHHHHHHHHHhhh.',
-  '.HHHHHHHHHHHHHHh.....',
-  '.HHHHHHHHHHHhh.......',
-  '.HHHHHHHHHHh.........',
-  '.HHHHHHHHHHh.........',
-  '.HHHHHHHHHHh.........',
-  '.HHHHHHHHHh..........',
-  '.hHHHHHHHh...........',
-  '.hHHHHHHh............',
-  '.hHHHHHh.............',
-  '..hHHHh..............',
-  '..hHHh...............',
-  '..hhhh...............',
-  '...hh................',
-] as string[]).map(shallow), 3);
-
-type HairViews = Partial<Record<OwnView, { head: string[]; behind?: string[] }>>;
-
-const hairItem = (name: string, color: PaletteKey, front: string[], back: string[], behind?: string[], views: HairViews = {}): Item => {
-  const legend = { H: color, L: `${color}+` } as const;
-  const empty = pad([], 0);
-  return {
-    name,
-    slot: 'hair',
-    head: { front: parseStamp(front, legend), back: parseStamp(back, legend) },
-    ...(behind ? { headBehind: { front: parseStamp(behind, legend), back: parseStamp(empty, legend) } } : {}),
-    views: Object.fromEntries(
-      Object.entries(views).map(([view, v]) => [view, { head: parseStamp(v.head, legend), ...(v.behind ? { behind: parseStamp(v.behind, legend) } : {}) }]),
-    ),
-  };
-};
-
-export const HAIR_STYLES: HairStyle[] = [
-  {
-    id: 'short',
-    label: 'Short and unruly',
-    make: (color) => hairItem('Short hair', color, SHORT_HAIR_FRONT, SHORT_HAIR_BACK, undefined, { S: { head: SHORT_HAIR_SOUTH }, N: { head: SHORT_HAIR_NORTH }, E: { head: SHORT_HAIR_EAST } }),
-  },
-  {
-    id: 'long',
-    label: 'Long',
-    make: (color) =>
-      hairItem('Long hair', color, LONG_HAIR_FRONT, LONG_HAIR_BACK, LONG_HAIR_BEHIND, {
-        S: { head: LONG_HAIR_SOUTH, behind: LONG_HAIR_BEHIND_SOUTH }, N: { head: LONG_HAIR_NORTH }, E: { head: LONG_HAIR_EAST },
-      }),
-  },
-];
-
-export const shortHair = (color: PaletteKey): Item => HAIR_STYLES[0].make(color);
-
-/** Underwear rows are written 15 wide around the body and placed in the wider torso frame. */
-const underwear = (above: number, rows: string[]) =>
-  parseStamp([...Array(above).fill('.'.repeat(TORSO_FRAME.w)), ...rows.map((row) => '...' + row + '...')], { W: 'white' });
-const shorts = (rows: string[]) => underwear(10, rows);
-
-/** What the survivor wears before any generated item: plain undershorts, so the body is never bare. */
-export const UNDERSHORTS: Item = {
-  name: 'Undershorts',
-  slot: 'bottom',
-  torso: {
-    front: shorts(['...WWWWWWWWw...', '...WWWWWWWWw...', '...WWWWWWWWw...']),
-    back: shorts(['...wWWWWWWWW...', '...wWWWWWWWW...', '...wWWWWWWWW...']),
-  },
-  leg: [{ key: 'white', shade: false }, { key: 'white', shade: false }, { key: 'white', shade: true }, null, null, null, null, null, null, null],
-};
-
-/** With the feminine body shape and no top, a plain band is worn so the body is never bare. */
-export const UNDERTOP: Item = {
-  name: 'Undertop',
-  slot: 'top',
-  torso: {
-    front: underwear(3, ['...WWWWWWWWw...', '...WWWWWWWWw...', '...WWWWWWWWw...']),
-    back: underwear(3, ['...wWWWWWWWW...', '...wWWWWWWWW...', '...wWWWWWWWW...']),
-  },
-};
-
-export function baseLook(skin: PaletteKey = 'skinB', hair: PaletteKey = 'hairBrown'): Look {
-  return { skin, head: headFor(skin), faces: facesFor(skin), items: [UNDERSHORTS, paintedHair('short', hair) ?? shortHair(hair)] };
-}
-
-/** Puts items on a look, one per slot: a new item replaces whatever was in its slot. */
-export function wear(look: Look, ...items: Item[]): Look {
-  const bySlot = new Map<Slot, Item>(look.items.map((i) => [i.slot, i]));
-  for (const item of items) bySlot.set(item.slot, item);
-  return { ...look, items: [...bySlot.values()] };
 }

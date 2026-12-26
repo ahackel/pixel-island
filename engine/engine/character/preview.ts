@@ -21,8 +21,8 @@ const TEXTS: Record<string, { en: string; de?: string }> = TEXT;
 export const say = (id: string) => (TEXTS[id]?.[currentLang()] || TEXTS[id]?.en) ?? id;
 
 export type Cast = ReturnType<typeof withSunShadow>;
-/** What a preview plays: a clip, the head turned, the eyes aside, and whether it is as worn as the character is, else neat. */
-export interface Playing { clip: string; look: number; aside: boolean; worn: boolean }
+/** What a preview plays: a clip, the head turned and the eyes aside. */
+export interface Playing { clip: string; look: number; aside: boolean }
 export interface Preview {
   /** The character has changed: draws them again. */
   changed(): void;
@@ -33,7 +33,7 @@ export interface Preview {
 }
 
 /**
- * The character neat (not yet worn by the island) and idling as on the island: blinking, now and then a smile; or what
+ * The character idling as on the island: blinking, now and then a smile; or what
  * `playing` says. `draw` is called with each new picture and its shadow on flat ground; it stops once `on` is off the page.
  * `late`: how many milliseconds behind the clock they are, so several do not blink together.
  */
@@ -62,8 +62,8 @@ export function livePreview(on: HTMLElement, cur: () => State, draw: (cast: Cast
     const look = p ? p.look : 0;
     const pose = look ? { ...(p ? clip.frames[frame] : STAND), look } : clip.frames[frame];
     return {
-      key: `${p?.clip}|${frame}|${facing}|${face}|${look}|${p?.worn}`,
-      of: (s: State) => drawBody(lookOf(p?.worn ? s : { ...s, wear: 0 }), pose, facing, { face, swing: clip.swing }, p?.clip ?? 'idle', frame),
+      key: `${p?.clip}|${frame}|${facing}|${face}|${look}`,
+      of: (s: State) => drawBody(lookOf(s), pose, facing, { face, swing: clip.swing }, p?.clip ?? 'idle', frame),
     };
   };
   const paint = () => {

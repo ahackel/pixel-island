@@ -22,7 +22,7 @@ S=<scratchpad>/pixel-engine-promote
 git clone https://github.com/ahackel/pixel-engine.git $S && cd $S
 git checkout -b promote/<topic> $(cat <game>/.engine-version)
 ```
-Apply the patch (`git diff FETCH_HEAD HEAD:engine > p.diff`, then `git apply p.diff`) or copy promoted assets in, adjust, then `git merge origin/main` (or rebase) when the engine moved on, and fix conflicts. In the clone run `npm ci`, `npx tsc --noEmit`, `node scripts/check-boundary.mjs` and the engine's checks that touch the change (`node scripts/check-all.mjs`).
+Apply the patch (`git diff FETCH_HEAD HEAD:engine > p.diff`, then `git apply p.diff`) or copy promoted assets in, adjust, then `git merge origin/main` (or rebase) when the engine moved on, and fix conflicts. In the clone run `npm ci`, `npx tsc --noEmit`, `node scripts/check-boundary.mjs` and the engine's checks that touch the change (`node --import ./scripts/hooks.mjs scripts/images-check.mjs`).
 Commit as **one commit** (or a few focused ones if the change is really several things) with a message that says what the engine can now do, not which game wanted it. Add `Co-Authored-By` as usual.
 
 ## 4. Push a branch, never main

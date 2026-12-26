@@ -13,7 +13,8 @@ const out = path.resolve(process.argv[2] ?? path.join(root, '../art-test/charact
 const server = await createServer({ root, configFile: false, plugins: [sheets()], server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
 const load = (p) => server.ssrLoadModule(root + p);
 const { lookOf, defaultState } = await load('engine/character/character.ts');
-const { drawCharacter, FACING_RING, BODY_WINDOW: B } = await load('engine/core/puppet.ts');
+const { drawBody } = await load('engine/character/body-sprites.ts');
+const { FACING_RING, BODY_WINDOW: B } = await load('engine/core/puppet.ts');
 const { AUTHORED } = await load('engine/core/poses.ts');
 const { PALETTE } = await load('engine/core/palette.ts');
 const { encodePng } = await load('shared/png.ts');
@@ -28,7 +29,7 @@ const colors = ['#000000']; // index 0 is transparent
 function sheet(scale) {
   const w = B.w * 8 * scale, h = B.h * rows.length * scale, pixels = new Uint8Array(w * h);
   rows.forEach((pose, r) => FACING_RING.forEach((facing, c) => {
-    const sprite = drawCharacter(look, pose, facing);
+    const sprite = drawBody(look, pose, facing);
     for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) {
       const hex = sprite.get(B.x + x, B.y + y)?.toLowerCase();
       if (!hex) continue;

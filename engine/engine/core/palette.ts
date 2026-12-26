@@ -137,13 +137,13 @@ export interface Cell {
   mix?: number;
   /** What a see-through cell lies over, where that is in the same stamp (an eye under a lens); else what is already drawn. */
   under?: Cell;
-  /** Warmed a little towards the blush colour: ears and nose. */
+  /** Warmed a little towards the blush colour: the nose. */
   flush?: boolean;
   /** Shown in this colour as it is, whatever the palette entry: a held thing's picture (items.ts heldItem). */
   hex?: string;
 }
 
-/** How far ears and the nose are warmed towards the blush colour. */
+/** How far the nose is warmed towards the blush colour. */
 const FLUSH = 0.3;
 
 const flushed = new Map<string, string>();

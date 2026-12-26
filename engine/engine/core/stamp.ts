@@ -1,10 +1,10 @@
 // Hand-painted pictures: a grid of palette cells per view, kept as text. Shared by everything that can
-// be painted or frozen: props (engine/world/prop.ts), wall pieces (engine/world/building/pieces/
-// painted-wall.ts) and wardrobe parts (engine/character/parts.ts). A cell is a palette entry in one of
+// be painted or frozen: props (engine/world/prop.ts) and wall pieces (engine/world/building/pieces/
+// painted-wall.ts). A cell is a palette entry in one of
 // its tones, never a free colour, so a painted thing can still be recoloured and lit.
 import { hexOf, PALETTE, PALETTE_KEYS, SHADOW, type Cell, type PaletteKey, type Tone } from './palette.ts';
 
-/** A small pixel image: rows of cells, null where nothing is painted. The same type the puppet draws. */
+/** A small pixel image: rows of cells, null where nothing is painted. The same type characters are drawn from. */
 export type Grid = (Cell | null)[][];
 
 /**

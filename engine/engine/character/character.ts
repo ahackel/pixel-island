@@ -2,21 +2,18 @@
 // choices a player makes, how they are checked when read back, how they turn into a look the
 // puppet draws, and the list of characters saved in the project (characters.json).
 import {
-  baseLook, BROWS, DEFAULT_FACE, EYE_COLORS, EYE_SHAPES, facesFor, GLASSES_COLORS, GLASSES_STYLES, viewsFor, HAIR_STYLES, headFor, MOODS, NOSES, UNDERSHORTS, UNDERTOP, wear,
+  BROWS, DEFAULT_FACE, EYE_COLORS, EYE_SHAPES, facesFor, GLASSES_COLORS, GLASSES_STYLES, MOODS, NOSES,
   type FaceOptions, type Mood,
 } from './base.ts';
 import { CATALOG, entryById, OLD_BEARDS, recolor, type Entry } from './catalog.ts';
 import { HAIR_KEYS, PALETTE, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
-import { BUILDS, LIMB_CELLS, type Item, type Look, type Slot } from '../core/puppet.ts';
+import { BUILDS, type Item, type Look, type Slot } from '../core/puppet.ts';
 import { newId } from '../../shared/files.ts';
 import { readContent, writeContent } from '../core/content.ts';
-import { BONE, boneHead, PELVIS, RIBS, skullFaces } from './skeleton.ts';
-import { paintedBody } from './body.ts';
 import { paintedHair } from './hair-sheet.ts';
 import { ACCENT_KEY, SLEEVES } from './garments.ts';
 import { OLD_BRIEFS, translated, type Cut } from './old-clothes.ts';
-import { spriteTorso } from './body-sprites.ts';
-import { WEAR_MAX, weathered, type Wear } from './wear.ts';
+import { BONE, OFFERED_BUILDS } from './body-sprites.ts';
 
 export { download, newId, pickFile } from '../../shared/files.ts';
 
@@ -32,12 +29,10 @@ export interface State {
   skin: PaletteKey;
   build: string;
   frame: 'm' | 'f';
-  /** How long on the island: 0 is neat, 3 is tattered, any value in between. It ages everything worn, and the hair. */
-  wear: Wear;
   /** Decides the facial expression. The features under Face stay the same. */
   mood: Mood;
   face: FaceOptions;
-  /** A built-in style id, a catalogue id, or null for bald. */
+  /** A hairstyle's catalogue id, or null for bald. */
   hair: string | null;
   hairColor: PaletteKey;
   /** The beard's own colour, or null to match the hair. */
@@ -50,7 +45,7 @@ export interface State {
   ground: string;
   /** The underwear's colour, shown where no top or no bottom is worn; missing keeps it as painted. */
   underwear?: PaletteKey;
-  /** A skeleton: bone for skin, a skull for a face (see skeleton.ts). The rest of the character is worn as ever. */
+  /** A skeleton: its own body sprites, a skull for a head. The rest of the character is worn as ever. */
   skeleton?: boolean;
 }
 
@@ -71,8 +66,6 @@ export function defaultState(): State {
     skin: 'skinB',
     build: 'slim',
     frame: 'm',
-    // The default is a survivor: ordinary clothes, some weeks on the island.
-    wear: 2,
     mood: 'happy',
     face: { ...DEFAULT_FACE },
     hair: 'short',
@@ -90,11 +83,6 @@ export function defaultState(): State {
     ground: 'sand',
   };
 }
-
-/** A skeleton to start from: bald, bare, with nothing in its hands. */
-export const skeletonState = (): State => ({ ...defaultState(), skeleton: true, wear: 0, hair: null, worn: { top: null, bottom: null, shoes: null, hat: null, beard: null, tool: null } });
-
-const hairExists = (id: unknown) => HAIR_STYLES.some((s) => s.id === id) || entryById(id as string)?.slot === 'hair';
 
 /** What of `v` differs from `d`, field by field one level down (the face, what is worn), so a code keeps only what was chosen. */
 function differing(v: Record<string, unknown>, d: Record<string, unknown>): Record<string, unknown> {
@@ -149,9 +137,8 @@ export function cleanState(input: unknown): State {
     if (saved.skin && SKIN_KEYS.includes(saved.skin)) state.skin = saved.skin;
     if (BUILDS.some((b) => b.id === saved.build)) state.build = saved.build!;
     if (saved.frame === 'm' || saved.frame === 'f') state.frame = saved.frame;
-    if (typeof saved.wear === 'number' && saved.wear >= 0 && saved.wear <= WEAR_MAX) state.wear = saved.wear;
     if ((MOODS as readonly string[]).includes(saved.mood as string)) state.mood = saved.mood!;
-    if (saved.hair === null || hairExists(saved.hair)) state.hair = saved.hair ?? null;
+    if (saved.hair === null || entryById(saved.hair)?.slot === 'hair') state.hair = saved.hair ?? null;
     if (saved.hairColor && saved.hairColor in PALETTE) state.hairColor = OLD_HAIR[saved.hairColor] ?? saved.hairColor;
     if (saved.beardColor && saved.beardColor in PALETTE) state.beardColor = OLD_HAIR[saved.beardColor] ?? saved.beardColor;
     // Older saves kept it as the bottom's colour while no bottom was worn.
@@ -211,85 +198,40 @@ function inColors(entry: Entry, swap: Partial<Record<PaletteKey, PaletteKey>>): 
   const main = first && (swap[first] ?? first);
   return recolor(entry.item, second && main && !swap[second] ? { ...swap, [second]: main } : swap);
 }
-/** A worn piece in its chosen cut; the puppet's own limbs, where it draws them, clothed as far. */
-function inCut(item: Item, cut: Cut | undefined): Item {
-  if (!cut || !item.parts) return item;
-  const { length } = cut, limb = item.slot === 'top' ? 'arm' : 'leg', strip = item[limb];
-  const clothed = length !== undefined && (strip || limb === 'arm')
-    ? { [limb]: Array.from({ length: LIMB_CELLS }, (_, i) => (i < Math.round(LIMB_CELLS * length) ? strip?.[i] ?? { key: item.parts!.color, shade: false } : null)) } : {};
-  return { ...item, ...clothed, parts: { ...item.parts, ...cut } };
-}
-/** Hair and beards are drawn in one colour: the hair colour, or the beard's own when it has one. */
-const inHairColor = (entry: Entry, color: PaletteKey): Item =>
-  entry.colors.length ? recolor(entry.item, { [entry.colors[0]]: color }) : entry.item;
-
-/** The hair on the character's head: painted (hair-sheet.ts), else drawn by rule or from the catalogue. */
-function hairItem(source: State): Item | null {
-  if (!source.hair) return null;
-  const style = HAIR_STYLES.find((s) => s.id === source.hair), entry = entryById(source.hair);
-  return paintedHair(source.hair, source.hairColor) ?? style?.make(source.hairColor) ?? (entry && inHairColor(entry, source.hairColor)) ?? null;
-}
-
-function wornItem(source: State, slot: WornSlot): Item | null {
+function wornItem(source: State, slot: WornSlot): Item | undefined {
   const entry = entryById(source.worn[slot]);
-  if (!entry) return null;
-  if (slot !== 'beard') {
-    const item = inColors(entry, source.colors[slot] ?? {});
-    return slot === 'top' || slot === 'bottom' ? inCut(item, source.cut?.[slot]) : item;
-  }
-  const color = source.beardColor ?? source.hairColor;
-  const painted = paintedHair(entry.id, color, 'beard');
-  // A painted beard kept short (stubble) stays short: wear does not grow it.
-  return painted ? (entry.item.short ? { ...painted, short: true } : painted) : inHairColor(entry, color);
+  if (!entry) return undefined;
+  if (slot === 'beard') return paintedHair(entry.id, source.beardColor ?? source.hairColor, 'beard');
+  const item = inColors(entry, source.colors[slot] ?? {}), cut = slot === 'top' || slot === 'bottom' ? source.cut?.[slot] : undefined;
+  return cut && item.parts ? { ...item, parts: { ...item.parts, ...cut } } : item;
 }
 
 /** A character in a fixed outfit of catalogue items, for the pictures that show one for scale or for show. */
-export function outfitLook(skin: PaletteKey, hair: PaletteKey, mood: Mood, condition: Wear, ids: string[]): Look {
-  const items = ids.map((id) => entryById(translated(id)?.id ?? id)?.item).filter((i): i is Item => !!i).map((i) => weathered(i, condition));
-  const look = wear(baseLook(skin, hair), ...items);
-  return { ...look, faces: facesFor(skin, DEFAULT_FACE, hair, mood), items: look.items.map((i) => weathered(i, condition)) };
+export function outfitLook(skin: PaletteKey, hairColor: PaletteKey, mood: Mood, ids: string[]): Look {
+  const s: State = { ...defaultState(), skin, hairColor, mood, worn: { top: null, bottom: null, shoes: null, hat: null, beard: null, tool: null } };
+  for (const id of ids) {
+    const slot = entryById(id)!.slot;
+    if (slot === 'hair') s.hair = id;
+    else s.worn[slot] = id;
+  }
+  return lookOf(s);
 }
 
-/** `underwear` is off for the mannequin that item pictures are cut from. */
-export function lookOf(source: State, underwear = true): Look {
-  const bones = !!source.skeleton;
-  if (bones) source = { ...source, skin: BONE };
-  const items: Item[] = [];
-  // Everything is drawn neat and aged here, by the one value the character carries.
-  const hair = hairItem(source);
-  if (hair) items.push(weathered(hair, source.wear));
-  for (const slot of WORN_SLOTS) {
-    const item = wornItem(source, slot);
-    if (item) items.push(weathered(item, source.wear));
-  }
-  // The body is never bare.
-  if (bones) {
-    // Bare bones: ribs and a pelvis where nothing is worn.
-    if (!source.worn.top) items.push(RIBS);
-    if (!source.worn.bottom) items.push(PELVIS);
-  }
-  const views = viewsFor(source.skin, source.face, source.hairColor, source.mood);
-  const look: Look = {
-    skeleton: bones,
+export function lookOf(source: State): Look {
+  const skin = source.skeleton ? BONE : source.skin;
+  const hair = source.hair ? paintedHair(source.hair, source.hairColor) : undefined;
+  return {
+    skeleton: !!source.skeleton,
     kind: { nose: source.face.nose },
-    skin: source.skin,
-    build: BUILDS.find((b) => b.id === source.build),
+    skin,
+    // A build with no body painted for it yet is drawn as the slim one.
+    build: OFFERED_BUILDS.includes(source.build) ? source.build : 'slim',
     frame: source.frame,
-    head: bones ? { front: boneHead(headFor(source.skin).front), back: boneHead(headFor(source.skin).back) } : headFor(source.skin),
-    faces: bones ? skullFaces(facesFor(source.skin, source.face, source.hairColor, source.mood), headFor(source.skin).front) : facesFor(source.skin, source.face, source.hairColor, source.mood),
-    ...(source.face.glasses ? { glasses: source.face.glassesColor ?? 'black' } : {}),
-    views: bones ? Object.fromEntries(Object.entries(views).map(([k, v]) => [k, { head: boneHead(v.head), faces: skullFaces(v.faces, boneHead(v.head)) }])) : views,
-    items,
+    faces: facesFor(skin, source.face, source.hairColor, source.mood),
+    ...(source.underwear && { underwear: source.underwear }),
+    items: [hair, ...WORN_SLOTS.map((slot) => wornItem(source, slot))].filter((i) => !!i),
   };
-  const under = source.underwear;
-  // A torso sprite has its underwear painted on, and stands in for a painted body.
-  if (spriteTorso(look)) return under ? { ...look, underwear: under } : look;
-  const dye = (item: Item) => recolor(item, under ? { white: under } : {});
-  if (!bones && underwear && !source.worn.bottom) items.push(dye(UNDERSHORTS));
-  if (!bones && underwear && !source.worn.top && source.frame === 'f') items.push(dye(UNDERTOP));
-  return paintedBody(look);
 }
-
 
 // ------------------------------------------------------------------ saved characters
 

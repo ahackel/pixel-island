@@ -1,4 +1,4 @@
-// Garments made of shared cloth parts, in the game's `clothes` sheet: a garment (Item.parts) names a set, and each part of the set is
+// Garments made of shared cloth parts, in the `clothes` sheet: a garment (Item.parts) names a set, and each part of the set is
 // painted once per body piece in neutral grey (`PART_KEY`), as an image `<set>-<part>-<the body piece image's type and view>`
 // (`bottom-trousers-thigh-slim-4`, `bottom-trousers-waist-slim-f-4`). A set's name is its slot, then one word (`top-hoodie`):
 // the slot says what it is and which parts it can have. A part lies where the body piece does standing (its top left at its data
@@ -8,13 +8,15 @@
 // - Sleeves: a top's arms are any top set's (`SLEEVES`), so a jacket needs only its torso painted.
 // - `skirt`: what hangs below the hips, over both legs (body-sprites.ts laySkirts): a skirt, a coat's tails.
 // - `tail`: what of a hat hangs behind the head, its hair too, in a view (empty where it hangs in front, on `hat`).
-// - `hat`: painted on the head, turned into the stamps the puppet lays on it (body-sprites.ts hatOf).
+// - `hat`: painted on the head, turned into the stamps laid on it (body-sprites.ts hatOf).
+import clothesSheet from './images/clothes.png?sheet';
 import { hexOfColor, paintedBox, sheet, splitName, swapped, type Img } from '../core/images.ts';
 import { PALETTE, type PaletteKey } from '../core/palette.ts';
 import type { Item } from '../core/puppet.ts';
 
 export const CLOTHES = 'clothes';
-export const fromClothes = (name: string): Img | undefined => sheet(CLOTHES).images[name];
+const CLOTH = sheet(CLOTHES, clothesSheet);
+export const fromClothes = (name: string): Img | undefined => CLOTH.images[name];
 
 /** An image with its named colours swapped (`{ white: 'blue' }`), as an item's colour swap does its stamps. */
 export const swappedImg = (img: Img, swap?: Record<string, string>): Img => !swap || !Object.keys(swap).length ? img

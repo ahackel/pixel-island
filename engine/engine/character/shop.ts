@@ -7,10 +7,10 @@
 // phone the hooks hang beside the survivor, over the rack held upright (`tall`), beside it held sideways (`low`).
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, NOSES } from './base.ts';
 import { FIGURE, paintCast, sand, SHADOW_W } from './beach.ts';
-import { drawBody } from './body-sprites.ts';
+import { drawBody, OFFERED_BUILDS } from './body-sprites.ts';
 import { HAIR_COLORS, lookOf, type State } from './character.ts';
 import {
-  change, colorOf, dye, FITTED_BUILDS, HAIRS, hang, hangingColor, lengthOf, nextLength, pieceOn, piecesFor, putOn, rollOutfit, setLength, SHOP_COLORS, swapHook, wearPiece,
+  change, colorOf, dye, HAIRS, hang, hangingColor, lengthOf, nextLength, pieceOn, piecesFor, putOn, rollOutfit, setLength, SHOP_COLORS, swapHook, wearPiece,
   type Dressed, type Hooks, type Piece,
 } from './outfit.ts';
 import { CROPS, codeButton, livePreview, say } from './preview.ts';
@@ -47,7 +47,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string) => Objec
 export function characterShop(start: State, options: ShopOptions): HTMLElement {
   const me: State = structuredClone(start);
   me.worn.tool = null;
-  if (!FITTED_BUILDS.includes(me.build)) me.build = FITTED_BUILDS[0];
+  if (!OFFERED_BUILDS.includes(me.build)) me.build = OFFERED_BUILDS[0];
   const before = JSON.stringify(me);
   const hooks: Hooks = [null, null, null, null];
   let zone: Zone = 'top';
@@ -218,7 +218,7 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
     let image = pictures.get(key);
     if (image) return image;
     if (pictures.size > 300) pictures.clear();
-    const sprite = drawBody(lookOf({ ...s, wear: 0 }), STAND, 0);
+    const sprite = drawBody(lookOf(s), STAND, 0);
     image = new ImageData(crop.w, crop.h);
     for (let y = 0; y < crop.h; y++) for (let x = 0; x < crop.w; x++) {
       const inside = x + crop.x < SPRITE_W && y + crop.y < SPRITE_H && y + crop.y >= 0;
@@ -265,7 +265,7 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
   const pieces = pictureCache('');
   /** A garment by itself, as large as `box` allows, at most `cap` times: what of someone wearing only it is neither them nor skin. */
   const alone = (p: Piece, box: number, cap: number) => pieces.of(JSON.stringify([p, me.build, me.frame, box, cap]), () => {
-    const bare: State = { ...structuredClone(me), wear: 0, skin: SKIN_KEYS[0] as State['skin'], hair: null, worn: { top: null, bottom: null, shoes: null, hat: null, beard: null, tool: null }, colors: {} };
+    const bare: State = { ...structuredClone(me), skin: SKIN_KEYS[0] as State['skin'], hair: null, worn: { top: null, bottom: null, shoes: null, hat: null, beard: null, tool: null }, colors: {} };
     delete bare.cut;
     const worn = structuredClone(bare);
     wearPiece(worn, p);
@@ -368,7 +368,7 @@ export function characterShop(start: State, options: ShopOptions): HTMLElement {
       colors: me.worn.beard ? [colours(HAIR_COLORS, me.beardColor ?? me.hairColor, (k) => (me.beardColor = k === me.hairColor ? null : k))] : [],
     };
     if (z === 'skin') return {
-      rows: [FITTED_BUILDS.flatMap((build) => (['m', 'f'] as const).map((frame): Tile => ({
+      rows: [OFFERED_BUILDS.flatMap((build) => (['m', 'f'] as const).map((frame): Tile => ({
         label: `${say(`char.build.${build}`)}, ${say(`char.figure.${frame}`)}`, crop: CROPS.whole, lit: me.build === build && me.frame === frame, make: (s) => { s.build = build; s.frame = frame; },
       })))],
       colors: [colours(SKIN_KEYS as PaletteKey[], me.skin, (k) => (me.skin = k))],

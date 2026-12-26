@@ -152,7 +152,6 @@ test('the tip of the Santa hat hangs behind the head where the face is seen, and
   assert.ok(sheet('clothes'));
   const picture = (view: 0 | 3 | 4 | 6 | 7, hat: string | null) => {
     const s = defaultState();
-    s.wear = 0;
     s.hair = null; // hair tucks in under any hat
     s.worn = { ...s.worn, hat };
     return drawBody(lookOf(s), STAND, view);

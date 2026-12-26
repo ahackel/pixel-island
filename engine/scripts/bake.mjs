@@ -19,9 +19,10 @@ import path from 'node:path';
 import { PNG } from 'pngjs';
 import { tryPlant, grow, drawPlant, FRAMES } from '../engine/flora/flora.ts';
 import { sunShadow } from '../engine/world/island.ts';
-import { drawCharacter, BUILDS, CHARACTER_ORIGIN, SPRITE_H, SPRITE_W } from '../engine/core/puppet.ts';
+import { CHARACTER_ORIGIN, SPRITE_H, SPRITE_W } from '../engine/core/puppet.ts';
 import { AUTHORED } from '../engine/core/poses.ts';
-import { baseLook } from '../engine/character/base.ts';
+import { drawBody } from '../engine/character/body-sprites.ts';
+import { outfitLook } from '../engine/character/character.ts';
 import { ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_W, CLIPS, CLIP_IDS, drawAnimal } from '../engine/animals/animal.ts';
 import { PRESETS } from '../engine/animals/animal-presets.ts';
 import { drawObject, framesOf, LOOP_RATE, OBJECT_H, OBJECT_ORIGIN, OBJECT_W } from '../engine/objects/object.ts';
@@ -103,11 +104,11 @@ for (const file of fs.readdirSync(dir).filter((f) => /^plant-[\w-]+\.json$/.test
 }
 
 // ---- a character: eight facings, every clip
-const look = { ...baseLook('skinB', 'hairBrown'), build: BUILDS[1] };
+const look = outfitLook('skinB', 'hairBrown', 'happy', []);
 for (const [clipId, clip] of Object.entries(AUTHORED)) {
   for (const facing of [0, 1, 2, 3, 4, 5, 6, 7]) {
     const list = clip.frames.map((pose, i) => {
-      const sprite = drawCharacter(look, pose, facing, { face: clip.faces?.[i], swing: clip.swing });
+      const sprite = drawBody(look, pose, facing, { face: clip.faces?.[i], swing: clip.swing }, clipId, i);
       const name = `character/${clipId}/${facing}/${i}`;
       return add(name, trim(SPRITE_W, SPRITE_H, (x, y) => sprite.get(x, y), CHARACTER_ORIGIN));
     });
@@ -115,7 +116,7 @@ for (const [clipId, clip] of Object.entries(AUTHORED)) {
   }
 }
 {
-  const sprite = drawCharacter(look, AUTHORED.idle.frames[0], 0);
+  const sprite = drawBody(look, AUTHORED.idle.frames[0], 0);
   add('character/shadow', shadowOf(sprite, SPRITE_W, SPRITE_H, CHARACTER_ORIGIN));
 }
 

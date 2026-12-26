@@ -1,7 +1,7 @@
 // The wardrobe: the character editor (engine/character/editor.ts) with a tab for how the preview shows the character, and around it the tools' bar: the characters kept in
 // the project, undo, a random one, and a link to the faces in the image editor, where eyes, mouths and brows are painted.
 import { confirmDialog, filterToggles, library, pixelButton, sidePanel, type Library } from '../../ui/components.ts';
-import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, HAIR_STYLES, MOODS, NOSES } from '../../engine/character/base.ts';
+import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, MOODS, NOSES } from '../../engine/character/base.ts';
 import { contentHistory, contentSaver } from '../../engine/core/content.ts';
 import { CATALOG, CLOTH_KEYS, entryById, type Entry } from '../../engine/character/catalog.ts';
 import {
@@ -13,9 +13,8 @@ import { allPieces, DRESSED, forSale, sell, SHOP_FILE } from '../../engine/chara
 import { CROPS } from '../../engine/character/preview.ts';
 import { SKIN_KEYS } from '../../engine/core/palette.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
-import { BODY_WINDOW, BUILDS } from '../../engine/core/puppet.ts';
-import { WEAR_MAX } from '../../engine/character/wear.ts';
-import { drawBody, setSpriteBodies, spriteBodies } from '../../engine/character/body-sprites.ts';
+import { BODY_WINDOW } from '../../engine/core/puppet.ts';
+import { drawBody, OFFERED_BUILDS } from '../../engine/character/body-sprites.ts';
 import { cheer, h, NAMES, nameTag, pick, pickStart, shuffled, word } from '../../shared/shell.ts';
 import { editorPage, type BarParts } from '../../shared/page.ts';
 import { leaveTo } from '../../shared/autosave.ts';
@@ -236,10 +235,9 @@ function pickThing(id: string): void {
 /** What the header shows. */
 function bar(): BarParts {
   const saved = current();
-  const paintCount = CATALOG.filter((e) => e.format === 'paint').length;
   return {
     name: name.el,
-    about: [t('lede'), t('foot.items', { count: CATALOG.length, paint: paintCount, recipe: CATALOG.length - paintCount }), t('foot.rules'), t('foot.base')],
+    about: [t('lede'), t('foot.items', { count: CATALOG.length }), t('foot.rules')],
     more: [
       { label: t('saved.new'), icon: 'plus', run: newThing },
       { label: saved ? t('saved.copy') : t('saved.keep'), icon: 'copy', run: copyThing },
@@ -261,10 +259,8 @@ function previewTab(): Tab {
   return { key: 'preview', icon: 'eye', title: t('preview'), rows: [
     { key: 'mood', ...shown('mood'), values: MOODS, get: (s) => s.mood, set: (s, v) => (s.mood = v as never), nameOf: (v) => t(`mood.${v}` as Key) },
     { key: 'action', ...shown('action'), values: Object.keys(AUTHORED), get: () => clipKey, set: (_, v) => (clipKey = v as string), nameOf: (v) => t(`clip.${v}` as Key) },
-    { key: 'wear', ...shown('wear'), values: Array.from({ length: WEAR_MAX + 1 }, (_, n) => n), get: (s) => Math.round(s.wear), set: (s, v) => (s.wear = v as number), nameOf: (v) => t(`wear.${v}` as Key) },
     { key: 'gaze', ...shown('gaze'), values: [-1, 0, 1], get: () => gaze, set: (_, v) => (gaze = v as number), nameOf: (v) => t(`gaze.${v}` as Key) },
     { key: 'aside', ...shown('gaze.aside'), values: [false, true], get: () => eyesAside, set: (_, v) => (eyesAside = !!v) },
-    { key: 'sprites', ...shown('bodySprites'), values: [false, true], get: () => spriteBodies, set: (_, v) => setSpriteBodies(!!v) },
   ] };
 }
 
@@ -276,28 +272,23 @@ const pieceName = (id: string) => {
   return full && full.length > 14 ? `${full.slice(0, 13)}…` : full;
 };
 
-/** A whole new random look. Condition, mood and ground are kept, so one can shuffle through neat passengers or castaways. */
+/** A whole new random look. Mood and ground are kept. */
 function roll(): State {
   const next = defaultState();
   next.skin = pick(SKIN_KEYS);
-  next.build = pick(BUILDS).id;
+  next.build = pick(OFFERED_BUILDS);
   next.frame = pick(['m', 'f'] as const);
-  next.wear = state.wear;
   next.mood = state.mood;
   next.face = {
     eyes: pick(EYE_SHAPES), eyeColor: pick(EYE_COLORS), brows: pick(BROWS), nose: pick(NOSES),
     freckles: Math.random() < 0.25, glasses: Math.random() < 0.15, glassesColor: pick(GLASSES_COLORS), lashes: next.frame === 'f',
   };
-  const hairs = [...HAIR_STYLES.map((s) => s.id), ...CATALOG.filter((e) => e.slot === 'hair').map((e) => e.id)];
+  const hairs = CATALOG.filter((e) => e.slot === 'hair').map((e) => e.id);
   next.hair = Math.random() < 0.08 ? null : pick(hairs);
   next.hairColor = pick(HAIR_COLORS.slice(0, 6));
-  const level = Math.round(next.wear);
-  const shod = [0.95, 0.8, 0.5, 0.3][level];
-  const bearded = next.frame === 'm' ? [0.15, 0.3, 0.5, 0.65][level] : 0;
-  const chance: Record<WornSlot, number> = { top: 0.92, bottom: 0.92, shoes: shod, hat: 0.45, beard: bearded, tool: 0.5 };
+  const chance: Record<WornSlot, number> = { top: 0.92, bottom: 0.92, shoes: 0.6, hat: 0.45, beard: next.frame === 'm' ? 0.4 : 0, tool: 0.5 };
   for (const slot of WORN_SLOTS) {
-    // Nobody had a leaf skirt or a spear before the wreck.
-    const options = CATALOG.filter((e) => e.slot === slot && (level > 0 || !e.island));
+    const options = CATALOG.filter((e) => e.slot === slot);
     const entry: Entry | null = options.length && Math.random() < chance[slot] ? pick(options) : null;
     next.worn[slot] = entry?.id ?? null;
     if (entry && slot !== 'beard' && entry.colors.length && Math.random() < 0.35) next.colors[slot] = { [entry.colors[0]]: pick(CLOTH_KEYS) };
@@ -326,7 +317,7 @@ function layout() {
     state: () => state,
     changed,
     random: shuffle,
-    preview: () => ({ clip: clipKey, look: gaze, aside: eyesAside, worn: true }),
+    preview: () => ({ clip: clipKey, look: gaze, aside: eyesAside }),
     nameOf: (_, v) => (typeof v === 'string' ? pieceName(v) : undefined),
     after: (row) => {
       const slot = DRESSED.find((sl) => row.key === `char.${sl}`), id = slot && state.worn[slot];

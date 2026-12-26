@@ -151,10 +151,10 @@ script enforces this).
 | --- | --- | --- | --- |
 | `icons` | engine `ui/images/`, game `src/content/images/` | the 9×9 UI and quest icons | 1 |
 | `items` | game `src/content/images/` | bag items, held tools, things on the ground | 1 or more (torch flames) |
-| `wear` | engine `engine/character/images/` | wardrobe items drawn in the `sprite` format | the drawn views in a fixed order (below) |
-| `faces` | engine `engine/character/images/` | eyes, mouths, brows | the states, in a fixed order (below) |
+| `wear` | engine `engine/character/images/` | tools held in the hand | front, back |
+| `body-parts`, `clothes`, `hair` | engine `engine/character/images/` | the body, the garments, hairstyles and beards | see `body-sprites.ts`, `garments.ts`, `hair-sheet.ts` |
+| `faces` | engine `engine/character/images/` | eyes, lashes, brows, mouths (talking ones too), freckles, glasses | the states, in a fixed order (below) |
 | `textures` | engine `engine/world/images/`, game `src/content/images/` | every ground's look: `<ground>-floor`, one cell of its top seen from above (16×16), and its face texture for walls and step faces (`stone` for rock and caves, `brick`, `mine`, `sand`, `wet`, `grass`, `dirt`, and `planks` for door leaves), one cell edge wide (16) and a room high (40, five levels) with its own top and foot, standing on a face's foot and stacked up a taller one. Named colours only: stone's neutral greys are swapped for the cave's in the dark | variants, one picked per edge by where it lies |
-| `parts` | game `src/content/images/` (the tool's own) | the parts editor's hand edits | one image per item and layer |
 | `props` | game `src/content/images/` (the tool's own) | painted and frozen props | the prop's views |
 | `walls` | game `src/content/images/` (the tool's own) | painted walls | the wall's views |
 
@@ -167,8 +167,7 @@ today. The editor saves into the game's copy; the `engine-promote` skill moves i
 first, then by name) at most 256 pixels wide. The editor repacks a sheet on every save, so the packing is always stable for
 the same content and small changes stay small.
 
-**Wear frame order.** A wardrobe image's frames are its drawn views in the order the item format defines them (front, back;
-then any further drawn views from `VIEW_WORDS` in `character/parts.ts`). Its slot, name and other fields go in
+**Wear frame order.** A tool's frames are its front and back views. Its slot, name and other fields go in
 `images.<name>.data`. **The old `sprite-*.json` grids are converted once and removed; nothing keeps reading the old format.**
 
 **Face frame order.** One image per view and shape, the view last as a drawn view's number (0 diagonal, 4 front, 7 side):
@@ -320,7 +319,7 @@ to change something (reported and approved one by one). The existing checks (`ch
 
 ## Checks
 
-`engine/scripts/images-check.mjs`, also run by `check-all`:
+`engine/scripts/images-check.mjs`:
 
 - every sheet's PNG is 8-bit indexed with index 0 transparent and matches its atlas (size, frames inside the image,
   frame sizes equal within an image, one tag per image, no overlapping images);
@@ -329,6 +328,8 @@ to change something (reported and approved one by one). The existing checks (`ch
 - reading and then writing a sheet gives the same bytes.
 
 ## Phases
+
+Done. Since then the parts editor and the wardrobe items written as recipes are gone: characters are drawn from sheets alone.
 
 Each phase is its own commit (or a few), and leaves the game and every check working.
 

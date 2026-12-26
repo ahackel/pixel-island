@@ -6,7 +6,7 @@ import { currentLang, fill, type Lang } from '../../shared/lang.ts';
 
 const en = {
   'title': 'Castaway Wardrobe',
-  'lede': 'Dress a small pixel person, then decide how long they have been on the island and how they feel. Everything is drawn once and follows the body in every action, facing and condition.',
+  'lede': 'Dress a small pixel person and decide how they feel. Everything is painted once and follows the body in every action and facing.',
   'reset': 'Start over',
   'saved.none': 'Draft, not saved',
   'saved.delete': 'Delete',
@@ -45,7 +45,6 @@ const en = {
   'gaze.0': 'ahead',
   'gaze.1': 'left',
   'gaze.aside': 'Eyes aside',
-  bodySprites: 'Body sprites',
   'clip.idle': 'Idle',
   'clip.pause': 'Pause',
   'clip.play': 'Play',
@@ -68,11 +67,6 @@ const en = {
   'ground.deck': 'Deck',
   'ground.shallows': 'Shallows',
 
-  'wear': 'Condition',
-  'wear.0': 'Neat',
-  'wear.1': 'Worn',
-  'wear.2': 'Ragged',
-  'wear.3': 'Tattered',
 
   'mood': 'Mood',
   'mood.neutral': 'Neutral',
@@ -125,10 +119,8 @@ const en = {
   'glassesColor': 'Glasses colour',
 
   'hair.bald': 'Bald',
-  'hair.short': 'Short and unruly',
-  'hair.long': 'Long',
   'hairColor': 'Hair colour',
-  'hair.note': 'Under a hat that covers the crown, hair is tucked in automatically. The longer someone has been on the island, the longer and wilder it grows.',
+  'hair.note': 'Under a hat that covers the crown, hair is tucked in automatically.',
 
   'none': 'None',
   'undershorts': 'Undershorts',
@@ -138,9 +130,8 @@ const en = {
   'beardColor': 'Beard colour',
   'beardColor.hair': 'As hair',
 
-  'foot.items': 'The {count} items here were written by a language model from one-line requests and are shown as returned: {paint} painted over the whole sprite, {recipe} as recipes or small stamps. Each is drawn once, in neat condition.',
-  'foot.rules': 'Rules do the rest. The condition ages clothing, shoes, hats and hair, so no item needs a ragged version. A beard seen from behind is worked out from its front view, hair tucks under hats, clothing follows the build, beards take the hair colour unless they get their own, and colours can be swapped.',
-  'foot.base': 'The body, faces, builds and the first two hairstyles are drawn by rule from parts written by the model and corrected by looking at the result.',
+  'foot.items': 'The {count} items here are painted in the image editor: hair and beards, clothes, and things held in the hand.',
+  'foot.rules': 'Hair tucks under hats, clothing follows the build, beards take the hair colour unless they get their own, and colours can be swapped.',
 
   'palette.skinA': 'Fair', 'palette.skinB': 'Light', 'palette.skinC': 'Tan', 'palette.skinD': 'Brown', 'palette.skinE': 'Dark', 'palette.skinOlive': 'Olive', 'palette.skinBronze': 'Bronze', 'palette.skinUmber': 'Umber', 'palette.skinEbony': 'Ebony',
   'palette.hairBlack': 'Black', 'palette.hairBrown': 'Brown', 'palette.hairBlond': 'Blond', 'palette.hairRed': 'Red', 'palette.hairGrey': 'Grey',
@@ -154,7 +145,7 @@ export type Key = keyof typeof en;
 
 const de: Record<Key, string> = {
   'title': 'Garderobe der Gestrandeten',
-  'lede': 'Kleide eine kleine Pixelfigur ein und lege fest, wie lange sie schon auf der Insel ist und wie sie sich fühlt. Alles wird nur einmal gezeichnet und folgt dem Körper in jeder Aktion, Blickrichtung und jedem Zustand.',
+  'lede': 'Kleide eine kleine Pixelfigur ein und lege fest, wie sie sich fühlt. Alles wird nur einmal gemalt und folgt dem Körper in jeder Aktion und Blickrichtung.',
   'reset': 'Neu beginnen',
   'saved.none': 'Nur ein Entwurf',
   'saved.delete': 'Löschen',
@@ -193,7 +184,6 @@ const de: Record<Key, string> = {
   'gaze.0': 'geradeaus',
   'gaze.1': 'links',
   'gaze.aside': 'Augen zur Seite',
-  bodySprites: 'Körper-Sprites',
   'clip.idle': 'Stehen',
   'clip.pause': 'Anhalten',
   'clip.play': 'Abspielen',
@@ -216,11 +206,6 @@ const de: Record<Key, string> = {
   'ground.deck': 'Deck',
   'ground.shallows': 'Flachwasser',
 
-  'wear': 'Zustand',
-  'wear.0': 'Gepflegt',
-  'wear.1': 'Abgetragen',
-  'wear.2': 'Zerlumpt',
-  'wear.3': 'Zerfetzt',
 
   'mood': 'Stimmung',
   'mood.neutral': 'Neutral',
@@ -273,10 +258,8 @@ const de: Record<Key, string> = {
   'glassesColor': 'Brillenfarbe',
 
   'hair.bald': 'Glatze',
-  'hair.short': 'Kurz und zerzaust',
-  'hair.long': 'Lang',
   'hairColor': 'Haarfarbe',
-  'hair.note': 'Unter einem Hut, der den Scheitel bedeckt, werden die Haare automatisch darunter gesteckt. Je länger jemand auf der Insel ist, desto länger und wilder wachsen sie.',
+  'hair.note': 'Unter einem Hut, der den Scheitel bedeckt, werden die Haare automatisch darunter gesteckt.',
 
   'none': 'Nichts',
   'undershorts': 'Unterhose',
@@ -286,9 +269,8 @@ const de: Record<Key, string> = {
   'beardColor': 'Bartfarbe',
   'beardColor.hair': 'Wie Haar',
 
-  'foot.items': 'Die {count} Teile hier wurden von einem Sprachmodell aus einzeiligen Beschreibungen geschrieben und werden unverändert gezeigt: {paint} über die ganze Figur gemalt, {recipe} als Rezepte oder kleine Stempel. Jedes ist nur einmal gezeichnet, in gepflegtem Zustand.',
-  'foot.rules': 'Den Rest erledigen Regeln. Der Zustand lässt Kleidung, Schuhe, Hüte und Haare altern, sodass kein Teil eine zerlumpte Fassung braucht. Die Rückansicht eines Bartes wird aus der Vorderansicht abgeleitet, Haare verschwinden unter Hüten, Kleidung passt sich der Statur an, Bärte übernehmen die Haarfarbe, wenn sie keine eigene haben, und Farben lassen sich tauschen.',
-  'foot.base': 'Körper, Gesichter, Staturen und die ersten beiden Frisuren werden nach Regeln aus Teilen gezeichnet, die das Modell geschrieben hat und die anhand des Ergebnisses korrigiert wurden.',
+  'foot.items': 'Die {count} Teile hier sind im Bildeditor gemalt: Haare und Bärte, Kleidung und Dinge in der Hand.',
+  'foot.rules': 'Haare verschwinden unter Hüten, Kleidung passt sich der Statur an, Bärte übernehmen die Haarfarbe, wenn sie keine eigene haben, und Farben lassen sich tauschen.',
 
   'palette.skinA': 'Hell', 'palette.skinB': 'Leicht gebräunt', 'palette.skinC': 'Gebräunt', 'palette.skinD': 'Braun', 'palette.skinE': 'Dunkel', 'palette.skinOlive': 'Oliv', 'palette.skinBronze': 'Bronze', 'palette.skinUmber': 'Umbra', 'palette.skinEbony': 'Ebenholz',
   'palette.hairBlack': 'Schwarz', 'palette.hairBrown': 'Braun', 'palette.hairBlond': 'Blond', 'palette.hairRed': 'Rot', 'palette.hairGrey': 'Grau',
@@ -359,6 +341,8 @@ const deItems: Record<string, string> = {
   'sprite-spear-2': 'Rot umwickelter Schiefer|speer',
   'beard-castaway': 'Schiff|brüchigen|bart',
   'beard-bushy': 'Wilder Rausche|bart',
+  'short': 'Kurz und zerzaust',
+  'long': 'Lang',
   'recipe-hair-loose-0': 'Lange Wellen mit Seiten|scheitel',
   'recipe-hair-loose-1': 'Kurze enge Locken',
   'recipe-hair-loose-2': 'Schulter|lang mit Mittel|scheitel',

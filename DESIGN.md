@@ -389,7 +389,7 @@ Written before the prototype, which covers most of it in a simple form. Based on
 - A costume (Santa's hat and coat) is sold piece by piece like everything else, but hangs in its own colours whatever else is worn, and the dice and the gallery put it on nobody. The rest of Santa is red trousers, boots and a white beard.
 - What the shop sells is starred in the wardrobe tool: every garment has a star from the start, a new one too, and taking it away takes the garment out of the shop and out of what the dice and the gallery put on people. Who wears it already keeps it.
 - Later: player profiles, each with a character made at the start, and from then on only clothes to change.
-- Clothes can wear out over the days through the engine's `wear.ts`.
+- Clothes can wear out over the days, once worn versions of them are painted.
 
 ## Numbers (now)
 

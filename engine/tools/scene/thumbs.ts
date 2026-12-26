@@ -8,7 +8,8 @@ import { type Scene, settingsOf } from '../../engine/world/scene.ts';
 import { rasterOf } from '../../engine/world/world.ts';
 import { decorById, decorPixels } from '../../engine/world/decor.ts';
 import { type Animal, drawAnimal } from '../../engine/animals/animal.ts';
-import { drawCharacter, SPRITE_H, SPRITE_W } from '../../engine/core/puppet.ts';
+import { SPRITE_H, SPRITE_W } from '../../engine/core/puppet.ts';
+import { drawBody } from '../../engine/character/body-sprites.ts';
 import { STAND } from '../../engine/core/poses.ts';
 import { h } from '../../shared/shell.ts';
 
@@ -55,7 +56,7 @@ export function personThumb(state: Saved['state']): HTMLCanvasElement {
   const id = JSON.stringify(state);
   const known = personThumbs.get(id);
   if (known) return known;
-  const sprite = drawCharacter(lookOf(state), STAND, 0);
+  const sprite = drawBody(lookOf(state), STAND, 0);
   const c = cropped({ w: SPRITE_W, h: SPRITE_H, get: (x, y) => sprite.get(x, y) });
   personThumbs.set(id, c);
   return c;

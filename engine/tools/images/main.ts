@@ -2,7 +2,7 @@
 // the scene editor: the library on the left (grouped by sheet), all the image's frames side by side filling the middle, the
 // palette floating over its top, the tools over its bottom, the view's buttons at its right and the animation at its left; the
 // inspector on the right holds the tool's options, the chosen colour and the image's settings. "Save" writes each changed sheet
-// into the game's `src/content/images/` as an indexed PNG and its atlas. The props, walls and parts tools keep their pixels in
+// into the game's `src/content/images/` as an indexed PNG and its atlas. The props and walls tools keep their pixels in
 // their own sheets and link here (`#props/<image>`); those images are named by their tool, which this page leads back to.
 import './style.css';
 import { leaveTo } from '../../shared/autosave.ts';
@@ -19,7 +19,7 @@ import { TRIPLE_KEYS } from '../../engine/core/palette.ts';
 import { h01 } from '../../engine/world/faces.ts';
 import { roundBrush } from '../../shared/brush.ts';
 import type { Facing } from '../../engine/core/puppet.ts';
-import { BROW_STATES, EYE_STATES, MOODS } from '../../engine/character/base.ts';
+import { BROW_STATES, EYE_STATES, FACE_KINDS, LASH_STATES, MOODS, TALKS } from '../../engine/character/base.ts';
 import { adopt, type Beside, current, edit, type Edit, engineImages, filter, FIXED, GRID, type Guides, imageName, inked, keepPrefs, makeRoom, openImage, openSheet, own, owner, page, pivotOf, prefs, roomOf, sameColor, saver, setFilter, setImage, sheetName, sheetNames, sheetWords, shownOf, slotOf } from './sheets.ts';
 import { isLimb, isMask, listedAs, maskTwin, namesUnder, variants } from './names.ts';
 import { BESIDE, besideAt, besides, byRows, freeBase, layered, oneFrame, pieceFor, replaced, spriteOf, uniqueName, variantOf, withClips } from './sprites.ts';
@@ -182,8 +182,8 @@ function renderBar(): void {
   const { bar, undo: u, redo: r } = topBar({
     tool: 'images', sidebar: true, inspector: true,
     about: [
-      L('Every image of the game: icons, items, wear, faces and textures, and the pixels the props, walls and parts tools keep. Pick one on the left, paint its frames in the middle, set its colours, points and data on the right.',
-        'Jedes Bild des Spiels: Symbole, Dinge, Kleidung, Gesichter und Texturen, und die Pixel der Requisiten-, Wand- und Teile-Werkzeuge. Links eines wählen, in der Mitte seine Bilder malen, rechts Farben, Punkte und Daten setzen.'),
+      L('Every image of the game: icons, items, wear, faces and textures, and the pixels the props and walls tools keep. Pick one on the left, paint its frames in the middle, set its colours, points and data on the right.',
+        'Jedes Bild des Spiels: Symbole, Dinge, Kleidung, Gesichter und Texturen, und die Pixel der Requisiten- und Wand-Werkzeuge. Links eines wählen, in der Mitte seine Bilder malen, rechts Farben, Punkte und Daten setzen.'),
       L('Changes are saved by themselves: each changed sheet into src/content/images/ as an indexed PNG and its atlas. Undo takes them back.', 'Änderungen werden von selbst gespeichert: jedes geänderte Blatt als indiziertes PNG mit Atlas nach src/content/images/. Rückgängig nimmt sie zurück.'),
     ],
     name: mine ? words(sprite?.base ?? '') : name.el,
@@ -695,11 +695,11 @@ function canvasOf(img: Img, cell: number, of?: string, only?: number): HTMLEleme
   return of === undefined ? wrap : h('div', { class: 'imgview__pane' }, wrap, Object.assign(h('button', { class: 'imgview__tag', 'data-image': img.name, title: L('Show this view on the character', 'Diese Ansicht an der Figur zeigen') }, of),
     { onclick: () => preview(shownOf(sheetName)[img.name] ?? img) }));
 }
-/** What each frame of an image shows, where its frames are states: the faces sheet's eyes, brows and mouths (base.ts). */
+/** What each frame of an image shows, where its frames are states: the faces sheet's eyes, lashes, brows and mouths (base.ts). */
 function frameNames(img: Img): readonly string[] | null {
   if (sheetName !== 'faces') return null;
   const kind = img.name.split('-')[0];
-  return kind === 'eyes' ? EYE_STATES : kind === 'brows' ? BROW_STATES : kind === 'mouths' ? MOODS : null;
+  return kind === 'eyes' ? EYE_STATES : kind === 'brows' ? BROW_STATES : kind === 'mouths' ? MOODS : kind === 'lashes' ? LASH_STATES : kind === 'talk' ? TALKS : null;
 }
 const MASK_TINT = '#e0332e';
 /** The layer painted, of a layered image. */
@@ -790,8 +790,8 @@ export function tiled(img: Img): Node {
 
 // ---- the inspector ----
 
-/** The kinds a sheet's images are, by their name's first part, which the game reads them by (base.ts faces, hair-sheet.ts, wear-sheet.ts). */
-const KINDS: Record<string, string[]> = { faces: ['eyes', 'brows', 'mouths', 'glasses'], hair: ['hair', 'beard'], wear: ['sprite'], [CLOTHES]: ['top', 'bottom', 'shoes', 'hat'] };
+/** The kinds a sheet's images are, by their name's first part, which the game reads them by (base.ts faces, hair-sheet.ts, items.ts). */
+const KINDS: Record<string, string[]> = { faces: [...FACE_KINDS], hair: ['hair', 'beard'], wear: ['sprite'], [CLOTHES]: ['top', 'bottom', 'shoes', 'hat'] };
 /** Renames the open image's sprite: all its views and clips, each keeping its own end (`glasses-round-4` for `glasses-classic-4`). */
 function rename(to: string) {
   to = to.trim().toLowerCase();
@@ -882,8 +882,8 @@ function toolOptions(img: Img): Node[] {
 function settingsOptions(img: Img): Node[] {
   const e = edit();
   const mine = owner();
-  // A tool's image keeps its frames (a prop's views), and a part keeps its size (the item's layer it is laid over).
-  const sized = !GRID[sheetName] && mine !== 'parts';
+  // A tool's image keeps its frames (a prop's views).
+  const sized = !GRID[sheetName];
   const rows: Node[] = [
     field({ words: L('Sheet', 'Blatt') }, words(`${sheetWords(sheetName)}${img.from === 'engine' ? L(' (engine)', ' (Engine)') : ''}`)),
     ...(sized ? [fields(

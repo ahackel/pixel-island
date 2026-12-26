@@ -9,8 +9,9 @@ import { drawPlant, FRAMES, grow, type Raster } from '../engine/flora/flora.ts';
 import { FLORA } from '../engine/flora/flora-catalog.ts';
 import { middleOf, paintIsland, scatter, stamp, type Pixels, type Thing } from '../engine/world/island.ts';
 import { AUTHORED, type Clip } from '../engine/core/poses.ts';
-import { drawBody, toneAt } from '../engine/character/primitives.ts';
-import { CHARACTER_ORIGIN, drawCharacter, SPRITE_H, SPRITE_W, type Facing, type Look, type Sprite } from '../engine/core/puppet.ts';
+import { drawBody } from '../engine/character/body-sprites.ts';
+import { drawBody as drawPrimitives, toneAt } from '../engine/character/primitives.ts';
+import { CHARACTER_ORIGIN, SPRITE_H, SPRITE_W, type Facing, type Look, type Sprite } from '../engine/core/puppet.ts';
 import { generateIsland, renderTerrain } from '../engine/world/terrain.ts';
 import { h, topBar } from '../shared/shell.ts';
 import { TOOLS, toolName, type Tool, type ToolId } from '../shared/tools.ts';
@@ -56,11 +57,11 @@ const t = (key: Key) => (currentLang() === 'de' ? de : en)[key];
 
 // ------------------------------------------------------------------ the castaways
 
-/** Three castaways at three stages of their stay, each doing something. */
+/** Three castaways, each doing something. */
 const CAST: { look: Look; clip: Clip; facing: Facing; x: number }[] = [
-  { look: outfitLook('skinA', 'hairRed', 'smile', 0, ['recipe-hair-tied-0', 'recipe-tops-0', 'recipe-shorts-0', 'recipe-footwear-5']), clip: AUTHORED.wave, facing: 0, x: 0 },
-  { look: outfitLook('skinC', 'hairBlack', 'happy', 2, ['recipe-everyday-0', 'sprite-everyday-bottoms-0', 'sprite-hat-2']), clip: AUTHORED.walk, facing: 0, x: 40 },
-  { look: outfitLook('skinD', 'hairBlack', 'neutral', 3, ['sprite-beard-0', 'recipe-shirt-1', 'recipe-bottoms-4', 'recipe-spear-0']), clip: AUTHORED.idle, facing: 1, x: 80 },
+  { look: outfitLook('skinA', 'hairRed', 'smile', ['recipe-hair-tied-0', 'top-plain', 'bottom-trousers', 'shoes-sandals']), clip: AUTHORED.wave, facing: 0, x: 0 },
+  { look: outfitLook('skinC', 'hairBlack', 'happy', ['top-plain', 'bottom-trousers', 'hat-floppy']), clip: AUTHORED.walk, facing: 0, x: 40 },
+  { look: outfitLook('skinD', 'hairBlack', 'neutral', ['beard-castaway', 'top-vest', 'bottom-leaf', 'sprite-spear-0']), clip: AUTHORED.idle, facing: 1, x: 80 },
 ];
 const CAST_SIZE = { w: 144, h: 60 };
 const castFrames = new Map<string, Sprite>();
@@ -70,7 +71,7 @@ function castAt(ms: number): Pixels {
     const i = Math.floor((ms / 1000) * c.clip.rate) % c.clip.frames.length;
     const key = `${n}|${i}`;
     let sprite = castFrames.get(key);
-    if (!sprite) castFrames.set(key, (sprite = drawCharacter(c.look, c.clip.frames[i], c.facing, { face: c.clip.faces?.[i], swing: c.clip.swing })));
+    if (!sprite) castFrames.set(key, (sprite = drawBody(c.look, c.clip.frames[i], c.facing, { face: c.clip.faces?.[i], swing: c.clip.swing })));
     stamp(image, sprite, SPRITE_W, SPRITE_H, c.x, 0);
   });
   return image;
@@ -125,7 +126,7 @@ function setAt(ms: number): Pixels {
 
 // ------------------------------------------------------------------ a small island
 
-const islander = outfitLook('skinB', 'hairBrown', 'happy', 1, ['recipe-everyday-1', 'recipe-shorts-1', 'recipe-footwear-6']);
+const islander = outfitLook('skinB', 'hairBrown', 'happy', ['top-sweater', 'bottom-trousers', 'shoes-flipflops']);
 
 /** A small island with plants and one person on it, doing `clip`. One for the flora card, one for the scene editor's. */
 function smallIsland(seed: number, clip: Clip, facing: Facing) {
@@ -149,7 +150,7 @@ function smallIsland(seed: number, clip: Clip, facing: Facing) {
       });
       const i = Math.floor((ms / 1000) * clip.rate) % clip.frames.length;
       let sprite = sprites.get(i);
-      if (!sprite) sprites.set(i, (sprite = drawCharacter(islander, clip.frames[i], facing, { face: clip.faces?.[i] })));
+      if (!sprite) sprites.set(i, (sprite = drawBody(islander, clip.frames[i], facing, { face: clip.faces?.[i] })));
       things.push({ spot: person, picture: sprite, w: SPRITE_W, h: SPRITE_H, foot: CHARACTER_ORIGIN });
       return paintIsland(map, ground, things);
     },
@@ -157,7 +158,7 @@ function smallIsland(seed: number, clip: Clip, facing: Facing) {
 }
 const floraIsle = smallIsland(4, AUTHORED.idle, 0);
 
-// ------------------------------------------------------------------ props, walls and parts
+// ------------------------------------------------------------------ props, walls and the body
 
 /** Pictures standing in a row on one ground line. */
 function row(pictures: { get(x: number, y: number): string | null; w: number; h: number; foot: { x: number; y: number } }[], xs: number[], size: { w: number; h: number; ground: number }): Pixels {
@@ -172,21 +173,12 @@ function propsAt(frame: number): Pixels {
   const pictures = kinds.map((k, n) => propPicture(k!, n % 2 ? 1 : 0, frame, 1)).filter((p) => !!p);
   return row(pictures as NonNullable<ReturnType<typeof propPicture>>[], [30, 82, 112, 142], PROPS_SIZE);
 }
-const PARTS_SIZE = { w: 172, h: 60, ground: 54 };
-const PARTS_CAST = [
-  outfitLook('skinD', 'hairBlack', 'happy', 0, ['recipe-everyday-hats-1']),
-  outfitLook('skinA', 'hairRed', 'smile', 0, ['sprite-bandana-0', 'recipe-tops-0']),
-  outfitLook('skinC', 'hairBlond', 'happy', 0, ['sprite-hat-2', 'recipe-everyday-0']),
-];
-function partsPicture(): Pixels {
-  const sprites = PARTS_CAST.map((look, n) => drawCharacter(look, AUTHORED.idle.frames[0], ([4, 0, 1] as Facing[])[n]));
-  return row(sprites.map((s) => ({ get: (x: number, y: number) => s.get(x, y), w: SPRITE_W, h: SPRITE_H, foot: CHARACTER_ORIGIN })), [46, 86, 126], PARTS_SIZE);
-}
+const BODY_SIZE = { w: 172, h: 60, ground: 54 };
 /** The body workshop's primitive body, in its greys, from three sides. */
 function bodyPicture(): Pixels {
   const GREY = { shade: '#4d4d4d', base: '#8c8c8c', light: '#cfcfcf' };
-  const sprites = ([4, 0, 7] as Facing[]).map((f) => { const p = drawBody(AUTHORED.idle.frames[0], f); return { get: (x: number, y: number) => { const t = toneAt(p, x, y); return t ? GREY[t] : null; }, w: SPRITE_W, h: SPRITE_H, foot: CHARACTER_ORIGIN }; });
-  return row(sprites, [46, 86, 126], PARTS_SIZE);
+  const sprites = ([4, 0, 7] as Facing[]).map((f) => { const p = drawPrimitives(AUTHORED.idle.frames[0], f); return { get: (x: number, y: number) => { const t = toneAt(p, x, y); return t ? GREY[t] : null; }, w: SPRITE_W, h: SPRITE_H, foot: CHARACTER_ORIGIN }; });
+  return row(sprites, [46, 86, 126], BODY_SIZE);
 }
 const sceneIsle = smallIsland(11, AUTHORED.wave, 1);
 
@@ -200,8 +192,7 @@ const sceneCanvas = h('canvas', { class: 'tool__canvas', width: String(sceneIsle
 const propsCanvas = h('canvas', { class: 'tool__canvas', width: String(PROPS_SIZE.w), height: String(PROPS_SIZE.h) });
 const wallsImage = hutPicture(wallKinds()[0]);
 const wallsCanvas = h('canvas', { class: 'tool__canvas', width: String(wallsImage.width), height: String(wallsImage.height) });
-const bodyCanvas = h('canvas', { class: 'tool__canvas', width: String(PARTS_SIZE.w), height: String(PARTS_SIZE.h) });
-const partsCanvas = h('canvas', { class: 'tool__canvas', width: String(PARTS_SIZE.w), height: String(PARTS_SIZE.h) });
+const bodyCanvas = h('canvas', { class: 'tool__canvas', width: String(BODY_SIZE.w), height: String(BODY_SIZE.h) });
 /** Sparks off a flame at night, the halo lighting the ground: a game's campfire if it has one, else the engine's sparks. */
 const sparksPreview = new ParticlePreview(64, 48);
 const sparksCanvas = h('canvas', { class: 'tool__canvas', width: '64', height: '48' });
@@ -231,7 +222,7 @@ function card(tool: Tool, picture: HTMLElement): HTMLElement {
 }
 /** A tool's picture on its card; one without a picture shows its icon. */
 const PICTURES: Partial<Record<ToolId, HTMLCanvasElement>> = {
-  wardrobe: castCanvas, parts: partsCanvas, body: bodyCanvas, animals: herdCanvas, props: propsCanvas, objects: setCanvas,
+  wardrobe: castCanvas, body: bodyCanvas, animals: herdCanvas, props: propsCanvas, objects: setCanvas,
   flora: islandCanvas, walls: wallsCanvas, particles: sparksCanvas, scene: sceneCanvas, images: imagesCanvas,
 };
 
@@ -246,7 +237,7 @@ const SHOWN = 12;
 function madeThings(): Made[] {
   // At most twelve are shown, so no list needs more than its newest twelve drawn.
   const people: Made[] = loadRoster().slice(-SHOWN).map((c) => {
-    const sprite = drawCharacter(lookOf(c.state), AUTHORED.idle.frames[0], 0);
+    const sprite = drawBody(lookOf(c.state), AUTHORED.idle.frames[0], 0);
     return { name: c.name, tool: 'wardrobe', href: './tools/wardrobe/', pick: () => pickCharacter(c.id), picture: trimmed(sprite, SPRITE_W, SPRITE_H, THING_BOX) };
   });
   const animals: Made[] = savedAnimals().slice(-SHOWN).map((s) => {
@@ -345,7 +336,6 @@ const tick = (ms: number) => {
   requestAnimationFrame(tick);
 };
 paint(wallsCanvas, wallsImage);
-paint(partsCanvas, partsPicture());
 paint(bodyCanvas, bodyPicture());
 requestAnimationFrame(tick);
 document.body.dataset.ready = '1';

@@ -15,7 +15,7 @@
 
 Answers to the open questions below: `seed` is a variant index clamped to what a kind has. A grown kind has four and everything painted has one. The views of a painted kind are separate grids in one art with one shared legend. `carry` reuses the kind's own picture.
 
-The same freezing serves walls (`tools/walls`, `engine/world/building/walls.ts`) and wardrobe parts (`tools/parts`, `engine/character/parts.ts`).
+The same freezing serves walls (`tools/walls`, `engine/world/building/walls.ts`).
 
 **The name.** A prop is anything standing in the world that is not terrain and not a character: a
 palm, a rock, a crate, a chest, a tuft of grass. `Item` is taken by the wardrobe's clothing and the

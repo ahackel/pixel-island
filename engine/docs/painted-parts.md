@@ -1,5 +1,8 @@
 # Painted parts in the puppet — plan
 
+History: this plan is finished and went further. Characters are now drawn from the sheets in `engine/character/images/` alone
+(`body-sprites.ts`), so the rule body, the item formats and the parts editor it speaks of are gone.
+
 Goal: characters as good as an AI-made turnaround (shaded volumes, anatomy, hair in curls), while keeping
 the wardrobe, the poses and the 3-tone palette. Not a new system: paint more of what the puppet already
 draws, and let rules keep doing what they do well (placing, posing, colour swaps, wear).
