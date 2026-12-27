@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkSpots, holdsNow, overnight, spotsNow, type SpotDef } from './spots.ts';
+import { checkSpots, doneAlready, holdsNow, overnight, spotsNow, type SpotDef } from './spots.ts';
 import { checkDialogue, effectsIn, type Dialogue } from './dialogue.ts';
 import loca from './content/loca.json' with { type: 'json' };
 import type { Quest } from './quests.ts';
@@ -45,4 +45,12 @@ test('a malformed dialogue is caught', () => {
   for (const part of ['whom nobody knows', 'no node', 'unknown text "nope"', 'can never be reached', 'exactly one', 'offers 2 or 3', 'too wide for a phone', 'goal "dance"']) assert.ok(bad.some((l) => l.includes(part)), part);
   assert.deepEqual(effectsIn(d), [{ reach: 'dance' }]);
   assert.deepEqual(effectsIn(undefined), []);
+});
+
+test('a quest whose goal was missed is done by what has happened since', () => {
+  const missed = [{ id: 'cave', already: 'flag:cageOpen' }, { id: 'dog' }] as Quest[];
+  assert.equal(doneAlready(game(0), missed), false);
+  assert.equal(doneAlready(game(0, ['cageOpen']), missed), true);
+  assert.equal(doneAlready(game(0, ['cageOpen'], true), missed), false, 'once is enough');
+  assert.equal(doneAlready(game(1, ['cageOpen']), missed), false);
 });

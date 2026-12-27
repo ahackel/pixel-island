@@ -14,7 +14,7 @@ import {
 } from './terrain.ts';
 import { CUT, defaultShape, edgeWalkable, HOLE, shapeAt, standable, turnShape } from './ground.ts';
 import { ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_W, CLIPS, drawAnimal, type Animal, type ClipId } from '../animals/animal.ts';
-import { FACING_VIEWS, turnFacing, type Facing } from '../core/puppet.ts';
+import { FACING_VIEWS, rimmed, turnFacing, type Facing } from '../core/puppet.ts';
 import type { Herd } from './herd.ts';
 import { decorById, decorPixels } from './decor.ts';
 import { flameOn } from './flame.ts';
@@ -1207,11 +1207,18 @@ export class World {
     return { spot: { i: v.i, j: v.j, level: standingHeight(this.map, v.i, v.j) }, picture: sprite, w: sprite.w, h: sprite.h, foot: sprite.foot };
   }
 
-  /** An animal's frame from the picture store; a mirrored facing is the facing it mirrors, flipped, not drawn again. */
+  /** An animal's frame from the picture store, its edge lit; lit after mirroring, so from the same side in every facing. */
   private animalPicture(animal: Animal, same: string, clip: ClipId, n: number, facing: Facing): Cropped {
+    return cached('animal', `${same}|${clip}|${n}|${facing}`, () => {
+      const plain = this.animalPlain(animal, same, clip, n, facing);
+      return crop(rimmed(plain), plain.w, plain.h, plain.foot);
+    });
+  }
+  /** The frame without that light; a mirrored facing is the facing it mirrors, flipped, not drawn again. */
+  private animalPlain(animal: Animal, same: string, clip: ClipId, n: number, facing: Facing): Cropped {
     const { mirror, drawn } = FACING_VIEWS[facing];
-    return cached('animal', `${same}|${clip}|${n}|${facing}`, () =>
-      mirror ? this.animalPicture(animal, same, clip, n, drawn).mirrored(ANIMAL_W, ANIMAL_ORIGIN.x) : crop(drawAnimal(animal, clip, n, facing).sprite, ANIMAL_W, ANIMAL_H, ANIMAL_ORIGIN));
+    return cached('animal', `${same}|${clip}|${n}|${facing}|plain`, () =>
+      mirror ? this.animalPlain(animal, same, clip, n, drawn).mirrored(ANIMAL_W, ANIMAL_ORIGIN.x) : crop(drawAnimal(animal, clip, n, facing).sprite, ANIMAL_W, ANIMAL_H, ANIMAL_ORIGIN));
   }
 
   /** New animal frames still to be drawn this frame (reset by `compose`). */
@@ -1226,7 +1233,7 @@ export class World {
    */
   private animalFrame(animal: Animal, same: string, clip: ClipId, n: number, facing: Facing, last?: Cropped): Cropped {
     const { mirror, drawn } = FACING_VIEWS[facing];
-    const ready = (m: number) => has('animal', `${same}|${clip}|${m}|${facing}`) || (mirror && has('animal', `${same}|${clip}|${m}|${drawn}`));
+    const ready = (m: number) => has('animal', `${same}|${clip}|${m}|${facing}`) || (mirror && has('animal', `${same}|${clip}|${m}|${drawn}|plain`));
     if (!ready(n)) {
       const frames = CLIPS[clip].frames;
       if (this.coldLeft <= 0) for (let k = 1; k < frames; k++) {

@@ -115,6 +115,9 @@ export function ramp(hex: string): Record<Tone, string> {
   };
 }
 
+/** A colour with low, golden sun on its edge: the rim light (puppet.ts `rimLit`). */
+export const sunlit = (hex: string): string => hexFrom(mix(rgbOf(hex), rgbOf('#ffd27a'), 0.55));
+
 // The triples first, so a colour shared with an alias reads back as the triple's (stamp.ts).
 export const PALETTE = { ...TRIPLES, ...ALIASES } as Record<PaletteKey, Record<Tone, string>>;
 

@@ -11,8 +11,8 @@ export const BAG_ITEMS = Object.keys(data) as BagItem[];
 /** The most things the bag holds. */
 export const BAG_SLOTS = 6;
 
-/** What is eaten from the bag: how much it fills, what its slot says and the thought on eating it (text ids). */
-export interface Food { fills: number; label: string; yum: string }
+/** What is eaten from the bag: how much it fills and the thought on eating it (a text id). */
+export interface Food { fills: number; yum: string }
 /** One item in content/items.json. */
 export interface ItemDef {
   /** It washes up, and lies on the ground as a small thing to pick up (wash-ups, driftwood, what the crate held, logs). */
@@ -46,8 +46,6 @@ export function takeOne(bag: BagItem[], name: string): BagItem | null {
 }
 
 export const FOOD: Partial<Record<BagItem, Food>> = Object.fromEntries(BAG_ITEMS.flatMap((k) => (DEFS[k].food ? [[k, DEFS[k].food]] : [])));
-/** What a bag slot says (a text id): how to eat it if it is food, else the thing's name. */
-export const bagWords = (item: BagItem): string => FOOD[item]?.label ?? item;
 
 export const isLoose = (x: unknown): x is Loose => LOOSE.includes(x as Loose);
 
@@ -66,9 +64,9 @@ export function checkItems(items: unknown, loca: object): string[] {
     const f = d.food;
     if (f !== undefined) {
       if (!f || typeof f.fills !== 'number' || !(f.fills > 0 && f.fills <= 1)) out.push(`${w}: food fills 0 to 1`);
-      if (!f || !(f.label in loca)) out.push(`${w}: unknown text "${f?.label}"`);
       if (!f || !(f.yum in loca)) out.push(`${w}: unknown text "${f?.yum}"`);
-    } else if (!(id in loca)) out.push(`${w}: has no name, no text "${id}"`);
+    }
+    if (!(id in loca)) out.push(`${w}: has no name, no text "${id}"`);
   }
   return out;
 }

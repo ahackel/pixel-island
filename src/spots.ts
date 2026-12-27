@@ -52,6 +52,12 @@ export function holdsNow(c: Condition, g: Pick<Game, 'bag' | 'flags' | 'quest'>,
   return undefined;
 }
 
+/** Whether the quest under way is done already (its `already` holds), though its goal was never reported. */
+export const doneAlready = (g: Pick<Game, 'bag' | 'flags' | 'quest'>, quests: readonly Quest[]): boolean => {
+  const c = quests[g.quest.quest]?.already;
+  return !!c && !g.quest.done && !!holdsNow(c, g, quests);
+};
+
 /** The spots there now, in every scene. */
 export const spotsNow = (spots: readonly SpotDef[], g: Pick<Game, 'bag' | 'flags' | 'quest'>, quests: readonly Quest[]): SpotDef[] =>
   spots.filter((s) => list(s.when).every((c) => holdsNow(c, g, quests, s.at)) && !list(s.unless).some((c) => holdsNow(c, g, quests, s.at)));

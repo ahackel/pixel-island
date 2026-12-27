@@ -2,6 +2,7 @@
 // scuttle sideways, rest, freeze when someone comes near and run off sideways when they come too near. Seen from 8 headings like the animals, and
 // covered by the water as deep as they walk, like a wading character.
 import { darker, PALETTE } from '../core/palette.ts';
+import { rimmed } from '../core/puppet.ts';
 import { wading } from './actor.ts';
 import type { Pixel } from './fish.ts';
 import { footOf, type Picture } from './island.ts';
@@ -205,7 +206,7 @@ function artOf(dir: number, step: number): Art {
     const x0 = Math.min(...px.map((p) => p.x)), y0 = Math.min(...px.map((p) => p.y));
     const w = Math.max(...px.map((p) => p.x)) - x0 + 1, h = Math.max(...px.map((p) => p.y)) - y0 + 1;
     const grid = new Map(px.map((p) => [(p.y - y0) * w + p.x - x0, p.color]));
-    art = { picture: { get: (x, y) => (x < 0 || x >= w ? null : (grid.get(y * w + x) ?? null)) }, w, h, foot: { x: -x0, y: -y0 } };
+    art = { picture: rimmed({ get: (x, y) => (x < 0 || x >= w ? null : (grid.get(y * w + x) ?? null)) }), w, h, foot: { x: -x0, y: -y0 } };
     arts.set(key, art);
   }
   return art;

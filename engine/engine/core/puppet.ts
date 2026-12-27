@@ -1,4 +1,4 @@
-import { CAST, SHADOW, type Cell, type PaletteKey } from './palette.ts';
+import { CAST, SHADOW, sunlit, type Cell, type PaletteKey } from './palette.ts';
 
 // ------------------------------------------------------------------ geometry
 
@@ -245,6 +245,23 @@ export class Sprite {
     if (this.hands) out.hands = { ...this.hands, x: SPRITE_W - this.hands.x };
     return out;
   }
+}
+
+/**
+ * A finished figure with its edge lit from up and to the left on screen, where the sun is. Taken after any mirroring, so the light
+ * stays on that side whichever way the figure faces.
+ */
+export function rimmed(p: { get(x: number, y: number): string | null }): { get(x: number, y: number): string | null } {
+  const at = (x: number, y: number) => (x < 0 || y < 0 ? null : p.get(x, y));
+  const open = (x: number, y: number) => { const c = at(x, y); return !c || c === SHADOW; };
+  return { get: (x, y) => (!open(x, y) && (open(x - 1, y) || (open(x, y - 1) && open(x - 1, y - 1))) ? sunlit(at(x, y)!) : at(x, y)) };
+}
+
+/** Lights a character's edge (`rimmed`), in place. */
+export function rimLit(s: Sprite): Sprite {
+  const lit = rimmed(s);
+  s.pixels.map((_, i) => lit.get(i % SPRITE_W, Math.floor(i / SPRITE_W))).forEach((hex, i) => { s.pixels[i] = hex; });
+  return s;
 }
 
 /** The rows a figure's body spans, and the middle row it is laid down about (its hips, near enough). */

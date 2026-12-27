@@ -2,7 +2,7 @@
 // sprite for the current frame. Movement slides along whatever blocks it.
 import { AUTHORED, poseAt, STAND, type Clip } from '../core/poses.ts';
 import { drawBody } from '../character/body-sprites.ts';
-import { CHARACTER_ORIGIN as FEET, FACING_RING, handsOn, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Look, type Lying, type Sprite } from '../core/puppet.ts';
+import { CHARACTER_ORIGIN as FEET, FACING_RING, handsOn, rimLit, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Look, type Lying, type Sprite } from '../core/puppet.ts';
 import { SHADOW } from '../core/palette.ts';
 import type { Picture } from './island.ts';
 import { heightAt, LEVEL_PX, SEA_LEVEL, standingHeight, underwater, waterAt, waterOf } from './terrain.ts';
@@ -439,7 +439,7 @@ export class Actor {
     const body = cached('character', `${idOf(this.look)}|${key}`, () => {
       // Hands full, the tool is put away.
       const worn = this.carrying ? { ...this.look, items: this.look.items.filter((it) => it.slot !== 'tool') } : this.look;
-      return drawBody(worn, pose, facing, { face, swing: clip.swing, lying: this.lies }, look ? 'idle' : this.frozen?.clip ?? this.clip, look ? 0 : n);
+      return rimLit(drawBody(worn, pose, facing, { face, swing: clip.swing, lying: this.lies }, look ? 'idle' : this.frozen?.clip ?? this.clip, look ? 0 : n));
     }, () => slots(SPRITE_W, SPRITE_H, 1));
     let sprite: Picture = body;
     if (this.carrying) {

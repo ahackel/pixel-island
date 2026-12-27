@@ -176,7 +176,7 @@ export async function clearAround(spot, r = 1.4, keep = null) {
     await dump(taken);
   }
 }
-/** Makes room in the bag as the player does: eats what is food, drags the rest out onto the sand (the bag holds six things). */
+/** Makes room in the bag as the player does: eats what is food (dragged onto the survivor), drags the rest out onto the sand (the bag holds six things). */
 export async function tidy(keep = []) {
   await T('hold', null);
   const food = ['coconut', 'fish', 'wrasse', 'snapper', 'crab', 'fishSoup'];

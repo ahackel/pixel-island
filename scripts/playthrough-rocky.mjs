@@ -249,8 +249,10 @@ await step('quests 9 and 10, cave and dog: the web before the cave, the cage, a 
   await settle();
   await through('caveMouth', 'dog-cave', 6);
   await T('hold', 'lantern');
+  // Straight for the cage, as a player does: the dog is found on the way there, before the cage can be opened.
   const cage = await spotOf('cage');
-  await walkTo({ i: cage.i - 1.4, j: cage.j + 1.2 }, 'walking to the cage', 2);
+  await T('hold', null);
+  await tapAt(cage, cage.up);
   await next('dog');
   await settle();
   await use('cage', (await S()).bag.includes('hammer') ? 'hammer' : 'stone', 'opening the cage', flag('cageOpen'));
@@ -319,12 +321,18 @@ await step('quest 15, stash: the hidden door, the web, the spider, the key, the 
   await walkTo(await T('marker', 'hollow'), 'walking to the hollow wall', 1.6);
   await until('the dog at hand', (s) => s.dog?.here && !s.dog.busy);
   // The door in the middle of its wall edge: tapped once to be found, again to be gone through.
-  for (let n = 0; n < 4 && (await S()).scene !== 'smuggler-cave'; n++) {
-    await T('hold', null); await T('tap', 6.95, 6, 10);
-    await until('the walk to the hidden door', (s) => !s.walking && !s.warping);
-    await wait(900); await settle();
-  }
-  if ((await S()).scene !== 'smuggler-cave') await fail(`the hidden door did not lead to the stash; thought: ${await thought()}`);
+  const throughDoor = async () => {
+    for (let n = 0; n < 4 && (await S()).scene !== 'smuggler-cave'; n++) {
+      await T('hold', null); await T('tap', 6.95, 6, 10);
+      await until('the walk to the hidden door', (s) => !s.walking && !s.warping);
+      await wait(900); await settle();
+    }
+    if ((await S()).scene !== 'smuggler-cave') await fail(`the hidden door did not lead to the stash; thought: ${await thought()}`);
+  };
+  await throughDoor();
+  // Up the ladder and in again: the door, open by now, still leads there.
+  await through('ladder2', 'dog-cave', 4);
+  await throughDoor();
   await until('the dog there too', (s) => s.dog?.here, 5000);
   await T('hold', 'lantern');
   await use('spider', 'lantern', 'the spider', flag('spiderGone')); await settle();

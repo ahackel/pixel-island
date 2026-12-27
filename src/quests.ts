@@ -4,6 +4,7 @@
 // says `now`, or in the night before if it says `night`. Plain data and rules, no page or engine code, so the tests can use it.
 import { BAG_ITEMS, FOOD, isBagItem, RECIPES, type BagItem } from './crafts.ts';
 import { effectsIn, type Dialogues } from './dialogue.ts';
+import { isCondition, type Condition } from './interactions.ts';
 import { checkEffects, goalsOf, KINDS, LOCA_ID, type Effect, type Kind } from './effects.ts';
 
 export { KINDS, type Kind };
@@ -37,6 +38,8 @@ export interface Quest {
    * (`?quest=N`): what the smuggler paid, the web burnt.
    */
   skip?: Effect[];
+  /** What makes it done already, however it came about (`flag:dogFree`): a quest whose moment was missed is not stuck. */
+  already?: Condition;
   icon: QuestIcon;
   /** Said when it starts, and again at a tap on its icon: a loca id. */
   thought: string;
@@ -117,6 +120,7 @@ export function checkContent(quests: unknown, loca: unknown, items: readonly str
     if (q.count !== undefined && !(Number.isInteger(q.count) && q.count >= 1 && q.count <= 20)) out.push(`${w}: count must be 1–20`);
     if (q.start !== undefined) out.push(...checkEffects(q.start, 'start', w, { loca: loca as object, goals: reported, items, markers }));
     if (q.skip !== undefined) out.push(...checkEffects(q.skip, 'start', `${w}, skip`, { loca: loca as object, goals: reported, items, markers }));
+    if (q.already !== undefined && !isCondition(q.already)) out.push(`${w}: unknown condition "${q.already}" in already`);
     if (!isQuestIcon(q.icon)) out.push(`${w}: unknown icon "${q.icon}"`);
     if (typeof q.thought !== 'string' || !(q.thought in (loca as object))) out.push(`${w}: unknown text "${q.thought}"`);
   });

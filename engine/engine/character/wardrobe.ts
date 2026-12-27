@@ -9,7 +9,7 @@ import { give, hanging, partsOf, type Extras, type Paint, type Part, type Thing 
 import { acting, alone, CROPS, drawHung, glasses, IDLE, photo, sandPicture, say, type Playing } from './pictures.ts';
 import { PALETTE, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
 import { AUTHORED, STAND } from '../core/poses.ts';
-import { CHARACTER_ORIGIN, SPRITE_H, SPRITE_W, turnFacing, type Facing } from '../core/puppet.ts';
+import { CHARACTER_ORIGIN, rimLit, SPRITE_H, SPRITE_W, turnFacing, type Facing } from '../core/puppet.ts';
 import { withSunShadow } from '../world/island.ts';
 import { history } from '../../shared/history.ts';
 import { drawRows, label, panel, pixelCanvas } from '../../shared/pixel-ui.ts';
@@ -111,7 +111,7 @@ export function characterWardrobe(options: WardrobeOptions): Wardrobe {
     if (p.shown === key) return;
     p.shown = key;
     let cast = p.casts.get(key);
-    if (!cast) p.casts.set(key, (cast = withSunShadow(acting(p.tryOn ?? p.state, act, p.facing, n, smiles ? 'smile' : undefined), SPRITE_W, SPRITE_H, CHARACTER_ORIGIN)));
+    if (!cast) p.casts.set(key, (cast = withSunShadow(rimLit(acting(p.tryOn ?? p.state, act, p.facing, n, smiles ? 'smile' : undefined)), SPRITE_W, SPRITE_H, CHARACTER_ORIGIN)));
     paintCast(p.canvas.getContext('2d')!, cast);
   };
   const redraw = (p: Person) => { p.casts.clear(); p.shown = ''; };

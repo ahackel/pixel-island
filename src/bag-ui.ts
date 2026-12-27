@@ -1,5 +1,5 @@
-// The bag along the bottom: a pixel slot for each thing in it, tapped to eat or to take in hand, dragged onto another
-// slot to tie the two together (crafts.ts `recipeOnto`), or dragged out over the island to put the thing down. While a
+// The bag along the bottom: a pixel slot for each thing in it, tapped to take in hand, dragged onto another
+// slot to tie the two together (crafts.ts `recipeOnto`), or dragged out: food onto the survivor to eat it, anything over the island to put it down. While a
 // slot is dragged, the slots it goes with light up. The game's state comes in through `BagHooks`.
 import { slot } from '@pixel/shared/game-ui.ts';
 import { BAG_SLOTS, partsOf, recipeOnto, type BagItem, type Recipe } from './crafts.ts';
@@ -15,15 +15,13 @@ export interface BagHooks {
   picture(item: BagItem): Rows;
   /** What a slot says, for its label and tooltip. */
   words(item: BagItem): string;
-  /** Tapped: eaten, if the thing is food (then true), else nothing. */
-  eat(n: number, item: BagItem): boolean;
-  /** Tapped and not food: taken in hand, or put away when already there. */
+  /** Tapped: taken in hand, or put away when already there. */
   hold(item: BagItem | null): void;
   /** Dropped onto a slot it ties with. */
   tie(recipe: Recipe): void;
   /** Dropped onto a thing it does not tie with. */
   noMatch(): void;
-  /** Dropped out over the island, at a point on the screen. */
+  /** Dropped out over the island or the survivor, at a point on the screen. */
   putDown(n: number, x: number, y: number): void;
   /** Where the thing being dragged is shown under the finger. */
   ghostParent: HTMLElement;
@@ -53,8 +51,7 @@ export function bagView(h: BagHooks): { el: HTMLElement; show(): void } {
         b.setAttribute('aria-label', words);
         b.title = words;
         b.addEventListener('click', () => {
-          if (!h.canAct() || h.eat(n, item)) return;
-          h.hold(item === h.hand() ? null : item);
+          if (h.canAct()) h.hold(item === h.hand() ? null : item);
         });
       } else b.disabled = true;
       return b;

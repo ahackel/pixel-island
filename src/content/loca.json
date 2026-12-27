@@ -23,9 +23,9 @@
   "en": "Bag",
   "de": "Beutel"
  },
- "eat": {
-  "en": "Eat the coconut",
-  "de": "Kokosnuss essen"
+ "coconut": {
+  "en": "Coconut",
+  "de": "Kokosnuss"
  },
  "dress": {
   "en": "Change clothes",
@@ -151,9 +151,17 @@
   "en": "Spear",
   "de": "Speer"
  },
- "eatFish": {
-  "en": "Eat the fish",
-  "de": "Fisch essen"
+ "fish": {
+  "en": "Fish",
+  "de": "Fisch"
+ },
+ "wrasse": {
+  "en": "Wrasse",
+  "de": "Lippfisch"
+ },
+ "snapper": {
+  "en": "Snapper",
+  "de": "Schnapper"
  },
  "think.hat": {
   "en": "My hat! Good, it didn't drift off.",
@@ -187,9 +195,9 @@
   "en": "Mmm, fish.",
   "de": "Mmm, Fisch."
  },
- "eatCrab": {
-  "en": "Eat the crab",
-  "de": "Die Krabbe essen"
+ "crab": {
+  "en": "Crab",
+  "de": "Krabbe"
  },
  "think.pinched": {
   "en": "Ouch! It pinched me and ran off.",
@@ -435,6 +443,10 @@
   "en": "Listen to that wind… On windy days crabs come up the beach. With my spear I could catch one.",
   "de": "Hör dir den Wind an… An windigen Tagen kommen Krebse den Strand herauf. Mit dem Speer könnte ich einen fangen."
  },
+ "think.canEat": {
+  "en": "I can eat this. I’ll drag it out of my bag, onto me.",
+  "de": "Das kann ich essen. Ich ziehe es aus dem Beutel auf mich."
+ },
  "think.canTie": {
   "en": "These could go together… I’ll drag one onto the other in my bag.",
   "de": "Die könnten zusammenpassen… Ich ziehe im Beutel das eine aufs andere."
@@ -487,9 +499,9 @@
   "en": "Flint",
   "de": "Feuerstein"
  },
- "eatSoup": {
-  "en": "Eat the soup",
-  "de": "Suppe essen"
+ "fishSoup": {
+  "en": "Fish soup",
+  "de": "Fischsuppe"
  },
  "think.pot": {
   "en": "A pot, dented but sound. Something to cook in.",
@@ -515,17 +527,17 @@
   "en": "Sparks! The stick catches: a torch.",
   "de": "Funken! Der Stock fängt Feuer: eine Fackel."
  },
- "eatCrabStew": {
-  "en": "Eat the crab stew",
-  "de": "Krebseintopf essen"
+ "crabStew": {
+  "en": "Crab stew",
+  "de": "Krebseintopf"
  },
- "eatOmelette": {
-  "en": "Eat the omelette",
-  "de": "Omelett essen"
+ "omelette": {
+  "en": "Omelette",
+  "de": "Omelett"
  },
- "eatMushroomStew": {
-  "en": "Eat the mushroom stew",
-  "de": "Pilzeintopf essen"
+ "mushroomStew": {
+  "en": "Mushroom stew",
+  "de": "Pilzeintopf"
  },
  "egg": {
   "en": "Egg",

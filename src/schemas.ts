@@ -58,6 +58,7 @@ const quests = (names: Names): Schema => list(object({
   night: { type: 'boolean', description: 'Starts in the night after the quest before is done: it wakes the survivor.' },
   start: { ...effects('start', names), description: 'What happens as it starts, in this order.' },
   skip: { ...effects('start', names), description: 'What the survivor has once it is over, for a game that begins later (?quest=N).' },
+  already: { ...conditions(names, []), description: 'What makes it done already, however it came about: a quest whose goal was missed is not stuck.' },
   icon: oneOf([...BAG_ITEMS, ...EXTRA_ICONS], 'The picture in the corner.'),
   thought: oneOf(names.texts, 'Said when it starts, and again at a tap on its icon: the id of a text.'),
 }, ['id', 'goal', 'icon', 'thought']));
@@ -128,9 +129,8 @@ function items(texts: string[]): Schema {
       group: { type: 'string', description: 'A kind it belongs to, such as fish.' },
       food: object({
         fills: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'How much hunger it stills, up to 1.' },
-        label: oneOf(texts, 'What its bag slot says: the id of a text.'),
         yum: oneOf(texts, 'The thought on eating it: the id of a text.'),
-      }, ['fills', 'label', 'yum']),
+      }, ['fills', 'yum']),
     }),
   };
 }
