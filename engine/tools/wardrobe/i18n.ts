@@ -308,6 +308,7 @@ const deItems: Record<string, string> = {
   'hat-cone': 'Geflochtener Kegel|hut',
   'hat-captain': 'Kapitäns|mütze',
   'hat-sailor': 'Matrosen|mütze',
+  'hat-cap': 'Schirm|mütze',
   'hat-chef': 'Koch|mütze',
   'hat-headband': 'Stirn|band',
   'hat-scarf': 'Kopf|tuch',

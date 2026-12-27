@@ -435,6 +435,10 @@
   "en": "Cone hat",
   "de": "Kegelhut"
  },
+ "char.hat.hat-cap": {
+  "en": "Peaked cap",
+  "de": "Schirmmütze"
+ },
  "char.hat.hat-captain": {
   "en": "Captain cap",
   "de": "Kapitänsmütze"

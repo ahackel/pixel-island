@@ -12,7 +12,7 @@
     "eyeColor": null,
     "brows": "thin",
     "freckles": false,
-    "glasses": true,
+    "glasses": false,
     "lashes": false,
     "nose": "thick"
    },
@@ -23,11 +23,15 @@
     "top": "top-shirt",
     "bottom": "bottom-trousers",
     "shoes": null,
-    "hat": null,
+    "hat": "hat-cap",
     "beard": "beard-short",
     "tool": null
    },
-   "colors": { "top": { "red": "blue" }, "bottom": { "blue": "navy", "pink": "cool" } },
+   "colors": {
+    "top": { "red": "blue" },
+    "bottom": { "blue": "navy", "pink": "cool" },
+    "hat": { "cream": "cool", "green": "bone" }
+   },
    "ground": "sand"
   }
  },
@@ -56,6 +60,41 @@
    "colors": { "bottom": { "red": "navy" } },
    "ground": "sand",
    "cut": { "top": { "length": 0 }, "bottom": { "length": 0.7 } }
+  }
+ },
+ {
+  "id": "hg9niaog",
+  "name": "Jutta",
+  "state": {
+   "skin": "skinB",
+   "build": "slim",
+   "frame": "f",
+   "mood": "happy",
+   "face": {
+    "eyes": "small",
+    "eyeColor": null,
+    "brows": "thin",
+    "freckles": false,
+    "glasses": true,
+    "lashes": false,
+    "nose": "small",
+    "glassesColor": "steel",
+    "glassesStyle": "frameless"
+   },
+   "hair": "recipe-hair-tied-0",
+   "hairColor": "hairDarkBrown",
+   "beardColor": null,
+   "worn": {
+    "top": "top-plain",
+    "bottom": "bottom-trousers",
+    "shoes": "shoes-sandals",
+    "hat": null,
+    "beard": null,
+    "tool": null
+   },
+   "colors": { "top": { "white": "teal" }, "bottom": { "blue": "navy" }, "shoes": { "brown": "tan", "tan": "wood" } },
+   "ground": "sand",
+   "cut": { "top": { "length": 0 } }
   }
  }
 ]

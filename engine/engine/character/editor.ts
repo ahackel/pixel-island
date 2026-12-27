@@ -2,7 +2,6 @@
 // a row per choice, each a box with arrows either side of what is chosen, or a bar of colours; random in the corner.
 // Every choice there is, for making a game's people; players dress theirs in the shop (shop.ts).
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, NOSES } from './base.ts';
-import { OFFERED_BUILDS } from './body-sprites.ts';
 import { CATALOG, CLOTH_KEYS, entryById } from './catalog.ts';
 import { ACCENT_KEY, ownSleeves, SLEEVE_SHORT, SLEEVES } from './garments.ts';
 import type { Cut } from './old-clothes.ts';
@@ -105,7 +104,6 @@ const TABS: Tab[] = [
     flag('char.skeleton', (s) => !!s.skeleton, (s, on) => (s.skeleton = on || undefined)),
     { key: 'char.skin', values: SKIN_KEYS, get: (s) => s.skin, set: (s, v) => (s.skin = v as never), swatches: true, shown: (s) => !s.skeleton },
     { key: 'char.figure', values: ['m', 'f'], get: (s) => s.frame, set: (s, v) => (s.frame = v as 'm' | 'f'), icon: (v) => (v === 'f' ? 'female' : 'male') },
-    { key: 'char.build', values: OFFERED_BUILDS, get: (s) => s.build, set: (s, v) => (s.build = v as string) },
   ] },
   { key: 'char.face', icon: 'face', rows: [
     { key: 'char.eyes', values: EYE_SHAPES, get: (s) => s.face.eyes, set: (s, v) => (s.face.eyes = v as never) },

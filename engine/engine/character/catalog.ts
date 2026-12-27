@@ -66,6 +66,7 @@ const GARMENTS: Garment[] = [
   { id: 'hat-cone', label: 'Woven cone hat', colors: ['straw'] },
   { id: 'hat-captain', label: "Captain's cap", colors: ['navy', 'black'] },
   { id: 'hat-sailor', label: 'Sailor cap', colors: ['white', 'blue'] },
+  { id: 'hat-cap', label: 'Peaked cap', colors: ['green', 'cream'] },
   { id: 'hat-chef', label: "Chef's hat", colors: ['white'] },
   { id: 'hat-headband', label: 'Headband', colors: ['red', 'white'] },
   { id: 'hat-scarf', label: 'Headscarf', colors: ['red'] },

@@ -85,6 +85,7 @@ const SET_WORDS: Record<string, [string, string]> = {
   'hat-cone': ['Cone hat', 'Kegelhut'],
   'hat-captain': ['Captain’s cap', 'Kapitänsmütze'],
   'hat-sailor': ['Sailor cap', 'Matrosenmütze'],
+  'hat-cap': ['Peaked cap', 'Schirmmütze'],
   'hat-chef': ['Chef’s hat', 'Kochmütze'],
   'hat-headband': ['Headband', 'Stirnband'],
   'hat-scarf': ['Headscarf', 'Kopftuch'],

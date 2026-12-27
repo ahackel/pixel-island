@@ -35,7 +35,7 @@ builds the start page and the tools into `dist/`, which is what gets published. 
 
 ## The 2D wardrobe
 
-With the dev server running, open `/tools/wardrobe/` to dress a pixel person: gender, skin, build, face options, hair, beard, hat, top, bottom, shoes and a held item, with colour swaps, five actions and four facings. A mood drives the facial expression. **Saved characters** keeps named characters on this device (save, save as new, delete, export and import as JSON); the scene editor plays them. The character model and that list are in `engine/character/character.ts`. Everything a character is drawn from is painted: the body, faces, hair, beards, clothes and tools are the sheets in `engine/character/images/`, edited in `tools/images`, and `engine/character/catalog.ts` lists what there is to wear. The text is in English and German (`tools/wardrobe/i18n.ts`).
+With the dev server running, open `/tools/wardrobe/` to dress a pixel person: gender, skin, face options, hair, beard, hat, top, bottom, shoes and a held item, with colour swaps, five actions and four facings. A mood drives the facial expression. **Saved characters** keeps named characters on this device (save, save as new, delete, export and import as JSON); the scene editor plays them. The character model and that list are in `engine/character/character.ts`. Everything a character is drawn from is painted: the body, faces, hair, beards, clothes and tools are the sheets in `engine/character/images/`, edited in `tools/images`, and `engine/character/catalog.ts` lists what there is to wear. The text is in English and German (`tools/wardrobe/i18n.ts`).
 
 
 ## Polishing by hand: props and walls

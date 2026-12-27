@@ -5,7 +5,7 @@ import bodySheet from './images/body-parts.png?sheet';
 import bodyRig from './body-rig.json' with { type: 'json' };
 import { cellOfName, names, picture, sheet, type Img } from '../core/images.ts';
 import { readContent, writeContent } from '../core/content.ts';
-import { BODY_WINDOW as B, BUILDS, coversCrown, mixed, FACING_VIEWS, lying, gripped, holdArm, mirroredPose, project, swungSteps, tucked, viewOf, HEAD_FRAME, SLOTS, SPRITE_H, SPRITE_W, Sprite, type DrawOptions, type Facing, type Item, type Look, type Pose, type Stamp } from '../core/puppet.ts';
+import { BODY_WINDOW as B, coversCrown, mixed, FACING_VIEWS, lying, gripped, holdArm, mirroredPose, project, swungSteps, tucked, viewOf, HEAD_FRAME, SLOTS, SPRITE_H, SPRITE_W, Sprite, type DrawOptions, type Facing, type Item, type Look, type Pose, type Stamp } from '../core/puppet.ts';
 import { AUTHORED, STAND } from '../core/poses.ts';
 import { facesFor, type NOSES } from './base.ts';
 import { BLACK, darker, hexOf, PALETTE, TRIPLE_KEYS, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
@@ -766,5 +766,5 @@ function layStamp(pic: BodyPicture, stamp: Stamp, x: number, y: number): void {
   }));
 }
 
-/** The builds a character can have: those with a body painted for the rig (the very slim one has only parts of one yet). */
-export const OFFERED_BUILDS = BUILDS.map((b) => b.id).filter((build) => RIG_PIECES.some((r) => fromSheet(rigPieceName(r.id, build, 0))));
+/** The builds a character can have; any other is drawn as slim. The sturdy one is painted but not offered, the very slim one has only parts of a body yet. */
+export const OFFERED_BUILDS = ['slim'];
