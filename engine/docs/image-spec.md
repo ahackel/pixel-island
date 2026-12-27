@@ -145,6 +145,12 @@ colours are looked up. `red` → `blue` also turns `red-` → `blue-` and `red+`
 offers to turn it into a name. The wardrobe sheet only allows named colours, because players swap them (the check
 script enforces this).
 
+**Cast shadows.** On a character's body, clothes, hair, beards, hats, brows and glasses one colour is reserved: the violet `role.shadow`
+(palette.ts `CAST`), last in the image editor's palette for those images. It is never drawn: what lies under it shows the next
+darker tone of its own colour (light, base, shade; a shade goes a step darker still, black stays), and where nothing lies under
+it nothing is drawn. Paint a row of it just past the edge that casts it (under a fringe, a brim, a hem). Trousers and sleeves
+worn shorter take the shadow painted under the full length's hem along. Two shadows on one pixel count once.
+
 ### Sheets
 
 | Sheet | Where | What | Frames |

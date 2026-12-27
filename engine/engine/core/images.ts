@@ -4,7 +4,7 @@
 // from it is synchronous and needs no DOM. Every image is a horizontal strip of frames of one size; its pixels are
 // indices into colours that are a named palette entry or a free hex colour.
 import { loadedFile } from '../../shared/project.ts';
-import { PALETTE, ramp, type Cell, type PaletteKey, type Tone } from './palette.ts';
+import { PALETTE, ramp, CAST, type Cell, type PaletteKey, type Tone } from './palette.ts';
 
 /** Which palette a sheet's colour names come from: the game world's or the editor and UI assets'. */
 export type PaletteId = 'game' | 'editor';
@@ -34,6 +34,13 @@ export interface SheetColor { hex: string; name?: string }
 export const alphaOf = (c: SheetColor): number => (c.hex.length === 9 ? parseInt(c.hex.slice(7), 16) : 255);
 /** A colour at another alpha. */
 export const withAlpha = (c: SheetColor, a: number): SheetColor => ({ ...c, hex: c.hex.slice(0, 7) + (a < 255 ? a.toString(16).padStart(2, '0') : '') });
+
+/** A drawn colour with a shadow cast on it (`#rrggbb~`): the darker tone is found once it is known what is drawn (skin, a far limb). */
+export const shadowed = (hex: string): string => `${unshadowed(hex)}~`;
+/** Whether a drawn colour is a shadow or has one cast on it. */
+export const inShadow = (hex: string): boolean => hex === CAST || hex.endsWith('~');
+/** A drawn colour without the shadow cast on it. */
+export const unshadowed = (hex: string): string => (hex.endsWith('~') ? hex.slice(0, -1) : hex);
 
 /** One image: its frames side by side as one strip (`w * frames` by `h`), each pixel an index into `colors` (0 empty). */
 export interface Img {
@@ -69,10 +76,10 @@ export function splitName(name: string): { key: string; tone: Tone } {
 }
 const suffix = (tone: Tone) => (tone === 'shade' ? '-' : tone === 'light' ? '+' : '');
 
-/** The colours the face roles are shown in where no character gives them (the image editor, other tools): a stand-in face. */
+/** The colours roles are shown in where nothing gives them (the image editor, other tools): a stand-in face, the shadow colour. */
 const ROLE_COLORS: Record<string, string> = {
   'face.ink': PALETTE.ink.base, 'face.eye': PALETTE.blue.shade, 'face.white': PALETTE.tooth.base, 'face.mouth': PALETTE.mouth.base,
-  'face.skin-': PALETTE.skinB.shade, 'face.brow': PALETTE.hairBrown.shade, 'face.glasses': PALETTE.black.base,
+  'role.shadow': CAST, 'face.skin-': PALETTE.skinB.shade, 'face.brow': PALETTE.hairBrown.shade, 'face.glasses': PALETTE.black.base,
 };
 
 const resolved = new Map<string, string | null>();
@@ -112,6 +119,7 @@ export function hexOfColor(palette: PaletteId, c: SheetColor, swap?: Record<stri
 
 /** A game palette name as a paint cell, or null when it is no master palette entry. */
 export function cellOfName(name: string): Cell | null {
+  if (name === 'role.shadow') return { key: 'black', shade: false, hex: CAST };
   const { key, tone } = splitName(name);
   if (!(key in PALETTE)) return null;
   return { key: key as PaletteKey, shade: tone === 'shade', ...(tone === 'light' ? { light: true } : {}) };
@@ -227,11 +235,11 @@ function shifted(img: Img, w: number, h: number, dx: number, dy: number, points:
 }
 
 /**
-/** The box round an image's painted pixels over all its frames, inclusive, or null for an empty image. */
-export function paintedBox(img: Img): { x0: number; y0: number; x1: number; y1: number } | null {
+/** The box round an image's painted pixels over all its frames, inclusive, or null for an empty image; without the shadows it casts where `solid`. */
+export function paintedBox(img: Img, solid = false): { x0: number; y0: number; x1: number; y1: number } | null {
   const stride = img.w * img.frames;
   let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
-  for (let y = 0; y < img.h; y++) for (let i = 0; i < stride; i++) if (img.px[y * stride + i]) {
+  for (let y = 0; y < img.h; y++) for (let i = 0; i < stride; i++) if (img.px[y * stride + i] && !(solid && img.colors[img.px[y * stride + i]].hex === CAST)) {
     const x = i % img.w;
     x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
   }

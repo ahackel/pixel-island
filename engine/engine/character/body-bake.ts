@@ -2,6 +2,7 @@
 // a whole limb sprite cut into its pieces, and the rig baked from the mesh (the pieces' order and the bones' places per frame).
 import { AUTHORED, STAND } from '../core/poses.ts';
 import { BODY_WINDOW as B, BUILDS, SPRITE_H, SPRITE_W, type Facing, type Pose } from '../core/puppet.ts';
+import { CAST } from '../core/palette.ts';
 import { blankImg, picture, type Img, type SheetColor } from '../core/images.ts';
 import { anchorOnScreen, drawMeshBody, FACING_ANGLE, meshPiece, meshWarp, type Bone, type SpritePart } from './mesh-body.ts';
 import { BODY_PARTS, DEFAULT_SHAPE, type BodyPart, type BodyShape } from './primitives.ts';
@@ -207,7 +208,7 @@ export function spritesOn(find: (name: string) => Img | undefined, groups: Group
     }
     return [{ parts: p.parts, side: p.side, front: p.id === 'nose', get: (x: number, y: number) => {
       const hex = pic.get(x - at.x, y - at.y);
-      return hex ? readPixel(hex, skin) : null;
+      return hex && hex !== CAST ? readPixel(hex, skin) : null;
     } }];
   });
 }

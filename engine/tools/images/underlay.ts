@@ -72,6 +72,8 @@ const pathOf = (file: string, name: string) => artImages(file).find((a) => a.nam
 function typeOfName(group: string, key: string[], base: BodyType): BodyType {
   // The skeleton's sprites are all kept by its build (`head-skeleton-4`).
   if (key[0] === SKELETON) return { ...base, build: SKELETON };
+  // A head is every build's (`head-round-4`).
+  if (group === 'head') return base;
   if (group === 'nose') return { ...base, nose: key[0] as BodyType['nose'] };
   return { ...base, build: key[0], frame: (key[1] as 'm' | 'f' | undefined) ?? base.frame };
 }
@@ -122,7 +124,7 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
       facing, frames: length * steps, steps, rate: AUTHORED[clip].rate, nameOf,
       picture: (f, frame) => {
         const n = (frame / steps) % length;
-        const pic = drawBody(look, poseAt(AUTHORED[clip], n), f, { face: 'neutral' }, clip, n, { ...(find && { find }), ...(findCloth && { findCloth }), ...(rig && { rig }) });
+        const pic = drawBody(look, poseAt(AUTHORED[clip], n), f, { face: 'neutral' }, clip, n, { ...(find && { find }), ...(findCloth && { findCloth }), ...(rig !== undefined && { rig }) });
         return (x, y) => pic.get(x + bx, y + by);
       },
       bones: (f, frame) => {
@@ -238,7 +240,8 @@ export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o
   const seen = figure(typeLook(t, o.skin), clip, painted, (f) => {
     const n = `${id}-${key}-${FACING_VIEWS[f].drawn}${clipName ? `-${clipName}` : ''}`;
     return !FACING_VIEWS[f].mirror && images[n] ? n : undefined;
-  }, find, undefined, t);
+  // Both limbs painted whole are drawn without the rig, which would lay its own pieces in their place.
+  }, find, clipName ? false : undefined, t);
   return {
     ...seen,
     box: (frame) => { const at = spriteTopLeft(piece, img, t, clip, frame / (seen.steps ?? 1), painted); return { x: at.x - bx, y: at.y - by, w: img.w, h: img.h }; },

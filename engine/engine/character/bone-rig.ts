@@ -7,7 +7,8 @@
 // it, a foot flat while planted and turning with its shin once lifted.
 // Turns snap to steps and joints move by whole pixels, so a piece keeps its pixels between nearby frames; where a limb's pieces
 // overlap, the one whose inside the pixel is wins, so the outline of one piece's end does not cross the other.
-import { picture, type Img } from '../core/images.ts';
+import { inShadow, picture, shadowed, unshadowed, type Img } from '../core/images.ts';
+import { CAST } from '../core/palette.ts';
 import { BODY_WINDOW } from '../core/puppet.ts';
 
 /** The limb pieces, each a bone of a limb's three baked joints from joint `from` to the next; a hand or foot (`from` 2) at the last, never turned. */
@@ -50,8 +51,18 @@ function bigOf(img: Img): Grid {
   let g = big.get(img);
   if (!g) {
     const p = picture(img, 0);
-    g = Array.from({ length: p.h }, (_, y) => Array.from({ length: p.w }, (_, x) => p.get(x, y)));
-    for (let k = 1; k < UP; k *= 2) g = scale2x(g);
+    const painted: Grid = Array.from({ length: p.h }, (_, y) => Array.from({ length: p.w }, (_, x) => p.get(x, y)));
+    const enlarged = (at: (hex: string) => string | null) => {
+      let up: Grid = painted.map((row) => row.map((hex) => hex && at(hex)));
+      for (let k = 1; k < UP; k *= 2) up = scale2x(up);
+      return up;
+    };
+    // Shadows are enlarged apart, so they change no edge of what they lie on.
+    g = enlarged((hex) => (hex === CAST ? null : unshadowed(hex)));
+    if (painted.some((row) => row.some((hex) => hex && inShadow(hex)))) {
+      const shadows = enlarged((hex) => (inShadow(hex) ? CAST : null));
+      g = g.map((row, y) => row.map((hex, x) => { const s = shadows[y][x]; return hex && s ? shadowed(hex) : hex ?? s; }));
+    }
     big.set(img, g);
   }
   return g;
@@ -100,6 +111,9 @@ function placing(a0: V, b0: V, a: V, b: V, flip: boolean): { to: (x: number, y: 
   return { to, from };
 }
 
+/** Whether a pixel is painted and no cast shadow: only those say where a piece lies. */
+const solid = (hex: string | null) => !!hex && hex !== CAST;
+
 /**
  * A piece's own bone at rest (image pixels), from its rest bone `a0`→`b0`: through the middle of its painted pixels across the
  * bone; a hand's (`end`) from the wrist on the same way to as far as it reaches past it, a foot's from the ankle through the
@@ -109,7 +123,7 @@ export function pieceBone(img: Img, a0: V, b0: V, end?: 'hand' | 'foot'): [V, V]
   const l = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]) || 1, u: V = [(b0[0] - a0[0]) / l, (b0[1] - a0[1]) / l], p = picture(img, 0);
   let across = 0, count = 0, reach = 0;
   const past: V[] = [];
-  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.get(x, y)) {
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (solid(p.get(x, y))) {
     const dx = x + 0.5 - a0[0], dy = y + 0.5 - a0[1], along = dx * u[0] + dy * u[1];
     across += -dx * u[1] + dy * u[0]; count++;
     reach = Math.max(reach, along);
@@ -147,7 +161,7 @@ export function laidPiece(img: Img, rest: [V, V], a: V, b: V, side: 'L' | 'R', v
     const l = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]) || 1, n: V = [-(b0[1] - a0[1]) / l, (b0[0] - a0[0]) / l], p = picture(like, 0);
     const [l0] = restIn(like, rest);
     let sum = 0, count = 0;
-    for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.get(x, y)) { sum += (x + 0.5 - l0[0]) * n[0] + (y + 0.5 - l0[1]) * n[1]; count++; }
+    for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (solid(p.get(x, y))) { sum += (x + 0.5 - l0[0]) * n[0] + (y + 0.5 - l0[1]) * n[1]; count++; }
     const d = count ? (2 * sum) / count : 0;
     a0 = [a0[0] + d * n[0], a0[1] + d * n[1]]; b0 = [b0[0] + d * n[0], b0[1] + d * n[1]];
   }
@@ -200,7 +214,8 @@ export interface LimbOptions {
 /**
  * A limb's pieces on a frame's joints `cur` (shoulder, elbow, wrist or hip, knee, ankle; rig pixels), each from its painted rest
  * (`rest`: the idle joints of the side it is painted for): by piece id, the pixels of each, where two overlap the colour of the one
- * whose inside the pixel is (the later one where both or neither are), so no piece's end outline shows across another. Each piece
+ * whose inside the pixel is (the later one where both or neither are), so no piece's end outline shows across another; a shadow
+ * is cast on all the limb's pieces, above it or below (a trouser leg's hem on the foot). Each piece
  * starts where the one above it ends, the upper one moving with the body, so none parts from the other by rounding.
  */
 export function laidLimb(find: (id: string) => Img | undefined, kind: 'arm' | 'leg', side: 'L' | 'R', view: number, rest: (side: 'L' | 'R') => V[] | undefined, cur: V[], o: LimbOptions = {}): Map<string, Px[]> {
@@ -226,14 +241,19 @@ export function laidLimb(find: (id: string) => Img | undefined, kind: 'arm' | 'l
   // The bones joined: each starts where the one above it ends (the hand's or foot's at the end of the forearm's or shin's).
   o.bones?.forEach((b, k, all) => { if (k) b[0] = all[k - 1][1]; });
   // Where pieces overlap: the colour of the last whose inside the pixel is.
-  const sets = [...out.values()].map((px) => new Map(px.map((p) => [`${p.x},${p.y}`, p]))), over = o.over;
+  const sets = [...out.values()].map((px) => new Map(px.filter((p) => solid(p.hex)).map((p) => [`${p.x},${p.y}`, p]))), over = o.over;
+  const casts = [...out.values()].flatMap((px) => px.filter((p) => inShadow(p.hex)).map((p) => `${p.x},${p.y}`));
   const inside = (m: Map<string, Px>, x: number, y: number) => [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => m.has(`${x + dx},${y + dy}`));
   for (const [i, m] of sets.entries()) for (const [key, p] of m) {
     const all = sets.filter((o) => o.has(key));
     if (all.length < 2) continue;
-    const rank = (m: Map<string, Px>) => over?.get(m.get(key)!.hex) ?? -1, top = all.reduce((a, b) => (rank(b) > rank(a) ? b : a));
+    const rank = (m: Map<string, Px>) => over?.get(unshadowed(m.get(key)!.hex)) ?? -1, top = all.reduce((a, b) => (rank(b) > rank(a) ? b : a));
     const win = rank(top) >= 0 ? top : [...all].reverse().find((m) => inside(m, p.x, p.y));
     if (win && win !== m) sets[i].get(key)!.hex = win.get(key)!.hex;
+  }
+  for (const key of casts) for (const m of sets) {
+    const under = m.get(key);
+    if (under) under.hex = shadowed(under.hex);
   }
   return out;
 }

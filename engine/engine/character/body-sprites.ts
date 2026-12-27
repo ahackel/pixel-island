@@ -3,12 +3,12 @@
 // order and the bones' places per frame, body-rig.json), with no mesh: the workshop bakes the rig from it (body-bake.ts).
 import bodySheet from './images/body-parts.png?sheet';
 import bodyRig from './body-rig.json' with { type: 'json' };
-import { cellOfName, names, picture, sheet, type Img } from '../core/images.ts';
+import { cellOfName, names, picture, shadowed, sheet, unshadowed, type Img } from '../core/images.ts';
 import { readContent, writeContent } from '../core/content.ts';
 import { BODY_WINDOW as B, coversCrown, mixed, FACING_VIEWS, lying, gripped, holdArm, mirroredPose, project, swungSteps, tucked, viewOf, HEAD_FRAME, SLOTS, SPRITE_H, SPRITE_W, Sprite, type DrawOptions, type Facing, type Item, type Look, type Pose, type Stamp } from '../core/puppet.ts';
 import { AUTHORED, STAND } from '../core/poses.ts';
 import { facesFor, type NOSES } from './base.ts';
-import { BLACK, darker, hexOf, PALETTE, TRIPLE_KEYS, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
+import { BLACK, CAST, darker, hexOf, PALETTE, ramp, TRIPLE_KEYS, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
 import { BODY_PARTS, type BodyPart, type BodyPicture, type BodyShape } from './primitives.ts';
 import { clothHex as tagged, clothKey, dressedImg, fittedCloth, fromClothes, hatImg, PART_ON, skirtImg } from './garments.ts';
 import { facingOn, laid, laidImage, laidLimb, RIG_PIECES, scale2x, TURN_STEP, rigPieceName, rigPieceOf, wrapAngle, type Px } from './bone-rig.ts';
@@ -309,14 +309,15 @@ export function spriteTopLeft(p: Piece, img: Img, t: BodyType, clip: string, n: 
 /** What a sprite pixel says: a stored ramp colour reads back as its part and tone, any other colour is kept as it is. */
 export function readPixel(hex: string, skin: number): { tone: number; part: number; colour: string | null; cloth?: boolean; ramp?: PaletteKey } {
   // A cloth part pasted on the piece (garments.ts clothHex): its colour as it is, whatever the body's own colours mean.
-  if (hex.length === 9) return { tone: 2, part: skin, colour: hex.slice(0, 7).toLowerCase(), cloth: true, ramp: clothKey(hex) };
+  if (hex[7] === '@') return { tone: 2, part: skin, colour: hex.slice(0, 7).toLowerCase(), cloth: true, ramp: clothKey(hex) };
   const r = READ.get(hex.toLowerCase());
   return r ? { tone: r.tone, part: r.m === 'skin' ? skin : BODY_PARTS.indexOf(r.m as BodyPart), colour: null } : { tone: 2, part: skin, colour: hex.toLowerCase() };
 }
 
 /**
  * Lays a face stamp on a picture's head pixels: its anchor at the head bone `[nx, ny]`
- * on screen, a row under it. Skin in a face is the head's own (shaded where the face shades it); any other colour is kept.
+ * on screen, a row under it. Skin in a face is the head's own (shaded where the face shades it); any other colour is kept. The
+ * shadows brows and glasses cast on it are marked in `casts`.
  */
 /** A cell's colour, as `#rrggbbaa` where it is see-through (its `mix`), for the colour pass to blend. */
 const hexA = (cell: Cell): string => hexOf(cell) + (cell.mix ? Math.round(cell.mix * 255).toString(16).padStart(2, '0') : '');
@@ -326,11 +327,12 @@ const over = (under: string | null | undefined, hex: string): string | null => {
   return a >= 1 ? hex.slice(0, 7) : under ? mixed(under, hex, a) : null;
 };
 
-export function layFace(out: BodyPicture, face: Stamp | undefined, [nx, ny]: [number, number]): void {
+export function layFace(out: BodyPicture, face: Stamp | undefined, [nx, ny]: [number, number], casts?: BodyPicture): void {
   const HEAD = BODY_PARTS.indexOf('head'), hx = Math.floor(nx) - HEAD_FRAME.ax, hy = Math.round(ny) + 1 - HEAD_FRAME.ay;
   face?.forEach((row, y) => row.forEach((cell, x) => {
     const at = (hy + y) * SPRITE_W + hx + x;
     if (!cell || hx + x < 0 || hx + x >= SPRITE_W || hy + y < 0 || hy + y >= SPRITE_H || !out.tone[at] || out.part[at] !== HEAD) return;
+    if (cell.cast && casts) { casts.tone[at] = 1; casts.part[at] = 0; }
     const under = cell.under ? hexOf(cell.under) : out.face![at];
     if (!cell.key.startsWith('skin')) out.face![at] = cell.mix && under ? over(under, hexA(cell)) : hexA(cell);
     else if (cell.shade) out.tone[at] = 1;
@@ -378,6 +380,12 @@ const rampDown = (k: PaletteKey, into = new Map<string, string>()) => {
  * colours share (one's shade, another's base) goes by the colours worn (`worn`), then by the palette's first.
  */
 const farTone = (hex: string, worn?: Map<string, string>): string => worn?.get(hex.toLowerCase()) ?? farTones.get(hex.toLowerCase()) ?? darker(hex);
+
+/** A colour in a shadow: its next darker tone, found as `farTone` does; a shade goes a step darker still, so a shadow on it shows, black stays. */
+const shaded = (hex: string, worn?: Map<string, string>): string => {
+  const to = farTone(hex, worn);
+  return to.toLowerCase() !== hex.toLowerCase() || to === BLACK ? to : ramp(hex).shade;
+};
 
 /** A nose's colour: the skin's tone warmed towards the blush. */
 export const noseColour = (skin: PaletteKey, tone: Tone): string => hexOf({ key: skin, shade: tone === 'shade', light: tone === 'light', flush: true });
@@ -456,18 +464,30 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   }
   // Pieces after the head in the order (an arm in front) cover the hair too.
   let headDone = false, torsoDone = false;
-  /** Lays a sprite pixel of a piece at (X, Y), a tone darker where `far`. */
   // Where a near arm's cloth part lies: the torso's bare skin does not cover it (a sleeve's shoulder over a tank top's cut-out).
   const sleeve = new Uint8Array(N);
   // Where an arm lies in front of the torso: a skirt does not cover it.
   const armOver = new Uint8Array(N);
   // Where an arm on the camera's side shows.
   let nearArm: Uint8Array = new Uint8Array(N);
-  const put = (p: Piece, X: number, Y: number, hex: string, skin: number, far = false) => {
-    const px = readPixel(hex, skin), i = Y * SPRITE_W + X, under = px.colour && !px.cloth ? UNDERWEAR[px.colour] : undefined;
+  // Where a shadow falls, applied once what it lies on has its colour: `tone` 2 where the torso cast it, whose
+  // shadow (a shirt's hem) stays on a leg laid later, `part` 1 where it was laid after the head and falls on the hair too.
+  let casts: BodyPicture = blank();
+  const headCasts = hp && blank();
+  const cast = (p: Piece, i: number) => {
+    const on = headCasts && p.anchor === 'head' ? headCasts : casts;
+    on.tone[i] = p.id === 'torso' ? 2 : 1; on.part[i] = headDone && p.anchor !== 'head' ? 1 : 0;
+  };
+  /** Lays a sprite pixel of a piece at (X, Y), a tone darker where `far`; a shadow is cast on what is there. */
+  const put = (p: Piece, X: number, Y: number, painted: string, skin: number, far = false) => {
+    const i = Y * SPRITE_W + X;
+    if (painted === CAST) return cast(p, i);
+    const hex = unshadowed(painted), px = readPixel(hex, skin), under = px.colour && !px.cloth ? UNDERWEAR[px.colour] : undefined;
     if (p.id === 'torso' && !px.cloth && sleeve[i]) return;
     sleeve[i] = px.cloth && !far && p.group === 'arm' ? 1 : 0;
     const out = hp && p.anchor === 'head' ? hp : pic;
+    if (out === pic && !(p.group === 'leg' && casts.tone[i] === 2)) casts.tone[i] = 0;
+    if (hex !== painted) cast(p, i);
     if (headDone && p.anchor !== 'head') ahead[i] = 1;
     if (out === pic) { armOver[i] = torsoDone && p.group === 'arm' ? 1 : 0; nearArm[i] = p.group === 'arm' && !far ? 1 : 0; }
     out.tone[i] = far ? Math.max(1, px.tone - 1) : px.tone; out.part[i] = px.part;
@@ -560,7 +580,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   if (heldUp && fore >= 0 && inFront) order.push(...order.splice(fore, 1));
   /** The middle of a hand as drawn. */
   const handAt = (side: 'L' | 'R') => {
-    const px = limbOf('arm', side).body.get('hand');
+    const px = limbOf('arm', side).body.get('hand')?.filter((q) => q.hex !== CAST);
     return px?.length ? { x: Math.round(px.reduce((s, q) => s + q.x, 0) / px.length), y: Math.round(px.reduce((s, q) => s + q.y, 0) / px.length) } : null;
   };
   // What is held is laid right before the hand holding it, which closes over it; a staff seen from the side goes behind the head.
@@ -577,7 +597,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
       pic.tone[i] = 2; pic.part[i] = BODY_PARTS.indexOf('hand'); pic.face![i] = hexOf(cell);
       ahead[i] = headDone ? 1 : 0;
       armOver[i] = torsoDone ? 1 : 0;
-      nearArm[i] = sleeve[i] = 0;
+      nearArm[i] = sleeve[i] = casts.tone[i] = 0;
     }
     if (fx) toolFx = { system: fx.system, x: at.x + fx.x, y: at.y + fx.y };
   };
@@ -611,6 +631,8 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
           const sx = Math.floor(L + ((X + 0.5 - L2) * (R + 1 - L)) / (R2 + 1 - L2)), hex = sx >= L && sx <= R ? sprite.get(sx, y) : null;
           const px = at.x + X, py = at.y + y, i = py * SPRITE_W + px;
           if (!hex || px < 0 || py < 0 || px >= SPRITE_W || py > ground || armOver[i]) continue;
+          if (hex === CAST) { cast(torsoPiece, i); continue; }
+          casts.tone[i] = 0;
           if (headDone) ahead[i] = 1;
           pic.tone[i] ||= 2; pic.part[i] = BODY_PARTS.indexOf('torso'); pic.face![i] = hex;
         }
@@ -665,31 +687,47 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     if (k === underSkirt) laySkirts();
   }
   // A skull's face is painted on the head sprite: it never changes.
-  if (groups.has('head')) layFace(hp ?? pic, face, [frame.h[0], frame.h[1]]);
+  if (groups.has('head')) layFace(hp ?? pic, face, [frame.h[0], frame.h[1]], headCasts || casts);
   if (hp) {
     const lay = (from: BodyPicture, to: BodyPicture, where: (i: number) => boolean) => {
       for (let i = 0; i < N; i++) if (from.tone[i] && where(i)) { to.tone[i] = from.tone[i]; to.part[i] = from.part[i]; to.face![i] = from.face![i]; }
     };
     const on = (q: BodyPicture) => turnedPicture(q, frame.h, headTurn);
     lay(on(behindHair!), pic, (i) => !pic.tone[i]);
-    lay(on(hp), pic, (i) => !ahead[i]);
+    const turned = on(hp), turnedCasts = on(headCasts!);
+    lay(turned, pic, (i) => !ahead[i]);
+    for (let i = 0; i < N; i++) if (turned.tone[i] && !ahead[i]) casts.tone[i] = 0;
+    lay(turnedCasts, casts, (i) => !ahead[i]);
     if (top) top = on(top);
   }
   if (mirror) {
     const flip = (a: Uint8Array) => mirrored({ tone: a, part: a }).tone;
-    pic = mirrored(pic); ahead = flip(ahead); nearArm = flip(nearArm);
+    pic = mirrored(pic); casts = mirrored(casts); ahead = flip(ahead); nearArm = flip(nearArm);
     if (top) top = mirrored(top);
   }
+  // The tones of what is worn on the head, for a shadow there.
+  let headTones: Map<string, string> | undefined;
+  const onTop = (hex: string) => {
+    if (!headTones) { headTones = new Map(); for (const { head } of onHead) for (const c of head.flat()) if (c) rampDown(c.key, headTones); }
+    return shaded(hex, headTones);
+  };
+  const skinTones = rampDown(look.skin);
   for (let i = 0; i < N; i++) {
     const tone = TONE_NAMES[pic.tone[i]], kept = pic.face![i];
     if (tone) {
       const part = BODY_PARTS[pic.part[i]] as string;
       const body = part === 'nose' ? noseColour(look.skin, tone) : PALETTE[part in RAMPS && part !== 'skin' ? RAMPS[part as keyof typeof RAMPS] : look.skin][tone];
       // A see-through pixel lies over the body's colour; hair hanging behind has none under it.
-      out.pixels[i] = kept ? over(part === 'hair' ? null : body, kept) : body;
+      out.pixels[i] = kept === CAST ? null : kept ? over(part === 'hair' ? null : body, kept) : body;
     }
+    // A pixel is in shadow once, however many fall on it.
+    const worn = top?.tone[i] && !(ahead[i] && tone) ? top.face![i]! : null, under = out.pixels[i];
+    if (under && (worn === CAST || casts.tone[i])) out.pixels[i] = shaded(under, kept ? wornTones : skinTones);
     // What is worn on the head over all but a piece in front of it; a pixel painted see-through blends with what is under it.
-    if (top?.tone[i] && !(ahead[i] && tone)) out.pixels[i] = over(out.pixels[i], top.face![i]!);
+    if (worn && worn !== CAST) {
+      const hex = over(out.pixels[i], unshadowed(worn));
+      out.pixels[i] = hex && (worn !== unshadowed(worn) || (casts.tone[i] && casts.part[i])) ? onTop(hex) : hex;
+    }
   }
   // The arms as drawn, for what is carried in both (actor.ts) and for the held tool's particle system.
   if (groups.has('arm')) {
@@ -744,7 +782,8 @@ function hatOf(item: Item, findCloth: (name: string) => Img | undefined): Item |
     const rows: Stamp = Array.from({ length: HEAD_FRAME.h }, () => Array(HEAD_FRAME.w).fill(null));
     names(i).forEach((row, y) => row.forEach((n, x) => {
       const X = B.x + at.x + x - hx + HEAD_FRAME.ax, Y = B.y + at.y + y - hy + HEAD_FRAME.ay;
-      if (n && rows[Y] && X >= 0 && X < HEAD_FRAME.w) rows[Y][X] = cellOfName(n);
+      const cell = n && cellOfName(n);
+      if (cell && rows[Y] && X >= 0 && X < HEAD_FRAME.w) rows[Y][X] = cell;
     }));
     return rows;
   };
@@ -756,13 +795,15 @@ function hatOf(item: Item, findCloth: (name: string) => Img | undefined): Item |
   return { ...item, ...made, parts: undefined };
 }
 
-/** Paints a head-frame stamp into a body picture, its colours kept as they are. */
+/** Paints a head-frame stamp into a body picture, its colours kept as they are, a shadow marked on what is there. */
 function layStamp(pic: BodyPicture, stamp: Stamp, x: number, y: number): void {
   stamp.forEach((row, r) => row.forEach((cell, c) => {
     const X = x + c - HEAD_FRAME.ax, Y = y + r - HEAD_FRAME.ay;
     if (!cell || X < 0 || Y < 0 || X >= SPRITE_W || Y >= SPRITE_H) return;
     const i = Y * SPRITE_W + X;
-    pic.tone[i] = 2; pic.part[i] = BODY_PARTS.indexOf('hair'); pic.face![i] = over(pic.face![i], hexA(cell)) ?? hexA(cell);
+    pic.tone[i] = 2; pic.part[i] = BODY_PARTS.indexOf('hair');
+    const was = pic.face![i] === CAST ? null : pic.face![i];
+    pic.face![i] = cell.hex === CAST ? (was ? shadowed(was) : CAST) : over(was && unshadowed(was), hexA(cell)) ?? hexA(cell);
   }));
 }
 

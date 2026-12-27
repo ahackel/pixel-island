@@ -1,4 +1,4 @@
-import { SHADOW, type Cell, type PaletteKey } from './palette.ts';
+import { CAST, SHADOW, type Cell, type PaletteKey } from './palette.ts';
 
 // ------------------------------------------------------------------ geometry
 
@@ -389,7 +389,8 @@ export function coversCrown(hat: Stamp): boolean {
   for (let row = HEAD_FRAME.ay - 18; row <= HEAD_FRAME.ay - 15; row++) {
     for (let col = HEAD_FRAME.ax - 4; col <= HEAD_FRAME.ax + 4; col++) {
       total++;
-      if (hat[row]?.[col]) painted++;
+      const cell = hat[row]?.[col];
+      if (cell && cell.hex !== CAST) painted++;
     }
   }
   return painted / total >= 0.4;
@@ -410,7 +411,8 @@ export function tucked(hair: Stamp, hat: Stamp): Stamp {
   const width = hat[0]?.length ?? 0;
   const edge: number[] = Array(width).fill(-1);
   hat.forEach((row, y) => row.forEach((cell, x) => {
-    if (cell) edge[x] = Math.max(edge[x], y);
+    // A shadow the hat casts hides no hair.
+    if (cell && cell.hex !== CAST) edge[x] = Math.max(edge[x], y);
   }));
   // Columns the hat does not reach take the edge of the nearest column it does.
   const first = edge.findIndex((v) => v >= 0);

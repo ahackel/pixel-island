@@ -731,7 +731,7 @@ export function pickInk(c: SheetColor | null): void {
 
 /**
  * The palette, floating over the top of the canvas: the game palette's 64 (engine/core/palette.ts) in three rows, light, base
- * and shade: transparent, white and black first, then a column per triple. Every sheet shows the same palette.
+ * and shade: transparent, white and black first, then a column per triple. Every sheet shows the same palette, a character's the shadow colour too.
  */
 export function palette(): Node {
   const e = edit();
@@ -744,7 +744,9 @@ export function palette(): Node {
   const CLEAR: Option = { id: 'clear', color: 'transparent', words: L('Transparent (E)', 'Transparent (E)') };
   const pick = (id: string) => pickInk(id === 'clear' ? null : { hex: colorOfName(e.palette, id) ?? '#ff00ff', name: id });
   const rows = [[CLEAR, ...TRIPLE_KEYS.map((k) => opt(`${k}+`))], [opt('white'), ...TRIPLE_KEYS.map((k) => opt(k))], [opt('black'), ...TRIPLE_KEYS.map((k) => opt(`${k}-`))]];
-  return swatchGrid(L('Colours', 'Farben'), rows.flat(), inkId, pick, TRIPLE_KEYS.length + 1, 7);
+  // The colour of a cast shadow, on the sheets of a character's body and what it wears, and for brows and glasses.
+  if ([SPRITES, CLOTHES, 'hair'].includes(sheetName) || (sheetName === 'faces' && /^(brows|glasses)-/.test(imageName))) rows.forEach((row, n) => row.push(n ? { id: `gap${n}` } : { ...opt('role.shadow'), words: L('Shadow: darkens what lies under it', 'Schatten: dunkelt ab, was darunter liegt') }));
+  return swatchGrid(L('Colours', 'Farben'), rows.flat(), inkId, pick, rows[0].length, 7);
 }
 
 /** One tone lighter (+1) or darker (-1) of the ink's palette colour. */

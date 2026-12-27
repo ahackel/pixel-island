@@ -10,6 +10,9 @@
 export const WHITE = '#ffffff';
 export const BLACK = '#261c1c';
 
+/** Reserved, never drawn: painted in a character's sprite it is a shadow, showing what lies under it a tone darker (docs/image-spec.md, Cast shadows). */
+export const CAST = '#4b00ff';
+
 /** The 20 triples, in the order the palette shows them. */
 const TRIPLES = {
   neutral: { light: '#bfbfbf', base: '#808080', shade: '#5b5c61' },
@@ -137,6 +140,8 @@ export interface Cell {
   mix?: number;
   /** What a see-through cell lies over, where that is in the same stamp (an eye under a lens); else what is already drawn. */
   under?: Cell;
+  /** A shadow falls on it: drawn a tone darker (`CAST`), in a face. */
+  cast?: boolean;
   /** Warmed a little towards the blush colour: the nose. */
   flush?: boolean;
   /** Shown in this colour as it is, whatever the palette entry: a held thing's picture (items.ts heldItem). */

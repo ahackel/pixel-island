@@ -1,7 +1,7 @@
 // The week's new things as the game uses them (their pictures are the items sheet's, src/content/images/items.png):
 // driftwood, the blanket, the survivor's hat on the sand, the raft at each stage of building, the cave
 // mouth; and the hut, laid from the engine's building pieces.
-import { hexOf, PALETTE } from '@pixel/engine/core/palette.ts';
+import { CAST, hexOf, PALETTE } from '@pixel/engine/core/palette.ts';
 import { lookOf, type State } from '@pixel/engine/character/character.ts';
 import { hatStamp } from '@pixel/engine/character/body-sprites.ts';
 import type { Picture } from '@pixel/engine/world/island.ts';
@@ -54,7 +54,7 @@ export function hatThing(who: State): (spot: Thing['spot']) => Thing {
   let made = hats.get(who);
   if (made) return made;
   const hat = lookOf(who).items.find((i) => i.slot === 'hat'), cells: [number, number, string][] = [];
-  ((hat && hatStamp(hat)) ?? []).forEach((row, y) => row.forEach((c, x) => { if (c) cells.push([x, y, hexOf(c)]); }));
+  ((hat && hatStamp(hat)) ?? []).forEach((row, y) => row.forEach((c, x) => { if (c && c.hex !== CAST) cells.push([x, y, hexOf(c)]); }));
   // A hat that draws nothing in 3/4 front still needs a pixel to tap.
   if (!cells.length) cells.push([0, 0, PALETTE.straw.base]);
   const x0 = Math.min(...cells.map((c) => c[0])), y0 = Math.min(...cells.map((c) => c[1]));

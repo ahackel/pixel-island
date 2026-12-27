@@ -90,9 +90,10 @@ const ROLE_LETTER: Record<string, string> = { 'face.ink': 'I', 'face.eye': 'C', 
 /**
  * A pixel's role letter: by its role's name, else by its colour's value, so any black, white or blue of the palette paints a
  * face: black the ink (a glasses image's frame), white the highlight, any blue the eye colour a character tints. Brows are
- * all brow, in the hair colour, whatever they are painted in.
+ * all brow, in the hair colour, whatever they are painted in. Brows and glasses cast shadows, painted in the shadow colour (`S`).
  */
 function letterOf(name: string, kind: string): string {
+  if (name === 'role.shadow') return kind === 'brows' || kind === 'glasses' ? 'S' : '.';
   if (kind === 'brows') return 'e';
   if (kind === 'glasses') return 'G';
   if (ROLE_LETTER[name]) return ROLE_LETTER[name];
@@ -159,7 +160,7 @@ export function eyeState(mood: Mood, blink: boolean, aside: boolean): EyeState {
 export function faceRows(o: FaceOptions, mood: Mood, blink: boolean, aside: boolean, view: FaceView, talk?: Talk): string[] {
   const grid = Array.from({ length: HEAD_STAMP.h }, () => Array<string>(HEAD_STAMP.w).fill('.'));
   const place = (rows: string[] | undefined, [x0, y0]: [number, number, number, number]) =>
-    rows?.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.' && grid[y0 + j]?.[x0 + i] !== undefined) grid[y0 + j][x0 + i] = ch; }));
+    rows?.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.' && ch !== 'S' && grid[y0 + j]?.[x0 + i] !== undefined) grid[y0 + j][x0 + i] = ch; }));
   const state = eyeState(mood, blink, aside);
   const { eyes, lashes, freckles, brows, glasses, mouths, talk: talking } = FACE_SHAPES;
   place(eyes[view][o.eyes][state], FACE_REGIONS.eyes[view]);
@@ -210,9 +211,16 @@ function faceSet(view: FaceView, skin: PaletteKey, options: FaceOptions, hair: P
     // The face without glasses: what a see-through lens lies over (an eye, a brow), blended with it rather than the skin.
     const bare = style ? cellsOf(pad(faceRows({ ...options, glasses: false }, as, blink, aside, view, talk)), legend, skin) : undefined;
     const [gx, gy] = FACE_REGIONS.glasses[view], dx = HEAD_FRAME.ax - HEAD_STAMP.ax + gx, dy = HEAD_FRAME.ay - HEAD_STAMP.ay + gy;
-    return cellsOf(rows, legend, skin).map((row, y) => row.map((cell, x) => {
+    const brows = FACE_SHAPES.brows[view][options.brows][browState(as)], [bx, by] = FACE_REGIONS.brows[view];
+    /** Whether a shadow falls at (x, y) of the head frame: the glasses', or the brows' where no solid glasses lie over it. */
+    const castAt = (x: number, y: number) => {
+      const g = style ? FACE_SHAPES.glasses[view][style][y - dy]?.[x - dx] : undefined;
+      return g === 'S' || (brows[y - dy + gy - by]?.[x - dx + gx - bx] === 'S' && !(g === 'G' && (lens?.[y - dy]?.[x - dx] ?? 1) === 1));
+    };
+    return cellsOf(rows, legend, skin).map((row, y) => row.map((drawn, x) => {
+      const cell = castAt(x, y) ? { ...(drawn ?? { key: skin, shade: false }), cast: true } : drawn;
       if (rows[y][x] !== 'G') return cell;
-      const name = painted?.[y - dy]?.[x - dx], own = name ? glassesCell(name, options.glassesColor ?? 'black') : cell!, a = lens?.[y - dy]?.[x - dx] ?? 1;
+      const name = painted?.[y - dy]?.[x - dx], own = name ? { ...glassesCell(name, options.glassesColor ?? 'black'), ...(cell!.cast && { cast: true }) } : cell!, a = lens?.[y - dy]?.[x - dx] ?? 1;
       const under = bare?.[y]?.[x];
       return a < 1 ? { ...own, mix: a, ...(under && !under.key.startsWith('skin') && { under }) } : own;
     }));
