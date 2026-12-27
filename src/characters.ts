@@ -1,40 +1,31 @@
-// The player's characters: kept on this device as a game starts, beside the project's own (characters.json), and picked again
-// in the gallery (engine/character/gallery.ts). `play` notes who is played, to have them picked the next time;
-// `change` gives one the new looks they got on the island, if they are kept.
-import { cleanRoster, cleanState, loadRoster, newId, type State } from '@pixel/engine/character/character.ts';
-import type { People } from '@pixel/engine/character/gallery.ts';
+// The player's characters: kept on this device as they are made in the wardrobe (engine/character/wardrobe.ts), beside the
+// project's own (characters.json). One of the project's that was changed is kept here under its id and takes its place.
+// `play` notes who is played, to have them picked the next time; `change` gives one the new looks they got on the island.
+import { cleanRoster, cleanState, loadRoster, type Saved, type State } from '@pixel/engine/character/character.ts';
 import { readLocal, writeLocal } from '@pixel/shared/files.ts';
-import { t } from './i18n.ts';
 
 const KEY = 'pixel-island-characters';
 const PICKED = 'pixel-island-character';
+const same = (a: State, b: State) => JSON.stringify(cleanState(a)) === JSON.stringify(cleanState(b));
 
-export function characters(): People & { play(id: string): void; change(from: State, to: State): void } {
-  const mine = cleanRoster(readLocal(KEY, null));
-  const all = () => [...mine, ...loadRoster()];
+export function characters() {
+  let mine = cleanRoster(readLocal(KEY, null));
+  const project = loadRoster();
+  const all = (): Saved[] => [...mine.filter((c) => !project.some((p) => p.id === c.id)), ...project.map((p) => mine.find((c) => c.id === p.id) ?? p)];
   const store = () => writeLocal(KEY, mine);
   return {
     all,
-    picked: () => { const last = readLocal<unknown>(PICKED, null); return all().find((c) => c.id === last)?.id ?? null; },
-    own: (id) => mine.some((c) => c.id === id),
-    keep(id, s) {
-      const was = all().find((c) => c.id === id), own = mine.find((c) => c.id === id);
-      if (own) own.state = s;
-      // One of the project's is copied here only once it is changed.
-      else if (was && JSON.stringify(was.state) === JSON.stringify(s)) return was.id;
-      // shortcut: everyone has the same name, which only a tooltip shows; ask for one again once there are player profiles.
-      else mine.push({ id: (id = newId()), name: was?.name ?? t('who.default'), state: s });
+    picked: (): string | null => { const last = readLocal<unknown>(PICKED, null); return all().find((c) => c.id === last)?.id ?? null; },
+    /** Whether they can be let go: the player's own, not the project's. */
+    own: (id: string) => !project.some((p) => p.id === id),
+    /** Keeps these, and nobody else; the project's only once they are changed. */
+    keep(list: Saved[]): void {
+      mine = list.filter((c) => !project.some((p) => p.id === c.id && same(p.state, c.state)));
       store();
-      return id!;
     },
-    remove(id) {
-      const at = mine.findIndex((c) => c.id === id), [gone] = mine.splice(at, 1);
-      store();
-      return () => { mine.splice(at, 0, gone); store(); };
-    },
-    play: (id) => void writeLocal(PICKED, id),
-    change(from, to) {
-      const looks = (s: State) => JSON.stringify(cleanState(s)), own = mine.find((c) => looks(c.state) === looks(from));
+    play: (id: string) => void writeLocal(PICKED, id),
+    change(from: State, to: State): void {
+      const own = mine.find((c) => same(c.state, from));
       if (!own) return;
       own.state = to;
       store();

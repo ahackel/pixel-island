@@ -1,0 +1,67 @@
+/* The wardrobe (wardrobe.ts). `--corner`: screen pixels kept free at the top right, for a page's own button. */
+.wardrobe { position: absolute; inset: 0; overflow: clip; background: #dff3f1; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* Laid out for an iPad and scaled whole (layout in wardrobe.ts). */
+.wardrobe__view { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: clip; isolation: isolate; image-rendering: pixelated; --slow: 0.55s cubic-bezier(0.5, 0, 0.15, 1); }
+.wardrobe canvas { display: block; image-rendering: pixelated; }
+.wardrobe__view :focus-visible { outline: 4px solid #344172; outline-offset: 2px; }
+.wardrobe__view--still, .wardrobe__view--still * { transition: none !important; }
+
+/* The beach, and everyone on it. Wider than the page, so there is beach all round: soft sky and sea with straight edges, a line of foam, wet sand. */
+.wardrobe__back, .wardrobe__row { position: absolute; left: -50%; top: 0; width: 200%; height: 100%; }
+.wardrobe__back { z-index: -2; background: linear-gradient(#7cc6ef, #a8dcf5 28%, #e3f4f6 calc(50% - 8px), #4a8fd2 0, #58a8cf calc(50% + 40px), #7ccdc0 calc(50% + 88px), #fff 0 calc(50% + 96px), #e4cb93 0 calc(50% + 112px), #f4e3b5 0); }
+.wardrobe__ground { position: absolute; left: 0; right: 0; top: calc(50% + 112px); bottom: 0; }
+.wardrobe__view > .wardrobe__row { align-items: center; cursor: grab; outline: none; }
+.wardrobe__person { position: relative; width: 256px; height: 448px; transition: transform var(--slow), opacity 0.35s; }
+.wardrobe__person > canvas { position: absolute; left: -16px; top: 0; pointer-events: none; }
+/* Close, the others step out of the picture. */
+[data-close="true"] > .wardrobe__row { overflow: hidden; pointer-events: none; }
+[data-close="true"] .wardrobe__person { pointer-events: none; }
+[data-close="true"] .wardrobe__person[data-side="left"] { transform: translateX(-420px); opacity: 0; }
+[data-close="true"] .wardrobe__person[data-side="right"] { transform: translateX(420px); opacity: 0; }
+[data-close="true"] .wardrobe__person[data-side="middle"] { pointer-events: auto; }
+[data-close="true"] :is(.wardrobe__back, .wardrobe__person[data-side="middle"]) { touch-action: none; cursor: ew-resize; }
+.wardrobe__hop { animation: wardrobe-hop 0.32s steps(6); }
+@keyframes wardrobe-hop { 40% { transform: translateY(-16px); } }
+/* Over whoever is in the middle. */
+.wardrobe__marker { position: absolute; left: calc(50% - 28px); top: calc(50% - 248px); pointer-events: none; transition: opacity 0.3s; animation: wardrobe-nod 1s steps(2, jump-none) infinite alternate; }
+@keyframes wardrobe-nod { to { transform: translateY(8px); } }
+[data-close="true"] > .wardrobe__marker { opacity: 0; }
+
+/* What there is to choose, out of sight until someone is seen close: a row of slots along the bottom, run through a frame that stands still. */
+.wardrobe__holder { position: absolute; left: 0; right: 0; bottom: 8px; height: 108px; transition: transform var(--slow), opacity 0.4s, visibility 0.4s; }
+.wardrobe__things { position: absolute; inset: 0; align-items: flex-start; padding-top: 8px; outline-offset: -4px !important; }
+.wardrobe__stop { position: relative; margin: 0 6px; cursor: grab; }
+.wardrobe__picture { position: absolute; left: 50%; top: calc(50% - 2px); transform: translate(-50%, -50%); }
+.wardrobe__star { position: absolute; right: 0; top: 0; width: 36px; height: 36px; display: grid; place-content: center; padding: 0; border: 0; background: none; cursor: pointer; }
+.wardrobe__frame { position: absolute; left: calc(50% - 44px); top: 8px; width: 88px; height: 88px; pointer-events: none; box-shadow: 0 -4px #ec8132, 0 4px #ec8132, -4px 0 #ec8132, 4px 0 #ec8132; }
+
+/* Categories at the top with their choices under them. */
+.wardrobe__tabs, .wardrobe__choices { position: absolute; z-index: 3; left: 0; right: 0; display: flex; justify-content: center; gap: 4px; pointer-events: none; transition: transform var(--slow), opacity 0.4s, visibility 0.4s; }
+.wardrobe__tabs { top: 8px; }
+.wardrobe__choices { top: 88px; }
+.wardrobe__tab { position: relative; overflow: hidden; padding: 0; border: 0; background: none; cursor: pointer; }
+[data-close="true"] :is(.wardrobe__tab, .wardrobe__choices > *) { pointer-events: auto; }
+.wardrobe__worn { position: absolute; left: 50%; top: 34px; transform: translate(-50%, -50%); max-width: none; }
+[data-close="false"] > :is(.wardrobe__tabs, .wardrobe__choices) { opacity: 0; visibility: hidden; transform: translateY(-160px); }
+[data-close="false"] > .wardrobe__holder { opacity: 0; visibility: hidden; transform: translateY(120%); }
+
+.wardrobe__left, .wardrobe__right { position: absolute; z-index: 4; top: 12px; }
+.wardrobe__left { left: max(12px, env(safe-area-inset-left)); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.wardrobe__left > div { display: flex; gap: 8px; min-height: 60px; }
+.wardrobe__right { right: max(12px, env(safe-area-inset-right)); margin-top: calc(var(--corner, 0px) / var(--scale, 1)); }
+.wardrobe__under { position: absolute; z-index: 4; left: 50%; bottom: 48px; display: flex; gap: 8px; transform: translateX(-50%); }
+
+/* What is carried hangs at the finger, on the page itself. */
+.wardrobe__ghost { position: fixed; left: 0; top: 0; z-index: 9; pointer-events: none; }
+.wardrobe__ghost--worn { opacity: 0; }
+.wardrobe--drag, .wardrobe--drag * { cursor: grabbing !important; }
+
+/* Only on its side. A window on a desktop may be any shape. */
+.wardrobe__turn { display: none; }
+@media (orientation: portrait) and (pointer: coarse) {
+  .wardrobe__view { visibility: hidden; }
+  .wardrobe__turn { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; color: #261c1c; }
+  .wardrobe__turn i { width: 96px; height: 68px; border: 8px solid currentColor; }
+}
+/* The rows and the close-up still move, to show where everything went. */
+@media (prefers-reduced-motion: reduce) { .wardrobe__hop, .wardrobe__marker { animation: none; } }

@@ -1,345 +1,178 @@
-// The wardrobe: the character editor (engine/character/editor.ts) with a tab for how the preview shows the character, and around it the tools' bar: the characters kept in
-// the project, undo, a random one, and a link to the faces in the image editor, where eyes, mouths and brows are painted.
-import { confirmDialog, filterToggles, library, pixelButton, sidePanel, type Library } from '../../ui/components.ts';
-import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, MOODS, NOSES } from '../../engine/character/base.ts';
+// The wardrobe tool: the game's own wardrobe (engine/character/wardrobe.ts) with everything there is and a part for how someone
+// is shown, and around it the tools' bar: the characters kept in the project, undo, and a link to the faces in the image editor.
+import { confirmDialog, library, pixelButton, sidePanel, type Library } from '../../ui/components.ts';
+import { MOODS } from '../../engine/character/base.ts';
 import { contentHistory, contentSaver } from '../../engine/core/content.ts';
-import { CATALOG, CLOTH_KEYS, entryById, type Entry } from '../../engine/character/catalog.ts';
-import {
-  characterFile, cleanState, defaultState, download, HAIR_COLORS, lookOf, newId, pickCharacter, pickedCharacter, pickFile, readCharacterFile, ROSTER_KEY, saveRoster, loadRoster,
-  WORN_SLOTS, type Saved, type State, type WornSlot,
-} from '../../engine/character/character.ts';
-import { characterEditor, wearNew, type Editor, type Tab } from '../../engine/character/editor.ts';
-import { allPieces, DRESSED, forSale, sell, SHOP_FILE } from '../../engine/character/outfit.ts';
-import { CROPS } from '../../engine/character/preview.ts';
-import { SKIN_KEYS } from '../../engine/core/palette.ts';
+import { CATALOG, entryById } from '../../engine/character/catalog.ts';
+import { characterFile, defaultState, download, lookOf, newId, pickCharacter, pickedCharacter, pickFile, readCharacterFile, ROSTER_KEY, saveRoster, loadRoster, type Saved, type State } from '../../engine/character/character.ts';
+import { rollOutfit, SHOP_FILE } from '../../engine/character/outfit.ts';
+import type { Group, Part, Thing } from '../../engine/character/parts.ts';
+import { CROPS, IDLE, type Playing } from '../../engine/character/pictures.ts';
+import { characterWardrobe, type Wardrobe } from '../../engine/character/wardrobe.ts';
 import { AUTHORED, STAND } from '../../engine/core/poses.ts';
 import { BODY_WINDOW } from '../../engine/core/puppet.ts';
-import { drawBody, OFFERED_BUILDS } from '../../engine/character/body-sprites.ts';
-import { cheer, h, NAMES, nameTag, pick, pickStart, shuffled, word } from '../../shared/shell.ts';
+import { drawBody } from '../../engine/character/body-sprites.ts';
+import { h, NAMES, nameTag, pick, word } from '../../shared/shell.ts';
 import { editorPage, type BarParts } from '../../shared/page.ts';
 import { leaveTo } from '../../shared/autosave.ts';
 import { LANGS } from '../../shared/lang.ts';
-import { fitWhole, paintSprite, pictureCache, type Rect } from '../../shared/pixels.ts';
+import { fitWhole, paintSprite, pictureCache } from '../../shared/pixels.ts';
 import { itemName, missingItemNames, t, type Key } from './i18n.ts';
 import { toolHref } from '../../shared/tools.ts';
 import './wardrobe.css';
 
 // ------------------------------------------------------------------ state
 
-/** The character being dressed: the one picked in My things (below), else a draft, which no file holds until it is kept there. */
-let state = defaultState();
-/** How the preview shows the character: what it does, the head turned (eighths, to its left), the eyes aside. */
-let clipKey = 'idle';
-let gaze = 0;
-let eyesAside = false;
-let version = 0;
-
-// ------------------------------------------------------------------ pictures
-
-const standing = (source: State) => drawBody(lookOf(source), STAND, 0);
-
-/** A picture of the current character with one thing changed, cropped to a region (for the three to start from). */
-function regionPicture(change: (draft: State) => void, crop: Rect, box: number): HTMLCanvasElement {
-  const draft = structuredClone(state);
-  change(draft);
-  const canvas = h('canvas', { class: 'thumb', width: String(crop.w), height: String(crop.h) });
-  paintSprite(canvas, standing(draft), crop);
-  return fitWhole(canvas, box, 4);
-}
-
-// ------------------------------------------------------------------ interface
-
-const stage = h('div', { class: 'wardrobe' });
-const name = nameTag();
-name.onRename((value) => renameThing(value));
-let message = '';
-let editor: Editor | null = null;
-// My things at the left, as in every editor.
-const shelfSide = sidePanel('left', 'pixel-wardrobe-left', 240);
-let shelf: Library | undefined;
-
-// My things: the characters saved in the project (characters.json), shared with the scene editor. While a saved one is
-// picked, changes go straight into it.
+/** The characters saved in the project (characters.json), shared with the scene editor. */
 let roster = loadRoster();
-let currentId = pickedCharacter();
-if (!roster.some((c) => c.id === currentId)) currentId = roster.length === 1 ? roster[0].id : null;
-const current = () => roster.find((c) => c.id === currentId);
-// Opening the wardrobe shows the character picked in My things.
-if (current()) state = cleanState(structuredClone(current()!.state));
+/** Who is in the middle: one of them, or a stranger, whom no file holds until they are changed or named. */
+let chosen: Saved | null = roster.find((c) => c.id === pickedCharacter()) ?? roster[0] ?? null;
+/** What the chosen one does. Not theirs, so it is neither kept nor undone. */
+const playing: Playing = { ...IDLE };
+let message = '';
+let wardrobe: Wardrobe | null = null;
+let shelf: Library | undefined;
+const current = () => roster.find((c) => c.id === chosen?.id);
 
-/** What the library lists: the characters, or every garment with its star, lit while the shop (engine/character/shop.ts) sells it. */
-let shelfShows: 'characters' | 'clothes' = 'characters';
-/** A garment's star, as a tile's mark or a button's icon, and what a tap on it does. */
-const starOf = (id: string) => {
-  const on = forSale(id);
-  return { icon: on ? 'star' : 'star-off', words: t(on ? 'shop.in' : 'shop.out'), run: () => { sell(id, !on); undo.commit(); render(); } };
-};
+const undo = contentHistory([ROSTER_KEY, SHOP_FILE], () => ({ id: chosen?.id ?? null }), (view) => {
+  roster = loadRoster();
+  show(view.id);
+});
 
-function setCurrent(id: string | null): void {
-  currentId = id;
-  pickCharacter(id);
+function choose(who: Saved | null): void {
+  chosen = who;
+  pickCharacter(current()?.id ?? null);
 }
-
-function storeRoster(note = ''): void {
+/** Shows the roster as it is now, with someone in the middle. */
+function show(id: string | null): void {
+  choose(roster.find((c) => c.id === id) ?? null);
+  wardrobe?.show(roster, id);
+  render();
+}
+/** Keeps the roster after a change made here. */
+function store(id: string | null, note = ''): void {
   saveRoster(roster);
   message = note;
-}
-
-/** What is being dressed while none of My things is picked. */
-let draft = structuredClone(state);
-const undo = contentHistory([ROSTER_KEY, SHOP_FILE], () => ({ id: currentId, shelfShows }), (view) => {
-  roster = loadRoster();
-  setCurrent(roster.some((c) => c.id === view.id) ? view.id : null);
-  shelfShows = view.shelfShows;
-  state = structuredClone(current()?.state ?? draft);
-  version++;
-  render();
-}, { get: () => draft, set: (value) => { draft = value; } });
-
-/** Keeps what is being made: as the character picked in My things, else as the draft. */
-function persist(): void {
-  version++;
-  const saved = current();
-  if (saved) {
-    saved.state = structuredClone(state);
-    storeRoster(message);
-  } else draft = structuredClone(state);
-}
-
-function changed(): void {
-  message = '';
-  persist();
+  show(id);
   undo.commit();
-  render();
+  page.syncUndo();
 }
-
-function addThing(name: string, from: State, note: string): void {
-  const saved: Saved = { id: newId(), name, state: structuredClone(from) };
+function add(name: string, state: State, note = ''): void {
+  const saved: Saved = { id: newId(), name: name.slice(0, 40), state: structuredClone(state) };
   roster.push(saved);
-  setCurrent(saved.id);
-  storeRoster(note);
-  undo.commit();
+  store(saved.id, note);
 }
 
-function nextName(): string {
-  const base = t('saved.default');
-  for (let n = roster.length + 1; ; n++) {
-    const name = t('saved.numbered', { name: base, n });
-    if (!roster.some((c) => c.name === name)) return name;
-  }
-}
+// ------------------------------------------------------------------ the characters
 
-/** New: pick one of three rolled characters, straight into My things. */
 function newThing(): void {
-  pickStart(() => shuffled(NAMES).slice(0, 3).map((name) => {
-    const look = roll();
-    return {
-      label: name,
-      picture: regionPicture((d) => Object.assign(d, look), BODY_WINDOW, 120),
-      choose: () => {
-        state = look;
-        addThing(name, look, '');
-        version++;
-        render();
-        cheer(stage);
-      },
-    };
-  }));
+  const state = defaultState();
+  rollOutfit(state);
+  add(pick(NAMES), state);
 }
-
-function copyThing(): void {
-  const saved = current();
-  addThing(saved ? t('saved.copyOf', { name: saved.name }) : nextName(), state, '');
-  render();
-}
-
-/** Renames the picked character, or keeps this one in My things under that name. */
+/** Renames the chosen one, or keeps a stranger under that name. */
 function renameThing(name: string): void {
-  const saved = current();
-  if (saved) {
-    if (saved.name === name) return;
-    saved.name = name.slice(0, 40);
-    storeRoster('');
-    undo.commit();
-  } else addThing(name.slice(0, 40), state, '');
-  render();
+  if (!chosen || current()?.name === name) return;
+  const named = { ...chosen, name: name.slice(0, 40) };
+  roster = current() ? roster.map((c) => (c.id === named.id ? named : c)) : [...roster, named];
+  store(named.id);
 }
-
 async function deleteThing(): Promise<void> {
   const saved = current();
   if (!saved || !(await confirmDialog(t('saved.confirmDelete', { name: saved.name })))) return;
+  const at = roster.indexOf(saved);
   roster = roster.filter((c) => c !== saved);
-  setCurrent(null);
-  draft = structuredClone(state);
-  storeRoster('');
-  undo.commit();
-  render();
+  store((roster[at] ?? roster[at - 1])?.id ?? null);
 }
-
 async function importThing(): Promise<void> {
   let saved: Saved;
   try {
     saved = readCharacterFile(await pickFile());
   } catch {
     message = t('saved.badFile');
-    render();
-    return;
+    return render();
   }
-  roster.push(saved);
-  setCurrent(saved.id);
-  state = structuredClone(saved.state);
-  version++;
-  storeRoster(t('saved.imported', { name: saved.name }));
-  undo.commit();
-  render();
+  add(saved.name, saved.state, t('saved.imported', { name: saved.name }));
 }
 
-/** My things as tiles; while the character shown is not kept yet, it leads as a tile of its own. */
 const thumbs = pictureCache('thumb');
 const thumbOf = (source: State) => thumbs.of(JSON.stringify(source), () => {
   const canvas = h('canvas', { class: 'thumb', width: String(BODY_WINDOW.w), height: String(BODY_WINDOW.h) });
-  paintSprite(canvas, standing(source), BODY_WINDOW);
+  paintSprite(canvas, drawBody(lookOf(source), STAND, 0), BODY_WINDOW);
   return fitWhole(canvas, 52, 4);
 });
-/** A garment in its own colours on a plain body, so its picture stays the same whoever is dressed. */
-const garmentThumb = (slot: (typeof DRESSED)[number], id: string) => thumbs.of(id, () => {
-  const s = defaultState(), crop = CROPS[slot];
-  for (const other of WORN_SLOTS) wearNew(s, other, other === slot ? id : null);
-  const canvas = h('canvas', { class: 'thumb', width: String(crop.w), height: String(crop.h) });
-  paintSprite(canvas, standing(s), crop);
-  return fitWhole(canvas, 56, 4);
-});
-const shelfItems = () => shelfShows === 'clothes' ? DRESSED.flatMap((slot) => allPieces(slot).map((id) => {
-  const star = starOf(id);
-  return { id, picture: () => garmentThumb(slot, id), words: itemName(id, entryById(id)!.label), find: slot, lit: state.worn[slot] === id, mark: star.icon, tapMark: star };
-})) : [
-  ...(current() ? [] : [{ id: '', picture: thumbOf(state), words: t('saved.none'), mark: 'pencil' }]),
-  ...roster.map((c) => ({ id: c.id, picture: thumbOf(c.state), words: c.name })),
-];
-function pickThing(id: string): void {
-  if (shelfShows === 'clothes') {
-    // On, or off again.
-    const slot = entryById(id)!.slot as WornSlot;
-    wearNew(state, slot, state.worn[slot] === id ? null : id);
-    return changed();
-  }
-  const saved = roster.find((c) => c.id === id);
-  setCurrent(saved?.id ?? null);
-  state = structuredClone(saved?.state ?? draft);
-  message = '';
-  undo.commit();
-  version++;
-  render();
-}
+
+// ------------------------------------------------------------------ interface
+
+const name = nameTag();
+name.onRename((value) => renameThing(value));
+// My things at the left, as in every editor.
+const shelfSide = sidePanel('left', 'pixel-wardrobe-left', 240);
 
 /** What the header shows. */
 function bar(): BarParts {
-  const saved = current();
+  const saved = current(), shown = chosen;
   return {
     name: name.el,
     about: [t('lede'), t('foot.items', { count: CATALOG.length }), t('foot.rules')],
     more: [
       { label: t('saved.new'), icon: 'plus', run: newThing },
-      { label: saved ? t('saved.copy') : t('saved.keep'), icon: 'copy', run: copyThing },
-      { label: t('reset'), icon: 'reset', run: () => { state = defaultState(); changed(); } },
-      { label: t('saved.export'), icon: 'download', run: () => download(`${saved?.name ?? t('saved.default')}.json`, characterFile({ id: '', name: saved?.name ?? t('saved.default'), state })) },
+      { label: saved ? t('saved.copy') : t('saved.keep'), icon: 'copy', run: () => { if (saved) add(t('saved.copyOf', { name: saved.name }), saved.state); else if (shown) renameThing(shown.name); }, disabled: !shown },
+      { label: t('saved.export'), icon: 'download', run: () => { if (shown) download(`${shown.name}.json`, characterFile(shown)); }, disabled: !shown },
       { label: t('saved.import'), icon: 'upload', run: () => void importThing() },
       { label: t('saved.delete'), icon: 'trash', run: deleteThing, danger: true, disabled: !saved },
     ],
     message,
-    shuffle: () => shuffle(),
     // The eyes, mouths and brows are painted in the image editor, on its faces sheet.
     extra: pixelButton(t('shapes'), { icon: 'face', flat: true }, () => void leaveTo(`${toolHref('images')}#faces`)),
   };
 }
 
-/** The preview's own tab: not the character, but how it is shown, so it is not kept or undone. */
-function previewTab(): Tab {
-  const shown = (key: string) => ({ title: t(key as Key) });
-  return { key: 'preview', icon: 'eye', title: t('preview'), rows: [
-    { key: 'mood', ...shown('mood'), values: MOODS, get: (s) => s.mood, set: (s, v) => (s.mood = v as never), nameOf: (v) => t(`mood.${v}` as Key) },
-    { key: 'action', ...shown('action'), values: Object.keys(AUTHORED), get: () => clipKey, set: (_, v) => (clipKey = v as string), nameOf: (v) => t(`clip.${v}` as Key) },
-    { key: 'gaze', ...shown('gaze'), values: [-1, 0, 1], get: () => gaze, set: (_, v) => (gaze = v as number), nameOf: (v) => t(`gaze.${v}` as Key) },
-    { key: 'aside', ...shown('gaze.aside'), values: [false, true], get: () => eyesAside, set: (_, v) => (eyesAside = !!v) },
-  ] };
-}
-
-/** A catalog piece's name, for pieces the game's texts do not name. Short: the box is as wide as the longest name. */
-const pieceName = (id: string) => {
-  const entry = entryById(id);
-  const full = entry ? itemName(id, entry.label).replaceAll('\u00AD', '') : undefined;
-  // shortcut: long names are cut at 14 letters; give every piece a short name to show them whole.
-  return full && full.length > 14 ? `${full.slice(0, 13)}…` : full;
-};
-
-/** A whole new random look. Mood and ground are kept. */
-function roll(): State {
-  const next = defaultState();
-  next.skin = pick(SKIN_KEYS);
-  next.build = pick(OFFERED_BUILDS);
-  next.frame = pick(['m', 'f'] as const);
-  next.mood = state.mood;
-  next.face = {
-    eyes: pick(EYE_SHAPES), eyeColor: pick(EYE_COLORS), brows: pick(BROWS), nose: pick(NOSES),
-    freckles: Math.random() < 0.25, glasses: Math.random() < 0.15, glassesColor: pick(GLASSES_COLORS), lashes: next.frame === 'f',
+/** Mood, and how the preview shows them. */
+function actingPart(): Part {
+  /** One field of `playing`. */
+  const shown = <K extends keyof Playing>(key: K, title: Key, values: readonly Playing[K][], nameOf: (v: Playing[K]) => string): Group =>
+    ({ name: t(title), things: values.map((v): Thing => ({ id: `${key}-${v}`, name: nameOf(v), act: { [key]: v }, set: () => { playing[key] = v; }, on: () => playing[key] === v })) });
+  return {
+    id: 'acting', icon: 'eye', name: t('preview'), crop: CROPS.whole, paints: () => [],
+    groups: () => [
+      { name: t('mood'), crop: CROPS.face, things: MOODS.map((v) => ({ id: `mood-${v}`, name: t(`mood.${v}` as Key), set: (s) => { s.mood = v; }, on: (s) => s.mood === v })) },
+      shown('clip', 'action', Object.keys(AUTHORED), (v) => t(`clip.${v}` as Key)),
+      { ...shown('look', 'gaze', [-1, 0, 1], (v) => t(`gaze.${v}` as Key)), crop: CROPS.hair },
+      { ...shown('aside', 'gaze.aside', [false, true], (v) => t(v ? 'gaze.aside' : 'none')), crop: CROPS.eyes, near: true },
+    ],
   };
-  const hairs = CATALOG.filter((e) => e.slot === 'hair').map((e) => e.id);
-  next.hair = Math.random() < 0.08 ? null : pick(hairs);
-  next.hairColor = pick(HAIR_COLORS.slice(0, 6));
-  const chance: Record<WornSlot, number> = { top: 0.92, bottom: 0.92, shoes: 0.6, hat: 0.45, beard: next.frame === 'm' ? 0.4 : 0, tool: 0.5 };
-  for (const slot of WORN_SLOTS) {
-    const options = CATALOG.filter((e) => e.slot === slot);
-    const entry: Entry | null = options.length && Math.random() < chance[slot] ? pick(options) : null;
-    next.worn[slot] = entry?.id ?? null;
-    if (entry && slot !== 'beard' && entry.colors.length && Math.random() < 0.35) next.colors[slot] = { [entry.colors[0]]: pick(CLOTH_KEYS) };
-  }
-  next.ground = state.ground;
-  return next;
-}
-
-function shuffle(): void {
-  state = roll();
-  changed();
 }
 
 function render(): void {
   page.renderBar();
   shelf?.redraw();
-  const saved = current();
-  name.set(saved?.name ?? '', t('saved.none'));
-  editor?.refresh();
+  name.set(current()?.name ?? '', t('saved.none'));
 }
 
 /** Builds the page. Called again when the language changes, since every label is rebuilt. */
 function layout() {
-  editor = characterEditor({
-    tabs: [previewTab()],
-    state: () => state,
-    changed,
-    random: shuffle,
-    preview: () => ({ clip: clipKey, look: gaze, aside: eyesAside }),
-    nameOf: (_, v) => (typeof v === 'string' ? pieceName(v) : undefined),
-    after: (row) => {
-      const slot = DRESSED.find((sl) => row.key === `char.${sl}`), id = slot && state.worn[slot];
-      if (!id || !allPieces(slot).includes(id)) return;
-      const star = starOf(id);
-      return pixelButton(star.words, { icon: star.icon }, star.run);
+  wardrobe = characterWardrobe({
+    people: roster, chosen: chosen?.id, name: () => pick(NAMES),
+    changed: (kept, who) => {
+      // Only picked, nothing is written.
+      if (JSON.stringify(kept) !== JSON.stringify(roster)) { roster = kept; saveRoster(roster); message = ''; }
+      choose(who);
+      undo.commit();
+      render();
     },
+    editor: { parts: [actingPart()], nameOf: (id) => itemName(id, entryById(id)?.label ?? id).replaceAll('\u00AD', ''), playing: () => playing },
   });
-  stage.replaceChildren(editor);
   shelf = library({
-    key: 'pixel-wardrobe', label: word('search'), empty: word('nothing'), items: shelfItems, pick: pickThing,
-    selected: () => currentId ?? '',
-    filters: () => [
-      filterToggles([{ id: 'characters', icon: 'person', words: t('things') }, { id: 'clothes', icon: 'clothes', words: t('clothes') }], () => shelfShows, (id) => { shelfShows = id === 'clothes' ? 'clothes' : 'characters'; render(); }, 'characters'),
-    ],
+    key: 'pixel-wardrobe', label: word('search'), empty: word('nothing'), selected: () => current()?.id ?? '',
+    items: () => roster.map((c) => ({ id: c.id, picture: thumbOf(c.state), words: c.name })),
+    pick: (id) => { message = ''; show(id); undo.commit(); },
   });
   shelfSide.body.replaceChildren(shelf);
-  return h('main', { class: 'shell__main wardrobe__main' }, shelfSide.panel, h('div', { class: 'wardrobe__room' }, stage));
+  return h('main', { class: 'shell__main wardrobe__main' }, shelfSide.panel, h('div', { class: 'wardrobe__room' }, wardrobe));
 }
 
 const page = editorPage({ tool: 'wardrobe', saver: contentSaver([ROSTER_KEY, SHOP_FILE]), undo, bar, layout, render });
-
 
 if (import.meta.env.DEV) {
   // A new item without a translated name still works; this only points it out while developing.

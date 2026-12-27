@@ -238,3 +238,9 @@ canvas { image-rendering: pixelated; }
 .utile__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; width: 72px; margin-top: 2px; font: 500 12px/1.15 'Pixelify Sans', ui-monospace, monospace; color: #2b1d12; text-align: center; overflow-wrap: anywhere; }
 .utile:has(.utile__name) { width: 72px; filter: none; }
 .utile:has(.utile__name) .utile__in { margin: 0 auto; }
+
+/* A row whose middle is chosen (reel). */
+.ureel { display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-x; }
+.ureel::-webkit-scrollbar { display: none; }
+.ureel::before, .ureel::after { content: ''; flex: none; width: 50%; }
+.ureel > * { flex: none; scroll-snap-align: center; }

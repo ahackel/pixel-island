@@ -1,11 +1,11 @@
-// The shop's rules for good-looking clothes (shop.ts), so nothing has to be put together by hand: nine colours that go
-// together, at most one bright piece in an outfit, and a trim that follows from the colour.
+// Clothes put on, taken off and coloured, which of them players get, and the rules by which strangers (wardrobe.ts) are always
+// well dressed: nine colours that go together, at most one bright piece in an outfit, and a trim that follows from the colour.
 import { BROWS, EYE_COLORS, EYE_SHAPES, GLASSES_COLORS, GLASSES_STYLES, NOSES } from './base.ts';
 import { OFFERED_BUILDS } from './body-sprites.ts';
 import { CATALOG, entryById } from './catalog.ts';
-import { ACCENT_KEY, SLEEVE_SHORT } from './garments.ts';
+import { ACCENT_KEY } from './garments.ts';
 import type { Cut } from './old-clothes.ts';
-import { HAIR_COLORS, setCut, type State } from './character.ts';
+import { HAIR_COLORS, setCut, type State, type WornSlot } from './character.ts';
 import { readContent, writeContent } from '../core/content.ts';
 import { HAIR_KEYS, SKIN_KEYS, type PaletteKey } from '../core/palette.ts';
 
@@ -16,26 +16,26 @@ export type Dressed = (typeof DRESSED)[number];
 export const QUIET: PaletteKey[] = ['white', 'cream', 'navy', 'cool', 'hairBlack'];
 export const BRIGHT: PaletteKey[] = ['red', 'green', 'teal', 'yellow'];
 export const SHOP_COLORS: PaletteKey[] = [...QUIET, ...BRIGHT];
-/** The colours a rack hangs in, one piece after the other: quiet and bright in turn. */
+/** The colours clothes hang in, one piece after the other: quiet and bright in turn. */
 const MIXED = QUIET.flatMap((q, n) => (BRIGHT[n] ? [q, BRIGHT[n]] : [q]));
 
 /** Every piece for a slot but the jobs' clothes, which are never for sale. */
 export const allPieces = (slot: string): string[] => CATALOG.filter((e) => e.slot === slot && !e.id.startsWith('job-')).map((e) => e.id);
-/** The project's file of what the shop does not sell (`{ "out": [ids] }`), starred away in the wardrobe tool: a new garment is for sale by itself. No file: everything is. */
+/** The project's file of what players do not get (`{ "out": [ids] }`), starred away in the wardrobe tool: a new garment is for players by itself. No file: everything is. */
 export const SHOP_FILE = 'shop.json';
 const unsold = (): string[] => {
   const out = readContent<{ out?: unknown } | null>(SHOP_FILE, null)?.out;
   return Array.isArray(out) ? out.filter((id) => typeof id === 'string') : [];
 };
-/** Whether the shop sells a garment. */
+/** Whether players get a garment. */
 export const forSale = (id: string): boolean => !unsold().includes(id);
-/** Puts a garment in the shop or takes it out (in memory; its page saves it). */
+/** Gives players a garment or takes it away (in memory; its page saves it). */
 export function sell(id: string, on: boolean): void {
   const out = unsold().filter((x) => x !== id && entryById(x));
   if (!on) out.push(id);
   writeContent(SHOP_FILE, out.length ? { out: out.sort() } : null);
 }
-/** The pieces the shop has for a slot. */
+/** The pieces players get for a slot. */
 export const piecesFor = (slot: string): string[] => { const out = unsold(); return allPieces(slot).filter((id) => !out.includes(id)); };
 /** Every hair there is, null for bald. */
 export const HAIRS: (string | null)[] = [...piecesFor('hair'), null];
@@ -55,86 +55,42 @@ export function dye(s: State, slot: Dressed, color: PaletteKey): void {
 }
 /** Puts a piece on in a colour, in its own cut; null takes off what is worn there. */
 export function putOn(s: State, slot: Dressed, id: string | null, color?: PaletteKey): void {
+  takeOff(s, slot);
   s.worn[slot] = id;
-  delete s.colors[slot];
-  if (slot === 'top' || slot === 'bottom') setCut(s, slot, undefined);
   if (id && color) dye(s, slot, color);
 }
-/** Whether anything worn but in `slot` is bright. */
-const brightBeside = (s: State, slot: Dressed) => DRESSED.some((d) => d !== slot && BRIGHT.includes(colorOf(s, d)!));
-/** The colour a piece hangs in on its rack: one that suits what else is worn, the same while that stays the same; a costume's is its own. */
-export function hangingColor(s: State, slot: Dressed, id: string): PaletteKey {
+/** The colour a piece hangs in until someone wears it; a costume's is its own. */
+export function hangingColor(slot: Dressed, id: string): PaletteKey {
   const entry = entryById(id);
-  if (entry?.costume) return entry.colors[0];
-  const n = allPieces(slot).indexOf(id), colors = brightBeside(s, slot) ? QUIET : MIXED;
-  return colors[Math.max(0, n) % colors.length];
+  return entry?.costume ? entry.colors[0] : MIXED[Math.max(0, allPieces(slot).indexOf(id)) % MIXED.length];
 }
 
-const LENGTHS = { top: [0, SLEEVE_SHORT, 1], bottom: [0.3, 0.5, 0.7, 1] };
-/** How long the sleeves or legs worn are, 0 to 1; undefined where there is nothing to shorten. */
-export const lengthOf = (s: State, slot: 'top' | 'bottom'): number | undefined => s.cut?.[slot]?.length ?? entryById(s.worn[slot])?.item.parts?.length;
-/** The next length: longer by a step, then the shortest again. */
-export function nextLength(s: State, slot: 'top' | 'bottom'): void {
-  const now = lengthOf(s, slot);
-  if (now !== undefined) setLength(s, slot, LENGTHS[slot].find((l) => l > now + 0.01) ?? LENGTHS[slot][0]);
+export type Slot = WornSlot | 'hair';
+/** Something worn, by itself and just as it is worn: its colours and cut. */
+export interface Piece { slot: Slot; id: string; colors?: State['colors'][WornSlot]; cut?: Cut }
+export function pieceOn(s: State, slot: Slot): Piece | null {
+  if (slot === 'hair') return s.hair ? { slot, id: s.hair } : null;
+  const id = s.worn[slot], colors = s.colors[slot], cut = slot === 'top' || slot === 'bottom' ? s.cut?.[slot] : undefined;
+  return id ? structuredClone({ slot, id, ...(colors && { colors }), ...(cut && { cut }) }) : null;
 }
-/** The length there is nearest to `wish`. */
-export function setLength(s: State, slot: 'top' | 'bottom', wish: number): void {
-  if (lengthOf(s, slot) === undefined) return;
-  const length = LENGTHS[slot].reduce((a, b) => (Math.abs(b - wish) < Math.abs(a - wish) ? b : a));
-  const { length: _, ...rest } = s.cut?.[slot] ?? {};
-  setCut(s, slot, length === entryById(s.worn[slot])?.item.parts?.length ? rest : { ...rest, length });
+export function takeOff(s: State, slot: Slot): void {
+  if (slot === 'hair') { s.hair = null; return; }
+  s.worn[slot] = null;
+  delete s.colors[slot];
+  if (slot === 'top' || slot === 'bottom') setCut(s, slot, undefined);
 }
-
-/** A garment by itself, as it is worn: its colours and cut. */
-export interface Piece { slot: Dressed; id: string; colors?: State['colors'][Dressed]; cut?: Cut }
-export function pieceOn(s: State, slot: Dressed): Piece | null {
-  const id = s.worn[slot], cut = slot === 'top' || slot === 'bottom' ? s.cut?.[slot] : undefined;
-  return id ? structuredClone({ slot, id, ...(s.colors[slot] && { colors: s.colors[slot] }), ...(cut && { cut }) }) : null;
-}
-/** Puts a garment on just as it is. */
+/** Puts a piece on just as it is. */
 export function wearPiece(s: State, p: Piece): void {
-  putOn(s, p.slot, p.id);
+  takeOff(s, p.slot);
+  if (p.slot === 'hair') { s.hair = p.id; return; }
+  s.worn[p.slot] = p.id;
   if (p.colors) s.colors[p.slot] = { ...p.colors };
   if (p.slot === 'top' || p.slot === 'bottom') setCut(s, p.slot, p.cut);
 }
 
-/** What hangs on one of the shop's hooks. `kept`: hung there by hand, so nothing that merely comes off takes its place. `turn`: the higher, the later it was hung. */
-export interface Hung { piece: Piece; kept: boolean; turn: number }
-export type Hooks = (Hung | null)[];
-const samePiece = (a: Piece, b: Piece) => JSON.stringify(a) === JSON.stringify(b);
-/** Hangs a garment on hook `at` by hand; or, without one, one that came off: on a free hook, else in place of the one that came off first. */
-export function hang(hooks: Hooks, piece: Piece, at?: number): void {
-  const turn = 1 + Math.max(0, ...hooks.map((h) => h?.turn ?? 0));
-  if (at !== undefined) { hooks[at] = { piece, kept: true, turn }; return; }
-  if (hooks.some((h) => h && samePiece(h.piece, piece))) return;
-  let to = hooks.indexOf(null);
-  if (to < 0) hooks.forEach((h, n) => { if (!h!.kept && (to < 0 || h!.turn < hooks[to]!.turn)) to = n; });
-  if (to >= 0) hooks[to] = { piece, kept: false, turn };
-}
-/** Changes what is worn in a slot (null: nothing); what comes off goes on a hook, and what is put on hangs there no more, unless hung by hand. */
-export function change(s: State, hooks: Hooks, slot: Dressed, piece: Piece | null): void {
-  const off = pieceOn(s, slot);
-  if (off && piece && samePiece(off, piece)) return;
-  if (piece) {
-    const from = hooks.findIndex((h) => h && !h.kept && samePiece(h.piece, piece));
-    if (from >= 0) hooks[from] = null;
-    wearPiece(s, piece);
-  } else putOn(s, slot, null);
-  if (off) hang(hooks, off);
-}
-/** Puts on what hangs on a hook, and what was worn on the hook instead. */
-export function swapHook(s: State, hooks: Hooks, at: number): void {
-  const hung = hooks[at];
-  if (!hung) return;
-  const off = pieceOn(s, hung.piece.slot);
-  wearPiece(s, hung.piece);
-  hooks[at] = off && { ...hung, piece: off };
-}
-
 /**
  * Makes `s` someone new: any body and face, dressed by the rules above, with nothing in hand. Rolled, a woman has no beard
- * and a man wears no skirt while the shop has trousers; chosen by hand, anyone may have either.
+ * and a man wears no skirt while there are trousers; chosen by hand, anyone may have either.
  */
 export function rollOutfit(s: State, random: () => number = Math.random): void {
   const pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)];

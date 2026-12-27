@@ -84,32 +84,6 @@ export function defaultState(): State {
   };
 }
 
-/** What of `v` differs from `d`, field by field one level down (the face, what is worn), so a code keeps only what was chosen. */
-function differing(v: Record<string, unknown>, d: Record<string, unknown>): Record<string, unknown> {
-  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-  const nested = (a: unknown, b: unknown) => a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a);
-  return Object.fromEntries(Object.entries(v).filter(([k, x]) => !same(x, d[k]))
-    .map(([k, x]) => [k, nested(x, d[k]) && k !== 'colors' ? differing(x as Record<string, unknown>, d[k] as Record<string, unknown>) : x]));
-}
-const piped = async (bytes: Uint8Array<ArrayBuffer>, stream: CompressionStream | DecompressionStream) =>
-  new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
-/** A character as a code to copy and paste (`stateFromCode`): what differs from the default, as JSON deflated, in base64url. */
-export async function characterCode(s: State): Promise<string> {
-  const json = JSON.stringify(differing(s as unknown as Record<string, unknown>, defaultState() as unknown as Record<string, unknown>));
-  const bytes = await piped(new TextEncoder().encode(json), new CompressionStream('deflate-raw'));
-  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-/** The character a code (`characterCode`) stands for, checked as a saved one is; null if it is no code at all. */
-export async function stateFromCode(code: string): Promise<State | null> {
-  try {
-    const bytes = Uint8Array.from(atob(code.trim().replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-    const saved: unknown = JSON.parse(new TextDecoder().decode(await piped(bytes, new DecompressionStream('deflate-raw'))));
-    return saved && typeof saved === 'object' && !Array.isArray(saved) ? cleanState(saved) : null;
-  } catch {
-    return null;
-  }
-}
-
 /** A colour swap read back: palette colours only. */
 const cleanSwap = (swap: unknown): Partial<Record<PaletteKey, PaletteKey>> =>
   Object.fromEntries(Object.entries(swap ?? {}).filter(([from, to]) => from in PALETTE && typeof to === 'string' && to in PALETTE));

@@ -1237,6 +1237,125 @@ export function turnView(view: HTMLElement, turn: (step: 1 | -1) => void, words:
   return [arrow('left', 1), arrow('right', -1)];
 }
 
+/**
+ * A row where whatever is in the middle is chosen: people in a line, clothes on a rack. The browser scrolls it, so it feels as
+ * everything else does on a tablet; a mouse pulls it, the wheel and the arrow keys turn it. A child that is lifted out of it
+ * calls `preventDefault` on the moves of its pointer, and the row lets go.
+ */
+export interface Reel { go(n: number, how?: 'glide' | 'flung' | 'at once'): void; at(): number }
+export interface ReelOptions {
+  /** The one in the middle at the start. */
+  start: number;
+  /** Another was chosen: it came to the middle under a hand, or the row is on its way to it. */
+  picked(n: number): void;
+  /** It came to rest after something was picked. */
+  settled?(): void;
+  /** One was tapped; `middle`: it was the chosen one already. */
+  tapped?(n: number, middle: boolean): void;
+  /** Every step of scrolling. */
+  moved?(): void;
+  /** What glides along with the row, such as the ground under it. */
+  along?: HTMLElement;
+}
+export function reel(box: HTMLElement, options: ReelOptions): Reel {
+  box.classList.add('ureel');
+  box.tabIndex = 0;
+  let now = options.start, dragged = false, picked = false, rest = 0, glide: Animation[] = [];
+  const kids = () => [...box.children] as HTMLElement[];
+  const middle = (e: HTMLElement) => e.offsetLeft + e.offsetWidth / 2 - box.clientWidth / 2;
+  const nearest = (left: number) => kids().reduce((best, e, n, all) => (Math.abs(middle(e) - left) < Math.abs(middle(all[best]) - left) ? n : best), 0);
+  const settle = () => { if (picked) { picked = false; options.settled?.(); } };
+  /** How far the picture still is from where the row already stands. */
+  const behind = () => (glide.length ? parseFloat(getComputedStyle(box.children[0]).translate) || 0 : 0);
+  const halt = () => { glide.forEach((a) => a.cancel()); glide = []; };
+  /**
+   * The row stands at its new place at once and its picture slides there after it. The browser runs that by itself, so it stays
+   * smooth while the page is busy drawing; setting `scrollLeft` frame by frame jumped then.
+   */
+  const go = (n: number, how: 'glide' | 'flung' | 'at once' = 'glide') => {
+    if (!kids()[n]) return;
+    const from = box.scrollLeft - behind(), moving = glide.length > 0;
+    halt();
+    if (n !== now) { now = n; if (how !== 'at once') { picked = true; options.picked(n); } }
+    box.style.scrollSnapType = '';
+    box.scrollLeft = Math.round(middle(kids()[n]));
+    options.moved?.();
+    const way = box.scrollLeft - from;
+    if (how === 'at once' || Math.abs(way) < 1) return;
+    // Snapping goes by where the sliding pictures are, so it waits for them.
+    box.style.scrollSnapType = 'none';
+    // It sets off gently, unless it was moving already.
+    const easing = how === 'flung' || moving ? 'cubic-bezier(0.33, 1, 0.68, 1)' : 'cubic-bezier(0.45, 0, 0.3, 1)';
+    glide = [...kids(), ...(options.along ? [options.along] : [])].map((e) => e.animate({ translate: [`${way}px`, '0px'] }, { duration: Math.min(1200, 600 + Math.abs(way) * 0.6), easing }));
+    glide[0].onfinish = () => { glide = []; box.style.scrollSnapType = ''; settle(); };
+  };
+  box.addEventListener('scroll', () => {
+    // A row taken off the page falls back to its start, which picks nothing.
+    if (!box.isConnected) return;
+    const n = nearest(box.scrollLeft);
+    if (n !== now) { now = n; picked = true; options.picked(n); }
+    options.moved?.();
+    clearTimeout(rest);
+    rest = window.setTimeout(() => {
+      if (dragged || glide.length || !box.isConnected) return;
+      box.style.scrollSnapType = '';
+      settle();
+    }, 160);
+  }, { passive: true });
+  box.addEventListener('click', (e) => {
+    const n = kids().findIndex((k) => k.contains(e.target as Node));
+    if (n < 0 || dragged) return;
+    options.tapped?.(n, n === now);
+    if (n !== now) go(n);
+  });
+  const step = (by: number) => go(Math.max(0, Math.min(kids().length - 1, now + by)));
+  box.addEventListener('keydown', (e) => {
+    const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!by) return;
+    e.preventDefault();
+    e.stopPropagation();
+    step(by);
+  });
+  box.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || e.ctrlKey) return;
+    e.preventDefault();
+    if (Math.abs(e.deltaY) > 3 && !picked) step(Math.sign(e.deltaY));
+  }, { passive: false });
+  // A mouse pulls it as a finger does, and lets it run on a little.
+  box.addEventListener('pointerdown', (e) => {
+    dragged = false;
+    if (e.pointerType !== 'mouse' || e.button) return;
+    // How much the page is scaled, so the row keeps up with the hand.
+    let from = box.scrollLeft;
+    const by = box.getBoundingClientRect().width / box.offsetWidth, stop = new AbortController(), { signal } = stop;
+    let last = e.clientX, speed = 0, when = 0;
+    addEventListener('pointermove', (ev) => {
+      if (!dragged && Math.abs(ev.clientX - e.clientX) < 7) return;
+      if (ev.defaultPrevented) return stop.abort();
+      if (!dragged) {
+        // A hand takes it from where it is seen.
+        dragged = true;
+        box.style.scrollSnapType = 'none';
+        from -= behind();
+        halt();
+      }
+      speed = speed * 0.6 + (last - ev.clientX) * 0.4;
+      last = ev.clientX;
+      when = ev.timeStamp;
+      box.scrollLeft = from - (ev.clientX - e.clientX) / by;
+    }, { signal });
+    for (const over of ['pointerup', 'pointercancel']) addEventListener(over, (ev) => {
+      stop.abort();
+      if (!dragged) return;
+      // Held still before it was let go, it stays where it is.
+      const n = nearest(box.scrollLeft + (ev.timeStamp - when < 60 ? speed * 9 : 0) / by);
+      // The click that ends a pull is none.
+      setTimeout(() => { dragged = false; go(n, 'flung'); });
+    }, { signal });
+  });
+  return { go, at: () => now };
+}
+
 /** The options of a preview as a column of buttons floating at its top right, as in the scene editor (toggles, a choice as `list`). */
 export function viewTools(...tools: (Node | null | false)[]): HTMLElement {
   const column = el('div', 'uview');

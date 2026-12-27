@@ -8,8 +8,7 @@
 // smuggler, frees a dog and finds the map to the next one; each island is a page of its own (voyage.ts), on a sea chart.
 import './style.css';
 import { defaultState, lookOf, type State } from '@pixel/engine/character/character.ts';
-import { characterShop } from '@pixel/engine/character/shop.ts';
-import { characterGallery } from '@pixel/engine/character/gallery.ts';
+import { characterWardrobe } from '@pixel/engine/character/wardrobe.ts';
 import { characters } from './characters.ts';
 import type { Mood } from '@pixel/engine/character/base.ts';
 import { PALETTE } from '@pixel/engine/core/palette.ts';
@@ -167,7 +166,7 @@ let crabsOut = 0;
 /** When the survivor set sail, which ends the game. */
 let ended: number | null = null;
 
-/** The survivor as the gallery first shows them: the default, with no spear, which they must make. */
+/** The survivor as the wardrobe first shows them: the default, with no spear, which they must make. */
 const firstWho = (): State => {
   const who = defaultState();
   who.worn.tool = null;
@@ -285,7 +284,7 @@ function dress(): void {
   drawPortrait();
 }
 const looks = new Map<Item | null, Map<Mood, Look>>();
-/** The survivor's face, their mood on it, as the button at the top left that opens the shop. */
+/** The survivor's face, their mood on it, as the button at the top left that opens the wardrobe. */
 const portrait = Object.assign(document.createElement('button'), { className: 'pbtn' });
 function drawPortrait(): void {
   // As tall as the bars beside it.
@@ -359,7 +358,7 @@ questButton.addEventListener('click', (e) => {
 portrait.title = portrait.ariaLabel = t('dress');
 portrait.addEventListener('click', (e) => {
   e.stopPropagation();
-  if (!paused && !sleeping && !ended && !telling() && !travel.warping()) openShop();
+  if (!paused && !sleeping && !ended && !telling() && !travel.warping()) openWardrobe();
 });
 hudBox.append(portrait, status.canvas, questButton);
 
@@ -562,19 +561,19 @@ function play(): void {
   started = true;
 }
 /**
- * The gallery the survivor is picked in, and dressed in its shop, over the menu. Once confirmed the whole screen fades to black over it, and only then is it
+ * The wardrobe the survivor is picked and dressed in, over the menu. Once confirmed the whole screen fades to black over it, and only then is it
  * closed and the survivor washed up on the beach (see `fadeAt`).
  */
 let editor: HTMLElement | null = null;
-/** Opens the shop on the island, the game standing still meanwhile, and puts on the survivor what they come out in. */
-function openShop(): void {
+/** Opens the wardrobe on the island for the survivor alone, the game standing still meanwhile, and puts on the survivor what they come out in. */
+function openWardrobe(): void {
   if (editor) return;
   forget();
   paused = true;
   const { who, hat } = game;
   // A hat still lying on the beach is not on their head.
   const start = hat ? { ...who, worn: { ...who.worn, hat: null } } : who;
-  editor = characterShop(start, { done: (next) => {
+  editor = characterWardrobe({ people: [{ id: '', name: '', state: start }], name: () => '', alone: true, done: ({ state: next }) => {
     editor!.remove();
     editor = null;
     // Another hat takes the place of the one on the beach; with none, that one stays theirs to find.
@@ -593,14 +592,16 @@ function openShop(): void {
   } });
   buttons.before(editor);
 }
-/** Whether the gallery is open: then, as before the first game, only the sea behind it. */
+/** Whether the wardrobe is open to pick someone: then, as before the first game, only the sea behind it. */
 let editing = false;
 function makeCharacter(): void {
   if (editor) return;
   editing = true;
   const people = characters();
-  editor = characterGallery({ people, first: game.who, done: (who, id) => {
+  editor = characterWardrobe({ people: people.all(), chosen: people.picked(), first: game.who, name: () => t('who.default'), removable: people.own, changed: people.keep, done: ({ id, state: who }) => {
     people.play(id);
+    // The spear is still to be made.
+    who.worn.tool = null;
     // Nothing more to press while it fades.
     editor!.inert = true;
     clearVeil();
@@ -1330,7 +1331,7 @@ function step(ms: number): void {
   last = ms;
   view.update(dt);
   keepInView();
-  // Before the first survivor, while making one and in the shop, only the menu or editor, and the menu button.
+  // Before the first survivor, while making one and in the wardrobe, only the menu or editor, and the menu button.
   for (const b of [hudBox, actions, bag]) setHidden(b, !present || !!editor);
   // Sleep fades out and back in; setting sail fades out for good.
   const fade = ended ? Math.min(1, (ms - ended) / END_FADE) : fadeAt(ms);

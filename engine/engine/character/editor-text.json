@@ -11,10 +11,6 @@
   "en": "Hair",
   "de": "Haare"
  },
- "char.clothes": {
-  "en": "Clothes",
-  "de": "Kleidung"
- },
  "char.skin": {
   "en": "Skin",
   "de": "Haut"
@@ -22,10 +18,6 @@
  "char.figure": {
   "en": "Gender",
   "de": "Geschlecht"
- },
- "char.build": {
-  "en": "Build",
-  "de": "Statur"
  },
  "char.eyes": {
   "en": "Eyes",
@@ -75,53 +67,9 @@
   "en": "None",
   "de": "Keine"
  },
- "char.yes": {
-  "en": "Yes",
-  "de": "Ja"
- },
- "char.no": {
-  "en": "No",
-  "de": "Nein"
- },
- "char.prev": {
-  "en": "Previous",
-  "de": "Vorige"
- },
- "char.next": {
-  "en": "Next",
-  "de": "Nächste"
- },
- "char.random": {
-  "en": "Random",
-  "de": "Zufall"
- },
  "char.start": {
   "en": "Start",
   "de": "Los"
- },
- "char.code": {
-  "en": "Character code",
-  "de": "Figurencode"
- },
- "char.codeCopied": {
-  "en": "Code copied. Paste another to load it.",
-  "de": "Code kopiert. Einen anderen einfügen, um ihn zu laden."
- },
- "char.codeBad": {
-  "en": "That is not a character code",
-  "de": "Das ist kein Figurencode"
- },
- "char.own": {
-  "en": "Original",
-  "de": "Original"
- },
- "char.turnLeft": {
-  "en": "Turn left",
-  "de": "Nach links drehen"
- },
- "char.turnRight": {
-  "en": "Turn right",
-  "de": "Nach rechts drehen"
  },
  "char.figure.m": {
   "en": "Male",
@@ -130,18 +78,6 @@
  "char.figure.f": {
   "en": "Female",
   "de": "Weiblich"
- },
- "char.build.thin": {
-  "en": "Very slim",
-  "de": "Sehr schlank"
- },
- "char.build.slim": {
-  "en": "Slim",
-  "de": "Schlank"
- },
- "char.build.sturdy": {
-  "en": "Sturdy",
-  "de": "Kräftig"
  },
  "char.eyes.round": {
   "en": "Round",
@@ -471,25 +407,9 @@
   "en": "Lashes",
   "de": "Wimpern"
  },
- "char.glassesColor": {
-  "en": "Frame",
-  "de": "Gestell"
- },
- "char.beardColor": {
-  "en": "Beard colour",
-  "de": "Bartfarbe"
- },
  "char.shoes": {
   "en": "Shoes",
   "de": "Schuhe"
- },
- "char.color2": {
-  "en": "2nd colour",
-  "de": "2. Farbe"
- },
- "char.colors": {
-  "en": "Colours",
-  "de": "Farben"
  },
  "char.tool": {
   "en": "In hand",
@@ -498,18 +418,6 @@
  "char.underwear": {
   "en": "Underwear",
   "de": "Unterwäsche"
- },
- "char.glassesStyle": {
-  "en": "Shape",
-  "de": "Form"
- },
- "char.hook": {
-  "en": "Free hook",
-  "de": "Freier Haken"
- },
- "char.new": {
-  "en": "New castaway",
-  "de": "Neue Figur"
  },
  "char.change": {
   "en": "Change",
@@ -520,12 +428,12 @@
   "de": "Entfernen"
  },
  "char.undo": {
-  "en": "Bring back",
-  "de": "Zurückholen"
+  "en": "Undo",
+  "de": "Rückgängig"
  },
  "char.back": {
-  "en": "Back",
-  "de": "Zurück"
+  "en": "Everyone",
+  "de": "Alle"
  },
  "char.color.white": {
   "en": "White",
@@ -562,5 +470,193 @@
  "char.color.yellow": {
   "en": "Yellow",
   "de": "Gelb"
+ },
+ "char.trim": {
+  "en": "Trim",
+  "de": "Besatz"
+ },
+ "char.people": {
+  "en": "Castaways",
+  "de": "Gestrandete"
+ },
+ "char.copy": {
+  "en": "Copy",
+  "de": "Kopieren"
+ },
+ "char.paste": {
+  "en": "Paste",
+  "de": "Einfügen"
+ },
+ "char.copied": {
+  "en": "Copied. Paste it on anyone here, or into a message.",
+  "de": "Kopiert. Füge es hier bei jemandem ein oder in eine Nachricht."
+ },
+ "char.notOne": {
+  "en": "That is not a character.",
+  "de": "Das ist keine Figur."
+ },
+ "char.turnDevice": {
+  "en": "Turn your device on its side",
+  "de": "Dreh dein Gerät auf die Seite"
+ },
+ "char.starred": {
+  "en": "Players can wear it: tap to hide it",
+  "de": "Spieler können es tragen: tippen zum Ausblenden"
+ },
+ "char.unstarred": {
+  "en": "Hidden from players: tap to show it",
+  "de": "Für Spieler ausgeblendet: tippen zum Einblenden"
+ },
+ "char.color.neutral": {
+  "en": "Stone",
+  "de": "Steingrau"
+ },
+ "char.color.warm": {
+  "en": "Taupe",
+  "de": "Graubraun"
+ },
+ "char.color.skin": {
+  "en": "Peach",
+  "de": "Pfirsich"
+ },
+ "char.color.tan": {
+  "en": "Tan",
+  "de": "Hellbraun"
+ },
+ "char.color.wood": {
+  "en": "Wood",
+  "de": "Holz"
+ },
+ "char.color.brown": {
+  "en": "Brown",
+  "de": "Braun"
+ },
+ "char.color.orange": {
+  "en": "Orange",
+  "de": "Orange"
+ },
+ "char.color.grass": {
+  "en": "Lime",
+  "de": "Hellgrün"
+ },
+ "char.color.leaf": {
+  "en": "Leaf green",
+  "de": "Blattgrün"
+ },
+ "char.color.blue": {
+  "en": "Blue",
+  "de": "Blau"
+ },
+ "char.color.pink": {
+  "en": "Pink",
+  "de": "Rosa"
+ },
+ "char.color.purple": {
+  "en": "Purple",
+  "de": "Lila"
+ },
+ "char.color.bone": {
+  "en": "Bone",
+  "de": "Knochen"
+ },
+ "char.color.straw": {
+  "en": "Straw",
+  "de": "Stroh"
+ },
+ "char.color.grey": {
+  "en": "Light grey",
+  "de": "Hellgrau"
+ },
+ "char.color.steel": {
+  "en": "Steel",
+  "de": "Stahl"
+ },
+ "char.color.cave": {
+  "en": "Slate",
+  "de": "Schiefer"
+ },
+ "char.color.ink": {
+  "en": "Dark",
+  "de": "Dunkel"
+ },
+ "char.color.black": {
+  "en": "Black",
+  "de": "Schwarz"
+ },
+ "char.color.hairDarkBrown": {
+  "en": "Dark brown",
+  "de": "Dunkelbraun"
+ },
+ "char.color.hairBrown": {
+  "en": "Brown",
+  "de": "Braun"
+ },
+ "char.color.hairLightBrown": {
+  "en": "Light brown",
+  "de": "Hellbraun"
+ },
+ "char.color.hairDarkBlond": {
+  "en": "Dark blond",
+  "de": "Dunkelblond"
+ },
+ "char.color.hairBlond": {
+  "en": "Blond",
+  "de": "Blond"
+ },
+ "char.color.hairPlatinum": {
+  "en": "Platinum",
+  "de": "Platin"
+ },
+ "char.color.hairGinger": {
+  "en": "Ginger",
+  "de": "Rotblond"
+ },
+ "char.color.hairAuburn": {
+  "en": "Auburn",
+  "de": "Kastanie"
+ },
+ "char.color.hairGrey": {
+  "en": "Grey",
+  "de": "Grau"
+ },
+ "char.color.hairSilver": {
+  "en": "Silver",
+  "de": "Silber"
+ },
+ "char.color.skinA": {
+  "en": "Fair",
+  "de": "Sehr hell"
+ },
+ "char.color.skinB": {
+  "en": "Light",
+  "de": "Hell"
+ },
+ "char.color.skinC": {
+  "en": "Tan",
+  "de": "Gebräunt"
+ },
+ "char.color.skinOlive": {
+  "en": "Olive",
+  "de": "Oliv"
+ },
+ "char.color.skinBronze": {
+  "en": "Bronze",
+  "de": "Bronze"
+ },
+ "char.color.skinD": {
+  "en": "Brown",
+  "de": "Braun"
+ },
+ "char.color.skinUmber": {
+  "en": "Umber",
+  "de": "Umbra"
+ },
+ "char.color.skinE": {
+  "en": "Dark",
+  "de": "Dunkel"
+ },
+ "char.color.skinEbony": {
+  "en": "Ebony",
+  "de": "Ebenholz"
  }
 }

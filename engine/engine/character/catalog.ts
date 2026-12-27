@@ -13,7 +13,7 @@ export interface Entry {
   item: Item;
   /** The item's own colours, most used first. These are the ones a player may swap. */
   colors: PaletteKey[];
-  /** Only right in its own colours (Santa's): it hangs in them on the shop's racks, and the dice put it on nobody. */
+  /** Only right in its own colours (Santa's): it hangs in them in the wardrobe, and no stranger wears it. */
   costume?: true;
 }
 
