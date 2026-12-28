@@ -9,7 +9,7 @@ import { SHADOW } from '../core/palette.ts';
 import { drew, part } from '../../shared/stats.ts';
 import { cached, has } from '../core/cache.ts';
 import {
-  BRICK, BY_HEIGHT, GROUNDS, heightAt, frontOf, groundOf, hiddenByGround, inside, isLand, isRock, LEVEL_PX, levelAt, renderTerrain, ROCK_LEVEL, SEA_LEVEL, seaFloor, setWater, setLevel, SHADE, SHADOW_STEPS, shadowAlpha, MINE, standingHeight, surfaceAt, underwater, waterOf,
+  BRICK, BY_HEIGHT, GROUNDS, heightAt, frontOf, groundOf, hiddenByGround, inside, isLand, isRock, LEVEL_PX, levelAt, renderTerrain, ROCK_LEVEL, SEA_LEVEL, seaFloor, setWater, setLevel, SHADE, SHADOW_STEPS, shadowAlpha, MINE, standingHeight, surfaceAt, underwater, waterOf, waterTones,
   TILE_H, TILE_W, MAX_LEVEL, MIN_LEVEL, toScreen, type HeightMap, type TerrainImage,
 } from './terrain.ts';
 import { CUT, defaultShape, edgeWalkable, HOLE, shapeAt, standable, turnShape } from './ground.ts';
@@ -23,7 +23,7 @@ import { fishPixels, type Fish } from './fish.ts';
 import { CLEAR, drawWeather, flashAt, plantWind, weatherSea, type Weather } from './weather.ts';
 import { itemCovers, itemHalf, itemPicture, type PlacedItem } from './props.ts';
 import { blockRadius, lockedPicture, propKind, propPicture } from './prop.ts';
-import { ocean, rgb, WATER_COLORS } from './ocean.ts';
+import { mix, noiseAt, ocean, rgb, WATER_COLORS } from './ocean.ts';
 import { CAVE_FLOOR, CAVE_OPEN, mapOf, settingsOf, TURNS, type PlacedAnimal, type PlacedPlant, type Scene } from './scene.ts';
 import { blocked, BuildingView, cornerBlocked, crosses, edgeBetween, edgeEnds, edgeKey, emptyBuilding, wallEnds, type Building, type Edge, type EdgeKind, type Part, type PieceKind } from './building/building.ts';
 import { edgeKindOf, wallById, wallFades } from './building/walls.ts';
@@ -86,11 +86,11 @@ const SILHOUETTE = (() => {
 })();
 const GRID_SHADE = 0.2; // how much darker grid lines are than the ground
 const SHADE_RGB = rgb(SHADE);
-/** Over water this many levels deep a shadow is down to half; it softens toward there. */
+/** How deep, in levels, a shadow still shows on the water; it fades out toward there. */
 const SHADOW_DEPTH = 1.5;
 /** The darkest any shadow gets, in a cave or a lightning flash. */
 const MAX_SHADOW = 0.85;
-const shadowFade = (depth: number) => 1 - Math.min(1, depth / SHADOW_DEPTH) / 2;
+const shadowFade = (depth: number) => Math.max(0, 1 - depth / SHADOW_DEPTH);
 /** How long a footprint takes to vanish. */
 const PRINT_MS = 60_000;
 /**
@@ -102,8 +102,6 @@ const PRINT_MS = 60_000;
 const WATER_MS = 100;
 /** New animal frames drawn a frame at most (`animalFrame`): each takes a few milliseconds. */
 const COLD_DRAWS = 1;
-/** The alpha of a kept water pixel still to be shaded toward the horizon. */
-const WATER_ALPHA = 254;
 /** Bands of rows the water is refreshed in, one after another over WATER_MS. */
 const BANDS = 8;
 /** Prints are pressed sand: tinted toward the sand's shaded side colour, at most this much. */
@@ -121,37 +119,61 @@ const PAW = [[0, 0], [1, 0]] as const;
 // drift, the glints and the waves come from `ocean`.
 const MARKS = { cell: 20, sway: 1.5, ms: 3500, rows: 0.3, shown: 0.3 };
 
+// Ripples: two layers of noise slide over each other in opposite ways, so no regular wave shows, and make the water look
+// shallower or deeper than it is, equally strongly everywhere. Their spots are of one size, flatter than wide, as the view
+// lies low over the water.
+/** The size of the piece of a layer that repeats, in pixels, and of its spots; powers of two. */
+const LAYER_W = 128, LAYER_H = 64, SPOT_W = 16, SPOT_H = 2;
+/** How far a layer moves the colour of each pixel in `waterTones`, up to `RIPPLE` tones either way. */
+const RIPPLE = 18;
+/** Ripples come in steps of so many tones, so they are flat patches with hard edges, as pixel art is, on the smooth water. */
+const FLAT = 14;
+const layerOf = (seed: number) => Float32Array.from({ length: LAYER_W * LAYER_H }, (_, p) =>
+  (noiseAt((p % LAYER_W) / SPOT_W, Math.floor(p / LAYER_W) / SPOT_H, seed, LAYER_W / SPOT_W - 1, LAYER_H / SPOT_H - 1) * 2 - 1) * RIPPLE);
+const LAYERS = [layerOf(41), layerOf(42)];
+/** How fast the first layer slides, in pixels a second across and down; the second goes the opposite way. */
+const SLIDE = { x: 6, y: 1.5 };
+/** Both layers together at a time, repeating as they do. They slide by parts of a pixel, so each edge creeps on its own rather than all at once. */
+const ripples = { ms: NaN, tones: new Float32Array(LAYER_W * LAYER_H) };
+function ripplesAt(ms: number): Float32Array {
+  if (ripples.ms === ms) return ripples.tones;
+  ripples.ms = ms;
+  ripples.tones.fill(0);
+  LAYERS.forEach((layer, n) => {
+    const sx = (n ? 1 : -1) * (ms / 1000) * SLIDE.x, sy = (n ? 1 : -1) * (ms / 1000) * SLIDE.y;
+    const ix = Math.floor(sx), iy = Math.floor(sy), u = sx - ix, v = sy - iy;
+    for (let y = 0; y < LAYER_H; y++) {
+      const top = ((y + iy) & (LAYER_H - 1)) * LAYER_W, below = ((y + iy + 1) & (LAYER_H - 1)) * LAYER_W;
+      for (let x = 0; x < LAYER_W; x++) {
+        const a = (x + ix) & (LAYER_W - 1), b = (a + 1) & (LAYER_W - 1);
+        ripples.tones[y * LAYER_W + x] += (layer[top + a] * (1 - u) + layer[top + b] * u) * (1 - v) + (layer[below + a] * (1 - u) + layer[below + b] * u) * v;
+      }
+    }
+  });
+  return ripples.tones;
+}
+/** Water thinner than this, in levels, has no ripples. */
+const WAVER_FROM = 0.3;
+
 // Shore waves: a crest line with foam fading out behind it seaward, broken into pieces that differ
 // from wave to wave; where a crest breaks, a thin sheet of water runs up the beach, slides back
 // and leaves the sand wet for a while.
 /** Levels of depth behind a crest that its foam trails over. */
-const TRAIL = 0.2;
+const TRAIL = 0.25;
 /** The share of each crest left out, in pieces. */
-const GAPS = 0.3;
+const GAPS = 0.2;
 /** Pixels up the beach the furthest wash reaches, and the share of a wave period it takes up and back. */
 export const WASH_RUN = 5;
 const WASH = 0.35;
 /** The share of a wave period the sand stays darker after the wash leaves it. */
 const DRY = 0.45;
 
-/** Smooth noise 0 to 1 over a grid one unit across, a different field for each seed. */
-function noiseAt(x: number, y: number, seed: number): number {
-  // Written out rather than with small helpers: it runs for every shore pixel of every water frame.
-  const ix = Math.floor(x), iy = Math.floor(y);
-  const fx = x - ix, fy = y - iy;
-  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-  const a = mix(ix, iy, seed), b = mix(ix + 1, iy, seed), c = mix(ix, iy + 1, seed), e = mix(ix + 1, iy + 1, seed);
-  const top = a + (b - a) * u;
-  const bottom = c + (e - c) * u;
-  return top + (bottom - top) * v;
-}
-
 /**
  * Crest `n` on its way in at pixel x, y is at `t` = `crestTime(x, y, ms) + n / ocean.waves`: its fraction is how far
  * along it is (0 rising, 1 breaking), and `floor(t) * ocean.waves + n` which pass of it this is. The time is bent
  * along x so crests are not rings. (No list of crests per pixel: this runs for every shore pixel of every water frame.)
  */
-const crestTime = (x: number, y: number, ms: number) => ms / (ocean.wavePeriod * 1000) + (0.1 * Math.sin(x * 0.07) + 0.06 * Math.sin(x * 0.019 + y * 0.041));
+const crestTime = (x: number, y: number, ms: number) => ms / (ocean.wavePeriod * 1000) + (0.1 * Math.sin(x * 0.07) + 0.06 * Math.sin(x * 0.019 + y * 0.041) + 0.02 * Math.sin(x * 0.31 + y * 0.23));
 
 /** Whether pass `id` of a crest shows at pixel x, y, or falls in one of its gaps. */
 const shownAt = (x: number, y: number, id: number) => noiseAt(x / 14, y / 8, id) >= GAPS;
@@ -177,8 +199,9 @@ export function waveAt(depth: number, above: number, left: number, x: number, y:
     // Most pixels are neither on a crest nor behind one: only those ask whether this pass has a gap here.
     if (!on && !(behind > 0 && behind < 1)) continue;
     if (!shownAt(x, y, Math.floor(t) * ocean.waves + n)) continue;
-    if (on) return Math.sqrt(phase);
-    foam = Math.max(foam, 0.6 * Math.sqrt(phase) * (1 - behind));
+    const white = Math.min(1, 1.5 * Math.sqrt(phase));
+    if (on) return white;
+    foam = Math.max(foam, 0.8 * white * (1 - behind));
   }
   return foam;
 }
@@ -206,8 +229,6 @@ export function washAt(dist: number, x: number, y: number, ms: number): { sheet:
   }
   return { sheet, wet: Math.min(1, wet) };
 }
-
-const mix = (a: number, b: number, k: number) => ((Math.imul(a * 7 + k, 73856093) ^ Math.imul(b * 13 + k, 19349663)) >>> 0) % 1000 / 1000;
 
 /**
  * How strongly the wave colour covers water `depth` levels deep at pixel x, y: 0 for nothing.
@@ -239,7 +260,8 @@ function waveletAt(x: number, row: number, ms: number): number {
   const len = Math.max(2, Math.round(longest * (0.5 + 0.5 * r(3))));
   const start = 2 + Math.floor(r(4) * (MARKS.cell - 4 - longest));
   const at = sx - cell * MARKS.cell;
-  return at >= start && at < start + len ? Math.sin((phase / MARKS.shown) * Math.PI) * ocean.rippleOpacity : 0;
+  // Half of them are fainter, a light blue.
+  return at >= start && at < start + len ? Math.sin((phase / MARKS.shown) * Math.PI) * ocean.rippleOpacity * (r(5) < 0.5 ? 0.45 : 1) : 0;
 }
 
 /**
@@ -356,35 +378,6 @@ export function smooth(map: HeightMap, cells: number[]): void {
  * Everything outside `World` that takes a tile or a point (tools, the walker) uses view
  * coordinates; `toData` and `toView` convert for what is saved.
  */
-const shaded = new Uint8ClampedArray(3);
-/**
- * Copies the part `x0`, `y0`, `sw` by `sh` of a kept ground `w` by `h` into `to`, shading the water marked with
- * WATER_ALPHA toward the horizon, the further up the window the more. Whole pixels move as 32-bit words, and a run of
- * one colour is shaded once (most of the sea is one).
- */
-function horizon(from: Uint8ClampedArray, to: Uint8ClampedArray, w: number, h: number, x0: number, y0: number, sw: number, sh: number): void {
-  const src = new Uint32Array(from.buffer, from.byteOffset, w * h);
-  const dst = new Uint32Array(to.buffer, to.byteOffset, w * h);
-  const [fr, fg, fb] = rgb(ocean.far);
-  const ALPHA = WATER_ALPHA << 24;
-  for (let y = y0; y < y0 + sh; y++) {
-    const shade = ocean.gradient * (1 - y / h);
-    let last = -1, out = 0;
-    for (let i = y * w + x0, end = i + sw; i < end; i++) {
-      const v = src[i];
-      if ((v & 0xff000000) !== ALPHA) { dst[i] = v; continue; }
-      if (v !== last) {
-        // Little-endian: the red byte is the lowest. The clamped array rounds as the drawing does.
-        const r = v & 255, g = (v >>> 8) & 255, b = (v >>> 16) & 255;
-        shaded[0] = r + (fr - r) * shade; shaded[1] = g + (fg - g) * shade; shaded[2] = b + (fb - b) * shade;
-        last = v;
-        out = 0xff000000 | (shaded[2] << 16) | (shaded[1] << 8) | shaded[0];
-      }
-      dst[i] = out;
-    }
-  }
-}
-
 /**
  * Whether a move from `from` to `to` runs into something round at (ci, cj), `r` across from its middle: the way passes
  * within `r` of it. Inside it already (placed on the walker), any move away from its middle is allowed, so nobody is
@@ -854,6 +847,7 @@ export class World {
     this.water = waterOf(this.map);
     this.floor = seaFloor(this.map);
     setWater(WATER_COLORS.map((k) => ocean[k]));
+    this.tones = waterTones();
     // With the water hidden (the editor's view), the ground under it is drawn bare.
     this.shown = withLoneRockFloored(this.waterShown ? this.map : { ...this.map, bare: true });
     // In the dark, stone faces are painted in the cave's tones.
@@ -1251,8 +1245,6 @@ export class World {
 
   /**
    * Draws the ground, the sea floor under the water and the water surface of `view` into `image`, a picture its size.
-   * The sea's gradient toward the horizon goes by the window, not the ground: the water's pixels are left for it with
-   * alpha WATER_ALPHA (`horizon`).
    */
   private drawBase(image: Pixels, view: Rect, ms: number, grid: boolean): void {
     const { w, h } = view;
@@ -1284,6 +1276,7 @@ export class World {
     // On the sea floor, under the surface the waves and ripples are drawn on next: decorations, then fish over them.
     this.drawDecor(image, view);
     this.drawFish(image, view, ms);
+    this.waver(image, view, ms);
     for (let y = 0; y < h; y++) {
       const gy = y + view.y;
       for (let x = 0; x < w; x++) {
@@ -1306,13 +1299,12 @@ export class World {
           d[o] = SEA[0]; d[o + 1] = SEA[1]; d[o + 2] = SEA[2]; d[o + 3] = 255;
           const mark = markAt(gx, gy, 9, ms);
           if (mark) for (let k = 0; k < 3; k++) d[o + k] += (FOAM[k] - d[o + k]) * mark;
-          d[o + 3] = WATER_ALPHA;
           continue;
         }
         const p = gy * g.w + gx;
         // Waves and ripples are on the water surface, so they go by its depth, not the floor's.
         const depth = g.depth[p];
-        const foam = 0.85 * waveAt(depth, g.depth[gy > 0 ? p - g.w : p], g.depth[gx > 0 ? p - 1 : p], gx, gy, ms);
+        const foam = waveAt(depth, g.depth[gy > 0 ? p - g.w : p], g.depth[gx > 0 ? p - 1 : p], gx, gy, ms);
         if (foam > 0) for (let k = 0; k < 3; k++) d[o + k] += (FOAM[k] - d[o + k]) * foam;
         else if (depth > 0) {
           const mark = markAt(gx, gy, depth, ms);
@@ -1322,10 +1314,33 @@ export class World {
           if (wet) for (let k = 0; k < 3; k++) d[o + k] += (WET_RGB[k] - d[o + k]) * wet * WET_DEPTH;
           if (sheet) for (let k = 0; k < 3; k++) d[o + k] += (FOAM[k] - d[o + k]) * sheet;
         }
-        if (depth > 0) d[o + 3] = WATER_ALPHA;
         if (grid) {
           if (onGrid(gx, gy)) for (let k = 0; k < 3; k++) d[o + k] *= 1 - GRID_SHADE;
         }
+      }
+    }
+  }
+
+  /** The ripples: they shade the water's colour, and shift the bed, reefs and fish seen through it a pixel sideways. */
+  private waver(image: Pixels, view: Rect, ms: number): void {
+    const g = this.ground, { w, h } = view;
+    const px = new Uint32Array(image.data.buffer, image.data.byteOffset, w * h);
+    const row = new Uint32Array(w), d = image.data;
+    const tones = this.tones, last = tones.length - 3, bends = ripplesAt(ms);
+    for (let y = Math.max(0, -view.y); y < Math.min(h, g.h - view.y); y++) {
+      row.set(px.subarray(y * w, (y + 1) * w));
+      const gy = y + view.y, p0 = gy * g.w + view.x;
+      const rippleRow = (gy & (LAYER_H - 1)) * LAYER_W;
+      for (let x = Math.max(0, -view.x), end = Math.min(w, g.w - view.x); x < end; x++) {
+        if (g.depth[p0 + x] < WAVER_FROM) continue;
+        const gx = x + view.x;
+        const ripple = bends[rippleRow + (gx & (LAYER_W - 1))];
+        const from = x + Math.round(ripple / RIPPLE);
+        // Never from the land beside it.
+        const source = from >= 0 && from < end && g.depth[p0 + from] > 0 ? from : x;
+        px[y * w + x] = row[source];
+        const here = g.tone[p0 + source], there = Math.max(0, Math.min(last, g.tone[p0 + x] + Math.round(ripple / FLAT) * FLAT * 3));
+        if (here !== there) for (let k = 0, o = (y * w + x) * 4; k < 3; k++) d[o + k] += tones[there + k] - tones[here + k];
       }
     }
   }
@@ -1373,38 +1388,30 @@ export class World {
       let b: NonNullable<World['base']>;
       if (!old || x1 <= x0 || y1 <= y0) {
         const was = this.base;
-        b = this.base = { ground: g, grid, alone: this.alone, x: view.x, y: view.y, w, h, data: sized(was?.data), spare: sized(was?.spare), lit: sized(was?.lit), bands: new Float64Array(BANDS) };
+        b = this.base = { ground: g, grid, alone: this.alone, x: view.x, y: view.y, w, h, data: sized(was?.data), spare: sized(was?.spare), bands: new Float64Array(BANDS) };
         this.drawBase({ data: b.data, width: w, height: h }, view, ms, grid);
         for (let k = 0; k < BANDS; k++) b.bands[k] = bandOf(k);
-        horizon(b.data, b.lit, w, h, 0, 0, w, h);
       } else {
         b = old;
         const kept = old;
-        // The shading toward the horizon goes by the window's rows: kept where the view only moves sideways, so only what
-        // is drawn anew is shaded, and all shaded again when it moves up or down or changes size.
-        const drawn: [number, number, number, number][] = [];
         const strip = (x: number, y: number, sw: number, sh: number) => {
           if (sw <= 0 || sh <= 0) return;
           if (this.strip.length < sw * sh * 4) this.strip = new Uint8ClampedArray(sw * sh * 4);
           const s = { data: this.strip.subarray(0, sw * sh * 4), width: sw, height: sh };
           this.drawBase(s, { x: view.x + x, y: view.y + y, w: sw, h: sh }, ms, grid);
           for (let r = 0; r < sh; r++) kept.data.set(s.data.subarray(r * sw * 4, (r + 1) * sw * 4), ((y + r) * w + x) * 4);
-          drawn.push([x, y, sw, sh]);
         };
-        const dy = view.y - kept.y;
         const resized = w !== kept.w || h !== kept.h;
-        if (view.x !== kept.x || dy || resized) {
+        if (view.x !== kept.x || view.y !== kept.y || resized) {
           // What is still in view is copied to where it now is (into the spare buffer, then swapped), the rest drawn anew.
           const next = sized(kept.spare), len = (x1 - x0) * 4;
           for (let y = y0; y < y1; y++) {
             const from = ((y - kept.y) * kept.w + x0 - kept.x) * 4, to = ((y - view.y) * w + x0 - view.x) * 4;
             next.set(kept.data.subarray(from, from + len), to);
-            if (!dy && !resized) kept.lit.copyWithin(to, from, from + len);
           }
           kept.spare = kept.data;
           kept.data = next;
           if (resized) {
-            kept.lit = sized(kept.lit);
             // Bands are rows of the new size: each is next refreshed when its turn comes.
             for (let k = 0; k < BANDS; k++) kept.bands[k] = bandOf(k);
           }
@@ -1432,11 +1439,8 @@ export class World {
           }
         }
         t0 = part('water', t0);
-        if (dy || resized) horizon(kept.data, kept.lit, w, h, 0, 0, w, h);
-        else for (const [x, y, sw, sh] of drawn) horizon(kept.data, kept.lit, w, h, x, y, sw, sh);
-        t0 = part('horizon', t0);
       }
-      d.set(b.lit);
+      d.set(b.data);
     }
     for (const hl of [highlight].flat()) if (hl) this.tint(image, view, hl);
     const placed = things
@@ -1649,9 +1653,11 @@ export class World {
 
   /**
    * The ground and water of the last window composed without a highlight, where it is, the wave time each band of rows
-   * was last drawn at, `lit`, the same with the water shaded toward the horizon, and a `spare` buffer to move it into.
+   * was last drawn at, and a `spare` buffer to move it into.
    */
-  private base: { ground: TerrainImage; grid: boolean; alone: boolean; x: number; y: number; w: number; h: number; data: Uint8ClampedArray; spare: Uint8ClampedArray; lit: Uint8ClampedArray; bands: Float64Array } | null = null;
+  private base: { ground: TerrainImage; grid: boolean; alone: boolean; x: number; y: number; w: number; h: number; data: Uint8ClampedArray; spare: Uint8ClampedArray; bands: Float64Array } | null = null;
+  /** The water's colours by depth (`waterTones`), for `waver`. */
+  private tones: Uint8Array = new Uint8Array(0);
   /** Room to draw a strip of the base in. */
   private strip = new Uint8ClampedArray(0);
   private wind = -1;

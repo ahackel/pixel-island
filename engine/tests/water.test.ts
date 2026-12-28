@@ -2,7 +2,8 @@
 // from the map's own water line; a map without one has the sea at level 0, and one with null has no water at all.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DRY, heightAt, isLand, seaFloor, SEA_LEVEL, standingHeight, surfaceAt, underwater, waterOf, type HeightMap } from '../engine/world/terrain.ts';
+import { DRY, heightAt, isLand, OPAQUE, seaFloor, SEA_LEVEL, standingHeight, surfaceAt, underwater, waterOf, type HeightMap } from '../engine/world/terrain.ts';
+import { noiseAt } from '../engine/world/ocean.ts';
 import { endHeights } from '../engine/world/building/building.ts';
 
 /** A map of rows of digits (levels), with a water line. */
@@ -52,5 +53,12 @@ test('a wall over water stands on the water line', () => {
 test('a thing on high ground shows in its own colours, as at the water line', () => {
   assert.equal(underwater(-6), 1);
   assert.equal(underwater(0), 1);
+  assert.equal(underwater(OPAQUE), 0);
   assert.equal(underwater(99), 0);
+});
+
+test('noise with a period repeats without a seam, on either side of nought', () => {
+  for (const [x, y] of [[0, 0], [3.4, 7.8], [15.9, 31.9]]) for (const [dx, dy] of [[16, 0], [0, 32], [-16, -32]]) {
+    assert.ok(Math.abs(noiseAt(x, y, 41, 15, 31) - noiseAt(x + dx, y + dy, 41, 15, 31)) < 1e-9);
+  }
 });

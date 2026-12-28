@@ -19,8 +19,9 @@ A shipwreck survivor stranded on a tiny sand island with a few palms. Quest by q
 - Retro pixel art inspired by the classic LucasArts adventures, with a modern touch.
 - Low resolution on purpose, but the colours are rich and not held to a strict palette.
 - Smooth gradients where they help, such as lighting and water. No dithering, and hard pixel edges everywhere else.
+- Water is vivid turquoise round the land and a dark, muted blue in the deep, so a shark's fin fades into it. Two layers of irregular ripples slide over each other in opposite ways and lighten and darken its smooth gradient in wide, flat patches with hard edges, and what lies under it wavers a pixel or so; what moves on it is white: waves rolling in, fading out seaward, and wavelets. No line stays along the beach between waves. Dark reefs lie where the bed falls away to the deep; where the sharks swim the water is opaque and hides the bed, reefs and fish.
 - Isometric view. Characters face 8 directions.
-- Real-time shadows from the sun and the moon: darker towards where a thing touches the ground.
+- Real-time shadows from the sun and the moon: darker towards where a thing touches the ground. On water they fade out with the depth, gone well before the deep.
 
 ## Story and world
 

@@ -6,6 +6,7 @@
 
 import { cellHash, rng } from '../../shared/random.ts';
 import { mix, type Rgb } from './faces.ts';
+import { noiseAt } from './ocean.ts';
 import { CAVE_STONE, edgeKey, texture, type Texture } from './textures.ts';
 import { cornersOf, defaultShape, HOLE, POINT_UV, rampDir, shapeAt, topOf, heightIn, trianglesOf, SMOOTH, type Top } from './ground.ts';
 
@@ -218,6 +219,8 @@ export interface TerrainImage {
    * surface over it, so waves are placed by this, not by `height`.
    */
   depth: Float32Array;
+  /** Per pixel, where the colour of its water, by the depth smoothed over a few tiles, starts in `waterTones`. */
+  tone: Uint16Array;
   /** Per pixel, 1 + the index in `GROUNDS` of the top ground painted there; 0 on side faces and off the map. */
   tops: Uint8Array;
 }
@@ -237,12 +240,13 @@ export function setWater(colors: string[]): void {
 }
 /** The blends `waterAt` has worked out, by colour pair and step. */
 let waterSteps: string[] = [];
+/** Levels of depth from which water hides all that lies under it. */
+export const OPAQUE = 2.8;
 /**
  * How much of something under water still shows, `depth` levels down: all of it at the water
- * line, less the deeper it is, none once the water has its open-sea colour (the last band only
- * darkens it a little). The rest is the water colour.
+ * line, less the deeper it is, none from `OPAQUE` on. The rest is the water colour.
  */
-export const underwater = (depth: number) => Math.max(0, Math.min(1, 1 - depth / WATER[WATER.length - 2][0]));
+export const underwater = (depth: number) => Math.max(0, Math.min(1, 1 - depth / OPAQUE));
 /** Steps between two water colours: fine enough that a long band shows no stripes, few enough to keep. */
 const WATER_STEPS = 128;
 /** The water colour at a depth, blended between the colours above in steps of `WATER_STEPS`. */
@@ -255,6 +259,22 @@ export function waterAt(depth: number): string {
     return (waterSteps[k * (WATER_STEPS + 1) + step] ??= mixHex(lo, hi, step / WATER_STEPS));
   }
   return WATER[WATER.length - 1][1];
+}
+/** Steps to a level in `waterTones`. */
+const TONES = 64;
+/** The water's colours as numbers, three to a step of depth, down to the deepest colour. */
+export const waterTones = (): Uint8Array => Uint8Array.from(Array.from({ length: WATER[WATER.length - 1][0] * TONES + 1 }, (_, n) => rgbOf(waterAt(n / TONES))).flat());
+/** Where the colour of water `depth` levels deep starts in them. */
+const toneAt = (depth: number) => Math.round(Math.min(depth, WATER[WATER.length - 1][0]) * TONES) * 3;
+
+/** Reefs: dark patches on the bed from this depth on until the water is opaque, fading in and out over `fade` levels. */
+const REEF = { from: 1.2, fade: 0.6, color: '#1d4a80' };
+/** How far the water at a pixel is darkened by a reef under it, 0 to 1, in steps that keep the colour cache small. */
+function reefAt(depth: number, x: number, y: number): number {
+  const shows = Math.round(Math.min(1, (depth - REEF.from) / REEF.fade, (OPAQUE - depth) / REEF.fade) * 5) / 5;
+  if (shows <= 0) return 0;
+  const grain = noiseAt(x / 3, y / 2, 22);
+  return noiseAt(x / 24, y / 13, 21) + (grain - 0.5) * 0.25 < 0.7 ? 0 : (grain > 0.6 ? 0.25 : 0.5) * shows;
 }
 const LIT = '#fff6d8';
 const DIM = '#5a4060';
@@ -781,7 +801,8 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
       const i = (sx / (TILE_W / 2) + sy / (TILE_H / 2)) / 2, j = (sy / (TILE_H / 2) - sx / (TILE_W / 2)) / 2;
       surfaceDepth[p] = cell[p] < 0 ? depth : Math.max(0.01, water - floor(i, j));
       if (inside(map, Math.floor(i), Math.floor(j)) && horizon.at(i, j) > water + 0.15) waterShade.push(p * SHADOW_STEPS + shadowStep(cutOff(ground, i, j, water)));
-      const tone = waterAt(soft[p]);
+      const reef = reefAt(surfaceDepth[p], p % w, Math.floor(p / w));
+      const tone = reef ? mixHex(waterAt(soft[p]), REEF.color, reef) : waterAt(soft[p]);
       // The sand floor shows through the first half level; steps of a tenth keep the colour cache small.
       color = depth < 0.5 ? mixHex(color, tone, Math.round((0.5 + depth) * 10) / 10) : tone;
       const pebble = underwater[p] && UNDERWATER[underwater[p]];
@@ -805,7 +826,7 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
     if (color !== lastColor) lastRgb = rgbOf((lastColor = color));
     rgba[p * 4] = lastRgb[0]; rgba[p * 4 + 1] = lastRgb[1]; rgba[p * 4 + 2] = lastRgb[2]; rgba[p * 4 + 3] = 255;
   }
-  return { w, h, rgba, cell, height, origin, shade, waterShade: Int32Array.from(waterShade), depth: surfaceDepth, tops };
+  return { w, h, rgba, cell, height, origin, shade, waterShade: Int32Array.from(waterShade), depth: surfaceDepth, tone: Uint16Array.from(soft, toneAt), tops };
 }
 
 /** Pixels the water's depth is smoothed over, each way, for its colour. */

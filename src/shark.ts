@@ -9,7 +9,7 @@ import { tint } from '@pixel/engine/world/actor.ts';
 import { ocean, rgb } from '@pixel/engine/world/ocean.ts';
 import type { Pixel } from '@pixel/engine/world/fish.ts';
 import type { Picture } from '@pixel/engine/world/island.ts';
-import { heightAt, inside, LEVEL_PX, SEA_LEVEL, waterOf, type HeightMap } from '@pixel/engine/world/terrain.ts';
+import { heightAt, inside, LEVEL_PX, OPAQUE, SEA_LEVEL, waterOf, type HeightMap } from '@pixel/engine/world/terrain.ts';
 import type { Thing } from '@pixel/engine/world/world.ts';
 
 export interface Shark {
@@ -26,8 +26,8 @@ export interface Shark {
   phase: number;
 }
 
-/** Sharks keep to water at least this many levels deep: the dark blue open sea, past where fish swim. */
-export const SHARK_DEPTH = 2.8;
+/** Sharks keep to water at least this many levels deep: where it hides all that is under it. */
+export const SHARK_DEPTH = OPAQUE;
 const SPEED = [0.5, 0.8] as const;
 /** How far ahead a shark looks for the shallows, in metres: a wide turn, not a fish's flick. */
 const AHEAD = 1.6;
