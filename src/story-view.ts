@@ -1,6 +1,6 @@
 // The story as the scene editor shows it (content/scene-editor.ts): how things stand as each quest starts, what is at the
 // markers then, and everything that names a marker. Plain rules, no page or engine code, so the tests can use them.
-import { BAG_SLOTS, takeOne, type BagItem } from './crafts.ts';
+import { hasRoom, takeOne, type BagItem } from './crafts.ts';
 import { effectsIn } from './dialogue.ts';
 import { idle, run, type Effect } from './effects.ts';
 import type { Rule } from './interactions.ts';
@@ -14,7 +14,7 @@ import { L } from '@pixel/shared/lang.ts';
 export function passed(g: Pick<Game, 'bag' | 'flags'>, q: Quest, over: (item: BagItem) => void = () => {}): void {
   run(q.skip ?? [], {
     ...idle, flag: (f) => void (g.flags.includes(f) || g.flags.push(f)), take: (name) => void takeOne(g.bag, name),
-    give: (it) => void (g.bag.includes(it) || (g.bag.length < BAG_SLOTS ? g.bag.push(it) : over(it))),
+    give: (it) => void (g.bag.includes(it) || (hasRoom(g.bag, it) ? g.bag.push(it) : over(it))),
   });
 }
 

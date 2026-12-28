@@ -994,7 +994,7 @@
        "enum": ["fell", "lightFire", "lightTorch", "priseCrate", "removeItem", "smashCrate"],
        "description": "What only the game can do, by name (a function in the game code)."
       },
-      "room": { "const": true, "description": "Stop here, saying so, if the bag is full." },
+      "room": { "const": true, "description": "Stop here, saying so, if the bag has no room for what is given." },
       "flag": {
        "type": "string",
        "description": "Something that is so from now on, by a name of your choice, for \"flag:\" conditions. \"day.…\" is forgotten in the morning; $ is the marker of the spot acted on."

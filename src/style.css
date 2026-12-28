@@ -1,5 +1,7 @@
 /* The interface is pixel art drawn into canvases (the engine's shared/game-ui.ts); this only places it. */
-:root { --sea: #1d5f86; --gap: 12px; }
+:root { --sea: #1d5f86; --gap: 12px; --bag-rows: 1; }
+/* On a phone held upright the bag's ten slots lie in two rows. */
+@media (max-width: 600px) { :root { --bag-rows: 2; } }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--sea); overflow: hidden; overscroll-behavior: none; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -13,10 +15,10 @@ canvas { image-rendering: pixelated; }
 .buttons { position: absolute; top: max(var(--gap), env(safe-area-inset-top)); right: var(--gap); display: flex; gap: 8px; }
 /* The wardrobe leaves the menu button its corner. */
 .wardrobe { --corner: 64px; }
-/* Above the bag (a slot is 14 interface pixels, at most 4 screen pixels each, and lifts 12px when held). */
-.actions { position: absolute; left: var(--gap); right: var(--gap); bottom: calc(max(var(--gap), env(safe-area-inset-bottom)) + 76px); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; pointer-events: none; }
+/* Above the bag (a slot is 14 interface pixels, at most 4 screen pixels each and 4 apart, and lifts 12px when held). */
+.actions { position: absolute; left: var(--gap); right: var(--gap); bottom: calc(max(var(--gap), env(safe-area-inset-bottom)) + 16px + 60px * var(--bag-rows)); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; pointer-events: none; }
 .actions .pbtn { pointer-events: auto; }
-.bag { position: absolute; left: 50%; bottom: max(var(--gap), env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 4px; }
+.bag { position: absolute; left: 50%; bottom: max(var(--gap), env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; grid-template-columns: repeat(calc(10 / var(--bag-rows)), auto); gap: 4px; }
 
 .bubble { position: absolute; left: 0; top: 0; pointer-events: none; }
 /* A story thought: the island dimmed behind a box at the bottom, over the bag; any tap goes on. */

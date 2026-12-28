@@ -8,8 +8,12 @@ import recipes from './content/recipes.json' with { type: 'json' };
 /** Every thing that can be in the bag, by id: the keys of content/items.json. Its picture is in pictures.ts, its name a text. */
 export type BagItem = keyof typeof data;
 export const BAG_ITEMS = Object.keys(data) as BagItem[];
-/** The most things the bag holds. */
-export const BAG_SLOTS = 6;
+/** The bag's slots. Things of a kind share one, however many. */
+export const BAG_SLOTS = 10;
+/** The kinds in the bag, a slot each, in the order they came in. */
+export const kindsIn = (bag: readonly BagItem[]): BagItem[] => [...new Set(bag)];
+/** Whether there is room for one more `item`: with its kind, or in a free slot. Without an item, whether a slot is free. */
+export const hasRoom = (bag: readonly BagItem[], item?: BagItem): boolean => (!!item && bag.includes(item)) || kindsIn(bag).length < BAG_SLOTS;
 
 /** What is eaten from the bag: how much it fills and the thought on eating it (a text id). */
 export interface Food { fills: number; yum: string }
@@ -111,21 +115,8 @@ export function recipeFor(hand: BagItem | null, tapped: BagItem, bag: readonly B
   return RECIPES.filter((r) => r.needs.includes(hand) && r.needs.includes(tapped) && has(bag, r.needs)).sort((a, b) => a.needs.length - b.needs.length)[0] ?? null;
 }
 
-/** What dragging bag slot `n` onto slot `m` ties into, if anything. */
-export const recipeOnto = (bag: readonly (BagItem | undefined)[], n: number, m: number) =>
-  m < 0 || m === n || !bag[m] ? null : recipeFor(bag[n] ?? null, bag[m]!, bag as readonly BagItem[]);
-/** The other slots tying slot `n` onto `over` would use, besides those two: the first of each further thing the recipe needs. */
-export function partsOf(bag: readonly BagItem[], n: number, over: number): Set<number> {
-  const parts = new Set<number>();
-  const recipe = recipeOnto(bag, n, over);
-  if (!recipe) return parts;
-  const left = bag.map((it, k) => (k === n || k === over ? null : it));
-  for (const need of without(recipe.needs, [bag[n], bag[over]])) {
-    const k = left.indexOf(need);
-    if (k >= 0) { parts.add(k); left[k] = null; }
-  }
-  return parts;
-}
+/** The further things tying `hand` onto `tapped` would use, besides those two. */
+export const partsOf = (bag: readonly BagItem[], hand: BagItem, tapped: BagItem): BagItem[] => without(recipeFor(hand, tapped, bag)?.needs ?? [], [hand, tapped]);
 
 /** A structure built in stages, each taking what it needs from the bag. */
 export const BUILDS = {

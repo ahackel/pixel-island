@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import loca from './content/loca.json' with { type: 'json' };
 import items from './content/items.json' with { type: 'json' };
-import { BAG_ITEMS, BUILDS, checkItems, checkRecipes, FISH_ITEMS, FOOD, GROUPS, holds, HUT_PLAN, isA, isThing, lacking, LOOSE, takeOne, partsOf, RECIPES, recipeFor, recipeOnto, takeFrom, type BagItem } from './crafts.ts';
+import { BAG_ITEMS, BUILDS, checkItems, checkRecipes, FISH_ITEMS, FOOD, GROUPS, holds, HUT_PLAN, isA, isThing, lacking, LOOSE, takeOne, partsOf, RECIPES, recipeFor, hasRoom, kindsIn, BAG_SLOTS, takeFrom, type BagItem } from './crafts.ts';
 import { LOOT } from '@pixel/engine/world/loot.ts';
 
 test('every thing the scene editor can put in a chest is a bag item', () => {
@@ -40,17 +40,22 @@ test('the hut plan has a stage for every cost', () => {
   assert.ok(HUT_PLAN.slice(-4).every((s) => 'roof' in s));
 });
 
-test('a bag slot dragged onto another ties with what fits, lighting the other parts it would use', () => {
-  const bag: BagItem[] = ['stone', 'coconut', 'vine', 'wood'];
-  assert.equal(recipeOnto(bag, 3, 0)?.makes, 'spear');
-  assert.equal(recipeOnto(bag, 2, 0)?.makes, 'axe');
-  assert.equal(recipeOnto(bag, 3, 3), null, 'not onto itself');
-  assert.equal(recipeOnto(bag, 3, -1), null, 'not off the bag');
-  assert.equal(recipeOnto(bag, 3, 7), null, 'not onto an empty slot');
-  assert.equal(recipeOnto(bag, 1, 0), null);
-  assert.deepEqual([...partsOf(bag, 2, 0)], [3], 'the axe takes the stick too');
-  assert.deepEqual([...partsOf(bag, 3, 0)], []);
-  assert.deepEqual([...partsOf(bag, 1, 0)], []);
+test('a thing dragged onto another ties with what fits, lighting the other parts it would use', () => {
+  const bag: BagItem[] = ['stone', 'stone', 'coconut', 'vine', 'wood'];
+  assert.equal(recipeFor('wood', 'stone', bag)?.makes, 'spear');
+  assert.equal(recipeFor('coconut', 'stone', bag), null);
+  assert.deepEqual(partsOf(bag, 'vine', 'stone'), ['wood'], 'the axe takes the stick too');
+  assert.deepEqual(partsOf(bag, 'wood', 'stone'), []);
+  assert.deepEqual(partsOf(bag, 'coconut', 'stone'), []);
+});
+
+test('things of a kind share a slot, so a full bag still takes more of what is in it', () => {
+  assert.deepEqual(kindsIn(['wood', 'stone', 'wood']), ['wood', 'stone']);
+  const bag = BAG_ITEMS.slice(0, BAG_SLOTS - 1), [next, last] = BAG_ITEMS.slice(BAG_SLOTS - 1);
+  bag.push(bag[0], bag[0]);
+  assert.ok(hasRoom(bag) && hasRoom(bag, next));
+  bag.push(next);
+  assert.ok(!hasRoom(bag) && !hasRoom(bag, last) && hasRoom(bag, next));
 });
 
 test('the shipped items and recipes are valid', () => {

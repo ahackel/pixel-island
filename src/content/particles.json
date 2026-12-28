@@ -72,6 +72,24 @@
   "halo": { "r": 64, "tiles": 4.2, "amount": 1, "flicker": true }
  },
  {
+  "id": "hearth",
+  "name": "Hearth",
+  "rate": 0,
+  "offset": { "x": 0, "y": 0 },
+  "spread": { "x": 0, "y": 0 },
+  "speed": { "x": 0, "y": 0 },
+  "jitter": { "x": 0, "y": 0 },
+  "gravity": 0,
+  "sway": { "amount": 0, "speed": 0 },
+  "life": { "min": 500, "max": 1000 },
+  "colors": [
+   { "key": "blaze", "tone": "base" },
+   { "key": "flare", "tone": "base" },
+   { "key": "flame", "tone": "base" }
+  ],
+  "halo": { "r": 46, "tiles": 3.5, "amount": 1, "flicker": true }
+ },
+ {
   "id": "smoke",
   "name": "Smoke",
   "rate": 22,

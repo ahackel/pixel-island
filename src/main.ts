@@ -56,7 +56,7 @@ import { finishIsland, islandAt, islandOf, lastPlayed, pathTo, playing, savedDay
 import { item, ITEMS } from './rows.ts';
 import { cheatDrawer, statsOverlay } from '@pixel/shared/cheats.ts';
 import { frameDone, part } from '@pixel/shared/stats.ts';
-import { BAG_SLOTS, FOOD, BUILD_KINDS, HUT_AT, placeHut, recipeFor, takeFrom, type BagItem, type BuildKind } from './crafts.ts';
+import { FOOD, hasRoom, kindsIn, BUILD_KINDS, HUT_AT, placeHut, recipeFor, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
 import { blanketThing, hatThing, hutBuilding, mouthThing, PIECE_KINDS, raftThing, spotThing } from './things.ts';
 import { dropCoconuts, headSide, lay, layStones, morningGifts, topUpStones, washedUp, washUp, washWood, type Around, type Shore } from './shore.ts';
 import { BLANKET, burning, burnPalm, canSail, fireNear, isTall, onBlanket, sheltered, sleepRefused, stormWakes } from './camp.ts';
@@ -342,7 +342,7 @@ let target: { way: Waypoint[]; run: boolean; pick?: Pick; replans?: number } | n
 const REPLANS = 3;
 /** The doors a way may go through: closed ones, which the survivor opens on the way, and locked ones while a key is in the bag. */
 const passable = (d: SceneDoor) => canPass(d.state, game.bag);
-function goTo(at: { i: number; j: number }, run: boolean, pick?: Pick): void {
+function goTo(at: { i: number; j: number } | { i: number; j: number }[], run: boolean, pick?: Pick): void {
   const way = findPath(world, actor, at, passable);
   target = way.length ? { way, run, pick } : null;
   // Being sent somewhere gets the survivor up; eating or picking something out of the bag does not.
@@ -393,7 +393,7 @@ const bagUi = bagView({
   hold,
   tie: (recipe) => make(recipe),
   noMatch: () => think('think.noMatch'),
-  putDown: (n, x, y) => putDown(n, view.toGround(x, y)),
+  putDown: (item, x, y) => putDown(item, view.toGround(x, y)),
   ghostParent: app,
 });
 const bag = bagUi.el;
@@ -419,17 +419,16 @@ const onBody = (p: { x: number; y: number }, more = 0): boolean => {
  * is thrown there, at most THROW.far from the survivor and never over a wall or into the sea (then shorter); it lands to be
  * picked up again. The torch is kept.
  */
-function putDown(n: number, p: { x: number; y: number }): void {
-  const item = game.bag[n];
-  if (!item || paused || sleeping) return;
-  if (FOOD[item] && onBody(p, 6)) return eat(n);
+function putDown(item: BagItem, p: { x: number; y: number }): void {
+  if (!game.bag.includes(item) || paused || sleeping) return;
+  if (FOOD[item] && onBody(p, 6)) return eat(item);
   if (item === 'fire') return;
   if (!onIsland()) return think('think.notHere');
   // The point on the map under `p`, taken at the survivor's own ground level.
   const s = world.screenOf(actor.i, actor.j);
   const { i: di, j: dj } = mapOffset(p.x - s.x, p.y - s.y);
   const to = landing(actor, { i: di, j: dj }, (at) => dry(at) && world.canWalk(actor, at));
-  game.bag.splice(n, 1);
+  takeOne(game.bag, item);
   const now = performance.now();
   thrown.push({ item, from: { i: actor.i, j: actor.j }, to, start: now });
   if (di || dj) actor.lookAt(di, dj);
@@ -709,13 +708,13 @@ if (opts.cheats) {
     cheat('HUNGRY', () => (game.hunger = LOW - 0.01)),
     cheat('TIRED', () => (game.energy = LOW - 0.01)),
     cheat('+COCO', () => {
-      while (game.bag.length < BAG_SLOTS) game.bag.push('coconut');
+      for (let n = 0; n < 5; n++) if (hasRoom(game.bag, 'coconut')) game.bag.push('coconut');
       showBag();
     }),
     {
       words: 'GIVE',
       more: (['wood', 'stone', 'spear', 'leaf', 'vine', 'axe', 'rope', 'cloth', 'log', 'fire', 'hammer', 'drift', 'lantern', 'key', 'pot', 'flint', 'fishSoup', 'fish', 'crab', 'crabStew', 'egg', 'mushroom', 'shovel', 'compass', 'silk', 'map', 'skull'] as const).map((it) => cheat(it.toUpperCase(), () => {
-        if (game.bag.length < BAG_SLOTS) game.bag.push(it);
+        if (hasRoom(game.bag, it)) game.bag.push(it);
         showBag();
       })),
     },
@@ -925,13 +924,8 @@ function toSpot(s: Placed): void {
   // Near enough already: no need for a walk.
   if (Math.hypot(actor.i - s.i, actor.j - s.j) <= far + 0.3) return void (target = null, acts.arrive({ spot: s }));
   // The near side may be up on a cliff with no way there (the heap of rubble, seen from the cove): then round to one that can be reached.
-  for (const turn of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]) {
-    const a = from + (turn * Math.PI) / 6;
-    const at = { i: s.i + far * Math.cos(a), j: s.j + far * Math.sin(a) };
-    if (!world.canWalk(at, at, passable)) continue;
-    goTo(at, Math.hypot(at.i - actor.i, at.j - actor.j) > 4 && speedOf(game) === 1, { spot: s });
-    if (target) return;
-  }
+  const sides = Array.from({ length: 12 }, (_, k) => from + (k * Math.PI) / 6).map((a) => ({ i: s.i + far * Math.cos(a), j: s.j + far * Math.sin(a) }));
+  goTo(sides, Math.hypot(sides[0].i - actor.i, sides[0].j - actor.j) > 4 && speedOf(game) === 1, { spot: s });
 }
 /**
  * Spots with a rule for coming near, which run once each time the survivor does: those near now. Near is further than
@@ -1154,11 +1148,10 @@ function finish(): void {
 function strike(): void {
   if (burnPalm(isle, game, actor)) think('think.struck');
 }
-function eat(slot: number): void {
+function eat(item: BagItem): void {
   if (paused || sleeping) return;
-  const item = game.bag[slot];
   const food = FOOD[item]!;
-  game.bag.splice(slot, 1);
+  takeOne(game.bag, item);
   game.hunger = Math.min(1, game.hunger + food.fills);
   hold(hand && game.bag.includes(hand) ? hand : null);
   think(food.yum);
@@ -1679,17 +1672,17 @@ if (import.meta.env.DEV) {
     /** A tap on the map spot `i`, `j`, `up` pixels over its foot: the game's own `press`. */
     tap: (i: number, j: number, up = 0) => { const s = world.screenOf(i, j); press({ x: s.x, y: s.y - up }, true); },
     /** Takes a thing in hand, or puts it away (null): a tap on its slot in the bag. */
-    hold: (item: BagItem | null) => { if (item !== hand) (bag.children[game.bag.indexOf(item ?? hand!)] as HTMLElement | undefined)?.click(); },
-    /** Ties bag slot `a` onto slot `b`, as a drag does. Whether it made something. */
+    hold: (item: BagItem | null) => { if (item !== hand) (bag.children[kindsIn(game.bag).indexOf(item ?? hand!)] as HTMLElement | undefined)?.click(); },
+    /** Ties the bag's thing number `a` onto number `b`, as a drag does. Whether it made something. */
     tie: (a: number, b: number) => {
       const recipe = game.bag[a] && game.bag[b] ? recipeFor(game.bag[a], game.bag[b], game.bag) : null;
       if (recipe) make(recipe);
       return !!recipe;
     },
-    /** Drags bag slot `slot` onto the survivor. */
-    eat: (slot: number) => { const s = world.screenOf(actor.i, actor.j); putDown(slot, { x: s.x, y: s.y - 16 }); },
-    /** Drags bag slot `n` out onto the map spot `i`, `j`. */
-    drop: (n: number, i: number, j: number) => { const s = world.screenOf(i, j); putDown(n, { x: s.x, y: s.y }); },
+    /** Drags the bag's thing number `n` onto the survivor. */
+    eat: (n: number) => { const s = world.screenOf(actor.i, actor.j); putDown(game.bag[n], { x: s.x, y: s.y - 16 }); },
+    /** Drags the bag's thing number `n` out onto the map spot `i`, `j`. */
+    drop: (n: number, i: number, j: number) => { const s = world.screenOf(i, j); putDown(game.bag[n], { x: s.x, y: s.y }); },
     sleep: () => sleep(false),
     build: (kind: BuildKind) => acts.build(kind),
     sail: () => setSail(),

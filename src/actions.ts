@@ -7,7 +7,7 @@ import { openFrames, type PlacedItem } from '@pixel/engine/world/props.ts';
 import type { SceneDoor } from '@pixel/engine/world/ways.ts';
 import type { World } from '@pixel/engine/world/world.ts';
 import { byHut, hutOf, isTall, wantsFire } from './camp.ts';
-import { BAG_SLOTS, BUILDS, FISH_ITEMS, HUT_AT, isLoose, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
+import { BUILDS, FISH_ITEMS, hasRoom, HUT_AT, isLoose, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
 import { run, type Doer, type Handler } from './effects.ts';
 import { Burst } from './fire.ts';
 import { ruleFor, type Paw, type Rule, type StaticCondition, type Target } from './interactions.ts';
@@ -86,7 +86,7 @@ export function actionsOf(p: Play, o: ActionHooks) {
   /** Opens a chest: its lid swings up, and what is in it goes into the bag as far as there is room; the rest stays for later. */
   function openChest(it: PlacedItem): void {
     const key = chestKey(it);
-    const { first, took } = takeFromChest(p.game, key, it.loot, BAG_SLOTS);
+    const { first, took } = takeFromChest(p.game, key, it.loot);
     if (first) opening.set(it, performance.now());
     actor.emote('use', performance.now());
     showBag();
@@ -95,7 +95,7 @@ export function actionsOf(p: Play, o: ActionHooks) {
     think(took.length ? 'think.chestLoot' : 'think.chestEmpty');
   }
 
-  const bagFull = () => p.game.bag.length >= BAG_SLOTS;
+  const bagFull = (item?: BagItem) => !hasRoom(p.game.bag, item);
   /** Into the bag, reached for with the use animation, as for throwing or spearing. */
   function pocket(item: BagItem): void {
     p.game.bag.push(item);
@@ -139,7 +139,7 @@ export function actionsOf(p: Play, o: ActionHooks) {
     reach,
     // With no room for it, what is given lies beside the survivor (in a cave a rule asks for `room` first).
     give: (item) => {
-      if (!bagFull() || !o.onIsland()) return pocket(item);
+      if (!bagFull(item) || !o.onIsland()) return pocket(item);
       lay(p.game, item, spotNear(isle, actor, 0.5, 0.3) ?? { i: actor.i, j: actor.j });
       think('think.dropped');
     },
@@ -184,7 +184,7 @@ export function actionsOf(p: Play, o: ActionHooks) {
     // A torch taken down off a cave wall: into the bag, and into the hand if it is empty.
     if ('torch' in pick) {
       if (!p.world.scene.decor.includes(pick.torch)) return;
-      if (bagFull()) return think('think.full');
+      if (bagFull('fire')) return think('think.full');
       p.world.scene.decor = p.world.scene.decor.filter((d) => d !== pick.torch);
       p.game.bag.push('fire');
       actor.emote('use', performance.now());
@@ -216,8 +216,8 @@ export function actionsOf(p: Play, o: ActionHooks) {
     if ('campfire' in pick) return void interact('campfire', pick.campfire);
     if ('stump' in pick) return void interact('stump', null);
     if ('loose' in pick && pick.loose.item === 'drift' && interact('drift', pick.loose)) return;
-    if (bagFull()) return think('think.full');
     const { item } = pick.loose;
+    if (bagFull(item)) return think('think.full');
     p.game.lying = p.game.lying.filter((l) => l !== pick.loose);
     pocket(item);
     // Only a stick, a stone and what the sea or the crate brought are worth a thought.
@@ -231,9 +231,9 @@ export function actionsOf(p: Play, o: ActionHooks) {
     p.stop();
     actor.lookAt(fish.i - actor.i, fish.j - actor.j);
     actor.emote('use', performance.now());
-    if (bagFull()) return think('think.full');
-    island.fish.splice(island.fish.indexOf(fish), 1);
     const caught = FISH_ITEMS[fish.kind % FISH_ITEMS.length];
+    if (bagFull(caught)) return think('think.full');
+    island.fish.splice(island.fish.indexOf(fish), 1);
     p.game.bag.push(caught);
     showBag();
     think('think.caught');
@@ -248,7 +248,7 @@ export function actionsOf(p: Play, o: ActionHooks) {
     p.stop();
     actor.lookAt(crab.i - actor.i, crab.j - actor.j);
     actor.emote('use', performance.now());
-    if (bagFull()) return think('think.full');
+    if (bagFull('crab')) return think('think.full');
     if (p.hand !== 'spear' && o.luck() >= GRAB_LUCK) {
       scare(crab, actor);
       return think('think.pinched');

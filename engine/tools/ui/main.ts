@@ -89,7 +89,7 @@ const COMPONENTS: [string, (() => HTMLElement)[]][] = [
   ['shortcut list', [() => pixelButton('Opens on ? too', { words: 'Shortcuts' }, () => shortcutList('Shortcuts', [{ keys: 'Ctrl+Z', words: 'Undo' }, { keys: '[ / ]', words: 'Smaller or bigger' }]))]],
   ['menu', [() => menu('Menu', [{ icon: 'download', label: 'Save', on: noop }, { icon: 'upload', label: 'Open', on: noop }, { icon: 'trash', label: 'Delete', on: noop }])]],
   ['panel', [() => panelPicture(30, 20), () => box(div('width:80px;height:40px'))]],
-  ['slot', [() => slot({ rows: iconRows('tool'), colors: PAINT }), () => slot(null)]],
+  ['slot', [() => slot({ rows: iconRows('tool'), colors: PAINT }), () => slot({ rows: iconRows('tool'), colors: PAINT }, 12), () => slot(null)]],
   ['status', [() => status.canvas]],
   ['label', [() => label('LABEL', C.paper, S * 2)]],
   ['speech bubble', [() => speechBubble('Hello', { ink: C.ink, paper: C.paper, shadow: C.shadow }, S)]],

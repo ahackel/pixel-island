@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chestKey, doorKey, doorState, openDoor, passable, takeFromChest } from './places.ts';
-import type { BagItem } from './crafts.ts';
+import { BAG_ITEMS, BAG_SLOTS, type BagItem } from './crafts.ts';
 import type { Game } from './save.ts';
 
 const kept = (bag: BagItem[] = []): Pick<Game, 'bag' | 'chests' | 'doors'> => ({ bag, chests: {}, doors: {} });
@@ -9,21 +9,22 @@ const kept = (bag: BagItem[] = []): Pick<Game, 'bag' | 'chests' | 'doors'> => ({
 const SAVED_DOOR = /^[\w-]{1,60}\|[HV]-?\d+,-?\d+$/;
 
 test('a chest gives what fits in the bag and keeps the rest for later', () => {
-  const g = kept(['wood', 'wood', 'wood', 'wood', 'wood']);
+  // One slot free.
+  const g = kept(BAG_ITEMS.filter((k) => k !== 'rope' && k !== 'key').slice(0, BAG_SLOTS - 1));
   const key = chestKey({ i: 3.5, j: 4.5 });
-  const first = takeFromChest(g, key, ['rope', 'key', 'not-a-thing'], 6);
-  assert.deepEqual(first, { first: true, took: ['rope'] });
+  const first = takeFromChest(g, key, ['rope', 'key', 'rope', 'not-a-thing']);
+  assert.deepEqual(first, { first: true, took: ['rope', 'rope'] }, 'the second rope goes with the first');
   assert.deepEqual(g.chests[key], ['key'], 'what is not a bag item is not kept');
   g.bag.splice(0, 2);
-  const again = takeFromChest(g, key, ['rope', 'key'], 6);
+  const again = takeFromChest(g, key, ['rope', 'key']);
   assert.deepEqual(again, { first: false, took: ['key'] }, 'opened again, the loot is what was left, not the loot again');
   assert.deepEqual(g.chests[key], []);
-  assert.deepEqual(takeFromChest(g, key, ['rope'], 6), { first: false, took: [] });
+  assert.deepEqual(takeFromChest(g, key, ['rope']), { first: false, took: [] });
 });
 
 test('an empty chest is remembered as opened', () => {
   const g = kept();
-  assert.deepEqual(takeFromChest(g, chestKey({ i: 1, j: 2 }), undefined, 6), { first: true, took: [] });
+  assert.deepEqual(takeFromChest(g, chestKey({ i: 1, j: 2 }), undefined), { first: true, took: [] });
   assert.ok('1,2' in g.chests);
 });
 

@@ -58,8 +58,8 @@ export interface Doer {
   reach(goal: string): void;
   give(item: BagItem): void;
   take(name: string): void;
-  /** Whether the bag is full. */
-  full(): boolean;
+  /** Whether the bag has no room, for `item` if one is named. */
+  full(item?: BagItem): boolean;
   call(handler: Handler): void;
   weather(kind: Kind): void;
   /** `near`: within so many metres of the survivor; `at`: at the marker of that name, the first on it and the rest round it. */
@@ -79,7 +79,7 @@ export const idle: Doer = {
   flag() {}, talk() {}, tell() {}, scare() {}, end() {},
 };
 
-/** Does effects in order. A `room` effect with a full bag says so and stops there. */
+/** Does effects in order. A `room` effect with no room in the bag for what the list gives says so and stops there. */
 export function run(effects: readonly Effect[], d: Doer): void {
   for (const e of effects) {
     if ('think' in e) d.think(e.think);
@@ -96,7 +96,7 @@ export function run(effects: readonly Effect[], d: Doer): void {
     else if ('tell' in e) d.tell(e.tell);
     else if ('scare' in e) d.scare();
     else if ('end' in e) d.end();
-    else if (d.full()) return d.think('think.full');
+    else if (d.full(effects.find((g) => 'give' in g)?.give)) return d.think('think.full');
   }
 }
 

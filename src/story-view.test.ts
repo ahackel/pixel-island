@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { BAG_ITEMS, BAG_SLOTS, type BagItem } from './crafts.ts';
 import { ROCKY, SCENE_OF, TUTORIAL } from './islands.ts';
 import { laidAt, passed, spotsAt, stateAt, storyOf, usesOf } from './story-view.ts';
 import type { Quest } from './quests.ts';
@@ -18,10 +19,10 @@ test('a scene belongs to the story played on it, or whose spots are in it', () =
 });
 
 test('a quest leaves its flags once and its things in the bag, what has no room beside it', () => {
-  const g = { bag: ['pot' as const, 'egg' as const, 'egg' as const, 'egg' as const, 'egg' as const, 'egg' as const], flags: ['a'] };
+  const g = { bag: ['pot', ...BAG_ITEMS.filter((k) => k !== 'pot' && k !== 'map').slice(0, BAG_SLOTS - 1)] as BagItem[], flags: ['a'] };
   const over: string[] = [];
   passed(g, { skip: [{ flag: 'a' }, { flag: 'b' }, { give: 'pot' }, { give: 'map' }] } as Quest, (it) => over.push(it));
-  assert.deepEqual([g.flags, g.bag.length, over], [['a', 'b'], 6, ['map']]);
+  assert.deepEqual([g.flags, g.bag.length, over], [['a', 'b'], BAG_SLOTS, ['map']]);
 });
 
 test('the story at a quest has what the quests before it left, and nothing of its own end', () => {

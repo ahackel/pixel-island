@@ -6,7 +6,7 @@ import type { PlacedItem } from '@pixel/engine/world/props.ts';
 import { CARRIED } from '@pixel/engine/world/props.ts';
 import { DOOR_STATES, type DoorState } from '@pixel/engine/world/ways.ts';
 import { cleanState, type State } from '@pixel/engine/character/character.ts';
-import { BAG_SLOTS, BUILDS, BUILD_KINDS, HUT_AT, isBagItem, type BagItem, type Build } from './crafts.ts';
+import { BAG_SLOTS, BUILDS, BUILD_KINDS, HUT_AT, isBagItem, kindsIn, type BagItem, type Build } from './crafts.ts';
 import { FLAG } from './effects.ts';
 import { bundleOf, isStory } from './islands.ts';
 import { anyKept, FIRST, keepPlayers, playAs, player } from './players.ts';
@@ -105,7 +105,7 @@ function readGame(g: any, size: number, palms: number, played: string): Game | n
     day: Math.floor(g.day),
     hunger: g.hunger,
     energy: g.energy,
-    bag: g.bag.filter(isBagItem).slice(0, BAG_SLOTS),
+    bag: g.bag.filter(isBagItem).filter((it: BagItem, _: number, all: BagItem[]) => kindsIn(all).indexOf(it) < BAG_SLOTS),
     struck: int(g.struck, 0, palms - 1) ? g.struck : null,
     fires: spots(g.fires, size),
     lying: [

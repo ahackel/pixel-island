@@ -9,21 +9,27 @@ type P = { i: number; j: number };
 /** A point of a way; one with `climb` is the foot or top of a ladder, climbed from there to its other end. */
 export type Waypoint = P & { climb?: Climb };
 
+/** Whether a step from one point to another is free (`World.walker`). */
+type Walk = (from: P, to: P) => boolean;
+
 /** What a ladder costs to climb, against a tile's step. */
 const CLIMB_COST = 2.5;
 /** The doors a way may go through unless told otherwise: the closed ones. */
 const CLOSED = (d: SceneDoor) => d.state === 'closed';
 
 /**
- * Waypoints from `from` to `to`, ending exactly at `to`; empty when it cannot be reached. Doors `pass` lets through
- * (by default the closed ones) count as open.
+ * Waypoints from `from` to `to`, ending exactly at it; empty when it cannot be reached. Of several places, the way goes to
+ * the one soonest walked to, all in one search. Doors `pass` lets through (by default the closed ones) count as open.
  */
-export function findPath(world: World, from: P, to: P, pass: (d: SceneDoor) => boolean = CLOSED): Waypoint[] {
+export function findPath(world: World, from: P, to: P | readonly P[], pass: (d: SceneDoor) => boolean = CLOSED): Waypoint[] {
   const { w, h } = world.map;
-  const start = Math.floor(from.j) * w + Math.floor(from.i);
-  const goal = Math.floor(to.j) * w + Math.floor(to.i);
-  if (goal < 0 || goal >= w * h || !world.canWalk(to, to, pass)) return [];
-  if (start === goal || clear(world, from, to, pass)) return [to];
+  const walk = world.walker(pass);
+  const tile = (p: P) => Math.floor(p.j) * w + Math.floor(p.i);
+  const start = tile(from);
+  const goals = ('i' in to ? [to] : to).filter((g) => walk(g, g));
+  if (!goals.length) return [];
+  const straight = goals.find((g) => tile(g) === start || clear(walk, from, g));
+  if (straight) return [straight];
   // Each ladder is a step both ways between its foot and its top.
   const links = new Map<number, { n: number; L: LadderView; up: boolean }[]>();
   const link = (a: number, n: number, L: LadderView, up: boolean) => (links.get(a) ?? links.set(a, []).get(a)!).push({ n, L, up });
@@ -33,44 +39,42 @@ export function findPath(world: World, from: P, to: P, pass: (d: SceneDoor) => b
     link(t, f, L, false);
   }
   const via = new Map<number, { L: LadderView; up: boolean }>();
-  const centre = (k: number): P => ({ i: (k % w) + 0.5, j: Math.floor(k / w) + 0.5 });
+  // The places of the search: every tile's middle by the tile's number, and after them the goals.
+  const spot = (k: number): P => (k >= w * h ? goals[k - w * h] : { i: (k % w) + 0.5, j: Math.floor(k / w) + 0.5 });
   const cost = new Map<number, number>([[start, 0]]);
   const came = new Map<number, number>();
-  const open = [start];
-  const guess = (k: number) => Math.hypot(centre(k).i - to.i, centre(k).j - to.j);
-  while (open.length) {
-    // shortcut: a sorted array for the open list; fine up to 64 by 64 maps, use a heap if paths ever lag.
-    open.sort((a, b) => cost.get(a)! + guess(a) - (cost.get(b)! + guess(b)));
-    const k = open.shift()!;
-    if (k === goal) break;
-    const at = k === start ? from : centre(k);
-    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-      if (!di && !dj) continue;
-      const ni = (k % w) + di;
-      const nj = Math.floor(k / w) + dj;
-      if (ni < 0 || nj < 0 || ni >= w || nj >= h) continue;
-      const n = nj * w + ni;
-      const next = n === goal ? to : centre(n);
-      if (!clear(world, at, next, pass)) continue;
-      const c = cost.get(k)! + Math.hypot(di, dj);
-      if (c < (cost.get(n) ?? Infinity)) {
-        cost.set(n, c);
-        came.set(n, k);
-        via.delete(n);
-        if (!open.includes(n)) open.push(n);
-      }
+  /** The places still to go on from, each with the least a way through it can cost. */
+  const open = new Map<number, number>([[start, 0]]);
+  const reach = (k: number, n: number, step: number, climb?: { L: LadderView; up: boolean }) => {
+    const c = cost.get(k)! + step;
+    if (c >= (cost.get(n) ?? Infinity)) return;
+    cost.set(n, c);
+    came.set(n, k);
+    if (climb) via.set(n, climb);
+    else via.delete(n);
+    const p = spot(n);
+    open.set(n, c + Math.min(...goals.map((g) => Math.hypot(p.i - g.i, p.j - g.j))));
+  };
+  let goal = -1;
+  while (open.size) {
+    // shortcut: a plain scan for the best; use a heap if maps grow much past 64 by 64.
+    let k = -1, least = Infinity;
+    for (const [n, f] of open) if (f < least) { k = n; least = f; }
+    open.delete(k);
+    if (k >= w * h) { goal = k; break; }
+    const at = k === start ? from : spot(k);
+    const i = k % w, j = Math.floor(k / w);
+    for (let nj = Math.max(0, j - 1); nj <= Math.min(h - 1, j + 1); nj++) for (let ni = Math.max(0, i - 1); ni <= Math.min(w - 1, i + 1); ni++) {
+      const n = nj * w + ni, step = Math.hypot(ni - i, nj - j);
+      // Only where it would be a shorter way, as whether it is free takes long to say.
+      if (cost.get(k)! + step < (cost.get(n) ?? Infinity) && clear(walk, at, spot(n))) reach(k, n, step);
     }
-    for (const { n, L, up } of links.get(k) ?? []) {
-      const c = cost.get(k)! + CLIMB_COST;
-      if (c < (cost.get(n) ?? Infinity)) {
-        cost.set(n, c);
-        came.set(n, k);
-        via.set(n, { L, up });
-        if (!open.includes(n)) open.push(n);
-      }
-    }
+    goals.forEach((g, n) => {
+      if (Math.abs(Math.floor(g.i) - i) <= 1 && Math.abs(Math.floor(g.j) - j) <= 1 && clear(walk, at, g)) reach(k, w * h + n, Math.hypot(g.i - at.i, g.j - at.j));
+    });
+    for (const { n, L, up } of links.get(k) ?? []) reach(k, n, CLIMB_COST, { L, up });
   }
-  if (!came.has(goal)) return [];
+  if (goal < 0) return [];
   const cells: number[] = [];
   for (let k = goal; k !== start; k = came.get(k)!) cells.unshift(k);
   // Walked stretches, straightened each on its own, between the ladders climbed.
@@ -80,17 +84,17 @@ export function findPath(world: World, from: P, to: P, pass: (d: SceneDoor) => b
   for (const k of cells) {
     const v = via.get(k);
     if (!v) {
-      stretch.push(k === goal ? to : centre(k));
+      stretch.push(spot(k));
       continue;
     }
     const spots = ladderSpots(v.L);
     const [begin, end] = v.up ? [spots.foot, spots.top] : [spots.top, spots.foot];
-    out.push(...straightened(world, at, [...stretch, begin], pass));
+    out.push(...straightened(walk, at, [...stretch, begin]));
     out[out.length - 1] = { ...begin, climb: climbOf(v.L, v.up) };
     at = end;
-    stretch = k === goal ? [to] : [];
+    stretch = [];
   }
-  if (stretch.length) out.push(...straightened(world, at, stretch, pass));
+  if (stretch.length) out.push(...straightened(walk, at, stretch));
   return out;
 }
 
@@ -101,13 +105,13 @@ const LOOK = 12;
  * The way with the tile-by-tile turns taken out: from each point, straight on to the furthest later one that can be
  * walked to directly, rather than zigzagging from tile middle to tile middle.
  */
-function straightened(world: World, from: P, way: P[], pass: (d: SceneDoor) => boolean): P[] {
+function straightened(walk: Walk, from: P, way: P[]): P[] {
   const out: P[] = [];
   let at = from;
   for (let k = 0; k < way.length;) {
     let far = k;
     for (let m = Math.min(way.length - 1, k + LOOK); m > k; m--) {
-      if (clear(world, at, way[m], pass)) { far = m; break; }
+      if (clear(walk, at, way[m])) { far = m; break; }
     }
     out.push(way[far]);
     at = way[far];
@@ -121,7 +125,7 @@ function straightened(world: World, from: P, way: P[], pass: (d: SceneDoor) => b
  * step onto another tile is checked as the walker takes it. Through a tile's corner the walker may come by either
  * tile beside it, so both ways round must be free.
  */
-function clear(world: World, a: P, b: P, pass: (d: SceneDoor) => boolean): boolean {
+function clear(walk: Walk, a: P, b: P): boolean {
   const di = b.i - a.i, dj = b.j - a.j;
   const steps = Math.max(1, Math.ceil(Math.hypot(di, dj) * 5));
   const at = (t: number): P => ({ i: a.i + di * t, j: a.j + dj * t });
@@ -143,9 +147,9 @@ function clear(world: World, a: P, b: P, pass: (d: SceneDoor) => boolean): boole
     if (corner) {
       const c = at(t), si = Math.sign(di) * EPS * 10, sj = Math.sign(dj) * EPS * 10;
       for (const side of [{ i: c.i + si, j: c.j - sj }, { i: c.i - si, j: c.j + sj }]) {
-        if (!world.canWalk(prev, side, pass) || !world.canWalk(side, p, pass)) return false;
+        if (!walk(prev, side) || !walk(side, p)) return false;
       }
-    } else if (!world.canWalk(prev, p, pass)) return false;
+    } else if (!walk(prev, p)) return false;
     prev = p;
   }
   return true;

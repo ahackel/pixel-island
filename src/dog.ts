@@ -116,9 +116,8 @@ export function dogOf(p: Play) {
   }
   /** Its way to a spot: planned as the survivor's are, or straight there (into a gap no one else could reach). */
   function wayTo(to: Spot): Spot[] {
-    const near = [0.7, 1.1].flatMap((r) => Array.from({ length: 8 }, (_, k) => ({ i: to.i + r * Math.cos((k * Math.PI) / 4), j: to.j + r * Math.sin((k * Math.PI) / 4) })))
-      .find((q) => p.world.canWalk(q, q) && findPath(p.world, pose, q).length);
-    return near ? [...findPath(p.world, pose, near), to] : [to];
+    const near = [0.7, 1.1].flatMap((r) => Array.from({ length: 8 }, (_, k) => ({ i: to.i + r * Math.cos((k * Math.PI) / 4), j: to.j + r * Math.sin((k * Math.PI) / 4) })));
+    return [...findPath(p.world, pose, near), to];
   }
 
   return {

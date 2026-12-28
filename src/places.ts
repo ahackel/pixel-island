@@ -2,7 +2,7 @@
 // each door was left in (opened, unlocked with a key, found). Plain rules over the save, no page, so the tests can use
 // them (places.test.ts). A door's save key is `scene|edge` (`doorKey`), checked when the save is read (save.ts).
 import type { Game } from './save.ts';
-import { isBagItem, type BagItem } from './crafts.ts';
+import { hasRoom, isBagItem, type BagItem } from './crafts.ts';
 
 type DoorState = Game['doors'][string];
 type Spot = { i: number; j: number };
@@ -13,15 +13,19 @@ export const chestKey = (at: Spot) => `${at.i},${at.j}`;
 export const doorKey = (scene: string, edge: string) => `${scene}|${edge}`;
 
 /**
- * Opens a chest into the bag as far as `room` slots allow; the rest stays in it for later. The first time, its loot is
+ * Opens a chest into the bag as far as there is room; the rest stays in it for later. The first time, its loot is
  * what is in it. Says whether this was the first time, and what was taken.
  */
-export function takeFromChest(g: Pick<Game, 'bag' | 'chests'>, key: string, loot: readonly string[] | undefined, room: number): { first: boolean; took: BagItem[] } {
+export function takeFromChest(g: Pick<Game, 'bag' | 'chests'>, key: string, loot: readonly string[] | undefined): { first: boolean; took: BagItem[] } {
   const first = !(key in g.chests);
   const inside = first ? (loot ?? []).filter(isBagItem) : g.chests[key];
-  const took = inside.slice(0, Math.max(0, room - g.bag.length));
-  g.bag.push(...took);
-  g.chests[key] = inside.slice(took.length);
+  const took: BagItem[] = [];
+  g.chests[key] = inside.filter((item) => {
+    if (!hasRoom(g.bag, item)) return true;
+    g.bag.push(item);
+    took.push(item);
+    return false;
+  });
   return { first, took };
 }
 

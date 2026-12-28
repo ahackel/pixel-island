@@ -180,12 +180,18 @@ export function bar(value: number, color: string, width = 32, low = false): HTML
   return canvas;
 }
 
-/** A tile that holds one picture (rows and their colours) or, given null, an empty one. */
-export function slot(picture: { rows: readonly string[]; colors: Record<string, string> } | null): HTMLCanvasElement {
+/** A tile that holds one picture (rows and their colours) or, given null, an empty one. More than one of it are counted in the corner. */
+export function slot(picture: { rows: readonly string[]; colors: Record<string, string> } | null, count = 1): HTMLCanvasElement {
   const { canvas, ctx } = pixelCanvas(13, 14, S);
   if (picture) panel(ctx, 0, 0, 13, 13, C.paper, C.shadow);
   else rounded(ctx, 0, 0, 13, 13, C.empty);
   if (picture) drawRows(ctx, picture.rows, Math.floor((13 - picture.rows[0].length) / 2), Math.floor((13 - picture.rows.length) / 2), picture.colors);
+  if (picture && count > 1) {
+    const w = textWidth(`${count}`);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(11 - w, 6, w + 2, 6);
+    text(ctx, `${count}`, 12 - w, 7, C.ink);
+  }
   return canvas;
 }
 

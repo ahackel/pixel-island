@@ -55,6 +55,31 @@ test('every way between scenes leads somewhere and back, and can be walked to', 
   }
 });
 
+test('of several places a way goes to one that can be reached, and a hopeless search is over soon', async () => {
+  const vite = await viteServer();
+  try {
+    const { rockyIsland } = await vite.ssrLoadModule('/src/island.ts');
+    const { World } = await vite.ssrLoadModule('@pixel/engine/world/world.ts');
+    const { findPath } = await vite.ssrLoadModule('@pixel/engine/world/path.ts');
+    const { scene } = rockyIsland();
+    const w = new World(scene), { i, j } = scene.spawn;
+    // Somewhere to walk to, and a spot fenced in by a ring of rocks, which can be stood on but not reached.
+    const all = Array.from({ length: w.map.w * w.map.h }, (_, k) => ({ i: (k % w.map.w) + 0.5, j: Math.floor(k / w.map.w) + 0.5 }));
+    const reached = (p: { i: number; j: number }) => Math.hypot(p.i - i, p.j - j) > 8 && findPath(w, scene.spawn, p).length;
+    const shut = all.find(reached)!, open = all.reverse().find(reached)!;
+    w.obstacles = Array.from({ length: 12 }, (_, k) => ({ i: shut.i + 1.5 * Math.cos((k * Math.PI) / 6), j: shut.j + 1.5 * Math.sin((k * Math.PI) / 6), r: 0.5 }));
+    assert.ok(w.canWalk(shut, shut));
+    assert.deepEqual(findPath(w, scene.spawn, []), []);
+    assert.deepEqual(findPath(w, scene.spawn, [shut, open]).at(-1), open);
+    const t = performance.now();
+    assert.deepEqual(findPath(w, scene.spawn, Array(12).fill(shut)), []);
+    // It takes some 50 ms; it took seconds when each place was searched for on its own.
+    assert.ok(performance.now() - t < 1000);
+  } finally {
+    await vite.close();
+  }
+});
+
 test('a dark scene can be lit, cave or not', async () => {
   const vite = await viteServer();
   try {

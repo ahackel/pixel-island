@@ -36,7 +36,7 @@ function effects(where: Where, { texts, goals, markers, dialogues }: Names): Sch
     give: oneOf(BAG_ITEMS, 'A thing into the bag.'),
     take: oneOf([...BAG_ITEMS, ...GROUPS], 'The first thing called so, an item or a group such as fish, out of the bag.'),
     call: oneOf(HANDLERS, 'What only the game can do, by name (a function in the game code).'),
-    room: { const: true, description: 'Stop here, saying so, if the bag is full.' },
+    room: { const: true, description: 'Stop here, saying so, if the bag has no room for what is given.' },
     weather: oneOf(KINDS, 'The weather that lasts from now.'),
     washUp: { description: 'Things the sea leaves on the beach.', anyOf: [things, placed('items', things)] },
     stones: { description: 'Stones laid on the beach; from then on there is always one to find.', anyOf: [stones, placed('n', stones)] },

@@ -14,8 +14,8 @@ import { wallKind } from '@pixel/engine/world/building/walls.ts';
 import { thatchRoof } from '@pixel/engine/world/building/pieces/thatch-roof.ts';
 import { item, itemPicture, thingOf } from './rows.ts';
 
-/** Marks on the ground, which throw no shadow. */
-const FLAT = ['dig-mark', 'dig-hole', 'kitchen-0'];
+/** Marks on the ground and see-through webs, which throw no shadow. */
+const FLAT = ['dig-mark', 'dig-hole', 'kitchen-0', 'web'];
 /** What a spot (spots.ts) with a `look` shows, standing at `at` as the view has it: on the ground, or on an island's water (a boat floats). */
 export function spotThing(look: string, at: { i: number; j: number }, world: World): Thing {
   const level = Math.max(standingHeight(world.map, at.i, at.j), world.scene.cave ? -Infinity : world.water);

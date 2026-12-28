@@ -21,7 +21,7 @@ import { decorById, decorPixels } from './decor.ts';
 import { flameOn } from './flame.ts';
 import { GLOW_ALPHA } from './daylight.ts';
 import { fishPixels, type Fish } from './fish.ts';
-import { CLEAR, drawWeather, flashAt, plantWind, shadowLight, weatherSea, type Weather } from './weather.ts';
+import { CLEAR, drawWeather, flashAt, plantWind, weatherSea, type Weather } from './weather.ts';
 import { itemCovers, itemHalf, itemPicture, type PlacedItem } from './props.ts';
 import { blockRadius, lockedPicture, propKind, propPicture } from './prop.ts';
 import { ocean, rgb, WATER_COLORS } from './ocean.ts';
@@ -1471,7 +1471,8 @@ export class World {
     const flash = flashAt(ms, this.weather);
     // The same for every shadow pixel of the frame, so worked out once.
     const strength = Math.min(1, SHADE_ALPHA * this.shadowDepth);
-    const sun = Math.max(shadowLight(this.weather), 3 * flash);
+    // As dark under clouds as in the sun, or things seem to float.
+    const sun = Math.max(1, 3 * flash);
     for (const t of things) {
       const at = footOf(g, t.spot);
       const reach = 2 * Math.max(t.w, t.h);
@@ -1862,36 +1863,36 @@ export class World {
    * closed doors, which the walker opens on the way).
    */
   canWalk(from: { i: number; j: number }, to: { i: number; j: number }, pass?: (d: SceneDoor) => boolean): boolean {
-    const a: [number, number] = [Math.floor(from.i), Math.floor(from.j)];
-    const b: [number, number] = [Math.floor(to.i), Math.floor(to.j)], b0 = b;
-    if (!inside(this.floor, ...b) || this.water - levelAt(this.floor, ...b) > WADE) return false;
-    if (isRock(levelAt(this.map, ...b)) || shapeAt(this.map, ...b) === HOLE) return false;
-    // Onto a cell (not about in the one stood on, so nobody is stuck on a slope they were set down on): not too steep, and
-    // across no step, on land or under the water.
-    if ((a[0] !== b[0] || a[1] !== b[1]) && (!standable(this.floor, ...b) || !this.stepOk(a, b))) return false;
-    for (const p of this.viewPlants()) {
-      const r = BLOCK[plantById(p.plant)!.category] * p.size;
-      if (r && bumps(from, to, p.vi, p.vj, r)) return false;
-    }
-    for (const o of this.obstacles) {
-      const v = this.toView(o);
-      if (bumps(from, to, v.i, v.j, o.r)) return false;
-    }
-    // Objects block their footprint the same way.
-    for (const p of this.viewProps()) {
-      const kind = propKind(p.kind);
-      const r = kind ? blockRadius(kind, p.size) : 0;
-      if (r && bumps(from, to, p.vi, p.vj, r)) return false;
-    }
-    for (const it of this.viewItems()) {
-      if (itemCovers(it, this.rot, this.scene.objects, to.i, to.j) && !itemCovers(it, this.rot, this.scene.objects, from.i, from.j)) return false;
-    }
-    // Walls block crossing their edge, and a step past a wall's end at a corner; stepping off one placed on the walker is allowed.
-    for (const b of this.allBuildings(pass)) {
-      if (crosses(b, { x: from.i, y: from.j }, { x: to.i, y: to.j }) || cornerBlocked(b, a, b0)) return false;
-      if (blocked(b, to.i, to.j, WALL_ROOM) && !blocked(b, from.i, from.j, WALL_ROOM)) return false;
-    }
-    return true;
+    return this.walker(pass)(from, to);
+  }
+  /** `canWalk` for many steps at once, as a search for a way asks: what stands in the way is gathered once, as it is now. */
+  walker(pass?: (d: SceneDoor) => boolean): (from: { i: number; j: number }, to: { i: number; j: number }) => boolean {
+    // What blocks a circle: big plants, the game's own things and objects.
+    const round = [
+      ...this.viewPlants().map((p) => ({ i: p.vi, j: p.vj, r: BLOCK[plantById(p.plant)!.category] * p.size })),
+      ...this.obstacles.map((o) => ({ ...this.toView(o), r: o.r })),
+      ...this.viewProps().map((p) => { const kind = propKind(p.kind); return { i: p.vi, j: p.vj, r: kind ? blockRadius(kind, p.size) : 0 }; }),
+    ].filter((o) => o.r);
+    const items = this.viewItems(), buildings = this.allBuildings(pass);
+    return (from, to) => {
+      const a: [number, number] = [Math.floor(from.i), Math.floor(from.j)];
+      const b: [number, number] = [Math.floor(to.i), Math.floor(to.j)];
+      if (!inside(this.floor, ...b) || this.water - levelAt(this.floor, ...b) > WADE) return false;
+      if (isRock(levelAt(this.map, ...b)) || shapeAt(this.map, ...b) === HOLE) return false;
+      // Onto a cell (not about in the one stood on, so nobody is stuck on a slope they were set down on): not too steep, and
+      // across no step, on land or under the water.
+      if ((a[0] !== b[0] || a[1] !== b[1]) && (!standable(this.floor, ...b) || !this.stepOk(a, b))) return false;
+      for (const o of round) if (bumps(from, to, o.i, o.j, o.r)) return false;
+      for (const it of items) {
+        if (itemCovers(it, this.rot, this.scene.objects, to.i, to.j) && !itemCovers(it, this.rot, this.scene.objects, from.i, from.j)) return false;
+      }
+      // Walls block crossing their edge, and a step past a wall's end at a corner; stepping off one placed on the walker is allowed.
+      for (const w of buildings) {
+        if (crosses(w, { x: from.i, y: from.j }, { x: to.i, y: to.j }) || cornerBlocked(w, a, b)) return false;
+        if (blocked(w, to.i, to.j, WALL_ROOM) && !blocked(w, from.i, from.j, WALL_ROOM)) return false;
+      }
+      return true;
+    };
   }
 
   /**

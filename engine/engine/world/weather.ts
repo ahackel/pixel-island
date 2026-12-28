@@ -1,6 +1,5 @@
 // Weather as a few amounts, 0 to 1, that any game can blend: cloud, rain, wind, fog and storm.
-// They turn knobs the world already has (the sea's waves and wavelets, how hard plants sway, how
-// dark shadows are) and add overlays: wet ground, rain, gusts, fog and lightning. Which weather comes when is the game's.
+// They turn knobs the world already has (the sea's waves and wavelets, how hard plants sway) and add overlays: wet ground, rain, gusts, fog and lightning. Which weather comes when is the game's.
 import { GLOW_ALPHA, type Tint } from './daylight.ts';
 import { ocean, rgb } from './ocean.ts';
 
@@ -63,9 +62,6 @@ const GREY = rgb('#7d8796');
 export function overcast(w: Weather): Tint {
   return { r: GREY[0], g: GREY[1], b: GREY[2], amount: Math.min(0.75, 0.5 * w.cloud + 0.1 * w.rain + 0.15 * w.storm) };
 }
-
-/** How much a shadow shows, 1 in sunshine: softer under a cloudy sky and in fog, but never so bright that things seem to float. */
-export const shadowLight = (w: Weather) => Math.max(0.7, 1 - 1.8 * w.cloud - 2 * w.fog);
 
 /**
  * Lays a lightning flash, `flash` 0 to 1, over a finished picture, once it is lit for the time of
