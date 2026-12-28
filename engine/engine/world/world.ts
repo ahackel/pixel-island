@@ -156,7 +156,7 @@ const WAVER_FROM = 0.3;
 // from wave to wave; where a crest breaks, a thin sheet of water runs up the beach, slides back
 // and leaves the sand wet for a while.
 /** Levels of depth behind a crest that its foam trails over. */
-const TRAIL = 0.45;
+const TRAIL = 0.225;
 /** The size of the holes in the foam, in pixels across and down. */
 const HOLE_W = 7, HOLE_H = 4;
 /** The share of each crest left out, in pieces. */
@@ -233,38 +233,38 @@ export function washAt(dist: number, x: number, y: number, ms: number): { sheet:
   return { sheet, wet: Math.min(1, wet) };
 }
 
-/**
- * How strongly the wave colour covers water `depth` levels deep at pixel x, y: 0 for nothing.
- * Glints and wavelets show on all but the thinnest water at the shore.
- */
-export function markAt(x: number, y: number, depth: number, ms: number): number {
-  if (depth < 0.3) return 0;
-  const t = ms / 1000;
-  const row = Math.floor(y - t * ocean.drift);
-  const g = { x: Math.floor(x / 9), y: Math.floor(row / 7) };
-  if (mix(g.x, g.y, 5) < ocean.glints && x === g.x * 9 + Math.floor(mix(g.x, g.y, 6) * 9) && row === g.y * 7 + Math.floor(mix(g.x, g.y, 7) * 7)
-    && (t / 2.5 + mix(g.x, g.y, 8)) % 1 < 0.1) return 0.8;
-  return waveletAt(x, row, ms);
-}
+/** Water thinner than this, in levels, has no glints or wavelets. */
+const MARKS_FROM = 0.3;
 
 /**
- * How strong the wavelet in `row` is at pixel column x: a short straight line in the wave colour.
- * Rows are swayed sideways by the current; a wavelet keeps its length and quickly fades in and out.
+ * How strongly the wave colour covers each pixel of row y of open water, from x0 on, into `out`: the glints, and the
+ * wavelets, short straight lines that quickly fade in and out in rows the current sways sideways. Mark by mark, not
+ * pixel by pixel, as few pixels have any.
  */
-function waveletAt(x: number, row: number, ms: number): number {
-  if (mix(row, 0, 1) > MARKS.rows) return 0; // rows without wavelets leave the water calm between them
-  const sx = Math.floor(x + (ms / 1000) * (mix(row, 0, 2) - 0.5) * 2 * MARKS.sway);
-  const cell = Math.floor(sx / MARKS.cell);
-  const r = (k: number) => mix(cell, row, k);
-  if (r(1) > ocean.ripples) return 0;
-  const phase = (ms / MARKS.ms + r(2)) % 1;
-  if (phase > MARKS.shown) return 0;
-  const longest = Math.min(ocean.rippleLength, MARKS.cell - 4);
-  const len = Math.max(2, Math.round(longest * (0.5 + 0.5 * r(3))));
-  const start = 2 + Math.floor(r(4) * (MARKS.cell - 4 - longest));
-  const at = sx - cell * MARKS.cell;
-  // Half of them are fainter, a light blue.
-  return at >= start && at < start + len ? Math.sin((phase / MARKS.shown) * Math.PI) * ocean.rippleOpacity * (r(5) < 0.5 ? 0.45 : 1) : 0;
+function marksOf(x0: number, y: number, ms: number, out: Float64Array): void {
+  out.fill(0);
+  const t = ms / 1000, row = Math.floor(y - t * ocean.drift), x1 = x0 + out.length;
+  // Rows without wavelets leave the water calm between them.
+  if (mix(row, 0, 1) <= MARKS.rows) {
+    const sway = Math.floor(t * (mix(row, 0, 2) - 0.5) * 2 * MARKS.sway);
+    const longest = Math.min(ocean.rippleLength, MARKS.cell - 4);
+    for (let cell = Math.floor((x0 + sway) / MARKS.cell); cell * MARKS.cell - sway < x1; cell++) {
+      if (mix(cell, row, 1) > ocean.ripples) continue;
+      const phase = (ms / MARKS.ms + mix(cell, row, 2)) % 1;
+      if (phase > MARKS.shown) continue;
+      const len = Math.max(2, Math.round(longest * (0.5 + 0.5 * mix(cell, row, 3))));
+      const start = cell * MARKS.cell - sway + 2 + Math.floor(mix(cell, row, 4) * (MARKS.cell - 4 - longest));
+      // Half of them are fainter, a light blue.
+      const strength = Math.sin((phase / MARKS.shown) * Math.PI) * ocean.rippleOpacity * (mix(cell, row, 5) < 0.5 ? 0.45 : 1);
+      for (let x = Math.max(x0, start); x < Math.min(x1, start + len); x++) out[x - x0] = strength;
+    }
+  }
+  const gy = Math.floor(row / 7);
+  for (let gx = Math.floor(x0 / 9); gx * 9 < x1; gx++) {
+    if (mix(gx, gy, 5) >= ocean.glints || row !== gy * 7 + Math.floor(mix(gx, gy, 7) * 7) || (t / 2.5 + mix(gx, gy, 8)) % 1 >= 0.1) continue;
+    const x = gx * 9 + Math.floor(mix(gx, gy, 6) * 9);
+    if (x >= x0 && x < x1) out[x - x0] = 0.8;
+  }
 }
 
 /**
@@ -1270,55 +1270,62 @@ export class World {
       return right < 0 || below < 0 || (gx > 0 && g.cell[p - 1] < 0) || (gy > 0 && g.cell[p - g.w] < 0);
     };
     d.fill(0);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const gx = x + view.x, gy = y + view.y;
-      if (gy < 0 || gx < 0 || gy >= g.h || gx >= g.w) continue;
-      const p = gy * g.w + gx, o = (y * w + x) * 4;
-      d[o] = g.rgba[p * 4]; d[o + 1] = g.rgba[p * 4 + 1]; d[o + 2] = g.rgba[p * 4 + 2]; d[o + 3] = 255;
+    const px = new Uint32Array(d.buffer, d.byteOffset, w * h), ground = new Uint32Array(g.rgba.buffer, g.rgba.byteOffset, g.w * g.h);
+    for (let y = Math.max(0, -view.y); y < Math.min(h, g.h - view.y); y++) {
+      const to = y * w, from = (y + view.y) * g.w + view.x;
+      for (let x = Math.max(0, -view.x), end = Math.min(w, g.w - view.x); x < end; x++) px[to + x] = ground[from + x] | 0xff000000;
     }
     // On the sea floor, under the surface the waves and ripples are drawn on next: decorations, then fish over them.
     this.drawDecor(image, view);
     this.drawFish(image, view, ms);
     this.waver(image, view, ms);
-    const bends = ripplesAt(ms);
+    const bends = ripplesAt(ms), marks = new Float64Array(w);
+    const { alone, waterShown } = this, isVoid = this.void, { levels } = this.shown;
+    const { cell: cells, depth: depths } = g, gw = g.w, gh = g.h, far = ocean.waveReach + TRAIL;
+    // Lays a colour over the pixel at `o`.
+    const lay = (o: number, c: number[], k: number) => {
+      d[o] += (c[0] - d[o]) * k;
+      d[o + 1] += (c[1] - d[o + 1]) * k;
+      d[o + 2] += (c[2] - d[o + 2]) * k;
+    };
     for (let y = 0; y < h; y++) {
       const gy = y + view.y;
+      marksOf(view.x, gy, ms, marks);
       for (let x = 0; x < w; x++) {
         const gx = x + view.x;
         const o = (y * w + x) * 4;
         // Alone on the desk with the water hidden, nothing but the map's own ground is drawn.
-        if (this.alone && (this.beyond(gx, gy) || (!this.waterShown && !(gy >= 0 && gx >= 0 && gy < g.h && gx < g.w && g.cell[gy * g.w + gx] >= 0)))) {
+        const on = gy >= 0 && gx >= 0 && gy < gh && gx < gw, p = gy * gw + gx, cell = on ? cells[p] : -1;
+        if (alone && (this.beyond(gx, gy) || (!waterShown && cell < 0))) {
           d[o] = d[o + 1] = d[o + 2] = d[o + 3] = 0;
           continue;
         }
         // Rock is black, and in a void world so is everything beyond the map.
-        const on = gy >= 0 && gx >= 0 && gy < g.h && gx < g.w, cell = on ? g.cell[gy * g.w + gx] : -1;
-        if ((cell >= 0 && isRock(this.shown.levels[cell])) || (this.void && cell < 0)) {
+        if ((cell >= 0 && isRock(levels[cell])) || (isVoid && cell < 0)) {
           d[o] = d[o + 1] = d[o + 2] = 0; d[o + 3] = 255;
           // The rock shows the grid too, in the editor, so you see where hollow space can be carved.
-          if (grid && gy >= 0 && gx >= 0 && gy < g.h && gx < g.w && g.tops[gy * g.w + gx] > 0 && onGrid(gx, gy)) d[o] = d[o + 1] = d[o + 2] = ROCK_GRID;
+          if (grid && on && g.tops[p] > 0 && onGrid(gx, gy)) d[o] = d[o + 1] = d[o + 2] = ROCK_GRID;
           continue;
         }
-        if (gy < 0 || gx < 0 || gy >= g.h || gx >= g.w) {
+        if (!on) {
           const ripple = bends[(gy & (LAYER_H - 1)) * LAYER_W + (gx & (LAYER_W - 1))];
-          for (let k = 0; k < 3; k++) d[o + k] = SEA[k] - ripple * DEEP_RIPPLE[k];
+          d[o] = SEA[0] - ripple * DEEP_RIPPLE[0];
+          d[o + 1] = SEA[1] - ripple * DEEP_RIPPLE[1];
+          d[o + 2] = SEA[2] - ripple * DEEP_RIPPLE[2];
           d[o + 3] = 255;
-          const mark = markAt(gx, gy, 9, ms);
-          if (mark) for (let k = 0; k < 3; k++) d[o + k] += (FOAM[k] - d[o + k]) * mark;
+          if (marks[x]) lay(o, FOAM, marks[x]);
           continue;
         }
-        const p = gy * g.w + gx;
         // Waves and ripples are on the water surface, so they go by its depth, not the floor's.
-        const depth = g.depth[p];
-        const foam = waveAt(depth, g.depth[gy > 0 ? p - g.w : p], g.depth[gx > 0 ? p - 1 : p], gx, gy, ms);
-        if (foam > 0) for (let k = 0; k < 3; k++) d[o + k] += (FOAM[k] - d[o + k]) * foam;
-        else if (depth > 0) {
-          const mark = markAt(gx, gy, depth, ms);
-          if (mark) for (let k = 0; k < 3; k++) d[o + k] += (FOAM[k] - d[o + k]) * mark;
-        } else if (shore[p] <= WASH_RUN && !this.void) { // no sea washes a cave's floor
+        const depth = depths[p];
+        if (depth > 0) {
+          const foam = depth < far ? waveAt(depth, depths[gy > 0 ? p - gw : p], depths[gx > 0 ? p - 1 : p], gx, gy, ms) : 0;
+          const white = foam || (depth < MARKS_FROM ? 0 : marks[x]);
+          if (white) lay(o, FOAM, white);
+        } else if (shore[p] <= WASH_RUN && !isVoid) { // no sea washes a cave's floor
           const { sheet, wet } = washAt(shore[p], gx, gy, ms);
-          if (wet) for (let k = 0; k < 3; k++) d[o + k] += (WET_RGB[k] - d[o + k]) * wet * WET_DEPTH;
-          if (sheet) for (let k = 0; k < 3; k++) d[o + k] += (FOAM[k] - d[o + k]) * sheet;
+          if (wet) lay(o, WET_RGB, wet * WET_DEPTH);
+          if (sheet) lay(o, FOAM, sheet);
         }
         if (grid) {
           if (onGrid(gx, gy)) for (let k = 0; k < 3; k++) d[o + k] *= 1 - GRID_SHADE;
@@ -1329,7 +1336,7 @@ export class World {
 
   /** The ripples: they shade the water's colour, and shift the bed, reefs and fish seen through it a pixel sideways. */
   private waver(image: Pixels, view: Rect, ms: number): void {
-    const g = this.ground, { w, h } = view;
+    const g = this.ground, { w, h } = view, { depth: depths, tone: toneOf } = g;
     const px = new Uint32Array(image.data.buffer, image.data.byteOffset, w * h);
     const row = new Uint32Array(w), d = image.data;
     const tones = this.tones, last = tones.length - 3, bends = ripplesAt(ms);
@@ -1338,17 +1345,19 @@ export class World {
       const gy = y + view.y, p0 = gy * g.w + view.x;
       const rippleRow = (gy & (LAYER_H - 1)) * LAYER_W;
       for (let x = Math.max(0, -view.x), end = Math.min(w, g.w - view.x); x < end; x++) {
-        if (g.depth[p0 + x] < WAVER_FROM) continue;
-        const gx = x + view.x;
-        const ripple = bends[rippleRow + (gx & (LAYER_W - 1))];
+        if (depths[p0 + x] < WAVER_FROM) continue;
+        const ripple = bends[rippleRow + ((x + view.x) & (LAYER_W - 1))];
         const from = x + Math.round(ripple / RIPPLE);
         // Never from the land beside it.
-        const source = from >= 0 && from < end && g.depth[p0 + from] > 0 ? from : x;
+        const source = from >= 0 && from < end && depths[p0 + from] > 0 ? from : x;
         px[y * w + x] = row[source];
-        const tone = g.tone[p0 + x] / 3;
-        const here = g.tone[p0 + source], there = Math.max(0, Math.min(last, Math.round(tone + ripple * Math.min(1, tone / CALM)) * 3));
+        const tone = toneOf[p0 + x] / 3;
+        const here = toneOf[p0 + source], there = Math.max(0, Math.min(last, Math.round(tone + ripple * Math.min(1, tone / CALM)) * 3));
         const deep = (-ripple * tone * 3) / last;
-        for (let k = 0, o = (y * w + x) * 4; k < 3; k++) d[o + k] += tones[there + k] - tones[here + k] + deep * DEEP_RIPPLE[k];
+        const o = (y * w + x) * 4;
+        d[o] += tones[there] - tones[here] + deep * DEEP_RIPPLE[0];
+        d[o + 1] += tones[there + 1] - tones[here + 1] + deep * DEEP_RIPPLE[1];
+        d[o + 2] += tones[there + 2] - tones[here + 2] + deep * DEEP_RIPPLE[2];
       }
     }
   }
