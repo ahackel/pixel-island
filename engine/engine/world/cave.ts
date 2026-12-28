@@ -15,6 +15,7 @@ import { footOf, type Thing } from './island.ts';
 import { LONE, RockFade, rockView, STANDS, type RockView } from './front-rock.ts';
 import { CAVE_FLOOR, settingsOf, type Scene } from './scene.ts';
 import { BRICK, hiddenByGround, inside, isRock, LEVEL_PX, MINE, PAINTS, ROCK_LEVEL, standingHeight, TILE_H, TILE_W, type HeightMap } from './terrain.ts';
+import { lockedPicture } from './prop.ts';
 import { rasterOf, type TileLamp, type World } from './world.ts';
 
 /** The level of a new cave's floor (scene.ts), and how tall its walls stand in levels unless its headroom says (`SceneSettings.headroom`). */
@@ -26,10 +27,8 @@ const wallOf = (scene: Scene) => settingsOf(scene).headroom || CAVE_WALL;
 export const CAVE_DAY = '#c8d4e8';
 const DAY_REACH = 2.6;
 const CAVE_GROUND = PAINTS.indexOf('cave') + 1;
-/** The rubble: the flora catalogue's cave rubble, in a cluster of up to three, big against the rock and smaller out. */
-/** The rubble's two sets of rocks, one picked per wall edge, for variety. */
-const RUBBLE_ROCKS = ['plant-rocks-9', 'plant-rocks-10'];
-const CLUSTER = [[0.22, 0.85], [0.5, 0.55], [0.8, 0.35]] as const;
+/** The rubble, in a cluster of up to three: how far out from the wall, how big, and which of the flora catalogue's, a heap against the rock and flat stones further out. */
+const CLUSTER = [[0.22, 0.85, 'plant-rocks-9'], [0.5, 0.55, 'plant-rocks-10'], [0.8, 0.35, 'plant-rocks-10']] as const;
 
 const isOpen = (map: HeightMap, i: number, j: number) => inside(map, i, j) && !isRock(map.levels[j * map.w + i]);
 
@@ -117,11 +116,14 @@ function blockThing(world: World, c: number, fade: number): Thing {
   // Where the picture lies on the ground image, so blocks and walls dissolving side by side share one pattern.
   const at = footOf(world.ground, spot), ox = at.x - foot.x, oy = at.y - foot.y;
   const stub = top - STUB_PX; // how far down the picture the stub's top lies
+  // It ends at the lowest floor in front of it: buried deeper, it would show where a cliff's rounded corner is cut back.
+  const front = [[i + 1, j], [i, j + 1]].filter(([a, b]) => isOpen(world.map, a, b)).map(([a, b]) => world.map.levels[b * world.map.w + a]);
+  const buried = front.length ? Math.max(0, Math.min(...front) - world.flatLevel) * LEVEL_PX : 0;
   const rims = [isOpen(world.map, i - 1, j), isOpen(world.map, i + 1, j), isOpen(world.map, i, j - 1), isOpen(world.map, i, j + 1)];
   const picture = {
     get: (x: number, y: number) => {
       const yc = y + 0.5, a = x + 0.5 - hw, dx = Math.abs(a) / 2;
-      if (yc < dx || yc > height - dx) return null;
+      if (yc < dx || yc > height - dx - buried) return null;
       if (yc < dx + stub) return dissolved(ox + x, oy + y, fade) ? null : '#000000';
       // The stub, whose top shows where the rock over it is gone.
       const b = yc - stub - hh;
@@ -137,6 +139,9 @@ function blockThing(world: World, c: number, fade: number): Thing {
   };
 }
 
+/** A rock's picture: as painted (at its own size), or grown by rule. */
+const rockPicture = (p: Parameters<typeof rasterOf>[0] & { turn: number }) => lockedPicture(p.plant, p.turn) ?? rasterOf(p, 0);
+
 /** The stalagmite a lone cell of rock stands as, from the flora catalogue: the single one, not the pair. */
 const PILLAR = 'plant-rocks-6';
 
@@ -145,7 +150,7 @@ function pillarThing(world: World, c: number): Thing[] {
   const i = c % world.map.w, j = Math.floor(c / world.map.w);
   const sd = world.map.seed ?? { i: 0, j: 0 };
   const r = (k: number) => h01(i - sd.i, j - sd.j, k);
-  const raster = rasterOf({ plant: PILLAR, seed: Math.floor(r(1) * 4), size: 1.2, turn: Math.floor(r(2) * 8) }, 0);
+  const raster = rockPicture({ plant: PILLAR, seed: Math.floor(r(1) * 4), size: 1.2, turn: Math.floor(r(2) * 8) });
   return raster ? [{ spot: { i: i + 0.5, j: j + 0.5, level: world.flatLevel }, picture: raster, w: raster.w, h: raster.h, foot: raster.foot }] : [];
 }
 
@@ -168,11 +173,11 @@ export function caveRubble(walls: Building, amount: number, seed = { i: 0, j: 0 
     const r = (k: number) => h01((edge.i - seed.i) * 2 + ax, edge.j - seed.j, k);
     if (r(0) >= amount) continue;
     const along = 0.15 + r(1) * 0.7;
-    CLUSTER.forEach(([d, size], n) => {
+    CLUSTER.forEach(([d, size, plant], n) => {
       if (n && r(2 + n) < 0.3) return;
       const off = along + (r(5 + n) - 0.5) * 0.3;
       out.push({
-        plant: RUBBLE_ROCKS[Math.floor(r(14) * RUBBLE_ROCKS.length)], i: edge.axis === 'H' ? edge.i + off : edge.i + d, j: edge.axis === 'H' ? edge.j + d : edge.j + off,
+        plant, i: edge.axis === 'H' ? edge.i + off : edge.i + d, j: edge.axis === 'H' ? edge.j + d : edge.j + off,
         seed: Math.floor(r(8 + n) * 4), size, turn: Math.floor(r(11 + n) * 8),
       });
     });
@@ -225,7 +230,7 @@ export function setUpCave(world: World, at?: { i: number; j: number }): void {
   const { walls, of, blocks, pillars } = caveRock(world.map, view, wall);
   world.buildings = [walls];
   const rubble = caveRubble(walls, world.scene.cave?.rubble ?? 0, world.map.seed).flatMap((p) => {
-    const raster = rasterOf(p, 0);
+    const raster = rockPicture(p);
     return raster ? [{ spot: { i: p.i, j: p.j, level: standingHeight(world.map, p.i, p.j) }, picture: raster, w: raster.w, h: raster.h, foot: raster.foot }] : [];
   });
   const key = cellOf(world, at);

@@ -1,5 +1,7 @@
 {
  "rock+": "#cfbba6",
  "rock": "#b49f8b",
- "rock-": "#9f8b7b"
+ "rock-": "#9f8b7b",
+ "gloom": "#706a69",
+ "gloom-": "#67625f"
 }

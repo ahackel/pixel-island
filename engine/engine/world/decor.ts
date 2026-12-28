@@ -47,13 +47,21 @@ export const DECOR: DecorKind[] = [
   },
   {
     id: 'crystal', stands: true, glow: { color: '#5fe6ff', r: 2.4, amount: 0.55 },
-    rows: ['....b....', '...bac...', 'b..bac...', 'ba.bac..b', 'bacbac.ba', 'bacbacbac', '.acbacbac', '..cbac.c.'],
-    colors: { b: '#c4fbff', a: '#5fe6ff', c: '#2a9fd6' },
+    rows: [
+      '...............', '.......wc......', '.......ac......', '....ac.acc.....', '....awaaccac...',
+      '....acbbcdac.ac', 'acc.bcbbcdccacc', 'acc.bcbbcdcdacc', '.bcdbcbbcdcdcd.', '.bcdbcbbcdcacd.',
+      '..dabcbbcdcac..', '..dacdbbcdbcd..', '..rrddddddddr..', '...srdrsrsdss..', '.....sssss.....',
+    ],
+    colors: { w: '#dffcff', a: '#a2efff', b: '#5fe6ff', c: '#2a9fd6', d: '#2b5fa8', r: '#5b5c61', s: '#21243d' },
   },
   {
     id: 'mushrooms', stands: true, glow: { color: '#8cf06a', r: 1.6, amount: 0.4 },
-    rows: ['.bbb.......', 'baaab......', 'aaaac..bb..', '.dsd..baab.', '..s...aaac.', '..s....ds..', '.......s...'],
-    colors: { b: '#e2ffb8', a: '#8cf06a', c: '#4fb04a', s: '#cfc6b0', d: '#8a8070' },
+    rows: [
+      '......www.........', '....wwabaa........', '...waabaaac.......', '...aaaaabac.......', '...cbaaaaac..ww...',
+      '....ccsscc..wabac.', '......ls....aaaac.', '..ww..ls.....csc..', '.wabc.ls.wa...s...', '.aaac.ls.aac.ls...',
+      '..ls..ls..s..ls...', '..ls.kls..s.kls...', '..kk.kkk.kk.kk....',
+    ],
+    colors: { w: '#f0ffd0', a: '#8cf06a', b: '#c4ff9a', c: '#3f9a52', l: '#cfc6b0', s: '#8a8070', k: '#2c5e40' },
   },
   {
     // The torch, hung on a wall: its flame where the shorter wall torch's was, the stick reaching further down.
