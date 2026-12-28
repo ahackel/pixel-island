@@ -13,7 +13,7 @@ import { crop } from '../core/cropped.ts';
 import { FLORA, plantById, plantOf } from '../flora/flora-catalog.ts';
 import { cleanBuild, drawObject, framesOf, OBJECT_H, OBJECT_ORIGIN, OBJECT_W, savedProps, type Build } from '../objects/object.ts';
 import { OBJECT_PRESETS } from '../objects/object-presets.ts';
-import { cellForHex, cleanArt, freeze, paintedView, scaled, swayed, toArt, type Art, type Drawn, type Grid, type Painted } from '../core/stamp.ts';
+import { cellForHex, cleanArt, freeze, paintedView, swayed, toArt, type Art, type Drawn, type Grid, type Painted } from '../core/stamp.ts';
 import { DECOR } from './decor.ts';
 import { cached, forget, idOf } from '../core/cache.ts';
 import { newId } from '../../shared/files.ts';
@@ -363,12 +363,12 @@ const leanOf = (k: PropKind, frame: number, wind: number) =>
 
 /**
  * A kind's picture from a direction (eighths of a turn, the view's turn already added), in a frame
- * of the wind loop. From its art when painted or locked, else drawn by its rule.
+ * of the wind loop. From its art when painted or locked, pixel for pixel whatever the size, else drawn by its rule.
  */
 export function propPicture(k: PropKind, dir: number, frame = 0, wind = 1, seed = 0, size = 1): Painted | null {
   const { view, mirror } = viewOf(k.views, k.mirror, dir);
   if (k.art) {
-    const p = scaled(swayed(paintedView(k.art, view, mirror), leanOf(k, frame, wind)), size);
+    const p = swayed(paintedView(k.art, view, mirror), leanOf(k, frame, wind));
     if (!k.features.includes('loop')) return p;
     // A painted kind that loops bobs: a pixel up for half the loop.
     const up = Math.floor(frame / 4) % 2;
@@ -406,10 +406,10 @@ export function cleanPlacedProp(raw: any, w: number, h: number): PlacedProp | nu
  * The locked picture of a catalogue kind, for the code that draws the old lists (plants, items): null
  * when the kind is not locked, and that code draws it by rule as before.
  */
-export function lockedPicture(id: string, dir: number, frame = 0, wind = 1, size = 1): Painted | null {
+export function lockedPicture(id: string, dir: number, frame = 0, wind = 1): Painted | null {
   if (!(store.over[id] ?? visiting.over[id])?.lock) return null;
   const k = propKind(id);
-  return k?.locked ? propPicture(k, dir, frame, wind, 0, size) : null;
+  return k?.locked ? propPicture(k, dir, frame, wind) : null;
 }
 
 // ------------------------------------------------------------------ carried in scenes

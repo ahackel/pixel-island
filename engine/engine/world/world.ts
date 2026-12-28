@@ -949,7 +949,7 @@ export class World {
     const seen = this.viewPlants();
     seen.forEach((p, k) => {
       const turn = (p.turn ?? 0) + this.rot * (TURNS / 4);
-      const raster = lockedPicture(p.plant, turn, 0, 0, p.size) ?? rasterOf({ ...p, turn }, 0);
+      const raster = lockedPicture(p.plant, turn, 0, 0) ?? rasterOf({ ...p, turn }, 0);
       if (!raster) return;
       const at = footOf(this.ground, { i: p.vi, j: p.vj, level: standingHeight(this.map, p.vi, p.vj) });
       const px = Math.floor(x) - (at.x - raster.foot.x);
@@ -1111,7 +1111,7 @@ export class World {
       const { lag, viewTurn: turn } = m;
       const spot = { ...m.spot };
       // A plant frozen in the props tool is drawn from its painted pixels.
-      const locked = lockedPicture(p.plant, turn, (frame + lag) % FRAMES, wind, p.size);
+      const locked = lockedPicture(p.plant, turn, (frame + lag) % FRAMES, wind);
       if (locked) {
         out.push({ spot, picture: locked, w: locked.w, h: locked.h, foot: locked.foot });
         continue;
