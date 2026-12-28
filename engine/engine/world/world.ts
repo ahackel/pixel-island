@@ -4,12 +4,12 @@
 import { drawPlantCropped, FRAMES, grow, isStill, type Category, type Grown } from '../flora/flora.ts';
 import { crop, type Cropped } from '../core/cropped.ts';
 import { plantById, plantOf } from '../flora/flora-catalog.ts';
-import { blend, eachCast, footOf, HOMES, stamp, type Picture, type Pixels, type Spot, type Thing } from './island.ts';
+import { blend, eachCast, footOf, HOMES, rayLands, stamp, type Picture, type Pixels, type Spot, type Thing } from './island.ts';
 import { SHADOW } from '../core/palette.ts';
 import { drew, part } from '../../shared/stats.ts';
 import { cached, has } from '../core/cache.ts';
 import {
-  BRICK, BY_HEIGHT, GROUNDS, heightAt, frontOf, groundOf, hiddenByGround, inside, isLand, isRock, LEVEL_PX, levelAt, renderTerrain, ROCK_LEVEL, SEA_LEVEL, seaFloor, setWater, setLevel, SHADE, SHADOW_STEPS, shadowAlpha, MINE, standingHeight, surfaceAt, underwater, waterOf, waterTones,
+  BRICK, BY_HEIGHT, GROUNDS, heightAt, frontOf, groundOf, hiddenByGround, inside, isLand, isRock, LEVEL_M, LEVEL_PX, levelAt, renderTerrain, ROCK_LEVEL, SEA_LEVEL, seaFloor, setWater, setLevel, SHADE, SHADOW_RUN, SHADOW_STEPS, shadowAlpha, MINE, standingHeight, surfaceAt, underwater, waterOf, waterTones,
   TILE_H, TILE_W, MAX_LEVEL, MIN_LEVEL, toScreen, type HeightMap, type TerrainImage,
 } from './terrain.ts';
 import { CUT, defaultShape, edgeWalkable, HOLE, shapeAt, standable, turnShape } from './ground.ts';
@@ -1769,7 +1769,7 @@ export class World {
   /**
    * The ground pixels a thing's shadow falls on. Each pixel of its picture stands upright over its
    * foot, as high as it is drawn above it, and is sent away from the light to where it meets the
-   * ground, so shadows lie across slopes and fall down cliffs. The nearer the ground, the darker its
+   * ground, so shadows lie across slopes, fall down cliffs and climb the faces in their way. The nearer the ground, the darker its
    * shadow (`shadowStep`). Kept per picture and spot.
    */
   private shadowOf(t: Thing): Int32Array {
@@ -1787,23 +1787,38 @@ export class World {
     return drew('shadow', () => this.castShadow(t, byPicture, key), (s) => s.length * 4);
   }
 
+  /** Whether any ground higher than `base` lies where a thing's shadow may fall. */
+  private risesNear(t: Thing, base: number): boolean {
+    const reach = t.w / TILE_W + (t.h / LEVEL_PX) * LEVEL_M * Math.max(...SHADOW_RUN.map(Math.abs));
+    for (let j = Math.floor(t.spot.j - reach); j <= t.spot.j + reach; j++) for (let i = Math.floor(t.spot.i - reach); i <= t.spot.i + reach; i++) {
+      if (inside(this.map, i, j) && levelAt(this.map, i, j) > base) return true;
+    }
+    return false;
+  }
+
   private castShadow(t: Thing, byPicture: Map<string, Int32Array>, key: string): Int32Array {
     const g = this.ground;
     // The ground pixels hit, each once, by the darkest step that hits it: marked in a mask kept for the next cast.
     if (this.hitMask.length !== g.w * g.h) this.hitMask = new Uint8Array(g.w * g.h);
     const marked = this.hitMask, hit: number[] = [];
     const height = this.groundHeight;
-    eachCast(t.picture, t.w, t.h, t.foot, !!t.flat, (di, dj, step) => {
-      const i = t.spot.i + di, j = t.spot.j + dj;
+    const base = Math.max(this.water, t.spot.level), rises = this.risesNear(t, base);
+    eachCast(t.picture, t.w, t.h, t.foot, !!t.flat, (di, dj, step, up) => {
+      let i = t.spot.i + di, j = t.spot.j + dj, face: number | null = null;
+      if (rises) {
+        const at = rayLands(height, base, i, j, up);
+        if (!at) return;
+        ({ i, j, face } = at);
+      }
       // No shadows off the map.
       if (!inside(this.map, Math.floor(i), Math.floor(j))) return;
-      const level = Math.max(this.water, height(i, j));
+      const level = face ?? Math.max(this.water, height(i, j));
       // footOf, without making a point per pixel.
       const ax = Math.round(g.origin.x + ((i - j) * TILE_W) / 2), ay = Math.round(g.origin.y + (((i + j) * TILE_H) / 2 - level * LEVEL_PX));
       if (ax < 0 || ay < 0 || ax >= g.w || ay >= g.h) return;
       const p = ay * g.w + ax;
       // Nearer, higher ground drawn over that point hides the shadow there.
-      if (Math.abs(Math.max(this.water, g.height[p]) - level) > 0.5) return;
+      if (Math.abs(Math.max(this.water, g.height[p]) - level) > (face === null ? 0.5 : 1)) return;
       if (!marked[p]) hit.push(p);
       if (step > marked[p]) marked[p] = step;
     });

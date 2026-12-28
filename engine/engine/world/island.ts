@@ -159,12 +159,12 @@ function wordsOf(image: Pixels): Uint32Array {
 }
 
 /**
- * Every point of ground a picture's pixels shade, as map units from its foot, and how dark (`shadowStep`). Each painted pixel stands
+ * Every point of ground a picture's pixels shade, as map units from its foot, how dark (`shadowStep`), and how many metres up the shading pixel stands. Each painted pixel stands
  * upright over the foot's row, as high as it is drawn above it, and is sent away from the light. What is painted below the foot is
  * nearer ground the thing covers, so such a column stands on every row from its lowest pixel back to the foot's: a rock or a bush
  * shades from its whole base. Lying `flat`, each column stands on its own lowest pixel. Glowing pixels cast none.
  */
-export function eachCast(picture: Picture, w: number, h: number, foot: { x: number; y: number }, flat: boolean, hit: (i: number, j: number, step: number) => void): void {
+export function eachCast(picture: Picture, w: number, h: number, foot: { x: number; y: number }, flat: boolean, hit: (i: number, j: number, step: number, up: number) => void): void {
   const { n, xy, rgba } = packedOf(picture, w, h);
   const lowest = new Array<number>(w).fill(-1);
   for (let k = 0; k < n; k++) lowest[xy[2 * k]] = Math.max(lowest[xy[2 * k]], xy[2 * k + 1]);
@@ -176,9 +176,24 @@ export function eachCast(picture: Picture, w: number, h: number, foot: { x: numb
     const front = flat ? lowest[x] : Math.max(lowest[x], foot.y), rear = flat ? front : foot.y;
     for (let rest = front; rest >= rear; rest--) {
       const rows = Math.max(0, rest - y), up = rows * metres, back = (rest - foot.y) / TILE_H;
-      hit(side + back + up * SHADOW_RUN[0], -side + back + up * SHADOW_RUN[1], stepAt[rows]);
+      hit(side + back + up * SHADOW_RUN[0], -side + back + up * SHADOW_RUN[1], stepAt[rows], up);
     }
   }
+}
+
+/**
+ * Where the light past a point `up` metres over `base` (a level) lands, which on flat ground is at map point `i`, `j`: the first ground
+ * in its way, and on a cliff's face also the level it meets it at (`face`). Null for a point inside higher ground, which shades nothing.
+ */
+export function rayLands(height: (i: number, j: number) => number, base: number, i: number, j: number, up: number): { i: number; j: number; face: number | null } | null {
+  const ri = up * SHADOW_RUN[0], rj = up * SHADOW_RUN[1], n = Math.ceil(Math.hypot(ri, rj) * 16);
+  for (let k = 0; k < n; k++) {
+    const left = 1 - k / n, x = i - ri * left, y = j - rj * left, light = base + (up / LEVEL_M) * left, ground = height(x, y);
+    if (ground < light) continue;
+    if (!k && ground > light + 1) return null;
+    return { i: x, j: y, face: k ? light : null };
+  }
+  return { i, j, face: null };
 }
 
 /**

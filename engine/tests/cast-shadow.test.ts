@@ -1,8 +1,8 @@
 // A ground shadow has one tone, darker towards where the thing touches the ground, and starts from the thing's whole base.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { castShadow, sunShadow } from '../engine/world/island.ts';
-import { CONTACT_ALPHA, CONTACT_M, createHeightMap, renderTerrain, SHADE_ALPHA, SHADOW_STEPS, shadowAlpha, shadowStep } from '../engine/world/terrain.ts';
+import { castShadow, rayLands, sunShadow } from '../engine/world/island.ts';
+import { CONTACT_ALPHA, CONTACT_M, createHeightMap, LEVEL_M, renderTerrain, SHADE_ALPHA, SHADOW_RUN, SHADOW_STEPS, shadowAlpha, shadowStep } from '../engine/world/terrain.ts';
 
 const H = 80, foot = { x: 0, y: H - 1 };
 const pole = { get: (x: number, y: number) => (x === 0 && y >= 0 && y < H ? '#000000' : null) };
@@ -46,4 +46,15 @@ test('a cliff shades the ground and the sea beside it, darkest at its foot; its 
   assert.ok(land.shade.every((s, p) => s <= 1 || land.tops[p] > 0), 'no face darkens');
   const sea = render(-3), steps = [...sea.waterShade].map((v) => v % SHADOW_STEPS);
   assert.ok(steps.length > 0 && Math.max(...steps) > SHADOW_STEPS / 2 && Math.min(...steps) === 1);
+});
+
+test('a shadow climbs the cliff in its way, and reaches the ground on top only from higher than its edge', () => {
+  // The light runs toward -j: ground at level 2, and past j = 4 a plateau at 6.
+  const height = (_: number, j: number) => (j < 4 ? 6 : 2);
+  const from = (levels: number) => { const up = levels * LEVEL_M; return rayLands(height, 2, 4 + up * SHADOW_RUN[0], 4.2 + up * SHADOW_RUN[1], up)!; };
+  const low = from(3), high = from(12);
+  assert.ok(low.face !== null && low.face > 2 && low.face < 5 && low.j > 3.8, JSON.stringify(low));
+  assert.ok(high.j < 3 && height(0, high.j) === 6 && Math.abs((high.face ?? 6) - 6) < 0.6, JSON.stringify(high));
+  assert.deepEqual(rayLands(() => 2, 2, 5, 5, 1), { i: 5, j: 5, face: null });
+  assert.equal(rayLands(height, 2, 4, 3, 0.1), null);
 });
