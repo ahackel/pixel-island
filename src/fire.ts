@@ -8,19 +8,20 @@ import type { Attach } from '@pixel/engine/world/island.ts';
 import type { Thing } from '@pixel/engine/world/world.ts';
 import { FLAME_COLORS, FLAME_GLOW, flameFrame, flameOn } from '@pixel/engine/world/flame.ts';
 import { footOf } from '@pixel/engine/core/images.ts';
-import { fxOf, item, itemPicture } from './rows.ts';
+import { fxOf, item, itemPicture, thingOf } from './rows.ts';
 
 // A campfire: crossed logs (the items sheet's `campfire`) with a flame on them (`campfire-flame`, which glows, a frame per frame of the flicker).
 const CAMPFIRE = item('campfire');
 const LOGS = itemPicture('campfire');
-const FLAME = item('campfire-flame');
-const FLAMES = Array.from({ length: FLAME.frames }, (_, f) => itemPicture('campfire-flame', f));
 const CAMPFIRE_FX = fxOf(CAMPFIRE);
+/** The flame called `name` in the items sheet, on a thing at `spot`: a frame of its flicker, glowing, its smoke with it; a hair in front, so it is drawn over the thing. */
+export function flameThing(name: string, spot: Thing['spot'], ms: number): Thing {
+  const frame = flameFrame([...Array(item(name).frames).keys()], ms, spot.i * 7);
+  return { ...thingOf(name, frame)({ ...spot, i: spot.i + 0.001, j: spot.j + 0.001 }), shadow: [] };
+}
 export function campfireThings(spot: Thing['spot'], ms: number): Thing[] {
   const logs: Thing = { spot, picture: LOGS, w: CAMPFIRE.w, h: CAMPFIRE.h, foot: footOf(CAMPFIRE), ...(CAMPFIRE_FX ? { fx: CAMPFIRE_FX } : {}) };
-  // A hair in front, so it is drawn over the logs.
-  const flame: Thing = { spot: { ...spot, i: spot.i + 0.001, j: spot.j + 0.001 }, picture: flameFrame(FLAMES, ms, spot.i * 7), w: FLAME.w, h: FLAME.h, foot: footOf(FLAME) };
-  return [logs, flame];
+  return [logs, flameThing('campfire-flame', spot, ms)];
 }
 
 /** Charcoal by how bright the burnt pixel was. */

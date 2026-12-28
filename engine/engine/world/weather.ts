@@ -64,8 +64,8 @@ export function overcast(w: Weather): Tint {
   return { r: GREY[0], g: GREY[1], b: GREY[2], amount: Math.min(0.75, 0.5 * w.cloud + 0.1 * w.rain + 0.15 * w.storm) };
 }
 
-/** How much a shadow shows, 1 in sunshine: faint under a cloudy sky, gone in fog. */
-export const shadowLight = (w: Weather) => Math.max(0.3, 1 - 1.8 * w.cloud) * Math.max(0, 1 - 2 * w.fog);
+/** How much a shadow shows, 1 in sunshine: softer under a cloudy sky and in fog, but never so bright that things seem to float. */
+export const shadowLight = (w: Weather) => Math.max(0.7, 1 - 1.8 * w.cloud - 2 * w.fog);
 
 /**
  * Lays a lightning flash, `flash` 0 to 1, over a finished picture, once it is lit for the time of

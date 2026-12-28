@@ -11,7 +11,7 @@ export function nightfall(t: number): number {
 }
 /**
  * The weather the world is shown: by day as it is, but at night without its cloud, since the moon throws shadows
- * as hard as a sunny day's and a grey sky is nothing to see in the dark. Fog is left alone: it swallows shadows
+ * as hard as a sunny day's and a grey sky is nothing to see in the dark. Fog is left alone: it veils everything
  * whatever the hour.
  */
 export function asSeen(w: Weather, night: number): Weather {

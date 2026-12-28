@@ -29,8 +29,11 @@ export interface ParticleSystem {
   jitter: { x: number; y: number };
   /** How hard they are pulled down, in pixels a second squared; negative floats them up. */
   gravity: number;
-  /** How far they sway from side to side, in pixels, and how fast (radians a second). */
-  sway: { amount: number; speed: number };
+  /**
+   * How far they sway from side to side, in pixels, and how fast (radians a second). Each sways by itself; with `curl`
+   * they follow one another instead, in one thread that curls wider as it goes (smoke).
+   */
+  sway: { amount: number; speed: number; curl?: boolean };
   /** How long one lives, in milliseconds, shortest and longest; it fades out over its life. */
   life: { min: number; max: number };
   /** Each is one of these, picked at random. */
@@ -75,7 +78,7 @@ export function cleanSystem(v: any): ParticleSystem | null {
   return {
     id: v.id, name: typeof v.name === 'string' && v.name ? v.name : v.id, rate: num(v.rate, 0, 200, 0),
     offset: pair(v.offset, 'x', 'y', -64, 64), spread: pair(v.spread, 'x', 'y', 0, 64), speed: pair(v.speed, 'x', 'y', -200, 200), jitter: pair(v.jitter, 'x', 'y', 0, 200),
-    gravity: num(v.gravity, -400, 400, 0), sway: { amount: num(v.sway?.amount, 0, 16, 0), speed: num(v.sway?.speed, 0, 40, 0) },
+    gravity: num(v.gravity, -400, 400, 0), sway: { amount: num(v.sway?.amount, 0, 16, 0), speed: num(v.sway?.speed, 0, 40, 0), ...(v.sway?.curl ? { curl: true } : {}) },
     life: { min: Math.min(life.min, life.max), max: Math.max(life.min, life.max) },
     colors: (Array.isArray(v.colors) ? v.colors.map(paintOf).filter((p: Paint | null): p is Paint => !!p) : []).slice(0, 16),
     halo,
@@ -155,7 +158,7 @@ export function tileHalo(system: ParticleSystem | null, at: { i: number; j: numb
 
 const paintHex = (p: Paint) => PALETTE[p.key][p.tone];
 
-interface Particle { x: number; y: number; vx: number; vy: number; g: number; sway: number; swaySpeed: number; phase: number; born: number; life: number; c: number[] }
+interface Particle { x: number; y: number; vx: number; vy: number; g: number; sway: number; swaySpeed: number; curl: boolean; phase: number; born: number; life: number; c: number[] }
 type Image = { data: Uint8ClampedArray; width: number; height: number };
 
 /** The particles thrown so far, in ground pixels. */
@@ -175,7 +178,7 @@ export class Particles {
         this.live.push({
           x: x + s.offset.x + spread(s.spread.x), y: y + s.offset.y + spread(s.spread.y),
           vx: s.speed.x + spread(s.jitter.x), vy: s.speed.y + spread(s.jitter.y), g: s.gravity,
-          sway: s.sway.amount, swaySpeed: s.sway.speed, phase: Math.random() * Math.PI * 2,
+          sway: s.sway.amount, swaySpeed: s.sway.curl ? 0 : s.sway.speed, curl: !!s.sway.curl, phase: s.sway.curl ? (ms / 1000) * s.sway.speed : Math.random() * Math.PI * 2,
           born: ms, life: s.life.min + Math.random() * (s.life.max - s.life.min), c: rgb(paintHex(c)),
         });
       }
@@ -190,7 +193,7 @@ export class Particles {
       if (age >= p.life) continue;
       this.live[kept++] = p;
       const t = age / 1000;
-      const x = Math.round(p.x + p.vx * t + Math.sin(t * p.swaySpeed + p.phase) * p.sway - view.x);
+      const x = Math.round(p.x + p.vx * t + Math.sin(t * p.swaySpeed + p.phase) * p.sway * (p.curl ? age / p.life : 1) - view.x);
       const y = Math.round(p.y + p.vy * t + 0.5 * p.g * t * t - view.y);
       if (x < 0 || y < 0 || x >= image.width || y >= image.height) continue;
       const o = (y * image.width + x) * 4, k = 1 - age / p.life;
@@ -218,7 +221,10 @@ const GROUND = rgb('#cdb98f');
 export class ParticlePreview {
   private particles = new Particles();
   private last = 0;
-  constructor(readonly w: number, readonly h: number) {}
+  readonly w: number;
+  readonly h: number;
+  // Written out, as plain Node (the tests) does not take fields declared in the parameters.
+  constructor(w: number, h: number) { this.w = w; this.h = h; }
 
   frame(system: ParticleSystem, ms: number, o: { on: PreviewOn; night: boolean }): Image {
     const dt = this.last ? Math.min(0.1, (ms - this.last) / 1000) : 0;

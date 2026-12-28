@@ -53,7 +53,7 @@ import { PEOPLE } from './people.ts';
 import { animalOf, dogOf } from './dog.ts';
 import { chartView, kept } from './chart.ts';
 import { finishIsland, islandAt, islandOf, lastPlayed, pathTo, playing, savedDay } from './voyage.ts';
-import { item } from './rows.ts';
+import { item, ITEMS } from './rows.ts';
 import { cheatDrawer, statsOverlay } from '@pixel/shared/cheats.ts';
 import { frameDone, part } from '@pixel/shared/stats.ts';
 import { BAG_SLOTS, FOOD, BUILD_KINDS, HUT_AT, placeHut, recipeFor, takeFrom, type BagItem, type BuildKind } from './crafts.ts';
@@ -73,7 +73,7 @@ import type { Play } from './play.ts';
 import { BACK, keepMoment, momentText, readMoment, takeMoment } from './moment.ts';
 import { setReturn } from '@pixel/shared/return.ts';
 import { asSeen, nightfall, tintAt, weatherLight } from './sky.ts';
-import { breakOf, Burst, campfireThings, Strike, stumpThings } from './fire.ts';
+import { breakOf, Burst, campfireThings, flameThing, Strike, stumpThings } from './fire.ts';
 
 adoptGames(t('who.default'));
 clearGames();
@@ -1021,7 +1021,9 @@ function spotThings(ms: number): Thing[] {
     if (!look) return [];
     let t = spotPictures.get(s.def.id);
     if (!t) spotPictures.set(s.def.id, (t = spotThing(look, s, world)));
-    return [t];
+    // One that burns has its flame as an image of its own (`kitchen-4-flame`).
+    const flame = `${look}-flame`;
+    return ITEMS.images[flame] ? [t, flameThing(flame, t.spot, ms)] : [t];
   });
 }
 const strays = new Map<Placed, Parameters<World['animalSprite']>[0]>();

@@ -123,7 +123,9 @@ function panel(): Node[] {
       field({ words: L('Sway', 'Schwanken') }, h('span', { class: 'urow' },
         num('PX', L('How far it sways', 'Wie weit es schwankt'), s.sway.amount, 0, 16, (n, v) => (n.sway.amount = v), 0.25),
         num(L('FAST', 'TEMPO'), L('How fast it sways', 'Wie schnell es schwankt'), s.sway.speed, 0, 40, (n, v) => (n.sway.speed = v)))),
-    )]),
+    ),
+      h('div', { class: 'urow' }, toggle(L('One thread that curls, as smoke does', 'Ein Faden, der sich kräuselt wie Rauch'), { icon: 'water', words: L('Curl', 'Kräuseln') }, !!s.sway.curl, (on) => change((n) => (n.sway.curl = on)))),
+    ]),
     section({ words: L('Colours', 'Farben') }, [h('div', { class: 'urow' }, ...colourFields(s))]),
     section({ words: L('Halo', 'Schein') }, [
       h('div', { class: 'urow' },

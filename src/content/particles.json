@@ -70,5 +70,21 @@
    { "key": "flame", "tone": "base" }
   ],
   "halo": { "r": 64, "tiles": 4.2, "amount": 1, "flicker": true }
+ },
+ {
+  "id": "smoke",
+  "name": "Smoke",
+  "rate": 22,
+  "offset": { "x": 0, "y": -1 },
+  "spread": { "x": 0, "y": 0 },
+  "speed": { "x": 1, "y": -10 },
+  "jitter": { "x": 0, "y": 0 },
+  "gravity": 0,
+  "sway": { "amount": 6, "speed": 5, "curl": true },
+  "life": { "min": 3000, "max": 3600 },
+  "colors": [
+   { "key": "grey", "tone": "light" }
+  ],
+  "halo": null
  }
 ]

@@ -1,7 +1,7 @@
 // Crabs on the beach and in the shallows. Each walks up out of the deep water first; then they
 // scuttle sideways, rest, freeze when someone comes near and run off sideways when they come too near. Seen from 8 headings like the animals, and
 // covered by the water as deep as they walk, like a wading character.
-import { darker, PALETTE } from '../core/palette.ts';
+import { PALETTE } from '../core/palette.ts';
 import { rimmed } from '../core/puppet.ts';
 import { wading } from './actor.ts';
 import type { Pixel } from './fish.ts';
@@ -114,15 +114,15 @@ export function scuttle(crabs: Crab[], world: World, dt: number, random: () => n
 /**
  * A crab is laid out in 3D (forward toward the eyes, left, up; pixels; 0 up is the ground) and seen
  * in the 2:1 view from any of 8 headings, but drawn crisply as pixel art: a small lit dome of a shell,
- * legs and claw arms as one-pixel lines, claws as a fixed little stamp, eyes one black pixel each on
+ * legs and claw arms as one-pixel lines, claws as a fixed little stamp, white eyes with a black pupil on
  * stalks. Parts are drawn far to near, so the far legs go behind the shell.
  */
 const DOWN = Math.PI / 6;
 type P3 = [number, number, number];
 /** The shell, as an ellipsoid: middle height and its three radii. */
 const SHELL = { u: 2.6, f: 2.6, s: 4.2, h: 1.4 };
-/** A claw from above: two orange fingers over a red palm. */
-const CLAW = ['O.O', 'RRR'];
+/** A claw held up: two fingers, lit on the left, over a red palm. */
+const CLAW = ['L.R', 'RRR', '.S.'];
 
 function drawCrab(dir: number, step: number): Pixel[] {
   const a = (dir * Math.PI) / 4;
@@ -134,8 +134,7 @@ function drawCrab(dir: number, step: number): Pixel[] {
     return { x: f * fwd[0] + s * side[0], y: t * Math.sin(DOWN) - u * Math.cos(DOWN), near: t * Math.cos(DOWN) + u * Math.sin(DOWN) };
   };
   const red = PALETTE.red;
-  const colors: Record<string, string> = { R: red.base, O: PALETTE.orange.base };
-  const leg = darker(red.shade);
+  const colors: Record<string, string> = { L: red.light, R: red.base, S: red.shade };
   const out = new Map<string, string>();
   const put = (x: number, y: number, color: string) => out.set(`${Math.round(x)},${Math.round(y)}`, color);
   /** A one-pixel line through points. */
@@ -149,7 +148,10 @@ function drawCrab(dir: number, step: number): Pixel[] {
   const parts: { near: number; draw: () => void }[] = [];
   const part = (at: P3, draw: () => void) => parts.push({ near: project(at).near, draw });
   part([0, 0, SHELL.u], () => {
-    // Lit from above: the top light, the sides red, the underside shaded; nearer points win.
+    // Lit from the upper left: a small shine there, the rest red, the right and the underside shaded; nearer points win.
+    const shellColor = (x: number, y: number, u: number) =>
+      u < -0.3 * SHELL.h || x + y > 3 ? red.shade : u > 0.3 * SHELL.h && x < 0 && x + y < -1.5 ? red.light : red.base;
+    const middle = project([0, 0, SHELL.u]);
     const shell = new Map<string, { near: number; color: string }>();
     for (let f = -SHELL.f; f <= SHELL.f; f += 0.2) for (let s = -SHELL.s; s <= SHELL.s; s += 0.2) for (let u = -SHELL.h; u <= SHELL.h; u += 0.2) {
       const q = (f / SHELL.f) ** 2 + (s / SHELL.s) ** 2 + (u / SHELL.h) ** 2;
@@ -158,7 +160,7 @@ function drawCrab(dir: number, step: number): Pixel[] {
       const k = `${Math.round(p.x)},${Math.round(p.y)}`;
       const was = shell.get(k);
       if (was && was.near >= p.near) continue;
-      shell.set(k, { near: p.near, color: u > 0.45 * SHELL.h ? red.light : u > -0.3 * SHELL.h ? red.base : red.shade });
+      shell.set(k, { near: p.near, color: shellColor(p.x, p.y - middle.y, u) });
     }
     for (const [k, v] of shell) out.set(k, v.color);
   });
@@ -167,21 +169,24 @@ function drawCrab(dir: number, step: number): Pixel[] {
     [[-1.4, -2.4, -3.6], [-0.2, -0.4, -0.8], [1, 1.6, 2.2]].forEach(([hip, knee, foot], n) => {
       // Legs on alternate sides and places lift together. Knees high, feet wide: a crab's outline.
       const up = step && n % 2 === (sd > 0 ? 0 : 1) ? 1 : 0;
-      part([knee, sd * 6, 2], () => line([[hip, sd * 3.6, 2.2], [knee, sd * 6, 3.6 + up], [foot, sd * 7.2, up]], leg));
+      part([knee, sd * 6, 2], () => line([[hip, sd * 3.6, 2.2], [knee, sd * 6, 3.6 + up], [foot, sd * 7.2, up]], red.shade));
     });
     // A claw held up in front on its arm.
     const claw: P3 = [4.2, sd * 3, 3.4];
     part(claw, () => {
       line([[1.8, sd * 2.2, 2.4], claw], red.shade);
       const c = project(claw);
-      CLAW.forEach((row, y) => [...row].forEach((ch, x) => colors[ch] && put(c.x + x - 1, c.y + y - 1, colors[ch])));
+      CLAW.forEach((row, y) => [...row].forEach((ch, x) => colors[ch] && put(c.x + x - 1, c.y + y - 2, colors[ch])));
     });
     // An eye on a stalk.
     const eye: P3 = [2.4, sd * 1.4, 6.2];
     part(eye, () => {
       line([[2.2, sd * 1.3, 3.8], eye], red.shade);
       const e = project(eye);
-      put(e.x, e.y, PALETTE.ink.base);
+      // White, the pupil on the side it looks to; from behind there is none.
+      const to = Math.sign(Math.round(fwd[0]));
+      put(e.x, e.y - (to ? 0 : 1), PALETTE.white.base);
+      if (to || fwd[1] > 0) put(e.x + to, e.y, PALETTE.ink.base);
     });
   }
   parts.sort((p, q) => p.near - q.near).forEach((p) => p.draw());

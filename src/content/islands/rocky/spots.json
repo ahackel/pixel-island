@@ -2,7 +2,7 @@
  { "id": "smugglerBeach", "who": "smuggler", "at": "smugglerBeach", "person": "smuggler", "when": "from:smuggler", "unless": "from:spiders", "r": 0.35, "stand": 0.9 },
  { "id": "smugglerCove", "who": "smuggler", "at": "smugglerCove", "person": "smuggler", "when": "from:spiders", "r": 0.35, "stand": 0.9 },
  { "id": "coveGate", "at": "coveGate", "look": "rocks", "unless": "from:spiders", "r": 1.05, "stand": 1.4 },
- { "id": "boat", "at": "boat", "look": "boat", "stand": 2 },
+ { "id": "boat", "at": "boat", "look": "boat", "r": 1, "stand": 2 },
 
  { "id": "kitchen0", "who": "kitchen", "at": "kitchen", "look": "kitchen-0", "when": "from:kitchen", "unless": "flag:kitchen1" },
  { "id": "kitchen1", "who": "kitchen", "at": "kitchen", "look": "kitchen-1", "when": "flag:kitchen1", "unless": "flag:kitchen2", "r": 0.45, "stand": 0.8 },
