@@ -1,7 +1,8 @@
 // The islands there are, as the address and the browser's storage know them: each island has an address of its own
-// (/tutorial, /rocky-island), its own saved game, and is marked once its story has been played to the end. Without an island in the
+// (/tutorial, /rocky-island), each player's own saved game, and is marked once its story has been played to the end. Without an island in the
 // address the one played last opens. The functions of an address are plain, so the tests can use them (voyage.test.ts).
 import { readLocal, writeLocal } from '@pixel/shared/files.ts';
+import { keyFor } from './players.ts';
 import list from './content/islands.json' with { type: 'json' };
 
 export interface IslandEntry {
@@ -27,18 +28,18 @@ export function pathTo(slug: string, path: string): string {
   return `${here ? base.slice(0, -(here.slug.length + 1)) : base}${slug}/`;
 }
 
-/** Where each island's game is saved; the tutorial's key is from before there were others. */
-export const saveKey = (id: string) => (id === 'tutorial' ? 'pixel-island-save' : `pixel-island-save-${id}`);
+/** Where who plays has their game of each island saved; the tutorial's key is from before there were others. */
+export const saveKey = (id: string) => keyFor(id === 'tutorial' ? 'pixel-island-save' : `pixel-island-save-${id}`);
 
 const LAST = 'pixel-island-last', DONE = 'pixel-island-done';
 /** The island played last, by its id; the first island before any. */
-export const lastPlayed = (): string => { const id = readLocal<unknown>(LAST, null); return ISLANDS.some((i) => i.id === id) ? (id as string) : ISLANDS[0].id; };
-export const playing = (id: string): void => void writeLocal(LAST, id);
+export const lastPlayed = (): string => { const id = readLocal<unknown>(keyFor(LAST), null); return ISLANDS.some((i) => i.id === id) ? (id as string) : ISLANDS[0].id; };
+export const playing = (id: string): void => void writeLocal(keyFor(LAST), id);
 /** The islands whose story has been played to the end. */
-export const finishedIslands = (): string[] => { const ids = readLocal<unknown>(DONE, []); return Array.isArray(ids) ? ids.filter((id) => typeof id === 'string') : []; };
+export const finishedIslands = (): string[] => { const ids = readLocal<unknown>(keyFor(DONE), []); return Array.isArray(ids) ? ids.filter((id) => typeof id === 'string') : []; };
 export function finishIsland(id: string): void {
   const done = finishedIslands();
-  if (!done.includes(id)) writeLocal(DONE, [...done, id]);
+  if (!done.includes(id)) writeLocal(keyFor(DONE), [...done, id]);
 }
 /** How an island's game stands, for the chart: the day its saved game is on, or null with none. */
 export function savedDay(id: string): number | null {

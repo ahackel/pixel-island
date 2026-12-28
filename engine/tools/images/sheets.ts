@@ -40,7 +40,7 @@ const OWNER: Record<string, ToolId> = { props: 'props', walls: 'walls' };
 const ORDER = ['icons', 'items', 'wear', 'hair', 'faces', 'textures', 'props', 'walls'];
 const SHEET_WORDS: Record<string, [string, string]> = {
   icons: ['Icons', 'Symbole'], items: ['Items', 'Dinge'], wear: ['Wear', 'Kleidung'], hair: ['Hair', 'Haare'], faces: ['Faces', 'Gesichter'],
-  textures: ['Textures', 'Texturen'], props: ['Props', 'Requisiten'], walls: ['Walls', 'Wände'], clothes: ['Clothes', 'Kleider'],
+  textures: ['Textures', 'Texturen'], props: ['Props', 'Requisiten'], walls: ['Walls', 'Wände'], clothes: ['Clothes', 'Kleider'], animals: ['Animals', 'Tiere'],
 };
 export const sheetWords = (name: string) => (SHEET_WORDS[name] ? L(...SHEET_WORDS[name]) : name);
 

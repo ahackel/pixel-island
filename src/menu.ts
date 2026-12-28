@@ -9,14 +9,16 @@ import { t } from './i18n.ts';
 export const wordButton = (key: string, on: () => void) => pixelButton(t(key), { words: t(key) }, on);
 
 export interface MenuHooks {
-  /** Where the game stands: the wardrobe open to pick someone, a survivor on the island, the game ended, played since the page loaded. */
-  state(): { editing: boolean; present: boolean; ended: boolean; started: boolean };
+  /** Where the game stands: `loses`, whether leaving loses the day under way; the wardrobe open to pick someone, a survivor on the island, the game ended, played since the page loaded. */
+  state(): { editing: boolean; present: boolean; ended: boolean; started: boolean; loses: boolean };
   /** Play on. */
   play(): void;
   /** Back to the wardrobe, which is a new game already. */
   backToEditor(): void;
-  /** Start over: to the wardrobe, to pick a survivor; an old game stays saved until one is played. */
+  /** Start over, as who plays; before anyone does, to the wardrobe. */
   newGame(): void;
+  /** The wardrobe, to change who plays; null before anyone does. */
+  players: (() => void) | null;
   /** The sea chart, to go to another island. */
   chart(): void;
 }
@@ -45,7 +47,7 @@ export function menuView(h: MenuHooks): { el: HTMLElement; show(): void } {
     return c;
   }
   function show(): void {
-    const { editing, present, ended } = h.state();
+    const { editing, present, ended, loses } = h.state();
     box.replaceChildren(
       titleLabel('PIXEL ISLAND'),
       ...(editing
@@ -53,6 +55,7 @@ export function menuView(h: MenuHooks): { el: HTMLElement; show(): void } {
         : [
           ...(present && !ended ? [wordButton('continue', h.play)] : []),
           wordButton('newGame', h.newGame),
+          ...(h.players ? [wordButton('players', h.players), ...(loses ? [label(caps(t('players.loses')), C.paper, S)] : [])] : []),
         ]),
       wordButton('map.open', h.chart),
       wordButton('settings', showSettings),

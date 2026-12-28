@@ -71,6 +71,8 @@ export interface Animal extends Record<NumberKey, number> {
   hops: boolean;
   /** Small enough for a character to pick up and carry in Play. */
   pickable: boolean;
+  /** Drawn in the world from painted sprites of this name (animal-sprites.ts), its numbers only posing them. Set by the game, never saved. */
+  sprites?: string;
 }
 
 export const DEFAULT_ANIMAL: Animal = {
@@ -734,6 +736,41 @@ function lowerHead(model: Model): void {
   const drop = (q: V): V => (q[2] > front ? [q[0], q[1] - SIDE_DROP * (q[2] - front), q[2]] : q);
   for (const p of model.prims) if (p.part !== 'leg' && p.part !== 'foot') p.c = drop(p.c);
   for (const key of Object.keys(model.points) as (keyof Model['points'])[]) model.points[key] = drop(model.points[key]);
+}
+
+type At = [number, number];
+/** Where a frame's parts are on the drawing canvas, for sprites laid on them (animal-sprites.ts). A four-legged animal's only. */
+export interface AnimalBones {
+  body: At;
+  head: At;
+  /** Root to tip, and joint to foot; the far one of a pair second. */
+  tail: [At, At];
+  ears: [At, At][];
+  hind: [At, At][];
+  front: [At, At][];
+  /** Head turned down, in degrees; the body dipping on a footfall. */
+  nod: number;
+  dip: boolean;
+  blink: boolean;
+}
+/** The bones of one frame in a drawn facing. */
+export function animalBones(a: Animal, clip: ClipId, frame: number, drawn: 0 | 3 | 4 | 6 | 7): AnimalBones {
+  const pose = poseAt(a, clip, frame), model = build(a, pose), { right, toward } = VIEW[drawn];
+  if (drawn === 7) lowerHead(model);
+  const at = ([x, y, z]: V): At => [OX + x * right[0] + z * right[1], OY - y + (x * toward[0] + z * toward[1]) / 2];
+  const of = (...parts: Part[]) => model.prims.filter((p) => parts.includes(p.part));
+  /** The masses of some parts, each from its first piece to its last, the near one of a pair first. */
+  const chains = (...parts: Part[]) => {
+    const list = of(...parts);
+    return [...new Set(list.map((p) => p.mass))].map((m) => list.filter((p) => p.mass === m))
+      .sort((p, q) => Number(!!p[0].far) - Number(!!q[0].far)).map((p): [At, At] => [at(p[0].c), at(p[p.length - 1].c)]);
+  };
+  // The limbs come hind pair first (`build`), and the sort keeps that order: near hind, near front, far hind, far front.
+  const [hind, front, hindFar, frontFar] = chains('leg', 'foot');
+  return {
+    body: at(of('body')[0].c), head: at(of('head')[0].c), tail: chains('tail')[0], ears: chains('ear'),
+    hind: [hind, hindFar], front: [front, frontFar], nod: pose.head, dip: clip === 'walk' && pose.bob < -0.01, blink: pose.blink,
+  };
 }
 
 /** How far apart the eyes are seen head on, as a share of where the head's shape puts them; never closer than a pixel either side of the middle. */

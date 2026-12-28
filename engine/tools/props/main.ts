@@ -281,8 +281,8 @@ function panelFor(tab: Tab): (Node | string)[] {
           freezeButton(k))];
       }
       const pixels = section(L('Pixels', 'Pixel'),
-        h('p', { class: 'note' }, L('Its pixels are painted in the image editor, one frame a view, with the rule it was frozen from shown faintly underneath.',
-          'Seine Pixel werden im Bildeditor gemalt, ein Bild je Ansicht, die Regel, aus der es eingefroren wurde, blass darunter.')),
+        h('p', { class: 'note' }, L('Its pixels are painted in the image editor, one frame a view.',
+          'Seine Pixel werden im Bildeditor gemalt, ein Bild je Ansicht.')),
         editPixels(PROPS_FILE, (path) => path[1] === k.id));
       return [
         pixels,

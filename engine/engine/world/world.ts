@@ -14,6 +14,7 @@ import {
 } from './terrain.ts';
 import { CUT, defaultShape, edgeWalkable, HOLE, shapeAt, standable, turnShape } from './ground.ts';
 import { ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_W, CLIPS, drawAnimal, type Animal, type ClipId } from '../animals/animal.ts';
+import { spriteAnimal } from '../animals/animal-sprites.ts';
 import { FACING_VIEWS, rimmed, turnFacing, type Facing } from '../core/puppet.ts';
 import type { Herd } from './herd.ts';
 import { decorById, decorPixels } from './decor.ts';
@@ -947,7 +948,8 @@ export class World {
     let front = -Infinity;
     const seen = this.viewPlants();
     seen.forEach((p, k) => {
-      const raster = rasterOf({ ...p, turn: (p.turn ?? 0) + this.rot * (TURNS / 4) }, 0);
+      const turn = (p.turn ?? 0) + this.rot * (TURNS / 4);
+      const raster = lockedPicture(p.plant, turn, 0, 0, p.size) ?? rasterOf({ ...p, turn }, 0);
       if (!raster) return;
       const at = footOf(this.ground, { i: p.vi, j: p.vj, level: standingHeight(this.map, p.vi, p.vj) });
       const px = Math.floor(x) - (at.x - raster.foot.x);
@@ -1109,7 +1111,7 @@ export class World {
       const { lag, viewTurn: turn } = m;
       const spot = { ...m.spot };
       // A plant frozen in the props tool is drawn from its painted pixels.
-      const locked = lockedPicture(p.plant, turn, (frame + lag) % FRAMES, wind);
+      const locked = lockedPicture(p.plant, turn, (frame + lag) % FRAMES, wind, p.size);
       if (locked) {
         out.push({ spot, picture: locked, w: locked.w, h: locked.h, foot: locked.foot });
         continue;
@@ -1218,7 +1220,7 @@ export class World {
   private animalPlain(animal: Animal, same: string, clip: ClipId, n: number, facing: Facing): Cropped {
     const { mirror, drawn } = FACING_VIEWS[facing];
     return cached('animal', `${same}|${clip}|${n}|${facing}|plain`, () =>
-      mirror ? this.animalPlain(animal, same, clip, n, drawn).mirrored(ANIMAL_W, ANIMAL_ORIGIN.x) : crop(drawAnimal(animal, clip, n, facing).sprite, ANIMAL_W, ANIMAL_H, ANIMAL_ORIGIN));
+      mirror ? this.animalPlain(animal, same, clip, n, drawn).mirrored(ANIMAL_W, ANIMAL_ORIGIN.x) : crop(spriteAnimal(animal, clip, n, drawn) ?? drawAnimal(animal, clip, n, facing).sprite, ANIMAL_W, ANIMAL_H, ANIMAL_ORIGIN));
   }
 
   /** New animal frames still to be drawn this frame (reset by `compose`). */

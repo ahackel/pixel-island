@@ -1,0 +1,56 @@
+{
+ "frames": {
+  "over.plant-rocks-0.lock 0": { "frame": { "x": 0, "y": 0, "w": 67, "h": 56 }, "duration": 100 },
+  "over.plant-rocks-0.lock 1": { "frame": { "x": 67, "y": 0, "w": 67, "h": 56 }, "duration": 100 },
+  "over.plant-rocks-0.lock 2": { "frame": { "x": 134, "y": 0, "w": 67, "h": 56 }, "duration": 100 },
+  "over.plant-rocks-0.lock 3": { "frame": { "x": 201, "y": 0, "w": 67, "h": 56 }, "duration": 100 },
+  "over.plant-rocks-1.lock 0": { "frame": { "x": 0, "y": 109, "w": 45, "h": 38 }, "duration": 100 },
+  "over.plant-rocks-1.lock 1": { "frame": { "x": 45, "y": 109, "w": 45, "h": 38 }, "duration": 100 },
+  "over.plant-rocks-1.lock 2": { "frame": { "x": 90, "y": 109, "w": 45, "h": 38 }, "duration": 100 },
+  "over.plant-rocks-1.lock 3": { "frame": { "x": 135, "y": 109, "w": 45, "h": 38 }, "duration": 100 },
+  "over.plant-rocks-3.lock 0": { "frame": { "x": 0, "y": 56, "w": 53, "h": 53 }, "duration": 100 },
+  "over.plant-rocks-3.lock 1": { "frame": { "x": 53, "y": 56, "w": 53, "h": 53 }, "duration": 100 },
+  "over.plant-rocks-3.lock 2": { "frame": { "x": 106, "y": 56, "w": 53, "h": 53 }, "duration": 100 },
+  "over.plant-rocks-3.lock 3": { "frame": { "x": 159, "y": 56, "w": 53, "h": 53 }, "duration": 100 }
+ },
+ "meta": {
+  "app": "pixel-engine images",
+  "version": "1",
+  "image": "props.png",
+  "format": "I8",
+  "size": { "w": 268, "h": 147 },
+  "palette": "game",
+  "frameTags": [
+   { "name": "over.plant-rocks-0.lock", "from": 0, "to": 3, "direction": "forward" },
+   { "name": "over.plant-rocks-1.lock", "from": 4, "to": 7, "direction": "forward" },
+   { "name": "over.plant-rocks-3.lock", "from": 8, "to": 11, "direction": "forward" }
+  ],
+  "slices": [
+   { "name": "over.plant-rocks-0.lock/foot", "keys": [{ "frame": 0, "bounds": { "x": 33, "y": 38, "w": 1, "h": 1 } }] },
+   { "name": "over.plant-rocks-1.lock/foot", "keys": [{ "frame": 0, "bounds": { "x": 22, "y": 25, "w": 1, "h": 1 } }] },
+   { "name": "over.plant-rocks-3.lock/foot", "keys": [{ "frame": 0, "bounds": { "x": 26, "y": 38, "w": 1, "h": 1 } }] }
+  ],
+  "names": {
+   "1": "neutral+",
+   "2": "cream",
+   "3": "warm",
+   "4": "neutral",
+   "5": "neutral-",
+   "6": "cool-",
+   "7": "grass-",
+   "8": "leaf-",
+   "9": "green-",
+   "10": "warm+",
+   "11": "grass",
+   "12": "brown-",
+   "13": "grass+",
+   "14": "cool+",
+   "15": "black"
+  },
+  "images": {
+   "over.plant-rocks-0.lock": { "fps": 0, "data": {} },
+   "over.plant-rocks-1.lock": { "fps": 0, "data": {} },
+   "over.plant-rocks-3.lock": { "fps": 0, "data": {} }
+  }
+ }
+}

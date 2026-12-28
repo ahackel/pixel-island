@@ -9,7 +9,8 @@ import { cleanState, type State } from '@pixel/engine/character/character.ts';
 import { BAG_SLOTS, BUILDS, BUILD_KINDS, HUT_AT, isBagItem, type BagItem, type Build } from './crafts.ts';
 import { FLAG } from './effects.ts';
 import { bundleOf, isStory } from './islands.ts';
-import { saveKey } from './voyage.ts';
+import { anyKept, FIRST, keepPlayers, playAs, player } from './players.ts';
+import { ISLANDS, lastPlayed, saveKey } from './voyage.ts';
 import { KINDS, type Kind, type Progress } from './quests.ts';
 import { kindFor } from './weather.ts';
 
@@ -71,12 +72,22 @@ const spots = (v: unknown, size: number) => (Array.isArray(v) ? v.filter((c) => 
 /**
  * Reads the saved game; fields older saves lack start empty. `island` is the fingerprint of the island played now
  * (`islandId`): a save of another island is no use on this one. Saves from before the fingerprint count as this island's.
- * Each story has its own save (`saveKey`).
+ * Each player has a save for each story (`saveKey`), and looks the same in all of them.
  */
 export function loadGame(size: number, palms: number, island: number, played = 'tutorial'): Game | null {
   const g = readLocal<any>(saveKey(played), null);
   if (!g || (g.island !== undefined && g.island !== island)) return null;
-  return readGame(g, size, palms, played);
+  const game = readGame(g, size, palms, played), who = player()?.state;
+  // A hat they no longer wear lies on no beach either.
+  return game && who ? { ...game, who, hat: who.worn.hat ? game.hat : null } : game;
+}
+/** Games from before there were players become those of a first one, called `name`, who looks as on the island played last. */
+export function adoptGames(name: string): void {
+  if (anyKept()) return;
+  const old = [lastPlayed(), ...ISLANDS.map((i) => i.id)].map((id) => readLocal<any>(saveKey(id), null)).find((g) => g?.who);
+  if (!old) return;
+  keepPlayers([{ id: FIRST, name, state: cleanState(old.who) }]);
+  playAs(FIRST);
 }
 
 /** A game as it was left for the editor (moment.ts), checked like a save. */

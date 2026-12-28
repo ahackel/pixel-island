@@ -1,6 +1,6 @@
 // What the image editor shows faintly under an image while it is painted (an onion skin), and lines to help: for held
-// tools the bare body standing, front and back; for faces the head of the view; for props and walls the rule-drawn picture
-// they were frozen from (and a wall's foot and height).
+// tools the bare body standing, front and back; for faces the head of the view; for walls the rule-drawn picture
+// they were frozen from, and their foot and height.
 import { footOf, framed, picture, type Img, type Rect } from '../../engine/core/images.ts';
 import { BODY_WINDOW, FACING_VIEWS, HEAD_FRAME, SPRITE_W, type Facing, type Item, type Look } from '../../engine/core/puppet.ts';
 
@@ -9,14 +9,14 @@ import { AUTHORED, poseAt, STAND } from '../../engine/core/poses.ts';
 import { BROW_STATES, DEFAULT_FACE, EYE_STATES, FACE_KINDS, FACE_REGIONS, FACE_VIEW_DRAWN, FACE_VIEWS, facesFor, HEAD_STAMP, LASH_STATES, MOODS, setFaceImages, TALKS, type FaceKind, type FaceOptions, type Mood } from '../../engine/character/base.ts';
 import { hexOf, type PaletteKey } from '../../engine/core/palette.ts';
 import { artImages } from '../../engine/core/content.ts';
-import { freeze, gridsOf, type Art, type Grid } from '../../engine/core/stamp.ts';
-import { generatedViews, propKind, PROPS_FILE } from '../../engine/world/prop.ts';
+import { gridsOf, type Art, type Grid } from '../../engine/core/stamp.ts';
 import { edgeKindOf, wallKinds, WALLS_FILE } from '../../engine/world/building/walls.ts';
 import { freezeWall } from '../../engine/world/building/pieces/painted-wall.ts';
 import { LEVEL_PX } from '../../engine/world/terrain.ts';
 import { ACCENT_KEY, CLOTHES, PART_KEY, partOf, partSibling, setParts, setSlot } from '../../engine/character/garments.ts';
 import { hairOf } from '../../engine/character/hair-sheet.ts';
 import { toolItem } from '../../engine/character/items.ts';
+import { animalBone, animalFigure } from './animal-figure.ts';
 import { paintedSide, pieceBone, restIn, RIG_PIECES } from '../../engine/character/bone-rig.ts';
 
 /** A face image's name (`eyes-round-4`): its kind, its style if it has any, and its view. */
@@ -29,6 +29,8 @@ export interface Guide { x0: number; y0: number; x1: number; y1: number; color: 
  * shoulder, elbow and wrist or hip, knee and ankle, the left limb blue and the right orange. Null for other images.
  */
 export function bonesOf(sheet: string, img: Img): ((frame: number) => Guide[]) | null {
+  const turned = sheet === 'animals' && animalBone(img);
+  if (turned) return () => [turned];
   // A rig piece (`thigh-slim-0`): its bone as it lies standing, which the rig turns.
   const rp = sheet === SPRITES ? img.name.match(/^([a-zA-Z]+)-([a-z]+)-(\d)$/) : null, r = rp && RIG_PIECES.find((q) => q.id === rp[1]);
   if (rp && r) return () => {
@@ -112,6 +114,7 @@ export interface FigureOptions {
  * (`hair-short-0`) or a tool of the wear sheet (`sprite-axe-0`) held by it, from the images as they are painted.
  */
 export function figureOf(sheet: string, img: Img, images: Record<string, Img>, o: FigureOptions): Figure | null {
+  if (sheet === 'animals') return animalFigure(img, images, o.clip);
   images = withoutHidden(sheet, img, images, o.hidden);
   const workType = { ...DEFAULT_TYPE, ...o.type };
   const { x: bx, y: by } = BODY_WINDOW;
@@ -373,13 +376,6 @@ export function underlayOf(sheet: string, img: Img, images: Record<string, Img> 
         if (c) { ctx.fillStyle = c; ctx.fillRect(left + x, y, 1, 1); }
       }
     } };
-  }
-  if (sheet === 'props') {
-    // ['mine', id, 'art'] or ['over', id, 'lock']: the rule it was frozen from, drawn again.
-    const k = propKind(pathOf(PROPS_FILE, img.name)?.[1]);
-    const source = k && (k.locked ? { ...k, art: undefined } : k.from ? propKind(k.from) : undefined);
-    if (!k || !source || source.art) return null;
-    return { draw: artUnder(freeze(generatedViews({ ...source, views: k.views, mirror: k.mirror }), 0), img) };
   }
   if (sheet === 'walls') {
     // ['mine', id, 'art'] or ['locks', id]: the foot, the two ends of its edge, where its height reaches; a locked wall's rule.

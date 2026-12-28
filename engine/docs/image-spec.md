@@ -280,7 +280,7 @@ Laid out as the scene editor:
   black first, then a column per triple; transparent empties pixels, so there is no eraser; every sheet shows the same palette), the **tools** at the bottom (draw, line, filled rectangle, filled ellipse, fill, points, settings; keys B L R O G
   P S, E picks transparent, M mirrors, Alt-click picks a colour, `[` `]` step the tone), the
   **animation preview** at the bottom left, and zoom, grid and the onion skin at the top right. The onion skin
-  (`underlay.ts`): for wear the body, for faces the head region, for props and walls the rule they were frozen from (and a
+  (`underlay.ts`): for wear the body, for faces the head region, for walls the rule they were frozen from (and a
   wall's foot and height as lines), for parts the layer as the rules made it.
 - **Right, the inspector:** the tool's options (mirror; the points to set; for Settings, as in the scene editor, the
   image's sheet, size, frames, fps, whether it glows, removing unused colours, and its data: known fields as fields, anything else

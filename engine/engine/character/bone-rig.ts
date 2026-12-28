@@ -87,8 +87,8 @@ export function laid(g: Grid, a0: V, b0: V, a: V, b: V, flip = false): Px[] {
   return out;
 }
 
-/** An image's first frame laid with its rest bone `a0`→`b0` (image pixels) on `a`→`b` (as `laid`): the torso turned on its pelvis. */
-export const laidImage = (img: Img, a0: V, b0: V, a: V, b: V): Px[] => laid(bigOf(img), a0, b0, a, b);
+/** An image's first frame laid with its rest bone `a0`→`b0` (image pixels) on `a`→`b` (as `laid`): the torso turned on its pelvis, an animal's leg. */
+export const laidImage = (img: Img, a0: V, b0: V, a: V, b: V, flip = false): Px[] => laid(bigOf(img), a0, b0, a, b, flip);
 
 /** How `laid` moves a point: `to` from rest to screen, `from` back. */
 function placing(a0: V, b0: V, a: V, b: V, flip: boolean): { to: (x: number, y: number) => V; from: (x: number, y: number) => V } {

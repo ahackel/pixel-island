@@ -49,7 +49,7 @@ Three layers; dependencies point down only (`tools` → `engine` → `shared`):
     - `old-clothes.ts` — what the garments of older saves became (`translated`, read by `character.ts`).
     - `hair-sheet.ts` — the `hair` sheet, `images/hair.png`: hairstyles painted in grey and drawn in the hair colour, an image `hair-<style>-<view>` per drawn view, its frame 1 what hangs behind the body (painted with it as a layer in `tools/images`), mirrored for the left-hand facings; each pivoted on the head's anchor and cropped.
     - `character.ts` — model and saved roster.
-    - `wardrobe.ts` (`characterWardrobe`) — the wardrobe, a game's and the wardrobe tool's: people in a line on a beach (`beach.ts`), whoever is in the middle chosen, and a close-up to dress them in. The page gives it those kept and hears of every change; an `editor` adds its own parts and keeps the undo.
+    - `wardrobe.ts` (`characterWardrobe`) — the wardrobe, a game's and the wardrobe tool's: people in a line on a beach (`beach.ts`), whoever is in the middle chosen, and a close-up to dress them in. The page gives it those kept and hears of every change; with `player` those it names have their names under them, and anyone else is asked for one before they are played; an `editor` adds its own parts and keeps the undo.
     - `parts.ts` — its one table (`partsOf`): every category with its things and colours. A new category is an entry here; a painted garment needs nothing.
     - `pictures.ts` — what it draws, and its texts (`editor-text.json`).
     - `outfit.ts` — clothes put on, taken off and coloured, the rules for a well dressed stranger (`rollOutfit`), and which garments players get (`forSale`, `shop.json`), starred in the wardrobe tool.

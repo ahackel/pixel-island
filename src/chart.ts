@@ -18,7 +18,7 @@ export interface ChartHooks {
 }
 
 /** What the address keeps from island to island. */
-const kept = (): string => (new URLSearchParams(location.search).has('cheats') ? '?cheats' : '');
+export const kept = (): string => (new URLSearchParams(location.search).has('cheats') ? '?cheats' : '');
 
 export function chartView(h: ChartHooks): { el: HTMLElement; show(): void } {
   const box = Object.assign(document.createElement('div'), { className: 'chart', hidden: true });

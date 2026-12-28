@@ -190,3 +190,21 @@ export function swayed(p: Painted, lean: number): Painted {
   const shift = (y: number) => Math.round(lean * Math.max(0, (p.foot.y - y) / tall) ** 2);
   return { ...p, get: (x, y) => p.get(x - shift(y), y) };
 }
+
+/** A picture at another size, its foot staying the pixel it stands on; pixels are repeated or left out, never blended. Kept per picture and size, as its shadow is kept by picture. */
+const sized = new WeakMap<Painted, Map<number, Painted>>();
+export function scaled(p: Painted, size: number): Painted {
+  if (size === 1) return p;
+  let bySize = sized.get(p);
+  if (!bySize) sized.set(p, (bySize = new Map()));
+  let out = bySize.get(size);
+  if (!out) {
+    const x0 = Math.ceil(p.foot.x * size), y0 = Math.ceil(p.foot.y * size);
+    out = {
+      w: x0 + Math.ceil((p.w - 1 - p.foot.x) * size) + 1, h: y0 + Math.ceil((p.h - 1 - p.foot.y) * size) + 1, foot: { x: x0, y: y0 },
+      get: (x, y) => p.get(p.foot.x + Math.round((x - x0) / size), p.foot.y + Math.round((y - y0) / size)),
+    };
+    bySize.set(size, out);
+  }
+  return out;
+}

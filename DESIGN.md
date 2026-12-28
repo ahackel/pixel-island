@@ -99,7 +99,7 @@ Decided per tool: the generic editors live in pixel-engine and load and save JSO
 - **Energy:** drains with time and work, and sleep refills it.
 - Low needs make the survivor slower. At zero they faint and wake the next morning, losing the rest of the day.
 - At first, anywhere on the island that is not water is a safe place to sleep. The hut gives a better rest later.
-- Saving is automatic when the survivor sleeps. Reloading resumes that morning. There is one save, with no slots and no cloud.
+- Saving is automatic when the survivor sleeps. Reloading resumes that morning. Each player has one save per island, on this device: no slots and no cloud.
 
 ## Interaction
 
@@ -382,16 +382,16 @@ Written before the prototype, which covers most of it in a simple form. Based on
 
 ## Survivor
 
-- A new game starts in **the wardrobe**: everyone stands in a line on a beach, the kept characters first, then strangers without end. Whoever is in the middle is chosen, just by scrolling; from there the player starts, or goes close to dress them. A stranger is kept once changed or played; one's own can be let go. Everything can be undone.
+- A player is a named character, kept on the device, with their own games and the same looks on every island. The first is made, and later ones are picked and made ("Players" in the menu), in **the wardrobe**: everyone stands in a line on a beach, the players first with their names under them, then the other kept characters, then strangers without end. Starting with a player goes on with their game; starting with anyone else asks for a name and begins a new one. Players can be renamed and, once asked, let go with their games. "New game" starts the island over as who plays. Whoever is in the middle is chosen, just by scrolling; from there the player starts, or goes close to dress them. A stranger is kept once changed or played; one's own can be let go. Everything can be undone.
 - Close up, the categories are along the top, each button showing what is worn there, with the choices of the one open under them, its colours too. What there is to choose is one row along the bottom, scrolled through a fixed frame: whatever is in the frame is on, and colours are shown on the piece itself. Never two choices in one row.
 - Dragging is never needed but works: a piece from the row onto the survivor, a piece off them, a colour onto whatever it falls on. A sideways drag or a scroll on them turns them, on with a flick.
 - Everything is drawn in whole pixels, people at 8, the buttons at 4 or 2. It is laid out for an iPad on its side; any other screen gets that layout scaled, with more beach round it. A phone held upright is asked to be turned.
 - Players may choose everything, all colours, trims and cuts; only tools, moods, poses and the skeleton are the wardrobe tool's. Clothes still look good without trying: a trim follows its colour until it is given its own, and strangers wear nine colours that go together, at most one bright piece each.
 - On the island the survivor's face, their mood on it, is a button beside the bars: it opens the same close-up at any time, of them alone, the game standing still meanwhile. A new hat takes the place of one still lying on the beach.
-- Copy and Paste carry a character as readable JSON, the same as the wardrobe tool's files. Characters have no names in the game until there are player profiles.
+- Copy and Paste carry a character as readable JSON, the same as the wardrobe tool's files.
 - A costume (Santa's hat and coat) is there piece by piece like everything else, but hangs in its own colours, and no stranger wears it. The rest of Santa is red trousers, boots and a white beard.
 - What players can wear is starred in the wardrobe tool: every garment has a star from the start, a new one too, and taking it away hides the garment from players and strangers. Who wears it already keeps it.
-- Later: player profiles, each with a character made at the start, and from then on only clothes to change.
+- Later: from the start on, only a player's clothes can be changed.
 - Clothes can wear out over the days, once worn versions of them are painted.
 
 ## Numbers (now)

@@ -2,6 +2,7 @@
 import { L } from '../../shared/lang.ts';
 import { label, pixelCanvas } from '../../shared/pixel-ui.ts';
 import { h } from '../../shared/shell.ts';
+import { CLIP_IDS, CLIPS, type ClipId } from '../../engine/animals/animal.ts';
 import { AUTHORED } from '../../engine/core/poses.ts';
 import { ACCENT_KEY, BOOT_ANKLE, CLOTHES, PART_KEY, partOf, partSibling, setSlot, SLEEVE_SHORT } from '../../engine/character/garments.ts';
 import { CLOTH_KEYS } from '../../engine/character/catalog.ts';
@@ -15,6 +16,7 @@ import { BODY_WINDOW, BUILDS, type Facing, turnFacing } from '../../engine/core/
 import { EYE_COLORS, NOSES } from '../../engine/character/base.ts';
 import { FIXED, imageName, keepPrefs, openImage, page, prefs, rigged, sheetName, shownOf } from './sheets.ts';
 import { figureCanvas, OVERHEAD, thumb, words } from './pictures.ts';
+import { animalClip, imageInClip } from './animal-figure.ts';
 import { isClip, partWhere, variants } from './names.ts';
 import { variantOf } from './sprites.ts';
 import { bonesOf, figureOf, type FigureOptions } from './underlay.ts';
@@ -59,6 +61,7 @@ function setFigure(change: NonNullable<typeof prefs.figure>): void {
 }
 /** The choices of who the character is: skin and hair colour, build, frame, head and nose. */
 function figureControls(): Node[] {
+  if (sheetName === 'animals') return [fields(...clipField())];
   const o = figureOptions();
   const pick = <K extends keyof BodyType>(k: K, words: string, options: { id: string; words: string }[]) =>
     field({ words }, choice(words, options, () => o.type[k], (id) => setFigure({ type: { [k]: id } }), 'list'));
@@ -94,6 +97,14 @@ function figureControls(): Node[] {
 function clipField(): Node[] {
   const all = variants(imageName, Object.keys(shownOf(sheetName))), at = partWhere(imageName, all, isClip);
   const play = frames > 1 ? pixelButton(playing ? L('Stop', 'Anhalten') : L('Play', 'Abspielen'), { icon: playing ? 'pause' : 'play' }, () => { playing = !playing; page.render(); }) : '';
+  // An animal's sprite in any clip; one drawn from other images opens the one it uses.
+  const seen = sheetName === 'animals' && animalClip(imageName, shownOf(sheetName), prefs.figure?.clip);
+  if (seen) {
+    const words = L('Animation', 'Animation');
+    const pick = choice(words, CLIP_IDS.map((id) => ({ id, words: CLIPS[id].name })), () => seen,
+      (id) => { frame = 0; openImage(imageInClip(imageName, shownOf(sheetName), id as ClipId)); setFigure({ clip: id }); }, 'list');
+    return [h('div', { class: 'ufield' }, h('div', { style: 'justify-self:start' }, play), pick)];
+  }
   // A rig piece or garment moves in any clip: the one chosen, standing clips only.
   if (rigged(sheetName, imageName)) {
     const words = L('Animation', 'Animation'), clips = Object.keys(AUTHORED).filter((k) => !AUTHORED[k].frames[0].lie);

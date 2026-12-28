@@ -13,6 +13,9 @@
 .wardrobe__view > .wardrobe__row { align-items: center; cursor: grab; outline: none; }
 .wardrobe__person { position: relative; width: 256px; height: 448px; transition: transform var(--slow), opacity 0.35s; }
 .wardrobe__person > canvas { position: absolute; left: -16px; top: 0; pointer-events: none; }
+/* A player's name, under their feet. */
+.wardrobe__name { position: absolute; left: 0; right: 0; bottom: -12px; display: grid; justify-content: center; pointer-events: none; transition: opacity 0.3s; }
+[data-close="true"] .wardrobe__name { opacity: 0; }
 /* Close, the others step out of the picture. */
 [data-close="true"] > .wardrobe__row { overflow: hidden; pointer-events: none; }
 [data-close="true"] .wardrobe__person { pointer-events: none; }

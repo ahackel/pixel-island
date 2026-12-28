@@ -12,8 +12,9 @@ import { AUTHORED, STAND } from '../core/poses.ts';
 import { CHARACTER_ORIGIN, rimLit, SPRITE_H, SPRITE_W, turnFacing, type Facing } from '../core/puppet.ts';
 import { withSunShadow } from '../world/island.ts';
 import { history } from '../../shared/history.ts';
+import { fill } from '../../shared/lang.ts';
 import { drawRows, label, panel, pixelCanvas } from '../../shared/pixel-ui.ts';
-import { formDialog, iconPicture, pixelButton, reel, textField, toast } from '../../ui/components.ts';
+import { confirmDialog, formDialog, iconPicture, pixelButton, reel, textField, toast } from '../../ui/components.ts';
 import { iconRows } from '../../ui/icons.ts';
 import { C, PAINT, S } from '../../ui/theme.ts';
 import './wardrobe.css';
@@ -31,6 +32,11 @@ export interface WardrobeOptions {
   alone?: boolean;
   /** Whether someone kept can be let go; no button for it without. */
   removable?(id: string): boolean;
+  /**
+   * Whether someone is a player: their name stands under them and can be changed, and letting them go is asked first. Anyone else
+   * is asked for a name before they are `done`.
+   */
+  player?(id: string): boolean;
   /** After every finished change, and when another is chosen: everyone kept now (a stranger is once changed) and who is chosen. */
   changed?(kept: Saved[], chosen: Saved): void;
   /** Someone was picked to play; there is a button for it if this is given. */
@@ -44,7 +50,7 @@ export type Wardrobe = HTMLElement & {
 };
 
 /** `born`: a stranger's first look; `gone`: let go, but undo can bring them back. */
-interface Person { id: string; name: string; state: State; born?: State; kept: boolean; gone: boolean; facing: Facing; el: HTMLElement; canvas: HTMLCanvasElement; tryOn: State | null; smile: number; late: number; shown: string; casts: Map<string, ReturnType<typeof withSunShadow>> }
+interface Person { id: string; name: string; state: State; born?: State; kept: boolean; gone: boolean; facing: Facing; el: HTMLElement; tag: HTMLElement; canvas: HTMLCanvasElement; tryOn: State | null; smile: number; late: number; shown: string; casts: Map<string, ReturnType<typeof withSunShadow>> }
 type Held = { thing: Thing } | { paint: Paint; key: PaletteKey };
 /** `off`: it was taken off them. */
 interface Drag { held: Held; picture: HTMLCanvasElement; ghost: HTMLCanvasElement; off: boolean; over: boolean; x: number; speed: number; swing: number }
@@ -57,6 +63,8 @@ const BIG = 8;
 const TILE = 22;
 /** How far a hand moves to turn someone by one of the eight views. */
 const TURN = 36;
+/** The most letters of a name: as wide as whoever stands over it. */
+const NAME = 12;
 const DROP = ['...o...', '..ooo..', '..ooo..', '.ooooo.', 'oolooos', 'olooooS', 'olooosS', '.oosss.', '..sss..'];
 const ARROW = ['wwwwwww', 'ooooooo', '.ooooo.', '..ooo..', '...o...'];
 
@@ -80,10 +88,14 @@ export function characterWardrobe(options: WardrobeOptions): Wardrobe {
 
   // ------------------------------------------------------------------ the people
 
+  const nameTag = (p: Person) => {
+    if (options.player?.(p.id)) p.tag.replaceChildren(Object.assign(label(p.name.toUpperCase(), C.ink, S), { role: 'img', ariaLabel: p.name }));
+  };
   const person = ({ id, name, state }: Saved, stranger = false): Person => {
-    const { canvas } = pixelCanvas(FIGURE.w + SHADOW_W, FIGURE.h, BIG), place = el('div', 'wardrobe__person', canvas), s = structuredClone(state);
+    const { canvas } = pixelCanvas(FIGURE.w + SHADOW_W, FIGURE.h, BIG), tag = el('div', 'wardrobe__name'), place = el('div', 'wardrobe__person', canvas, tag), s = structuredClone(state);
     if (!OFFERED_BUILDS.includes(s.build)) s.build = OFFERED_BUILDS[0];
-    const p: Person = { id, name, state: s, ...(stranger && { born: structuredClone(s) }), kept: !stranger, gone: false, facing: 0, el: place, canvas, tryOn: null, smile: 0, late: Math.random() * 9000, shown: '', casts: new Map() };
+    const p: Person = { id, name, state: s, ...(stranger && { born: structuredClone(s) }), kept: !stranger, gone: false, facing: 0, el: place, tag, canvas, tryOn: null, smile: 0, late: Math.random() * 9000, shown: '', casts: new Map() };
+    nameTag(p);
     // Seen close they turn, and the row they stand in keeps still.
     place.addEventListener('pointerdown', (e) => { if (close) { e.stopPropagation(); press(e); } });
     place.addEventListener('wheel', (e) => scrollTurns(e), { passive: false });
@@ -127,7 +139,7 @@ export function characterWardrobe(options: WardrobeOptions): Wardrobe {
       const now = list.find((c) => c.id === p.id), state = now?.state ?? p.born;
       p.kept = !!now;
       p.gone = !now && !p.born;
-      if (now) p.name = now.name;
+      if (now) { p.name = now.name; nameTag(p); }
       if (state) p.state = structuredClone(state);
       p.tryOn = null;
       redraw(p);
@@ -501,7 +513,15 @@ export function characterWardrobe(options: WardrobeOptions): Wardrobe {
       formDialog(say('char.paste'), [textField(say('char.paste'), '', (v) => { text = v; }, { width: 120 })], () => put(text));
     }
   };
-  const remove = () => {
+  const askName = (name: string, then: (name: string) => void) => {
+    const field = textField(say('char.name'), name, (v) => { name = v; }, { width: 80 }), input = field.querySelector('input')!;
+    input.maxLength = NAME;
+    formDialog(say('char.name'), [field], () => { if (name.trim()) then(name.trim()); });
+    input.focus();
+  };
+  const rename = () => askName(chosen.name, (name) => { chosen.name = name; nameTag(chosen); commit(); drawButtons(); });
+  const remove = async () => {
+    if (options.player?.(chosen.id) && !await confirmDialog(fill(say('char.removeSure'), { name: chosen.name }))) return;
     const at = line().indexOf(chosen);
     chosen.gone = true;
     chosen = line()[at] ?? line()[at - 1];
@@ -513,7 +533,9 @@ export function characterWardrobe(options: WardrobeOptions): Wardrobe {
     commit();
     chosen.kept = true;
     commit();
-    options.done!(structuredClone(saved(chosen)));
+    const done = (name: string) => options.done!(structuredClone({ ...saved(chosen), name }));
+    if (options.player && !options.player(chosen.id)) askName('', done);
+    else done(chosen.name);
   };
   const drawButtons = () => {
     const last = pixelButton(say('char.undo'), { icon: 'undo' }, undo), start = () => (options.done ? [pixelButton(say('char.start'), { icon: 'play', lit: true }, play)] : []);
@@ -521,6 +543,7 @@ export function characterWardrobe(options: WardrobeOptions): Wardrobe {
     left.replaceChildren(
       el('div', '', ...(close && !options.alone ? [pixelButton(say('char.back'), { icon: 'left' }, leave)] : []), ...(past ? [last] : []),
         ...(!close && chosen.kept && options.removable?.(chosen.id) ? [pixelButton(say('char.remove'), { icon: 'trash' }, remove)] : [])),
+      ...(!close && options.player?.(chosen.id) ? [pixelButton(say('char.name'), { words: say('char.name') }, rename)] : []),
       pixelButton(say('char.copy'), { words: say('char.copy') }, copy), pixelButton(say('char.paste'), { words: say('char.paste') }, paste),
     );
     right.replaceChildren(...(close ? start() : []));

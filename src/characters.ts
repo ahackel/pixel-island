@@ -1,34 +1,35 @@
-// The player's characters: kept on this device as they are made in the wardrobe (engine/character/wardrobe.ts), beside the
+// The line in the wardrobe (engine/character/wardrobe.ts): the players first (players.ts), then who else was made here, then the
 // project's own (characters.json). One of the project's that was changed is kept here under its id and takes its place.
-// `play` notes who is played, to have them picked the next time; `change` gives one the new looks they got on the island.
-import { cleanRoster, cleanState, loadRoster, type Saved, type State } from '@pixel/engine/character/character.ts';
+import { cleanRoster, cleanState, loadRoster, newId, type Saved, type State } from '@pixel/engine/character/character.ts';
 import { readLocal, writeLocal } from '@pixel/shared/files.ts';
+import { keepPlayers, playAs, players } from './players.ts';
 
 const KEY = 'pixel-island-characters';
-const PICKED = 'pixel-island-character';
 const same = (a: State, b: State) => JSON.stringify(cleanState(a)) === JSON.stringify(cleanState(b));
 
 export function characters() {
-  let mine = cleanRoster(readLocal(KEY, null));
-  const project = loadRoster();
-  const all = (): Saved[] => [...mine.filter((c) => !project.some((p) => p.id === c.id)), ...project.map((p) => mine.find((c) => c.id === p.id) ?? p)];
-  const store = () => writeLocal(KEY, mine);
+  const named = players(), isPlayer = (id: string) => named.some((p) => p.id === id);
+  // Who became a player from before there were any is not there twice.
+  let mine = cleanRoster(readLocal(KEY, null)).filter((c) => !named.some((p) => same(p.state, c.state)));
+  const project = loadRoster(), ofProject = (id: string) => project.some((p) => p.id === id);
   return {
-    all,
-    picked: (): string | null => { const last = readLocal<unknown>(PICKED, null); return all().find((c) => c.id === last)?.id ?? null; },
+    all: (): Saved[] => [...named, ...mine.filter((c) => !ofProject(c.id)), ...project.map((p) => mine.find((c) => c.id === p.id) ?? p)],
+    isPlayer,
     /** Whether they can be let go: the player's own, not the project's. */
-    own: (id: string) => !project.some((p) => p.id === id),
-    /** Keeps these, and nobody else; the project's only once they are changed. */
+    own: (id: string) => !ofProject(id),
+    /** Keeps these, and nobody else; the project's only once they are changed, and players another tab has made meanwhile. */
     keep(list: Saved[]): void {
-      mine = list.filter((c) => !project.some((p) => p.id === c.id && same(p.state, c.state)));
-      store();
+      keepPlayers([...list.filter((c) => isPlayer(c.id)), ...players().filter((p) => !isPlayer(p.id))]);
+      mine = list.filter((c) => !isPlayer(c.id) && !project.some((p) => p.id === c.id && same(p.state, c.state)));
+      writeLocal(KEY, mine);
     },
-    play: (id: string) => void writeLocal(PICKED, id),
-    change(from: State, to: State): void {
-      const own = mine.find((c) => same(c.state, from));
-      if (!own) return;
-      own.state = to;
-      store();
+    /** Makes someone out of the line, now with a name, the player who plays. */
+    join({ id, name, state }: Saved): void {
+      const made = { id: newId(), name, state };
+      keepPlayers([...players(), made]);
+      playAs(made.id);
+      mine = mine.filter((c) => c.id !== id);
+      writeLocal(KEY, mine);
     },
   };
 }

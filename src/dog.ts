@@ -12,12 +12,15 @@ import type { Thing, World } from '@pixel/engine/world/world.ts';
 import type { Play, Spot } from './play.ts';
 
 const preset = PRESETS.find((p) => p.id === 'dog')!.animal;
-/** The dog as it is drawn, and any other animal a spot shows, by its preset's name. */
-export const animalOf = (id: string): Animal => cleanAnimal(PRESETS.find((p) => p.id === id)?.animal ?? preset);
+/** The dog as it is drawn, and any other animal a spot shows, by its preset's name; from the `animals` sheet where that has it. */
+export const animalOf = (id: string): Animal => ({ ...cleanAnimal(PRESETS.find((p) => p.id === id)?.animal ?? preset), sprites: id });
 
-/** Metres per second trotting and running, and how far behind the survivor it stops. */
-const SPEED = { walk: 1.9, run: 4.2 };
-const HEEL = 1.1;
+/** Metres per second at most, and from where on it runs rather than walks (between the survivor's two speeds). */
+const SPEED = { run: 4.2, runs: 2.6 };
+/** How far behind the survivor it stops, and how much faster it goes for each metre more: so it falls into their pace. */
+const HEEL = 1.1, HURRY = 4;
+/** It stops this near in any case: the survivor came back to it. */
+const NEAR = 0.8;
 /** Farther behind than this (a ladder it cannot climb, say) it simply turns up beside the survivor. */
 const LOST = 9;
 /** Standing about this long it sits, then lies down, in ms. */
@@ -57,7 +60,7 @@ export function dogOf(p: Play) {
     pose.i += (di / d) * s;
     pose.j += (dj / d) * s;
     aim = facingOf(di, dj, aim);
-    play(speed > SPEED.walk ? 'run' : 'walk', ms);
+    play(speed > SPEED.runs ? 'run' : 'walk', ms);
     rested = ms;
     return d <= s + 0.06;
   }
@@ -75,11 +78,18 @@ export function dogOf(p: Play) {
     if (!world || world !== p.world || far() > LOST) beside();
     const last = trail[trail.length - 1] ?? pose;
     if (Math.hypot(last.i - actor.i, last.j - actor.j) > 0.35) trail.push({ i: actor.i, j: actor.j });
-    if (far() <= HEEL) {
+    // Along the way it walks, not straight across a bend, where it would fall out of its pace.
+    let behind = -HEEL, from: Spot = pose;
+    for (const to of [...trail, actor]) {
+      behind += Math.hypot(to.i - from.i, to.j - from.j);
+      from = to;
+    }
+    // Near enough: the last bit would be a creep.
+    if (behind <= 0.05 || far() < NEAR) {
       trail = trail.slice(-1);
       return rest(ms);
     }
-    if (trail.length && step(trail[0], far() > 2.4 ? SPEED.run : SPEED.walk, dt, ms)) trail.shift();
+    if (trail.length && step(trail[0], Math.min(SPEED.run, behind * HURRY), dt, ms)) trail.shift();
   }
   function rest(ms: number): void {
     const t = ms - rested;

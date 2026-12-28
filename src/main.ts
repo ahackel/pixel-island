@@ -10,6 +10,8 @@ import './style.css';
 import { defaultState, lookOf, type State } from '@pixel/engine/character/character.ts';
 import { characterWardrobe } from '@pixel/engine/character/wardrobe.ts';
 import { characters } from './characters.ts';
+import { clearGames, dressPlayer, player, playAs } from './players.ts';
+import { confirmDialog } from '@pixel/ui/components.ts';
 import type { Mood } from '@pixel/engine/character/base.ts';
 import { PALETTE } from '@pixel/engine/core/palette.ts';
 import type { Item, Look } from '@pixel/engine/core/puppet.ts';
@@ -39,7 +41,7 @@ import { C, caps, hud, pixelButton, S, slot } from '@pixel/shared/game-ui.ts';
 import { label, panel, pixelCanvas } from '@pixel/shared/pixel-ui.ts';
 import { wrap } from '@pixel/shared/pixel-font.ts';
 import { caveScene, tutorialIsland, rockyIsland, savedScene } from './island.ts';
-import { islandId, leftGame, loadGame, saveGame, saveLooks, type Game } from './save.ts';
+import { adoptGames, islandId, leftGame, loadGame, saveGame, saveLooks, type Game } from './save.ts';
 import { t, type Key } from './i18n.ts';
 import { idle, run } from './effects.ts';
 import { hasRule, type Paw } from './interactions.ts';
@@ -49,8 +51,8 @@ import { DOG_FREE, doneAlready, holdsNow, overnight, spotsNow } from './spots.ts
 import { passed } from './story-view.ts';
 import { PEOPLE } from './people.ts';
 import { animalOf, dogOf } from './dog.ts';
-import { chartView } from './chart.ts';
-import { finishIsland, islandAt, lastPlayed, playing } from './voyage.ts';
+import { chartView, kept } from './chart.ts';
+import { finishIsland, islandAt, islandOf, lastPlayed, pathTo, playing, savedDay } from './voyage.ts';
 import { item } from './rows.ts';
 import { cheatDrawer, statsOverlay } from '@pixel/shared/cheats.ts';
 import { frameDone, part } from '@pixel/shared/stats.ts';
@@ -72,6 +74,9 @@ import { BACK, keepMoment, momentText, readMoment, takeMoment } from './moment.t
 import { setReturn } from '@pixel/shared/return.ts';
 import { asSeen, nightfall, tintAt, weatherLight } from './sky.ts';
 import { breakOf, Burst, campfireThings, Strike, stumpThings } from './fire.ts';
+
+adoptGames(t('who.default'));
+clearGames();
 
 /** The debug options in the address (options.ts); a tryout ends when a new game is started from the menu. */
 // Which island's story is played: the one the address names (`?island=`, or its path, /rocky-island), else the one played last; a scene tried out has the tutorial's.
@@ -542,11 +547,12 @@ function startNew(who: State): void {
 
 // The menu, which is also the pause (menu.ts).
 const menu = menuView({
-  state: () => ({ editing: !!editor, present, ended: !!ended, started }),
+  state: () => ({ editing: !!editor, present, ended: !!ended, started, loses: started && present && !ended }),
   play,
   // Over the editor, play goes on once the survivor is made and the screen is fading to the island.
   backToEditor: () => { menuBox.hidden = true; editor!.hidden = false; if (editor!.inert) setPaused(false); },
-  newGame: () => { endTryout(); present = false; makeCharacter(); },
+  newGame: () => void startOver(),
+  get players() { return player() && makeCharacter; },
   chart: () => chart.show(),
 });
 const chart = chartView({
@@ -582,41 +588,79 @@ function openWardrobe(): void {
     editor = null;
     // Another hat takes the place of the one on the beach; with none, that one stays theirs to find.
     const hatOn = !!hat && !!next.worn.hat;
-    if (hatOn) game.hat = null;
-    else if (hat) {
+    if (hat && !hatOn) {
       next.worn.hat = who.worn.hat;
       if (who.colors.hat) next.colors.hat = who.colors.hat;
     }
-    game.who = next;
-    characters().change(who, next);
-    if (saves()) saveLooks(game, hatOn);
-    looks.clear();
-    dress();
+    wear(next, hatOn);
     setPaused(false);
   } });
   buttons.before(editor);
+}
+/** Puts new looks on the survivor; `hatOn`: the hat lying on the beach is theirs no more. */
+function wear(next: State, hatOn: boolean): void {
+  if (hatOn) game.hat = null;
+  game.who = next;
+  dressPlayer(next);
+  if (saves()) saveLooks(game, hatOn);
+  looks.clear();
+  dress();
 }
 /** Whether the wardrobe is open to pick someone: then, as before the first game, only the sea behind it. */
 let editing = false;
 function makeCharacter(): void {
   if (editor) return;
   editing = true;
-  const people = characters();
-  editor = characterWardrobe({ people: people.all(), chosen: people.picked(), first: game.who, name: () => t('who.default'), removable: people.own, changed: people.keep, done: ({ id, state: who }) => {
-    people.play(id);
-    // The spear is still to be made.
-    who.worn.tool = null;
-    // Nothing more to press while it fades.
-    editor!.inert = true;
+  // After the end the island is behind them, and its black off the screen.
+  if (ended) {
+    ended = null;
+    present = false;
     clearVeil();
-    setPaused(false);
-    forget();
-    started = true;
-    sleeping = { start: performance.now(), fainted: false, woken: false, wakes: false, intro: who };
+  }
+  const people = characters(), now = player()?.id;
+  editor = characterWardrobe({ people: people.all(), chosen: now, first: now ? undefined : game.who, name: () => t('who.default'), removable: people.own, player: people.isPlayer, changed: people.keep, done: (who) => {
+    if (!people.isPlayer(who.id)) people.join(who);
+    else if (who.id !== now) {
+      playAs(who.id);
+      location.href = pathTo(islandOf(lastPlayed())!.slug, location.pathname) + kept();
+      return;
+    // Still the one who plays: on with the game.
+    } else if (present) {
+      editor!.remove();
+      editor = null;
+      editing = false;
+      wear(who.state, !!game.hat && who.state.worn.hat !== game.who.worn.hat);
+      return play();
+    }
+    washAshore(who.state);
   } });
   menuBox.hidden = true;
   // Under the menu button and the veil, so it fades to black with everything else.
   buttons.before(editor);
+}
+/** A new game: the screen fades to black, and there they wash up on the beach (see `fadeAt`). */
+function washAshore(state: State): void {
+  endTryout();
+  if (saves()) playing(bundle.id);
+  const who = structuredClone(state);
+  // The spear is still to be made.
+  who.worn.tool = null;
+  // Nothing more to press while it fades.
+  if (editor) editor.inert = true;
+  ended = null;
+  clearVeil();
+  setPaused(false);
+  forget();
+  started = true;
+  sleeping = { start: performance.now(), fainted: false, woken: false, wakes: false, intro: who };
+}
+/** Starts over as who plays, asking first if that costs a saved game. */
+async function startOver(): Promise<void> {
+  const who = player();
+  if (!who) return makeCharacter();
+  const real = saves() || (opts.tryout && started);
+  if (real && !ended && savedDay(bundle.id) && !await confirmDialog(t('newGame.sure'))) return;
+  washAshore(who.state);
 }
 function showMenu(): void {
   // Over the editor, it steps aside meanwhile, so the two do not show through each other.

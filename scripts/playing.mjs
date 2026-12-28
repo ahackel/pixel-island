@@ -247,7 +247,7 @@ process.on('uncaughtException', (e) => fail(String(e?.message ?? e)));
 // those would let the game run on real time, a few frames more or less each run.
 export const press = (label) => within(page.evaluate((l) => { const b = document.querySelector(`button[aria-label="${l}"]`); if (!b) throw new Error(`no ${l} button`); b.click(); }, label), 15000, label);
 
-/** Opens the game at `address` (a slug, a query, or both) and makes a character: until the survivor wakes on the beach. `name`: the npm script. */
+/** Opens the game at `address` (a slug, a query, or both) and makes a player: until the survivor wakes on the beach. `name`: the npm script. */
 export async function begin(name, address = '') {
   script = name;
   // The game's time is ours from before the page loads: it passes only as the script lets it (a fixed date, the clock
@@ -267,6 +267,8 @@ export async function begin(name, address = '') {
   await press('New game');
   await wait(1200);
   await press('Start');
+  await page.fill('input[aria-label="Name"]', 'Robin');
+  await press('Yes');
   await until('the survivor to wake on the beach', (s) => s.present && !s.sleeping && s.telling, 30000);
   await settle();
 }

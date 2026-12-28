@@ -46,5 +46,7 @@ small JSON description; rules draw it in every facing and animation.
 Unknown or missing fields fall back to the default when a file is read, as with characters.
 
 ## Settled while building
+- A game can draw an animal from painted sprites instead: `sprites` on the animal names them on the game's `animals` sheet, and
+  the poses stay as they are (`engine/animals/animal-sprites.ts`; first sprites from `scripts/animal-seed.mjs`).
 - Ears: none, tiny, round, pointed, tall, lop, flap. Tails: none, stub, thin, tuft, bushy, thick, plume. Horns: none, horns (two, curved: yak), nose (rhino), tusks.
 - The editor's labels are English only for now; the start page card has German text too.

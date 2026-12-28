@@ -20,7 +20,7 @@ await begin('check:restart', 'rocky-island?quest=9');
 await step('1, the quest asked for', async () => {
   const s = await S();
   if (s.quest.id !== 'cave') await fail(`?quest=9 opened at "${s.quest.id}"`);
-  if (await page.evaluate(() => localStorage.getItem('pixel-island-save-rocky'))) await fail('?quest=9 wrote the saved game');
+  if (await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('pixel-island-save')))) await fail('?quest=9 wrote the saved game');
 });
 await step('2, a new game from the cave', async () => {
   await intoCave();
@@ -28,8 +28,6 @@ await step('2, a new game from the cave', async () => {
   await press('Menu');
   await wait(300);
   await press('New game');
-  await wait(1200);
-  await press('Start');
   await until('the new survivor', (s) => s.present && !s.sleeping && s.telling, 30000);
   await settle();
   const s = await S();

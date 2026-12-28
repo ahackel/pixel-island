@@ -427,6 +427,14 @@
   "en": "Remove",
   "de": "Entfernen"
  },
+ "char.name": {
+  "en": "Name",
+  "de": "Name"
+ },
+ "char.removeSure": {
+  "en": "Remove {name}, with all their games?",
+  "de": "{name} mit allen Spielen entfernen?"
+ },
  "char.undo": {
   "en": "Undo",
   "de": "Rückgängig"

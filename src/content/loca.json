@@ -35,6 +35,18 @@
   "en": "New game",
   "de": "Neues Spiel"
  },
+ "newGame.sure": {
+  "en": "Start this island over? Your game here will be gone.",
+  "de": "Diese Insel neu beginnen? Dein Spiel hier ist dann weg."
+ },
+ "players": {
+  "en": "Players",
+  "de": "Spieler"
+ },
+ "players.loses": {
+  "en": "Changing restarts the day",
+  "de": "Ein Wechsel beginnt den Tag neu"
+ },
  "continue": {
   "en": "Continue",
   "de": "Weiterspielen"
