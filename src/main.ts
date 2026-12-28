@@ -57,7 +57,7 @@ import { item, ITEMS } from './rows.ts';
 import { cheatDrawer, statsOverlay } from '@pixel/shared/cheats.ts';
 import { frameDone, part } from '@pixel/shared/stats.ts';
 import { FOOD, hasRoom, kindsIn, BUILD_KINDS, HUT_AT, placeHut, recipeFor, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
-import { blanketThing, hatThing, hutBuilding, mouthThing, PIECE_KINDS, raftThing, spotThing } from './things.ts';
+import { blanketThing, hatThing, hutBuilding, mouthThing, PIECE_KINDS, raftThing, spotThing, swell } from './things.ts';
 import { dropCoconuts, headSide, lay, layStones, morningGifts, topUpStones, washedUp, washUp, washWood, type Around, type Shore } from './shore.ts';
 import { BLANKET, burning, burnPalm, canSail, fireNear, isTall, onBlanket, sheltered, sleepRefused, stormWakes } from './camp.ts';
 import { passable as canPass } from './places.ts';
@@ -1013,8 +1013,9 @@ function spotThings(ms: number): Thing[] {
     if (person) return [personAt(s).thing(world, ms)];
     if (animal) return [world.animalSprite(strays.get(s) ?? strays.set(s, { name: animal, animal: animalOf(animal), i: s.i, j: s.j, facing: 0 }).get(s)!, 0, ms)];
     if (!look) return [];
-    let t = spotPictures.get(s.def.id);
-    if (!t) spotPictures.set(s.def.id, (t = spotThing(look, s, world)));
+    const rise = look === 'boat' ? swell(ms) : 0, key = `${s.def.id}|${rise}`;
+    let t = spotPictures.get(key);
+    if (!t) spotPictures.set(key, (t = spotThing(look, s, world, rise)));
     // One that burns has its flame as an image of its own (`kitchen-4-flame`).
     const flame = `${look}-flame`;
     return ITEMS.images[flame] ? [t, flameThing(flame, t.spot, ms)] : [t];

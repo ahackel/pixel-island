@@ -233,6 +233,22 @@ export function washAt(dist: number, x: number, y: number, ms: number): { sheet:
   return { sheet, wet: Math.min(1, wet) };
 }
 
+/** Pixels out from the foot of a cliff that the highest surge of foam reaches, and the share of a wave period it lasts. */
+const SURGE_RUN = 6, SURGE = 0.6;
+/** How strong the foam is at water pixel x, y, `out` pixels from a cliff's foot: it leaps up as a crest breaks there, and shrinks back to the rock. */
+function surgeAt(out: number, x: number, y: number, ms: number): number {
+  let foam = 0;
+  const t0 = crestTime(x, y, ms);
+  for (let n = 0; n < ocean.waves; n++) {
+    const t = t0 + n / ocean.waves;
+    const phase = (t - Math.floor(t)) / SURGE, id = Math.floor(t) * ocean.waves + n;
+    if (phase >= 1 || !shownAt(x, y, id - ocean.waves)) continue;
+    const run = SURGE_RUN * (0.4 + 0.6 * noiseAt(x / 5, y / 5, id + 7919)) * Math.min(1, phase / 0.1) * (1 - phase) + 1;
+    if (out <= run) foam = Math.max(foam, out > run - 1 && out > 1 ? 0.45 : 0.8);
+  }
+  return foam;
+}
+
 /** Water thinner than this, in levels, has no glints or wavelets. */
 const MARKS_FROM = 0.3;
 
@@ -1254,7 +1270,7 @@ export class World {
     const SEA = rgb(ocean.deep);
     const FOAM = rgb(ocean.wave);
     const g = this.ground;
-    const shore = this.shoreOf(g);
+    const shore = this.shoreOf(g), { feet } = this.shore!;
     const d = image.data;
     // Where one tile's pixels meet the next one's, to the right or below: one pixel wide.
     const onGrid = (gx: number, gy: number) => {
@@ -1320,7 +1336,8 @@ export class World {
         const depth = depths[p];
         if (depth > 0) {
           const foam = depth < far ? waveAt(depth, depths[gy > 0 ? p - gw : p], depths[gx > 0 ? p - 1 : p], gx, gy, ms) : 0;
-          const white = foam || (depth < MARKS_FROM ? 0 : marks[x]);
+          const surge = feet[p] && !isVoid ? surgeAt(feet[p], gx, gy, ms) : 0;
+          const white = Math.max(foam, surge) || (depth < MARKS_FROM ? 0 : marks[x]);
           if (white) lay(o, FOAM, white);
         } else if (shore[p] <= WASH_RUN && !isVoid) { // no sea washes a cave's floor
           const { sheet, wet } = washAt(shore[p], gx, gy, ms);
@@ -1610,7 +1627,8 @@ export class World {
     return this.spots;
   }
 
-  private shore: { ground: TerrainImage; dist: Uint8Array } | null = null;
+  /** What `shoreOf` found for a ground; `feet`: per water pixel, how many pixels it lies out from the foot of a cliff over it, up to `SURGE_RUN`, or 0. */
+  private shore: { ground: TerrainImage; dist: Uint8Array; feet: Uint8Array } | null = null;
 
   /**
    * Per ground pixel, how many pixels a beach pixel lies from the water, up to `WASH_RUN`; 255
@@ -1667,7 +1685,14 @@ export class World {
         if ((x > 0 && dist[p - 1] === k - 1) || (x < g.w - 1 && dist[p + 1] === k - 1) || (p >= g.w && dist[p - g.w] === k - 1) || (p + g.w < dist.length && dist[p + g.w] === k - 1)) dist[p] = k;
       }
     }
-    this.shore = { ground: g, dist };
+    const feet = new Uint8Array(dist.length);
+    for (let p = g.w; p < dist.length; p++) {
+      if (dist[p] !== 0) continue;
+      const over = p - g.w;
+      if (dist[over] === 0) feet[p] = feet[over] && feet[over] < SURGE_RUN ? feet[over] + 1 : 0;
+      else if (g.cell[over] >= 0 && !g.tops[over] && g.height[over] < wet) feet[p] = 1;
+    }
+    this.shore = { ground: g, dist, feet };
     return dist;
   }
 

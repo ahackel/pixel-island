@@ -4,9 +4,10 @@
 import { CAST, hexOf, PALETTE } from '@pixel/engine/core/palette.ts';
 import { lookOf, type State } from '@pixel/engine/character/character.ts';
 import { hatStamp } from '@pixel/engine/character/body-sprites.ts';
+import { ocean } from '@pixel/engine/world/ocean.ts';
 import type { Picture } from '@pixel/engine/world/island.ts';
 import type { Thing, World } from '@pixel/engine/world/world.ts';
-import { standingHeight } from '@pixel/engine/world/terrain.ts';
+import { LEVEL_PX, standingHeight } from '@pixel/engine/world/terrain.ts';
 import { HUT_AT, HUT_PLAN } from './crafts.ts';
 import { cellKey, edgeKey, emptyBuilding, type Building, type PieceKind } from '@pixel/engine/world/building/building.ts';
 import { plankWall } from '@pixel/engine/world/building/pieces/plank-wall.ts';
@@ -16,10 +17,31 @@ import { item, itemPicture, thingOf } from './rows.ts';
 
 /** Marks on the ground and see-through webs, which throw no shadow. */
 const FLAT = ['dig-mark', 'dig-hole', 'kitchen-0', 'web'];
-/** What a spot (spots.ts) with a `look` shows, standing at `at` as the view has it: on the ground, or on an island's water (a boat floats). */
-export function spotThing(look: string, at: { i: number; j: number }, world: World): Thing {
+/** Rows of the boat's picture, from its lowest up, that lie under water amidships. */
+const DRAUGHT = 8;
+/** A thing afloat: a line of foam round its hull, bowed as it is seen from above, and what lies under it see-through and gone by its lowest row. It stands `rise` pixels higher out of the water than at rest. */
+function afloat(thing: Thing, rise: number): Thing {
+  const { picture, w, h, spot } = thing, middle = h - DRAUGHT + rise;
+  const line = (x: number) => middle - Math.round(3 * ((2 * x) / (w - 1) - 1) ** 2);
+  const see = (k: number) => Math.round(255 * k).toString(16).padStart(2, '0');
+  return {
+    ...thing, spot: { ...spot, level: spot.level + rise / LEVEL_PX }, under: middle + 1,
+    picture: {
+      get(x, y) {
+        const c = picture.get(x, y), down = y - line(x);
+        if (!c || down < 0) return c;
+        return down === 0 ? ocean.wave + see(0.7) : c.slice(0, 7) + see(0.55 * (1 - down / (DRAUGHT + 3)));
+      },
+    },
+  };
+}
+/** How far, in whole pixels, the sea lifts a boat now: a pixel up and down, not quite evenly. */
+export const swell = (ms: number) => Math.round(0.9 * Math.sin(ms / 640) + 0.5 * Math.sin(ms / 1090));
+/** What a spot (spots.ts) with a `look` shows, standing at `at` as the view has it: on the ground, or on an island's water, where a boat floats, `rise` pixels up on a swell (`swell`). */
+export function spotThing(look: string, at: { i: number; j: number }, world: World, rise = 0): Thing {
   const level = Math.max(standingHeight(world.map, at.i, at.j), world.scene.cave ? -Infinity : world.water);
   const thing = thingOf(look)({ i: at.i, j: at.j, level });
+  if (look === 'boat' && level === world.water) return afloat(thing, rise);
   return FLAT.includes(look) ? { ...thing, shadow: [] } : thing;
 }
 
