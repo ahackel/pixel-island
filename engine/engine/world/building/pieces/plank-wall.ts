@@ -6,7 +6,7 @@ import { h01 } from '../../faces.ts';
 import { LEVEL_PX } from '../../terrain.ts';
 import { dissolved, HALF_H, HALF_W, hex, mul, shadowAt, STUB_PX, TONE, wallEnds, type Box, type EdgeKind } from '../building.ts';
 
-const WOOD = ['#ae7c51', '#a16c50', '#b98f66', '#8f6650'].map(hex);
+const WOOD = ['#b98758', '#ab7755', '#c59a6c', '#9d7358'].map(hex);
 const NAIL = [60, 47, 44];
 
 export interface PlankWallOptions {
@@ -85,11 +85,11 @@ export function plankWall(opt: PlankWallOptions): EdgeKind {
             let k = y < shadeTo ? 0.7 : 1;
             if (y === top) k *= 1.28; // the cut end of the plank
             else if (cc === cs) k *= 1.12; // its lit edge
-            else if (cc === ce - 1 && ce - cs > 1) k *= 0.55; // the seam to the next one
+            else if (cc === ce - 1 && ce - cs > 1) k *= 0.68; // the seam to the next one
             let px = mul(col, k);
             // The grain: streaks up the plank a few pixels long, darker or worn light, and damp at the foot.
             const grain = h01(opt.seed, cc, (bottom - y + cs * 3) >> 2);
-            if (grain < 0.24) px = mul(px, 0.84);
+            if (grain < 0.2) px = mul(px, 0.88);
             else if (grain > 0.9) px = mul(px, 1.13);
             if (y > bottom - 3 + (cc % 2)) px = mul(px, 0.74);
             if (knot && cc === knot[0] && y === bottom - knot[1]) px = mul(col, 0.62);
