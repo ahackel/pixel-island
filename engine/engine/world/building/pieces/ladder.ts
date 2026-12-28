@@ -1,7 +1,7 @@
 // A ladder leaning on the face of a step (ways.ts): two rails a little off the face, a rung every six pixels, standing
 // on the lower floor and reaching a level and a half over the top. Down a hole it reaches into the hole's dark, fading
 // into it as the hole's own faces do. Drawn as a Part, so it sorts and hides behind nearer ground as walls do.
-import { mix, WOOD, type Rgb } from '../../faces.ts';
+import { h01, mix, rgbOf, WOOD, type Rgb } from '../../faces.ts';
 import { LEVEL_PX, toScreen } from '../../terrain.ts';
 import { LADDER_OFF, type LadderView } from '../../ways.ts';
 import { TONE, type Part, type Site } from '../building.ts';
@@ -12,6 +12,8 @@ const HOLE_REACH = 6, HOLE_FADE = 3.2;
 const OVER = 1.5;
 /** Along the edge, where the two rails stand. */
 const RAILS = [0.28, 0.72];
+/** The rope that lashes the rungs to the rails: in the light and in the shade. */
+const ROPE = [rgbOf('#cdbc7e'), rgbOf('#8b6b36')];
 
 export function ladderPart(site: Site, L: LadderView): Part {
   const o = site.ground.origin;
@@ -52,7 +54,8 @@ export function ladderPart(site: Site, L: LadderView): Part {
     const a = at(r, top), b = at(r, bottom);
     for (let y = a.y; y <= b.y; y++) {
       const level = top - (y - a.y) / LEVEL_PX;
-      put(a.x, y, y === a.y ? WOOD.light : WOOD.wood, level);
+      // Worn lighter here and there, in stretches of a few pixels.
+      put(a.x, y, y === a.y || h01(5, a.x, (y - a.y) >> 2) < 0.35 ? WOOD.light : WOOD.wood, level);
       put(a.x + 1, y, WOOD.dark, level);
     }
   }
@@ -65,6 +68,7 @@ export function ladderPart(site: Site, L: LadderView): Part {
       put(x, y, WOOD.light, level);
       put(x, y + 1, WOOD.dark, level - 1 / LEVEL_PX);
     }
+    for (const r of [a, b]) for (let x = 0; x < 2; x++) put(r.x + x, r.y, ROPE[x], level);
   }
   // On the plan a thin strip along the face, on the foot's side, so whoever climbs it (a little further out) is in front.
   const fi = L.foot[0] - L.top[0], fj = L.foot[1] - L.top[1];

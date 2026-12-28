@@ -2,13 +2,13 @@
 // planks between them that swings back, away from the camera, as it opens (`open`, 0 to 1). Locked, the leaf shows two
 // iron bands and a lock. A low one (in a fence) is a gate: posts and a leaf, no lintel. It dissolves down to a stub with
 // the run of wall it stands in (`fade`). A hidden door is not drawn by this: it takes the look of the wall beside it.
-import { mix, WOOD, type Rgb } from '../../faces.ts';
+import { mix, rgbOf, WOOD, type Rgb } from '../../faces.ts';
 import { texture } from '../../textures.ts';
 import { toScreen } from '../../terrain.ts';
 import { dissolved, STUB_PX, TONE, wallEnds, type EdgeKind } from '../building.ts';
 import { boxOf, sheet } from './built-wall.ts';
 
-const IRON: Rgb = [74, 78, 88], BRASS: Rgb = [216, 168, 64];
+const IRON: Rgb[] = ['#464e5e', '#6c7486', '#464e5e', '#21243d'].map(rgbOf), RIVET = rgbOf('#9ca5b8'), BRASS = rgbOf('#e4cb93');
 /** How far a door's leaf swings at its widest, in radians: not quite a right angle. */
 const SWING = 1.45;
 /** A leaf's boards: the `planks` wall texture, laid over the whole leaf. */
@@ -67,8 +67,12 @@ export function door(): EdgeKind {
       const leafTone = edgeTone + (turned - edgeTone) * Math.sin(angle);
       const seed = (e.i * 31 + e.j * 17 + (e.axis === 'H' ? 7 : 0)) >>> 0;
       quad(hinge, end, fl, leafTop, leafTone, (s, r) => {
-        if (locked && (Math.abs(r - 0.22) < 0.05 || Math.abs(r - 0.72) < 0.05)) return IRON;
-        if (locked && Math.abs(s - 0.8) < 0.07 && Math.abs(r - 0.45) < 0.06) return BRASS;
+        // Two iron bands, lit along the top and riveted, and the lock with its keyhole.
+        for (const band of locked ? [0.22, 0.72] : []) {
+          const down = Math.floor((band + 0.05 - r) * 40);
+          if (down >= 0 && down < 4) return (down === 1 || down === 2) && Math.abs(((s * 3) % 1) - 0.5) < 0.12 ? RIVET : IRON[down];
+        }
+        if (locked && Math.abs(s - 0.8) < 0.09 && Math.abs(r - 0.45) < 0.07) return Math.abs(s - 0.8) < 0.04 && r < 0.47 && r > 0.41 ? WOOD.dark : BRASS;
         // The planks texture over the whole leaf, a different variant on every door.
         return PLANKS.at(s * 16 + seed * 16, r * 40)!;
       });

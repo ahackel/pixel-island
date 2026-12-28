@@ -101,7 +101,7 @@ interface Mine {
   id: string; name: string; source: 'painted' | 'grown' | 'built'; tags: string[]; features: Feature[];
   views: ViewCount; mirror: boolean; flex: number; art?: Art; fronds?: Fronds; recipe?: unknown; build?: Build; from?: string;
 }
-interface Over { name?: string; hidden?: boolean; features?: Feature[]; views?: ViewCount; mirror?: boolean; flex?: number; lock?: Art; fronds?: Fronds; tags?: string[] }
+interface Over { name?: string; hidden?: boolean; features?: Feature[]; views?: ViewCount; mirror?: boolean; flex?: number; lock?: Art; fronds?: Fronds; /** For one that opens and is locked: its frames opening, after `lock` shut. */ open?: Art[]; tags?: string[] }
 interface Store { mine: Mine[]; over: Record<string, Over> }
 
 const features = (v: unknown): Feature[] | undefined => (Array.isArray(v) ? FEATURES.filter((f) => v.includes(f)) : undefined);
@@ -110,9 +110,9 @@ const flexOf = (v: unknown): number | undefined => (typeof v === 'number' && Num
 const tagsOf = (v: unknown): string[] | undefined => (Array.isArray(v) ? v.filter((t): t is string => typeof t === 'string').map((t) => t.slice(0, 24)).slice(0, 12) : undefined);
 const nameOf = (v: unknown, fallback: string) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 40) : fallback);
 
+const artsOf = (a: unknown) => (Array.isArray(a) ? a.map(cleanArt).filter((x): x is Art => !!x) : []);
 const frondsOf = (v: any): Fronds | undefined => {
-  const list = (a: unknown) => (Array.isArray(a) ? a.map(cleanArt).filter((x): x is Art => !!x) : []);
-  const out = { back: list(v?.back), front: list(v?.front) };
+  const out = { back: artsOf(v?.back), front: artsOf(v?.front) };
   return out.back.length || out.front.length ? out : undefined;
 };
 
@@ -147,6 +147,8 @@ function cleanOver(raw: any): Over {
   if (lock) out.lock = lock;
   const fronds = lock && frondsOf(raw.fronds);
   if (fronds) out.fronds = fronds;
+  const open = lock ? artsOf(raw.open) : [];
+  if (open.length) out.open = open;
   return out;
 }
 function readProps(): Store {
@@ -310,14 +312,14 @@ export function lockKind(k: PropKind): Art {
   const art = freeze(generatedViews(k));
   const mine = store.mine.find((m) => m.id === k.id);
   if (mine) Object.assign(mine, { source: 'painted', art, fronds: undefined });
-  else Object.assign((store.over[k.id] ??= {}), { lock: art, fronds: undefined });
+  else Object.assign((store.over[k.id] ??= {}), { lock: art, fronds: undefined, open: undefined });
   save();
   return art;
 }
 /** Back to the views drawn by rule. Hand edits to the locked art are lost. */
 export function unlockKind(id: string): void {
   const o = store.over[id];
-  if (o) delete o.lock, delete o.fronds;
+  if (o) delete o.lock, delete o.fronds, delete o.open;
   save();
 }
 
@@ -424,11 +426,16 @@ export function cleanPlacedProp(raw: any, w: number, h: number): PlacedProp | nu
 
 /**
  * The locked picture of a catalogue kind, for the code that draws the old lists (plants, items): null
- * when the kind is not locked, and that code draws it by rule as before.
+ * when the kind is not locked, and that code draws it by rule as before. `open` frames open, from its painted ones.
  */
-export function lockedPicture(id: string, dir: number, frame = 0, wind = 1): Painted | null {
-  if (!(store.over[id] ?? visiting.over[id])?.lock) return null;
+export function lockedPicture(id: string, dir: number, frame = 0, wind = 1, open = 0): Painted | null {
+  const o = store.over[id] ?? visiting.over[id];
+  if (!o?.lock) return null;
   const k = propKind(id);
+  if (open) {
+    const art = o.open?.[Math.min(open, o.open.length) - 1], { view, mirror } = viewOf(k!.views, k!.mirror, dir);
+    return art ? paintedView(art, view, mirror) : null;
+  }
   return k?.locked ? propPicture(k, dir, frame, wind) : null;
 }
 

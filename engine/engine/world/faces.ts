@@ -12,7 +12,7 @@ export function h01(seed: number, a: number, b = 0, c = 0): number {
 }
 
 /** Wood's tones, for the pieces drawn by shape: posts, rails, rungs, a door's frame. */
-export const WOOD = { wood: rgbOf('#6b4b2e'), dark: rgbOf('#47311e'), light: rgbOf('#8c6a43') };
+export const WOOD = { wood: rgbOf('#7d5139'), dark: rgbOf('#3c2f2c'), light: rgbOf('#ae7c51') };
 
 // ------------------------------------------------------------------ colours
 

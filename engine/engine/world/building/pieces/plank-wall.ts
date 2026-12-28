@@ -2,11 +2,12 @@
 // edge needs no sloped picture; every edge shows the same tile (the seed picks it), each plank with
 // its own width, height, lean, knot and nails, poking past the ends by up to `overhang` pixels.
 import { hashOf, rng } from '../../../../shared/random.ts';
+import { h01 } from '../../faces.ts';
 import { LEVEL_PX } from '../../terrain.ts';
 import { dissolved, HALF_H, HALF_W, hex, mul, shadowAt, STUB_PX, TONE, wallEnds, type Box, type EdgeKind } from '../building.ts';
 
-const WOOD = ['#b0824f', '#9e7142', '#bd9060', '#8f6439'].map(hex);
-const NAIL = [74, 58, 48];
+const WOOD = ['#ae7c51', '#a16c50', '#b98f66', '#8f6650'].map(hex);
+const NAIL = [60, 47, 44];
 
 export interface PlankWallOptions {
   /** Pixels a plank may poke past the ends of its edge and lean sideways at its top. */
@@ -84,8 +85,13 @@ export function plankWall(opt: PlankWallOptions): EdgeKind {
             let k = y < shadeTo ? 0.7 : 1;
             if (y === top) k *= 1.28; // the cut end of the plank
             else if (cc === cs) k *= 1.12; // its lit edge
-            else if (cc === ce - 1 && ce - cs > 1) k *= 0.72; // the seam to the next one
+            else if (cc === ce - 1 && ce - cs > 1) k *= 0.55; // the seam to the next one
             let px = mul(col, k);
+            // The grain: streaks up the plank a few pixels long, darker or worn light, and damp at the foot.
+            const grain = h01(opt.seed, cc, (bottom - y + cs * 3) >> 2);
+            if (grain < 0.24) px = mul(px, 0.84);
+            else if (grain > 0.9) px = mul(px, 1.13);
+            if (y > bottom - 3 + (cc % 2)) px = mul(px, 0.74);
             if (knot && cc === knot[0] && y === bottom - knot[1]) px = mul(col, 0.62);
             const nail = [bottom - Math.round(span * 0.28), bottom - Math.round(span * 0.74)];
             if (cc === Math.floor(mid) && nail.includes(y) && ce - cs > 2) px = NAIL;

@@ -1172,8 +1172,8 @@ export class World {
       const down = this.holeLadder(it);
       if (down) return this.ladderThings([down])[0];
       const spot = { i: it.vi, j: it.vj, level: standingHeight(this.map, it.vi, it.vj) };
-      // A catalogue object locked to pixels is drawn from them, until it opens (its frames are drawn by the renderer).
-      const locked = it.open ? null : lockedPicture(`object:${it.item}`, ((it.turn ?? 0) + this.rot) * 2);
+      // A catalogue object locked to pixels is drawn from them, until it opens (unless its opening is painted too, the renderer draws those frames).
+      const locked = lockedPicture(`object:${it.item}`, ((it.turn ?? 0) + this.rot) * 2, 0, 0, it.open);
       return locked ? { spot, picture: locked, w: locked.w, h: locked.h, foot: locked.foot } : { spot, ...itemPicture(it.item, (it.turn ?? 0) + this.rot, this.scene.objects, it.open) };
     });
   }
