@@ -127,17 +127,17 @@ function pack(picture: Picture, w: number, h: number): Packed {
   return p;
 }
 
-/** Paints a picture's pixels, leaving out its ground shadow; `hide` can veto single pixels. Glowing ones are marked by their alpha. */
-export function stamp(image: Pixels, picture: Picture, w: number, h: number, dx: number, dy: number, hide?: (x: number, y: number) => boolean): void {
+/** Paints a picture's pixels, leaving out its ground shadow; `hide` can veto single pixels, and `shift` moves a row of the image sideways. Glowing ones are marked by their alpha. */
+export function stamp(image: Pixels, picture: Picture, w: number, h: number, dx: number, dy: number, hide?: (x: number, y: number) => boolean, shift?: (y: number) => number): void {
   const { n, xy, rgba } = packedOf(picture, w, h);
   const d = image.data, iw = image.width;
   // Whole pixels as 32-bit words: an opaque or glowing pixel, or one over nothing, is one write.
   const px = wordsOf(image), words = new Uint32Array(rgba.buffer, rgba.byteOffset, n);
   // A picture wholly inside the image needs no pixel kept inside it.
-  const within = dx >= 0 && dy >= 0 && dx + w <= iw && dy + h <= image.height;
+  const within = !shift && dx >= 0 && dy >= 0 && dx + w <= iw && dy + h <= image.height;
   for (let k = 0; k < n; k++) {
-    const x = xy[2 * k] + dx;
     const y = xy[2 * k + 1] + dy;
+    const x = xy[2 * k] + dx + (shift ? shift(y) : 0);
     if (!within && (x < 0 || y < 0 || x >= iw || y >= image.height)) continue;
     if (hide?.(x, y)) continue;
     const a = rgba[4 * k + 3], q = y * iw + x;
@@ -266,6 +266,8 @@ export interface Thing {
   fx?: Attach;
   /** Where ground in front hides it, it shows as a silhouette, every other pixel (the player's, so they can always be found). */
   silhouette?: boolean;
+  /** The picture's first row under water, if it stands in some: from there down it wavers with the ripples. */
+  under?: number;
 }
 
 /** A particle system attached to a picture: the point it sits at, in the picture's pixels, and the system's id. */

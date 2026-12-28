@@ -461,7 +461,7 @@ export class Actor {
     if (!wet) this.wet.set(sprite, (wet = new Map()));
     let picture = wet.get(rows);
     if (!picture) wet.set(rows, (picture = drew('wading', () => wading(sprite, rows), () => slots(SPRITE_W, SPRITE_H))));
-    return { spot: { i: this.i, j: this.j, level: waterOf(world.floor) - depth }, picture, w: SPRITE_W, h: SPRITE_H, foot: FEET, flat: pose.lie, fx };
+    return { spot: { i: this.i, j: this.j, level: waterOf(world.floor) - depth }, picture, w: SPRITE_W, h: SPRITE_H, foot: FEET, flat: pose.lie, fx, under: FEET.y - rows + 1 };
   }
 }
 

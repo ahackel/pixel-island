@@ -231,7 +231,7 @@ export function crabThing(world: World, c: Crab, ms: number): Thing {
   const key = `${dir}|${step}|${rows}`;
   let picture = wet.get(key);
   if (!picture) wet.set(key, (picture = wading(art.picture, rows, art.foot.y)));
-  return { ...art, picture, spot: { i: c.i, j: c.j, level: waterOf(world.floor) - depth } };
+  return { ...art, picture, spot: { i: c.i, j: c.j, level: waterOf(world.floor) - depth }, under: art.foot.y - rows + 1 };
 }
 
 /** The crab nearest a pixel of the ground image, within `r` pixels of the middle of its picture, if any. */

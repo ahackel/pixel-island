@@ -136,7 +136,7 @@ const layerOf = (seed: number) => Float32Array.from({ length: LAYER_W * PART * L
   (noiseAt((p % (LAYER_W * PART)) / PART / SPOT_W, Math.floor(p / (LAYER_W * PART)) / SPOT_H, seed, LAYER_W / SPOT_W - 1, LAYER_H / SPOT_H - 1) * 2 - 1) * RIPPLE);
 const LAYERS = [layerOf(41), layerOf(42)];
 /** How fast the first layer slides sideways, in pixels a second; the second goes the opposite way. Not down: ripples this low would blur and sharpen in turn on their way from row to row. */
-const SLIDE = 6;
+const SLIDE = 3;
 /** Both layers together at a time, repeating as they do. They slide by parts of a pixel, so each edge creeps on its own rather than all at once. */
 const ripples = { ms: NaN, tones: new Float32Array(LAYER_W * LAYER_H) };
 function ripplesAt(ms: number): Float32Array {
@@ -156,11 +156,11 @@ const WAVER_FROM = 0.3;
 // from wave to wave; where a crest breaks, a thin sheet of water runs up the beach, slides back
 // and leaves the sand wet for a while.
 /** Levels of depth behind a crest that its foam trails over. */
-const TRAIL = 0.25;
-/** The flat steps that foam fades out in, and how far the ripples push their edges, as a share of the trail. */
-const FOAM_STEPS = 3, FOAM_BEND = 0.5;
+const TRAIL = 0.45;
+/** The size of the holes in the foam, in pixels across and down. */
+const HOLE_W = 7, HOLE_H = 4;
 /** The share of each crest left out, in pieces. */
-const GAPS = 0.2;
+const GAPS = 0.32;
 /** Pixels up the beach the furthest wash reaches, and the share of a wave period it takes up and back. */
 export const WASH_RUN = 5;
 const WASH = 0.35;
@@ -180,7 +180,7 @@ const shownAt = (x: number, y: number, id: number) => noiseAt(x / 14, y / 8, id)
 /**
  * How strong a wave is at ground pixel x, y, `depth` levels deep, given the depths of the pixels
  * above and to the left: the crest line is where the crest depth falls between them, so it is one
- * pixel wide whatever the slope, and foam fades out behind it in flat steps. Crests rise in the
+ * pixel wide whatever the slope, and foam breaks up into a net behind it. Crests rise in the
  * shallows, run in and break on the shore; the time is bent along x so crests are not rings.
  */
 export function waveAt(depth: number, above: number, left: number, x: number, y: number, ms: number): number {
@@ -188,21 +188,23 @@ export function waveAt(depth: number, above: number, left: number, x: number, y:
   if (depth <= 0 || depth >= reach + TRAIL) return 0;
   let foam = 0;
   const t0 = crestTime(x, y, ms);
-  for (let n = 0; n < ocean.waves; n++) {
+  // In the shallows, the passes that broke just before count too: their foam is still breaking up there.
+  for (let n = depth < TRAIL ? -ocean.waves : 0; n < ocean.waves; n++) {
     const t = t0 + n / ocean.waves;
-    const phase = t - Math.floor(t);
+    const phase = n < 0 ? t - Math.floor(t) + 1 : t - Math.floor(t);
     const crest = reach * (1 - phase);
     // Only against water: next to land or a cliff the crest would otherwise outline the shore for good.
     const on = (above > 0 && (depth - crest) * (above - crest) <= 0) || (left > 0 && (depth - crest) * (left - crest) <= 0);
     const behind = (depth - crest) / TRAIL;
     // Most pixels are neither on a crest nor behind one: only those ask whether this pass has a gap here.
     if (!on && !(behind > 0 && behind < 1)) continue;
-    if (!shownAt(x, y, Math.floor(t) * ocean.waves + n)) continue;
+    const id = Math.floor(t) * ocean.waves + (n < 0 ? n + ocean.waves : n);
+    if (!shownAt(x, y, id)) continue;
     const white = Math.min(1, 1.5 * Math.sqrt(phase));
     if (on) return white;
-    const ripple = ripplesAt(ms)[(y & (LAYER_H - 1)) * LAYER_W + (x & (LAYER_W - 1))] / RIPPLE;
-    const step = Math.max(0, Math.min(FOAM_STEPS, Math.round((1 - behind + ripple * FOAM_BEND) * FOAM_STEPS)));
-    foam = Math.max(foam, (0.8 * white * step) / FOAM_STEPS);
+    // Foam stays where the crest left it: holes open in it and grow until only thin veins are left, then nothing.
+    const cover = 1 - behind - Math.abs(2 * noiseAt(x / HOLE_W, y / HOLE_H, id + 104729) - 1);
+    if (cover > 0) foam = Math.max(foam, white * (cover > 0.3 ? 0.8 : 0.45));
   }
   return foam;
 }
@@ -1530,8 +1532,11 @@ export class World {
       const diag = Math.floor(t.spot.i) + Math.floor(t.spot.j), limit = Math.max(this.water, t.bases ? this.lowest(t.bases) : t.spot.level) + 0.4;
       const hides = this.groundAbove(t.dx + view.x, t.dy + view.y, t.w, t.h, diag, limit);
       const outline = t.silhouette && hides;
+      // What stands under water wavers with the ripples, a row at a time so no pixel of it goes missing.
+      const { under } = t, column = (t.dx + t.foot.x + view.x) & (LAYER_W - 1);
+      const shift = under === undefined ? undefined : (y: number) => (y - t.dy < under ? 0 : Math.round(ripplesAt(ms)[((y + view.y) & (LAYER_H - 1)) * LAYER_W + column] / RIPPLE));
       if (!spots && !t.bases && !outline) {
-        stamp(image, t.picture, t.w, t.h, t.dx, t.dy, hides ? (x, y) => behind(x, y, diag, limit) : undefined);
+        stamp(image, t.picture, t.w, t.h, t.dx, t.dy, hides ? (x, y) => behind(x, y, diag, limit) : undefined, shift);
         continue;
       }
       stamp(image, t.picture, t.w, t.h, t.dx, t.dy, (x, y) => {
@@ -1551,7 +1556,7 @@ export class World {
           } else spots.i[y * w + x] = t.spot.i, spots.j[y * w + x] = t.spot.j;
         }
         return hidden;
-      });
+      }, shift);
     }
     t0 = part('stamp', t0);
     if (this.weather !== CLEAR) {
