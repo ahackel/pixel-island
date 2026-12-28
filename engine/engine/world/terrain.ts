@@ -463,20 +463,20 @@ const SHADE_STEPS = 4;
 /**
  * The ground's height at any point of the map as it is drawn: as `heightAt` gives it, but for the rounded edges of cliffs
  * (`outlineOf`), with every cell's corners worked out once: for the many lookups of shadows and of the water surface.
- * Outside the map it is the lowest level.
+ * Outside the map it is the lowest level. `meander` is how much of the cliffs' meandering it has.
  */
-export function groundOf(map: HeightMap): (i: number, j: number) => number {
+export function groundOf(map: HeightMap, meander = 1): (i: number, j: number) => number {
   const tops: Top[] = [];
   for (let j = 0; j < map.h; j++) for (let i = 0; i < map.w; i++) tops.push(topOf(map, i, j));
-  const outline = cliffsOf(map, tops);
+  const outline = cliffsOf(map, tops, meander);
   return (i, j) => (inside(map, Math.floor(i), Math.floor(j)) ? outline.height(i, j) : MIN_LEVEL);
 }
 /** The outline of a map's cliffs: rounded but for what is built, brick and mine, meandering by where it is on the map itself. */
-function cliffsOf(map: HeightMap, tops: readonly Top[]) {
+function cliffsOf(map: HeightMap, tops: readonly Top[], meander = 1) {
   const sd = map.seed ?? { i: 0, j: 0 };
   const isBuilt = (paint: number | undefined) => paint === BRICK || paint === MINE;
   return outlineOf(map, tops, (c) => isBuilt(map.paint?.[c]) || isBuilt(map.side?.[c]),
-    (i, j) => 0.75 * wobble((i - sd.i) / 3.5, (j - sd.j) / 3.5, 51) + 0.25 * wobble(i - sd.i, j - sd.j, 52));
+    (i, j) => meander * (0.75 * wobble((i - sd.i) / 3.5, (j - sd.j) / 3.5, 51) + 0.25 * wobble(i - sd.i, j - sd.j, 52)));
 }
 
 /**
@@ -486,7 +486,8 @@ function cliffsOf(map: HeightMap, tops: readonly Top[]) {
 function horizons(map: HeightMap): { at(i: number, j: number): number } {
   let top = waterOf(map);
   for (const l of map.levels) top = Math.max(top, l);
-  const ground = groundOf(map);
+  // The edge a shadow is cast from meanders less than the cliff's as drawn: across flat ground it would show as teeth.
+  const ground = groundOf(map, 0.4);
   const toward = [-SHADOW_RUN[0], -SHADOW_RUN[1]];
   const per = Math.hypot(toward[0], toward[1]);
   const step = 0.2; // tiles
