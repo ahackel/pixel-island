@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CUT, defaultShape, edgeWalkable, HOLE, outlineOf, RAMP, SMOOTH, standable, topOf, turnShape } from '../engine/world/ground.ts';
-import { cornersOf, heightAt, type HeightMap } from '../engine/world/terrain.ts';
+import { cornersOf, createHeightMap, GROUNDS, heightAt, PAINTS, renderTerrain, type HeightMap } from '../engine/world/terrain.ts';
 
 /** A map of rows of digits (levels) and a row of shapes per row: `.` smooth, `c` cut, `>` `<` `v` `^` ramps, `o` hole. */
 const map = (rows: string[], shapes?: string[]): HeightMap => ({
@@ -103,4 +103,12 @@ test('a single corner is round, a straight edge and what is built stay as they a
   assert.equal(straight.height(2.01, 2), 0);
   assert.ok(!outline(map(['1100', '1100', '0000', '0000'])).rounded(2, 2));
   assert.ok(!outline(map(['5500', '5300', '0000', '0000'], ['cccc', 'c<cc', 'cccc', 'cccc'])).rounded(2, 2));
+});
+
+test('a rock shore that runs in a zigzag of cells has no dry sand between its teeth', () => {
+  const n = 16, land = Array.from({ length: n * n }, (_, c) => Math.abs((c % n) - 7.5) + Math.abs(Math.floor(c / n) - 7.5) < 6);
+  const { tops } = renderTerrain({ ...createHeightMap(n, n, -1), levels: Int8Array.from(land, (l) => (l ? 1 : -1)), paint: Uint8Array.from(land, (l) => (l ? PAINTS.indexOf('rock') + 1 : 0)) });
+  const count = (kind: (typeof GROUNDS)[number]) => tops.filter((k) => k === GROUNDS.indexOf(kind) + 1).length;
+  assert.ok(count('rock') > 1000);
+  assert.equal(count('sand'), 0);
 });

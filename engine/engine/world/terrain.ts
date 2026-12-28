@@ -326,10 +326,28 @@ function wobble(x: number, y: number, seed: number): number {
 }
 /** A 4 × 4 ordered dither, thresholds 0 to 1. */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-/** How far, in tiles, a neighbour's ground reaches into a cell where the two meet on a slope. */
+/** How far, in tiles, the border between two grounds wanders where they meet on a slope. */
 const BLEND = 0.35;
+/** How far round a point, in tiles, the cells count for which ground shows there: enough to run a zigzag of cells into one line. */
+const SPREAD = 0.55;
 /** How far, in tiles, a finer noise frays the border between grounds, so it is ragged and leaves patches of one in the other. */
 const FRINGE = 0.2;
+/**
+ * Patches of another tone in a ground, so wide stretches of it are not flat: the colour, how much of it, and from which
+ * noise on (below zero: under it).
+ */
+const PATCHES: Partial<Record<Ground, [string, number, number][]>> = {
+  grass: [['#4f8f4a', 0.26, 0.2], ['#d9d068', 0.22, -0.34]],
+  sand: [['#cfa878', 0.26, 0.24], ['#fff8e0', 0.3, -0.36]],
+};
+/** A ground's colour at a map point, in its patch if one lies there. */
+function patched(kind: Ground, color: string, x: number, y: number): string {
+  const tones = PATCHES[kind];
+  if (!tones) return color;
+  const n = 0.7 * wobble(x * 0.17, y * 0.17, 51) + 0.45 * wobble(x * 0.5, y * 0.5, 52) + 0.3 * wobble(x * 3, y * 3, 53);
+  const tone = tones.find(([, , from]) => (from < 0 ? n < from : n > from));
+  return tone ? mixHex(color, tone[0], tone[1]) : color;
+}
 /** How far, in pixels, at most, the floor in front climbs up the foot of a step's face, and its top hangs down over it: by noise along it, so neither edge is a straight line. */
 const FOOT_PX = 5;
 const LIP_PX = 4;
@@ -594,21 +612,40 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
 
   const surfaces = order.map(() => 'deep' as Surface);
   for (const [i, j] of order) surfaces[j * map.w + i] = surfaceAt(map, i, j);
+  /** What ground a cell has, as one number: its surface, and whether it is painted. */
+  const groundKey = surfaces.map((s, c) => GROUNDS.indexOf(s as Ground) * 2 + (paintAt(map, c % map.w, Math.floor(c / map.w)) > 0 ? 1 : 0));
+  /** Whether the ground of cell `c` can show in cell `own` (the shore's dry edge, where that is sea): only across smooth land, as cut ground keeps its own to its edge. */
+  const reaches = (own: number, c: number) => {
+    const i = c % map.w, j = Math.floor(c / map.w);
+    return isLand(map, i, j) && shapeAt(map, i, j) === SMOOTH && Math.abs(map.levels[c] - map.levels[own]) <= SLOPE_LEVELS;
+  };
+  /** The cells round each cell whose ground can show in it, or null where that is all the same. */
+  const around = order.map((_, c) => {
+    const i = c % map.w, j = Math.floor(c / map.w), near: number[] = [];
+    if (shapeAt(map, i, j) !== SMOOTH) return null;
+    for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
+      if (inside(map, i + di, j + dj) && reaches(c, c + dj * map.w + di)) near.push(c + dj * map.w + di);
+    }
+    return near.some((n) => groundKey[n] !== groundKey[c]) ? near : null;
+  });
   /**
-   * The cell whose ground shows at a map point of cell i, j: near a border on a slope, the neighbour's, along a wavy
-   * line frayed by finer noise (`FRINGE`).
+   * The cell whose ground shows at a map point of cell i, j: near a border on a slope, one with the ground that
+   * weighs most round the point, along a wavy line frayed by finer noise (`FRINGE`).
    */
-  const reach = BLEND + FRINGE;
   const groundCell = (i: number, j: number, mi: number, mj: number) => {
-    const u = mi - i, v = mj - j;
-    if (u > reach && u < 1 - reach && v > reach && v < 1 - reach) return j * map.w + i;
+    const own = j * map.w + i, near = around[own];
+    if (!near) return own;
     const x = mi - sd.i, y = mj - sd.j;
-    const ni = Math.floor(mi + BLEND * wobble(x, y, 1) + FRINGE * wobble(x * 4, y * 4, 3));
-    const nj = Math.floor(mj + BLEND * wobble(x, y, 2) + FRINGE * wobble(x * 4, y * 4, 4));
-    if ((ni === i && nj === j) || !inside(map, ni, nj) || !isLand(map, ni, nj) || !isLand(map, i, j)) return j * map.w + i;
-    // Only across smooth ground: cut ground keeps its own to its edge.
-    if (shapeAt(map, i, j) !== SMOOTH || shapeAt(map, ni, nj) !== SMOOTH) return j * map.w + i;
-    return Math.abs(levelAt(map, ni, nj) - levelAt(map, i, j)) <= SLOPE_LEVELS ? nj * map.w + ni : j * map.w + i;
+    const pi = mi - 0.5 + BLEND * wobble(x, y, 1) + FRINGE * wobble(x * 4, y * 4, 3);
+    const pj = mj - 0.5 + BLEND * wobble(x, y, 2) + FRINGE * wobble(x * 4, y * 4, 4);
+    const weights = new Map<number, number>();
+    let best = own, most = 0;
+    for (const c of near) {
+      const key = groundKey[c], sum = (weights.get(key) ?? 0) + Math.exp(-((c % map.w - pi) ** 2 + (Math.floor(c / map.w) - pj) ** 2) / (2 * SPREAD * SPREAD));
+      weights.set(key, sum);
+      if (sum > most) [best, most] = [c, sum];
+    }
+    return best;
   };
 
   // The slope's light on each triangle: brighter facing the light, darker facing away, flat ground 0.
@@ -673,14 +710,14 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
     const i = index % map.w, j = Math.floor(index / map.w), surface = surfaces[index], painted = paintAt(map, i, j) > 0;
     const from = groundCell(i, j, mi, mj);
     let kind = groundAt(surfaces[from], level - water, paintAt(map, from % map.w, Math.floor(from / map.w)) > 0, dry);
-    // Rock is the bottom layer: other ground spreads over it, it never spreads over them. Pavers are laid: nothing
-    // spreads over them and they spread over nothing.
-    if (from !== index && (kind === 'rock' || kind === 'brick' || surface === 'brick')) kind = groundAt(surface, level - water, painted, dry);
+    // Pavers are laid: nothing spreads over them and they spread over nothing.
+    if (from !== index && (kind === 'brick' || surface === 'brick')) kind = groundAt(surface, level - water, painted, dry);
     // The light between the corners, in steps of a fiftieth, dithered so the steps do not band.
     const step = Math.floor(Math.min(0.22, Math.abs(light) * 0.9) * 50 + BAYER[((y - oy + origin.y) & 3) * 4 + ((x - ox + baseX) & 3)]) * Math.sign(light);
     // The ground's floor texture: a cell of it to a cell, turned and squashed onto the diamond, or, painted as seen, a pixel of it to a pixel.
     const floor = floorOf(kind, !!map.dark), fi = mi - sd.i, fj = mj - sd.j;
     let color = litHex((floor.screen ? floor.at((fi - fj) * (TILE_W / 2), -(fi + fj) * (TILE_H / 2), undefined, false) : floor.at(fi * 16, fj * 16))!, step);
+    color = patched(kind, color, fi, fj);
     // A ramp's steps: which way it rises, and how far over the cell.
     const ramp = ramps[index], c = corners[index], span = ramp < 0 ? 0 : Math.max(...c) - Math.min(...c);
     if (span > 0.01) {
@@ -830,6 +867,16 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
     tops[p] = tops[p - w];
     cell[p] = cell[p - w];
     height[p] = height[p - w];
+  }
+
+  // Grass stands over the ground beside it: its lower edge is darker, two pixels deep in places.
+  const isGrass = (p: number) => tops[p] > 0 && GROUNDS[tops[p] - 1] === 'grass';
+  for (let y = 0; y < h - 2; y++) for (let x = 0; x < w; x++) {
+    const p = y * w + x;
+    if (!isGrass(p)) continue;
+    const ends = (q: number) => tops[q] > 0 && !isGrass(q) && Math.abs(height[q] - height[p]) < 1;
+    if (ends(p + w)) colors[p] = mixHex(colors[p], GRASS_LIP, 0.75);
+    else if (ends(p + 2 * w) && cellHash(x, y, 54) < 0.5) colors[p] = mixHex(colors[p], GRASS_LIP, 0.4);
   }
 
   // Clutter: pebbles, grass tufts and stones at fixed random spots of each cell, by the ground
