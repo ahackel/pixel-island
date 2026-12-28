@@ -25,8 +25,7 @@ import { checkbox, h, nameTag, row, savePicture, section, segmented, snapButton,
 import { editorPage, type BarParts } from '../../shared/page.ts';
 import { L } from '../../shared/lang.ts';
 import { fitWhole, pictureCache, trimmed } from '../../shared/pixels.ts';
-import { castShadow } from '../../engine/world/island.ts';
-import { SHADOW } from '../../engine/core/palette.ts';
+import { castShadow, shadowHex } from '../../engine/world/island.ts';
 
 // ------------------------------------------------------------------ words
 
@@ -168,7 +167,7 @@ function drawStage(frame: number): void {
   const mask = new Uint8Array(STAGE_W * STAGE_H);
   if (p) castShadow(mask, STAGE_W, STAGE_H, p, p.w, p.h, cx - p.foot.x, cy - p.foot.y, p.foot);
   if (prefs.person) castShadow(mask, STAGE_W, STAGE_H, s, SPRITE_W, SPRITE_H, cx - 40 - FEET.x, cy - 4 - FEET.y, FEET);
-  for (let q = 0; q < mask.length; q++) if (mask[q]) put(q % STAGE_W, Math.floor(q / STAGE_W), SHADOW);
+  for (let q = 0; q < mask.length; q++) if (mask[q]) put(q % STAGE_W, Math.floor(q / STAGE_W), shadowHex(mask[q]));
   if (prefs.person && !back) person();
   if (p) draw(p, cx, cy);
   if (prefs.person && back) person();

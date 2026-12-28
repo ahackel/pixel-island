@@ -4,12 +4,12 @@
 import { drawPlantCropped, FRAMES, grow, isStill, type Category, type Grown } from '../flora/flora.ts';
 import { crop, type Cropped } from '../core/cropped.ts';
 import { plantById, plantOf } from '../flora/flora-catalog.ts';
-import { blend, footOf, HOMES, packedOf, stamp, type Picture, type Pixels, type Spot, type Thing } from './island.ts';
+import { blend, eachCast, footOf, HOMES, stamp, type Picture, type Pixels, type Spot, type Thing } from './island.ts';
 import { SHADOW } from '../core/palette.ts';
 import { drew, part } from '../../shared/stats.ts';
 import { cached, has } from '../core/cache.ts';
 import {
-  BRICK, BY_HEIGHT, GROUNDS, heightAt, frontOf, groundOf, hiddenByGround, inside, isLand, isRock, LEVEL_M, LEVEL_PX, levelAt, renderTerrain, ROCK_LEVEL, SEA_LEVEL, seaFloor, setWater, setLevel, SHADE, SHADE_ALPHA, SHADOW_RUN, MINE, standingHeight, surfaceAt, underwater, waterOf,
+  BRICK, BY_HEIGHT, GROUNDS, heightAt, frontOf, groundOf, hiddenByGround, inside, isLand, isRock, LEVEL_PX, levelAt, renderTerrain, ROCK_LEVEL, SEA_LEVEL, seaFloor, setWater, setLevel, SHADE, SHADOW_STEPS, shadowAlpha, MINE, standingHeight, surfaceAt, underwater, waterOf,
   TILE_H, TILE_W, MAX_LEVEL, MIN_LEVEL, toScreen, type HeightMap, type TerrainImage,
 } from './terrain.ts';
 import { CUT, defaultShape, edgeWalkable, HOLE, shapeAt, standable, turnShape } from './ground.ts';
@@ -19,7 +19,6 @@ import { FACING_VIEWS, rimmed, turnFacing, type Facing } from '../core/puppet.ts
 import type { Herd } from './herd.ts';
 import { decorById, decorPixels } from './decor.ts';
 import { flameOn } from './flame.ts';
-import { GLOW_ALPHA } from './daylight.ts';
 import { fishPixels, type Fish } from './fish.ts';
 import { CLEAR, drawWeather, flashAt, plantWind, weatherSea, type Weather } from './weather.ts';
 import { itemCovers, itemHalf, itemPicture, type PlacedItem } from './props.ts';
@@ -87,9 +86,11 @@ const SILHOUETTE = (() => {
 })();
 const GRID_SHADE = 0.2; // how much darker grid lines are than the ground
 const SHADE_RGB = rgb(SHADE);
-/** How deep, in levels, a shadow still shows on the water; it fades out toward there. */
+/** Over water this many levels deep a shadow is down to half; it softens toward there. */
 const SHADOW_DEPTH = 1.5;
-const shadowFade = (depth: number) => Math.max(0, 1 - depth / SHADOW_DEPTH);
+/** The darkest any shadow gets, in a cave or a lightning flash. */
+const MAX_SHADOW = 0.85;
+const shadowFade = (depth: number) => 1 - Math.min(1, depth / SHADOW_DEPTH) / 2;
 /** How long a footprint takes to vanish. */
 const PRINT_MS = 60_000;
 /**
@@ -1463,33 +1464,43 @@ export class World {
     }
     for (const [o, strength] of pressed) for (let k = 0; k < 3; k++) d[o + k] += (PRINT_RGB[k] - d[o + k]) * strength;
     // Shadows reach past a thing's picture, so things just outside the window cast into it too.
-    // Each ground pixel is darkened once, and not where the ground already lies in shadow.
+    // Each ground pixel is darkened once, by the darkest shadow on it; where the ground already lies in shadow, only by what is darker.
     t0 = part('ground', t0);
     if (this.mask.length !== w * h) this.mask = new Uint8Array(w * h);
     const mask = this.mask.fill(0);
     // A lightning flash throws hard shadows, darker than the sun's.
     const flash = flashAt(ms, this.weather);
-    // The same for every shadow pixel of the frame, so worked out once.
-    const strength = Math.min(1, SHADE_ALPHA * this.shadowDepth);
     // As dark under clouds as in the sun, or things seem to float.
-    const sun = Math.max(1, 3 * flash);
+    const strength = this.shadowDepth * Math.max(1, 3 * flash);
+    const gather = (shadow: ArrayLike<number>) => {
+      for (let k = 0; k < shadow.length; k++) {
+        const step = shadow[k] & (SHADOW_STEPS - 1), p = (shadow[k] / SHADOW_STEPS) | 0;
+        const gy = Math.floor(p / g.w);
+        const x = p - gy * g.w - view.x;
+        const y = gy - view.y;
+        if (x >= 0 && y >= 0 && x < w && y < h && step > mask[y * w + x]) mask[y * w + x] = step;
+      }
+    };
+    gather(g.waterShade);
     for (const t of things) {
       const at = footOf(g, t.spot);
       const reach = 2 * Math.max(t.w, t.h);
       if (at.x + reach < view.x || at.x - reach > view.x + w || at.y - reach / 2 > view.y + h || at.y + reach / 2 < view.y) continue;
-      const shadow = t.shadow ?? this.shadowOf(t);
-      for (let k = 0; k < shadow.length; k++) {
-        const p = shadow[k];
-        const gy = Math.floor(p / g.w);
-        const x = p - gy * g.w - view.x;
-        const y = gy - view.y;
-        if (x >= 0 && y >= 0 && x < w && y < h && !g.shade[p] && !mask[y * w + x]) {
-          mask[y * w + x] = 1;
-          const o = (y * w + x) * 4;
-          const a = strength * shadowFade(g.depth[p]) * sun;
-          for (let k = 0; k < 3; k++) d[o + k] += (SHADE_RGB[k] - d[o + k]) * a;
-        }
-      }
+      gather(t.shadow ?? this.shadowOf(t));
+    }
+    const alphas = Float64Array.from({ length: SHADOW_STEPS }, (_, step) => (step ? Math.min(MAX_SHADOW, strength * shadowAlpha(step)) : 0));
+    const [sr, sg, sb] = SHADE_RGB;
+    for (let y = 0, q = 0; y < h; y++) for (let x = 0, p = (y + view.y) * g.w + view.x; x < w; x++, q++, p++) {
+      const step = mask[q];
+      if (!step) continue;
+      let a = alphas[step];
+      if (g.depth[p] > 0) a *= shadowFade(g.depth[p]);
+      const under = alphas[g.shade[p]]; // 0 in the light
+      if (under) a = Math.max(0, (a - under) / (1 - under));
+      const o = q * 4;
+      d[o] += (sr - d[o]) * a;
+      d[o + 1] += (sg - d[o + 1]) * a;
+      d[o + 2] += (sb - d[o + 2]) * a;
     }
     t0 = part('shadows', t0);
     const spots = settingsOf(this.scene).light === 'dark' ? this.spotsOf(view, g) : null;
@@ -1707,7 +1718,8 @@ export class World {
   /**
    * The ground pixels a thing's shadow falls on. Each pixel of its picture stands upright over its
    * foot, as high as it is drawn above it, and is sent away from the light to where it meets the
-   * ground, so shadows lie across slopes and fall down cliffs. Kept per picture and spot.
+   * ground, so shadows lie across slopes and fall down cliffs. The nearer the ground, the darker its
+   * shadow (`shadowStep`). Kept per picture and spot.
    */
   private shadowOf(t: Thing): Int32Array {
     const g = this.ground;
@@ -1726,38 +1738,25 @@ export class World {
 
   private castShadow(t: Thing, byPicture: Map<string, Int32Array>, key: string): Int32Array {
     const g = this.ground;
-    // The ground pixels hit, each once, in the order first hit: marked in a mask kept for the next cast.
+    // The ground pixels hit, each once, by the darkest step that hits it: marked in a mask kept for the next cast.
     if (this.hitMask.length !== g.w * g.h) this.hitMask = new Uint8Array(g.w * g.h);
     const marked = this.hitMask, hit: number[] = [];
     const height = this.groundHeight;
-    // The painted pixels, as stamping has them: glowing ones (marked by their alpha) cast no shadow.
-    const { n, xy, rgba } = packedOf(t.picture, t.w, t.h);
-    // Where each column meets the ground: the foot's row, or lying flat, the column's lowest pixel.
-    const rests = new Array<number>(t.w).fill(-1);
-    for (let k = 0; k < n; k++) rests[xy[2 * k]] = Math.max(rests[xy[2 * k]], xy[2 * k + 1]);
-    for (let x = 0; x < t.w; x++) if (!t.flat || rests[x] < 0) rests[x] = t.foot.y;
-    for (let k = 0; k < n; k++) {
-      if (rgba[4 * k + 3] === GLOW_ALPHA) continue;
-      const x = xy[2 * k], y = xy[2 * k + 1];
-      const up = Math.max(0, rests[x] - y) / LEVEL_PX * LEVEL_M;
-      const side = (x - t.foot.x) / TILE_W;
-      const back = (rests[x] - t.foot.y) / TILE_H; // a lying column rests nearer or further than the foot
-      const i = t.spot.i + side + back + up * SHADOW_RUN[0];
-      const j = t.spot.j - side + back + up * SHADOW_RUN[1];
-      // No shadows off the map, nor on water too deep for them to show.
-      if (!inside(this.map, Math.floor(i), Math.floor(j))) continue;
-      const ground = height(i, j);
-      if (this.water - ground >= SHADOW_DEPTH) continue;
-      const level = Math.max(this.water, ground);
+    eachCast(t.picture, t.w, t.h, t.foot, !!t.flat, (di, dj, step) => {
+      const i = t.spot.i + di, j = t.spot.j + dj;
+      // No shadows off the map.
+      if (!inside(this.map, Math.floor(i), Math.floor(j))) return;
+      const level = Math.max(this.water, height(i, j));
       // footOf, without making a point per pixel.
       const ax = Math.round(g.origin.x + ((i - j) * TILE_W) / 2), ay = Math.round(g.origin.y + (((i + j) * TILE_H) / 2 - level * LEVEL_PX));
-      if (ax < 0 || ay < 0 || ax >= g.w || ay >= g.h) continue;
+      if (ax < 0 || ay < 0 || ax >= g.w || ay >= g.h) return;
       const p = ay * g.w + ax;
       // Nearer, higher ground drawn over that point hides the shadow there.
-      if (Math.abs(Math.max(this.water, g.height[p]) - level) > 0.5) continue;
-      if (!marked[p]) marked[p] = 1, hit.push(p);
-    }
-    const pixels = Int32Array.from(hit);
+      if (Math.abs(Math.max(this.water, g.height[p]) - level) > 0.5) return;
+      if (!marked[p]) hit.push(p);
+      if (step > marked[p]) marked[p] = step;
+    });
+    const pixels = Int32Array.from(hit, (p) => p * SHADOW_STEPS + marked[p]);
     for (const p of hit) marked[p] = 0;
     // A walker leaves one entry per spot it stood on: past a few dozen, the oldest goes.
     if (byPicture.size >= 48) byPicture.delete(byPicture.keys().next().value!);

@@ -208,8 +208,10 @@ export interface TerrainImage {
   height: Float32Array;
   /** Where map point 0, 0 at the water line is on the image. */
   origin: { x: number; y: number };
-  /** Per pixel, 1 where higher ground keeps the light off it. */
+  /** Per pixel, how dark (`shadowStep`) where higher ground keeps the light off it, else 0. */
   shade: Uint8Array;
+  /** The water's pixels higher ground keeps the light off, each with how dark (`SHADOW_STEPS`): not painted in, as the waves change under them. */
+  waterShade: Int32Array;
   /**
    * Per pixel where water shows, how many levels deep it is at the point of the water surface
    * seen there; 0 elsewhere. The floor seen through the water lies lower on screen than the
@@ -374,6 +376,15 @@ export const SHADOW_RUN = [-LIGHT[0] / LIGHT[2], -LIGHT[1] / LIGHT[2]] as const;
 /** The tint of a shadow, the same as the ground shadows plants and characters cast. */
 export const SHADE = '#2a1c3a';
 export const SHADE_ALPHA = 0x38 / 255;
+/** A thing's shadow is as dark as `SHADE_ALPHA`, and darker towards where it touches the ground: this dark there, from this many metres up. */
+export const CONTACT_ALPHA = 0.6;
+export const CONTACT_M = 1;
+/** The steps it darkens in, 1 the plain shadow; a shaded pixel is kept as `pixel * SHADOW_STEPS + step`. A power of two. */
+export const SHADOW_STEPS = 16;
+/** The step of a shadow cast from `up` metres above the ground. */
+export const shadowStep = (up: number) => 1 + Math.round((SHADOW_STEPS - 2) * Math.max(0, 1 - up / CONTACT_M) ** 2);
+/** How dark a step is. */
+export const shadowAlpha = (step: number) => SHADE_ALPHA + ((CONTACT_ALPHA - SHADE_ALPHA) * (step - 1)) / (SHADOW_STEPS - 2);
 /** Samples per tile for ground shadows; pixels in between interpolate, so edges stay straight. */
 const SHADE_STEPS = 4;
 
@@ -428,6 +439,15 @@ function horizons(map: HeightMap): { at(i: number, j: number): number } {
       return (g(x0, y0) * (1 - u) + g(x0 + 1, y0) * u) * (1 - v) + (g(x0, y0 + 1) * (1 - u) + g(x0 + 1, y0 + 1) * u) * v;
     },
   };
+}
+
+/** How high over a shaded point, in metres, the light is cut off by the higher ground next to it; `CONTACT_M` from there on. */
+function cutOff(ground: (i: number, j: number) => number, i: number, j: number, level: number): number {
+  for (let k = 1; k < SHADOW_STEPS; k++) {
+    const up = (k * CONTACT_M) / SHADOW_STEPS;
+    if (ground(i - up * SHADOW_RUN[0], j - up * SHADOW_RUN[1]) > level + up / LEVEL_M) return up;
+  }
+  return CONTACT_M;
 }
 
 // Colours are worked out per pixel from a handful of strings, so both helpers remember their answers.
@@ -735,9 +755,10 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
 
   // Water over everything below the water line, by depth: sand showing through
   // the shallows, then turquoise to deep blue. The bands follow the slopes, so the shore is a curve.
-  // Then shadows from higher ground, on land only: the water stays bright.
+  // Then shadows from higher ground, painted in on land; those on the water are listed for whoever draws the waves.
   const horizon = horizons(map);
   const shade = new Uint8Array(w * h);
+  const waterShade: number[] = [];
   const floor = ground;
   const surfaceDepth = new Float32Array(w * h);
   // Few colours fill many pixels: each one's shaded version is mixed once, and a run of one colour is parsed once.
@@ -757,7 +778,9 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
       const sx = (p % w) + 0.5 - origin.x;
       const sy = Math.floor(p / w) + 0.5 - origin.y + water * LEVEL_PX;
       // Open sea off the map is as deep as it gets; elsewhere the floor is looked up under the surface.
-      surfaceDepth[p] = cell[p] < 0 ? depth : Math.max(0.01, water - floor((sx / (TILE_W / 2) + sy / (TILE_H / 2)) / 2, (sy / (TILE_H / 2) - sx / (TILE_W / 2)) / 2));
+      const i = (sx / (TILE_W / 2) + sy / (TILE_H / 2)) / 2, j = (sy / (TILE_H / 2) - sx / (TILE_W / 2)) / 2;
+      surfaceDepth[p] = cell[p] < 0 ? depth : Math.max(0.01, water - floor(i, j));
+      if (inside(map, Math.floor(i), Math.floor(j)) && horizon.at(i, j) > water + 0.15) waterShade.push(p * SHADOW_STEPS + shadowStep(cutOff(ground, i, j, water)));
       const tone = waterAt(soft[p]);
       // The sand floor shows through the first half level; steps of a tenth keep the colour cache small.
       color = depth < 0.5 ? mixHex(color, tone, Math.round((0.5 + depth) * 10) / 10) : tone;
@@ -771,16 +794,18 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
       const i = (sx / (TILE_W / 2) + sy / (TILE_H / 2)) / 2;
       const j = (sy / (TILE_H / 2) - sx / (TILE_W / 2)) / 2;
       if (horizon.at(i, j) > level + 0.15) {
-        shade[p] = 1;
-        let dark = shaded.get(color);
-        if (!dark) shaded.set(color, (dark = mixHex(color, SHADE, SHADE_ALPHA)));
+        // Ground is darker towards the foot of what shades it, as the shadows of things are; a face only turns from the light.
+        const step = (shade[p] = tops[p] ? shadowStep(cutOff(ground, i, j, level)) : 1);
+        const key = color + step;
+        let dark = shaded.get(key);
+        if (!dark) shaded.set(key, (dark = mixHex(color, SHADE, shadowAlpha(step))));
         color = dark;
       }
     }
     if (color !== lastColor) lastRgb = rgbOf((lastColor = color));
     rgba[p * 4] = lastRgb[0]; rgba[p * 4 + 1] = lastRgb[1]; rgba[p * 4 + 2] = lastRgb[2]; rgba[p * 4 + 3] = 255;
   }
-  return { w, h, rgba, cell, height, origin, shade, depth: surfaceDepth, tops };
+  return { w, h, rgba, cell, height, origin, shade, waterShade: Int32Array.from(waterShade), depth: surfaceDepth, tops };
 }
 
 /** Pixels the water's depth is smoothed over, each way, for its colour. */

@@ -74,7 +74,8 @@ base with one shade and one light tone, derived by one rule.
 
 Ground shadows are partly transparent. Drawn one by one, two overlapping shadows darken the ground
 twice and show their outlines. The fix is to draw all shadows into one **shadow layer** first,
-as plain coverage (on or off), and lay that layer over the ground once:
+keeping the darkest shadow at each pixel, and lay that layer over the ground once. A shadow has one
+tone, and darkens over the last metre towards where the thing touches the ground (`shadowStep` in `engine/world/terrain.ts`):
 
 - No picture carries a shadow of its own: a ground shadow is always cast from the sun, never a
   painted blob or ellipse. `sunShadow` in `engine/world/island.ts` casts one on flat ground (each
@@ -82,9 +83,8 @@ as plain coverage (on or off), and lay that layer over the ground once:
   over the terrain), and the atlas has it as a `/shadow` mask frame per plant variant, for the
   character, per animal and per object turn, from the first frame. It is cast for the facing baked,
   so a quad flipped for a mirrored facing needs its shadow cast again, not flipped.
-- In an engine: render shadow sprites into a render target (or the stencil buffer) with any
-  opaque colour, then draw one full-screen quad over the ground that darkens where the target is
-  set. Sprites are drawn after, so shadows never fall on the plants themselves.
+- In an engine: render shadow sprites into a render target with a "max" blend of their
+  alpha, then draw one full-screen quad over the ground that darkens by the target's alpha. Sprites are drawn after, so shadows never fall on the plants themselves.
 
 The flora page does exactly this in software for its preview and its island.
 

@@ -20,7 +20,7 @@ A shipwreck survivor stranded on a tiny sand island with a few palms. Quest by q
 - Low resolution on purpose, but the colours are rich and not held to a strict palette.
 - Smooth gradients where they help, such as lighting and water. No dithering, and hard pixel edges everywhere else.
 - Isometric view. Characters face 8 directions.
-- Real-time shadows from the sun and the moon.
+- Real-time shadows from the sun and the moon: darker towards where a thing touches the ground.
 
 ## Story and world
 

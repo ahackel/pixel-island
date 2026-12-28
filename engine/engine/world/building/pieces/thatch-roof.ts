@@ -67,7 +67,7 @@ export function thatchRoof(opt: ThatchRoofOptions): CellKind {
           const [x, y] = toXY(u, v);
           samples.push({ x: Math.round(o.x + (x - y) * HALF_W), y: Math.round(o.y + (x + y) * HALF_H - z * LEVEL_PX), d: x + y, rgb: mul(col, tone * k2) });
           shadowAt(site, shadow, x, y, floor, z - floor);
-          shadowAt(site, shadow, x, y, floor, 0); // and the ground right under it
+          shadowAt(site, shadow, x, y, floor, 0, height); // and the ground right under it
         }
       }
 

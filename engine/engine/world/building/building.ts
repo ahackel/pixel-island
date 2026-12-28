@@ -9,7 +9,7 @@
 //  - neighbouring cell pieces of one kind make a patch, drawn as one piece over its bounding rectangle;
 //  - a covering patch (a roof) rests on the wall tops: the walls under it stop below its eaves and
 //    lie in its shade, and standing in it hides it and cuts its front walls to half height.
-import { cornersOf, inside, isRock, LEVEL_M, levelAt, LEVEL_PX, SHADOW_RUN, TILE_H, TILE_W, waterOf, type HeightMap, type TerrainImage } from '../terrain.ts';
+import { cornersOf, inside, isRock, LEVEL_M, levelAt, LEVEL_PX, SHADOW_RUN, SHADOW_STEPS, shadowStep, TILE_H, TILE_W, waterOf, type HeightMap, type TerrainImage } from '../terrain.ts';
 
 export const HALF_W = TILE_W / 2; // screen columns along one cell edge
 export const HALF_H = TILE_H / 2; // rows down along one cell edge
@@ -53,7 +53,7 @@ export interface Part {
   /** Where it stands on the plan, in map units, and a scalar fallback: for sorting. */
   box: Box;
   key: number;
-  /** Ground-image pixels in its shadow. */
+  /** Ground-image pixels in its shadow, each with how dark (`SHADOW_STEPS`). */
   shadow: number[];
   edge?: Edge;
   patch?: Patch;
@@ -147,13 +147,13 @@ export const TONE = { '+j': 1, '-j': 0.74, '+i': 0.78, '-i': 0.9 };
 /** Where the shadow of a point one level up lands on the ground, in map units: the engine's shadow run. */
 export const SUN = { i: SHADOW_RUN[0] * LEVEL_M, j: SHADOW_RUN[1] * LEVEL_M };
 
-/** Adds the ground-image pixel shaded by a point `up` levels above ground level `g` at map point (x, y). */
-export function shadowAt(site: Site, out: number[], x: number, y: number, g: number, up: number): void {
+/** Adds the ground-image pixel shaded by a point `up` levels above ground level `g` at map point (x, y), as dark as from `from` levels up. */
+export function shadowAt(site: Site, out: number[], x: number, y: number, g: number, up: number, from = up): void {
   const { origin: o, w, h } = site.ground;
   x += up * SUN.i;
   y += up * SUN.j;
   const sx = Math.round(o.x + (x - y) * HALF_W), sy = Math.round(o.y + (x + y) * HALF_H - g * LEVEL_PX);
-  if (sx >= 0 && sy >= 0 && sx < w && sy < h) out.push(sy * w + sx);
+  if (sx >= 0 && sy >= 0 && sx < w && sy < h) out.push((sy * w + sx) * SHADOW_STEPS + shadowStep(from * LEVEL_M));
 }
 
 /** The 4×4 ordered pattern things dissolve in, as Diablo's walls did: the threshold of each pixel, 0 to 1. */

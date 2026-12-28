@@ -19,6 +19,7 @@ import path from 'node:path';
 import { PNG } from 'pngjs';
 import { tryPlant, grow, drawPlant, FRAMES } from '../engine/flora/flora.ts';
 import { sunShadow } from '../engine/world/island.ts';
+import { CONTACT_ALPHA, shadowAlpha } from '../engine/world/terrain.ts';
 import { CHARACTER_ORIGIN, SPRITE_H, SPRITE_W } from '../engine/core/puppet.ts';
 import { AUTHORED } from '../engine/core/poses.ts';
 import { drawBody } from '../engine/character/body-sprites.ts';
@@ -54,15 +55,15 @@ function trim(w, h, pixel, pivot) {
   return { w: tw, h: th, rgba, pivot: [pivot.x - x0, pivot.y - y0] };
 }
 
-/** A picture's ground shadow, cast from the sun on flat ground, as a trimmed black mask with the same pivot. */
+/** A picture's ground shadow, cast from the sun on flat ground, as a trimmed black mask with the same pivot, darkest where it is cast from near the ground. */
 function shadowOf(picture, w, h, pivot) {
   const xy = sunShadow(picture, w, h, pivot);
   if (!xy.length) return null;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (let k = 0; k < xy.length; k += 2) x0 = Math.min(x0, xy[k]), x1 = Math.max(x1, xy[k]), y0 = Math.min(y0, xy[k + 1]), y1 = Math.max(y1, xy[k + 1]);
+  for (let k = 0; k < xy.length; k += 3) x0 = Math.min(x0, xy[k]), x1 = Math.max(x1, xy[k]), y0 = Math.min(y0, xy[k + 1]), y1 = Math.max(y1, xy[k + 1]);
   const tw = x1 - x0 + 1, th = y1 - y0 + 1;
   const rgba = new Uint8Array(tw * th * 4);
-  for (let k = 0; k < xy.length; k += 2) rgba[((xy[k + 1] - y0) * tw + xy[k] - x0) * 4 + 3] = 255;
+  for (let k = 0; k < xy.length; k += 3) rgba[((xy[k + 1] - y0) * tw + xy[k] - x0) * 4 + 3] = Math.round((255 * shadowAlpha(xy[k + 2])) / CONTACT_ALPHA);
   return { w: tw, h: th, rgba, pivot: [pivot.x - x0, pivot.y - y0] };
 }
 

@@ -6,7 +6,7 @@ import { SHADOW } from '../core/palette.ts';
 import { GLOW_ALPHA } from './daylight.ts';
 import { rng } from '../../shared/random.ts';
 import { drew } from '../../shared/stats.ts';
-import { hiddenByGround, LEVEL_M, LEVEL_PX, SHADOW_RUN, standingHeight, surfaceAt, TILE_H, TILE_W, toScreen, type HeightMap, type Surface, type TerrainImage } from './terrain.ts';
+import { hiddenByGround, LEVEL_M, LEVEL_PX, SHADE, SHADOW_RUN, shadowAlpha, shadowStep, standingHeight, surfaceAt, TILE_H, TILE_W, toScreen, type HeightMap, type Surface, type TerrainImage } from './terrain.ts';
 
 /** Where each group grows. Rocks may stand in the shallows; driftwood only lies on the beach. */
 export const HOMES: Record<Category, Surface[]> = {
@@ -159,74 +159,84 @@ function wordsOf(image: Pixels): Uint32Array {
 }
 
 /**
- * Where a picture's shadow falls on flat ground, cast from the sun as `World` casts it over the terrain: each painted pixel stands
- * upright over its foot (lying `flat`, each column over its lowest pixel), as high as it is drawn above it, and is sent away from
- * the light to the ground. As x, y pairs in the picture's own frame; some may lie outside it. Glowing pixels cast none.
+ * Every point of ground a picture's pixels shade, as map units from its foot, and how dark (`shadowStep`). Each painted pixel stands
+ * upright over the foot's row, as high as it is drawn above it, and is sent away from the light. What is painted below the foot is
+ * nearer ground the thing covers, so such a column stands on every row from its lowest pixel back to the foot's: a rock or a bush
+ * shades from its whole base. Lying `flat`, each column stands on its own lowest pixel. Glowing pixels cast none.
+ */
+export function eachCast(picture: Picture, w: number, h: number, foot: { x: number; y: number }, flat: boolean, hit: (i: number, j: number, step: number) => void): void {
+  const { n, xy, rgba } = packedOf(picture, w, h);
+  const lowest = new Array<number>(w).fill(-1);
+  for (let k = 0; k < n; k++) lowest[xy[2 * k]] = Math.max(lowest[xy[2 * k]], xy[2 * k + 1]);
+  // How dark by the rows a pixel stands above its base, worked out once for the many pixels.
+  const metres = LEVEL_M / LEVEL_PX, stepAt = Array.from({ length: Math.max(h, foot.y + 1) }, (_, rows) => shadowStep(rows * metres));
+  for (let k = 0; k < n; k++) {
+    if (rgba[4 * k + 3] === GLOW_ALPHA) continue;
+    const x = xy[2 * k], y = xy[2 * k + 1], side = (x - foot.x) / TILE_W;
+    const front = flat ? lowest[x] : Math.max(lowest[x], foot.y), rear = flat ? front : foot.y;
+    for (let rest = front; rest >= rear; rest--) {
+      const rows = Math.max(0, rest - y), up = rows * metres, back = (rest - foot.y) / TILE_H;
+      hit(side + back + up * SHADOW_RUN[0], -side + back + up * SHADOW_RUN[1], stepAt[rows]);
+    }
+  }
+}
+
+/**
+ * Where a picture's shadow falls on flat ground, cast from the sun as `World` casts it over the terrain (`eachCast`). As x, y and how
+ * dark in the picture's own frame; some may lie outside it.
  */
 export function sunShadow(picture: Picture, w: number, h: number, foot: { x: number; y: number }, flat = false): Int16Array {
   const key = `${w},${h},${foot.x},${foot.y},${flat}`;
   const known = sunShadows.get(picture);
   if (known?.key === key) return known.xy;
-  const { n, xy, rgba } = packedOf(picture, w, h);
-  const rests = new Array<number>(w).fill(-1);
-  for (let k = 0; k < n; k++) rests[xy[2 * k]] = Math.max(rests[xy[2 * k]], xy[2 * k + 1]);
-  for (let x = 0; x < w; x++) if (!flat || rests[x] < 0) rests[x] = foot.y;
-  const seen = new Set<number>();
-  const out: number[] = [];
-  for (let k = 0; k < n; k++) {
-    if (rgba[4 * k + 3] === GLOW_ALPHA) continue;
-    const x = xy[2 * k], y = xy[2 * k + 1];
-    const up = (Math.max(0, rests[x] - y) / LEVEL_PX) * LEVEL_M;
-    const side = (x - foot.x) / TILE_W;
-    const back = (rests[x] - foot.y) / TILE_H;
-    const i = side + back + up * SHADOW_RUN[0];
-    const j = -side + back + up * SHADOW_RUN[1];
+  const steps = new Map<number, number>();
+  eachCast(picture, w, h, foot, flat, (i, j, step) => {
     const sx = Math.round(foot.x + ((i - j) * TILE_W) / 2), sy = Math.round(foot.y + ((i + j) * TILE_H) / 2);
     const at = (sy + 0x8000) * 0x10000 + sx + 0x8000;
-    if (seen.has(at)) continue;
-    seen.add(at);
-    out.push(sx, sy);
-  }
-  const cast = Int16Array.from(out);
+    steps.set(at, Math.max(step, steps.get(at) ?? 0));
+  });
+  const cast = Int16Array.from([...steps].flatMap(([at, step]) => [(at % 0x10000) - 0x8000, Math.floor(at / 0x10000) - 0x8000, step]));
   sunShadows.set(picture, { key, xy: cast });
   return cast;
 }
 const sunShadows = new WeakMap<Picture, { key: string; xy: Int16Array }>();
+/** The see-through colour of a shadow's step, as `World` lays it. */
+export const shadowHex = (step: number) => SHADE + Math.round(255 * shadowAlpha(step)).toString(16).padStart(2, '0');
 
 /**
- * A picture with its sun shadow on flat ground (`sunShadow`) in the shadow colour where nothing is painted, for showing a thing
+ * A picture with its sun shadow on flat ground (`sunShadow`) in the shadow's colours where nothing is painted, for showing a thing
  * off the map, as the editors do. It answers outside the picture's own size too, where the shadow reaches. `shown` is painted in
  * place of the picture (with marks on it, say) while the shadow is the picture's.
  */
 export function withSunShadow(picture: Picture, w: number, h: number, foot: { x: number; y: number }, flat = false, shown: Picture = picture): Picture & { bounds: { x0: number; y0: number; x1: number; y1: number } } {
   const xy = sunShadow(picture, w, h, foot, flat);
-  const cast = new Set<number>();
+  const cast = new Map<number, string>();
   // The box round what is painted and its shadow.
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   const grow = (x: number, y: number) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
-  for (let k = 0; k < xy.length; k += 2) cast.add(xy[k + 1] * 0x10000 + xy[k]), grow(xy[k], xy[k + 1]);
+  for (let k = 0; k < xy.length; k += 3) cast.set(xy[k + 1] * 0x10000 + xy[k], shadowHex(xy[k + 2])), grow(xy[k], xy[k + 1]);
   const { n, xy: painted } = packedOf(picture, w, h);
   for (let k = 0; k < n; k++) grow(painted[2 * k], painted[2 * k + 1]);
   return {
     bounds: { x0, y0, x1, y1 },
-    get: (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? shown.get(x, y) : null) ?? (cast.has(y * 0x10000 + x) ? SHADOW : null),
+    get: (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? shown.get(x, y) : null) ?? cast.get(y * 0x10000 + x) ?? null,
   };
 }
 
 /**
  * Ground shadows are collected in one mask first and laid on the ground once, so where two
- * shadows overlap the ground is not darkened twice. Each picture casts from the sun on flat ground (`sunShadow`).
+ * shadows overlap the ground is not darkened twice: the darker one counts. Each picture casts from the sun on flat ground (`sunShadow`).
  */
 export function castShadow(mask: Uint8Array, mw: number, mh: number, picture: Picture, w: number, h: number, dx: number, dy: number, foot: { x: number; y: number }, flat = false): void {
   const xy = sunShadow(picture, w, h, foot, flat);
-  for (let k = 0; k < xy.length; k += 2) {
+  for (let k = 0; k < xy.length; k += 3) {
     const tx = xy[k] + dx;
     const ty = xy[k + 1] + dy;
-    if (tx >= 0 && ty >= 0 && tx < mw && ty < mh) mask[ty * mw + tx] = 1;
+    if (tx >= 0 && ty >= 0 && tx < mw && ty < mh) mask[ty * mw + tx] = Math.max(mask[ty * mw + tx], xy[k + 2]);
   }
 }
 export function layShadow(image: Pixels, mask: Uint8Array): void {
-  for (let p = 0; p < mask.length; p++) if (mask[p]) blend(image, p % image.width, Math.floor(p / image.width), SHADOW);
+  for (let p = 0; p < mask.length; p++) if (mask[p]) blend(image, p % image.width, Math.floor(p / image.width), shadowHex(mask[p]));
 }
 
 /** Where a spot on the map is on the terrain image. */
@@ -242,7 +252,7 @@ export interface PlanBox { x0: number; x1: number; y0: number; y1: number; key: 
  * One thing to paint: its picture, and where the picture's ground pixel goes. Things that are not
  * a point on the map, like a wall along an edge or a roof over cells, also give:
  *  - `box`, their footprint, so they are put in front of or behind others by the plan rather than by `i + j`;
- *  - `shadow`, the ground-image pixels they shade, instead of a shadow cast from the picture as if it stood upright at `spot`;
+ *  - `shadow`, the ground-image pixels they shade, each with how dark (`SHADOW_STEPS`), instead of a shadow cast from the picture as if it stood upright at `spot`;
  *  - `bases`, per picture pixel, the level of the ground it stands on, for hiding it behind nearer higher ground;
  *  - `flat`, lying on the ground (someone asleep): each column of the picture rests on the ground at its lowest pixel, and casts its shadow from there.
  */
