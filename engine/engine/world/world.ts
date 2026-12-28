@@ -123,37 +123,30 @@ const MARKS = { cell: 20, sway: 1.5, ms: 3500, rows: 0.3, shown: 0.3 };
 // shallower or deeper than it is, equally strongly everywhere. Their spots are of one size, flatter than wide, as the view
 // lies low over the water.
 /** The size of the piece of a layer that repeats, in pixels, and of its spots; powers of two. */
-const LAYER_W = 128, LAYER_H = 64, SPOT_W = 16, SPOT_H = 2;
+const LAYER_W = 128, LAYER_H = 64, SPOT_W = 2, SPOT_H = 1;
+/** Steps to a pixel that a layer slides by, and is kept in across: a power of two. */
+const PART = 4;
 /** How far a layer moves the colour of each pixel in `waterTones`, up to `RIPPLE` tones either way. */
-const RIPPLE = 18;
-/** Ripples come in steps of so many tones, so they are flat patches with hard edges, as pixel art is, on the smooth water. */
-const FLAT = 14;
+const RIPPLE = 9;
 /** Ripples are faint at the shore and grow to full strength toward this many tones, so the shallows stay calm. */
 const CALM = 128;
-/** What a step adds to red, green and blue in the deepest water, less in shallower: its tones are too alike to show ripples. */
-const DEEP_RIPPLE = [3, 6, 7];
-const layerOf = (seed: number) => Float32Array.from({ length: LAYER_W * LAYER_H }, (_, p) =>
-  (noiseAt((p % LAYER_W) / SPOT_W, Math.floor(p / LAYER_W) / SPOT_H, seed, LAYER_W / SPOT_W - 1, LAYER_H / SPOT_H - 1) * 2 - 1) * RIPPLE);
+/** What each tone of a ripple adds to red, green and blue in the deepest water, less in shallower: its own tones are too alike to show ripples. */
+const DEEP_RIPPLE = [0.2, 0.45, 0.5];
+const layerOf = (seed: number) => Float32Array.from({ length: LAYER_W * PART * LAYER_H }, (_, p) =>
+  (noiseAt((p % (LAYER_W * PART)) / PART / SPOT_W, Math.floor(p / (LAYER_W * PART)) / SPOT_H, seed, LAYER_W / SPOT_W - 1, LAYER_H / SPOT_H - 1) * 2 - 1) * RIPPLE);
 const LAYERS = [layerOf(41), layerOf(42)];
-/** How fast the first layer slides, in pixels a second across and down; the second goes the opposite way. */
-const SLIDE = { x: 6, y: 1.5 };
+/** How fast the first layer slides sideways, in pixels a second; the second goes the opposite way. Not down: ripples this low would blur and sharpen in turn on their way from row to row. */
+const SLIDE = 6;
 /** Both layers together at a time, repeating as they do. They slide by parts of a pixel, so each edge creeps on its own rather than all at once. */
 const ripples = { ms: NaN, tones: new Float32Array(LAYER_W * LAYER_H) };
 function ripplesAt(ms: number): Float32Array {
   if (ripples.ms === ms) return ripples.tones;
   ripples.ms = ms;
-  ripples.tones.fill(0);
-  LAYERS.forEach((layer, n) => {
-    const sx = (n ? 1 : -1) * (ms / 1000) * SLIDE.x, sy = (n ? 1 : -1) * (ms / 1000) * SLIDE.y;
-    const ix = Math.floor(sx), iy = Math.floor(sy), u = sx - ix, v = sy - iy;
-    for (let y = 0; y < LAYER_H; y++) {
-      const top = ((y + iy) & (LAYER_H - 1)) * LAYER_W, below = ((y + iy + 1) & (LAYER_H - 1)) * LAYER_W;
-      for (let x = 0; x < LAYER_W; x++) {
-        const a = (x + ix) & (LAYER_W - 1), b = (a + 1) & (LAYER_W - 1);
-        ripples.tones[y * LAYER_W + x] += (layer[top + a] * (1 - u) + layer[top + b] * u) * (1 - v) + (layer[below + a] * (1 - u) + layer[below + b] * u) * v;
-      }
-    }
-  });
+  const [one, two] = LAYERS, slid = Math.floor((ms / 1000) * SLIDE * PART), wide = LAYER_W * PART;
+  for (let p = 0; p < ripples.tones.length; p++) {
+    const x = (p & (LAYER_W - 1)) * PART, row = (p & -LAYER_W) * PART;
+    ripples.tones[p] = one[row + ((x - slid) & (wide - 1))] + two[row + ((x + slid) & (wide - 1))];
+  }
   return ripples.tones;
 }
 /** Water thinner than this, in levels, has no ripples. */
@@ -1305,8 +1298,8 @@ export class World {
           continue;
         }
         if (gy < 0 || gx < 0 || gy >= g.h || gx >= g.w) {
-          const step = Math.round(bends[(gy & (LAYER_H - 1)) * LAYER_W + (gx & (LAYER_W - 1))] / FLAT);
-          for (let k = 0; k < 3; k++) d[o + k] = SEA[k] - step * DEEP_RIPPLE[k];
+          const ripple = bends[(gy & (LAYER_H - 1)) * LAYER_W + (gx & (LAYER_W - 1))];
+          for (let k = 0; k < 3; k++) d[o + k] = SEA[k] - ripple * DEEP_RIPPLE[k];
           d[o + 3] = 255;
           const mark = markAt(gx, gy, 9, ms);
           if (mark) for (let k = 0; k < 3; k++) d[o + k] += (FOAM[k] - d[o + k]) * mark;
@@ -1350,10 +1343,10 @@ export class World {
         // Never from the land beside it.
         const source = from >= 0 && from < end && g.depth[p0 + from] > 0 ? from : x;
         px[y * w + x] = row[source];
-        const step = Math.round(ripple / FLAT), tone = g.tone[p0 + x] / 3;
-        const here = g.tone[p0 + source], there = Math.max(0, Math.min(last, Math.round(tone + step * FLAT * Math.min(1, tone / CALM)) * 3));
-        const deep = (-step * tone * 3) / last;
-        if (here !== there || step) for (let k = 0, o = (y * w + x) * 4; k < 3; k++) d[o + k] += tones[there + k] - tones[here + k] + deep * DEEP_RIPPLE[k];
+        const tone = g.tone[p0 + x] / 3;
+        const here = g.tone[p0 + source], there = Math.max(0, Math.min(last, Math.round(tone + ripple * Math.min(1, tone / CALM)) * 3));
+        const deep = (-ripple * tone * 3) / last;
+        for (let k = 0, o = (y * w + x) * 4; k < 3; k++) d[o + k] += tones[there + k] - tones[here + k] + deep * DEEP_RIPPLE[k];
       }
     }
   }
