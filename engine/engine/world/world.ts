@@ -128,6 +128,10 @@ const LAYER_W = 128, LAYER_H = 64, SPOT_W = 16, SPOT_H = 2;
 const RIPPLE = 18;
 /** Ripples come in steps of so many tones, so they are flat patches with hard edges, as pixel art is, on the smooth water. */
 const FLAT = 14;
+/** Ripples are faint at the shore and grow to full strength toward this many tones, so the shallows stay calm. */
+const CALM = 128;
+/** What a step adds to red, green and blue in the deepest water, less in shallower: its tones are too alike to show ripples. */
+const DEEP_RIPPLE = [3, 6, 7];
 const layerOf = (seed: number) => Float32Array.from({ length: LAYER_W * LAYER_H }, (_, p) =>
   (noiseAt((p % LAYER_W) / SPOT_W, Math.floor(p / LAYER_W) / SPOT_H, seed, LAYER_W / SPOT_W - 1, LAYER_H / SPOT_H - 1) * 2 - 1) * RIPPLE);
 const LAYERS = [layerOf(41), layerOf(42)];
@@ -160,6 +164,8 @@ const WAVER_FROM = 0.3;
 // and leaves the sand wet for a while.
 /** Levels of depth behind a crest that its foam trails over. */
 const TRAIL = 0.25;
+/** The flat steps that foam fades out in, and how far the ripples push their edges, as a share of the trail. */
+const FOAM_STEPS = 3, FOAM_BEND = 0.5;
 /** The share of each crest left out, in pieces. */
 const GAPS = 0.2;
 /** Pixels up the beach the furthest wash reaches, and the share of a wave period it takes up and back. */
@@ -181,7 +187,7 @@ const shownAt = (x: number, y: number, id: number) => noiseAt(x / 14, y / 8, id)
 /**
  * How strong a wave is at ground pixel x, y, `depth` levels deep, given the depths of the pixels
  * above and to the left: the crest line is where the crest depth falls between them, so it is one
- * pixel wide whatever the slope, and foam fades out behind it. Crests rise in the
+ * pixel wide whatever the slope, and foam fades out behind it in flat steps. Crests rise in the
  * shallows, run in and break on the shore; the time is bent along x so crests are not rings.
  */
 export function waveAt(depth: number, above: number, left: number, x: number, y: number, ms: number): number {
@@ -201,7 +207,9 @@ export function waveAt(depth: number, above: number, left: number, x: number, y:
     if (!shownAt(x, y, Math.floor(t) * ocean.waves + n)) continue;
     const white = Math.min(1, 1.5 * Math.sqrt(phase));
     if (on) return white;
-    foam = Math.max(foam, 0.8 * white * (1 - behind));
+    const ripple = ripplesAt(ms)[(y & (LAYER_H - 1)) * LAYER_W + (x & (LAYER_W - 1))] / RIPPLE;
+    const step = Math.max(0, Math.min(FOAM_STEPS, Math.round((1 - behind + ripple * FOAM_BEND) * FOAM_STEPS)));
+    foam = Math.max(foam, (0.8 * white * step) / FOAM_STEPS);
   }
   return foam;
 }
@@ -1277,6 +1285,7 @@ export class World {
     this.drawDecor(image, view);
     this.drawFish(image, view, ms);
     this.waver(image, view, ms);
+    const bends = ripplesAt(ms);
     for (let y = 0; y < h; y++) {
       const gy = y + view.y;
       for (let x = 0; x < w; x++) {
@@ -1296,7 +1305,9 @@ export class World {
           continue;
         }
         if (gy < 0 || gx < 0 || gy >= g.h || gx >= g.w) {
-          d[o] = SEA[0]; d[o + 1] = SEA[1]; d[o + 2] = SEA[2]; d[o + 3] = 255;
+          const step = Math.round(bends[(gy & (LAYER_H - 1)) * LAYER_W + (gx & (LAYER_W - 1))] / FLAT);
+          for (let k = 0; k < 3; k++) d[o + k] = SEA[k] - step * DEEP_RIPPLE[k];
+          d[o + 3] = 255;
           const mark = markAt(gx, gy, 9, ms);
           if (mark) for (let k = 0; k < 3; k++) d[o + k] += (FOAM[k] - d[o + k]) * mark;
           continue;
@@ -1339,8 +1350,10 @@ export class World {
         // Never from the land beside it.
         const source = from >= 0 && from < end && g.depth[p0 + from] > 0 ? from : x;
         px[y * w + x] = row[source];
-        const here = g.tone[p0 + source], there = Math.max(0, Math.min(last, g.tone[p0 + x] + Math.round(ripple / FLAT) * FLAT * 3));
-        if (here !== there) for (let k = 0, o = (y * w + x) * 4; k < 3; k++) d[o + k] += tones[there + k] - tones[here + k];
+        const step = Math.round(ripple / FLAT), tone = g.tone[p0 + x] / 3;
+        const here = g.tone[p0 + source], there = Math.max(0, Math.min(last, Math.round(tone + step * FLAT * Math.min(1, tone / CALM)) * 3));
+        const deep = (-step * tone * 3) / last;
+        if (here !== there || step) for (let k = 0, o = (y * w + x) * 4; k < 3; k++) d[o + k] += tones[there + k] - tones[here + k] + deep * DEEP_RIPPLE[k];
       }
     }
   }
