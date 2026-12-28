@@ -45,3 +45,25 @@ test('cliffs are painted with the rock texture as seen on the screen, round thei
     assert.ok(same > all * 0.8, `side ${side}: ${same} of ${all} pixels as painted`);
   }
 });
+
+test('a ramp of rock that faces the viewer is slabs: mostly ground to walk on, with darker joints', async () => {
+  const { PAINTS, renderTerrain } = await import('@pixel/engine/world/terrain.ts');
+  const n = 9, high = 8;
+  for (const d of [1, 3]) {
+    // Rising along i or j, away from the viewer, over the three cells in the middle; one cell wide on each side is cliff.
+    const levels = new Int8Array(n * n), shape = new Uint8Array(n * n).fill(1), cells: number[] = [];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const s = n - 1 - (d === 1 ? i : j), c = d === 1 ? j : i, k = j * n + i;
+      levels[k] = s > 5 ? high : 4;
+      if (s >= 3 && s <= 5 && c >= 3 && c <= 5) { shape[k] = 2 + d; cells.push(k); }
+    }
+    const out = renderTerrain({ w: n, h: n, levels, paint: new Uint8Array(n * n).fill(PAINTS.indexOf('rock') + 1), shape, water: null });
+    let light = 0, dark = 0, all = 0;
+    out.cell.forEach((k, p) => {
+      if (!cells.includes(k) || !out.tops[p]) return;
+      const v = out.rgba[p * 4] * 0.3 + out.rgba[p * 4 + 1] * 0.59 + out.rgba[p * 4 + 2] * 0.11;
+      all++; if (v > 130) light++; else if (v < 110) dark++;
+    });
+    assert.ok(light > all * 0.5 && dark > all * 0.04, `ramp ${d}: ${light} light and ${dark} dark of ${all}`);
+  }
+});

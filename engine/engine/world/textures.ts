@@ -26,7 +26,10 @@ export const edgeKey = (i: number, j: number, side: 0 | 1) => (i * 8192 + j) * 2
 /** Stone in the dark: the textures' neutral greys in the cave's tones. */
 export const CAVE_STONE: Record<string, string> = { neutral: 'cave' };
 /** Natural rock (`rock`) in the dark. */
-const CAVE_ROCK: Record<string, string> = { 'cliff+': 'neutral-', cliff: 'cave', 'cliff-': 'cave', 'warm-': 'cave-', 'brown-': 'black' };
+const CAVE_ROCK: Record<string, string> = {
+  cream: 'warm', 'neutral+': 'neutral', warm: 'warm-', neutral: 'neutral-', 'neutral-': 'cave', 'cool-': 'cave-', 'brown-': 'black', cool: 'neutral-',
+  'grass-': 'leaf-', 'leaf-': 'green-', grass: 'leaf-',
+};
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 const seedOf = (name: string) => [...name].reduce((s, ch) => Math.imul(s, 31) + ch.charCodeAt(0), 7);

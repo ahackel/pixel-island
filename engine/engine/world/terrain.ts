@@ -337,23 +337,38 @@ const LIP_PX = 4;
 const ragged = (along: number, side: number, seed: number, px: number) =>
   Math.max(0, Math.min(px, Math.round(px * (0.5 + 0.35 * wobble(along / 12, side * 5, seed) + 0.3 * wobble(along / 3, side * 5, seed + 10)))));
 
-/** Steps of a natural ramp to a level of height. */
-const LEDGES = 1;
-/** Their fronts. */
-const LEDGE_FRONT = '#66574d';
+/** How far a natural ramp's slabs stand out of its slope, in levels, at most. */
+const SLAB_RELIEF = 1;
+/** What grows in the joints between them, dark to light. */
+const JOINT_GREENS = ['#2c5e40', '#4f823d', '#8a9648', '#9fc452'];
 /**
- * A ramp's colour where it is natural rock: worn ledges, broken across into slabs that lie a little higher or lower than
- * the next. `across` runs along the ledges in tiles; `faced` is whether their fronts are turned to the viewer.
+ * A ramp's colour where it is natural rock: slabs a level high, each with a flat top and a broken front, of uneven widths
+ * and heights and cracked apart, none over the ground at the ramp's upper end. They stand out of its even slope, so the
+ * slab seen at a pixel is the first one on the line of sight, which goes a tile along i and j for every two levels up.
+ * `up` is the slope in levels a tile along the line of sight, `across` runs along the slabs in tiles. Tops are the
+ * ground's `color`, what faces the viewer is `rock`.
  */
-function ledge(color: string, level: number, across: number, faced: boolean): string {
-  const slab = Math.floor(across * 1.1 + 0.35 * wobble(across, level / 5, 41));
-  const at = level * LEDGES + (cellHash(slab, 0, 42) - 0.5) * 0.6 + 0.12 * wobble(across, level / 6, 43);
-  const n = Math.floor(at), up = at - n;
-  // A front of its own height, here and there worn down to nothing.
-  const front = (faced ? 0.4 : 0.14) * (0.65 + 0.6 * cellHash(slab, n, 44)) * (wobble(across * 0.8, n, 45) > 0.7 ? 0 : 1);
-  if (up < front) return mixHex(color, LEDGE_FRONT, up < front * 0.4 ? 0.95 : 0.7);
-  if (front && up < front + 0.13) return mixHex(color, LIT, 0.25);
-  return cellHash(slab, n, 46) < 0.4 ? mixHex(color, LEDGE_FRONT, 0.14) : color;
+function slabs(color: string, rock: string, level: number, up: number, across: number, x: number, y: number): string {
+  const slab = (t: number) => {
+    const c = across + t, l = level + up * t, row = Math.floor(l - 0.15 - 0.15 * wobble(c, 0, 41)), w = c * 1.25 + cellHash(row, 0, 42) + 0.12 * wobble(l, row, 43);
+    const n = Math.floor(w), edge = Math.min(w - n, n + 1 - w);
+    // The joint between two slabs is a cleft.
+    return { row, n, edge, top: row + 0.95 - cellHash(row, n, 44) * 0.4 - (edge < 0.05 ? 0.45 : 0) };
+  };
+  let t = SLAB_RELIEF / (2 - up), at = slab(t);
+  while (level + 2 * t > at.top && t > -1) at = slab((t -= 1 / 32));
+  const under = at.top - (level + 2 * t), green = wobble(at.row + across, at.n, 47) > 0.25;
+  if (at.edge < 0.05) return green ? JOINT_GREENS[Math.floor(cellHash(x, y, 48) * 3)] : '#3c2f2c';
+  if (under > 0.14) {
+    // A front: its foot dark, or grown over.
+    const foot = level + 2 * t - slab(t + 1 / 16).top;
+    if (foot < 0.2) return green ? JOINT_GREENS[1 + Math.floor(cellHash(x, y, 48) * 3)] : '#3c2f2c';
+    return rock;
+  }
+  // A top: its rim worn light in places.
+  const rim = slab(t + 1 / 10);
+  if (rim.top < at.top - 0.3) return mixHex(color, LIT, cellHash(x >> 2, y >> 1, 49) < 0.3 ? 0.4 : 0.2);
+  return mixHex(color, LIT, cellHash(at.row, at.n, 46) < 0.4 ? 0.06 : 0.16);
 }
 
 /**
@@ -698,7 +713,8 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
             // Built: straight lines across the ramp, a step every level where it rises more than a slope does.
             const along = ramp === 0 ? u : ramp === 1 ? 1 - u : ramp === 2 ? v : 1 - v;
             if (span > SLOPE_LEVELS + 0.01 ? (along * span) % 1 < 0.3 : (along * 4) % 1 < 0.15) color = mixHex(color, '#000000', 0.3);
-          } else color = ledge(color, level, ramp < 2 ? fj : fi, ramp % 2 === 1);
+            // A steep ramp seen from behind is too foreshortened for slabs.
+          } else if (ramp % 2 || span < 1) color = slabs(color, hexOf(faceOf(kind, !!map.dark).at(x - ox, oy - y, undefined, false)!), level, (ramp % 2 ? -1 : 1) * span, ramp < 2 ? fj : fi, x - ox, y - oy);
         }
         put(x, y, color, index, level, kind);
       });

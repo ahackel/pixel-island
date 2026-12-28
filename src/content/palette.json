@@ -1,8 +1,5 @@
 {
  "rock+": "#cfbba6",
  "rock": "#b49f8b",
- "rock-": "#9f8b7b",
- "cliff+": "#b0a08f",
- "cliff": "#8b7c70",
- "cliff-": "#796b61"
+ "rock-": "#9f8b7b"
 }
