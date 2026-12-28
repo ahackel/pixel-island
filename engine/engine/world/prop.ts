@@ -13,7 +13,7 @@ import { crop } from '../core/cropped.ts';
 import { FLORA, plantById, plantOf } from '../flora/flora-catalog.ts';
 import { cleanBuild, drawObject, framesOf, OBJECT_H, OBJECT_ORIGIN, OBJECT_W, savedProps, type Build } from '../objects/object.ts';
 import { OBJECT_PRESETS } from '../objects/object-presets.ts';
-import { cellForHex, cleanArt, freeze, paintedView, swayed, toArt, type Art, type Drawn, type Grid, type Painted } from '../core/stamp.ts';
+import { cellForHex, cleanArt, freeze, fronded, paintedView, swayed, toArt, type Art, type Drawn, type Fronds, type Grid, type Painted } from '../core/stamp.ts';
 import { DECOR } from './decor.ts';
 import { cached, forget, idOf } from '../core/cache.ts';
 import { newId } from '../../shared/files.ts';
@@ -52,6 +52,8 @@ export interface PropKind {
   build?: Build;
   /** painted, or a frozen catalogue kind */
   art?: Art;
+  /** The painted fronds on `art`, its stem: each moves by itself in the wind. */
+  fronds?: Fronds;
   /** A catalogue kind whose views are frozen. */
   locked?: boolean;
   /** For a painted kind made by freezing another one: that kind's id. */
@@ -97,9 +99,9 @@ export const dirOfView = (count: ViewCount, view: number) => (view * 8) / count;
 export const PROPS_FILE = 'props.json';
 interface Mine {
   id: string; name: string; source: 'painted' | 'grown' | 'built'; tags: string[]; features: Feature[];
-  views: ViewCount; mirror: boolean; flex: number; art?: Art; recipe?: unknown; build?: Build; from?: string;
+  views: ViewCount; mirror: boolean; flex: number; art?: Art; fronds?: Fronds; recipe?: unknown; build?: Build; from?: string;
 }
-interface Over { name?: string; hidden?: boolean; features?: Feature[]; views?: ViewCount; mirror?: boolean; flex?: number; lock?: Art; tags?: string[] }
+interface Over { name?: string; hidden?: boolean; features?: Feature[]; views?: ViewCount; mirror?: boolean; flex?: number; lock?: Art; fronds?: Fronds; tags?: string[] }
 interface Store { mine: Mine[]; over: Record<string, Over> }
 
 const features = (v: unknown): Feature[] | undefined => (Array.isArray(v) ? FEATURES.filter((f) => v.includes(f)) : undefined);
@@ -108,19 +110,26 @@ const flexOf = (v: unknown): number | undefined => (typeof v === 'number' && Num
 const tagsOf = (v: unknown): string[] | undefined => (Array.isArray(v) ? v.filter((t): t is string => typeof t === 'string').map((t) => t.slice(0, 24)).slice(0, 12) : undefined);
 const nameOf = (v: unknown, fallback: string) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 40) : fallback);
 
+const frondsOf = (v: any): Fronds | undefined => {
+  const list = (a: unknown) => (Array.isArray(a) ? a.map(cleanArt).filter((x): x is Art => !!x) : []);
+  const out = { back: list(v?.back), front: list(v?.front) };
+  return out.back.length || out.front.length ? out : undefined;
+};
+
 /** A kind of the project as read from storage or a file; null when it cannot be used. */
 function cleanMine(raw: any): Mine | null {
   if (!raw || typeof raw !== 'object') return null;
   const source = (['painted', 'grown', 'built'] as const).find((s) => s === raw.source);
   if (!source) return null;
   const art = raw.art ? cleanArt(raw.art) ?? undefined : undefined;
+  const fronds = art && frondsOf(raw.fronds);
   if (source === 'painted' && !art) return null;
   if (source === 'grown' && !tryPlant(raw.recipe).ok) return null;
   return {
     id: typeof raw.id === 'string' && raw.id.startsWith('mine:') ? raw.id.slice(0, 40) : `mine:${newId()}`,
     name: nameOf(raw.name, 'Prop'), source, tags: tagsOf(raw.tags) ?? [], features: features(raw.features) ?? [],
     views: count(raw.views) ?? 1, mirror: raw.mirror === true, flex: flexOf(raw.flex) ?? 1.5,
-    ...(art ? { art } : {}), ...(source === 'grown' ? { recipe: raw.recipe } : {}), ...(source === 'built' ? { build: cleanBuild(raw.build) } : {}),
+    ...(art ? { art } : {}), ...(fronds ? { fronds } : {}), ...(source === 'grown' ? { recipe: raw.recipe } : {}), ...(source === 'built' ? { build: cleanBuild(raw.build) } : {}),
     ...(typeof raw.from === 'string' ? { from: raw.from.slice(0, 60) } : {}),
   };
 }
@@ -136,6 +145,8 @@ function cleanOver(raw: any): Over {
   if (tagsOf(raw.tags)) out.tags = tagsOf(raw.tags);
   const lock = raw.lock && cleanArt(raw.lock);
   if (lock) out.lock = lock;
+  const fronds = lock && frondsOf(raw.fronds);
+  if (fronds) out.fronds = fronds;
   return out;
 }
 function readProps(): Store {
@@ -214,14 +225,14 @@ export function propKinds(): PropKind[] {
     const lock = k.place === 'decor' ? undefined : o.lock;
     return {
       ...k, name: o.name ?? k.name, features: o.features ?? k.features, views: o.views ?? k.views, mirror: o.mirror ?? k.mirror,
-      flex: o.flex ?? k.flex, tags: o.tags ?? k.tags, ...(lock ? { art: lock, locked: true } : {}),
+      flex: o.flex ?? k.flex, tags: o.tags ?? k.tags, ...(lock ? { art: lock, fronds: o.fronds, locked: true } : {}),
     };
   });
   for (const m of [...store.mine, ...visiting.mine.filter((v) => !store.mine.some((m) => m.id === v.id))]) {
     const plant = m.source === 'grown' ? (tryPlant(m.recipe) as { ok: true; compiled: { plant: Plant } }).compiled.plant : undefined;
     list.push({
       id: m.id, name: m.name, source: m.source, builtin: false, anchor: 'point', tags: m.tags, features: m.features,
-      views: m.views, mirror: m.mirror, flex: m.flex, place: 'prop', art: m.art, build: m.build, plant, recipe: m.recipe, from: m.from,
+      views: m.views, mirror: m.mirror, flex: m.flex, place: 'prop', art: m.art, fronds: m.fronds, build: m.build, plant, recipe: m.recipe, from: m.from,
     });
   }
   return (kinds = list);
@@ -272,7 +283,7 @@ export function duplicateKind(k: PropKind, name = `${k.name} 2`): string {
   const source = k.source === 'rigged' ? 'painted' : k.source;
   const recipe = k.source === 'grown' ? (k.recipe ?? plantById(k.id)?.raw) : undefined;
   if (k.art && (k.source === 'painted' || k.locked)) {
-    return addKind({ name, source: 'painted', tags: k.tags.filter((t) => t !== 'mine'), features: k.features, views: k.views, mirror: k.mirror, flex: k.flex, art: k.art, from: k.from ?? k.id });
+    return addKind({ name, source: 'painted', tags: k.tags.filter((t) => t !== 'mine'), features: k.features, views: k.views, mirror: k.mirror, flex: k.flex, art: k.art, fronds: k.fronds, from: k.from ?? k.id });
   }
   return addKind({ name, source, tags: k.tags.filter((t) => t !== 'mine'), features: k.features, views: k.views, mirror: k.mirror, flex: k.flex, recipe, build: k.build });
 }
@@ -298,15 +309,15 @@ export function generatedViews(k: PropKind): Drawn[] {
 export function lockKind(k: PropKind): Art {
   const art = freeze(generatedViews(k));
   const mine = store.mine.find((m) => m.id === k.id);
-  if (mine) Object.assign(mine, { source: 'painted', art });
-  else (store.over[k.id] ??= {}).lock = art;
+  if (mine) Object.assign(mine, { source: 'painted', art, fronds: undefined });
+  else Object.assign((store.over[k.id] ??= {}), { lock: art, fronds: undefined });
   save();
   return art;
 }
 /** Back to the views drawn by rule. Hand edits to the locked art are lost. */
 export function unlockKind(id: string): void {
   const o = store.over[id];
-  if (o) delete o.lock;
+  if (o) delete o.lock, delete o.fronds;
   save();
 }
 
@@ -314,7 +325,7 @@ export function unlockKind(id: string): void {
 const FILE_TYPE = 'pixel-prop';
 export function propKindFile(k: PropKind): string {
   const m = store.mine.find((x) => x.id === k.id);
-  const kind = m ?? { name: k.name, source: k.art ? 'painted' : k.source, tags: k.tags, features: k.features, views: k.views, mirror: k.mirror, flex: k.flex, art: k.art, build: k.build, recipe: k.recipe ?? plantById(k.id)?.raw, from: k.id };
+  const kind = m ?? { name: k.name, source: k.art ? 'painted' : k.source, tags: k.tags, features: k.features, views: k.views, mirror: k.mirror, flex: k.flex, art: k.art, fronds: k.fronds, build: k.build, recipe: k.recipe ?? plantById(k.id)?.raw, from: k.id };
   return JSON.stringify({ type: FILE_TYPE, version: 1, kind }, null, 1);
 }
 export function importPropKind(text: string): string {
@@ -361,6 +372,15 @@ function drawGenerated(k: PropKind, dir: number, frame: number, wind: number, se
 const leanOf = (k: PropKind, frame: number, wind: number) =>
   (k.features.includes('wind') && wind ? Math.round(Math.sin(((frame % FRAMES) / FRAMES) * Math.PI * 2) * k.flex * Math.min(2, wind)) : 0);
 
+/** A painted stem and its fronds in a wind frame, each frond at its own point of the loop. Even a breeze moves the tips by a pixel. */
+function withFronds(k: PropKind, view: number, mirror: boolean, frame: number, wind: number): Painted {
+  const moves = k.features.includes('wind') && wind > 0, tip = moves ? (0.4 + 0.75 * wind) * k.flex : 0, f = moves ? frame : 0;
+  return cached('prop fronds', `${idOf(k.art!)}|${view}|${mirror}|${f}|${tip}`, () => {
+    const of = (list: Art[]) => list.map((a) => paintedView(a, view, mirror));
+    return fronded(paintedView(k.art!, view, mirror), of(k.fronds!.back), of(k.fronds!.front), leanOf(k, f, wind), (n) => tip * Math.sin((f / FRAMES) * Math.PI * 2 + n * 2.4));
+  }, (p) => p.w * p.h * 8);
+}
+
 /**
  * A kind's picture from a direction (eighths of a turn, the view's turn already added), in a frame
  * of the wind loop. From its art when painted or locked, pixel for pixel whatever the size, else drawn by its rule.
@@ -368,7 +388,7 @@ const leanOf = (k: PropKind, frame: number, wind: number) =>
 export function propPicture(k: PropKind, dir: number, frame = 0, wind = 1, seed = 0, size = 1): Painted | null {
   const { view, mirror } = viewOf(k.views, k.mirror, dir);
   if (k.art) {
-    const p = swayed(paintedView(k.art, view, mirror), leanOf(k, frame, wind));
+    const p = k.fronds ? withFronds(k, view, mirror, frame % FRAMES, wind) : swayed(paintedView(k.art, view, mirror), leanOf(k, frame, wind));
     if (!k.features.includes('loop')) return p;
     // A painted kind that loops bobs: a pixel up for half the loop.
     const up = Math.floor(frame / 4) % 2;
@@ -418,20 +438,21 @@ export function lockedPicture(id: string, dir: number, frame = 0, wind = 1): Pai
  * What a scene needs of the project's props to be drawn elsewhere (in a game, or on another
  * device): the kinds made here that it places, and the locked art of catalogue kinds it uses.
  */
-export interface Carried { kinds: unknown[]; locks: Record<string, Art> }
+export interface Carried { kinds: unknown[]; locks: Record<string, Art>; fronds?: Record<string, Fronds> }
 export function carriedFor(ids: Iterable<string>): Carried | undefined {
   const out: Carried = { kinds: [], locks: {} };
   for (const id of new Set(ids)) {
     const mine = store.mine.find((m) => m.id === id) ?? visiting.mine.find((m) => m.id === id);
     if (mine) out.kinds.push(mine);
-    const lock = (store.over[id] ?? visiting.over[id])?.lock;
+    const { lock, fronds } = store.over[id] ?? visiting.over[id] ?? {};
     if (lock) out.locks[id] = lock;
+    if (lock && fronds) (out.fronds ??= {})[id] = fronds;
   }
   return out.kinds.length || Object.keys(out.locks).length ? out : undefined;
 }
 /** Takes in what a scene carried, for this visit: kinds unknown here are added, locks of kinds not locked here apply. */
 export function useCarried(input: unknown): void {
-  const raw = input && typeof input === 'object' ? (input as { kinds?: unknown; locks?: unknown }) : null;
+  const raw = input && typeof input === 'object' ? (input as { kinds?: unknown; locks?: unknown; fronds?: Record<string, unknown> }) : null;
   if (!raw) return;
   for (const k of Array.isArray(raw.kinds) ? raw.kinds : []) {
     const m = cleanMine(k);
@@ -439,7 +460,7 @@ export function useCarried(input: unknown): void {
   }
   for (const [id, art] of Object.entries((raw.locks ?? {}) as Record<string, unknown>)) {
     const clean = cleanArt(art);
-    if (clean && !store.over[id]?.lock) visiting.over[id] = { ...visiting.over[id], lock: clean };
+    if (clean && !store.over[id]?.lock) visiting.over[id] = { ...visiting.over[id], lock: clean, fronds: frondsOf(raw.fronds?.[id]) };
   }
   kinds = null;
 }

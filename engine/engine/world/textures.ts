@@ -4,12 +4,14 @@
 // a shorter face showing its lower part and a taller one stacking it again above. Its frames are variants: each edge
 // (and each stack up it) takes one by a hash of the edge (`edgeKey`), so a face looks the same every time, and half are
 // mirrored. A face is sampled by where a pixel is along it (`a`, in pixels) and up from its foot (`v`). A floor texture
-// is one cell of floor. Colours are palette names, so a `swap` paints a texture in other colours (stone in the cave's).
+// is one cell of floor, or, with `screen` in its data, a picture of the floor as seen, pixel for pixel. Colours are palette names, so a `swap` paints a texture in other colours (stone in the cave's).
 import raw from './images/textures.png?sheet';
 import { hexOfColor, sheet } from '../core/images.ts';
 import { h01, rgbOf, type Rgb } from './faces.ts';
 
 export interface Texture {
+  /** A floor painted as it looks on the screen (the image's data `screen: true`): sampled by screen pixel, not by where on the cell. */
+  screen: boolean;
   /**
    * The colour `a` pixels along and `v` up a face (or across and down a floor); null where nothing is painted. `key` names
    * the tile the pixel is in, which picks its variant: a face's edge (`edgeKey`); by default the tile `a` counts along.
@@ -38,6 +40,7 @@ export function texture(name: string, swap?: Record<string, string>): Texture {
   const rgbs = img.colors.map((c, i) => (i ? rgbOf(hexOfColor(img.palette, c, swap)) : null));
   const { w, h, frames } = img, stride = w * frames, seed = seedOf(name);
   made.set(key, (t = {
+    screen: img.data.screen === true,
     at(a, v, key, mirror = true) {
       const x = Math.floor(a), y = Math.floor(v), col = key ?? Math.floor(x / w), row = Math.floor(y / h);
       const f = frames > 1 ? Math.floor(h01(seed, col, row) * frames) : 0;

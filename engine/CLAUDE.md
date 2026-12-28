@@ -38,7 +38,7 @@ Three layers; dependencies point down only (`tools` → `engine` → `shared`):
     - `puppet.ts` — a character's geometry: joints on the 64x64 canvas, facings and their mirrors, how tools are held, lying down. It draws nothing itself.
     - `poses.ts` — hand-written poses and `AUTHORED` clips.
     - `palette.ts` — the 64-colour palette: transparent, white, black and 20 triples; older colour names are aliases to the nearest.
-    - `stamp.ts` — painted art as text over palette cells, freezing drawn pictures into it, drawing it back with wind sway.
+    - `stamp.ts` — painted art as text over palette cells, freezing drawn pictures into it, drawing it back with wind sway; `fronded`, a stem whose fronds are pictures of their own and bob one by one.
     - `images.ts` — image sheets: indexed PNGs with a JSON atlas, decoded at build time by `?sheet` imports, `dev/sheet-plugin.ts`; drawing, colour names and swaps, packing; see `docs/image-spec.md`.
   - `character/`:
     - `body-sprites.ts` — `drawBody` draws a character, from sprites alone: the `body-parts` sheet (`images/body-parts.png`) laid by the baked rig (`body-rig.json`), dressed, with face, beard, hair and hat. A project paints over any image by its name; its own `body-rig.json` replaces the engine's. A build is offered (`OFFERED_BUILDS`) once its rig pieces are painted.

@@ -190,3 +190,38 @@ export function swayed(p: Painted, lean: number): Painted {
   const shift = (y: number) => Math.round(lean * Math.max(0, (p.foot.y - y) / tall) ** 2);
   return { ...p, get: (x, y) => p.get(x - shift(y), y) };
 }
+
+/** What moves by itself on a painted stem: a palm's fronds, a tuft's blades, each a picture per view with its foot where it hangs. Drawn behind the stem and in front of it, in order. */
+export interface Fronds { back: Art[]; front: Art[] }
+
+/**
+ * A stem swaying as `swayed`, with its fronds on the middle of its top row. They go along with the top in one piece, and
+ * each bobs by itself: `bob` gives the push of the longest one's tip in pixels, for the frond's number. A frond that
+ * reaches sideways bobs up and down, one that hangs or stands sideways, more the further out, so it bends and never tears.
+ */
+export function fronded(stem: Painted, back: Painted[], front: Painted[], lean: number, bob: (n: number) => number): Painted {
+  const row = (y: number) => Array.from({ length: stem.w }, (_, x) => x).filter((x) => stem.get(x, y));
+  let top = 0;
+  while (top < stem.foot.y && !row(top).length) top++;
+  // A low stem, a tuft's foot, hardly leans.
+  lean = Math.round(lean * Math.min(1, (stem.foot.y - top) / 40));
+  const xs = row(top), hang = { x: xs.length ? Math.floor((xs[0] + xs[xs.length - 1] + 1) / 2) : stem.foot.x, y: top };
+  const inked = (p: Painted) => Array.from({ length: p.w * p.h }, (_, k) => ({ x: (k % p.w) - p.foot.x, y: Math.floor(k / p.w) - p.foot.y, hex: p.get(k % p.w, Math.floor(k / p.w)) })).filter((q) => q.hex);
+  const sets = [...back, ...front].map(inked), far = Math.max(1, ...sets.flatMap((s) => s.map((q) => Math.hypot(q.x, q.y))));
+  const drawn: { x: number; y: number; hex: string | null }[] = [];
+  const lay = (from: number, to: number) => sets.slice(from, to).forEach((s, i) => {
+    const push = bob(from + i), wide = Math.abs(s.reduce((a, q) => a + q.x, 0)) >= Math.abs(s.reduce((a, q) => a + q.y, 0));
+    for (const q of s) {
+      const by = Math.round(push * (Math.abs(wide ? q.x : q.y) / far) ** 1.5);
+      drawn.push({ x: hang.x + lean + q.x + (wide ? 0 : by), y: hang.y + q.y + (wide ? by : 0), hex: q.hex });
+    }
+  });
+  lay(0, back.length);
+  for (const q of inked(stem)) drawn.push({ x: stem.foot.x + q.x + Math.round(lean * Math.max(0, -q.y / Math.max(1, stem.foot.y - top)) ** 2), y: stem.foot.y + q.y, hex: q.hex });
+  lay(back.length, sets.length);
+  let x0 = stem.foot.x, y0 = stem.foot.y, x1 = x0, y1 = y0;
+  for (const q of drawn) { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); }
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, px = new Array<string | null>(w * h).fill(null);
+  for (const q of drawn) px[(q.y - y0) * w + q.x - x0] = q.hex;
+  return { w, h, foot: { x: stem.foot.x - x0, y: stem.foot.y - y0 }, get: (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? px[y * w + x] : null) };
+}

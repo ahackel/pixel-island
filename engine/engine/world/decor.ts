@@ -38,6 +38,14 @@ export const DECOR: DecorKind[] = [
   { id: 'coral', rows: ['a.a.a', 'babab', '.bab.', '..b..'], colors: { a: '#ff9c8a', b: '#e2574c' } },
   { id: 'driftwood', rows: ['..aab...', 'abbaaaab', '.a....a.'], colors: { a: '#9c7650', b: '#c9a679' } },
   {
+    id: 'moss', colors: { a: '#8a9648', b: '#4f823d', c: '#9fc452' },
+    rows: ['.....b.bb......', '..b.bacabb.b...', '.bbacaabbabbb..', 'b.babbacaabab.b', '..bbabbabbbb.b.', '....b.bbb.b....'],
+  },
+  {
+    id: 'gravel', colors: { b: '#bfbfbf', c: '#808080', d: '#5f4f43' },
+    rows: ['....bb.....b..', '.b..ccd..b.cd.', 'cd.b....bbc...', '..ccd.b.ccdd.b', '......cd....cd'],
+  },
+  {
     id: 'crystal', stands: true, glow: { color: '#5fe6ff', r: 2.4, amount: 0.55 },
     rows: ['....b....', '...bac...', 'b..bac...', 'ba.bac..b', 'bacbac.ba', 'bacbacbac', '.acbacbac', '..cbac.c.'],
     colors: { b: '#c4fbff', a: '#5fe6ff', c: '#2a9fd6' },

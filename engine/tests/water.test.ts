@@ -2,7 +2,7 @@
 // from the map's own water line; a map without one has the sea at level 0, and one with null has no water at all.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DRY, heightAt, isLand, seaFloor, SEA_LEVEL, standingHeight, surfaceAt, waterOf, type HeightMap } from '../engine/world/terrain.ts';
+import { DRY, heightAt, isLand, seaFloor, SEA_LEVEL, standingHeight, surfaceAt, underwater, waterOf, type HeightMap } from '../engine/world/terrain.ts';
 import { endHeights } from '../engine/world/building/building.ts';
 
 /** A map of rows of digits (levels), with a water line. */
@@ -47,4 +47,10 @@ test('the sea floor is smoothed under the water line, and a map at level 0 is dr
 test('a wall over water stands on the water line', () => {
   const m = map(3, '000', '000');
   assert.deepEqual(endHeights(m, { axis: 'H', i: 1, j: 1 }), [3, 3]);
+});
+
+test('a thing on high ground shows in its own colours, as at the water line', () => {
+  assert.equal(underwater(-6), 1);
+  assert.equal(underwater(0), 1);
+  assert.equal(underwater(99), 0);
 });

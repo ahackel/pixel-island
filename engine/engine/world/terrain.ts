@@ -240,7 +240,7 @@ let waterSteps: string[] = [];
  * line, less the deeper it is, none once the water has its open-sea colour (the last band only
  * darkens it a little). The rest is the water colour.
  */
-export const underwater = (depth: number) => Math.max(0, 1 - depth / WATER[WATER.length - 2][0]);
+export const underwater = (depth: number) => Math.max(0, Math.min(1, 1 - depth / WATER[WATER.length - 2][0]));
 /** Steps between two water colours: fine enough that a long band shows no stripes, few enough to keep. */
 const WATER_STEPS = 128;
 /** The water colour at a depth, blended between the colours above in steps of `WATER_STEPS`. */
@@ -323,7 +323,7 @@ const CLUTTER: Record<Ground, { chance: number; tries: number; stamps: string[][
   wet: { chance: 0.45, tries: 3, stamps: [['md'], ['lm', 'mds']] },
   sand: { chance: 0.22, tries: 2, stamps: [['lm', 'mds'], ['md'], ['l', 'ds']] },
   grass: { chance: 0.45, tries: 3, stamps: [['  l', 'l d', 'dmd'], ['l  l', 'd ld', ' dd '], ['l', 'd'], [' l ', 'dmd']] },
-  rock: { chance: 0.35, tries: 2, stamps: [['lm', 'mds'], ['lmm', 'mdds'], ['d']] },
+  rock: { chance: 0.12, tries: 2, stamps: [['lm', 'mds'], ['lmm', 'mdds'], ['d']] },
   cave: { chance: 0.4, tries: 2, stamps: [['lm', 'mds'], ['lmm', 'mdds'], ['l'], ['d']] },
   dirt: { chance: 0.3, tries: 2, stamps: [['md'], ['lm', 'mds'], ['d']] },
   brick: { chance: 0, tries: 0, stamps: [] },
@@ -630,9 +630,10 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
         // The light between the corners, in steps of a fiftieth, dithered so the steps do not band.
         const light = w0 * l[0] + w1 * l[1] + w2 * l[2];
         const step = Math.floor(Math.min(0.22, Math.abs(light) * 0.9) * 50 + BAYER[((y - oy + origin.y) & 3) * 4 + ((x - ox + baseX) & 3)]) * Math.sign(light);
-        // The ground's floor texture, a cell of it to a cell.
+        // The ground's floor texture: a cell of it to a cell, turned and squashed onto the diamond, or, painted as seen, a pixel of it to a pixel.
         const u = w0 * p[0][0] + w1 * p[1][0] + w2 * p[2][0] - i, v = w0 * p[0][1] + w1 * p[1][1] + w2 * p[2][1] - j;
-        let color = litHex(floorOf(kind, !!map.dark).at((i - sd.i + u) * 16, (j - sd.j + v) * 16)!, step);
+        const floor = floorOf(kind, !!map.dark), fi = i - sd.i + u, fj = j - sd.j + v;
+        let color = litHex((floor.screen ? floor.at((fi - fj) * (TILE_W / 2), -(fi + fj) * (TILE_H / 2), undefined, false) : floor.at(fi * 16, fj * 16))!, step);
         if (ramp >= 0 && span > 0.01) {
           // Lines across a ramp, a step every level where it rises more than a slope does: stairs.
           const along = ramp === 0 ? u : ramp === 1 ? 1 - u : ramp === 2 ? v : 1 - v;
