@@ -2,7 +2,7 @@
 // runs between the floors at its ends, a hole has no floor; and a walker crosses an edge only where both its ends meet.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CUT, defaultShape, edgeWalkable, HOLE, RAMP, SMOOTH, standable, topOf, turnShape } from '../engine/world/ground.ts';
+import { CUT, defaultShape, edgeWalkable, HOLE, outlineOf, RAMP, SMOOTH, standable, topOf, turnShape } from '../engine/world/ground.ts';
 import { cornersOf, heightAt, type HeightMap } from '../engine/world/terrain.ts';
 
 /** A map of rows of digits (levels) and a row of shapes per row: `.` smooth, `c` cut, `>` `<` `v` `^` ramps, `o` hole. */
@@ -72,4 +72,35 @@ test('ramps turn with the view, and back', () => {
   // Rising toward +i, turned a quarter, rises toward +j.
   assert.equal(turnShape(RAMP, 1), RAMP + 2);
   assert.equal(turnShape(CUT, 1), CUT);
+});
+
+/** The outline of a map without a meander, with none of its cells built. */
+const outline = (m: HeightMap, meander = 0, built = false) =>
+  outlineOf(m, Array.from(m.levels, (_, c) => topOf(m, c % m.w, Math.floor(c / m.w))), () => built, () => meander);
+const cut = (rows: string[]) => map(rows, rows.map((r) => 'c'.repeat(r.length)));
+
+test('a zigzag cliff is drawn along a nearly straight line, and its meander stays near it', () => {
+  const o = outline(cut(['555555', '555550', '555500', '555000', '550000', '500000']));
+  // Along the line i + j = 6.5 the edges of the cells swing half a tile either way; the outline hardly leaves it.
+  for (let i = 1.6; i < 4.4; i += 0.05) {
+    assert.equal(o.height(i - 0.08, 6.5 - i - 0.08), 5, `just inside at ${i}`);
+    assert.equal(o.height(i + 0.08, 6.5 - i + 0.08), 0, `just outside at ${i}`);
+  }
+  for (const meander of [-1, 1]) {
+    const far = outline(cut(['555555', '555550', '555500', '555000', '550000', '500000']), meander);
+    assert.equal(far.height(2.5, 2.5), 5);
+    assert.equal(far.height(3.9, 3.9), 0);
+  }
+});
+
+test('a single corner is round, a straight edge and what is built stay as they are, and so do slopes and ramps', () => {
+  const corner = cut(['5500', '5500', '0000', '0000']);
+  assert.equal(outline(corner).height(1.95, 1.95), 0);
+  assert.equal(outline(corner).height(1.5, 1.95), 5);
+  assert.equal(outline(corner, 0, true).height(1.95, 1.95), 5);
+  const straight = outline(cut(['5500', '5500', '5500', '5500']), 1);
+  assert.equal(straight.height(1.99, 2), 5);
+  assert.equal(straight.height(2.01, 2), 0);
+  assert.ok(!outline(map(['1100', '1100', '0000', '0000'])).rounded(2, 2));
+  assert.ok(!outline(map(['5500', '5300', '0000', '0000'], ['cccc', 'c<cc', 'cccc', 'cccc'])).rounded(2, 2));
 });

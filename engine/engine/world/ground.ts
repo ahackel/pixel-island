@@ -176,6 +176,69 @@ export function heightIn(top: Top, u: number, v: number): number {
   return top.mid + ((hp * qv - hq * pv) / det) * du + ((pu * hq - qu * hp) / det) * dv;
 }
 
+/** How far apart ground must be at a corner, in levels, for a cliff there to be drawn rounded. */
+const ROUND_STEP = 1.5;
+/** How much a rounded edge meanders: how far from half the higher ground may weigh on it. */
+const MEANDER = 0.4;
+/**
+ * The outline of cliffs as drawn. Where a cliff turns at a corner of the cells, its edge is the line on which the higher
+ * and the lower ground of the four cells round it weigh the same, by how near their middles are: a zigzag of cells runs
+ * nearly straight, meandering a little, and a single corner is round, while a straight edge stays where it is. Only the
+ * picture goes by it.
+ */
+export interface Outline {
+  /** Whether the ground within half a tile of a corner is drawn along a rounded edge. */
+  rounded(vi: number, vj: number): boolean;
+  /** The cell (`j * w + i`) whose ground is drawn at a point of the map: past a rounded edge, one across it. */
+  owner(i: number, j: number): number;
+  /** The height drawn there. */
+  height(i: number, j: number): number;
+}
+/**
+ * The outline of a map with the tops (`topOf`) of its cells; the edges of `built` ones stay as they are. `meander`, -1 to 1
+ * by where on the map, moves an edge towards the lower ground, or the higher where negative.
+ */
+export function outlineOf(map: HeightMap, tops: readonly Top[], built: (index: number) => boolean, meander: (i: number, j: number) => number): Outline {
+  const { w, h } = map;
+  // Per corner, a bit for each of the four cells round it that is on the higher side, 0 where nothing is rounded.
+  const high = new Uint8Array((w + 1) * (h + 1));
+  for (let vj = 1; vj < h; vj++) for (let vi = 1; vi < w; vi++) {
+    const cells = [0, 1, 2, 3].map((k) => (vj - 1 + (k >> 1)) * w + vi - 1 + (k & 1));
+    const at = cells.map((c, k) => tops[c].corners[[2, 3, 1, 0][k]]);
+    const order = [...at].sort((a, b) => b - a), one = order[0] - order[1], three = order[2] - order[3];
+    // One cell over three, or three over one; two over two run straight on, or cross.
+    if (Math.max(one, three) < ROUND_STEP || order[1] - order[2] > Math.max(one, three)) continue;
+    const cut = one >= three ? order[1] : order[3], bits = at.reduce((m, l, k) => (l > cut ? m | (1 << k) : m), 0);
+    if (cells.some((c, k) => isRock(map.levels[c]) || shapeAt(map, c % w, Math.floor(c / w)) >= RAMP || (bits & (1 << k) && built(c)))) continue;
+    high[vj * (w + 1) + vi] = bits;
+  }
+  const owner = (i: number, j: number) => {
+    const vi = Math.round(i), vj = Math.round(j), bits = high[vj * (w + 1) + vi];
+    if (!bits) return Math.floor(j) * w + Math.floor(i);
+    const u = i - vi + 0.5, v = j - vj + 0.5, weight = (k: number) => (k & 1 ? u : 1 - u) * (k >> 1 ? v : 1 - v);
+    let over = -0.5;
+    for (let k = 0; k < 4; k++) if (bits & (1 << k)) over += weight(k);
+    if (Math.abs(over) < MEANDER) {
+      // The meander ends where the straight edge of a corner that is not rounded goes on.
+      const beside = high[(vj + (v > 0.5 ? 1 : -1)) * (w + 1) + vi], along = high[vj * (w + 1) + vi + (u > 0.5 ? 1 : -1)];
+      over += (along ? 1 : 1 - Math.abs(2 * u - 1)) * (beside ? 1 : 1 - Math.abs(2 * v - 1)) * MEANDER * meander(i, j);
+    }
+    const up = over > 0;
+    let best = -1;
+    for (let k = 0; k < 4; k++) if (!!(bits & (1 << k)) === up && (best < 0 || weight(k) > weight(best))) best = k;
+    return (vj - 1 + (best >> 1)) * w + vi - 1 + (best & 1);
+  };
+  const within = (x: number) => Math.max(0, Math.min(1, x));
+  return {
+    rounded: (vi, vj) => high[vj * (w + 1) + vi] > 0,
+    owner,
+    height(i, j) {
+      const c = owner(i, j);
+      return heightIn(tops[c], within(i - (c % w)), within(j - Math.floor(c / w)));
+    },
+  };
+}
+
 /**
  * The way a ramp on a cell would best rise (an index of `RAMP_DIRS`): toward a higher floor, from a lower one behind
  * (a run of ramps between them counts as one), carrying on a ramp beside it where it can; -1 where none would.
