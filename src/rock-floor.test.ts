@@ -22,3 +22,26 @@ test('the rock floor lies on flat ground pixel for pixel', async () => {
   }
   assert.ok(same > all * 0.93, `${same} of ${all} pixels as painted`);
 });
+
+test('cliffs are painted with the rock texture as seen on the screen, round their corners too', async () => {
+  const img = sheet('textures', engineTextures, textures).images.rock;
+  const { PAINTS, renderTerrain, SHADE, shadowAlpha } = await import('@pixel/engine/world/terrain.ts');
+  const rgb = (hex: string) => [1, 3, 5].map((q) => parseInt(hex.slice(q, q + 2), 16));
+  const n = 9, high = 8, levels = new Int8Array(n * n);
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) levels[j * n + i] = high;
+  const out = renderTerrain({ w: n, h: n, levels, paint: new Uint8Array(n * n).fill(PAINTS.indexOf('rock') + 1), shape: new Uint8Array(n * n).fill(1), water: null });
+  const near = (a: number[], b: number[]) => a.every((v, k) => Math.abs(v - b[k]) <= 1);
+  // The corner at 5, 5 stands in the middle of the picture; its left face is lit, the right one a little darker and in shadow.
+  for (const [side, light] of [[-1, 1], [1, 0.92]]) {
+    let same = 0, all = 0;
+    for (let k = 4; k < 60; k++) for (let up = 12; up < high * 8 - 8; up++) {
+      const x = side < 0 ? -k : k - 1, y = 80 - Math.ceil(k / 2) - up;
+      const p = ((out.origin.y + y) * out.w + out.origin.x + x) * 4;
+      const c = img.px[(((y - 1) % img.h) + img.h) % img.h * img.w + ((x % img.w) + img.w) % img.w];
+      const dark = out.shade[p / 4] ? shadowAlpha(out.shade[p / 4]) : 0;
+      if (near([...out.rgba.slice(p, p + 3)], rgb(hexOfColor(img.palette, img.colors[c])).map((v, q) => v * light * (1 - dark) + rgb(SHADE)[q] * dark))) same++;
+      all++;
+    }
+    assert.ok(same > all * 0.8, `side ${side}: ${same} of ${all} pixels as painted`);
+  }
+});

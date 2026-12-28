@@ -1,9 +1,9 @@
-// A wall of natural rock standing on a cell edge, for caves: the `stone` texture (textures.ts) standing on the wall's
+// A wall of natural rock standing on a cell edge, for caves: the `rock` texture (textures.ts `rockTexture`) standing on the wall's
 // foot, up to one ceiling over the cave's highest floor, so every wall's top is one straight line however high its floor.
 // Where it is sampled follows the outline of the floor (how far round it a wall is, i + j), unmirrored, so a run of
 // edges and the rock round a corner run on without a seam. Drawn by rule per screen column like the plank wall. It can be built of brick or shored up as in a
 // mine instead (`material`, their textures).
-import { texture } from '../../textures.ts';
+import { rockTexture, texture } from '../../textures.ts';
 import { isRock, LEVEL_PX, type HeightMap } from '../../terrain.ts';
 import { dissolved, endHeights, HALF_H, HALF_W, mul, shadowAt, STUB_PX, TONE, type Box, type EdgeKind } from '../building.ts';
 
@@ -35,7 +35,7 @@ export function highestFloor(map: HeightMap): number {
 
 export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
   const material = opt.material ?? 'stone';
-  const tex = texture(material, opt.swap);
+  const tex = material === 'stone' ? rockTexture(!!opt.swap) : texture(material, opt.swap);
   const capMax = opt.cap ?? 0;
   return {
     on: 'edge',
@@ -44,6 +44,8 @@ export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
       const sd = map.seed ?? { i: 0, j: 0 };
       const [h0, h1] = endHeights(map, e);
       const o = ground.origin;
+      // Where a texture painted as seen on the screen starts: at the map's own corner, however the map was resized.
+      const seedX = o.x + (sd.i - sd.j) * HALF_W, seedY = o.y + (sd.i + sd.j) * HALF_H;
       const xmin = o.x + (e.axis === 'H' ? e.i - e.j : e.i - e.j - 1) * HALF_W;
       const sy = o.y + (e.i + e.j) * HALF_H; // the row of the first end at level 0
       const pad = 1;
@@ -110,8 +112,9 @@ export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
           // The texture (the row under the foot its foot row too), turned from the light on the side faces
           // and fading to black under the ceiling.
           const dim = Math.max(0, Math.min(1, (sky - v) / (FADE * tall)));
-          const px = mul(tex.at(a, Math.max(0, v) + lift, undefined, false) ?? [0, 0, 0], turn * dim);
           const lx = u + pad + ux, ly = foot - v - y0;
+          const c = tex.screen ? tex.at(x0 + lx - seedX, seedY - y0 - ly, undefined, false) : tex.at(a, Math.max(0, v) + lift, undefined, false);
+          const px = mul(c ?? [0, 0, 0], turn * dim);
           if (lx < 0 || lx >= w || ly < 0 || ly >= h) continue;
           const p = ly * w + lx;
           rgba[p * 4] = px[0]; rgba[p * 4 + 1] = px[1]; rgba[p * 4 + 2] = px[2]; rgba[p * 4 + 3] = 255;

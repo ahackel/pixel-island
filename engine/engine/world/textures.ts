@@ -25,6 +25,8 @@ export const edgeKey = (i: number, j: number, side: 0 | 1) => (i * 8192 + j) * 2
 
 /** Stone in the dark: the textures' neutral greys in the cave's tones. */
 export const CAVE_STONE: Record<string, string> = { neutral: 'cave' };
+/** Natural rock (`rock`) in the dark. */
+const CAVE_ROCK: Record<string, string> = { 'cliff+': 'neutral-', cliff: 'cave', 'cliff-': 'cave', 'warm-': 'cave-', 'brown-': 'black' };
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 const seedOf = (name: string) => [...name].reduce((s, ch) => Math.imul(s, 31) + ch.charCodeAt(0), 7);
@@ -51,3 +53,10 @@ export function texture(name: string, swap?: Record<string, string>): Texture {
   }));
   return t;
 }
+
+/**
+ * The faces of natural rock, cliffs and cave walls alike: the sheet's `rock`, painted as seen on the screen (`screen`), so
+ * it runs on round corners, or `stone` in a game that has none.
+ */
+export const rockTexture = (dark: boolean): Texture =>
+  sheet('textures', raw).images.rock ? texture('rock', dark ? CAVE_ROCK : undefined) : texture('stone', dark ? CAVE_STONE : undefined);

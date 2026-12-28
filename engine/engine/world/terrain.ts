@@ -7,7 +7,7 @@
 import { cellHash, rng } from '../../shared/random.ts';
 import { mix, type Rgb } from './faces.ts';
 import { noiseAt } from './ocean.ts';
-import { CAVE_STONE, edgeKey, texture, type Texture } from './textures.ts';
+import { CAVE_STONE, edgeKey, rockTexture, texture, type Texture } from './textures.ts';
 import { cornersOf, defaultShape, HOLE, POINT_UV, rampDir, shapeAt, topOf, heightIn, trianglesOf, SMOOTH, type Top } from './ground.ts';
 
 export { cornersOf };
@@ -285,14 +285,14 @@ const DIM = '#5a4060';
  */
 const floors: Partial<Record<Ground, Texture>>[] = [{}, {}];
 const floorOf = (kind: Ground, dark: boolean) => (floors[+dark][kind] ??= texture(kind === 'rock' && dark ? 'cave-floor' : `${kind}-floor`));
-/** A ground's face texture: rock's and the cave's are stone (in the cave's tones in the dark, and always the cave's), a mine's stone shored up. */
+/** A ground's face texture: rock's and the cave's are natural rock (in the cave's tones in the dark, and always the cave's), a mine's stone shored up. */
 const faces: Partial<Record<Ground, Texture>>[] = [{}, {}];
 function faceOf(kind: Ground, dark: boolean): Texture {
-  if (kind === 'rock' || kind === 'cave') return (faces[+dark][kind] ??= texture('stone', kind === 'cave' || dark ? CAVE_STONE : undefined));
+  if (kind === 'rock' || kind === 'cave') return (faces[+dark][kind] ??= rockTexture(kind === 'cave' || dark));
   return (faces[+dark][kind] ??= texture(kind, kind === 'mine' ? CAVE_STONE : undefined));
 }
 /** How much darker a face turned from the light is (the right-hand faces). */
-const TURNED = 0.85;
+const TURNED = 0.92;
 const lit = new Map<number, string>();
 /** A floor colour lit: moved toward the light or the dim by `step` fiftieths. Kept, as hex. */
 function litHex(c: Rgb, step: number): string {
@@ -336,6 +336,25 @@ const LIP_PX = 4;
 /** A ragged edge's depth along a face, 0 to `px`: broad waves with a finer wiggle on them. */
 const ragged = (along: number, side: number, seed: number, px: number) =>
   Math.max(0, Math.min(px, Math.round(px * (0.5 + 0.35 * wobble(along / 12, side * 5, seed) + 0.3 * wobble(along / 3, side * 5, seed + 10)))));
+
+/** Steps of a natural ramp to a level of height. */
+const LEDGES = 1;
+/** Their fronts. */
+const LEDGE_FRONT = '#66574d';
+/**
+ * A ramp's colour where it is natural rock: worn ledges, broken across into slabs that lie a little higher or lower than
+ * the next. `across` runs along the ledges in tiles; `faced` is whether their fronts are turned to the viewer.
+ */
+function ledge(color: string, level: number, across: number, faced: boolean): string {
+  const slab = Math.floor(across * 1.1 + 0.35 * wobble(across, level / 5, 41));
+  const at = level * LEDGES + (cellHash(slab, 0, 42) - 0.5) * 0.6 + 0.12 * wobble(across, level / 6, 43);
+  const n = Math.floor(at), up = at - n;
+  // A front of its own height, here and there worn down to nothing.
+  const front = (faced ? 0.4 : 0.14) * (0.65 + 0.6 * cellHash(slab, n, 44)) * (wobble(across * 0.8, n, 45) > 0.7 ? 0 : 1);
+  if (up < front) return mixHex(color, LEDGE_FRONT, up < front * 0.4 ? 0.95 : 0.7);
+  if (front && up < front + 0.13) return mixHex(color, LIT, 0.25);
+  return cellHash(slab, n, 46) < 0.4 ? mixHex(color, LEDGE_FRONT, 0.14) : color;
+}
 
 /**
  * Ground clutter, drawn into the ground itself (so it is never a thing one can pick): rows top to
@@ -675,9 +694,11 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
         const floor = floorOf(kind, !!map.dark), fi = i - sd.i + u, fj = j - sd.j + v;
         let color = litHex((floor.screen ? floor.at((fi - fj) * (TILE_W / 2), -(fi + fj) * (TILE_H / 2), undefined, false) : floor.at(fi * 16, fj * 16))!, step);
         if (ramp >= 0 && span > 0.01) {
-          // Lines across a ramp, a step every level where it rises more than a slope does: stairs.
-          const along = ramp === 0 ? u : ramp === 1 ? 1 - u : ramp === 2 ? v : 1 - v;
-          if (span > SLOPE_LEVELS + 0.01 ? (along * span) % 1 < 0.3 : (along * 4) % 1 < 0.15) color = mixHex(color, '#000000', 0.3);
+          if (kind === 'brick' || kind === 'mine') {
+            // Built: straight lines across the ramp, a step every level where it rises more than a slope does.
+            const along = ramp === 0 ? u : ramp === 1 ? 1 - u : ramp === 2 ? v : 1 - v;
+            if (span > SLOPE_LEVELS + 0.01 ? (along * span) % 1 < 0.3 : (along * 4) % 1 < 0.15) color = mixHex(color, '#000000', 0.3);
+          } else color = ledge(color, level, ramp < 2 ? fj : fi, ramp % 2 === 1);
         }
         put(x, y, color, index, level, kind);
       });
@@ -715,7 +736,8 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
           // The ground's face texture, by where the face is round the floor and up from its foot; over it the top
           // hanging down a ragged lip (a grass top's darker), and the floor in front piled up its foot.
           const up = yBottom - (y + 0.5);
-          const c = faceOf(kind, !!map.dark).at(along, up, edgeKey(i, j, face.side as 0 | 1))!;
+          const wall = faceOf(kind, !!map.dark);
+          const c = (wall.screen ? wall.at(x - ox, oy - y, undefined, false) : wall.at(along, up, edgeKey(i, j, face.side as 0 | 1)))!;
           let color = hexOf(face.side === 1 ? mix(c, [0, 0, 0], 1 - TURNED) : c);
           if (y - yTop < lip) color = surface === 'grass' && (kind === 'grass' || faceSurface !== surface) ? GRASS_LIP : hexOf(floorOf(topKind, !!map.dark).at(along, y - yTop)!);
           if (frontKind && up < foot) color = hexOf(floorOf(frontKind, !!map.dark).at(along, up + 8)!);
