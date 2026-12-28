@@ -5,9 +5,8 @@ import { CAST, hexOf, PALETTE } from '@pixel/engine/core/palette.ts';
 import { lookOf, type State } from '@pixel/engine/character/character.ts';
 import { hatStamp } from '@pixel/engine/character/body-sprites.ts';
 import type { Picture } from '@pixel/engine/world/island.ts';
-import { rasterOf, type Thing, type World } from '@pixel/engine/world/world.ts';
+import type { Thing, World } from '@pixel/engine/world/world.ts';
 import { standingHeight } from '@pixel/engine/world/terrain.ts';
-import { TURNS } from '@pixel/engine/flora/flora.ts';
 import { HUT_AT, HUT_PLAN } from './crafts.ts';
 import { cellKey, edgeKey, emptyBuilding, type Building, type PieceKind } from '@pixel/engine/world/building/building.ts';
 import { plankWall } from '@pixel/engine/world/building/pieces/plank-wall.ts';
@@ -24,14 +23,8 @@ export function spotThing(look: string, at: { i: number; j: number }, world: Wor
   return FLAT.includes(look) ? { ...thing, shadow: [] } : thing;
 }
 
-const driftInBag = thingOf('drift');
-/** Driftwood lying on the ground: the engine's bleached log or forked branch, small, turned by where it lies. */
-export function driftThing(spot: Thing['spot']): Thing {
-  const n = Math.floor(spot.i * 7 + spot.j * 13);
-  const r = rasterOf({ plant: n % 2 ? 'plant-driftwood-1' : 'plant-driftwood-0', seed: n, size: 0.5, turn: n % TURNS }, 0);
-  if (!r) return driftInBag(spot);
-  return { spot, picture: r, w: r.w, h: r.h, foot: r.foot };
-}
+/** Driftwood lying on the ground, one of its painted ways round by where it lies. */
+export const driftThing = (spot: Thing['spot']): Thing => thingOf('drift-lying', Math.floor(spot.i * 7 + spot.j * 13) % item('drift-lying').frames)(spot);
 /**
  * The blanket the survivor sleeps on, lying flat: red, cream and blue stripes across, an edge of shade in front.
  * Long across the screen, as the survivor lies.

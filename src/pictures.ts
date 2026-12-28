@@ -28,7 +28,7 @@ export function heldThing(k: BagItem): Item {
 const EXTRA_PICTURES: Record<(typeof EXTRA_ICONS)[number], Rows> = { moon: { rows: ICONS.moon, colors: PAINT }, storm: { rows: ICONS.storm, colors: PAINT }, raft: rowsOf('raft-icon'), talk: rowsOf('talk-icon'), dog: rowsOf('dog-icon') };
 /** A quest's picture in the corner: a bag item's own, or one of the extras. */
 export const questPicture = (icon: QuestIcon): Rows => (icon in EXTRA_PICTURES ? EXTRA_PICTURES[icon as keyof typeof EXTRA_PICTURES] : BAG_PICTURES[icon as BagItem]);
-/** Bag things on the ground: their pictures standing at their feet, but for driftwood, which lies as the engine's. */
+/** Bag things on the ground: their pictures standing at their feet, but for driftwood, which lies larger than in the bag. */
 export const LYING = { ...Object.fromEntries(BAG_ITEMS.map((k) => [k, thingOf(imageOf(k), 0, false)])), drift: driftThing } as Record<BagItem, ReturnType<typeof thingOf>>;
 /** How near a tap must be to a thing on the ground to pick it, in pixels, round a point `up` pixels over its foot (an image's `pick`). */
 export const PICK_NEAR: Partial<Record<BagItem, [r: number, up: number]>> = Object.fromEntries(
