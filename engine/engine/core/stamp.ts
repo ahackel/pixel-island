@@ -203,14 +203,15 @@ export function fronded(stem: Painted, back: Painted[], front: Painted[], lean: 
   const row = (y: number) => Array.from({ length: stem.w }, (_, x) => x).filter((x) => stem.get(x, y));
   let top = 0;
   while (top < stem.foot.y && !row(top).length) top++;
-  // A low stem, a tuft's foot, hardly leans.
-  lean = Math.round(lean * Math.min(1, (stem.foot.y - top) / 40));
+  // A low stem is the lower half of a tuft: it stands still, and the blades above it only sway sideways.
+  const low = stem.foot.y - top < 40;
+  if (low) lean = 0;
   const xs = row(top), hang = { x: xs.length ? Math.floor((xs[0] + xs[xs.length - 1] + 1) / 2) : stem.foot.x, y: top };
   const inked = (p: Painted) => Array.from({ length: p.w * p.h }, (_, k) => ({ x: (k % p.w) - p.foot.x, y: Math.floor(k / p.w) - p.foot.y, hex: p.get(k % p.w, Math.floor(k / p.w)) })).filter((q) => q.hex);
   const sets = [...back, ...front].map(inked), far = Math.max(1, ...sets.flatMap((s) => s.map((q) => Math.hypot(q.x, q.y))));
   const drawn: { x: number; y: number; hex: string | null }[] = [];
   const lay = (from: number, to: number) => sets.slice(from, to).forEach((s, i) => {
-    const push = bob(from + i), wide = Math.abs(s.reduce((a, q) => a + q.x, 0)) >= Math.abs(s.reduce((a, q) => a + q.y, 0));
+    const push = bob(from + i), wide = !low && Math.abs(s.reduce((a, q) => a + q.x, 0)) >= Math.abs(s.reduce((a, q) => a + q.y, 0));
     for (const q of s) {
       const by = Math.round(push * (Math.abs(wide ? q.x : q.y) / far) ** 1.5);
       drawn.push({ x: hang.x + lean + q.x + (wide ? 0 : by), y: hang.y + q.y + (wide ? by : 0), hex: q.hex });
