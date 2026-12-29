@@ -10,6 +10,7 @@
     "type": "boolean",
     "description": "It washes up and lies on the ground to be picked up. Needs the text \"think.<item>\"."
    },
+   "bait": { "type": "boolean", "description": "Gulls steal it when it is left lying out." },
    "group": { "type": "string", "description": "A kind it belongs to, such as fish." },
    "food": {
     "type": "object",
@@ -126,6 +127,7 @@
        "think.fog",
        "think.full",
        "think.gotFire",
+       "think.gull",
        "think.hammer",
        "think.hat",
        "think.haveFire",

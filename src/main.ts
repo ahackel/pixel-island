@@ -25,7 +25,7 @@ import { CLEAR, flashAt, lightning, type Weather } from '@pixel/engine/world/wea
 import { kindFor, weatherAt } from './weather.ts';
 import { footOf } from '@pixel/engine/world/island.ts';
 import { emittersOf, halos, particleSystem, Particles, tileHalo } from '@pixel/engine/world/particles.ts';
-import { heightAt, isLand, standingHeight, surfaceAt, TILE_H, TILE_W } from '@pixel/engine/world/terrain.ts';
+import { heightAt, inside, isLand, standingHeight, surfaceAt, TILE_H, TILE_W } from '@pixel/engine/world/terrain.ts';
 import { World, type Thing, type TileLamp } from '@pixel/engine/world/world.ts';
 import { caveLamps as caveOwnLamps, caveThings, caveTint, setUpCave } from '@pixel/engine/world/cave.ts';
 import { LINKING, openFrames } from '@pixel/engine/world/props.ts';
@@ -35,7 +35,7 @@ import { ladderSpots, type SceneDoor } from '@pixel/engine/world/ways.ts';
 import { spawnFish, swim } from '@pixel/engine/world/fish.ts';
 import { crabAt, crabThing, scare, scuttle, spawnCrab, type Crab } from '@pixel/engine/world/crab.ts';
 import { cruise, finShows, finThing, sharkNear, spawnSharks } from './shark.ts';
-import { chanceAt, newSeed, setChance, startOf, stateOf } from './chance.ts';
+import { chanceAt, newSeed, setChance, startOf, stateOf, stream } from './chance.ts';
 import { DAY_S, drain, DUSK_S, faints, LOW, phaseAt, speedOf, SUNSET_S, wake } from './clock.ts';
 import { C, caps, hud, pixelButton, S, slot } from '@pixel/shared/game-ui.ts';
 import { label, panel, pixelCanvas } from '@pixel/shared/pixel-ui.ts';
@@ -51,6 +51,7 @@ import { DOG_FREE, doneAlready, holdsNow, overnight, spotsNow } from './spots.ts
 import { passed } from './story-view.ts';
 import { PEOPLE } from './people.ts';
 import { animalOf, dogOf } from './dog.ts';
+import { flockOf, gullThings } from './gulls.ts';
 import { chartView, kept } from './chart.ts';
 import { finishIsland, islandAt, islandOf, lastPlayed, pathTo, playing, savedDay } from './voyage.ts';
 import { item, ITEMS } from './rows.ts';
@@ -522,6 +523,8 @@ function startNew(who: State): void {
   game = newGame(who, seed);
   travel.renew();
   dog.heel();
+  gullDay();
+  flock?.fresh();
   present = true;
   veilDay = 0;
   looks.clear();
@@ -1032,6 +1035,50 @@ const shared: Play = {
   stop: () => { target = null; },
 };
 const dog = dogOf(shared);
+/** The gulls, on the rocky island; their chance is the day's own, so a game loaded in the morning has the same ones. */
+const gullRandom = stream(0);
+const gullDay = () => { gullRandom.state = ((game.seed ?? SEED) ^ 0x4b1d57a3 ^ Math.imul(game.day, 2654435761)) >>> 0; };
+gullDay();
+const flock = rocky && (() => {
+  const nests = islandScene.markers?.filter((m) => m.name.startsWith('nest')) ?? [];
+  const stands = (s: { i: number; j: number }) => isle.dry(s) && island.canWalk(s, s);
+  const by = (r: number) => nests.flatMap((n) => Array.from({ length: 6 }, (_, k) => ({ i: n.i + r * Math.cos((k * Math.PI) / 3), j: n.j + r * Math.sin((k * Math.PI) / 3) }))).filter(stands);
+  const ledges = by(1);
+  return flockOf({
+    ground: (s) => (inside(island.map, Math.floor(s.i), Math.floor(s.j)) ? Math.max(island.water, standingHeight(island.map, s.i, s.j)) : island.water),
+    walks: (from, to) => isle.dry(to) && island.canWalk(from, to),
+    // As much on the ledges by the nests as on the beach.
+    land: [...beach.filter(stands), ...Array.from({ length: Math.ceil(beach.length / Math.max(1, ledges.length)) }, () => ledges).flat()],
+    // One to a nest, then the next round of them.
+    roosts: nests.length ? Array.from({ length: ledges.length }, (_, k) => ledges[(k * 7) % ledges.length]) : [],
+  }, gullRandom);
+})();
+/** How far the dog sees a gull to chase, in metres, and how long it leaves them alone after a chase, in ms (not a thief). */
+const DOG_SEES = 5, DOG_CALM = 15_000;
+let dogChased = -Infinity;
+/** The gulls fly, and steal what food lies out; the dog, once free and with nothing to do, chases those that come down. */
+function gulls(dt: number, ms: number): void {
+  if (!flock || !onIsland()) return;
+  const quiet = present && !paused && !sleeping && !telling() && !ended && !travel.warping();
+  const pet = freed() && dog.here() ? dog.at() : null;
+  // No gull flies in a storm.
+  const storm = kindNow() === 'storm';
+  const stolen = flock.update(paused || sleeping || storm ? 0 : dt, ms, {
+    night: nightfall(time) > 0, feared: present ? [actor, ...(pet ? [pet] : [])] : [], open: quiet,
+    lit: burning(game, palms, hand === 'fire' && present ? actor : null), lying: game.lying,
+  });
+  if (stolen) {
+    game.lying = game.lying.filter((l) => l !== stolen);
+    // On the way to it, the survivor stops: it is gone.
+    if (target?.pick && 'loose' in target.pick && target.pick.loose === stolen) target = null;
+    teach('think.gull', () => true);
+  }
+  if (!pet || !quiet || dogAsked || sending || dog.chasing()) return;
+  const g = storm ? null : flock.quarry(pet, DOG_SEES);
+  if (!g || (g !== flock.thief() && ms - dogChased < DOG_CALM)) return;
+  dog.chase(() => (g.mode === 'soar' || g.mode === 'roost' ? null : g));
+  if (dog.chasing()) dogChased = ms;
+}
 const travel = travelOf(shared, {
   islandName: SCENE_TRY ? opts.scene! : SCENE_OF[bundle.id], rocky, cave, walkTo,
   finds: (door) => {
@@ -1208,6 +1255,8 @@ function morning(fainted: boolean): void {
   island.fish.push(...spawnFish(island.floor, FISH_COUNT - island.fish.length, fishRandom));
   crabs.length = 0;
   crabsOut = 0;
+  gullDay();
+  flock?.fresh();
   // A done quest gives way to the next, which brings what it needs; else the morning's own thought.
   const after = next(game.quest, true, bundle.quests);
   const thought = after !== game.quest ? startQuest(after) : morningThought();
@@ -1477,6 +1526,7 @@ function stir(dt: number, ms: number): void {
   swim(island.fish, island.floor, dt, fishRandom);
   cruise(sharks, island.floor, paused || sleeping ? 0 : dt, fishRandom);
   land(ms);
+  gulls(dt, ms);
   const still = paused || telling() || !!ended;
   if (freed()) dog.update(still && !sleeping ? 0 : dt, ms);
   for (const s of spots) if (s.def.person) {
@@ -1551,6 +1601,7 @@ function sceneThings(ms: number, striking: boolean): { things: Thing[]; me: Thin
     still(BLANKET, blanketThing), ...game.lying.map((l) => still(l, LYING[l.item])), ...(game.hat ? [still(game.hat, hatThing(game.who))] : []),
     ...thrown.map((t) => thrownThing(t, ms)), ...game.builds.filter((b) => b.kind === 'raft').map((b) => raftThing(b.stage, groundSpot(b))),
     ...campfires, ...crabs.map((c) => crabThing(world, c, ms)), ...sharks.map((s) => finThing(s, ms, island.water)),
+    ...(flock && kindNow() !== 'storm' ? gullThings(flock, world, ms, LYING) : []),
   ];
   // The scene's own walls, those in front of the survivor dissolving as they walk.
   things.push(...world.wallThings(actor, ms));
@@ -1666,6 +1717,7 @@ if (import.meta.env.DEV) {
       time, palms: palms.map((p, k) => ({ k, ...at(p), tall: isTall(p), felled: game.felled.includes(k), struck: game.struck === k })),
       builds: game.builds.map((b) => ({ kind: b.kind, stage: b.stage, ...at(b) })),
       fish: island.fish.map(at), crabs: crabs.map(at), beach: beach.map(at),
+      gulls: flock?.gulls.map((g) => ({ ...at(g), up: Math.round(g.level * 10) / 10, mode: g.mode, clip: g.clip, carries: g.carries, thief: g === flock.thief() })) ?? [], chasing: dog.chasing(),
       blanket: at(BLANKET), hut: at(HUT_AT), canBuild: { hut: !!acts.buildable('hut'), raft: !!acts.buildable('raft') }, canSail: canSail(game, actor, kindNow()),
       scene: travel.nameOf(world), flags: [...game.flags], spots: spots.map((s) => ({ id: s.def.id, who: s.def.who ?? s.def.id, up: upOf(s), stand: s.def.stand ?? (s.def.r ?? 0) + 0.5, ...at(s) })),
       dog: freed() ? { ...at(dog.at()), busy: dog.busy(), here: dog.here() } : null, told: told(),

@@ -41,3 +41,27 @@ for (const [clip, speed] of [['walk', 1.7], ['run', 3.6]] as const) {
     assert(away < 1.3, `${away} m away`);
   });
 }
+
+test('the dog runs at what it chases, and comes back to the survivor once that is gone', () => {
+  const actor = { i: 2, j: 2, asleep: false };
+  const map = { w: 12, h: 12, levels: new Int8Array(144).fill(1) };
+  const world = { map, scene: { items: [], doors: [] }, ladders: [], canWalk: () => true, walker: () => () => true, viewItems: () => [], viewLadders: () => [], doorAhead: () => null };
+  const dog = dogOf({ world, actor } as unknown as Play);
+  dog.heel();
+  let gull: { i: number; j: number } | null = { i: 6, j: 2.5 };
+  dog.chase(() => gull);
+  assert(dog.chasing());
+  let nearest = Infinity;
+  for (let ms = 0; ms < 8000; ms += 16) {
+    dog.update(0.016, ms);
+    nearest = Math.min(nearest, Math.hypot(dog.at().i - 6, dog.at().j - 2.5));
+    if (nearest < 1.5) gull = null;
+  }
+  assert(nearest < 1.5, `came only ${nearest} m near`);
+  assert(!dog.chasing());
+  assert(Math.hypot(dog.at().i - 2, dog.at().j - 2) < 1.5);
+  // Told to stay, it does.
+  dog.stay(true);
+  dog.chase(() => ({ i: 6, j: 2.5 }));
+  assert(!dog.chasing());
+});

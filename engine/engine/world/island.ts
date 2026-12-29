@@ -275,6 +275,8 @@ export interface Thing {
   spot: Spot; picture: Picture; w: number; h: number; foot: { x: number; y: number };
   box?: PlanBox;
   shadow?: ArrayLike<number>;
+  /** Where it casts its shadow from, when that is not where it is: the ground under something in the air. */
+  casts?: Spot;
   bases?: Float32Array;
   flat?: boolean;
   /** A particle system attached to it (see particles.ts): sparks and the glow halo of a fire, a lantern's light. */

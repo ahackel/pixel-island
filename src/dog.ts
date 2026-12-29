@@ -25,6 +25,8 @@ const NEAR = 0.8;
 const LOST = 9;
 /** Standing about this long it sits, then lies down, in ms. */
 const SITS = 5000, LIES = 14_000;
+/** Farther from the survivor than this it gives up a chase, and it sets out on none with a longer way. */
+const LEASH = 6;
 /** How long it is busy at a spot it was sent to, in ms. */
 const BUSY = 1200;
 
@@ -39,6 +41,8 @@ export function dogOf(p: Play) {
   let world: World | null = null;
   let staying = false;
   let errand: Errand | null = null;
+  /** What it chases, while that is there to chase, and the way to it. */
+  let hunt: { quarry: () => Spot | null; way: Spot[] } | null = null;
   /** The way the survivor came, oldest first, which the dog walks after them. */
   let trail: Spot[] = [];
 
@@ -75,6 +79,7 @@ export function dogOf(p: Play) {
     const far = () => Math.hypot(actor.i - pose.i, actor.j - pose.j);
     if (errand) return run(errand, dt, ms);
     if (staying) return rest(ms);
+    if (hunt && world === p.world && chase(hunt, dt, ms)) return;
     if (!world || world !== p.world || far() > LOST) beside();
     const last = trail[trail.length - 1] ?? pose;
     if (Math.hypot(last.i - actor.i, last.j - actor.j) > 0.35) trail.push({ i: actor.i, j: actor.j });
@@ -90,6 +95,17 @@ export function dogOf(p: Play) {
       return rest(ms);
     }
     if (trail.length && step(trail[0], Math.min(SPEED.run, behind * HURRY), dt, ms)) trail.shift();
+  }
+  /** After what it chases, as long as it is there and the survivor not too far; else it goes back to them. Whether it still chases. */
+  function chase(h: NonNullable<typeof hunt>, dt: number, ms: number): boolean {
+    const to = h.quarry();
+    if (to && h.way.length && Math.hypot(p.actor.i - pose.i, p.actor.j - pose.j) <= LEASH) {
+      if (step(h.way[0], SPEED.run, dt, ms)) h.way.shift();
+      return true;
+    }
+    hunt = null;
+    trail = findPath(p.world, pose, { i: p.actor.i, j: p.actor.j });
+    return false;
   }
   function rest(ms: number): void {
     const t = ms - rested;
@@ -129,10 +145,21 @@ export function dogOf(p: Play) {
     busy: () => !!errand,
     stay(on: boolean): void {
       staying = on;
+      hunt = null;
       trail = [];
     },
+    /** Sets off after something, unless it is told to stay, busy or chasing already, or cannot get there; `quarry` is where it is, null once it is gone. */
+    chase(quarry: () => Spot | null): void {
+      const to = quarry();
+      if (!to || hunt || errand || staying || world !== p.world) return;
+      const way = findPath(p.world, pose, { i: to.i, j: to.j });
+      if (way.length && way.reduce((d, q, k) => d + Math.hypot(q.i - (way[k - 1] ?? pose).i, q.j - (way[k - 1] ?? pose).j), 0) <= LEASH + 2) hunt = { quarry, way };
+    },
+    /** Whether it is chasing something. */
+    chasing: () => !!hunt,
     /** Beside the survivor, with nothing to do: a new morning, or a game begun. */
     heel(): void {
+      hunt = null;
       staying = false;
       errand = null;
       beside();
@@ -140,6 +167,7 @@ export function dogOf(p: Play) {
     /** Sent to a spot; `done` once it is back. `inside`: out of sight while there. */
     send(to: Spot, inside: boolean, done: () => void): void {
       staying = false;
+      hunt = null;
       errand = { way: wayTo(to), inside, done };
     },
     thing(ms: number): Thing | null {

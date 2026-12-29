@@ -463,6 +463,10 @@
   "en": "These could go together… I’ll drag one onto the other in my bag.",
   "de": "Die könnten zusammenpassen… Ich ziehe im Beutel das eine aufs andere."
  },
+ "think.gull": {
+  "en": "A thieving gull! Food is only safe with me or by a fire.",
+  "de": "Eine diebische Möwe! Essen ist nur bei mir oder am Feuer sicher."
+ },
  "think.canDrop": {
   "en": "My bag is full. To make room, I can drag a thing out of it and drop it on the sand.",
   "de": "Mein Beutel ist voll. Um Platz zu machen, kann ich etwas herausziehen und in den Sand fallen lassen."

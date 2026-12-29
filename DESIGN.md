@@ -11,7 +11,7 @@ A shipwreck survivor stranded on a tiny sand island with a few palms. Quest by q
   3. **Retro feel:** like the old point-and-click adventures, with a modern touch.
   4. **Exploration:** islands, caves and a volcano to discover.
 - **Crafting** plays a big role: there will be many items and recipes (the full list is still to be written).
-- **Animals** are part of the world: fish, crabs and sharks so far, with more to come.
+- **Animals** are part of the world: fish, crabs, sharks, a dog and gulls so far, with more to come.
 - **Price:** free. No monetisation.
 
 ## Art direction
@@ -285,8 +285,10 @@ The whole story can be played, in 17 quests (`src/content/islands/rocky/`), with
 - The camp is the hut plan of the first island and a kitchen in fixed stages: no free building on the grid.
 - A dish is one or two things put on the kitchen, each with a rule of its own; nothing is found by experimenting.
 - Digging works only where the dog has found something: no blind digging, no junk.
-- Seabirds do not steal food (there are only their nests), and there are no bats.
-- The dog fetches, sniffs, stays and is petted; it pulls no levers, and fears and chases nothing.
+- Five gulls circle over the plateau and the beach by day, come down to walk and peck, and sleep by the nests at night. They are gone in a storm.
+- A gull steals food left lying out (fish, crab, egg, mushroom, dishes; never coconuts, the bag or what is in hand), one at a time: it is noticed after about 6 seconds, circled over for 4, then taken. Food within 2 metres of the survivor or the dog, or near a fire, is safe, and so is all of it at night, while the survivor sleeps or reads, and while they are in a cave. What was stolen is gone, but all of it can be had again, so no quest is lost to a gull.
+- There are no bats.
+- The dog fetches, sniffs, stays and is petted; it chases gulls that come down near it, a thief before others, unless told to stay; it pulls no levers and fears nothing.
 - The net trap has one place and holds only a crab.
 - The end is the end card: the next island is told of, not seen.
 
@@ -364,8 +366,7 @@ Written before the prototype, which covers most of it in a simple form. Based on
 - Cooking: the pot and recipes, as a cooking table beside `crafts.ts`.
 - The net trap's overnight catch, digging finds, the treasure chest and the map.
 - Zones that open by story, the hidden door, the locked gates and their key.
-- The dog's rules: when it barks, what it chases off and what it is scared of.
-- Seabirds stealing food left out.
+- The dog's rules: when it barks and what it is scared of.
 - Splitting `src/main.ts` (about 1,600 lines) so that each island's rules don't pile up in one file.
 
 **Suggested order:**

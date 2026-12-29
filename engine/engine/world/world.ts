@@ -1521,10 +1521,10 @@ export class World {
     };
     gather(g.waterShade);
     for (const t of things) {
-      const at = footOf(g, t.spot);
+      const at = footOf(g, t.casts ?? t.spot);
       const reach = 2 * Math.max(t.w, t.h);
       if (at.x + reach < view.x || at.x - reach > view.x + w || at.y - reach / 2 > view.y + h || at.y + reach / 2 < view.y) continue;
-      gather(t.shadow ?? this.shadowOf(t));
+      gather(t.shadow ?? this.shadowOf(t.casts ? { ...t, spot: t.casts } : t));
     }
     const alphas = Float64Array.from({ length: SHADOW_STEPS }, (_, step) => (step ? Math.min(MAX_SHADOW, strength * shadowAlpha(step)) : 0));
     const [sr, sg, sb] = SHADE_RGB;

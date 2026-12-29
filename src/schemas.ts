@@ -126,6 +126,7 @@ function items(texts: string[]): Schema {
     propertyNames: { pattern: '^[A-Za-z][A-Za-z0-9]*$' },
     additionalProperties: object({
       loose: { type: 'boolean', description: 'It washes up and lies on the ground to be picked up. Needs the text "think.<item>".' },
+      bait: { type: 'boolean', description: 'Gulls steal it when it is left lying out.' },
       group: { type: 'string', description: 'A kind it belongs to, such as fish.' },
       food: object({
         fills: { type: 'number', exclusiveMinimum: 0, maximum: 1, description: 'How much hunger it stills, up to 1.' },

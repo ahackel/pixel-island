@@ -24,6 +24,8 @@ export interface ItemDef {
   /** A kind it belongs to (the fish that can be caught are the `fish` group, in the order fish.ts `kind` counts them). */
   group?: string;
   food?: Food;
+  /** Gulls steal it when it is left lying out. */
+  bait?: boolean;
 }
 const DEFS = data as Record<BagItem, ItemDef>;
 export const isBagItem = (x: unknown): x is BagItem => BAG_ITEMS.includes(x as BagItem);
@@ -31,6 +33,8 @@ export const isBagItem = (x: unknown): x is BagItem => BAG_ITEMS.includes(x as B
 /** Bag items that can also lie on the ground to be picked up. */
 export const LOOSE = BAG_ITEMS.filter((k) => DEFS[k].loose);
 export type Loose = BagItem;
+/** What gulls steal when it is left lying out. */
+export const BAIT = BAG_ITEMS.filter((k) => DEFS[k].bait);
 /** The fish that can be caught, by the kind of fish swimming (engine fish.ts `kind`). */
 export const FISH_ITEMS = BAG_ITEMS.filter((k) => DEFS[k].group === 'fish');
 export type Fish = BagItem;
@@ -61,8 +65,9 @@ export function checkItems(items: unknown, loca: object): string[] {
     const w = `item "${id}"`;
     if (!/^[A-Za-z][A-Za-z0-9]*$/.test(id)) out.push(`${w}: bad id`);
     if (!d || typeof d !== 'object' || Array.isArray(d)) { out.push(`${w}: not an object`); continue; }
-    for (const key of Object.keys(d)) if (!['loose', 'group', 'food'].includes(key)) out.push(`${w}: unknown field "${key}"`);
+    for (const key of Object.keys(d)) if (!['loose', 'group', 'food', 'bait'].includes(key)) out.push(`${w}: unknown field "${key}"`);
     if (d.loose !== undefined && typeof d.loose !== 'boolean') out.push(`${w}: loose is true or false`);
+    if (d.bait !== undefined && typeof d.bait !== 'boolean') out.push(`${w}: bait is true or false`);
     if (d.group !== undefined && typeof d.group !== 'string') out.push(`${w}: group is a name`);
     if (d.loose === true && !(`think.${id}` in loca)) out.push(`${w}: is loose, so needs the pickup thought "think.${id}"`);
     const f = d.food;
