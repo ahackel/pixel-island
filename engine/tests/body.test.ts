@@ -21,3 +21,8 @@ test('glasses tint their neutral greys by tone and keep other colours as painted
   assert.deepEqual(glassesCell('face.glasses', 'red'), { key: 'red', shade: false });
   assert.equal(glassesCell('black', 'red').key, 'black');
 });
+
+test('sitting down, sitting and lying back keep both feet on the ground, neither sunk in nor floating', () => {
+  for (const clip of ['sitDown', 'sit', 'lieDown']) for (const [n, { footL, footR }] of AUTHORED[clip].frames.entries())
+    for (const [, y] of [footL, footR]) assert.ok(y >= 0 && y <= 2, `${clip} ${n}: ${y}`);
+});

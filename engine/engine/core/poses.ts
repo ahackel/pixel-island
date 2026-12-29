@@ -130,27 +130,27 @@ const waveFrames: Pose[] = [-0.6, 0.6, 1.8, 0.6].map((sway) => {
   return { ...pose, elbowL: elbow, handL: add(elbow, [-sway, 4.4, 0.6]) };
 });
 
-// Sit: on the floor, legs straight out in front, arms straight and spread a little, the hands on the ground beside the hips
+// Sit: on the floor, knees up and feet flat on the ground in front, arms straight and spread a little, the hands on the ground beside the hips
 // (a wider spread lifts them off it: the arms are short). Lie: on the back,
 // arms at the sides; the renderer lays the figure down. Both only blink.
 const SIT_ARMS = { armL: { swing: -10, out: 20 }, armR: { swing: -10, out: 20 } };
-const SIT = buildPose({ bob: -9, legL: { swing: 90, out: 4 }, legR: { swing: 90, out: 4 }, ...SIT_ARMS });
+const SIT = buildPose({ bob: -9, legL: { swing: 125, bend: 70, out: 4 }, legR: { swing: 125, bend: 70, out: 4 }, ...SIT_ARMS });
 const LIE: Pose = { ...buildPose({ armL: { swing: 0, out: 8 }, armR: { swing: 0, out: 8 }, legL: { swing: 0, out: 3 }, legR: { swing: 0, out: 3 } }), lie: true };
 const LIE_DOWN: Pose = { ...LIE, down: true };
-// Sitting down: bend the knees into a crouch leaning forward, drop onto the seat with the knees
-// up, then stretch the legs out. Each bob keeps the feet near the ground. Standing up is the same
+// Sitting down: bend the knees into a crouch leaning forward, reach back for the floor with the
+// knees coming up, and land on the seat. Each bob keeps the feet near the ground. Standing up is the same
 // played backwards.
 const SIT_DOWN = [
   { bob: -1, lean: 10, legL: { swing: 25, bend: 45 }, legR: { swing: 25, bend: 45 }, armL: { swing: 20, bend: 10 }, armR: { swing: 20, bend: 10 } },
   { bob: -2.5, lean: 20, legL: { swing: 50, bend: 90 }, legR: { swing: 50, bend: 90 }, armL: { swing: 40, bend: 20 }, armR: { swing: 40, bend: 20 } },
-  { bob: -6, lean: 12, legL: { swing: 95, bend: 120 }, legR: { swing: 95, bend: 120 }, armL: { swing: 30, bend: 20 }, armR: { swing: 30, bend: 20 } },
-  { bob: -9, lean: 4, legL: { swing: 100, bend: 70, out: 4 }, legR: { swing: 100, bend: 70, out: 4 }, ...SIT_ARMS },
+  { bob: -6, lean: 14, legL: { swing: 110, bend: 100, out: 4 }, legR: { swing: 110, bend: 100, out: 4 }, armL: { swing: -15, bend: 10, out: 14 }, armR: { swing: -15, bend: 10, out: 14 } },
+  { bob: -9, lean: 6, legL: { swing: 130, bend: 85, out: 4 }, legR: { swing: 130, bend: 85, out: 4 }, ...SIT_ARMS },
 ].map(buildPose);
-// Lying down from sitting: hands back to the floor, onto the elbows, then flat on the back, the arms along the sides (the
+// Lying down from sitting: hands back to the floor as the legs stretch out, onto the elbows, then flat on the back, the arms along the sides (the
 // game then lays the upright figure down, `lie`). Sitting up is the same played backwards.
 const legsOut = { legL: { swing: 90, out: 4 }, legR: { swing: 90, out: 4 } };
 const LIE_BACK = [
-  { bob: -9, lean: -20, ...legsOut, armL: { swing: -30, bend: 10, out: 4 }, armR: { swing: -30, bend: 10, out: 4 } },
+  { bob: -9, lean: -20, legL: { swing: 110, bend: 40, out: 4 }, legR: { swing: 110, bend: 40, out: 4 }, armL: { swing: -30, bend: 10, out: 4 }, armR: { swing: -30, bend: 10, out: 4 } },
   { bob: -9, lean: -45, ...legsOut, armL: { swing: -60, bend: 40, out: 4 }, armR: { swing: -60, bend: 40, out: 4 } },
   { bob: -9, lean: -70, ...legsOut, armL: { swing: 30, bend: 10, out: 6 }, armR: { swing: 30, bend: 10, out: 6 } },
   { bob: -9, lean: -88, ...legsOut, armL: { swing: 80, out: 6 }, armR: { swing: 80, out: 6 } },

@@ -358,6 +358,9 @@ export function mirrored(p: BodyPicture): BodyPicture {
 /** Sprite bodies lay their limbs from rig pieces on bones (bone-rig.ts), in every clip; limb sprites per frame only where a view has no rig pieces. */
 export const rigBodies = true;
 
+/** How far a lying figure's toes tip away from its shins. */
+const LIMP = Math.PI / 4;
+
 /** The body's sprites: the engine's, a game's own laid over by image name. */
 const BODY = sheet(SPRITES, bodySheet);
 const fromSheet = (name: string): Img | undefined => BODY.images[name];
@@ -398,12 +401,14 @@ const UNDERWEAR: Record<string, 'base' | 'shade'> = { [PALETTE.cream.light]: 'ba
  * The image editor passes its own `find`.
  */
 export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOptions = {}, clip = 'idle', n = 0,
-  { find = fromSheet, findCloth = fromClothes, rig = rigBodies, bones, held }: {
+  { find = fromSheet, findCloth = fromClothes, rig = rigBodies, bones, held, limp }: {
     find?: (name: string) => Img | undefined; rig?: boolean;
     /** Where cloth parts are found (garments.ts), the clothes sheet by default. */
     findCloth?: (name: string) => Img | undefined;
     /** With the rig, drawn in this frame instead of the clip's (held.ts heldFrame): the torso turned by `lean`, the feet flat while `planted`. */
     held?: { frame: Baked; lean: number; planted: boolean };
+    /** Lying: the feet hang from the ankles, their toes tipped away from the shins. */
+    limp?: boolean;
     /**
      * Filled per limb (`armL`) with its pieces' bones as the rig laid them, upper, lower and hand or foot, each through the middle
      * of its painted pixels (bone-rig.ts pieceBone), in the drawn view's sprite pixels (before mirroring).
@@ -411,7 +416,7 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     bones?: Partial<Record<Limb, [[number, number], [number, number]][]>>;
   } = {}): Sprite {
   // Lying, the body is drawn standing (the idle's first frame, as lying clips are not baked) and laid down, underwear and all.
-  if (pose.lie) return lying(look, pose, facing, options, (l, p, f) => drawBody(l, p, f, options, 'idle', 0, { find, findCloth, rig }));
+  if (pose.lie) return lying(look, pose, facing, options, (l, p, f) => drawBody(l, p, f, options, 'idle', 0, { find, findCloth, rig, limp: true }));
   const t = typeOfLook(look);
   const { drawn: view, mirror } = FACING_VIEWS[facing];
   // The rig where the build has rig pieces in this view; elsewhere the limb sprites per frame.
@@ -561,14 +566,16 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   };
   /**
    * How a hand or foot turns: a hand with its forearm and a little behind its swing (from half a frame before); a foot flat while
-   * planted, turning with its shin as it lifts over the other foot (by a pixel and a bit fully).
+   * planted, turning with its shin as it lifts over the other foot (by a pixel and a bit fully), or on its heel, toes up, where the leg lies on the ground.
    */
   const endTurn = (kind: 'arm' | 'leg', side: 'L' | 'R', key: Limb, js: [number, number][]) => {
     if (held) return { follow: kind === 'leg' && held.planted ? 0 : 1, extra: 0 };
     if (heldUp && kind === 'arm' && side === holder) return { follow: 1, extra: 0 };
+    if (limp && kind === 'leg') return { follow: 0, extra: LIMP };
     if (kind === 'leg') {
       const lift = seenPose[`foot${side}`][1] - Math.min(seenPose.footL[1], seenPose.footR[1]);
-      return { follow: Math.min(1, Math.max(0, lift - 0.3)), extra: 0 };
+      const lies = seenPose[`knee${side}`][1] - seenPose[`foot${side}`][1] < 1;
+      return { follow: lies ? 1 : Math.min(1, Math.max(0, lift - 0.3)), extra: 0 };
     }
     const before = bakedAt(t, view, clip, n - 0.5)?.j?.[key], at = (q: [number, number][]) => Math.atan2(q[2][1] - q[1][1], q[2][0] - q[1][0]);
     return { follow: 1, extra: before ? Math.min(Math.PI / 6, Math.max(-Math.PI / 6, -0.8 * wrapAngle(at(js) - at(before)))) : 0 };
@@ -605,7 +612,8 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   const underSkirt = Math.max(groups.has('leg') ? order.map((p) => p.group).lastIndexOf('leg') : -1, order.findIndex((p) => p.id === 'torso'));
   /**
    * The garments' skirts, moved with the pelvis as the torso is, each row widened towards its hem as far as the knees are
-   * further apart than standing, so the legs stay under it. Sitting, it ends on the ground, where the lowest of the body lies.
+   * further apart than standing, so the legs stay under it. Sitting, it ends on the ground, where the lowest of the body lies,
+   * and is drawn up over the thighs to past the knees.
    */
   const laySkirts = () => {
     let last = N - 1;
@@ -620,6 +628,17 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
         const r0 = [rest[0][1][0], rest[1][1][0]], c0 = [cur[0][1][0] - dx, cur[1][1][0] - dx];
         dl = Math.max(0, Math.min(...r0) - Math.min(...c0)); dr = Math.max(0, Math.max(...c0) - Math.max(...r0));
         knee = rest[0][1][1] + at.y - stand.y;
+      }
+      if (seenPose.kneeL[1] > seenPose.hipL[1]) for (let i = 0; i < N; i++) {
+        const part = pic.tone[i] ? BODY_PARTS[pic.part[i]] : undefined;
+        // A shin's pixels (its foot's too) as far as they are nearer a knee than an ankle.
+        const to = (joint: number) => Math.min(...cur.map((js) => (js ? Math.hypot(js[joint][0] - (i % SPRITE_W) - 0.5, js[joint][1] - Math.floor(i / SPRITE_W) - 0.5) : Infinity)));
+        if (armOver[i] || !(part === 'thigh' || (part === 'shin' && to(1) < to(2)))) continue;
+        // Above its waist its rows go round again, so its folds run on.
+        const X = i % SPRITE_W - at.x, Y = Math.floor(i / SPRITE_W) - at.y, y = ((Y % g.h) + g.h) % g.h;
+        const row = Array.from({ length: g.w }, (_, x) => sprite.get(x, y)).filter((h) => h && h !== CAST);
+        const hex = row[Math.min(row.length - 1, Math.max(0, X))];
+        if (hex) { pic.tone[i] = 2; pic.part[i] = BODY_PARTS.indexOf('torso'); pic.face![i] = hex; casts.tone[i] = 0; }
       }
       const span = Math.max(1, knee - at.y);
       for (let y = 0; y < g.h; y++) {
