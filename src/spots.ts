@@ -17,7 +17,7 @@ export interface SpotDef {
   scene?: string;
   /** The marker it stands at. */
   at: string;
-  /** Its picture: an image of the items sheet, a person (people.ts) or an animal of the engine's presets. None: it does not show, and only the dog finds it. */
+  /** Its picture: an image of the items sheet or one of `BOULDERS`, a person (people.ts) or an animal of the engine's presets. None: it does not show, and only the dog finds it. */
   look?: string;
   person?: string;
   animal?: string;
@@ -31,6 +31,9 @@ export interface SpotDef {
   /** The dog goes in and out of sight there for a moment (a gap in the rock). */
   inside?: boolean;
 }
+
+/** The engine's painted boulders a spot can look like, besides the images of the items sheet. */
+export const BOULDERS = ['plant-rocks-0', 'plant-rocks-2', 'plant-rocks-4'];
 
 /** The dog follows the survivor from when this flag is set (dog.ts). */
 export const DOG_FREE = 'dogFree';

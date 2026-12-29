@@ -40,7 +40,7 @@ test('a cliff shades the ground and the sea beside it, darkest at its foot; its 
     for (let j = 4; j < 8; j++) for (let i = 4; i < 8; i++) map.levels[j * n + i] = 6;
     return renderTerrain(map);
   };
-  const land = render(1), top = Math.max(...land.shade);
+  const land = render(1), top = land.shade.reduce((a, b) => Math.max(a, b));
   assert.ok(top > SHADOW_STEPS / 2, 'dark at the foot');
   assert.ok(land.shade.some((s) => s === 1), 'the plain shade further off');
   assert.ok(land.shade.every((s, p) => s <= 1 || land.tops[p] > 0), 'no face darkens');
@@ -57,4 +57,5 @@ test('a shadow climbs the cliff in its way, and reaches the ground on top only f
   assert.ok(high.j < 3 && height(0, high.j) === 6 && Math.abs((high.face ?? 6) - 6) < 0.6, JSON.stringify(high));
   assert.deepEqual(rayLands(() => 2, 2, 5, 5, 1), { i: 5, j: 5, face: null });
   assert.equal(rayLands(height, 2, 4, 3, 0.1), null);
+  assert.equal(rayLands(height, 2, 4, 3, 0), null); // at the very foot, inside the cliff
 });

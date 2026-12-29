@@ -233,9 +233,9 @@ export function washAt(dist: number, x: number, y: number, ms: number): { sheet:
   return { sheet, wet: Math.min(1, wet) };
 }
 
-/** Pixels out from the foot of a cliff that the highest surge of foam reaches, and the share of a wave period it lasts. */
+/** Pixels out from a rock that the highest surge of foam reaches, and the share of a wave period it lasts. */
 const SURGE_RUN = 6, SURGE = 0.6;
-/** How strong the foam is at water pixel x, y, `out` pixels from a cliff's foot: it leaps up as a crest breaks there, and shrinks back to the rock. */
+/** How strong the foam is at water pixel x, y, `out` pixels from a rock: it leaps up as a crest breaks there, and shrinks back to the rock. */
 function surgeAt(out: number, x: number, y: number, ms: number): number {
   let foam = 0;
   const t0 = crestTime(x, y, ms);
@@ -1293,7 +1293,7 @@ export class World {
     const SEA = rgb(ocean.deep);
     const FOAM = rgb(ocean.wave);
     const g = this.ground;
-    const shore = this.shoreOf(g), { feet } = this.shore!;
+    const shore = this.shoreOf(g), feet = this.surfOf(g);
     const d = image.data;
     // Where one tile's pixels meet the next one's, to the right or below: one pixel wide.
     const onGrid = (gx: number, gy: number) => {
@@ -1662,8 +1662,52 @@ export class World {
     return this.spots;
   }
 
-  /** What `shoreOf` found for a ground; `feet`: per water pixel, how many pixels it lies out from the foot of a cliff over it, up to `SURGE_RUN`, or 0. */
-  private shore: { ground: TerrainImage; dist: Uint8Array; feet: Uint8Array } | null = null;
+  /** What `shoreOf` found for a ground. */
+  private shore: { ground: TerrainImage; dist: Uint8Array } | null = null;
+  /** What `surfOf` found for a ground and the rocks standing in its water. */
+  private surf: { ground: TerrainImage; rocks: string; feet: Uint8Array } | null = null;
+
+  /** Per water pixel, how many pixels it lies out from the foot of a cliff over it, or from a boulder standing in the water, up to `SURGE_RUN`, or 0. */
+  private surfOf(g: TerrainImage): Uint8Array {
+    const boulders = this.viewPlants().filter((p) => plantById(p.plant)?.category === 'rock' && inside(this.map, Math.floor(p.vi), Math.floor(p.vj)) && levelAt(this.map, Math.floor(p.vi), Math.floor(p.vj)) < this.water);
+    const rocks = boulders.map((p) => `${p.plant},${p.vi},${p.vj},${p.turn},${p.size}`).join(' ');
+    if (this.surf?.ground === g && this.surf.rocks === rocks) return this.surf.feet;
+    const feet = new Uint8Array(g.w * g.h), wet = this.water + 0.5;
+    let edge: number[] = [];
+    const reach = (p: number, k: number) => { if (g.depth[p] > 0 && !feet[p]) { feet[p] = k; edge.push(p); } };
+    const around = (p: number, k: number) => {
+      const x = p % g.w;
+      if (x > 0) reach(p - 1, k);
+      if (x < g.w - 1) reach(p + 1, k);
+      if (p >= g.w) reach(p - g.w, k);
+      if (p + g.w < feet.length) reach(p + g.w, k);
+    };
+    // A boulder meets the water along its lower edge.
+    const things = boulders.length ? this.plantThings(0) : [];
+    for (const b of boulders) {
+      const t = things.find(({ spot }) => spot.i === b.vi && spot.j === b.vj);
+      if (!t) continue;
+      const at = footOf(g, t.spot);
+      for (let x = 0; x < t.w; x++) for (let y = t.h - 1; y >= 0; y--) if (t.picture.get(x, y)) {
+        const px = at.x - t.foot.x + x, py = at.y - t.foot.y + y;
+        if (px >= 0 && px < g.w && py >= 0 && py < g.h) around(py * g.w + px, 1);
+        break;
+      }
+    }
+    for (let k = 2; k <= SURGE_RUN; k++) {
+      const from = edge;
+      edge = [];
+      for (const p of from) around(p, k);
+    }
+    for (let p = g.w; p < feet.length; p++) {
+      const over = p - g.w;
+      if (g.depth[p] <= 0 || feet[p]) continue;
+      if (g.depth[over] > 0) feet[p] = feet[over] && feet[over] < SURGE_RUN ? feet[over] + 1 : 0;
+      else if (g.cell[over] >= 0 && !g.tops[over] && g.height[over] < wet) feet[p] = 1;
+    }
+    this.surf = { ground: g, rocks, feet };
+    return feet;
+  }
 
   /**
    * Per ground pixel, how many pixels a beach pixel lies from the water, up to `WASH_RUN`; 255
@@ -1720,14 +1764,7 @@ export class World {
         if ((x > 0 && dist[p - 1] === k - 1) || (x < g.w - 1 && dist[p + 1] === k - 1) || (p >= g.w && dist[p - g.w] === k - 1) || (p + g.w < dist.length && dist[p + g.w] === k - 1)) dist[p] = k;
       }
     }
-    const feet = new Uint8Array(dist.length);
-    for (let p = g.w; p < dist.length; p++) {
-      if (dist[p] !== 0) continue;
-      const over = p - g.w;
-      if (dist[over] === 0) feet[p] = feet[over] && feet[over] < SURGE_RUN ? feet[over] + 1 : 0;
-      else if (g.cell[over] >= 0 && !g.tops[over] && g.height[over] < wet) feet[p] = 1;
-    }
-    this.shore = { ground: g, dist, feet };
+    this.shore = { ground: g, dist };
     return dist;
   }
 

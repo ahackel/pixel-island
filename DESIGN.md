@@ -176,13 +176,13 @@ The raft from the first island lands here and breaks apart on the rocks, so the 
 **The island:**
 - About 5 times the size of the first island, in distinct zones.
 - **Shape:** a crescent bay. The raft breaks up in the sandy bay, between two rocky arms.
-- **Heights:** 2–3 levels: the beach, a plateau, and the cliff top, joined by paths and ramps. Caves open in the cliff faces.
+- **Heights:** one mountain: the beach, a plateau, and the outlook, a tall rock at its back reaching into the sea, joined by natural slopes (no stairs, no sand on rock). A rockslide shuts the way up to the plateau. Caves open in the cliff faces.
 - **Zones:**
   - **Beach:** the landing bay.
   - **Forest:** in a sheltered valley behind the beach, with coconuts for the crab stew.
   - **Cliffs:** they ring the outside of the island.
   - **Caves:** small caves under the cliffs, near the surface (the spiders, the dog, mushrooms), plus one deep system that holds the stash.
-  - **Cove:** the smuggler's camp and boat, on the opposite side of the island. Reaching it is a small journey.
+  - **Cove:** the smuggler's camp and boat, on the spit past the end of the mountain, behind a rock wall. His own cave is in the mountain's end (only seen, not entered).
   - **Lookout:** the cliff top, the highest point. Once the map is in hand, the next island can be seen far off from here.
 - **Zones open by story,** in this order: beach → forest → cove → small caves → deep cave → cliff top. The smuggler tells of each place as the favours go on, and it opens when a quest leads there.
 - **The smuggler's entrance:** he saw the raft crash and came over to scout. He hides and watches, and the smell of the first meal finally brings him out.

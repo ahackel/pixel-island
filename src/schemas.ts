@@ -9,6 +9,7 @@ import sheet from './content/images/items.json' with { type: 'json' };
 import { ALLOWED, FLAG, HANDLERS, KINDS, LOCA_ID, MAX_NEAR, type Where } from './effects.ts';
 import { CONDITIONS, FLAGGED, FROM, HAS, HELD, PAWS, QUEST, RULES, TARGETS } from './interactions.ts';
 import { BUNDLES, SCENE_OF, type Bundle } from './islands.ts';
+import { BOULDERS } from './spots.ts';
 import { EXTRA_ICONS, knownGoals, reportedGoals } from './quests.ts';
 
 type Schema = Record<string, unknown>;
@@ -85,7 +86,7 @@ const spots = (names: Names, markers: string[]): Schema => list(object({
   who: { type: 'string', description: 'What rules call it, when several are the same kind of thing.' },
   scene: { type: 'string', description: "The scene it is in; the island's own if left out." },
   at: oneOf(markers, 'The marker it stands at.'),
-  look: oneOf(Object.keys(sheet.meta.images), 'Its picture, an image of the items sheet. Without look, person or animal it does not show: only the dog smells it.'),
+  look: oneOf([...Object.keys(sheet.meta.images), ...BOULDERS], 'Its picture, an image of the items sheet or a boulder. Without look, person or animal it does not show: only the dog smells it.'),
   person: oneOf(Object.keys(people), 'Someone of people.json standing there.'),
   animal: { type: 'string', description: "An animal of the engine's presets." },
   when: some(conditions(names, []), 'It is there while these hold.'),

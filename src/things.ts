@@ -6,6 +6,7 @@ import { lookOf, type State } from '@pixel/engine/character/character.ts';
 import { hatStamp } from '@pixel/engine/character/body-sprites.ts';
 import { ocean } from '@pixel/engine/world/ocean.ts';
 import type { Picture } from '@pixel/engine/world/island.ts';
+import { lockedPicture } from '@pixel/engine/world/prop.ts';
 import type { Thing, World } from '@pixel/engine/world/world.ts';
 import { LEVEL_PX, standingHeight } from '@pixel/engine/world/terrain.ts';
 import { HUT_AT, HUT_PLAN } from './crafts.ts';
@@ -14,9 +15,10 @@ import { plankWall } from '@pixel/engine/world/building/pieces/plank-wall.ts';
 import { wallKind } from '@pixel/engine/world/building/walls.ts';
 import { thatchRoof } from '@pixel/engine/world/building/pieces/thatch-roof.ts';
 import { item, itemPicture, thingOf } from './rows.ts';
+import { BOULDERS } from './spots.ts';
 
-/** Marks on the ground and see-through webs, which throw no shadow. */
-const FLAT = ['dig-mark', 'dig-hole', 'kitchen-0', 'web'];
+/** Marks on the ground, see-through webs and a way into a cliff, which throw no shadow. */
+const FLAT = ['dig-mark', 'dig-hole', 'kitchen-0', 'web', 'smuggler-cave'];
 /** Rows of the boat's picture, from its lowest up, that lie under water amidships. */
 const DRAUGHT = 8;
 /** A thing afloat: a line of foam round its hull, bowed as it is seen from above, and what lies under it see-through and gone by its lowest row. It stands `rise` pixels higher out of the water than at rest. */
@@ -40,6 +42,11 @@ export const swell = (ms: number) => Math.round(0.9 * Math.sin(ms / 640) + 0.5 *
 /** What a spot (spots.ts) with a `look` shows, standing at `at` as the view has it: on the ground, or on an island's water, where a boat floats, `rise` pixels up on a swell (`swell`). */
 export function spotThing(look: string, at: { i: number; j: number }, world: World, rise = 0): Thing {
   const level = Math.max(standingHeight(world.map, at.i, at.j), world.scene.cave ? -Infinity : world.water);
+  if (BOULDERS.includes(look)) {
+    // Painted from all round: which side it shows goes by where it lies.
+    const picture = lockedPicture(look, Math.floor(at.i * 7 + at.j * 13) % 8)!;
+    return { spot: { i: at.i, j: at.j, level }, picture, w: picture.w, h: picture.h, foot: picture.foot };
+  }
   const thing = thingOf(look)({ i: at.i, j: at.j, level });
   if (look === 'boat' && level === world.water) return afloat(thing, rise);
   return FLAT.includes(look) ? { ...thing, shadow: [] } : thing;

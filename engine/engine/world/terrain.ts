@@ -22,7 +22,7 @@ export const SEA_LEVEL = 0;
 /** The water line of a map with no water at all: far under any ground, so nothing is wet and every depth is less than none. */
 export const DRY = -100;
 export const MIN_LEVEL = -4;
-export const MAX_LEVEL = 12;
+export const MAX_LEVEL = 24;
 /**
  * Solid rock: a cell at this level or higher is not ground but rock standing over the ground beside it (a cave's
  * walls, cut off by the dark above). Rock is not land, nothing stands on it, and the ground beside it keeps its own
@@ -860,10 +860,10 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
 
   // Neighbouring cells only share a corner within a level of each, so where two meet a hair
   // apart and no side face is drawn between them, a one-pixel seam can stay unpainted and the
-  // open sea shows through. Such a pixel takes the ground above it.
+  // open sea (or, on high ground, what lies far behind and below) shows through. Such a pixel takes the ground above it.
   for (let y = 1; y < h - 1; y++) for (let x = 0; x < w; x++) {
     const p = y * w + x;
-    if (cell[p] >= 0 || cell[p - w] < 0 || cell[p + w] < 0) continue;
+    if (cell[p - w] < 0 || cell[p + w] < 0 || (cell[p] >= 0 && height[p] > Math.min(height[p - w], height[p + w]) - 1)) continue;
     colors[p] = colors[p - w];
     tops[p] = tops[p - w];
     cell[p] = cell[p - w];
@@ -921,6 +921,11 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
   const waterShade: number[] = [];
   const floor = ground;
   const surfaceDepth = new Float32Array(w * h);
+  /** The point of the water's surface at a pixel, which lies at the water line. */
+  const surfaceAtPixel = (p: number) => {
+    const sx = (p % w) + 0.5 - origin.x, sy = Math.floor(p / w) + 0.5 - origin.y + water * LEVEL_PX;
+    return { i: (sx / (TILE_W / 2) + sy / (TILE_H / 2)) / 2, j: (sy / (TILE_H / 2) - sx / (TILE_W / 2)) / 2 };
+  };
   // Few colours fill many pixels: each one's shaded version is mixed once, and a run of one colour is parsed once.
   const shaded = new Map<string, string>();
   let lastColor = '';
@@ -928,17 +933,18 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
   // The floor is flat per tile triangle, so its depth bends at every tile edge and the colour would
   // show the tiles as bands; the water's colour goes by the depth smoothed over a few tiles instead.
   const soft = new Float32Array(w * h);
-  for (let p = 0; p < w * h; p++) soft[p] = Math.max(0, water - height[p]);
+  // High ground counts as the sea it hides, not as shore: else the deep sea behind a cliff's top would turn shallow along it.
+  for (let p = 0; p < w * h; p++) {
+    const at = height[p] > water + 1 ? surfaceAtPixel(p) : null;
+    soft[p] = Math.max(0, water - (at ? floor(at.i, at.j) : height[p]));
+  }
   smooth(soft, w, h, WATER_BLUR);
   for (let p = 0; p < w * h; p++) {
     const depth = water - height[p];
     let color = colors[p];
     if (depth > 0 && !shape.bare) {
-      // The point of the water surface seen here, which lies at the water line.
-      const sx = (p % w) + 0.5 - origin.x;
-      const sy = Math.floor(p / w) + 0.5 - origin.y + water * LEVEL_PX;
       // Open sea off the map is as deep as it gets; elsewhere the floor is looked up under the surface.
-      const i = (sx / (TILE_W / 2) + sy / (TILE_H / 2)) / 2, j = (sy / (TILE_H / 2) - sx / (TILE_W / 2)) / 2;
+      const { i, j } = surfaceAtPixel(p);
       surfaceDepth[p] = cell[p] < 0 ? depth : Math.max(0.01, water - floor(i, j));
       if (inside(map, Math.floor(i), Math.floor(j)) && horizon.at(i, j) > water + 0.15) waterShade.push(p * SHADOW_STEPS + shadowStep(cutOff(ground, i, j, water)));
       const reef = reefAt(surfaceDepth[p], p % w, Math.floor(p / w));

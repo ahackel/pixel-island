@@ -29,7 +29,7 @@ import { emittersOf, halos, particleSystem, Particles, tileHalo } from '@pixel/e
 import { heightAt, inside, isLand, standingHeight, surfaceAt, TILE_H, TILE_W } from '@pixel/engine/world/terrain.ts';
 import { plantBlock, World, type Thing, type TileLamp } from '@pixel/engine/world/world.ts';
 import { caveLamps as caveOwnLamps, caveThings, caveTint, setUpCave } from '@pixel/engine/world/cave.ts';
-import { LINKING, openFrames } from '@pixel/engine/world/props.ts';
+import { openFrames } from '@pixel/engine/world/props.ts';
 import { Viewport } from '@pixel/shared/viewport.ts';
 import { findPath, type Waypoint } from '@pixel/engine/world/path.ts';
 import { ladderSpots, type SceneDoor } from '@pixel/engine/world/ways.ts';
@@ -55,7 +55,7 @@ import { animalOf, dogOf } from './dog.ts';
 import { flockOf, gullThings } from './gulls.ts';
 import { chartView, kept } from './chart.ts';
 import { finishIsland, islandAt, islandOf, lastPlayed, pathTo, playing, savedDay } from './voyage.ts';
-import { item, ITEMS } from './rows.ts';
+import { ITEMS } from './rows.ts';
 import { cheatDrawer, statsOverlay } from '@pixel/shared/cheats.ts';
 import { frameDone, part } from '@pixel/shared/stats.ts';
 import { FOOD, hasRoom, kindsIn, BUILD_KINDS, HUT_AT, placeHut, recipeFor, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
@@ -115,8 +115,8 @@ const islandScene = rocky?.scene ?? SCENE_TRY ?? tutorialIsland();
 /** The island; everything of the island's own (its fish, palms, crabs and hut) lives here, wherever the survivor is. */
 const island = new World(islandScene);
 island.pieceKinds = PIECE_KINDS;
-// The island's own loose items are the game's (see `game.items`); only the ways to and from other scenes stand in it as the scene has them.
-island.fixed = islandScene.items.filter((o) => LINKING.includes(o.item));
+// What the scene has standing in it (ways to other scenes, furniture); loose items are the game's (see `game.items`).
+island.fixed = islandScene.items;
 // A scene tried on its own that is a cave (`?scene=`) needs its rock walls.
 if (islandScene.cave) setUpCave(island);
 /** A cave in the island, a world of its own with nothing beyond its rock: walked into at the mouth, out at the daylight. */
@@ -908,7 +908,7 @@ function placeSpots(): void {
   world.obstacles = spots.filter((s) => s.def.r).map((s) => ({ i: s.i, j: s.j, r: s.def.r! }));
 }
 /** How big a spot's picture is, and how far up its middle is, in pixels, for a tap. */
-const sizeOf = (s: Placed) => (s.def.look ? item(s.def.look) : { w: 14, h: s.def.person ? 30 : 14 });
+const sizeOf = (s: Placed) => (s.def.look ? spotThing(s.def.look, s, world) : { w: 14, h: s.def.person ? 30 : 14 });
 const upOf = (s: Placed) => sizeOf(s).h / 2;
 /** The spot whose picture is under a ground pixel, the closest first, and how far off its middle the pixel is (1: just in reach). */
 function spotAt(p: { x: number; y: number }): { at: Placed; gap: number } | null {

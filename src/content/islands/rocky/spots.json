@@ -3,6 +3,8 @@
  { "id": "smugglerCove", "who": "smuggler", "at": "smugglerCove", "person": "smuggler", "when": "from:spiders", "r": 0.35, "stand": 0.9 },
  { "id": "coveGate", "at": "coveGate", "look": "rocks", "unless": "from:spiders", "r": 1.05, "stand": 1.4 },
  { "id": "boat", "at": "boat", "look": "boat", "r": 1, "stand": 2 },
+ { "id": "smugglerCave", "at": "smugglerCave", "look": "smuggler-cave" },
+ { "id": "smugglerFire", "at": "smugglerFire", "look": "kitchen-3", "r": 0.45, "stand": 0.8 },
 
  { "id": "kitchen0", "who": "kitchen", "at": "kitchen", "look": "kitchen-0", "when": "from:kitchen", "unless": "flag:kitchen1" },
  { "id": "kitchen1", "who": "kitchen", "at": "kitchen", "look": "kitchen-1", "when": "flag:kitchen1", "unless": "flag:kitchen2", "r": 0.45, "stand": 0.8 },
@@ -19,7 +21,13 @@
  { "id": "netEmpty", "at": "net", "look": "net-set", "when": ["flag:netSet", "flag:day.net"] },
  { "id": "netFull", "at": "net", "look": "net-full", "when": "flag:netSet", "unless": "flag:day.net" },
 
- { "id": "heap", "at": "heap", "look": "heap", "unless": "flag:heapDug", "r": 1, "stand": 1.35 },
+ { "id": "heap", "who": "heap", "at": "heap", "look": "heap", "unless": "flag:heapDug", "r": 0.8, "stand": 1.15 },
+ { "id": "heap2", "who": "heap", "at": "heap2", "look": "rocks", "unless": "flag:heapDug", "r": 0.6, "stand": 0.95 },
+ { "id": "heap3", "who": "heap", "at": "heap3", "look": "plant-rocks-0", "unless": "flag:heapDug", "r": 1.1, "stand": 1.45 },
+ { "id": "heap4", "who": "heap", "at": "heap4", "look": "plant-rocks-4", "unless": "flag:heapDug", "r": 0.8, "stand": 1.15 },
+ { "id": "heap5", "who": "heap", "at": "heap5", "look": "plant-rocks-0", "unless": "flag:heapDug", "r": 1.1, "stand": 1.45 },
+ { "id": "heap6", "who": "heap", "at": "heap6", "look": "plant-rocks-2", "unless": "flag:heapDug", "r": 0.6, "stand": 0.95 },
+ { "id": "heap7", "who": "heap", "at": "heap7", "look": "rocks", "unless": "flag:heapDug", "r": 0.6, "stand": 0.95 },
  { "id": "nest1", "who": "nest", "at": "nest1", "look": "nest", "unless": "flag:day.$" },
  { "id": "nest2", "who": "nest", "at": "nest2", "look": "nest", "unless": "flag:day.$" },
  { "id": "nest3", "who": "nest", "at": "nest3", "look": "nest", "unless": "flag:day.$" },

@@ -5,7 +5,7 @@ import sheet from './content/images/items.json' with { type: 'json' };
 import people from './content/people.json' with { type: 'json' };
 import { existsSync, readFileSync } from 'node:fs';
 import { checkDialogue } from './dialogue.ts';
-import { checkSpots } from './spots.ts';
+import { BOULDERS, checkSpots } from './spots.ts';
 import { bundle, BUNDLES, bundleOf, TUTORIAL, isStory, questsOf, ROCKY, SCENE_OF } from './islands.ts';
 import { checkRules, RULES, type Rule } from './interactions.ts';
 import { checkContent, knownGoals, reportedGoals } from './quests.ts';
@@ -21,7 +21,7 @@ const sceneMarkers = (scene: string): string[] | null => {
   return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')).scene.markers ?? []).map((m: { name: string }) => m.name) : null;
 };
 const markersOf = (id: string): string[] => sceneMarkers(SCENE_OF[id])!;
-const looks = { images: Object.keys(sheet.meta.images), people: Object.keys(people), animals: ['dog'] };
+const looks = { images: [...Object.keys(sheet.meta.images), ...BOULDERS], people: Object.keys(people), animals: ['dog'] };
 /** What an island's rules may name. */
 const named = (b: (typeof BUNDLES)[number]) => ({ spots: b.spots.flatMap((s) => [s.id, ...(s.who ? [s.who] : [])]), dialogues: Object.keys(b.dialogues), quests: b.quests.map((q) => q.id) });
 

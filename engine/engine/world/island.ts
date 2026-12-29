@@ -194,7 +194,8 @@ export function rayLands(height: (i: number, j: number) => number, base: number,
     if (!k && ground > light + 1) return null;
     return { i: x, j: y, face: k ? light : null };
   }
-  return { i, j, face: null };
+  // The foot of a thing beside a cliff may reach into it: not onto its top.
+  return height(i, j) > base + 1 ? null : { i, j, face: null };
 }
 
 /**
