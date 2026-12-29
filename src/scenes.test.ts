@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'vite';
 
 // The scenes saved from the scene editor are what the game plays: each must pass the engine's checks as the game reads
@@ -75,6 +75,32 @@ test('of several places a way goes to one that can be reached, and a hopeless se
     assert.deepEqual(findPath(w, scene.spawn, Array(12).fill(shut)), []);
     // It takes some 50 ms; it took seconds when each place was searched for on its own.
     assert.ok(performance.now() - t < 1000);
+  } finally {
+    await vite.close();
+  }
+});
+
+test('a rock blocks as wide as it is drawn, and every spot of the story can still be walked up to', async () => {
+  const vite = await viteServer();
+  try {
+    const { savedScene } = await vite.ssrLoadModule('/src/island.ts');
+    const { World, plantBlock } = await vite.ssrLoadModule('@pixel/engine/world/world.ts');
+    const { setUpCave } = await vite.ssrLoadModule('@pixel/engine/world/cave.ts');
+    const { findPath } = await vite.ssrLoadModule('@pixel/engine/world/path.ts');
+    // The large boulder is drawn some 50 pixels wide, and a metre along the screen is 22.6 of them.
+    const r = plantBlock({ plant: 'plant-rocks-0', seed: 0, size: 1 });
+    assert.ok(r > 1 && r < 1.3, `a boulder blocks ${r} m`);
+    const spots: { id: string; scene?: string; at: string; r?: number; stand?: number }[] = JSON.parse(readFileSync(new URL('./content/islands/rocky/spots.json', import.meta.url), 'utf8'));
+    for (const name of new Set(spots.map((s) => s.scene ?? 'rocky-island'))) {
+      const scene = savedScene(name), w = new World(scene);
+      if (scene.cave) setUpCave(w);
+      for (const s of spots.filter((o) => (o.scene ?? 'rocky-island') === name)) {
+        const m = scene.markers.find((o: { name: string }) => o.name === s.at), far = s.stand ?? (s.r ?? 0) + 0.5;
+        w.obstacles = s.r ? [{ i: m.i, j: m.j, r: s.r }] : [];
+        const sides = Array.from({ length: 12 }, (_, k) => ({ i: m.i + far * Math.cos((k * Math.PI) / 6), j: m.j + far * Math.sin((k * Math.PI) / 6) }));
+        assert.ok(findPath(w, scene.spawn, sides).length, `${name}: ${s.id} cannot be walked up to`);
+      }
+    }
   } finally {
     await vite.close();
   }

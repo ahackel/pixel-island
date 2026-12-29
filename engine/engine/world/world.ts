@@ -311,8 +311,38 @@ function partPicture(part: Part): Picture {
   return pic;
 }
 
-/** Everything blocks a walker except grass. Radius in metres per unit of plant size. */
+/** Everything blocks a walker except grass. Radius in metres per unit of plant size: a trunk's, or the least of one in `SHOWN`. */
 const BLOCK: Record<Category, number> = { palm: 0.3, jungle: 0.35, cactus: 0.3, rock: 0.4, driftwood: 0.35, grass: 0 };
+/** Plants that block as wide as they are drawn at the ground, by this share: rocks whole, leaves give way at their tips. */
+const SHOWN: Partial<Record<Category, number>> = { rock: 1, jungle: 0.5 };
+/** Rows above its foot that count as a plant's ground. */
+const GROUND_ROWS = 6;
+// shortcut: kept per plant until the page is left, so a rock repainted in an editor blocks as before until a reload.
+const blockCache = new Map<string, number>();
+/** How far a walker keeps from a plant's middle, in metres: the same from every side, so turning the view moves nothing. */
+export function plantBlock(p: Pick<PlacedPlant, 'plant' | 'seed' | 'size'>): number {
+  const key = `${p.plant}|${p.seed}|${p.size}`;
+  let r = blockCache.get(key);
+  if (r === undefined) {
+    const { category } = plantById(p.plant)!, share = SHOWN[category];
+    r = BLOCK[category] * p.size;
+    if (share) {
+      let wide = 0;
+      for (let turn = 0; turn < TURNS; turn++) {
+        const pic = lockedPicture(p.plant, turn, 0, 0) ?? rasterOf({ ...p, turn }, 0, 0)!;
+        const columns = Array.from({ length: pic.w }, (_, x) => x).filter((x) => {
+          for (let y = Math.max(0, pic.foot.y - GROUND_ROWS); y < pic.h; y++) if (pic.get(x, y)) return true;
+          return false;
+        });
+        if (columns.length) wide += (columns[columns.length - 1] - columns[0] + 1) / TURNS;
+      }
+      // A circle on the ground is drawn √2 · TILE_W wide for each metre of its radius.
+      r = Math.max(r, (share * wide) / (Math.SQRT2 * TILE_W));
+    }
+    blockCache.set(key, r);
+  }
+  return r;
+}
 
 // ------------------------------------------------------------------ plants
 
@@ -1939,7 +1969,7 @@ export class World {
   walker(pass?: (d: SceneDoor) => boolean): (from: { i: number; j: number }, to: { i: number; j: number }) => boolean {
     // What blocks a circle: big plants, the game's own things and objects.
     const round = [
-      ...this.viewPlants().map((p) => ({ i: p.vi, j: p.vj, r: BLOCK[plantById(p.plant)!.category] * p.size })),
+      ...this.viewPlants().map((p) => ({ i: p.vi, j: p.vj, r: plantBlock(p) })),
       ...this.obstacles.map((o) => ({ ...this.toView(o), r: o.r })),
       ...this.viewProps().map((p) => { const kind = propKind(p.kind); return { i: p.vi, j: p.vj, r: kind ? blockRadius(kind, p.size) : 0 }; }),
     ].filter((o) => o.r);
@@ -1979,7 +2009,7 @@ export class World {
     const loop = (pts: [number, number][]) => pts.forEach((p, k) => line(p, pts[(k + 1) % pts.length]));
     const ring = (i: number, j: number, r: number) => loop(Array.from({ length: 32 }, (_, k): [number, number] => [i + r * Math.cos((k * Math.PI) / 16), j + r * Math.sin((k * Math.PI) / 16)]));
     for (const p of this.viewPlants()) {
-      const r = BLOCK[plantById(p.plant)!.category] * p.size;
+      const r = plantBlock(p);
       if (r) ring(p.vi, p.vj, r);
     }
     for (const p of this.viewProps()) {

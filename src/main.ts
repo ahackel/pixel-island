@@ -27,7 +27,7 @@ import { footOf } from '@pixel/engine/world/island.ts';
 import { aimRims } from '@pixel/engine/world/rim.ts';
 import { emittersOf, halos, particleSystem, Particles, tileHalo } from '@pixel/engine/world/particles.ts';
 import { heightAt, inside, isLand, standingHeight, surfaceAt, TILE_H, TILE_W } from '@pixel/engine/world/terrain.ts';
-import { World, type Thing, type TileLamp } from '@pixel/engine/world/world.ts';
+import { plantBlock, World, type Thing, type TileLamp } from '@pixel/engine/world/world.ts';
 import { caveLamps as caveOwnLamps, caveThings, caveTint, setUpCave } from '@pixel/engine/world/cave.ts';
 import { LINKING, openFrames } from '@pixel/engine/world/props.ts';
 import { Viewport } from '@pixel/shared/viewport.ts';
@@ -232,6 +232,7 @@ for (let j = 0; j < scene.h; j++) for (let i = 0; i < scene.w; i++) if (surfaceA
 const isle: Shore = {
   beach,
   palms,
+  rocks: greens.map((q) => ({ i: q.i, j: q.j, r: plantBlock(q) })),
   markers: islandScene.markers,
   dry: (p) => isLand(island.map, Math.floor(p.i), Math.floor(p.j)),
   aboveWater: (p) => heightAt(island.map, p.i, p.j) > island.water + 0.1,

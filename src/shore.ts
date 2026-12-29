@@ -14,6 +14,8 @@ export interface Shore {
   beach: readonly Spot[];
   /** Every palm, by the index the save uses (`plant` is its flora id). */
   palms: readonly (Spot & { plant: string })[];
+  /** What else grows or lies there and blocks a walker, each `r` metres round its middle: nothing is left inside it. */
+  rocks?: readonly (Spot & { r: number })[];
   /** On land, above the water. */
   dry(p: Spot): boolean;
   /** The ground there is high enough over the sea that what lies on it shows. */
@@ -35,6 +37,9 @@ export const DRIFT_LYING = 3;
 export const STONES_OUT = 2;
 /** How far from a palm's middle the sea leaves things, in metres: its trunk stands in the way of anyone walking up to them. */
 const TRUNK_CLEAR = 0.8;
+/** Whether a spot is `trunk` metres clear of every palm, and inside no rock. */
+const clear = (s: Shore, p: Spot, trunk: number) =>
+  !s.palms.some((q) => Math.hypot(q.i - p.i, q.j - p.j) < trunk) && !s.rocks?.some((q) => Math.hypot(q.i - p.i, q.j - p.j) < q.r);
 /** How near the hut's middle the survivor builds it, in metres: inside it or just outside its walls. */
 const HUT_REACH = 2.2;
 
@@ -43,12 +48,12 @@ export const lyingCount = (g: Game, item: BagItem) => g.lying.filter((l) => l.it
 /** Lays a thing on the ground at a spot. */
 export const lay = (g: Game, item: BagItem, at: Spot) => g.lying.push({ item, i: at.i, j: at.j });
 
-/** A random spot `r` to `r + span` metres from a point, if it is dry and clear of the palms' trunks. */
+/** A random spot `r` to `r + span` metres from a point, if it is dry and clear of the palms' trunks and the rocks. */
 export function spotNear(s: Shore, p: Spot, r: number, span: number): Spot | null {
   const a = s.random() * Math.PI * 2;
   const d = r + s.random() * span;
   const c = { i: p.i + Math.cos(a) * d, j: p.j + Math.sin(a) * d };
-  return s.dry(c) && !s.palms.some((q) => Math.hypot(q.i - c.i, q.j - c.j) < 0.6) ? c : null;
+  return s.dry(c) && clear(s, c, 0.6) ? c : null;
 }
 /** Up to `n` such spots (see `spotNear`), in at most `tries` tries. */
 export function spotsNear(s: Shore, p: Spot, n: number, r: number, span: number, tries = 40): Spot[] {
@@ -73,13 +78,13 @@ function taken(g: Game, c: Spot, more: readonly Spot[] = []): boolean {
   const near = (o: Spot, r: number) => Math.hypot(o.i - c.i, o.j - c.j) < r;
   return [...g.lying, ...g.items, ...more].some((o) => near(o, 0.5)) || g.fires.some((o) => near(o, 0.8)) || g.builds.some((o) => near(o, 1.5));
 }
-/** The `n` spots things laid at a marker go to: the first round it (see ROUND) that are above the water and clear of the palms' trunks and of what lies there already. */
+/** The `n` spots things laid at a marker go to: the first round it (see ROUND) that are above the water and clear of the palms' trunks, the rocks and of what lies there already. */
 export function markerSpots(s: Shore, g: Game, at: Spot, n: number): Spot[] {
   const out: Spot[] = [];
   for (const [di, dj] of ROUND) {
     if (out.length >= n) break;
     const c = { i: at.i + di, j: at.j + dj };
-    if (s.aboveWater(c) && !s.palms.some((q) => Math.hypot(q.i - c.i, q.j - c.j) < TRUNK_CLEAR) && !taken(g, c, out)) out.push(c);
+    if (s.aboveWater(c) && clear(s, c, TRUNK_CLEAR) && !taken(g, c, out)) out.push(c);
   }
   // A marker with no room round it (it should be moved): what is left goes on it.
   while (out.length < n) out.push({ ...at });
@@ -114,8 +119,8 @@ function onBeach(s: Shore, around?: { at: Spot; within: number }): Spot {
   for (let n = 0; n < 50; n++) {
     const b = pool[Math.floor(s.random() * pool.length)];
     at = { i: b.i - 0.3 + s.random() * 0.6, j: b.j - 0.3 + s.random() * 0.6 };
-    // Clear of a palm's trunk too: a thing lying at its foot cannot be walked up to (the playthrough found a vine so).
-    if (s.aboveWater(at) && !s.palms.some((q) => Math.hypot(q.i - at.i, q.j - at.j) < TRUNK_CLEAR)) break;
+    // Clear of a palm's trunk and of rocks too: a thing lying at its foot cannot be walked up to (the playthrough found a vine so).
+    if (s.aboveWater(at) && clear(s, at, TRUNK_CLEAR)) break;
   }
   return at;
 }

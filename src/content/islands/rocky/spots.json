@@ -49,5 +49,5 @@
 
  { "id": "stashWeb", "scene": "smuggler-cave", "at": "stashWeb", "look": "web", "unless": "flag:burnt.$", "r": 0.6, "stand": 1 },
  { "id": "spider", "scene": "smuggler-cave", "at": "spider", "look": "spider", "unless": "flag:spiderGone", "r": 0.4, "stand": 0.9 },
- { "id": "keyGap", "scene": "smuggler-cave", "at": "keyGap", "look": "gap", "stand": 0.8, "inside": true }
+ { "id": "keyGap", "scene": "smuggler-cave", "at": "keyGap", "look": "gap", "stand": 1.2, "inside": true }
 ]

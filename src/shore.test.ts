@@ -29,6 +29,14 @@ test('the sea never leaves more wood than its limits, however many mornings', ()
   assert.equal(lyingCount(g, 'drift'), DRIFT_LYING);
 });
 
+test('the sea leaves nothing inside a rock', () => {
+  const rock = { i: 4.5, j: 4.5, r: 0.7 };
+  const g = game();
+  for (let n = 0; n < 10; n++) washWood({ ...shore, rocks: [rock] }, g);
+  assert.ok(g.lying.length && g.lying.every((l) => Math.hypot(l.i - rock.i, l.j - rock.j) >= rock.r));
+  assert.ok(markerSpots({ ...shore, rocks: [rock] }, game(), rock, 2).every((c) => Math.hypot(c.i - rock.i, c.j - rock.j) >= rock.r));
+});
+
 test('a coconut falls only once the last one is eaten, and never from a felled palm', () => {
   const g = game();
   morningGifts(shore, g);
