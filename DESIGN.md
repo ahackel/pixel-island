@@ -90,7 +90,7 @@ Decided per tool: the generic editors live in pixel-engine and load and save JSO
 - The day lasts 10 minutes of play time and ends in a sunset transition, then night begins.
 - Night never ends on its own. After 5 minutes of night the survivor gets tired and moves slowly.
 - The player tells the survivor to sleep. The screen fades to black, a new morning starts, and the survivor is rested.
-- The clock only runs while playing. It stops when the app is hidden, and there is a pause button.
+- The clock only runs while playing. It stops when the app is hidden, and there is a pause button. While paused the whole island stands still, sea and animals too.
 - Night is darker, so seeing needs light (fire or torch). Some things happen only at night: crabs, turtles laying eggs, better fishing, stars.
 - Weather is a system, and it lasts: a quest sets the weather when it starts (its own, or a fair one), and every day after that is the same until the next quest begins, so a day never dawns different for no reason. Storms can cause events, for example lightning setting a tree on fire, which is the first fire.
 
@@ -153,7 +153,7 @@ Rules this sets:
 - Each morning the sea leaves sticks and a piece of driftwood (the engine's driftwood flora). Sticks are for tools, the torch and the mast; driftwood builds the hut's walls and is what a campfire is lit on.
 - Whatever is taken out of the bag shows in the survivor's hand. Fires light the dark around them.
 - Standing behind the hut, its walls come down to knee height and its roof off, so the survivor is seen.
-- The hut's roof goes on a palm leaf at a time, one over each of its four cells: two make a ridge over the back, the third a small roof of its own, the fourth the whole roof.
+- The hut's roof goes on a palm leaf at a time, from the eaves up: the first brings the poles and the lowest course of thatch, each further one a course more, the fourth closing it at the top. It looks improvised: crooked planks patched with boards, a sagging roof of uneven leaves, the poles sticking out.
 - Rain and storms come only with their quests; other days are fair, and the weather holds from day to day until a quest changes it.
 - Once the sea has brought stones, there are always two to be found: fewer than two on the island (lying about or in the bag) and the next morning brings them back up to two.
 - After the storm night the survivor lies awake until a campfire burns by the hut, so the fire quest ends where they sleep.
@@ -285,7 +285,7 @@ The whole story can be played, in 17 quests (`src/content/islands/rocky/`), with
 - The camp is the hut plan of the first island and a kitchen in fixed stages: no free building on the grid.
 - A dish is one or two things put on the kitchen, each with a rule of its own; nothing is found by experimenting.
 - Digging works only where the dog has found something: no blind digging, no junk.
-- Five gulls circle over the plateau and the beach by day, come down to walk and peck, and sleep by the nests at night. They are gone in a storm.
+- Five gulls circle over the plateau and the beach by day, come down to walk and peck or to swim on the sea (belly in the water, with a splash as they land and take off), and sleep by the nests at night. They are gone in a storm.
 - A gull steals food left lying out (fish, crab, egg, mushroom, dishes; never coconuts, the bag or what is in hand), one at a time: it is noticed after about 6 seconds, circled over for 4, then taken. Food within 2 metres of the survivor or the dog, or near a fire, is safe, and so is all of it at night, while the survivor sleeps or reads, and while they are in a cave. What was stolen is gone, but all of it can be had again, so no quest is lost to a gull.
 - There are no bats.
 - The dog fetches, sniffs, stays and is petted; it chases gulls that come down near it, a thief before others, unless told to stay; it pulls no levers and fears nothing.

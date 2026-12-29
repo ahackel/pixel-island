@@ -3,6 +3,7 @@
 // in front hiding what stands behind it. Used by the flora page and the start page.
 import type { Category } from '../flora/flora.ts';
 import { SHADOW } from '../core/palette.ts';
+import { edgeAt, rimOn, type Rim } from '../core/puppet.ts';
 import { GLOW_ALPHA } from './daylight.ts';
 import { rng } from '../../shared/random.ts';
 import { drew } from '../../shared/stats.ts';
@@ -269,6 +270,7 @@ export interface PlanBox { x0: number; x1: number; y0: number; y1: number; key: 
  *  - `box`, their footprint, so they are put in front of or behind others by the plan rather than by `i + j`;
  *  - `shadow`, the ground-image pixels they shade, each with how dark (`SHADOW_STEPS`), instead of a shadow cast from the picture as if it stood upright at `spot`;
  *  - `bases`, per picture pixel, the level of the ground it stands on, for hiding it behind nearer higher ground;
+ *  - `cloth`, spread out on the ground (a blanket): painted onto it before the shadows, which fall on it as on the ground, and under every other thing;
  *  - `flat`, lying on the ground (someone asleep): each column of the picture rests on the ground at its lowest pixel, and casts its shadow from there.
  */
 export interface Thing {
@@ -279,12 +281,40 @@ export interface Thing {
   casts?: Spot;
   bases?: Float32Array;
   flat?: boolean;
+  cloth?: boolean;
   /** A particle system attached to it (see particles.ts): sparks and the glow halo of a fire, a lantern's light. */
   fx?: Attach;
   /** Where ground in front hides it, it shows as a silhouette, every other pixel (the player's, so they can always be found). */
   silhouette?: boolean;
   /** The picture's first row under water, if it stands in some: from there down it wavers with the ripples. */
   under?: number;
+  /** The lights on its edge, laid on as it is drawn: on figures the sky's, until `aimRims` (rim.ts) brings in the lamps round them. */
+  rim?: readonly Rim[];
+}
+
+/** A picture's edge above row `under`: which of its packed pixels, and the way each faces. */
+const edges = new WeakMap<Picture, { k: number; n: { x: number; y: number } }[]>();
+function edgesOf(picture: Picture, w: number, { n, xy }: Packed, under = Infinity) {
+  let made = edges.get(picture);
+  if (made) return made;
+  const open = (x: number, y: number) => { const c = x < 0 || y < 0 || x >= w ? null : picture.get(x, y); return !c || c === SHADOW; };
+  edges.set(picture, (made = []));
+  for (let k = 0; k < n; k++) {
+    const facing = xy[2 * k + 1] < under && edgeAt(open, xy[2 * k], xy[2 * k + 1]);
+    if (facing) made.push({ k, n: facing });
+  }
+  return made;
+}
+/** A thing's picture with its rim light as it is this frame: the light changes smoothly, so it is not kept. The plain one goes on casting the shadow. */
+export function litPicture({ picture, w, h, rim, under }: Thing): Picture {
+  if (!rim?.length) return picture;
+  const plain = packedOf(picture, w, h), rgba = plain.rgba.slice(), lit: Picture = { get: (x, y) => picture.get(x, y) };
+  for (const { k, n } of edgesOf(picture, w, plain, under)) {
+    const light = rimOn(n, rim);
+    if (light) for (let c = 0; c < 3; c++) rgba[4 * k + c] += (light.rgb[c] - rgba[4 * k + c]) * light.amount;
+  }
+  packed.set(lit, { ...plain, rgba });
+  return lit;
 }
 
 /** A particle system attached to a picture: the point it sits at, in the picture's pixels, and the system's id. */

@@ -1,11 +1,13 @@
-// The gulls of the rocky island: they circle over the plateau and the beach by day, come down to walk and peck, and roost by
-// the nests at night. Food left lying out one of them steals, one at a time: it circles over it first, comes down, pecks and
+// The gulls of the rocky island: they circle over the plateau and the beach by day, come down to walk and peck or to swim on
+// the sea, and roost by the nests at night. Food left lying out one of them steals, one at a time: it circles over it first, comes down, pecks and
 // is off with it. Someone near, the dog or a fire frightens them away. Where they are is not saved: a day begins with them
 // in the air. The flock knows nothing of the page; what it needs of the world is given (`Shores`), so the tests can give it a flat one.
 import type { ClipId } from '@pixel/engine/animals/animal.ts';
 import type { Facing } from '@pixel/engine/core/puppet.ts';
 import { facingOf, TURN_MS, turnToward } from '@pixel/engine/world/actor.ts';
+import { ocean } from '@pixel/engine/world/ocean.ts';
 import type { Herd } from '@pixel/engine/world/herd.ts';
+import { LEVEL_PX } from '@pixel/engine/world/terrain.ts';
 import type { Thing, World } from '@pixel/engine/world/world.ts';
 import type { Burning } from './camp.ts';
 import { BAIT, type BagItem } from './crafts.ts';
@@ -14,8 +16,8 @@ import type { Spot } from './play.ts';
 import type { Lying } from './save.ts';
 
 export const FLOCK = 5;
-/** Metres a second in the air and on foot. */
-const FLY = 2.4, WALK = 0.5;
+/** Metres a second in the air, on foot and swimming. */
+const FLY = 2.4, WALK = 0.5, SWIM = 0.25;
 /** How high they circle over the highest ground about, in levels, and a thief over what it is after. */
 const HIGH = 7, LOW = 4;
 /** Levels a second up, frightened up, and down. */
@@ -39,6 +41,10 @@ export interface Shores {
   walks(from: Spot, to: Spot): boolean;
   /** Where they may come down, and the middles of where they circle. */
   land: readonly Spot[];
+  /** Where on the sea they may come down to swim. */
+  sea: readonly Spot[];
+  /** Whether a gull can swim at a spot. */
+  swims(at: Spot): boolean;
   /** Where they sleep, by the nests. */
   roosts: readonly Spot[];
 }
@@ -52,7 +58,7 @@ export interface About {
   /** Whether one may steal now (not while the survivor sleeps, reads or is away). */
   open: boolean;
 }
-type Mode = 'soar' | 'down' | 'ground' | 'roost';
+type Mode = 'soar' | 'down' | 'ground' | 'swim' | 'roost';
 export interface Gull {
   i: number; j: number;
   /** Levels, as the ground's. */
@@ -68,9 +74,12 @@ export interface Gull {
   bolts: boolean;
   /** Where it comes down, or walks to. */
   goal: Spot | null;
-  /** On the ground: seconds until it takes off again. */
+  /** On the ground or the water: seconds until it takes off again. */
   stays: number;
   carries: BagItem | null;
+  /** Whether it was on the water a moment ago, and when it last came down on it or left it, in ms. */
+  afloat: boolean;
+  splashed: number;
   clip: ClipId;
   started: number;
   facing: Facing;
@@ -112,7 +121,8 @@ export function flockOf(shores: Shores, random: () => number) {
   const danger = (at: Spot, o: About): Spot | undefined => o.feared.find((f) => apart(f, at) < SHY) ?? fireBy(at, o.lit);
   const down = (g: Gull, goal: Spot) => void Object.assign(g, { mode: 'down', goal, bolts: false });
   function alight(g: Gull, o: About): void {
-    const free = Array.from({ length: 12 }, () => any(shores.land)).filter((s) => shores.walks(s, s) && !danger(s, o) && gulls.every((h) => h === g || apart(h.goal ?? h, s) > 0.8));
+    const sea = shores.sea.length > 0 && random() < 0.4;
+    const free = Array.from({ length: 12 }, () => any(sea ? shores.sea : shores.land)).filter((s) => (sea ? shores.swims(s) : shores.walks(s, s)) && !danger(s, o) && gulls.every((h) => h === g || apart(h.goal ?? h, s) > 0.8));
     const [by] = o.feared;
     const to = by && random() < 0.5 ? free.sort((a, b) => apart(a, by) - apart(b, by))[0] : free[0];
     if (to) down(g, to);
@@ -172,7 +182,19 @@ export function flockOf(shores: Shores, random: () => number) {
     play(g, d < 1.3 || g.level < floor + 1.5 ? 'fly' : 'glide', ms);
     if (d > 0.05 || g.level - floor > 0.15) return;
     g.level = floor;
-    Object.assign(g, { mode: o.night && theft?.gull !== g ? 'roost' : 'ground', goal: null, until: between(1, 2.5), stays: between(9, 20) });
+    const mode: Mode = theft?.gull === g ? 'ground' : o.night ? 'roost' : shores.swims(goal) ? 'swim' : 'ground';
+    Object.assign(g, { mode, goal: null, until: between(1, 2.5), stays: between(9, 20) });
+    play(g, 'idle', ms);
+  }
+  /** Paddling about on the water, turning back where it gets too shallow. */
+  function afloat(g: Gull, o: About, dt: number, ms: number): void {
+    g.stays -= dt;
+    if (o.night || g.stays <= 0) return soar(g, o.feared[0]);
+    g.a += Math.sin(g.stays * 0.7) * 0.5 * dt;
+    const to = { i: g.i + Math.cos(g.a) * SWIM * dt, j: g.j + Math.sin(g.a) * SWIM * dt };
+    if (shores.swims(to)) Object.assign(g, to);
+    else g.a += 2 * dt;
+    g.aim = facingOf(Math.cos(g.a), Math.sin(g.a), g.aim);
     play(g, 'idle', ms);
   }
   function onFoot(g: Gull, o: About, dt: number, ms: number): void {
@@ -253,7 +275,7 @@ export function flockOf(shores: Shores, random: () => number) {
     if (!shores.land.length) return;
     for (let k = 0; k < FLOCK; k++) {
       const at = any(shores.land), a = random() * Math.PI * 2;
-      const g: Gull = { i: at.i, j: at.j, level: 0, a, mode: 'soar', round: { ...at, r: 3, way: 1, at: a }, until: 0, bolts: false, goal: null, stays: 0, carries: null, clip: 'glide', started: 0, facing: 0, aim: 0, turned: 0 };
+      const g: Gull = { i: at.i, j: at.j, level: 0, a, mode: 'soar', round: { ...at, r: 3, way: 1, at: a }, until: 0, bolts: false, goal: null, stays: 0, carries: null, afloat: false, splashed: -Infinity, clip: 'glide', started: 0, facing: 0, aim: 0, turned: 0 };
       gulls.push(g);
       soar(g);
       g.until = between(1, 14);
@@ -270,7 +292,7 @@ export function flockOf(shores: Shores, random: () => number) {
       if (!dt) return null;
       const stolen = steal(o, dt);
       for (const g of gulls) {
-        const low = g.mode === 'ground' || g.mode === 'roost' || (g.mode === 'down' && g.level - shores.ground(g) < 2);
+        const low = g.mode === 'ground' || g.mode === 'swim' || g.mode === 'roost' || (g.mode === 'down' && g.level - shores.ground(g) < 2);
         const scare = low ? danger(g, o) : undefined;
         if (scare) {
           if (theft?.gull === g) [theft, wait] = [null, AGAIN];
@@ -279,8 +301,10 @@ export function flockOf(shores: Shores, random: () => number) {
         if (g.mode === 'soar') inAir(g, o, dt, ms);
         else if (g.mode === 'down') comeDown(g, o, dt, ms);
         else if (g.mode === 'ground') onFoot(g, o, dt, ms);
+        else if (g.mode === 'swim') afloat(g, o, dt, ms);
         else if (o.night) play(g, 'lie', ms);
         else soar(g);
+        if (g.afloat !== (g.mode === 'swim')) Object.assign(g, { afloat: !g.afloat, splashed: ms });
         if (g.facing !== g.aim && ms - g.turned >= TURN_MS) {
           g.facing = turnToward(g.facing, g.aim);
           g.turned = ms;
@@ -303,10 +327,36 @@ export type Flock = ReturnType<typeof flockOf>;
 const animal = animalOf('gull');
 /** Each gull's own copy, out of step with the others. */
 const placed = Array.from({ length: FLOCK }, (_, k) => ({ name: 'gull', animal, i: k * 0.37, j: k * 0.61, facing: 0 as Facing }));
+/** Rows of a swimming gull's picture under the water: its legs and belly. */
+const DRAUGHT = 5;
+const wet = new WeakMap<Thing['picture'], Thing['picture']>();
+/** A gull afloat: a waterline across it, with foam a pixel to either side, and what is under it fading into the sea. */
+function swimming(t: Thing): Thing {
+  const line = t.foot.y - DRAUGHT;
+  let picture = wet.get(t.picture);
+  if (!picture) {
+    const dry = t.picture;
+    wet.set(dry, (picture = {
+      get(x, y) {
+        const c = dry.get(x - 1, y), down = y - line;
+        if (down < 0) return c;
+        if (down === 0) return c ? ocean.shore : dry.get(x - 2, y) || dry.get(x, y) ? ocean.wave : null;
+        return c && c.slice(0, 7) + Math.round(140 * (1 - down / DRAUGHT)).toString(16).padStart(2, '0');
+      },
+    }));
+  }
+  return { ...t, picture, w: t.w + 2, foot: { x: t.foot.x + 1, y: t.foot.y }, under: line + 1, shadow: [] };
+}
+/** How long it splashes as it comes down on the water or takes off from it, in ms; the drops are the `splash` particles. */
+const SPLASH = 220;
 /** The gulls to draw, each over its shadow, with what one carries off in its beak. */
 export function gullThings(flock: Flock, world: World, ms: number, lying: Record<BagItem, (spot: Thing['spot']) => Thing>): Thing[] {
   return flock.gulls.flatMap((g, k) => {
-    const t = world.animalSprite(placed[k], 0, ms, { poses: [g] } as unknown as Herd);
+    const plain = world.animalSprite(placed[k], 0, ms, { poses: [g] } as unknown as Herd);
+    // Thrown up from the waterline, or from the water under it, however high it is by now.
+    const over = g.mode === 'swim' ? -DRAUGHT : Math.round((g.level - plain.spot.level) * LEVEL_PX);
+    const t: Thing = ms - g.splashed < SPLASH ? { ...plain, fx: { system: 'splash', x: plain.foot.x, y: plain.foot.y + over } } : plain;
+    if (g.mode === 'swim') return [{ ...swimming(t), spot: { ...t.spot, level: g.level - DRAUGHT / LEVEL_PX } }];
     const casts = t.spot, spot = { ...casts, level: g.level };
     const own: Thing = { ...t, spot, ...(g.level - casts.level > 0.1 && { casts }) };
     if (!g.carries) return [own];

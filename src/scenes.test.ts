@@ -98,3 +98,28 @@ test('a dark scene can be lit, cave or not', async () => {
     await vite.close();
   }
 });
+
+test('a cloth on the ground takes the shadows cast on it, and lies under whatever stands there', async () => {
+  const vite = await viteServer();
+  try {
+    const { World } = await vite.ssrLoadModule('@pixel/engine/world/world.ts');
+    const { createScene } = await vite.ssrLoadModule('@pixel/engine/world/scene.ts');
+    const { standingHeight } = await vite.ssrLoadModule('@pixel/engine/world/terrain.ts');
+    const world = new World(createScene('cloth', 12, 12, true));
+    const spot = { i: 6, j: 6, level: standingHeight(world.map, 6, 6) };
+    const plain = (w: number, h: number, hex: string) => ({ spot, picture: { get: () => hex }, w, h, foot: { x: w >> 1, y: h - 1 } });
+    const cloth = { ...plain(40, 9, '#00ff00'), foot: { x: 20, y: 4 }, shadow: [], cloth: true }, post = plain(2, 12, '#ff0000');
+    const view = { x: 0, y: 0, w: world.ground.w, h: world.ground.h };
+    const count = (things: object[]) => {
+      const { data } = world.compose(view, things), n = { green: 0, red: 0 };
+      for (let o = 0; o < data.length; o += 4) if (!data[o + 2]) { if (!data[o] && data[o + 1] === 255) n.green++; else if (data[o] === 255 && !data[o + 1]) n.red++; }
+      return n;
+    };
+    const alone = count([cloth]), under = count([post, cloth]);
+    assert.equal(alone.green, 360);
+    assert.equal(under.red, 24, 'the post stands on the cloth');
+    assert.ok(under.green < 360 - 10, `the post's shadow darkens the cloth: ${under.green} of 360 left bright`);
+  } finally {
+    await vite.close();
+  }
+});

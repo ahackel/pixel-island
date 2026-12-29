@@ -104,5 +104,23 @@
    { "key": "grey", "tone": "light" }
   ],
   "halo": null
+ },
+ {
+  "id": "splash",
+  "name": "Splash",
+  "rate": 110,
+  "offset": { "x": 0, "y": -1 },
+  "spread": { "x": 5, "y": 1 },
+  "speed": { "x": 0, "y": -38 },
+  "jitter": { "x": 20, "y": 14 },
+  "gravity": 170,
+  "sway": { "amount": 0, "speed": 0 },
+  "life": { "min": 350, "max": 520 },
+  "colors": [
+   { "key": "white", "tone": "base" },
+   { "key": "white", "tone": "base" },
+   { "key": "teal", "tone": "light" }
+  ],
+  "halo": null
  }
 ]

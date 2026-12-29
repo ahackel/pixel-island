@@ -7,7 +7,7 @@
 import { hexOf } from '../../../core/palette.ts';
 import { blankGrid, cellForHex, gridsOf, toArt, type Art, type Grid } from '../../../core/stamp.ts';
 import { createHeightMap, LEVEL_PX, renderTerrain } from '../../terrain.ts';
-import { dissolved, endHeights, HALF_H, HALF_W, hex, mul, shadowAt, STUB_PX, TONE, type Box, type EdgeKind } from '../building.ts';
+import { dissolved, endHeights, HALF_H, HALF_W, hex, mul, shadowAt, STUB_PX, TONE, wallEnds, type Box, type EdgeKind } from '../building.ts';
 
 /** The row the foot of edge column `c` stands on, at level 0, from the first end's row `sy`. */
 const tOf = (axis: 'H' | 'V', c: number) => (axis === 'H' ? (c + 0.5) / 16 : 1 - (c + 0.5) / 16);
@@ -21,9 +21,9 @@ export function paintedWall(art: Art): EdgeKind {
   const tall = (art.oy - top) / LEVEL_PX;
   return {
     on: 'edge',
-    draw(site, e, height, { cut, cap, fade = 0 }) {
+    draw(site, e, height, { cut, cap, fade = 0, floor }) {
       const { map, ground } = site;
-      const [h0, h1] = endHeights(map, e);
+      const [h0, h1] = floor ? wallEnds(map, e, floor).high : endHeights(map, e);
       const o = ground.origin;
       const xmin = o.x + (e.axis === 'H' ? e.i - e.j : e.i - e.j - 1) * HALF_W;
       const sy = o.y + (e.i + e.j) * HALF_H;

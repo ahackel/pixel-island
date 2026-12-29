@@ -4,7 +4,7 @@
 import { hashOf, rng } from '../../../../shared/random.ts';
 import { h01 } from '../../faces.ts';
 import { LEVEL_PX } from '../../terrain.ts';
-import { dissolved, HALF_H, HALF_W, hex, mul, shadowAt, STUB_PX, TONE, wallEnds, type Box, type EdgeKind } from '../building.ts';
+import { dissolved, edgeKey, HALF_H, HALF_W, hex, mul, shadowAt, STUB_PX, TONE, wallEnds, type Box, type EdgeKind } from '../building.ts';
 
 const WOOD = ['#b98758', '#ab7755', '#c59a6c', '#9d7358'].map(hex);
 const NAIL = [60, 47, 44];
@@ -15,18 +15,22 @@ export interface PlankWallOptions {
   /** The top line: following the slope, stepping by whole levels, or flat at the highest end. */
   top: 'slope' | 'stepped' | 'flat';
   seed: number;
+  /** Two rails nailed across the planks: a wall seen from inside. */
+  rails?: boolean;
+  /** Knocked together from what there was: every edge its own planks, of all lengths and out of true, some patched with a board across. */
+  rough?: boolean;
 }
 
 export function plankWall(opt: PlankWallOptions): EdgeKind {
   return {
     on: 'edge',
-    draw(site, e, height, { cut, cap, fade = 0 }) {
+    draw(site, e, height, { cut, cap, fade = 0, floor }) {
       const { map, ground } = site;
       // Its height counts from the higher side; down a step it reaches to the lower.
-      const { foot: low, high: [h0, h1] } = wallEnds(map, e);
+      const { foot: low, high: [h0, h1] } = wallEnds(map, e, floor);
       const oh = opt.overhang;
-      // One tile for every edge; a tile painted per edge would put its id in this seed.
-      const random = rng(hashOf(`plank|${opt.seed}`));
+      // One tile for every edge, unless rough.
+      const random = rng(hashOf(opt.rough ? `plank|${opt.seed}|${edgeKey(e)}` : `plank|${opt.seed}`));
       const o = ground.origin;
       const xmin = o.x + (e.axis === 'H' ? e.i - e.j : e.i - e.j - 1) * HALF_W;
       const sy = o.y + (e.i + e.j) * HALF_H; // the row of the first end at level 0
@@ -60,7 +64,7 @@ export function plankWall(opt: PlankWallOptions): EdgeKind {
         c += wd;
         if (random() < 0.06 && cs > 0 && ce < 16) continue; // a missing plank
         const col = mul(WOOD[Math.floor(random() * WOOD.length)], tone);
-        const jag = Math.floor(random() * 4) + (random() < 0.15 ? 5 : 0); // some planks are shorter, a few taller
+        const jag = Math.floor(random() * (opt.rough ? 8 : 4)) - (opt.rough ? 3 : 0) + (random() < 0.15 ? (opt.rough ? 2 : 5) : 0); // some planks are shorter, a few taller
         const slant = random() < 0.4 ? (random() < 0.5 ? -1 : 1) : 0;
         const lean = oh > 0 ? Math.round((random() - 0.5) * oh) : 0; // how far the top of the plank leans sideways
         const sink = random() < 0.3 ? 1 : 0;
@@ -99,6 +103,25 @@ export function plankWall(opt: PlankWallOptions): EdgeKind {
             put(cc + shift + pad, y - y0, px, foot);
           }
         }
+      }
+
+      // Boards nailed across: from column `from` to `to`, at these heights (as a share of the wall's) at its two ends.
+      const board = (from: number, to: number, up0: number, up1: number, wood: number[]) => {
+        for (let cc = from; cc < to; cc++) {
+          const t = tOf(cc), foot = footOf(t), up = up0 + ((up1 - up0) * (cc - from)) / (to - from);
+          if (cut && up > 0.4) continue;
+          const y = rowAt(t, foot + height * up);
+          for (const [n, k] of [1.2, 0.95, 0.55].entries()) {
+            if (y + n < rowAt(t, lvl(t)) - STUB_PX && dissolved(x0 + cc + pad, y + n, fade)) continue;
+            put(cc + pad, y + n - y0, n === 1 && (cc === from + 1 || cc === to - 2) ? NAIL : mul(wood, tone * k), foot);
+          }
+        }
+      };
+      const askew = () => (opt.rough ? (random() - 0.5) * 0.12 : 0);
+      if (opt.rails) for (const up of [0.26, 0.7]) board(0, 16, up + askew(), up + askew(), WOOD[2]);
+      else if (opt.rough) {
+        const from = Math.floor(random() * 5), up = 0.3 + random() * 0.2;
+        board(from, from + 9 + Math.floor(random() * 3), up, up + (random() < 0.5 ? -0.16 : 0.16), WOOD[Math.floor(random() * 2) * 2]);
       }
 
       // Its shadow on the ground: the wall as a sheet from its foot to its top, sampled finer than a pixel.

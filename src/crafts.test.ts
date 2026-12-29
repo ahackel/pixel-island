@@ -34,10 +34,8 @@ test('a build stage takes exactly what it needs', () => {
 
 test('the hut plan has a stage for every cost', () => {
   assert.equal(HUT_PLAN.length, BUILDS.hut.stages.length);
-  // Four leaves, one over each of the 2×2 cells, after the walls.
-  const leaves = HUT_PLAN.flatMap((s) => ('roof' in s ? [`${s.roof.i},${s.roof.j}`] : []));
-  assert.deepEqual([...new Set(leaves)].sort(), ['0,0', '0,1', '1,0', '1,1']);
-  assert.ok(HUT_PLAN.slice(-4).every((s) => 'roof' in s));
+  // Four leaves after the walls, each thatching more of the roof until it is whole.
+  assert.deepEqual(HUT_PLAN.slice(-4).map((s) => 'roof' in s && s.roof), [0.25, 0.5, 0.75, 1]);
 });
 
 test('a thing dragged onto another ties with what fits, lighting the other parts it would use', () => {

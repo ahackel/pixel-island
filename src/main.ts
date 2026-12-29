@@ -19,11 +19,12 @@ import { FRAMES } from '@pixel/engine/flora/flora.ts';
 import { Actor } from '@pixel/engine/world/actor.ts';
 import { markerOf, settingsOf, type PlacedPerson } from '@pixel/engine/world/scene.ts';
 import { turnFacing } from '@pixel/engine/core/puppet.ts';
-import { light, lightByTile } from '@pixel/engine/world/daylight.ts';
+import { light, lightByTile, TINTS } from '@pixel/engine/world/daylight.ts';
 import { flameOn } from '@pixel/engine/world/flame.ts';
 import { CLEAR, flashAt, lightning, type Weather } from '@pixel/engine/world/weather.ts';
 import { kindFor, weatherAt } from './weather.ts';
 import { footOf } from '@pixel/engine/world/island.ts';
+import { aimRims } from '@pixel/engine/world/rim.ts';
 import { emittersOf, halos, particleSystem, Particles, tileHalo } from '@pixel/engine/world/particles.ts';
 import { heightAt, inside, isLand, standingHeight, surfaceAt, TILE_H, TILE_W } from '@pixel/engine/world/terrain.ts';
 import { World, type Thing, type TileLamp } from '@pixel/engine/world/world.ts';
@@ -32,7 +33,7 @@ import { LINKING, openFrames } from '@pixel/engine/world/props.ts';
 import { Viewport } from '@pixel/shared/viewport.ts';
 import { findPath, type Waypoint } from '@pixel/engine/world/path.ts';
 import { ladderSpots, type SceneDoor } from '@pixel/engine/world/ways.ts';
-import { spawnFish, swim } from '@pixel/engine/world/fish.ts';
+import { spawnFish, swim, swimmable } from '@pixel/engine/world/fish.ts';
 import { crabAt, crabThing, scare, scuttle, spawnCrab, type Crab } from '@pixel/engine/world/crab.ts';
 import { cruise, finShows, finThing, sharkNear, spawnSharks } from './shark.ts';
 import { chanceAt, newSeed, setChance, startOf, stateOf, stream } from './chance.ts';
@@ -1044,11 +1045,15 @@ const flock = rocky && (() => {
   const stands = (s: { i: number; j: number }) => isle.dry(s) && island.canWalk(s, s);
   const by = (r: number) => nests.flatMap((n) => Array.from({ length: 6 }, (_, k) => ({ i: n.i + r * Math.cos((k * Math.PI) / 3), j: n.j + r * Math.sin((k * Math.PI) / 3) }))).filter(stands);
   const ledges = by(1);
+  const swims = (s: { i: number; j: number }) => swimmable(island.floor, s.i, s.j);
   return flockOf({
     ground: (s) => (inside(island.map, Math.floor(s.i), Math.floor(s.j)) ? Math.max(island.water, standingHeight(island.map, s.i, s.j)) : island.water),
     walks: (from, to) => isle.dry(to) && island.canWalk(from, to),
     // As much on the ledges by the nests as on the beach.
     land: [...beach.filter(stands), ...Array.from({ length: Math.ceil(beach.length / Math.max(1, ledges.length)) }, () => ledges).flat()],
+    // Off the beach, a few metres out, where the survivor sees them.
+    sea: beach.flatMap((b) => Array.from({ length: 8 }, (_, k) => ({ i: b.i + 3 * Math.cos((k * Math.PI) / 4), j: b.j + 3 * Math.sin((k * Math.PI) / 4) }))).filter(swims),
+    swims,
     // One to a nest, then the next round of them.
     roosts: nests.length ? Array.from({ length: ledges.length }, (_, k) => ledges[(k * 7) % ledges.length]) : [],
   }, gullRandom);
@@ -1063,7 +1068,7 @@ function gulls(dt: number, ms: number): void {
   const pet = freed() && dog.here() ? dog.at() : null;
   // No gull flies in a storm.
   const storm = kindNow() === 'storm';
-  const stolen = flock.update(paused || sleeping || storm ? 0 : dt, ms, {
+  const stolen = flock.update(paused || storm ? 0 : dt, ms, {
     night: nightfall(time) > 0, feared: present ? [actor, ...(pet ? [pet] : [])] : [], open: quiet,
     lit: burning(game, palms, hand === 'fire' && present ? actor : null), lying: game.lying,
   });
@@ -1335,7 +1340,6 @@ function fadeAt(ms: number): number {
  * mushrooms and torches), and the torch or lantern in hand, which flickers a little. Reaches are in tiles.
  */
 function caveLamps(me: Thing | null, ms: number): TileLamp[] {
-  if (!inDark()) return [];
   // The halo of what is in hand (its particle system's), in tiles.
   const held = me?.fx ? tileHalo(particleSystem(me.fx.system), actor, ms) : null;
   return [...caveOwnLamps(world, ms), ...(held ? [held] : [])];
@@ -1398,6 +1402,8 @@ let bursts: Burst[] = [];
 const particles = new Particles();
 /** The time of the last frame; none before the first, which then moves nothing on (how long the page took to load does not count). */
 let last: number | null = null;
+/** The moment the game was paused at, while the pause menu is up. */
+let stopped: number | null = null;
 /** Whether frames draw: the playthrough's test hook turns drawing off to run the game's rules fast (see the end of this file). */
 let drawing = true;
 /** Whether a frame has failed; the first failure is reported, later ones only logged. */
@@ -1432,13 +1438,17 @@ function step(ms: number): void {
   const fade = ended ? Math.min(1, (ms - ended) / END_FADE) : fadeAt(ms);
 
   placeSpots();
-  live(dt);
-  walk(dt, ms);
-  stir(dt, ms);
-  const sky = skyNow(ms);
+  // Behind the pause menu the whole island stands still, sea and all: drawn on, as the view may change, but at the moment it was
+  // paused. Not the sea behind the title, nor a fade under way.
+  stopped = paused && started && present && !editing && !sleeping && !ended && !travel.warping() ? stopped ?? ms : null;
+  const now = stopped ?? ms, by = stopped === null ? dt : 0;
+  live(by);
+  walk(by, now);
+  stir(by, now);
+  const sky = skyNow(now);
   if (!drawing) return;
-  const { things, me } = sceneThings(ms, sky.striking);
-  draw(ms, dt, begun, things, me, fade, sky);
+  const { things, me } = sceneThings(now, sky.striking);
+  draw(now, by, begun, things, me, fade, sky);
   showPage(ms, fade, sky.weather);
 }
 
@@ -1615,18 +1625,22 @@ function sceneThings(ms: number, striking: boolean): { things: Thing[]; me: Thin
 function draw(ms: number, dt: number, begun: number, things: Thing[], me: Thing | null, fade: number, sky: ReturnType<typeof skyNow>): void {
   const { weather, night, flashNow, striking } = sky;
   const rect = view.rect();
+  const dark = inDark();
+  const lamps = dark ? caveLamps(me, ms) : things.flatMap((t) => (t.fx && tileHalo(particleSystem(t.fx.system), t.spot, ms)) ?? []);
+  const field = dark || lamps.length ? world.lightField(lamps) : null;
+  const tint = tintAt(time);
+  // A flash lights the world as bright as day for a moment, at night too, then shows it stark.
+  const flash = (striking ? 1 : flashNow) * (1 - fade);
+  aimRims(things, field, dark ? null : { dark: tint.amount / TINTS.night.amount, flash });
   let t0 = part('things', begun);
   const image = world.compose(rect, things, undefined, false, ms);
   t0 = performance.now();
   // The particle systems of what is drawn (fires, wall torches, what is in hand): their sparks, and their halos in the dark.
   const emitters = emittersOf(things, world.ground);
   particles.emit(emitters, ms, paused ? 0 : dt);
-  if (inDark()) lightByTile(image, caveTint(scene), fade, world.spots!, world.lightField(caveLamps(me, ms)));
+  if (dark) lightByTile(image, caveTint(scene), fade, world.spots!, field!);
   else {
     light(image, weatherLight(weather, night));
-    // A flash lights the world as bright as day for a moment, at night too, then shows it stark.
-    const flash = (striking ? 1 : flashNow) * (1 - fade);
-    const tint = tintAt(time);
     light(image, { ...tint, amount: tint.amount * (1 - flash) }, fade, halos(emitters, rect, ms));
     lightning(image, flash);
   }

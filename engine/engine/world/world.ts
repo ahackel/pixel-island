@@ -4,7 +4,7 @@
 import { drawPlantCropped, FRAMES, grow, isStill, type Category, type Grown } from '../flora/flora.ts';
 import { crop, type Cropped } from '../core/cropped.ts';
 import { plantById, plantOf } from '../flora/flora-catalog.ts';
-import { blend, eachCast, footOf, HOMES, rayLands, stamp, type Picture, type Pixels, type Spot, type Thing } from './island.ts';
+import { blend, eachCast, footOf, HOMES, litPicture, rayLands, stamp, type Picture, type Pixels, type Spot, type Thing } from './island.ts';
 import { SHADOW } from '../core/palette.ts';
 import { drew, part } from '../../shared/stats.ts';
 import { cached, has } from '../core/cache.ts';
@@ -15,7 +15,7 @@ import {
 import { CUT, defaultShape, edgeWalkable, HOLE, shapeAt, standable, turnShape } from './ground.ts';
 import { ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_W, CLIPS, drawAnimal, type Animal, type ClipId } from '../animals/animal.ts';
 import { spriteAnimal } from '../animals/animal-sprites.ts';
-import { FACING_VIEWS, rimmed, turnFacing, type Facing } from '../core/puppet.ts';
+import { FACING_VIEWS, SKY_RIM, turnFacing, type Facing } from '../core/puppet.ts';
 import type { Herd } from './herd.ts';
 import { decorById, decorPixels } from './decor.ts';
 import { flameOn } from './flame.ts';
@@ -1220,21 +1220,14 @@ export class World {
     if (!same) this.animalKeys.set(placed.animal, (same = JSON.stringify(placed.animal)));
     const sprite = this.animalFrame(placed.animal, same, clipId, n, facing, this.lastShown.get(placed));
     this.lastShown.set(placed, sprite);
-    return { spot: { i: v.i, j: v.j, level: standingHeight(this.map, v.i, v.j) }, picture: sprite, w: sprite.w, h: sprite.h, foot: sprite.foot };
+    return { spot: { i: v.i, j: v.j, level: standingHeight(this.map, v.i, v.j) }, picture: sprite, w: sprite.w, h: sprite.h, foot: sprite.foot, rim: [SKY_RIM] };
   }
 
-  /** An animal's frame from the picture store, its edge lit; lit after mirroring, so from the same side in every facing. */
+  /** An animal's frame from the picture store; a mirrored facing is the facing it mirrors, flipped, not drawn again. */
   private animalPicture(animal: Animal, same: string, clip: ClipId, n: number, facing: Facing): Cropped {
-    return cached('animal', `${same}|${clip}|${n}|${facing}`, () => {
-      const plain = this.animalPlain(animal, same, clip, n, facing);
-      return crop(rimmed(plain), plain.w, plain.h, plain.foot);
-    });
-  }
-  /** The frame without that light; a mirrored facing is the facing it mirrors, flipped, not drawn again. */
-  private animalPlain(animal: Animal, same: string, clip: ClipId, n: number, facing: Facing): Cropped {
     const { mirror, drawn } = FACING_VIEWS[facing];
-    return cached('animal', `${same}|${clip}|${n}|${facing}|plain`, () =>
-      mirror ? this.animalPlain(animal, same, clip, n, drawn).mirrored(ANIMAL_W, ANIMAL_ORIGIN.x) : crop(spriteAnimal(animal, clip, n, drawn) ?? drawAnimal(animal, clip, n, facing).sprite, ANIMAL_W, ANIMAL_H, ANIMAL_ORIGIN));
+    return cached('animal', `${same}|${clip}|${n}|${facing}`, () =>
+      mirror ? this.animalPicture(animal, same, clip, n, drawn).mirrored(ANIMAL_W, ANIMAL_ORIGIN.x) : crop(spriteAnimal(animal, clip, n, drawn) ?? drawAnimal(animal, clip, n, facing).sprite, ANIMAL_W, ANIMAL_H, ANIMAL_ORIGIN));
   }
 
   /** New animal frames still to be drawn this frame (reset by `compose`). */
@@ -1249,7 +1242,7 @@ export class World {
    */
   private animalFrame(animal: Animal, same: string, clip: ClipId, n: number, facing: Facing, last?: Cropped): Cropped {
     const { mirror, drawn } = FACING_VIEWS[facing];
-    const ready = (m: number) => has('animal', `${same}|${clip}|${m}|${facing}`) || (mirror && has('animal', `${same}|${clip}|${m}|${drawn}|plain`));
+    const ready = (m: number) => has('animal', `${same}|${clip}|${m}|${facing}`) || (mirror && has('animal', `${same}|${clip}|${m}|${drawn}`));
     if (!ready(n)) {
       const frames = CLIPS[clip].frames;
       if (this.coldLeft <= 0) for (let k = 1; k < frames; k++) {
@@ -1501,6 +1494,24 @@ export class World {
       }
     }
     for (const [o, strength] of pressed) for (let k = 0; k < 3; k++) d[o + k] += (PRINT_RGB[k] - d[o + k]) * strength;
+    // `hiddenBehind`, with the ground's per-pixel table looked up once for the frame.
+    const { diags, highs } = frontOf(this.map, g);
+    const behind = (x: number, y: number, diag: number, limit: number) => {
+      const gx = x + view.x, gy = y + view.y;
+      if (gx < 0 || gy < 0 || gx >= g.w || gy >= g.h) return false;
+      const p = gy * g.w + gx;
+      return diags[p] > diag && highs[p] > limit;
+    };
+    // Cloth on the ground, before the shadows: they fall on it, those the ground was drawn with too.
+    const clothed = new Set<number>();
+    for (const t of placed) if (t.cloth) {
+      const diag = Math.floor(t.spot.i) + Math.floor(t.spot.j), limit = Math.max(water, t.spot.level) + 0.4;
+      stamp(image, litPicture(t), t.w, t.h, t.dx, t.dy, (x, y) => {
+        const hidden = behind(x, y, diag, limit);
+        if (!hidden) clothed.add(y * w + x);
+        return hidden;
+      });
+    }
     // Shadows reach past a thing's picture, so things just outside the window cast into it too.
     // Each ground pixel is darkened once, by the darkest shadow on it; where the ground already lies in shadow, only by what is darker.
     t0 = part('ground', t0);
@@ -1526,6 +1537,7 @@ export class World {
       if (at.x + reach < view.x || at.x - reach > view.x + w || at.y - reach / 2 > view.y + h || at.y + reach / 2 < view.y) continue;
       gather(t.shadow ?? this.shadowOf(t.casts ? { ...t, spot: t.casts } : t));
     }
+    for (const q of clothed) mask[q] = Math.max(mask[q], g.shade[(Math.floor(q / w) + view.y) * g.w + (q % w) + view.x] ?? 0);
     const alphas = Float64Array.from({ length: SHADOW_STEPS }, (_, step) => (step ? Math.min(MAX_SHADOW, strength * shadowAlpha(step)) : 0));
     const [sr, sg, sb] = SHADE_RGB;
     for (let y = 0, q = 0; y < h; y++) for (let x = 0, p = (y + view.y) * g.w + view.x; x < w; x++, q++, p++) {
@@ -1533,7 +1545,7 @@ export class World {
       if (!step) continue;
       let a = alphas[step];
       if (g.depth[p] > 0) a *= shadowFade(g.depth[p]);
-      const under = alphas[g.shade[p]]; // 0 in the light
+      const under = clothed.has(q) ? 0 : alphas[g.shade[p]]; // 0 in the light
       if (under) a = Math.max(0, (a - under) / (1 - under));
       const o = q * 4;
       d[o] += (sr - d[o]) * a;
@@ -1543,29 +1555,22 @@ export class World {
     t0 = part('shadows', t0);
     const spots = settingsOf(this.scene).light === 'dark' ? this.spotsOf(view, g) : null;
     if (spots) t0 = part('spots', t0);
-    // `hiddenBehind`, with the ground's per-pixel table looked up once for the frame.
-    const { diags, highs } = frontOf(this.map, g);
-    const behind = (x: number, y: number, diag: number, limit: number) => {
-      const gx = x + view.x, gy = y + view.y;
-      if (gx < 0 || gy < 0 || gx >= g.w || gy >= g.h) return false;
-      const p = gy * g.w + gx;
-      return diags[p] > diag && highs[p] > limit;
-    };
     const px = new Uint32Array(image.data.buffer, image.data.byteOffset, w * h);
-    for (const t of paintOrder(placed)) {
+    for (const t of paintOrder(placed.filter((t) => !t.cloth))) {
       // Where no ground in a thing's box stands higher than it, no pixel of it needs asking whether ground hides it.
       // A wall's pixels stand at heights of their own: none can be hidden if its lowest cannot.
       const diag = Math.floor(t.spot.i) + Math.floor(t.spot.j), limit = Math.max(this.water, t.bases ? this.lowest(t.bases) : t.spot.level) + 0.4;
       const hides = this.groundAbove(t.dx + view.x, t.dy + view.y, t.w, t.h, diag, limit);
       const outline = t.silhouette && hides;
+      const picture = litPicture(t);
       // What stands under water wavers with the ripples, a row at a time so no pixel of it goes missing.
       const { under } = t, column = (t.dx + t.foot.x + view.x) & (LAYER_W - 1);
       const shift = under === undefined ? undefined : (y: number) => (y - t.dy < under ? 0 : Math.round(ripplesAt(ms)[((y + view.y) & (LAYER_H - 1)) * LAYER_W + column] / RIPPLE));
       if (!spots && !t.bases && !outline) {
-        stamp(image, t.picture, t.w, t.h, t.dx, t.dy, hides ? (x, y) => behind(x, y, diag, limit) : undefined, shift);
+        stamp(image, picture, t.w, t.h, t.dx, t.dy, hides ? (x, y) => behind(x, y, diag, limit) : undefined, shift);
         continue;
       }
-      stamp(image, t.picture, t.w, t.h, t.dx, t.dy, (x, y) => {
+      stamp(image, picture, t.w, t.h, t.dx, t.dy, (x, y) => {
         const hidden = hides && behind(x, y, diag, t.bases ? Math.max(this.water, t.bases[(y - t.dy) * t.w + x - t.dx]) + 0.4 : limit);
         // Hidden, every other pixel of a silhouette's shows in one pale tone, on a pattern that stays put as the view moves.
         const traced = hidden && outline && ((x + view.x + y + view.y) & 1) === 0;

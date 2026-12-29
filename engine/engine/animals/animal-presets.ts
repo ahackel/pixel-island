@@ -118,7 +118,7 @@ export const PRESETS: Preset[] = [
   }),
   make('gull', 'Gull', {
     plan: 'biped', scale: 1.2, fur: 0,
-    length: 6, girth: 3, width: 0.95, tilt: 16, legs: 3.4, legWidth: 0.6, neck: 2.2, neckWidth: 1.9, neckAngle: 72, head: 2.7, muzzle: 2.2, muzzleWidth: 0.95, snoutDown: 5,
+    length: 6, girth: 3, width: 0.95, tilt: 16, legs: 3.4, legWidth: 0.6, neck: 2.2, neckWidth: 1.9, neckAngle: 72, head: 2.7, muzzle: 2.2, eye: 0.6, muzzleWidth: 0.95, snoutDown: 5,
     ears: 'none', tail: 'thick', tailLength: 4, tailUp: -8, wingSpan: 13, features: ['wings', 'beak'],
     colors: { fur: 'white', second: 'grey', third: 'black', nose: 'black', horn: 'yellow' },
   }),

@@ -1,4 +1,4 @@
-import { CAST, SHADOW, sunlit, type Cell, type PaletteKey } from './palette.ts';
+import { CAST, SHADOW, litBy, type Cell, type PaletteKey } from './palette.ts';
 
 // ------------------------------------------------------------------ geometry
 
@@ -247,20 +247,40 @@ export class Sprite {
   }
 }
 
-/**
- * A finished figure with its edge lit from up and to the left on screen, where the sun is. Taken after any mirroring, so the light
- * stays on that side whichever way the figure faces.
- */
-export function rimmed(p: { get(x: number, y: number): string | null }): { get(x: number, y: number): string | null } {
-  const at = (x: number, y: number) => (x < 0 || y < 0 ? null : p.get(x, y));
-  const open = (x: number, y: number) => { const c = at(x, y); return !c || c === SHADOW; };
-  return { get: (x, y) => (!open(x, y) && (open(x - 1, y) || (open(x, y - 1) && open(x - 1, y - 1))) ? sunlit(at(x, y)!) : at(x, y)) };
+/** Light on a figure's edge: the way it comes from on screen (across and down, of length 1), its colour and its strength, 0 to 1. */
+export interface Rim { x: number; y: number; rgb: number[]; amount: number }
+/** The sky's: blue, from up and to the left, where the sun is. */
+export const SKY_RIM: Rim = { x: -Math.SQRT1_2, y: -Math.SQRT1_2, rgb: [150, 205, 255], amount: 0.7 };
+
+/** The way a picture's edge faces at a pixel, of length 1; null inside it, outside it, and where it is open to both sides alike. */
+export function edgeAt(open: (x: number, y: number) => boolean, x: number, y: number): { x: number; y: number } | null {
+  if (open(x, y) || !(open(x - 1, y) || open(x + 1, y) || open(x, y - 1) || open(x, y + 1))) return null;
+  let nx = 0, ny = 0;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (open(x + dx, y + dy)) nx += dx, ny += dy;
+  const n = Math.hypot(nx, ny);
+  return n ? { x: nx / n, y: ny / n } : null;
+}
+/** The light on an edge facing `n`: each light's the stronger the more the edge faces it, whole from an eighth of a turn off; null for none. */
+export function rimOn(n: { x: number; y: number }, rims: readonly Rim[]): { rgb: number[]; amount: number } | null {
+  let dark = 1, sum = 0;
+  const rgb = [0, 0, 0];
+  for (const r of rims) {
+    const k = r.amount * Math.max(0, Math.min(1, (n.x * r.x + n.y * r.y) * Math.SQRT2));
+    dark *= 1 - k;
+    sum += k;
+    for (let c = 0; c < 3; c++) rgb[c] += r.rgb[c] * k;
+  }
+  return sum ? { rgb: rgb.map((v) => v / sum), amount: 1 - dark } : null;
 }
 
-/** Lights a character's edge (`rimmed`), in place. */
+/** Lights a character's edge by the sky, in place, after any mirroring, so the light stays on its side whichever way they face. */
 export function rimLit(s: Sprite): Sprite {
-  const lit = rimmed(s);
-  s.pixels.map((_, i) => lit.get(i % SPRITE_W, Math.floor(i / SPRITE_W))).forEach((hex, i) => { s.pixels[i] = hex; });
+  const plain = [...s.pixels];
+  const open = (x: number, y: number) => { const c = x < 0 || y < 0 || x >= SPRITE_W ? null : plain[y * SPRITE_W + x]; return !c || c === SHADOW; };
+  plain.forEach((hex, i) => {
+    const n = edgeAt(open, i % SPRITE_W, Math.floor(i / SPRITE_W)), light = n && rimOn(n, [SKY_RIM]);
+    if (light) s.pixels[i] = litBy(hex!, light.rgb, light.amount);
+  });
   return s;
 }
 

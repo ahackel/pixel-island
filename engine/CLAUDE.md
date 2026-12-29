@@ -76,6 +76,7 @@ Three layers; dependencies point down only (`tools` → `engine` → `shared`):
       - `ways.ts` — ladders, holes and doors, no drawing: `Scene.ladders` up a step of two levels or more, the ladder down a `hole` object, which stands on a hole-shaped cell and keeps its `id`/`to` link (`digHole` upgrades older holes as they are read), and `Scene.doors` on edges, closed, open, locked or hidden, standing in a wall's place and fading with its run; only open doors let a walker through, `canWalk`'s `pass` lets more through for planning.
       - `path.ts` — A* for walking where the player taps; ladders are one more step, a waypoint with a `climb` the actor climbs (`Actor.climb`, the `climb` clip), and closed doors are planned through for the game to open on the way, `World.doorAhead`.
       - `daylight.ts` — time-of-day tints and fade to black over a composed picture.
+      - `rim.ts` — turns the figures' rim light (`Thing.rim`) to the lamps in reach and the sky, blended.
       - `particles.ts` — particle systems as data, kept in the project's `particles.json`: the sparks a fire throws and the glow halo round it; an asset attaches one at a point of its picture with `Thing.fx` or a tool item's `fx`, `drawBody` says where a held tool's point lands, and `emittersOf`/`halos`/`Particles` run them.
     - Spec: `docs/engine-spec.md`.
 - `tools/<name>/` — the editor pages, each an `index.html` + `main.ts` (often `i18n.ts`, `style.css`); see *The tools* below. `home/` is the start page loaded by the root `index.html`.

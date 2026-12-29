@@ -9,6 +9,7 @@ import { CUT } from '../../engine/world/ground.ts';
 import { highestFloor } from '../../engine/world/building/pieces/rock-wall.ts';
 import { CAVE_DAY, caveLamps, caveThings, caveTint, flicker, rockWallAt } from '../../engine/world/cave.ts';
 import { lightByTile } from '../../engine/world/daylight.ts';
+import { aimRims } from '../../engine/world/rim.ts';
 import { CLIPS } from '../../engine/animals/animal.ts';
 import { h } from '../../shared/shell.ts';
 import { pickedMarkers, selected } from './selection.ts';
@@ -194,13 +195,13 @@ export function frame(ms: number): void {
     let t0 = part('things', begun);
     // The Edges mode shows which cells are cut: on flat ground they look as smooth ones do.
     const cutCells = prefs.mode === 'edit' && toolNow() === 'edges' ? { cells: new Set([...world.map.shape.keys()].filter((c) => world.map.shape[c] === CUT && !isRock(world.map.levels[c]))), color: '#3a7bd566', part: 'floor' as const } : undefined;
+    // A cave is as dark as in the game, but where its lights and the character's lantern reach; while editing it can be seen into.
+    const lantern = prefs.mode === 'play' && actor ? [{ i: actor.i, j: actor.j, r: 4.2 * flicker(ms), amount: 1 }] : [];
+    const field = isDark(world.scene) && !(prefs.mode === 'edit' && prefs.bright) ? world.lightField([...caveLamps(world, ms), ...lantern]) : null;
+    if (field) aimRims(things, field, null);
     const image = world.compose(view, things, [cutCells, highlight], prefs.mode === 'edit', waves * 100, prefs.mode === 'edit' && prefs.grid);
     t0 = performance.now();
-    // A cave is as dark as in the game, but where its lights and the character's lantern reach; while editing it can be seen into.
-    if (isDark(world.scene) && !(prefs.mode === 'edit' && prefs.bright)) {
-      const lantern = prefs.mode === 'play' && actor ? [{ i: actor.i, j: actor.j, r: 4.2 * flicker(ms), amount: 1 }] : [];
-      lightByTile(image, caveTint(world.scene), 0, world.spots!, world.lightField([...caveLamps(world, ms), ...lantern]));
-    }
+    if (field) lightByTile(image, caveTint(world.scene), 0, world.spots!, field);
     // The selected object, outlined over everything (lights included), so it shows even behind rock or in the dark.
     const chosen = prefs.mode !== 'edit' ? [] : selected?.kind === 'marker' ? pickedMarkers().map(markerThing) : selected?.kind === 'spawn' ? [flagOf(world)] : [thingOf(selected, wind)];
     for (const c of chosen) if (c) outline(image, view, c, OUTLINE);

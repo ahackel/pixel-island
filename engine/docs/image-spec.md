@@ -145,8 +145,9 @@ colours are looked up. `red` → `blue` also turns `red-` → `blue-` and `red+`
 offers to turn it into a name. The wardrobe sheet only allows named colours, because players swap them (the check
 script enforces this).
 
-**Rim light.** Not painted: the game lights the edge of every character and animal towards the sun (up and to the left on screen) when it
-draws one, in caves too, after any mirroring (`rimmed` in `engine/core/puppet.ts`). The image editor shows sprites without it.
+**Rim light.** Not painted: the game lights the edge of every character and animal when it draws one, after any mirroring: towards the
+lamps in reach (a fire, a torch, also one in the hand), the nearest strongest, each in its colour, and outside blue from the sky (up and to the
+left on screen) as far as no lamp outshines it, which by day none does; lightning turns it white (`aimRims` in `engine/world/rim.ts`, `rimOn` in `engine/core/puppet.ts`). The image editor shows sprites without it.
 
 **Cast shadows.** On a character's body, clothes, hair, beards, hats, brows and glasses one colour is reserved: the violet `role.shadow`
 (palette.ts `CAST`), last in the image editor's palette for those images. It is never drawn: what lies under it shows the next

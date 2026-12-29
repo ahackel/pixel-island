@@ -127,7 +127,7 @@ export const partsOf = (bag: readonly BagItem[], hand: BagItem, tapped: BagItem)
 export const BUILDS = {
   /**
    * A 2×2 hut of driftwood (not sticks) round the blanket, one side at a time (HUT_PLAN), roofed with palm leaves,
-   * one leaf over each of its cells: sleeping in it is dry. Nailed together: the hammer must be in the bag, and stays there.
+   * each a course of thatch from the eaves up: sleeping in it is dry. Nailed together: the hammer must be in the bag, and stays there.
    */
   hut: { stages: [['drift'], ['drift'], ['drift'], ['drift'], ['leaf'], ['leaf'], ['leaf'], ['leaf']], on: 'land', tools: ['hammer'] },
   /** Logs lashed with rope, a stick for a mast and the cloth for a sail: on the beach, to sail away. */
@@ -161,16 +161,16 @@ export function placeHut(marker: { i: number; j: number }): void {
 }
 /** A wall on a cell edge, relative to the hut's first cell (see engine/world/building). */
 export interface HutWall { axis: 'H' | 'V'; i: number; j: number }
-/** A leaf of the roof over one of the hut's cells, relative to its first cell. */
-export interface HutLeaf { roof: { i: number; j: number } }
-/** What each of the hut's stages lays: the back, the two sides, the front with its doorway on the left, then a leaf over each cell, back ones first. */
+/** A course of the roof: how much of it is thatched then, from the eaves up. */
+export interface HutLeaf { roof: number }
+/** What each of the hut's stages lays: the back, the two sides, the front with its doorway on the left, then the roof's poles with the lowest course of thatch, and a course more with each leaf. */
 export const HUT_PLAN: (HutWall[] | HutLeaf)[] = [
   [{ axis: 'H', i: 0, j: 0 }, { axis: 'H', i: 1, j: 0 }],
   [{ axis: 'V', i: 0, j: 0 }, { axis: 'V', i: 0, j: 1 }],
   [{ axis: 'V', i: 2, j: 0 }, { axis: 'V', i: 2, j: 1 }],
   [{ axis: 'H', i: 1, j: 2 }],
-  { roof: { i: 0, j: 0 } },
-  { roof: { i: 1, j: 0 } },
-  { roof: { i: 0, j: 1 } },
-  { roof: { i: 1, j: 1 } },
+  { roof: 0.25 },
+  { roof: 0.5 },
+  { roof: 0.75 },
+  { roof: 1 },
 ];

@@ -2,7 +2,7 @@
 // sprite for the current frame. Movement slides along whatever blocks it.
 import { AUTHORED, poseAt, STAND, type Clip } from '../core/poses.ts';
 import { drawBody } from '../character/body-sprites.ts';
-import { CHARACTER_ORIGIN as FEET, FACING_RING, handsOn, rimLit, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Look, type Lying, type Sprite } from '../core/puppet.ts';
+import { CHARACTER_ORIGIN as FEET, FACING_RING, handsOn, SKY_RIM, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Look, type Lying, type Sprite } from '../core/puppet.ts';
 import { SHADOW } from '../core/palette.ts';
 import type { Picture } from './island.ts';
 import { heightAt, LEVEL_PX, SEA_LEVEL, standingHeight, underwater, waterAt, waterOf } from './terrain.ts';
@@ -439,7 +439,7 @@ export class Actor {
     const body = cached('character', `${idOf(this.look)}|${key}`, () => {
       // Hands full, the tool is put away.
       const worn = this.carrying ? { ...this.look, items: this.look.items.filter((it) => it.slot !== 'tool') } : this.look;
-      return rimLit(drawBody(worn, pose, facing, { face, swing: clip.swing, lying: this.lies }, look ? 'idle' : this.frozen?.clip ?? this.clip, look ? 0 : n));
+      return drawBody(worn, pose, facing, { face, swing: clip.swing, lying: this.lies }, look ? 'idle' : this.frozen?.clip ?? this.clip, look ? 0 : n);
     }, () => slots(SPRITE_W, SPRITE_H, 1));
     let sprite: Picture = body;
     if (this.carrying) {
@@ -452,16 +452,16 @@ export class Actor {
     }
     // A carried thing puts the tool away, so only the body's own tool brings its particle system.
     const fx = this.carrying ? undefined : body.fx ?? undefined;
-    if (this.climbing) return { spot: { i: this.i, j: this.j, level: this.climbing.level }, picture: sprite, w: SPRITE_W, h: SPRITE_H, foot: FEET, fx };
+    if (this.climbing) return { spot: { i: this.i, j: this.j, level: this.climbing.level }, picture: sprite, w: SPRITE_W, h: SPRITE_H, foot: FEET, rim: [SKY_RIM], fx };
     const depth = this.depth(world);
-    if (depth <= 0) return { spot: { i: this.i, j: this.j, level: standingHeight(world.map, this.i, this.j) }, picture: sprite, w: SPRITE_W, h: SPRITE_H, foot: FEET, flat: pose.lie, fx };
+    if (depth <= 0) return { spot: { i: this.i, j: this.j, level: standingHeight(world.map, this.i, this.j) }, picture: sprite, w: SPRITE_W, h: SPRITE_H, foot: FEET, rim: [SKY_RIM], flat: pose.lie, fx };
     // In the shallows the feet stand on the sea floor, under the surface.
     const rows = Math.round(depth * LEVEL_PX);
     let wet = this.wet.get(sprite);
     if (!wet) this.wet.set(sprite, (wet = new Map()));
     let picture = wet.get(rows);
     if (!picture) wet.set(rows, (picture = drew('wading', () => wading(sprite, rows), () => slots(SPRITE_W, SPRITE_H))));
-    return { spot: { i: this.i, j: this.j, level: waterOf(world.floor) - depth }, picture, w: SPRITE_W, h: SPRITE_H, foot: FEET, flat: pose.lie, fx, under: FEET.y - rows + 1 };
+    return { spot: { i: this.i, j: this.j, level: waterOf(world.floor) - depth }, picture, w: SPRITE_W, h: SPRITE_H, foot: FEET, rim: [SKY_RIM], flat: pose.lie, fx, under: FEET.y - rows + 1 };
   }
 }
 

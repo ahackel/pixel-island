@@ -2,7 +2,7 @@
 // scuttle sideways, rest, freeze when someone comes near and run off sideways when they come too near. Seen from 8 headings like the animals, and
 // covered by the water as deep as they walk, like a wading character.
 import { PALETTE } from '../core/palette.ts';
-import { rimmed } from '../core/puppet.ts';
+import { SKY_RIM } from '../core/puppet.ts';
 import { wading } from './actor.ts';
 import type { Pixel } from './fish.ts';
 import { footOf, type Picture } from './island.ts';
@@ -211,7 +211,7 @@ function artOf(dir: number, step: number): Art {
     const x0 = Math.min(...px.map((p) => p.x)), y0 = Math.min(...px.map((p) => p.y));
     const w = Math.max(...px.map((p) => p.x)) - x0 + 1, h = Math.max(...px.map((p) => p.y)) - y0 + 1;
     const grid = new Map(px.map((p) => [(p.y - y0) * w + p.x - x0, p.color]));
-    art = { picture: rimmed({ get: (x, y) => (x < 0 || x >= w ? null : (grid.get(y * w + x) ?? null)) }), w, h, foot: { x: -x0, y: -y0 } };
+    art = { picture: { get: (x, y) => (x < 0 || x >= w ? null : (grid.get(y * w + x) ?? null)) }, w, h, foot: { x: -x0, y: -y0 } };
     arts.set(key, art);
   }
   return art;
@@ -226,12 +226,12 @@ export function crabThing(world: World, c: Crab, ms: number): Thing {
   const step = c.walk ? Math.floor(ms / (c.fleeing ? 60 : 130)) % 2 : 0;
   const art = artOf(dir, step);
   const depth = depthOf(world, c);
-  if (depth <= 0) return { ...art, spot: { i: c.i, j: c.j, level: standingHeight(world.map, c.i, c.j) } };
+  if (depth <= 0) return { ...art, rim: [SKY_RIM], spot: { i: c.i, j: c.j, level: standingHeight(world.map, c.i, c.j) } };
   const rows = Math.round(depth * LEVEL_PX);
   const key = `${dir}|${step}|${rows}`;
   let picture = wet.get(key);
   if (!picture) wet.set(key, (picture = wading(art.picture, rows, art.foot.y)));
-  return { ...art, picture, spot: { i: c.i, j: c.j, level: waterOf(world.floor) - depth }, under: art.foot.y - rows + 1 };
+  return { ...art, picture, rim: [SKY_RIM], spot: { i: c.i, j: c.j, level: waterOf(world.floor) - depth }, under: art.foot.y - rows + 1 };
 }
 
 /** The crab nearest a pixel of the ground image, within `r` pixels of the middle of its picture, if any. */

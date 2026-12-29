@@ -21,6 +21,9 @@ test('a wall across a step counts its top from the higher side and reaches down 
   // Higher in front: the step's own face stands in front of the wall, which stands on the higher side.
   const up = map('2255', '2255', '2255');
   assert.deepEqual(wallEnds(up, { axis: 'V', i: 2, j: 1 }), { low: [2, 2], high: [5, 5], foot: [5, 5] });
+  // Counted from one side's floor, whichever is higher: a hut's walls beside a cliff.
+  assert.deepEqual(wallEnds(down, { axis: 'V', i: 2, j: 1 }, 'ahead'), { low: [2, 2], high: [2, 2], foot: [2, 2] });
+  assert.deepEqual(wallEnds(up, { axis: 'V', i: 2, j: 1 }, 'behind').high, [2, 2]);
 });
 
 test('a diagonal step past the end of a wall is blocked', () => {

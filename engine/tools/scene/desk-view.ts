@@ -8,6 +8,7 @@ import { type Scene, settingsOf } from '../../engine/world/scene.ts';
 import { type Rect, type Thing, World } from '../../engine/world/world.ts';
 import { caveLamps, caveThings, caveTint } from '../../engine/world/cave.ts';
 import { lightByTile } from '../../engine/world/daylight.ts';
+import { aimRims } from '../../engine/world/rim.ts';
 import { h } from '../../shared/shell.ts';
 import { library, page, store, world } from './store.ts';
 import { canvas, ctx, groundPixel, zoom } from './view.ts';
@@ -55,8 +56,10 @@ function drawLying(l: Lying): void {
     flagOf(w),
   ];
   const view = { x: -PAD.x, y: -PAD.y, w: g.w + 2 * PAD.x, h: g.h + PAD.y + PAD.x };
+  const field = isDark(w.scene) && !prefs.bright ? w.lightField(caveLamps(w, 0)) : null;
+  if (field) aimRims(things, field, null);
   const image = w.compose(view, things, undefined, false, 0, false);
-  if (isDark(w.scene) && !prefs.bright) lightByTile(image, caveTint(w.scene), 0, w.spots!, w.lightField(caveLamps(w, 0)));
+  if (field) lightByTile(image, caveTint(w.scene), 0, w.spots!, field);
   l.picture.width = view.w;
   l.picture.height = view.h;
   l.picture.getContext('2d')!.putImageData(new ImageData(image.data as Uint8ClampedArray<ArrayBuffer>, view.w, view.h), 0, 0);

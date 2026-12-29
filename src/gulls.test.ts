@@ -9,7 +9,9 @@ function setUp(seed: number) {
   const ground = ({ i }: { i: number }) => (i > 14 ? 6 : 1);
   const inside = (s: { i: number; j: number }) => s.i > 0 && s.j > 0 && s.i < 20 && s.j < 20;
   const land = Array.from({ length: 100 }, (_, k) => ({ i: 1 + (k % 10) * 2 - 0.5, j: 1 + Math.floor(k / 10) * 2 - 0.5 }));
-  const flock = flockOf({ ground, walks: (_, to) => inside(to), land, roosts: [{ i: 16, j: 4 }, { i: 16, j: 8 }, { i: 17, j: 12 }, { i: 18, j: 6 }, { i: 18, j: 9 }] }, stream(seed));
+  const swims = (s: { i: number }) => s.i < 0 && s.i > -4;
+  const sea = Array.from({ length: 8 }, (_, k) => ({ i: -2, j: 2 + 2 * k }));
+  const flock = flockOf({ sea, swims, ground, walks: (_, to) => inside(to), land, roosts: [{ i: 16, j: 4 }, { i: 16, j: 8 }, { i: 17, j: 12 }, { i: 18, j: 6 }, { i: 18, j: 9 }] }, stream(seed));
   const o: About & { lying: Lying[] } = { night: false, feared: [], lit: [], lying: [], open: true };
   let ms = 0;
   const run = (seconds: number, each?: () => boolean | void) => {
@@ -80,6 +82,21 @@ test('a thief run at before it has the food flies off without it', () => {
     assert.equal(g.mode, 'soar');
     assert(g.level > 4 && !g.carries);
     assert.equal(o.lying.length, 1);
+  }
+});
+
+test('they come down on the sea too, swim there and take off again, at once when frightened', () => {
+  for (const seed of SEEDS) {
+    const { flock, o, run, ground } = setUp(seed);
+    assert(run(300, () => flock.gulls.some((g) => g.mode === 'swim')), `seed ${seed}: none swims`);
+    const g = flock.gulls.find((g) => g.mode === 'swim')!, landed = g.splashed, from = { i: g.i, j: g.j };
+    assert(landed > 0, 'no splash as it lands');
+    run(3, () => { assert(g.i < 0 && g.i > -4 && g.level === ground(g) && g.clip === 'idle'); });
+    assert(Math.hypot(g.i - from.i, g.j - from.j) > 0.2, 'does not move');
+    o.feared = [{ i: g.i + 0.5, j: g.j }];
+    run(0.1);
+    assert.equal(g.mode, 'soar');
+    assert(g.splashed > landed, 'no splash as it takes off');
   }
 });
 

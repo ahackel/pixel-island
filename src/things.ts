@@ -48,17 +48,12 @@ export function spotThing(look: string, at: { i: number; j: number }, world: Wor
 /** Driftwood lying on the ground, one of its painted ways round by where it lies. */
 export const driftThing = (spot: Thing['spot']): Thing => thingOf('drift-lying', Math.floor(spot.i * 7 + spot.j * 13) % item('drift-lying').frames)(spot);
 /**
- * The blanket the survivor sleeps on, lying flat: red, cream and blue stripes across, an edge of shade in front.
- * Long across the screen, as the survivor lies.
- */
-/**
- * The blanket at `spot`. Its picture is centred on the spot, but the thing is placed half a metre back, so
- * whoever lies on it is drawn over it; it casts no shadow.
+ * The blanket the survivor sleeps on, lying flat at `spot`, long across the screen as the survivor lies. Its picture is
+ * centred under a sleeper, a little up the screen from the spot. Shadows fall on it as on the ground; it casts none.
  */
 export function blanketThing(spot: Thing['spot']): Thing {
   const { w, h } = item('blanket');
-  // Half a metre back along i and j is 8 ground pixels up the screen.
-  return { spot: { ...spot, i: spot.i - 0.5, j: spot.j - 0.5 }, picture: itemPicture('blanket'), w, h, foot: { x: Math.floor(w / 2), y: Math.floor(h / 2) - 8 }, shadow: [] };
+  return { spot, picture: itemPicture('blanket'), w, h, foot: { x: Math.floor(w / 2), y: Math.floor(h / 2) + 3 }, shadow: [], cloth: true };
 }
 
 const hats = new WeakMap<State, (spot: Thing['spot']) => Thing>();
@@ -83,14 +78,13 @@ export function hatThing(who: State): (spot: Thing['spot']) => Thing {
 
 // ------------------------------------------------------------------ the hut
 
-/** How the hut's pieces look: driftwood planks and a hipped roof of palm thatch. */
+/** How the hut's pieces look: driftwood planks and a hipped roof of palm thatch, knocked together from what there was. */
 export const PIECE_KINDS: Record<string, PieceKind> = {
   // The planks as frozen and painted over in the wall editor, when they are locked there.
-  plank: wallKind('plank', plankWall({ overhang: 3, top: 'slope', seed: 1 })),
+  plank: wallKind('plank', plankWall({ overhang: 3, top: 'slope', seed: 1, rough: true })),
+  // The back and the left side show their insides, with the rails the planks are nailed to.
+  plankInside: wallKind('plank', plankWall({ overhang: 3, top: 'slope', seed: 1, rough: true, rails: true })),
   thatch: thatchRoof({ rise: 3, eaves: 0.3, seed: 1 }),
-  // The same thatch under another name: neighbouring cells of one kind are roofed as one rectangle, so a lone third
-  // leaf beside the back two takes this, to be a small roof of its own rather than the whole roof at once.
-  thatchApart: thatchRoof({ rise: 3, eaves: 0.3, seed: 2 }),
 };
 /** Wall height, in levels: about the survivor's height. */
 const HUT_HEIGHT = 4;
@@ -110,17 +104,15 @@ function layHut(stage: number, low: boolean): Building {
   const b = emptyBuilding(low ? 1 : HUT_HEIGHT);
   const i0 = HUT_AT.i - 1, j0 = HUT_AT.j - 1;
   const plan = HUT_PLAN.slice(0, stage);
-  const leaves = plan.filter((s) => 'roof' in s).length;
   for (const s of plan) {
     if ('roof' in s) {
-      // Two leaves make a rectangle and four the whole roof; the third alone is apart.
-      const i = i0 + s.roof.i, j = j0 + s.roof.j;
-      const kind = leaves === 3 && s.roof.j === 1 ? 'thatchApart' : 'thatch';
-      if (!low) b.cells.set(cellKey(i, j), { kind, i, j });
+      if (!low) for (const i of [i0, i0 + 1]) for (const j of [j0, j0 + 1]) b.cells.set(cellKey(i, j), { kind: 'thatch', i, j, laid: s.roof });
     } else {
       for (const w of s) {
         const edge = { axis: w.axis, i: i0 + w.i, j: j0 + w.j };
-        b.edges.set(edgeKey(edge), { kind: 'plank', edge });
+        // The front and the right side have the hut behind them. All stand as high over its floor, a cliff beside it or not.
+        const front = (w.axis === 'H' ? w.j : w.i) > 0;
+        b.edges.set(edgeKey(edge), { kind: front ? 'plank' : 'plankInside', edge, floor: front ? 'behind' : 'ahead' });
       }
     }
   }

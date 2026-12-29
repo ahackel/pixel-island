@@ -22,8 +22,11 @@ export const cellKey = (i: number, j: number) => `${i},${j}`;
 
 /** `fade`: how far it has dissolved down to a stub a level high (see `dissolved`), 0 to 1 in sixteenths; none unless set. */
 /** `open` and `locked` only for a door: how far its leaf has swung open, 0 to 1, and whether it shows its lock. */
-export interface EdgePiece { kind: string; edge: Edge; fade?: number; open?: number; locked?: boolean }
-export interface CellPiece { kind: string; i: number; j: number }
+/** `floor`: which side of the edge its height counts from, for a building beside a cliff: the cell ahead of it (toward the camera) or behind it; the higher unless set. */
+export type Floor = 'ahead' | 'behind';
+export interface EdgePiece { kind: string; edge: Edge; fade?: number; open?: number; locked?: boolean; floor?: Floor }
+/** `laid`: how much of a roof is thatched yet, from the eaves up, 0 to 1; all of it unless set. One value for a whole patch. */
+export interface CellPiece { kind: string; i: number; j: number; laid?: number }
 
 /** A building as built so far. */
 export interface Building {
@@ -36,7 +39,7 @@ export const emptyBuilding = (height: number): Building => ({ height, edges: new
 
 /** Neighbouring cell pieces of one kind, drawn together over cells i0..i1 by j0..j1. */
 // shortcut: an L-shaped patch gets one piece over its bounding box; split it into rectangles when roofs need corners.
-export interface Patch { kind: string; i0: number; i1: number; j0: number; j1: number; cells: string[] }
+export interface Patch { kind: string; i0: number; i1: number; j0: number; j1: number; cells: string[]; laid?: number }
 
 /** Where a building stands: the map as drawn (sea floor shaped) and its ground picture. */
 export interface Site { map: HeightMap; ground: TerrainImage }
@@ -65,7 +68,7 @@ export interface Part {
  * How an edge piece is drawn: `cut` sawn off at half height, `cap` the eaves level of a roof over it, `fade` dissolved
  * down to a stub; for a door, `open` and `locked` as on its piece.
  */
-export interface EdgeKind { on: 'edge'; draw(site: Site, e: Edge, height: number, o: { cut: boolean; cap?: number; fade?: number; open?: number; locked?: boolean }): Part }
+export interface EdgeKind { on: 'edge'; draw(site: Site, e: Edge, height: number, o: { cut: boolean; cap?: number; fade?: number; open?: number; locked?: boolean; floor?: Floor }): Part }
 /** How a patch of cell pieces is drawn; `floor` is the highest ground under it. A covering kind is a roof. */
 export interface CellKind { on: 'cell'; covers: boolean; draw(site: Site, p: Patch, floor: number, height: number): Part }
 export type PieceKind = EdgeKind | CellKind;
@@ -95,9 +98,9 @@ export function endHeights(map: HeightMap, e: Edge): [number, number] {
  * Both sides of an edge, in levels at its two ends: `low` the lower ground and `high` the higher (a wall's top counts
  * from it; a fence stands on it), and `foot` where a wall's face reaches down to: the ground on the camera's side of
  * the edge, so down a step to the lower side where that lies in front, and the higher side where it is the step's
- * own face that stands in front of the wall. Rock is no ground, as for `endHeights`; over water, the water line.
+ * own face that stands in front of the wall. With `floor`, `high` is the ground on that side. Rock is no ground, as for `endHeights`; over water, the water line.
  */
-export function wallEnds(map: HeightMap, e: Edge): { low: [number, number]; high: [number, number]; foot: [number, number] } {
+export function wallEnds(map: HeightMap, e: Edge, floor?: Floor): { low: [number, number]; high: [number, number]; foot: [number, number] } {
   const [bi, bj] = e.axis === 'H' ? [e.i, e.j - 1] : [e.i - 1, e.j];
   const ahead = cornersOf(map, e.i, e.j), behind = cornersOf(map, bi, bj);
   const f = e.axis === 'H' ? [ahead[0], ahead[1]] : [ahead[0], ahead[3]];
@@ -106,8 +109,9 @@ export function wallEnds(map: HeightMap, e: Edge): { low: [number, number]; high
   const water = waterOf(map);
   const side = (n: 0 | 1, pick: (a: number, b: number) => number) =>
     Math.max(water, rockBehind && !rockFront ? f[n] : rockFront && !rockBehind ? k[n] : pick(f[n], k[n]));
+  const top = floor ? (ahead: number, behind: number) => (floor === 'ahead' ? ahead : behind) : Math.max;
   const front = (n: 0 | 1) => Math.max(water, rockFront ? k[n] : f[n]);
-  return { low: [side(0, Math.min), side(1, Math.min)], high: [side(0, Math.max), side(1, Math.max)], foot: [front(0), front(1)] };
+  return { low: [side(0, Math.min), side(1, Math.min)], high: [side(0, top), side(1, top)], foot: [front(0), front(1)] };
 }
 
 /** The two ends of an edge, as map points. */
@@ -192,7 +196,7 @@ export function patchesOf(b: Building): Patch[] {
       }
     }
     const is = cells.map((k) => b.cells.get(k)!.i), js = cells.map((k) => b.cells.get(k)!.j);
-    out.push({ kind: first.kind, i0: Math.min(...is), i1: Math.max(...is), j0: Math.min(...js), j1: Math.max(...js), cells });
+    out.push({ kind: first.kind, i0: Math.min(...is), i1: Math.max(...is), j0: Math.min(...js), j1: Math.max(...js), cells, laid: first.laid });
   }
   return out;
 }
@@ -245,12 +249,12 @@ export class BuildingView {
       const over = roofs.find((p) => p !== home && under(e, p));
       const cap = over && floorOf(map, over) + b.height;
       const fade = piece.fade ?? 0, open = piece.open ?? 0, locked = !!piece.locked;
-      out.push(this.kept1(`${piece.kind}|${edgeKey(e)}|${cut}|${cap}|${b.height}|${fade}|${open}|${locked}`, () => kind.draw(this.site, e, b.height, { cut, cap, fade, open, locked })));
+      out.push(this.kept1(`${piece.kind}|${edgeKey(e)}|${cut}|${cap}|${b.height}|${fade}|${open}|${locked}|${piece.floor}`, () => kind.draw(this.site, e, b.height, { cut, cap, fade, open, locked, floor: piece.floor })));
     }
     for (const p of patches) {
       const kind = this.kinds[p.kind];
       if (kind?.on !== 'cell') continue;
-      const part = this.kept1(`${p.kind}|${p.i0},${p.i1},${p.j0},${p.j1}|${b.height}`, () => kind.draw(this.site, p, floorOf(map, p), b.height));
+      const part = this.kept1(`${p.kind}|${p.i0},${p.i1},${p.j0},${p.j1}|${b.height}|${p.laid}`, () => kind.draw(this.site, p, floorOf(map, p), b.height));
       out.push({ ...part, patch: p, hidden: p === home });
     }
     return out;
