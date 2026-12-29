@@ -55,6 +55,8 @@ export const NUMBERS = {
   tailCurl: { min: -360, max: 360, step: 5, group: 'ears' },
   hornSize: { min: 0, max: 10, step: 0.1, group: 'extras' },
   trunk: { min: 0, max: 30, step: 0.5, group: 'extras' },
+  /** Length of one spread wing, shoulder to tip: with it a biped with wings flies (the clips `fly` and `glide`); 0 keeps them folded for good. */
+  wingSpan: { min: 0, max: 24, step: 0.5, group: 'extras' },
 } as const;
 export type NumberKey = keyof typeof NUMBERS;
 
@@ -79,7 +81,7 @@ export const DEFAULT_ANIMAL: Animal = {
   plan: 'quad', scale: 1, fur: 0.5, length: 8, girth: 3.5, width: 0.85, tilt: 0, legs: 5, legWidth: 1.1, arms: 0, hump: 0, humpAt: 0.5,
   neck: 1.5, neckWidth: 2, neckAngle: 45, head: 3, muzzle: 2, eye: 1, muzzleWidth: 1.3, snoutDown: 10,
   ears: 'pointed', earSize: 1.6, earColor: 'fur', tail: 'bushy', tailLength: 8, tailUp: 10, tailCurl: 0,
-  horns: 'none', hornSize: 0, trunk: 0, features: [], marks: [],
+  horns: 'none', hornSize: 0, trunk: 0, wingSpan: 0, features: [], marks: [],
   colors: { fur: 'orange', second: 'white', third: 'brown', nose: 'black', horn: 'cream' },
   hops: false,
   pickable: false,
@@ -118,7 +120,13 @@ export function cleanAnimal(input: unknown): Animal {
 // ------------------------------------------------------------------ clips and poses
 
 export const CLIP_IDS = ['idle', 'walk', 'run', 'sit', 'eat', 'lie'] as const;
-export type ClipId = (typeof CLIP_IDS)[number];
+/** Clips of animals that fly, wings spread: flapping, and held out on the wind. How high they are is the world's matter: drawn as if standing. */
+export const FLY_CLIPS = ['fly', 'glide'] as const;
+export type ClipId = (typeof CLIP_IDS)[number] | (typeof FLY_CLIPS)[number];
+/** Whether an animal can fly: a biped with wings that spread. */
+export const flies = (a: Animal) => a.plan === 'biped' && a.wingSpan > 0 && a.features.includes('wings');
+/** The clips an animal has. */
+export const clipsOf = (a: Animal): readonly ClipId[] => (flies(a) ? [...CLIP_IDS, ...FLY_CLIPS] : CLIP_IDS);
 export const CLIPS: Record<ClipId, { name: string; rate: number; frames: number }> = {
   idle: { name: 'Idle', rate: 6, frames: 12 },
   walk: { name: 'Walk', rate: 8, frames: 8 },
@@ -126,6 +134,8 @@ export const CLIPS: Record<ClipId, { name: string; rate: number; frames: number 
   sit: { name: 'Sit', rate: 4, frames: 8 },
   eat: { name: 'Eat', rate: 5, frames: 8 },
   lie: { name: 'Lie', rate: 3, frames: 8 },
+  fly: { name: 'Fly', rate: 12, frames: 8 },
+  glide: { name: 'Glide', rate: 4, frames: 8 },
 };
 
 type Mode = 'stand' | 'sit' | 'lie';
@@ -151,6 +161,8 @@ interface Pose {
   blink: boolean;
   /** Where in the clip, 0 to 1. */
   t: number;
+  /** Wings spread: the inner and the outer half's angle above level in degrees, and how far the outer half is drawn in, 0 to 1. */
+  wings?: [number, number, number];
   /**
    * Secondary motion: how the body moved a frame ago, -1 to 1 (up and nose-up positive). Ears and
    * tail trail behind it, so they lift as the body drops and flop back as it rises.
@@ -245,10 +257,26 @@ function poseAt(a: Animal, clip: ClipId, frame: number, secondary = true): Pose 
       break;
     case 'lie':
       p.mode = 'lie';
-      p.neck = 15;
+      // A bird rests with its head up.
+      p.neck = flies(a) ? 65 : 15;
       p.head = 10;
       p.blink = frame === 5;
       p.tail = 5;
+      break;
+    case 'fly': {
+      if (!flies(a)) break;
+      // Down in a wide stroke, up with the hands drawn in; the outer half follows a beat behind, and the body rises on the downstroke.
+      const up = Math.cos(TAU * t), hand = Math.cos(TAU * (t - 0.14));
+      p.wings = [8 + 38 * up, 2 + 50 * hand, 0.35 * Math.max(0, -Math.sin(TAU * t))];
+      p.bob = -0.16 * up;
+      p.neck = 12;
+      break;
+    }
+    case 'glide':
+      if (!flies(a)) break;
+      p.wings = [16 + 3 * wave(0), -4 + 4 * wave(-0.1), 0];
+      p.neck = 8;
+      p.head = 6;
       break;
   }
   if (secondary) {
@@ -394,7 +422,37 @@ function build(a: Animal, pose: Pose): Model {
     const top = upright ? add(at, FWD, -g * 0.5) : add(at, UP, g * 0.75);
     blob(top, v(hump * 0.8 * a.width + w * 0.25, hump, hump * 1.1), spine, 'hump', 'fur', TORSO);
   }
-  if (a.features.includes('wings')) {
+  const flier = flies(a);
+  if (pose.wings) {
+    // Spread wings: thin slats side by side from the shoulder out, swept forward to the wrist and back to the tip.
+    const [inner, outer, drawn] = pose.wings;
+    const span = a.wingSpan * s, wrist = 0.45, chord = g * 0.9;
+    for (const sx of [-1, 1]) {
+      const m = mass++;
+      const steps = Math.ceil(span / 0.4);
+      let at = add(mid, v(sx * w * 0.55, g * 0.45, L * 0.12));
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps, hand = t > wrist;
+        const angle = rad(hand ? outer : inner);
+        const out: V = [sx * Math.cos(angle), Math.sin(angle), 0];
+        const half = chord * (hand ? lerp(1, 0.22, ((t - wrist) / (1 - wrist)) ** 1.3) : lerp(1.1, 1, t / wrist));
+        const slat = basis(FWD);
+        const flat = norm(cross(FWD, out));
+        prims.push({ c: at, r: [0.5, 0.45, half], axes: [out, flat[1] < 0 ? mul(flat, -1) : flat, slat[2]], part: 'wing', role: t > 0.76 ? 'third' : 'second', mass: m, t });
+        const back = hand ? -0.55 - drawn : 0.3;
+        at = add(at, add(mul(out, hand ? 1 - drawn * 0.6 : 1), FWD, back), span / steps);
+      }
+    }
+  } else if (flier) {
+    // Folded: along the back, the dark wing tips crossing over the tail.
+    for (const sx of [-1, 1]) {
+      const m = mass++;
+      const at = add(mid, v(sx * w * 0.72, g * 0.28, -g * 0.15));
+      blob(at, v(g * 0.35, g * 0.6, L / 2 + g * 0.2), spine, 'wing', 'second', m, { far: sx < 0 });
+      const root = add(at, spine, -L / 2);
+      chain([root, add(root, v(-sx * w * 0.35, g * 0.05, -g * 0.9))], (t) => lerp(g * 0.26, 0.5, t), 'wing', 'third', m, { far: sx < 0 });
+    }
+  } else if (a.features.includes('wings')) {
     for (const sx of [-1, 1]) blob(add(mid, v(sx * w * 0.85, g * 0.15, -g * 0.1)), v(g * 0.28, g * 0.62, L / 2 + g * 0.15), spine, 'wing', 'second', mass++, { far: sx < 0 });
   }
 
@@ -586,10 +644,18 @@ function build(a: Animal, pose: Pose): Model {
     const shoulder = upright ? add(C, spine, g * 0.3) : add(C, UP, g * 0.1);
     for (const sx of [-1, 1]) limbs.push({ J: add(shoulder, v(sx * (w * 1.05 + lw * 0.6), 0, 0)), length: a.arms * s, knee: 0, kind: 'arm', far: sx < 0, front: true });
   }
+  /** A bird's legs are bare, in the beak's colour. */
+  const legRole: Role = flier ? 'horn' : 'fur';
   limbs.forEach((limb, i) => {
     const [swing, bend] = pose.limbs[i] ?? [0, 0];
     const { J, length } = limb;
     let K: V, F: V;
+    if (pose.wings) {
+      // In the air: tucked back under the tail.
+      const back = v(J[0] * 0.7, J[1] - g * 0.45, J[2] - g * 0.6);
+      chain([back, add(back, FWD, -length * 0.7)], () => lw * 0.6, 'leg', legRole, mass++, { far: limb.far });
+      return;
+    }
     const ground = lw;
     if (lie && (limb.front || a.plan === 'ape')) {
       // Front legs (and the ape's arms) forward on the bed, the ape's legs stretched out behind.
@@ -626,10 +692,10 @@ function build(a: Animal, pose: Pose): Model {
     }
     const m = mass++;
     const thick = a.plan === 'biped' ? (t: number) => lerp(lw * 1.9, lw * 0.6, Math.min(1, t * 1.6)) : (t: number) => lerp(lw * 1.3, lw, t);
-    chain([J, K, F], thick, limb.kind, 'fur', m, { far: limb.far });
+    chain([J, K, F], thick, limb.kind, legRole, m, { far: limb.far });
     if (limb.kind === 'arm') blob(F, v(lw * 1.2, lw * 1.2, lw * 1.2), FWD, 'foot', 'fur', m, { far: limb.far, t: 1 });
     else if (a.plan === 'quad') blob(F, v(lw * 1.05, lw, lw * 1.15), FWD, 'foot', 'fur', m, { far: limb.far, t: 1 });
-    else blob(add(F, FWD, lw * 0.6), v(lw * 0.85, lw * 0.6, lw * (a.plan === 'biped' ? 1.8 : 1.4)), FWD, 'foot', 'fur', m, { far: limb.far, t: 1 });
+    else blob(add(F, FWD, lw * 0.6), v(lw * 0.85, lw * 0.6, lw * (a.plan === 'biped' ? 1.8 : 1.4)), FWD, 'foot', legRole, m, { far: limb.far, t: 1 });
   });
   if (a.plan === 'biped' && a.arms > 0) {
     // Small arms in front of the chest.
@@ -787,8 +853,9 @@ export function drawAnimal(a: Animal, clip: ClipId, frame: number, facing: Facin
     const anchors = Object.fromEntries(Object.entries(drawn.anchors).map(([k, p]) => [k, { ...p, x: ANIMAL_W - 1 - p.x }])) as Record<AnchorName, Anchor>;
     return { sprite: drawn.sprite.mirrored(), anchors };
   }
-  const model = build(a, poseAt(a, clip, frame));
-  if (facing === 7) lowerHead(model);
+  const pose = poseAt(a, clip, frame);
+  const model = build(a, pose);
+  if (facing === 7 && !pose.wings) lowerHead(model);
   const view = VIEW[seen.drawn];
   // Animal space to view space: x across the screen, y up, z towards the viewer. One unit
   // across the screen is one pixel, one unit up is one pixel, one unit towards the viewer half a pixel down.
@@ -1151,7 +1218,6 @@ export function drawAnimal(a: Animal, clip: ClipId, frame: number, facing: Facin
     if (tall) sprite.set(q.x, q.y - 1, color);
     if (wide) sprite.set(q.x + 1, q.y, color);
   };
-  const pose = poseAt(a, clip, frame);
   const big = model.headR >= 5;
   /** Whether a pixel and all four neighbours are the face (head or muzzle): a mark there never sits on the outline. */
   const onFace = (x: number, y: number) => {

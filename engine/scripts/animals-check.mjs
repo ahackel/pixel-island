@@ -5,24 +5,24 @@
 // Usage: node scripts/animals-check.mjs [sheet.png]   (the optional sheet shows every preset, clip and facing)
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
-import { ANCHORS, ANIMAL_H, ANIMAL_W, CLIPS, CLIP_IDS, drawAnimal, heightOf, sizeClassOf } from '../engine/animals/animal.ts';
+import { ANCHORS, ANIMAL_H, ANIMAL_W, CLIPS, CLIP_IDS, clipsOf, drawAnimal, heightOf, sizeClassOf } from '../engine/animals/animal.ts';
 import { PRESETS } from '../engine/animals/animal-presets.ts';
 
 const CLASS = {
-  small: ['rabbit', 'guineapig', 'hedgehog', 'squirrel', 'skunk', 'otter'],
+  small: ['rabbit', 'guineapig', 'hedgehog', 'squirrel', 'skunk', 'otter', 'gull'],
   medium: ['cat', 'dog', 'fox', 'wolf', 'pig', 'cheetah', 'boar'],
   large: ['bear', 'gorilla', 'yak', 'ostrich', 'dromedary', 'rhino'],
   huge: ['elephant', 'dino'],
 };
 const problems = [];
 let frames = 0;
-if (PRESETS.length !== 21) problems.push(`${PRESETS.length} presets, expected 21`);
+if (PRESETS.length !== 22) problems.push(`${PRESETS.length} presets, expected 22`);
 for (const { id, animal } of PRESETS) {
   const height = heightOf(animal);
   const want = Object.keys(CLASS).find((c) => CLASS[c].includes(id));
   const got = sizeClassOf(height).id;
   if (got !== want) problems.push(`${id}: ${height} px tall is ${got}, expected ${want}`);
-  for (const clip of CLIP_IDS) {
+  for (const clip of clipsOf(animal)) {
     for (let f = 0; f < CLIPS[clip].frames; f++) {
       for (const facing of [0, 1, 2, 3]) {
         frames++;

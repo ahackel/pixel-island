@@ -24,7 +24,7 @@ import { CHARACTER_ORIGIN, SPRITE_H, SPRITE_W } from '../engine/core/puppet.ts';
 import { AUTHORED } from '../engine/core/poses.ts';
 import { drawBody } from '../engine/character/body-sprites.ts';
 import { outfitLook } from '../engine/character/character.ts';
-import { ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_W, CLIPS, CLIP_IDS, drawAnimal } from '../engine/animals/animal.ts';
+import { ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_W, CLIPS, clipsOf, drawAnimal } from '../engine/animals/animal.ts';
 import { PRESETS } from '../engine/animals/animal-presets.ts';
 import { drawObject, framesOf, LOOP_RATE, OBJECT_H, OBJECT_ORIGIN, OBJECT_W } from '../engine/objects/object.ts';
 import { OBJECT_PRESETS } from '../engine/objects/object-presets.ts';
@@ -124,7 +124,7 @@ for (const [clipId, clip] of Object.entries(AUTHORED)) {
 // ---- animals: every preset in every clip and facing, with the anchor points of each frame
 const anchors = {};
 for (const { id, animal } of PRESETS) {
-  for (const clipId of CLIP_IDS) {
+  for (const clipId of clipsOf(animal)) {
     for (const facing of [0, 1, 2, 3, 4, 5, 6, 7]) {
       const list = [];
       for (let i = 0; i < CLIPS[clipId].frames; i++) {

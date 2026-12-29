@@ -12,7 +12,7 @@ import { sheets } from '../dev/sheet-plugin.ts';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const server = await createServer({ root, configFile: false, plugins: [sheets()], server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
 const load = (p) => server.ssrLoadModule(root + p);
-const { drawAnimal, CLIP_IDS, CLIPS, ANIMAL_W, ANIMAL_H, ANIMAL_ORIGIN } = await load('engine/animals/animal.ts');
+const { drawAnimal, clipsOf, CLIPS, ANIMAL_W, ANIMAL_H, ANIMAL_ORIGIN } = await load('engine/animals/animal.ts');
 const { PRESETS } = await load('engine/animals/animal-presets.ts');
 const { crop } = await load('engine/core/cropped.ts');
 const { FACING_VIEWS } = await load('engine/core/puppet.ts');
@@ -25,7 +25,7 @@ const picture = (c) => {
 const t0 = performance.now();
 const hash = createHash('sha1');
 let frames = 0;
-for (const p of PRESETS) for (const clip of CLIP_IDS) for (let n = 0; n < CLIPS[clip].frames; n += 3) for (let facing = 0; facing < 8; facing++) {
+for (const p of PRESETS) for (const clip of clipsOf(p.animal)) for (let n = 0; n < CLIPS[clip].frames; n += 3) for (let facing = 0; facing < 8; facing++) {
   const view = FACING_VIEWS[facing];
   if (view.mirror) {
     const flipped = crop(drawAnimal(p.animal, clip, n, view.drawn).sprite, ANIMAL_W, ANIMAL_H, ANIMAL_ORIGIN).mirrored(ANIMAL_W, ANIMAL_ORIGIN.x);

@@ -37,7 +37,8 @@ small JSON description; rules draw it in every facing and animation.
   "ears": "pointed", "earSize": 2, "earColor": "fur",
   "tail": "bushy", "tailLength": 8, "tailUp": 20, "tailCurl": 0,
   "hump": 0, "humpAt": 0.5, "horns": "none", "hornSize": 0,
-  "trunk": 0, "features": ["blush"],      // blush, teeth, spines, wings, beak
+  "trunk": 0, "wingSpan": 0,              // wingSpan: one spread wing, shoulder to tip; over 0 a biped with wings flies
+  "features": ["blush"],      // blush, teeth, spines, wings, beak
   "marks": ["belly", "muzzle"],           // belly chest muzzle face blaze hood saddle stripe bands spots patches socks tailTip
   "colors": { "fur": "orange", "second": "white", "third": "brown", "nose": "black", "horn": "cream" },
   "hops": false
@@ -48,5 +49,8 @@ Unknown or missing fields fall back to the default when a file is read, as with 
 ## Settled while building
 - A game can draw an animal from painted sprites instead: `sprites` on the animal names them on the game's `animals` sheet, and
   the poses stay as they are (`engine/animals/animal-sprites.ts`; first sprites from `scripts/animal-seed.mjs`).
+- Flying: a biped with the `wings` feature and a `wingSpan` over 0 has two more clips, `fly` (flapping) and `glide`, after the six
+  every animal has (`clipsOf`). Its wing tips take the third colour, its legs the beak's. The clips are drawn at standing height; how
+  high the animal is, and its shadow below, is up to the world. First used by the gull.
 - Ears: none, tiny, round, pointed, tall, lop, flap. Tails: none, stub, thin, tuft, bushy, thick, plume. Horns: none, horns (two, curved: yak), nose (rhino), tusks.
 - The editor's labels are English only for now; the start page card has German text too.

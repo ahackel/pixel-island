@@ -116,6 +116,12 @@ export const PRESETS: Preset[] = [
     ears: 'none', tail: 'plume', tailLength: 4, tailUp: 40, features: ['wings', 'beak'], marks: ['hood', 'socks'],
     colors: { fur: 'black', second: 'white', third: 'piglet', nose: 'black', horn: 'straw' }, // (skin neck and legs)
   }),
+  make('gull', 'Gull', {
+    plan: 'biped', scale: 1.2, fur: 0,
+    length: 6, girth: 3, width: 0.95, tilt: 16, legs: 3.4, legWidth: 0.6, neck: 2.2, neckWidth: 1.9, neckAngle: 72, head: 2.7, muzzle: 2.2, muzzleWidth: 0.95, snoutDown: 5,
+    ears: 'none', tail: 'thick', tailLength: 4, tailUp: -8, wingSpan: 13, features: ['wings', 'beak'],
+    colors: { fur: 'white', second: 'grey', third: 'black', nose: 'black', horn: 'yellow' },
+  }),
   make('dromedary', 'Dromedary', {
     scale: 1.55, fur: 0.3,
     length: 6, girth: 3.8, width: 0.8, legs: 7, legWidth: 0.8, hump: 3.4, humpAt: 0.45, neck: 4.5, neckWidth: 1.6, neckAngle: 40, head: 2.9, muzzle: 2, muzzleWidth: 1.5, snoutDown: 5,

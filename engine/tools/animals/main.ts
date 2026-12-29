@@ -4,7 +4,7 @@
 import { box, tileGrid, confirmDialog, library, section as pixelSection, choice, fields, toggle as pixelToggle, turnView, viewTools, type Library } from '../../ui/components.ts';
 import { contentHistory, contentSaver, writeContent } from '../../engine/core/content.ts';
 import {
-  ANCHORS, ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_STORE, ANIMAL_W, AnimalSprite, animalFile, CLIP_IDS, CLIPS, cleanAnimal, DEFAULT_ANIMAL, drawAnimal, EARS, heightOf, HORNS,
+  ANCHORS, ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_STORE, ANIMAL_W, AnimalSprite, animalFile, CLIPS, clipsOf, cleanAnimal, DEFAULT_ANIMAL, drawAnimal, EARS, heightOf, HORNS,
   MARKS, NUMBERS, PLANS, readAnimalFile, ROLES, savedAnimals, sizeClassOf, TAILS,
   type Animal, type AnimalFrame, type ClipId, type Feature, type Mark, type NumberKey,
 } from '../../engine/animals/animal.ts';
@@ -27,7 +27,7 @@ const LABEL: Record<string, string> = {
   scale: 'Size', shaggy: 'Shaggy fur', length: 'Body length', girth: 'Body depth', width: 'Body width', tilt: 'Lean', legs: 'Leg length', legWidth: 'Leg thickness',
   arms: 'Arm length', hump: 'Hump', humpAt: 'Hump position', neck: 'Neck length', neckWidth: 'Neck thickness', neckAngle: 'Neck angle',
   head: 'Head', muzzle: 'Muzzle length', eye: 'Eye size', muzzleWidth: 'Muzzle width', snoutDown: 'Muzzle angle', earSize: 'Ear size', tailLength: 'Tail length',
-  tailUp: 'Tail angle', tailCurl: 'Tail curl', hornSize: 'Horn size', trunk: 'Trunk',
+  tailUp: 'Tail angle', tailCurl: 'Tail curl', hornSize: 'Horn size', trunk: 'Trunk', wingSpan: 'Wing length',
   quad: 'Four legs', biped: 'Two legs', ape: 'Upright ape',
   none: 'None', tiny: 'Tiny', round: 'Round', pointed: 'Pointed', tall: 'Tall', lop: 'Lop', flap: 'Flaps',
   stub: 'Stub', thin: 'Thin', tuft: 'Tuft', bushy: 'Bushy', thick: 'Thick', plume: 'Plume',
@@ -41,7 +41,7 @@ const LABEL_DE: Record<string, string> = {
   scale: 'Größe', shaggy: 'Zotteliges Fell', length: 'Körperlänge', girth: 'Körperhöhe', width: 'Körperbreite', tilt: 'Neigung', legs: 'Beinlänge', legWidth: 'Beindicke',
   arms: 'Armlänge', hump: 'Höcker', humpAt: 'Höcker-Lage', neck: 'Halslänge', neckWidth: 'Halsdicke', neckAngle: 'Halswinkel',
   head: 'Kopf', muzzle: 'Schnauzenlänge', eye: 'Augengröße', muzzleWidth: 'Schnauzenbreite', snoutDown: 'Schnauzenwinkel', earSize: 'Ohrgröße', tailLength: 'Schwanzlänge',
-  tailUp: 'Schwanzwinkel', tailCurl: 'Schwanzkringel', hornSize: 'Horngröße', trunk: 'Rüssel',
+  tailUp: 'Schwanzwinkel', tailCurl: 'Schwanzkringel', hornSize: 'Horngröße', trunk: 'Rüssel', wingSpan: 'Flügellänge',
   quad: 'Vier Beine', biped: 'Zwei Beine', ape: 'Aufrechter Affe',
   none: 'Keine', tiny: 'Winzig', round: 'Rund', pointed: 'Spitz', tall: 'Lang', lop: 'Hängend', flap: 'Lappen',
   stub: 'Stummel', thin: 'Dünn', tuft: 'Quaste', bushy: 'Buschig', thick: 'Dick', plume: 'Federn',
@@ -54,7 +54,7 @@ const LABEL_DE: Record<string, string> = {
 const de = () => currentLang() === 'de';
 const label = (key: string) => (de() ? LABEL_DE[key] : undefined) ?? LABEL[key] ?? key;
 const markLabel = (m: Mark) => label(m === 'muzzle' ? 'muzzleMark' : m);
-const CLIP_DE: Record<ClipId, string> = { idle: 'Stehen', walk: 'Gehen', run: 'Rennen', sit: 'Sitzen', eat: 'Fressen', lie: 'Liegen' };
+const CLIP_DE: Record<ClipId, string> = { idle: 'Stehen', walk: 'Gehen', run: 'Rennen', sit: 'Sitzen', eat: 'Fressen', lie: 'Liegen', fly: 'Fliegen', glide: 'Gleiten' };
 const roleLabel = (r: string) => label(r === 'nose' ? 'noseColor' : r);
 
 // ------------------------------------------------------------------ state
@@ -97,7 +97,7 @@ let message = '';
 /** A square around everything the animal does, so the view does not jump between clips. */
 function cropFor(a: Animal): Rect {
   let x0 = ANIMAL_W, y0 = ANIMAL_H, x1 = 0, y1 = 0;
-  for (const id of CLIP_IDS) {
+  for (const id of clipsOf(a)) {
     for (const f of [0, Math.floor(CLIPS[id].frames / 2)]) {
       // The mirrored facings too: the sun casts their shadows another way.
       for (const at of [0, 1, 2, 3] as const) {
@@ -494,7 +494,8 @@ function render(): void {
     choice(L('Ground', 'Boden'), GROUNDS.map(([en, german, color]) => ({ id: color as string, words: L(en, german), color })), () => ground, (color) => { ground = color; render(); }, 'list'),
     ...(expert ? [pixelToggle(L('Show anchor points', 'Ankerpunkte zeigen'), { icon: 'pin' }, showPoints, (on) => { showPoints = on; render(); })] : []));
   const symptoms = choice('Symptom', [{ id: '', words: L('None', 'Keins') }, ...Object.keys(SYMPTOMS).map((s) => ({ id: s, words: s }))], () => symptom, (id) => { symptom = id; }, 'list');
-  const actions = CLIP_IDS.map((id) => ({ id: id as string, label: id === 'run' && animal.hops ? L('Hop', 'Hoppeln') : L(CLIPS[id].name, CLIP_DE[id]) }));
+  if (!clipsOf(animal).includes(clip)) clip = 'idle';
+  const actions = clipsOf(animal).map((id) => ({ id: id as string, label: id === 'run' && animal.hops ? L('Hop', 'Hoppeln') : L(CLIPS[id].name, CLIP_DE[id]) }));
   previewRows.replaceChildren(
     row(L('Action', 'Aktion'), segmented(L('Action', 'Aktion'), actions, clip, (id) => {
       clip = id as ClipId;
