@@ -176,13 +176,13 @@ The raft from the first island lands here and breaks apart on the rocks, so the 
 **The island:**
 - About 5 times the size of the first island, in distinct zones.
 - **Shape:** a crescent bay. The raft breaks up in the sandy bay, between two rocky arms.
-- **Heights:** one mountain: the beach, a plateau, and the outlook, a tall rock at its back reaching into the sea, joined by natural slopes (no stairs, no sand on rock). A rockslide shuts the way up to the plateau. Caves open in the cliff faces.
+- **Heights:** one mountain: the beach, a plateau, and the outlook, a tall rock at its back reaching into the sea, joined by natural slopes (no stairs, no sand on rock). A rockslide shuts the way up to the plateau for good: the way up is through the mountain. Caves open in the cliff faces.
 - **Zones:**
   - **Beach:** the landing bay.
   - **Forest:** in a sheltered valley behind the beach, with coconuts for the crab stew.
   - **Cliffs:** they ring the outside of the island.
-  - **Caves:** small caves under the cliffs, near the surface (the spiders, the dog, mushrooms), plus one deep system that holds the stash.
-  - **Cove:** the smuggler's camp and boat, on the spit past the end of the mountain, behind a rock wall. His own cave is in the mountain's end (only seen, not entered).
+  - **Caves:** one cave through the whole mountain, on several levels. The west mouth leads into the dog's cave; a ramp climbs to a gallery (mushrooms) and, past a rockfall to dig away, a chamber where daylight falls through the roof and a ladder leads up to the plateau. A hidden door leads on to a hall with a pool under a second gap in the roof (the spider, a ledge with a chest), the locked store with the map, and the smuggler's own room.
+  - **Cove:** the smuggler's camp and boat, on the spit past the end of the mountain, behind a rock wall. His own cave is in the mountain's end; the survivor goes in from the camp only once they have come out in it from behind.
   - **Lookout:** the cliff top, the highest point. Once the map is in hand, the next island can be seen far off from here.
 - **Zones open by story,** in this order: beach → forest → cove → small caves → deep cave → cliff top. The smuggler tells of each place as the favours go on, and it opens when a quest leads there.
 - **The smuggler's entrance:** he saw the raft crash and came over to scout. He hides and watches, and the smell of the first meal finally brings him out.
@@ -277,7 +277,7 @@ The whole story can be played, in 17 quests (`src/content/islands/rocky/`), with
 | crab stew | a net of a stick and silk, set overnight, holds a crab; cooked with a coconut |
 | cave, dog | the web before the cave burnt; the dog's cage broken open, the dog fed |
 | compass, treasure | the dog fetches the compass out of a gap, for the shovel; it smells out what is buried, two of three finds dug up |
-| omelette, mushroom stew | the heap of rubble dug away opens the cliffs with their nests; mushrooms from the cave |
+| omelette, mushroom stew | the rockfall in the dog's cave dug away opens the ladder to the plateau with its nests; mushrooms from the cave |
 | stash | the hidden door, the big spider, the key fetched by the dog, the web, the locked store with the map |
 | lookout, sail | the map at the cairn on the cliff top; off with the smuggler |
 
@@ -342,13 +342,13 @@ Written before the prototype, which covers most of it in a simple form. Based on
 - **Height:** every cell has a whole level. Rock is ground at the rock level, so a cave is rock with floor carved out of it. Each scene has its own water line (none in a dry cave).
 - **Shape:** each cell is smooth (it shares its corners with its smooth neighbours, so hills stay soft), cut (flat, with hard steps to what is beside it), a ramp (rising evenly over its run of ramp cells from one floor to the next) or a hole. A walker steps across an edge whose ends are within a level, onto ground that is not too steep.
 - **Material:** sand, grass, stone, cave stone, dirt, brick or mine shoring. It gives a cell its top and its step faces, and on a cave's rock, its walls.
-- **Rock in front of the survivor:** rock with only rock between it and the camera is never drawn. Rock that stands in front of the survivor and hides floor near them dissolves down to a stub, a whole joined mass of one material at a time.
+- **Rock in front of floor:** rock with only rock between it and the camera is never drawn. Rock that would hide floor is cut down to a stub for good, so every floor shows and nothing fades. Black silhouettes (jagged rock, stalagmites, stalactites) break up the cut edges.
 - **Thin walls** stand on cell edges: plank, brick, stone or a fence. A wall counts its height from the higher side of a step. Walls the survivor stands behind dissolve, a straight run at a time; fences never do.
 - **Ways:**
   - A **ladder** goes up a step of two levels or more; the survivor climbs it on the way.
   - A **hole** is a hole in the ground with a ladder down its back face, leading to another scene or another place in the same one.
   - A **door** stands on an edge, in a wall's place if there is one. It is closed (opened on the way), open, locked (it needs a key, used up) or hidden (it looks like the wall or the rock beside it; for now the hammer breaks through where the wall sounds hollow). The game saves each door's state.
-- **The smuggler cave** shows all of it: the main room with a ledge reached by a ramp and a ladder, a fence along the ledge, a hole as a shaft down to a lower side room (the chest with the key, and the ladder up to the island), and a brick store behind a locked door.
+- **The smuggler cave** shows most of it: a terrace sloping down to a hall with a pool, a ledge reached by a ladder, a brick store behind a locked door, and a daylight gap in the roof (the decor `roof-gap`: a beam by day, moonlight by night).
 
 **Objects and the treasure chest (spec).** For the scene editor's Object tool and the game:
 - **What can be placed:** every object preset (log, trough, hay, cabinet, cars and the rest) and the objects made in the object editor, in one picker, as the Animal tool offers saved animals and presets.

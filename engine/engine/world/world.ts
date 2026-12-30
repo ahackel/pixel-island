@@ -17,7 +17,7 @@ import { ANIMAL_H, ANIMAL_ORIGIN, ANIMAL_W, CLIPS, drawAnimal, type Animal, type
 import { spriteAnimal } from '../animals/animal-sprites.ts';
 import { FACING_VIEWS, SKY_RIM, turnFacing, type Facing } from '../core/puppet.ts';
 import type { Herd } from './herd.ts';
-import { decorById, decorPixels } from './decor.ts';
+import { decorById, decorPixels, type DecorKind } from './decor.ts';
 import { flameOn } from './flame.ts';
 import { fishPixels, type Fish } from './fish.ts';
 import { CLEAR, drawWeather, flashAt, plantWind, weatherSea, type Weather } from './weather.ts';
@@ -1021,7 +1021,7 @@ export class World {
       const at = footOf(g, { i: item.vi, j: item.vj, level });
       if (at.x < view.x - 8 || at.y < view.y - 8 || at.x > view.x + view.w + 8 || at.y > view.y + view.h + 8) continue;
       const wet = underwater(this.water - level);
-      if (wet <= 0) continue;
+      if (wet <= 0 || (kind.drip && this.water > level)) continue; // drops wet no patch under water
       for (const px of decorPixels(kind)) {
         const gx = at.x + px.x;
         const gy = at.y + px.y;
@@ -1171,12 +1171,12 @@ export class World {
    * One picture per kind's colours and set of rows (its own, or one of its flame frames; kinds can share rows), so its
    * packed pixels and shadow are kept from frame to frame.
    */
-  private decorPictures = new WeakMap<Record<string, string>, WeakMap<readonly string[], Picture>>();
-  private decorPicture(rows: readonly string[], colors: Record<string, string>, glow: boolean): Picture {
-    let byRows = this.decorPictures.get(colors);
-    if (!byRows) this.decorPictures.set(colors, (byRows = new WeakMap()));
-    let p = byRows.get(rows);
-    if (!p) byRows.set(rows, (p = { get: (x: number, y: number) => colors[rows[y]?.[x]] ?? null, glow }));
+  private decorPictures = new Map<string, Picture>();
+  /** A standing decoration's picture, as painted or mirrored. */
+  private decorPicture(kind: DecorKind, w: number, mirrored: boolean): Picture {
+    const key = `${kind.id} ${mirrored}`;
+    let p = this.decorPictures.get(key);
+    if (!p) this.decorPictures.set(key, (p = { get: (x: number, y: number) => kind.colors[kind.rows[y]?.[mirrored ? w - 1 - x : x]] ?? null, glow: !!kind.glow }));
     return p;
   }
 
@@ -1190,7 +1190,8 @@ export class World {
       const thing: Thing = {
         // One on a wall stands at its own cell's floor, not the slope blended toward the rock behind (under the floor in a cave).
         spot: { i: d.vi, j: d.vj, level: lift ? levelAt(this.map, Math.floor(d.vi), Math.floor(d.vj)) : standingHeight(this.map, d.vi, d.vj) }, w, h, foot: { x: Math.floor(w / 2), y: h - 1 + lift },
-        picture: this.decorPicture(kind.rows, kind.colors, !!kind.glow), ...(lift && { shadow: [] }), ...(kind.fx && { fx: kind.fx }),
+        // Half are mirrored, by where they stand, so two side by side are not the same.
+        picture: this.decorPicture(kind, w, !lift && Math.floor(d.i * 7 + d.j * 13) % 2 === 1), ...(lift && { shadow: [] }), ...(kind.fx && { fx: kind.fx }),
       };
       return kind.flame && kind.fx ? [thing, flameOn(thing, kind.fx, ms, d.vi * 7 + d.vj * 3)] : [thing];
     });
@@ -1358,10 +1359,12 @@ export class World {
         // Waves and ripples are on the water surface, so they go by its depth, not the floor's.
         const depth = depths[p];
         if (depth > 0) {
-          const foam = depth < far ? waveAt(depth, depths[gy > 0 ? p - gw : p], depths[gx > 0 ? p - 1 : p], gx, gy, ms) : 0;
-          const surge = feet[p] && !isVoid ? surgeAt(feet[p], gx, gy, ms) : 0;
-          const white = Math.max(foam, surge) || (depth < MARKS_FROM ? 0 : marks[x]);
-          if (white) lay(o, FOAM, white);
+          if (!isVoid) { // a pool in a cave lies still: no sea rolls in
+            const foam = depth < far ? waveAt(depth, depths[gy > 0 ? p - gw : p], depths[gx > 0 ? p - 1 : p], gx, gy, ms) : 0;
+            const surge = feet[p] ? surgeAt(feet[p], gx, gy, ms) : 0;
+            const white = Math.max(foam, surge) || (depth < MARKS_FROM ? 0 : marks[x]);
+            if (white) lay(o, FOAM, white);
+          }
         } else if (shore[p] <= WASH_RUN && !isVoid) { // no sea washes a cave's floor
           const { sheet, wet } = washAt(shore[p], gx, gy, ms);
           if (wet) lay(o, WET_RGB, wet * WET_DEPTH);

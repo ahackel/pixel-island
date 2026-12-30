@@ -11,8 +11,8 @@ export interface StoryUse { group: string; words: string }
 export interface SceneStory {
   /** The steps of the story a scene (by its file name) is part of, and the story's own name; null if it is part of none. */
   story(scene: string): { id: string; steps: readonly StoryStep[] } | null;
-  /** What stands at the scene's markers as a step starts, as `world` is seen now (turned, too). */
-  things(world: World, scene: string, step: number, ms: number): { marker: Marker; thing: Thing }[];
+  /** What stands at the scene's markers as a step starts, as `world` is seen now (turned, too); with no step, only what stands there through the whole story. */
+  things(world: World, scene: string, step: number | null, ms: number): { marker: Marker; thing: Thing }[];
   /** Everything of the game that names a marker; empty if it can be renamed or deleted. */
   uses(scene: string, marker: string): StoryUse[];
 }

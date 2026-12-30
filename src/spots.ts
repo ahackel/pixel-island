@@ -35,6 +35,9 @@ export interface SpotDef {
 /** The engine's painted boulders a spot can look like, besides the images of the items sheet. */
 export const BOULDERS = ['plant-rocks-0', 'plant-rocks-2', 'plant-rocks-4'];
 
+/** Where the picture of a cave's mouth in a cliff facing down the map is, from the marker to stand on before it: at the cliff's foot. */
+export const mouthFace = (m: { i: number; j: number }) => ({ i: m.i, j: Math.floor(m.j) + 0.02 });
+
 /** The dog follows the survivor from when this flag is set (dog.ts). */
 export const DOG_FREE = 'dogFree';
 

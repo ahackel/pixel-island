@@ -21,20 +21,19 @@
  { "id": "netEmpty", "at": "net", "look": "net-set", "when": ["flag:netSet", "flag:day.net"] },
  { "id": "netFull", "at": "net", "look": "net-full", "when": "flag:netSet", "unless": "flag:day.net" },
 
- { "id": "heap", "who": "heap", "at": "heap", "look": "heap", "unless": "flag:heapDug", "r": 0.8, "stand": 1.15 },
- { "id": "heap2", "who": "heap", "at": "heap2", "look": "rocks", "unless": "flag:heapDug", "r": 0.6, "stand": 0.95 },
- { "id": "heap3", "who": "heap", "at": "heap3", "look": "plant-rocks-0", "unless": "flag:heapDug", "r": 1.1, "stand": 1.45 },
- { "id": "heap4", "who": "heap", "at": "heap4", "look": "plant-rocks-4", "unless": "flag:heapDug", "r": 0.8, "stand": 1.15 },
- { "id": "heap5", "who": "heap", "at": "heap5", "look": "plant-rocks-0", "unless": "flag:heapDug", "r": 1.1, "stand": 1.45 },
- { "id": "heap6", "who": "heap", "at": "heap6", "look": "plant-rocks-2", "unless": "flag:heapDug", "r": 0.6, "stand": 0.95 },
- { "id": "heap7", "who": "heap", "at": "heap7", "look": "rocks", "unless": "flag:heapDug", "r": 0.6, "stand": 0.95 },
+ { "id": "slide1", "who": "slide", "at": "slide1", "look": "plant-rocks-4", "r": 0.8, "stand": 1.15 },
+ { "id": "slide2", "who": "slide", "at": "slide2", "look": "rocks", "r": 0.6, "stand": 0.95 },
+ { "id": "slide3", "who": "slide", "at": "slide3", "look": "plant-rocks-0", "r": 1.1, "stand": 1.45 },
+ { "id": "slide4", "who": "slide", "at": "slide4", "look": "plant-rocks-4", "r": 0.8, "stand": 1.15 },
+ { "id": "slide5", "who": "slide", "at": "slide5", "look": "plant-rocks-0", "r": 1.1, "stand": 1.45 },
+ { "id": "slide6", "who": "slide", "at": "slide6", "look": "plant-rocks-2", "r": 0.6, "stand": 0.95 },
+ { "id": "slide7", "who": "slide", "at": "slide7", "look": "rocks", "r": 0.6, "stand": 0.95 },
  { "id": "nest1", "who": "nest", "at": "nest1", "look": "nest", "unless": "flag:day.$" },
  { "id": "nest2", "who": "nest", "at": "nest2", "look": "nest", "unless": "flag:day.$" },
  { "id": "nest3", "who": "nest", "at": "nest3", "look": "nest", "unless": "flag:day.$" },
  { "id": "nest1Empty", "who": "nestEmpty", "at": "nest1", "look": "nest-empty", "when": "flag:day.$" },
  { "id": "nest2Empty", "who": "nestEmpty", "at": "nest2", "look": "nest-empty", "when": "flag:day.$" },
  { "id": "nest3Empty", "who": "nestEmpty", "at": "nest3", "look": "nest-empty", "when": "flag:day.$" },
- { "id": "boards", "at": "boards", "look": "boards", "unless": "from:lookout", "r": 0.7, "stand": 1.1 },
  { "id": "cairn", "at": "lookout", "look": "cairn", "r": 0.35, "stand": 0.8 },
 
  { "id": "buried1", "who": "buried", "at": "dig1", "when": "from:treasure", "unless": "flag:found.$" },
@@ -54,8 +53,12 @@
  { "id": "mush3", "who": "mushroom", "scene": "dog-cave", "at": "mush3", "look": "mushroom", "unless": "flag:day.$" },
  { "id": "skull", "scene": "dog-cave", "at": "skull", "look": "skull", "unless": "flag:skullTaken" },
  { "id": "gap", "scene": "dog-cave", "at": "gap", "look": "gap", "stand": 0.8, "inside": true },
+ { "id": "heap", "scene": "dog-cave", "at": "heap", "look": "heap", "unless": "flag:heapDug", "r": 0.8, "stand": 1.15 },
+ { "id": "heap2", "who": "heap", "scene": "dog-cave", "at": "heap2", "look": "plant-rocks-2", "unless": "flag:heapDug", "r": 0.7, "stand": 1.05 },
 
  { "id": "stashWeb", "scene": "smuggler-cave", "at": "stashWeb", "look": "web", "unless": "flag:burnt.$", "r": 0.6, "stand": 1 },
  { "id": "spider", "scene": "smuggler-cave", "at": "spider", "look": "spider", "unless": "flag:spiderGone", "r": 0.4, "stand": 0.9 },
- { "id": "keyGap", "scene": "smuggler-cave", "at": "keyGap", "look": "gap", "stand": 1.2, "inside": true }
+ { "id": "keyGap", "scene": "smuggler-cave", "at": "keyGap", "look": "gap", "stand": 1.2, "inside": true },
+ { "id": "bed", "scene": "smuggler-cave", "at": "bed", "look": "bed", "r": 0.8, "stand": 1.2 },
+ { "id": "smugglerRoom", "scene": "smuggler-cave", "at": "smugglerRoom" }
 ]

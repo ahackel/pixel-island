@@ -14,7 +14,7 @@ export interface Options {
   cave: boolean;
   /** `?island=2`, `?island=rocky-island`: the island, by its number, name in the address or id (voyage.ts), over the one the address names; `?cave` is on the rocky one. */
   island: string | null;
-  /** `?scene=<name>`: a scene saved from the editor played as the island; never saved. */
+  /** `?scene=<name>`: a scene saved from the editor: one of an island's story (its caves) with all that stands in it, any other bare, as the island; never saved. */
   scene: string | null;
   /** `?new`: a new game, not saved until its first sleep. */
   fresh: boolean;

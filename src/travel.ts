@@ -6,7 +6,7 @@ import type { PlacedItem } from '@pixel/engine/world/props.ts';
 import { LEVEL_PX } from '@pixel/engine/world/terrain.ts';
 import { climbDown, doorSpot, edgeCells, type SceneDoor } from '@pixel/engine/world/ways.ts';
 import { World } from '@pixel/engine/world/world.ts';
-import { CAVE, savedScene } from './island.ts';
+import { savedScene, type Cave, type Mouth } from './island.ts';
 import { doorKey, doorState, openDoor as openDoorRule } from './places.ts';
 import type { Play, Spot } from './play.ts';
 import { PIECE_KINDS } from './things.ts';
@@ -18,9 +18,8 @@ const WARP = { out: 350, in: 350 };
 export interface TravelHooks {
   /** The island's scene, by the name the ways of other scenes use. */
   islandName: string;
-  /** The rocky island's cave mouth, and the cave behind it. */
-  rocky: { mouth: Spot } | null;
-  cave: { world: World; entry: Spot; exit: Spot } | null;
+  /** The island's cave mouths, each with the cave behind it. */
+  mouths: (Mouth & Cave & { world: World; /** Whether the survivor may go in. */ open: () => boolean })[];
   /** The survivor stands in another world now, at a spot of it. */
   enter: (to: World, at: Spot) => void;
   /** What a hidden door says and whether it is found, if the island's story sees to that (`Extra.doors`); else the hammer finds it. */
@@ -33,7 +32,7 @@ export type Travel = ReturnType<typeof travelOf>;
 
 export function travelOf(p: Play, o: TravelHooks) {
   const { actor, island, think, hold, showBag } = p;
-  const { rocky, cave } = o;
+  const { mouths } = o;
 
   /** Into another world (the cave, or back out onto the island), standing at a spot of it. */
   function goInto(to: World, at: { i: number; j: number }): void {
@@ -43,16 +42,15 @@ export function travelOf(p: Play, o: TravelHooks) {
   }
   /** Out of the cave, a step in front of its mouth; from a scene a way led to, back where the survivor left the island. */
   function leaveCave(): void {
-    if (rocky && (p.world === cave?.world || !outside)) goInto(island, { i: rocky.mouth.i, j: rocky.mouth.j + 0.8 });
-    else goInto(island, outside ?? island.scene.spawn);
+    goInto(island, mouths.find((m) => m.world === p.world)?.out ?? outside ?? mouths[0]?.out ?? island.scene.spawn);
   }
 
   /** The scenes the survivor can be led to (by file name), made into worlds when first visited; the island is one of them. */
   const visited = new Map<string, World>([
     // By the island's own file name (see island.ts), so a way back to it comes back to this world.
     [o.islandName, island],
-    // The rocky island's cave is the same world whether walked into at its mouth or climbed down into.
-    ...(cave ? [[CAVE, cave.world] as [string, World]] : []),
+    // A cave is the same world whether walked into at its mouth or climbed down into.
+    ...mouths.map((m): [string, World] => [m.cave, m.world]),
   ]);
   /** Where the survivor last left the island by a way. */
   let outside: { i: number; j: number } | null = null;
@@ -137,11 +135,12 @@ export function travelOf(p: Play, o: TravelHooks) {
     if (door.to) return takeWay(door);
     o.walkTo(p.world.screenOf(...centreOf(farSide(door))));
   }
-  /** Walked onto the cave mouth, the survivor goes in; onto the daylight at the cave's open side, out. */
+  /** Walked onto a cave mouth, the survivor goes in; onto the daylight at the cave's open side, out. */
   function throughCave(): void {
-    if (!rocky || !cave) return;
-    if (p.world === island && Math.hypot(actor.i - rocky.mouth.i, actor.j - rocky.mouth.j) < 0.4) goInto(cave.world, cave.entry);
-    else if (p.world === cave.world && Math.hypot(actor.i - cave.exit.i, actor.j - cave.exit.j) < 1) leaveCave();
+    for (const m of mouths) {
+      if (p.world === island && m.open() && Math.hypot(actor.i - m.mouth.i, actor.j - m.mouth.j) < 0.4) return goInto(m.world, m.entry);
+      if (p.world === m.world && Math.hypot(actor.i - m.exit.i, actor.j - m.exit.j) < 1) return leaveCave();
+    }
   }
 
   /** The door whose picture is under a ground pixel: across its edge, from its floor up to its top. */
@@ -233,7 +232,7 @@ export function travelOf(p: Play, o: TravelHooks) {
 
   return {
     arrive, outside: () => outside,
-    atDoor, nameOf, climbedDown, doorAt, fade, goInto, leaveCave, nearSideOf, openDoor, renew, takeWay, throughCave,
+    atDoor, nameOf, climbedDown, doorAt, fade, goInto, leaveCave, nearSideOf, openDoor, renew, takeWay, throughCave, worldOf,
     /** The middle of the cell on the far side of a door. */
     behind: (door: SceneDoor): Spot => { const [i, j] = centreOf(farSide(door)); return { i, j }; },
     /** Whether the survivor is on the way into another scene: the fade, or the climb down a hole before it. */

@@ -1,10 +1,11 @@
 // Caves: scenes of solid rock with rooms carved open (scene.ts `createCave`). What stands in them follows from the
 // carved ground: solid rock round the floor, with walls on the faces the camera looks at and rubble at their feet; the
-// rock at the cave's front is not drawn, and rock in front of the player dissolves (front-rock.ts, `caveRock`). The
+// rock at the cave's front is not drawn, and rock in front of floor is cut down to a stub (front-rock.ts, `caveRock`),
+// its black edges broken up by silhouettes of rock (`silhouettes`). The
 // world draws all else as nothing (`World.void`),
 // or the open sea where that lies beyond it (a sea cave, `SceneSettings.outside`), dark but where lamps, glowing
 // decorations and the daylight coming in light it.
-import { dissolved, edgeKey, emptyBuilding, endHeights, STUB_PX, type Building, type Edge, type EdgePiece } from './building/building.ts';
+import { edgeKey, emptyBuilding, endHeights, STUB_PX, type Building, type Edge, type EdgePiece } from './building/building.ts';
 import { highestFloor, rockWall } from './building/pieces/rock-wall.ts';
 import { CAVE_STONE } from './textures.ts';
 import type { Tint } from './daylight.ts';
@@ -12,7 +13,7 @@ import { decorById } from './decor.ts';
 import { flicker } from './flame.ts';
 import { particleSystem, tileHalo } from './particles.ts';
 import { footOf, type Thing } from './island.ts';
-import { LONE, RockFade, rockView, STANDS, type RockView } from './front-rock.ts';
+import { LONE, rockView, STANDS, type RockView } from './front-rock.ts';
 import { CAVE_FLOOR, settingsOf, type Scene } from './scene.ts';
 import { BRICK, hiddenByGround, inside, isRock, LEVEL_PX, MINE, PAINTS, ROCK_LEVEL, standingHeight, TILE_H, TILE_W, type HeightMap } from './terrain.ts';
 import { lockedPicture } from './prop.ts';
@@ -69,7 +70,7 @@ const rockTop = (world: World) => (highestFloor(world.map) - world.flatLevel + w
 
 /**
  * The rock along the floor, as the old isometric games drew dungeons, seen into from the front (front-rock.ts
- * `rockView`): standing rock that hides some floor behind it on screen is a solid black block, and standing rock along
+ * `rockView`): standing rock that hides some floor behind it on screen is a low black block, and standing rock along
  * the floor shows it its faces (the walls), of stone, brick or mine as it is built; rock at the cave's front is not drawn at all. A lone cell of rock with floor
  * all round stands as a stalagmite. Gives the walls, with the rock cell each stands for, the cells that stand as
  * blocks, and the stalagmites.
@@ -102,41 +103,97 @@ const STUB_RIM = '#3a4064';
 /** How far in from a stub's edge its rim reaches, as a share of a cell. */
 const RIM = 0.09;
 
-/**
- * A block of solid rock on a cell: black from the floor up to the rock's top, dissolved by `fade` (front-rock.ts) down
- * to a stub a level high.
- */
-function blockThing(world: World, c: number, fade: number): Thing {
+/** A block of solid rock on a cell that would hide floor behind it: black, cut down to a stub a level high. */
+function blockThing(world: World, c: number): Thing {
   const i = c % world.map.w, j = Math.floor(c / world.map.w);
-  const hw = TILE_W / 2, hh = TILE_H / 2;
-  const top = rockTop(world);
-  const height = 2 * hh + top;
-  const spot = { i: i + 0.5, j: j + 0.5, level: world.flatLevel };
-  const foot = { x: hw, y: hh + top };
-  // Where the picture lies on the ground image, so blocks and walls dissolving side by side share one pattern.
-  const at = footOf(world.ground, spot), ox = at.x - foot.x, oy = at.y - foot.y;
-  const stub = top - STUB_PX; // how far down the picture the stub's top lies
+  const hw = TILE_W / 2, hh = TILE_H / 2, height = 2 * hh + STUB_PX;
   // It ends at the lowest floor in front of it: buried deeper, it would show where a cliff's rounded corner is cut back.
   const front = [[i + 1, j], [i, j + 1]].filter(([a, b]) => isOpen(world.map, a, b)).map(([a, b]) => world.map.levels[b * world.map.w + a]);
   const buried = front.length ? Math.max(0, Math.min(...front) - world.flatLevel) * LEVEL_PX : 0;
-  const rims = [isOpen(world.map, i - 1, j), isOpen(world.map, i + 1, j), isOpen(world.map, i, j - 1), isOpen(world.map, i, j + 1)];
+  // Its edge shows along the lowest floor only: beside a higher one the stub ends under that floor's edge.
+  const low = (a: number, b: number) => isOpen(world.map, a, b) && (world.map.levels[b * world.map.w + a] - world.flatLevel) * LEVEL_PX <= STUB_PX;
+  const rims = [low(i - 1, j), low(i + 1, j), low(i, j - 1), low(i, j + 1)];
   const picture = {
     get: (x: number, y: number) => {
-      const yc = y + 0.5, a = x + 0.5 - hw, dx = Math.abs(a) / 2;
+      const yc = y + 0.5, a = x + 0.5 - hw, dx = Math.abs(a) / 2, b = yc - hh;
       if (yc < dx || yc > height - dx - buried) return null;
-      if (yc < dx + stub) return dissolved(ox + x, oy + y, fade) ? null : '#000000';
-      // The stub, whose top shows where the rock over it is gone.
-      const b = yc - stub - hh;
-      if (!fade || Math.abs(b) > hh - dx || !dissolved(ox + x, oy + y, fade)) return '#000000';
+      if (Math.abs(b) > hh - dx) return '#000000';
       const u = (a / hw + b / hh + 1) / 2, v = (b / hh - a / hw + 1) / 2;
       return (rims[0] && u < RIM) || (rims[1] && u > 1 - RIM) || (rims[2] && v < RIM) || (rims[3] && v > 1 - RIM) ? STUB_RIM : '#000000';
     },
   };
   // Sorted just behind the walls on its front edges, which reach a little into it.
   return {
-    spot, picture, w: TILE_W, h: height, foot, shadow: [],
+    spot: { i: i + 0.5, j: j + 0.5, level: world.flatLevel }, picture, w: TILE_W, h: height, foot: { x: hw, y: hh + STUB_PX }, shadow: [],
     box: { x0: i, x1: i + 0.8, y0: j, y1: j + 0.8, key: i + j + 1 },
   };
+}
+
+/** No silhouette stands within this many cells of a way out: the light falls in there. */
+const CLEAR_OF_EXIT = 2;
+/**
+ * Black shapes of rock that break up the straight lines a cave is cut out along: low jagged rock with a stalagmite here
+ * and there along the floor's front edges, stalactites hanging from the ceiling before the back walls, and ragged rock
+ * where a wall ends at the front. All by where they are on the map, so they stay put. In view coordinates.
+ */
+function silhouettes(world: World, view: RockView, of: Map<EdgePiece, number>): Thing[] {
+  const { map } = world, out: Thing[] = [], sd = map.seed ?? { i: 0, j: 0 };
+  const exits = (world.scene.cave?.exits ?? []).map((e) => world.toView(e));
+  const ceiling = (highestFloor(map) + wallOf(world.scene)) * LEVEL_PX;
+  /** A black shape, `foot` its spot on it; `box` where it stands on the plan. */
+  const shape = (w: number, h: number, foot: { x: number; y: number }, spot: Thing['spot'], box: Thing['box'], solid: (x: number, y: number) => boolean) => {
+    const mask = Uint8Array.from({ length: w * h }, (_, n) => (solid(n % w, Math.floor(n / w)) ? 1 : 0));
+    out.push({ spot, w, h, foot, box, shadow: [], picture: { get: (x, y) => (mask[y * w + x] ? '#000000' : null) } });
+  };
+  /** Half the width of a spike of `high` pixels, `wide` at its foot, `up` it. */
+  const spike = (high: number, wide: number, up: number) => (up < 0 || up >= high ? -1 : wide * (1 - up / high) ** 1.4);
+  const at = (e: Edge, s: number, level: number) => (e.axis === 'H' ? { i: e.i + s, j: e.j, level } : { i: e.i, j: e.j + s, level });
+
+  for (let j = 0; j < map.h; j++) for (let i = 0; i < map.w; i++) {
+    if (!isOpen(map, i, j) || exits.some((e) => Math.hypot(e.i - i - 0.5, e.j - j - 0.5) < CLEAR_OF_EXIT)) continue;
+    for (const e of [{ axis: 'V' as const, i: i + 1, j }, { axis: 'H' as const, i, j: j + 1 }]) {
+      const [ri, rj] = e.axis === 'V' ? [i + 1, j] : [i, j + 1];
+      if (isOpen(map, ri, rj) || (inside(map, ri, rj) && view.kind[rj * map.w + ri] === LONE)) continue;
+      const [h0, h1] = endHeights(map, e), side = e.axis === 'V' ? 1 : 0, r = (k: number) => h01(e.i - sd.i, e.j - sd.j, 40 + side * 20 + k);
+      const spikes = r(0) < 0.4 ? [{ x: 3 + 10 * r(1), high: 8 + 13 * r(2), wide: 2.5 + 2 * r(3) }, { x: 3 + 10 * r(4), high: 4 + 6 * r(5), wide: 2 + 2 * r(6) }] : [];
+      // It goes down to the foot of the rock, so by a raised floor it is the rock's face, not a loose ribbon, but over no other floor.
+      const deep = Math.max(2, (Math.max(h0, h1) - world.flatLevel) * LEVEL_PX + 3);
+      const g = world.ground, edge = footOf(g, at(e, 0, h0));
+      const covers = (x: number, y: number) => { const c = g.cell[y * g.w + x]; return c === j * map.w + i || !(c >= 0) || isRock(map.levels[c]); };
+      const PAD = 5, TALL = 24, w = TILE_W / 2 + 2 * PAD, dir = e.axis === 'H' ? 1 : -1;
+      // Along the edge by screen column, 0 to 16 from its first end; the edge drops half a pixel a column, and as its floor does.
+      shape(w, TALL + 12 + Math.ceil(deep), { x: dir > 0 ? PAD : w - 1 - PAD, y: TALL }, at(e, 0, h0), e.axis === 'V' ? { x0: e.i, x1: e.i + 0.2, y0: e.j, y1: e.j + 1, key: i + j + 1.6 } : { x0: e.i, x1: e.i + 1, y0: e.j, y1: e.j + 0.2, key: i + j + 1.6 }, (x, y) => {
+        const n = dir > 0 ? x - PAD : w - 1 - PAD - x, up = TALL + n / 2 - ((h1 - h0) * n * LEVEL_PX) / 16 - y;
+        const line = (e.axis === 'H' ? e.i - sd.i : e.j - sd.j) * 16 + n;
+        const top = 1 + 4 * h01(line >> 1, e.axis === 'H' ? e.j - sd.j : e.i - sd.i, 90 + side) * h01(line >> 3, 5, 91 + side);
+        const jagged = n >= 0 && n < 16 && up >= -2 && up < top;
+        // A few pixels wider than the edge, over the rounded corners of the cliff.
+        const face = n >= -3 && n < 19 && up < 0 && up >= -deep && covers(edge.x + (dir > 0 ? n : -n), edge.y + y - TALL);
+        return jagged || face || spikes.some((s) => Math.abs(n - s.x) < spike(s.high, s.wide, up));
+      });
+    }
+  }
+
+  for (const [piece, c] of of) {
+    if (view.hides.has(c)) continue;
+    const e = piece.edge, [h0, h1] = endHeights(map, e), side = e.axis === 'V' ? 1 : 0, r = (k: number) => h01(e.i - sd.i, e.j - sd.j, 120 + side * 20 + k);
+    const [fi, fj] = [e.i, e.j], key = fi + fj + 0.95;
+    if (r(0) < 0.5 && view.material[c] !== BRICK) {
+      // Its tip well over anyone's head.
+      const s = 0.2 + 0.6 * r(1), level = h0 + (h1 - h0) * s, over = Math.round(ceiling - level * LEVEL_PX), long = Math.min(over - 22, 14 + 26 * r(2)), wide = 2.5 + 2.5 * r(3);
+      const spot = at(e, s, level);
+      if (long > 8) shape(13, Math.ceil(long), { x: 6, y: over }, spot, { x0: spot.i, x1: spot.i + 0.05, y0: spot.j, y1: spot.j + 0.05, key }, (x, y) => Math.abs(x - 6 - Math.sin(y / 5 + 9 * r(4)) * 0.7) < spike(long, wide, y));
+    }
+    const ends = e.axis === 'V' ? !isOpen(map, fi, fj + 1) : !isOpen(map, fi + 1, fj);
+    if (!ends) continue;
+    const spot = at(e, 1, h1), over = Math.round(ceiling - h1 * LEVEL_PX), dir = e.axis === 'V' ? 1 : -1, W = 12;
+    shape(W, over + 2, { x: dir > 0 ? 1 : W - 2, y: over }, spot, { x0: spot.i, x1: spot.i + 0.05, y0: spot.j - 0.05, y1: spot.j, key }, (x, y) => {
+      const n = dir > 0 ? x - 1 : W - 2 - x, up = over - y;
+      const bulge = (step: number, k: number) => { const q = up / step, a = Math.floor(q), f = q - a; return h01(a, e.i - sd.i + 31 * (e.j - sd.j), k) * (1 - f) + h01(a + 1, e.i - sd.i + 31 * (e.j - sd.j), k) * f; };
+      return n < 0.5 + 6 * bulge(11, 150) * bulge(5, 151) + Math.max(0, 5 - up) * 0.6 + Math.max(0, up - over + 14) * 0.3;
+    });
+  }
+  return out;
 }
 
 /** A rock's picture: as painted (at its own size), or grown by rule. */
@@ -188,86 +245,41 @@ export function caveRubble(walls: Building, amount: number, seed = { i: 0, j: 0 
 interface CaveView {
   ground: unknown;
   view: RockView;
-  fade: RockFade;
-  /** The walls, with the rock cell each stands for. */
-  of: Map<EdgePiece, number>;
-  blocks: number[];
-  /** Block pictures by cell and fade, so a fade's steps are drawn once. */
-  kept: Map<string, Thing>;
-  /** Stalagmites and rubble. */
+  /** Blocks of rock, stalagmites, rubble and silhouettes. */
   others: Thing[];
   /** `rockWallAt` per pixel of the ground image, worked out as asked: -2 not yet, -1 no wall. */
   walls?: Int32Array;
-  /** The cell of floor the player stands on (`cellOf`), and the time of the last frame. */
-  key: string;
-  ms?: number;
 }
 const derived = new WeakMap<World, CaveView>();
 
-/** Which cell of floor the player stands on, as the rock goes by it; off the floor, none. */
-const cellOf = (world: World, at?: { i: number; j: number }) => {
-  if (!at) return '';
-  const i = Math.floor(at.i), j = Math.floor(at.j);
-  return isOpen(world.map, i, j) ? `${i},${j}` : '';
-};
-const cellAt = (key: string) => (key ? { i: Number(key.split(',')[0]), j: Number(key.split(',')[1]) } : null);
-
 /**
- * Makes a world a cave: nothing beyond its rock, shadows deeper, and rock, walls and rubble that follow its ground,
- * the rock in front of the player at `at` gone (or all rock that hides floor down to its stub without one, see
- * front-rock.ts). Call again after the ground changed (or the view turned), so they follow; `caveThings` does when it
- * has to.
+ * Makes a world a cave: nothing beyond its rock, shadows deeper, and rock, walls and rubble that follow its ground.
+ * Call again after the ground changed (or the view turned), so they follow; `caveThings` does when it has to.
  */
-export function setUpCave(world: World, at?: { i: number; j: number }): void {
+export function setUpCave(world: World): void {
   world.shadowDepth = 2.4;
   if (!world.pieceKinds.rock || !world.pieceKinds.mine) {
     world.pieceKinds = {
       ...world.pieceKinds, rock: rockWall({ swap: CAVE_STONE }), brick: rockWall({ swap: CAVE_STONE, material: 'brick' }), mine: rockWall({ swap: CAVE_STONE, material: 'mine' }),
     };
   }
-  const wall = wallOf(world.scene);
   const view = rockView(world.map, world.flatLevel + rockTop(world) / LEVEL_PX);
-  const { walls, of, blocks, pillars } = caveRock(world.map, view, wall);
+  const { walls, of, blocks, pillars } = caveRock(world.map, view, wallOf(world.scene));
+  // The walls of rock that hides floor are stubs, as it is.
+  for (const [piece, c] of of) piece.fade = view.hides.has(c) ? 1 : 0;
   world.buildings = [walls];
   const rubble = caveRubble(walls, world.scene.cave?.rubble ?? 0, world.map.seed).flatMap((p) => {
     const raster = rockPicture(p);
     return raster ? [{ spot: { i: p.i, j: p.j, level: standingHeight(world.map, p.i, p.j) }, picture: raster, w: raster.w, h: raster.h, foot: raster.foot }] : [];
   });
-  const key = cellOf(world, at);
-  const fade = new RockFade(view);
-  fade.aim(cellAt(key));
-  fade.settle();
-  derived.set(world, { ground: world.ground, view, fade, of, blocks, kept: new Map(), others: [...pillars.flatMap((c) => pillarThing(world, c)), ...rubble], key });
+  const others = [...blocks.map((c) => blockThing(world, c)), ...pillars.flatMap((c) => pillarThing(world, c)), ...rubble, ...silhouettes(world, view, of)];
+  derived.set(world, { ground: world.ground, view, others });
 }
 
-/**
- * The cave's own things: its rock, walls and the rubble at their feet, the rock in front of `at` (the player)
- * dissolving away and coming back over a quarter second as they walk, by the frame's time `ms`; without `ms` at once.
- * Without `at`, all rock that hides floor is down to its stub. Set up again first if the ground was redrawn.
- */
-export function caveThings(world: World, at?: { i: number; j: number }, ms?: number): Thing[] {
-  let known = derived.get(world);
-  // Stepping off the floor for a moment keeps the last cell's view.
-  const key = cellOf(world, at) || (at && known ? known.key : '');
-  if (known?.ground !== world.ground) {
-    setUpCave(world, cellAt(key) ?? undefined);
-    known = derived.get(world)!;
-  } else if (known.key !== key) {
-    known.key = key;
-    known.fade.aim(cellAt(key));
-  }
-  if (ms === undefined || known.ms === undefined) known.fade.settle();
-  else known.fade.advance(Math.max(0, Math.min(100, ms - known.ms)));
-  known.ms = ms;
-  const { fade, kept } = known;
-  for (const [piece, c] of known.of) piece.fade = fade.fadeOf(c);
-  const blocks = known.blocks.map((c) => {
-    const f = fade.fadeOf(c), k = `${c}|${f}`;
-    let thing = kept.get(k);
-    if (!thing) kept.set(k, (thing = blockThing(world, c, f)));
-    return thing;
-  });
-  return [...world.buildingThings(at), ...blocks, ...known.others];
+/** The cave's own things: its rock, walls, the rubble at their feet and the silhouettes before them. Set up again first if the ground was redrawn. */
+export function caveThings(world: World): Thing[] {
+  if (derived.get(world)?.ground !== world.ground) setUpCave(world);
+  return [...world.buildingThings(), ...derived.get(world)!.others];
 }
 
 /**
@@ -327,6 +339,114 @@ function wallAt(world: World, view: RockView, x: number, y: number): number | nu
   return best;
 }
 
+/** How much light comes in from outside, by how dark the night is there: moonlight is left of it. */
+const daylightIn = (night: number) => 1 - 0.75 * night;
+/** The rays through a gap in the roof: how high they show, in pixels, how far they lean to the sun's side by then, and how far apart they lie at the floor. */
+const GAP_RAYS = { high: 112, lean: 38, apart: 11, count: 6 };
+/** The rays in at a cave's mouth: how far in they reach, in cells, how high over the floor the highest comes in, in pixels, and how many. */
+const MOUTH_RAYS = { reach: 3.6, high: 104, count: 6 };
+/** Which way a mouth's light falls, as a step on the map: into the longer of the two runs of floor behind it. */
+function inward(map: HeightMap, i: number, j: number): [number, number] {
+  const run = (di: number, dj: number) => { let n = 0; while (isOpen(map, Math.floor(i) + di * (n + 1), Math.floor(j) + dj * (n + 1))) n++; return n; };
+  return run(-1, 0) > run(0, -1) ? [-1, 0] : [0, -1];
+}
+/** Lays light of a colour over a pixel of a lit picture, at strength `k`. */
+const glint = (image: { data: Uint8ClampedArray; width: number; height: number }, x: number, y: number, tint: readonly number[], k: number) => {
+  if (x < 0 || y < 0 || x >= image.width || y >= image.height) return;
+  const o = (y * image.width + x) * 4;
+  for (let c = 0; c < 3; c++) image.data[o + c] += (tint[c] - image.data[o + c]) * k;
+};
+/** Water dripping from the roof: how high up a drop shows, in pixels, how long it falls and its splash lasts, and the time between two drops, at least and at most, in ms. */
+const DRIP = { high: 100, fall: 520, splash: 1100, pause: [2600, 7000], tint: [190, 222, 240] } as const;
+/**
+ * The water dripping from a cave's roof onto the decorations that say so (`DecorKind.drip`), over the lit picture of the
+ * part of the ground image at `rect`: now and then a drop, each spot in its own time, that rings on water and spatters on stone.
+ */
+export function drawDrips(image: { data: Uint8ClampedArray; width: number; height: number }, rect: { x: number; y: number }, world: World, ms: number, fade = 0): void {
+  for (const d of world.viewDecor()) {
+    if (!decorById(d.decor)?.drip) continue;
+    const r = (k: number) => h01(Math.round(d.i * 10), Math.round(d.j * 10), k), every = DRIP.pause[0] + (DRIP.pause[1] - DRIP.pause[0]) * r(1);
+    const t = (ms + every * r(2)) % every;
+    if (t > DRIP.fall + DRIP.splash) continue;
+    const ground = standingHeight(world.map, d.vi, d.vj), wet = world.water > ground;
+    const foot = footOf(world.ground, { i: d.vi, j: d.vj, level: Math.max(ground, world.water) }), x0 = foot.x - Math.round(rect.x), y0 = foot.y - Math.round(rect.y);
+    const put = (x: number, y: number, k: number) => glint(image, x0 + Math.round(x), y0 + Math.round(y), DRIP.tint, k * (1 - fade));
+    if (t < DRIP.fall) {
+      const u = t / DRIP.fall, y = -DRIP.high * (1 - u * u);
+      for (let n = 0; n < 2 + 4 * u; n++) put(0, y - n, (n ? 0.4 : 0.8) * Math.min(1, u * 4));
+      continue;
+    }
+    const s = (t - DRIP.fall) / DRIP.splash;
+    /** A ring on the ground, a circle seen from above at an angle. */
+    const ring = (size: number, k: number) => {
+      const steps = Math.ceil(size * 7), seen = new Set<string>();
+      for (let n = 0; n < steps; n++) {
+        const a = (n / steps) * 2 * Math.PI, x = Math.round(Math.cos(a) * size), y = Math.round((Math.sin(a) * size) / 2);
+        if (!seen.has(`${x},${y}`)) put(x, y, k);
+        seen.add(`${x},${y}`);
+      }
+    };
+    if (wet) {
+      ring(1 + 14 * s, 0.9 * (1 - s));
+      if (s > 0.25) ring(1 + 14 * (s - 0.25), 0.7 * (1 - s));
+    } else if (s < 0.4) ring(1 + 6 * s, 0.35 * (1 - s / 0.4));
+    // Spatter, thrown up and out.
+    for (let n = 0; n < 5 && s < 0.35; n++) {
+      const u = s / 0.35, out = (r(10 + n) * 2 - 1) * 7;
+      put(out * u, -(4 + 7 * r(20 + n)) * 4 * u * (1 - u), 0.7 * (1 - u * u));
+    }
+  }
+}
+/**
+ * The daylight seen in the air, over the lit picture of the part of the ground image at `rect`: slanting rays through the
+ * gaps in a cave's roof (`DecorKind.beam`) with dust adrift in them, and in at its mouths (`cave.exits`), each ray
+ * brightening and dimming in its own time.
+ */
+export function drawBeams(image: { data: Uint8ClampedArray; width: number; height: number }, rect: { x: number; y: number }, world: World, ms: number, night = 0, fade = 0): void {
+  const strength = daylightIn(night) * (1 - fade);
+  // Warm by day, the moon's blue by night.
+  const tint = night > 0.5 ? [150, 180, 235] : [255, 236, 190];
+  const add = (x: number, y: number, k: number) => glint(image, x, y, tint, k);
+  /** A ray from `a`, where it comes in, to `b` on the floor, `wa` and `wb` pixels wide there; soft in along it and out at its foot, in two steps across. */
+  const ray = (a: { x: number; y: number }, b: { x: number; y: number }, wa: number, wb: number, k: number) => {
+    const dx = b.x - a.x, dy = b.y - a.y, long = Math.hypot(dx, dy), pad = Math.max(wa, wb);
+    for (let y = Math.max(0, Math.floor(Math.min(a.y, b.y) - pad)); y <= Math.min(image.height - 1, Math.max(a.y, b.y) + pad); y++) {
+      for (let x = Math.max(0, Math.floor(Math.min(a.x, b.x) - pad)); x <= Math.min(image.width - 1, Math.max(a.x, b.x) + pad); x++) {
+        const t = ((x - a.x) * dx + (y - a.y) * dy) / (long * long);
+        if (t <= 0 || t >= 1) continue;
+        const off = Math.abs((x - a.x) * dy - (y - a.y) * dx) / long / ((wa + (wb - wa) * t) / 2);
+        if (off < 1) add(x, y, k * (off < 0.55 ? 1 : 0.5) * Math.min(1, t * 2.5, (1 - t) * 4));
+      }
+    }
+  };
+  const shine = (n: number, seed: number) => 0.55 + 0.45 * Math.sin(ms / (1900 + 700 * h01(n, seed, 1)) + 6.3 * h01(n, seed, 2));
+  const on = (i: number, j: number) => { const s = world.screenOf(i, j); return { x: Math.round(s.x - rect.x), y: Math.round(s.y - rect.y) }; };
+  for (const d of world.viewDecor()) {
+    if (!decorById(d.decor)?.beam) continue;
+    const at = on(d.vi, d.vj), { high, lean, apart, count } = GAP_RAYS;
+    for (let n = 0; n < count; n++) {
+      const across = (n - (count - 1) / 2) * apart + (h01(n, 3, 7) - 0.5) * 6, wide = 7 + 12 * h01(n, 4, 7);
+      // The foot of each is on the round pool of light on the floor.
+      ray({ x: at.x - lean + across * 0.45, y: at.y - high }, { x: at.x + across, y: at.y + 10 - Math.abs(across) * 0.25 }, wide * 0.5, wide, 0.24 * strength * shine(n, 5));
+    }
+    for (let n = 0; n < 14; n++) {
+      const t = (ms / 9000 + h01(n, 1, 7)) % 1, up = 1 - t, across = (h01(n, 2, 7) * 2 - 1) * 26 + 3 * Math.sin(ms / 1300 + n);
+      add(Math.round(at.x - lean * up + across * (1 - up * 0.5)), Math.round(at.y - high * up * 0.85), 0.55 * strength * Math.sin(Math.PI * t));
+    }
+  }
+  for (const e of world.scene.cave?.exits ?? []) {
+    const v = world.toView(e), [di, dj] = inward(world.map, v.i, v.j), { reach, high, count } = MOUTH_RAYS;
+    // Measured from the mouth's own floor: past it is rock, whose height is not the light's.
+    const mouth = on(v.i, v.j), off = (i: number, j: number) => ({ x: mouth.x + (i - j) * (TILE_W / 2), y: mouth.y + (i + j) * (TILE_H / 2) });
+    for (let n = 0; n < count; n++) {
+      // The higher one comes in, the further in it falls; side by side across the mouth.
+      const up = (n + 0.6) / count, side = (h01(n, 6, 7) - 0.5) * 1.6, far = reach * up;
+      const from = off(dj * side - di * 0.6, di * side - dj * 0.6), to = off(dj * side + di * far, di * side + dj * far);
+      ray({ x: from.x, y: from.y - high * up }, to, 5 + 3 * h01(n, 8, 7), 9 + 8 * h01(n, 9, 7), 0.22 * strength * shine(n, 11));
+    }
+  }
+}
+
 /** How dark the cave is away from any light, as a tint for daylight.ts `lightByTile`. */
 export function caveTint(scene: Scene): Tint {
   const tint = scene.cave?.tint ?? '#080e50';
@@ -356,14 +476,17 @@ function edgeLamps(world: World): TileLamp[] {
 /**
  * The cave's own lights, in view coordinates: the daylight coming in (along the map's edge where the sea lies beyond
  * it, else at its ways out), its glowing decorations, and the halos of the particle systems decorations carry (the
- * wall torches').
+ * wall torches'). `night`, 0 to 1, is how dark it is outside: only moonlight comes in then.
  */
-export function caveLamps(world: World, ms: number): TileLamp[] {
-  const exits = settingsOf(world.scene).outside === 'sea' ? edgeLamps(world)
-    : (world.scene.cave?.exits ?? []).map((e) => ({ ...world.toView(e), r: DAY_REACH, color: CAVE_DAY, amount: 0.8 }));
+export function caveLamps(world: World, ms: number, night = 0): TileLamp[] {
+  const day = daylightIn(night);
+  const exits = (settingsOf(world.scene).outside === 'sea' ? edgeLamps(world)
+    : (world.scene.cave?.exits ?? []).map((e) => ({ ...world.toView(e), r: DAY_REACH, color: CAVE_DAY, amount: 0.8 })))
+    .map((l) => ({ ...l, amount: (l.amount ?? 1) * day }));
   const glows = world.viewDecor().flatMap((d) => {
-    const glow = decorById(d.decor)?.glow;
+    const kind = decorById(d.decor), glow = kind?.glow;
     if (!glow) return [];
+    if (kind.beam) return [{ i: d.vi, j: d.vj, r: glow.r, color: night > 0.5 ? CAVE_DAY : glow.color, amount: glow.amount * day }];
     const f = glow.flicker ? flicker(ms, d.vi * 3.1 + d.vj * 1.7) : 1;
     return [{ i: d.vi, j: d.vj, r: glow.r * f, color: glow.color, amount: Math.min(1, glow.amount * f) }];
   });

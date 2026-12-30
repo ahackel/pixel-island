@@ -43,8 +43,8 @@ const cutOff = () => {
       [left, right] = [Math.max(left, b.left), Math.min(right, b.right)];
     }
     const over = Math.max(box.right - right, left - box.left);
-    // Labels lying in a scene are cut by its edge like everything in it.
-    if (over > 3 && !e.closest('.desk-label')) out.add(`${e.title || e.ariaLabel || e.className} (${Math.round(over)}px)`);
+    // Labels and pins lying in a scene are cut by its edge like everything in it.
+    if (over > 3 && !e.closest('.desk-label, .desk-pin')) out.add(`${e.title || e.ariaLabel || e.className} (${Math.round(over)}px)`);
   }
   // The buttons floating over a view cover neither each other nor the tools.
   const floating = [...document.querySelectorAll('.uview > *, .uturn, .zoom > *, .toolwrap, .brushgizmo, .story .urow > *')].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => [e, e.getBoundingClientRect()]);

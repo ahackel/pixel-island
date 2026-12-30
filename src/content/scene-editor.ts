@@ -10,12 +10,13 @@ import type { Thing, World } from '@pixel/engine/world/world.ts';
 import type { SceneStory } from '@pixel/tools/scene/story-hook.ts';
 import { animalOf } from '../dog.ts';
 import { t } from '../i18n.ts';
+import { SCENE_OF } from '../islands.ts';
 import { PEOPLE } from '../people.ts';
 import { LYING } from '../pictures.ts';
 import { thingOf } from '../rows.ts';
-import type { SpotDef } from '../spots.ts';
-import { laidAt, spotsAt, storyOf, usesOf } from '../story-view.ts';
-import { spotThing } from '../things.ts';
+import { mouthFace, type SpotDef } from '../spots.ts';
+import { alwaysAt, laidAt, spotsAt, storyOf, usesOf } from '../story-view.ts';
+import { mouthThing, spotThing } from '../things.ts';
 
 /** Each spot's person and animal, kept, so their pictures are made once. */
 const folk = new Map<string, { actor: Actor; facing: Facing }>();
@@ -59,8 +60,10 @@ export default {
       return marker && thing ? [{ marker, thing }] : [];
     };
     return [
-      ...spotsAt(b, scene, step).flatMap((s) => at(s.at, (m) => spotAt(s, m, world, ms))),
-      ...laidAt(b, scene, step).flatMap((l) => at(l.at, (m) => laid(l.item, m, world))),
+      // The dog's cave's mouth, which the game draws by itself.
+      ...(scene === SCENE_OF.rocky ? at('caveMouth', (m) => { const f = world.toView(mouthFace(m)); return mouthThing({ ...f, level: standingHeight(world.map, f.i, f.j) }); }) : []),
+      ...(step === null ? alwaysAt(b, scene) : spotsAt(b, scene, step)).flatMap((s) => at(s.at, (m) => spotAt(s, m, world, ms))),
+      ...(step === null ? [] : laidAt(b, scene, step)).flatMap((l) => at(l.at, (m) => laid(l.item, m, world))),
     ];
   },
   uses: usesOf,

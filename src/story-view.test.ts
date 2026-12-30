@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BAG_ITEMS, BAG_SLOTS, type BagItem } from './crafts.ts';
 import { ROCKY, SCENE_OF, TUTORIAL } from './islands.ts';
-import { laidAt, passed, spotsAt, stateAt, storyOf, usesOf } from './story-view.ts';
+import { alwaysAt, laidAt, passed, spotsAt, stateAt, storyOf, usesOf } from './story-view.ts';
 import type { Quest } from './quests.ts';
 
 const nth = (id: string) => ROCKY.quests.findIndex((q) => q.id === id);
@@ -69,4 +69,10 @@ test('every marker the content names has a use, and every marker of the scenes c
     const { markers } = JSON.parse(readFileSync(new URL(`./content/scenes/${scene}.json`, import.meta.url), 'utf8')).scene;
     for (const m of markers) for (const u of usesOf(scene, m.name)) assert.ok(u.group && u.words && !u.words.includes('undefined'), `${scene} ${m.name}`);
   }
+});
+
+test('what stands in a scene through the whole story', () => {
+  const always = (scene: string) => alwaysAt(ROCKY, scene).map((s) => s.id);
+  assert.ok(always('smuggler-cave').includes('bed') && !always('smuggler-cave').includes('spider'));
+  assert.ok(always('rocky-island').includes('smugglerCave') && !always('rocky-island').includes('web1'));
 });

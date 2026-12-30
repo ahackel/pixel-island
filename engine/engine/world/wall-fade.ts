@@ -1,13 +1,16 @@
-// Which thin walls (`Scene.walls`) dissolve in front of the survivor, as a cave's rock does (front-rock.ts), but closer
-// in: a wall within 4 cells of the survivor, in front of them on screen with them on its far side (behind its line, so
+// Which thin walls (`Scene.walls`) dissolve in front of the survivor:
+// a wall within 4 cells of the survivor, in front of them on screen with them on its far side (behind its line, so
 // it stands between them and the camera), that hides floor within 2 cells of them goes down to its stub, and with it the whole straight run of that kind of wall it is part of; the run stays so while any
 // of it is wanted. Runs, not all joined walls: a house's walls meet at its corners, and its back walls should stand
 // while its front one goes. Fences never fade (walls.ts `wallFades`). No drawing.
 import { edgeKey, type Edge } from './building/building.ts';
-import { FADE_MS, FADE_STEPS } from './front-rock.ts';
 import { cornersOf } from './ground.ts';
 import { inside, isRock, type HeightMap } from './terrain.ts';
 
+/** How long a wall takes to dissolve, or to come back, in ms. */
+export const FADE_MS = 250;
+/** The steps a fade goes in: those of the 4×4 pattern it dissolves in (building.ts `dissolved`), so pictures can be kept by step. */
+export const FADE_STEPS = 16;
 /** Only walls within this many cells of the survivor start to fade, and for floor within this many cells of them. */
 export const WALL_REACH = 4, WALL_NEAR = 2;
 

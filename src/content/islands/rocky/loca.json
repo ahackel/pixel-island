@@ -76,8 +76,8 @@
   "de": "Eine Schaufel! Hier soll ein Schatz vergraben sein. Der Hund kann ihn erschnüffeln: am Strand, beim Lager… zwei Funde wären ein Anfang."
  },
  "i2.omelette": {
-  "en": "Birds nest up on the plateau. A rockfall blocks the way up in the west, but now I have a shovel. An egg in the pot makes an omelette.",
-  "de": "Oben auf dem Plateau nisten Vögel. Im Westen versperrt ein Erdrutsch den Weg hinauf, aber jetzt habe ich eine Schaufel. Ein Ei in den Topf gibt ein Omelett."
+  "en": "Birds nest up on the plateau. In the dog’s cave, daylight falls in behind a rockfall: there must be a way up. And now I have a shovel. An egg in the pot makes an omelette.",
+  "de": "Oben auf dem Plateau nisten Vögel. In der Höhle des Hundes fällt hinter einem Steinschlag Tageslicht herein: Da muss es hinaufgehen. Und jetzt habe ich eine Schaufel. Ein Ei in den Topf gibt ein Omelett."
  },
  "i2.mushroomStew": {
   "en": "One last dish: mushroom stew. The mushrooms grow in the dog’s cave.",
@@ -196,12 +196,28 @@
   "de": "Ein Krebs im Netz! Ganz ohne gezwickte Finger."
  },
  "i2.heap": {
-  "en": "Earth and rocks have slid across the way up. My hands won’t do. A shovel would.",
-  "de": "Erde und Steine sind über den Weg nach oben gerutscht. Mit den Händen geht das nicht. Mit einer Schaufel schon."
+  "en": "Earth and rocks have come down here, and behind them there is daylight! My hands won’t do. A shovel would.",
+  "de": "Hier sind Erde und Steine heruntergekommen, und dahinter ist Tageslicht! Mit den Händen geht das nicht. Mit einer Schaufel schon."
  },
  "i2.heapDug": {
-  "en": "Phew! The way up to the plateau is clear.",
-  "de": "Puh! Der Weg aufs Plateau ist frei."
+  "en": "Phew! The way is clear. Fresh air, and a ladder up into the light!",
+  "de": "Puh! Der Weg ist frei. Frische Luft, und eine Leiter hinauf ins Licht!"
+ },
+ "i2.slide": {
+  "en": "Half the slope has come down here. No shovel in the world will clear that. There must be another way up.",
+  "de": "Hier ist der halbe Hang heruntergekommen. Das räumt keine Schaufel der Welt weg. Es muss einen anderen Weg nach oben geben."
+ },
+ "i2.smugglerCave": {
+  "en": "The smuggler’s cave. A bed, a few crates. He is watching me. I’d better not just walk in.",
+  "de": "Die Höhle des Schmugglers. Ein Bett, ein paar Kisten. Er beobachtet mich. Einfach hineingehen sollte ich lieber nicht."
+ },
+ "i2.backDoor": {
+  "en": "A bed, crates… I know this place. I’m standing in the smuggler’s cave! So he had a back way in all along.",
+  "de": "Ein Bett, Kisten… Das kenne ich doch. Ich stehe in der Höhle des Schmugglers! Er hatte also die ganze Zeit einen Hintereingang."
+ },
+ "i2.bed": {
+  "en": "The smuggler’s bed. It smells of fish and bad conscience.",
+  "de": "Das Bett des Schmugglers. Es riecht nach Fisch und schlechtem Gewissen."
  },
  "i2.egg": {
   "en": "An egg! I only take one, the bird will forgive me.",
@@ -210,10 +226,6 @@
  "i2.nestEmpty": {
   "en": "No egg today. Tomorrow, perhaps.",
   "de": "Heute kein Ei mehr. Morgen vielleicht."
- },
- "i2.boards": {
-  "en": "Boards over a hole in the ground, nailed down from below. Odd.",
-  "de": "Bretter über einem Loch im Boden, von unten vernagelt. Seltsam."
  },
  "i2.cairn": {
   "en": "A pile of stones with a flag, the highest point of the island. What a view!",
@@ -392,8 +404,8 @@
   "de": "Lass den Hund schnüffeln. Versuch es am Strand unter der Höhle, am Hang hinter deiner Hütte und… na ja, nicht unter meinem Bett."
  },
  "smuggler.omeletteAsk": {
-  "en": "I dream of omelette. The birds nest up on the plateau in the west. There was a landslide, but you have my shovel! My former shovel.",
-  "de": "Ich träume von Omelett. Oben auf dem Plateau im Westen nisten Vögel. Da war ein Erdrutsch, aber du hast ja meine Schaufel! Meine ehemalige Schaufel."
+  "en": "I dream of omelette. The birds nest up on the plateau. The slope came down, but there is a ladder up at the back of the dog’s cave, behind some rubble. Don’t ask how I know. You have my shovel! My former shovel.",
+  "de": "Ich träume von Omelett. Oben auf dem Plateau nisten Vögel. Der Hang ist abgerutscht, aber hinten in der Höhle des Hundes führt eine Leiter hinauf, hinter etwas Geröll. Frag nicht, woher ich das weiß. Du hast ja meine Schaufel! Meine ehemalige Schaufel."
  },
  "smuggler.omeletteEaten": {
   "en": "Fluffy! With a crust! You are an artist.",
@@ -432,8 +444,8 @@
   "de": "Geheimtür, Netz, Spinne, Schlüssel, Truhe. Ich war sehr gründlich. Ich habe mich selbst nie wieder hineingetraut."
  },
  "smuggler.map": {
-  "en": "You have the map! Go up to the flag on the plateau with it and look west. I get dizzy.",
-  "de": "Du hast die Karte! Geh damit hinauf zur Fahne auf dem Plateau und schau nach Westen. Mir wird da schwindlig."
+  "en": "You have the map! And you’ve seen the door behind my bed, haven’t you? We won’t speak of it. Go up to the flag on the plateau with the map and look west. I get dizzy.",
+  "de": "Du hast die Karte! Und die Tür hinter meinem Bett hast du auch gesehen, oder? Reden wir nicht davon. Geh mit der Karte hinauf zur Fahne auf dem Plateau und schau nach Westen. Mir wird da schwindlig."
  },
  "smuggler.sail": {
   "en": "An island? A real one? I have a boat, you know. I’ve just never… sailed it. Alone. There are waves out there.",

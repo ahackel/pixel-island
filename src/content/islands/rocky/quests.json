@@ -13,7 +13,7 @@
  { "id": "treasure", "goal": "dug", "count": 2, "now": true, "icon": "shovel", "thought": "i2.treasure" },
  { "id": "omelette", "goal": "favour:omelette", "icon": "egg", "thought": "i2.omelette", "start": [{ "weather": "cloudy" }], "skip": [{ "flag": "heapDug" }] },
  { "id": "mushroomStew", "goal": "favour:mushroomStew", "now": true, "icon": "mushroom", "thought": "i2.mushroomStew" },
- { "id": "stash", "goal": "got:map", "now": true, "icon": "key", "thought": "i2.stash", "skip": [{ "flag": "burnt.stashWeb" }, { "flag": "spiderGone" }, { "flag": "keyOut" }, { "give": "map" }] },
+ { "id": "stash", "goal": "got:map", "now": true, "icon": "key", "thought": "i2.stash", "skip": [{ "flag": "burnt.stashWeb" }, { "flag": "spiderGone" }, { "flag": "keyOut" }, { "flag": "backDoor" }, { "give": "map" }] },
  { "id": "lookout", "goal": "lookout", "now": true, "icon": "map", "thought": "i2.lookout" },
  { "id": "sail", "goal": "sailed", "now": true, "icon": "raft", "thought": "i2.sail" }
 ]

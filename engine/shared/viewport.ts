@@ -7,8 +7,8 @@ export interface ViewportOptions {
   zoom?: number;
   min?: number;
   max?: number;
-  /** A one-pointer press at a ground-image pixel; `start` on the down, false while it moves held. */
-  press?: (p: { x: number; y: number }, start: boolean) => void;
+  /** A one-pointer press at a ground-image pixel; `start` on the down, false while it moves held; `shift` if Shift is held. */
+  press?: (p: { x: number; y: number }, start: boolean, shift: boolean) => void;
 }
 
 export class Viewport {
@@ -123,7 +123,7 @@ export class Viewport {
         this.pressing = false;
       } else if (this.pointers.size === 1 && e.button === 0) {
         this.pressing = true;
-        press?.(this.toGround(e.clientX, e.clientY), true);
+        press?.(this.toGround(e.clientX, e.clientY), true, e.shiftKey);
       }
     });
     c.addEventListener('pointermove', (e) => {
@@ -135,7 +135,7 @@ export class Viewport {
         this.fit();
         this.cam.x = this.pinch.cam.x - (mid.x - this.pinch.mid.x) / this.zoom;
         this.cam.y = this.pinch.cam.y - (mid.y - this.pinch.mid.y) / this.zoom;
-      } else if (this.pressing) press?.(this.toGround(e.clientX, e.clientY), false);
+      } else if (this.pressing) press?.(this.toGround(e.clientX, e.clientY), false, e.shiftKey);
     });
     const release = (e: PointerEvent) => {
       this.pointers.delete(e.pointerId);

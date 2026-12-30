@@ -6,6 +6,7 @@ import { createScene, markerOf, readSceneFile, type PlacedPlant, type Scene } fr
 import type { PlacedDecor } from '@pixel/engine/world/decor.ts';
 import { createHeightMap, generateIsland, levelAt, MIN_LEVEL, SEA_LEVEL, setLevel, surfaceAt, type HeightMap } from '@pixel/engine/world/terrain.ts';
 import { grows } from '@pixel/engine/world/world.ts';
+import { mouthFace } from './spots.ts';
 import { rng } from '@pixel/shared/random.ts';
 
 /** How an island is made: the square it is shaped in, the map it is set in the middle of, its seed and its hills. */
@@ -106,12 +107,19 @@ function islandOf({ island: ISLAND, size: SIZE, seed: SEED, peak, land }: Shape,
 
 // ------------------------------------------------------------------ the rocky island
 
-/** The rocky island (content/scenes/rocky-island.json) and its cave mouth: `mouth`, the scene's `caveMouth` marker, is where to stand to go in, and `face` where its picture is, on the cliff's foot right behind. */
-export function rockyIsland(): { scene: Scene; mouth: { i: number; j: number }; face: { i: number; j: number } } {
+type Spot = { i: number; j: number };
+/** A way into a cave on foot: where its picture is on the cliff's foot, where to stand to go in, where one is on coming out, and the cave. */
+export interface Mouth { marker: string; face: Spot; mouth: Spot; out: Spot; cave: string; /** It can be gone into once this flag is set. */ flag?: string }
+
+/** The rocky island (content/scenes/rocky-island.json) and its cave mouths: the dog's cave in the west (the `caveMouth` marker, to stand on), and the smuggler's own in the east (`smugglerCave`, on the cliff). */
+export function rockyIsland(): { scene: Scene; mouths: [Mouth, Mouth] } {
   const scene = savedScene('rocky-island');
-  const mouth = scene && markerOf(scene, 'caveMouth');
-  if (!scene || !mouth) throw new Error('src/content/scenes/rocky-island.json is missing, or has no caveMouth marker');
-  return { scene, mouth: { i: mouth.i, j: mouth.j }, face: { i: mouth.i, j: Math.floor(mouth.j) + 0.02 } };
+  const west = scene && markerOf(scene, 'caveMouth'), east = scene && markerOf(scene, 'smugglerCave');
+  if (!scene || !west || !east) throw new Error('src/content/scenes/rocky-island.json is missing, or has no caveMouth or smugglerCave marker');
+  return { scene, mouths: [
+    { marker: 'caveMouth', face: mouthFace(west), mouth: { i: west.i, j: west.j }, out: { i: west.i, j: west.j + 0.8 }, cave: CAVE },
+    { marker: 'smugglerCave', face: { i: east.i, j: east.j }, mouth: { i: east.i + 0.45, j: east.j }, out: { i: east.i + 1.3, j: east.j }, cave: 'smuggler-cave', flag: 'backDoor' },
+  ] };
 }
 
 /** A cave, made in the scene editor (a cave scene, exported) and kept with the game's content. */
@@ -122,12 +130,12 @@ export interface Cave {
   exit: { i: number; j: number };
 }
 
-/** The scene behind the rocky island's cave mouth: the dog's cave, whose hidden door leads on to the smuggler's. */
+/** The scene behind the rocky island's west cave mouth: the dog's cave, whose hidden door leads on to the smuggler's. */
 export const CAVE = 'dog-cave';
-/** The cave behind the rocky island's mouth. */
-export function caveScene(): Cave {
-  const scene = savedScene(CAVE);
-  if (!scene) throw new Error(`src/content/scenes/${CAVE}.json is missing`);
+/** A cave behind one of the rocky island's mouths. */
+export function caveScene(name = CAVE): Cave {
+  const scene = savedScene(name);
+  if (!scene) throw new Error(`src/content/scenes/${name}.json is missing`);
   const exit = scene.cave?.exits[0] ?? scene.spawn;
   return { scene, entry: scene.spawn, exit };
 }

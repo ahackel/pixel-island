@@ -31,7 +31,7 @@ const tint = caveTint(scene);
 let last;
 const frame = (ms) => {
   const t0 = performance.now();
-  const things = [...caveThings(world, at), ...world.decorThings(ms), ...world.itemThings()];
+  const things = [...caveThings(world), ...world.decorThings(ms), ...world.itemThings()];
   let t = part('things', t0);
   last = world.compose(view, things, undefined, false, ms);
   t = performance.now();

@@ -28,7 +28,7 @@ import { aimRims } from '@pixel/engine/world/rim.ts';
 import { emittersOf, halos, particleSystem, Particles, tileHalo } from '@pixel/engine/world/particles.ts';
 import { heightAt, inside, isLand, standingHeight, surfaceAt, TILE_H, TILE_W } from '@pixel/engine/world/terrain.ts';
 import { plantBlock, World, type Thing, type TileLamp } from '@pixel/engine/world/world.ts';
-import { caveLamps as caveOwnLamps, caveThings, caveTint, setUpCave } from '@pixel/engine/world/cave.ts';
+import { caveLamps as caveOwnLamps, caveThings, caveTint, drawBeams, drawDrips, setUpCave } from '@pixel/engine/world/cave.ts';
 import { openFrames } from '@pixel/engine/world/props.ts';
 import { Viewport } from '@pixel/shared/viewport.ts';
 import { findPath, type Waypoint } from '@pixel/engine/world/path.ts';
@@ -49,7 +49,7 @@ import { hasRule, type Paw } from './interactions.ts';
 import { advance, KINDS, next, startProgress, waiting, type Goal, type Kind, type Progress, type Quest, type QuestIcon } from './quests.ts';
 import { bundleOf, SCENE_OF } from './islands.ts';
 import { DOG_FREE, doneAlready, holdsNow, overnight, spotsNow } from './spots.ts';
-import { passed } from './story-view.ts';
+import { passed, storyOf } from './story-view.ts';
 import { PEOPLE } from './people.ts';
 import { animalOf, dogOf } from './dog.ts';
 import { flockOf, gullThings } from './gulls.ts';
@@ -81,9 +81,9 @@ adoptGames(t('who.default'));
 clearGames();
 
 /** The debug options in the address (options.ts); a tryout ends when a new game is started from the menu. */
-// Which island's story is played: the one the address names (`?island=`, or its path, /rocky-island), else the one played last; a scene tried out has the tutorial's.
+// Which island's story is played: the one the address names (`?island=`, or its path, /rocky-island), else the one played last; a scene tried out has the story it is part of, or else the tutorial's.
 const first = optionsOf(location.search, 1);
-const bundle = bundleOf(first.island ?? (first.scene ? 'tutorial' : islandAt(location.pathname)?.id ?? lastPlayed()));
+const bundle = bundleOf(first.island ?? (first.scene ? storyOf(first.scene)?.id ?? 'tutorial' : islandAt(location.pathname)?.id ?? lastPlayed()));
 const opts = optionsOf(location.search, bundle.quests.length);
 /** Starting over from the menu is a real game: the first quest, saved, and the tryout's `?quest` gone from the address. The first start is the tryout itself. */
 function endTryout(): void {
@@ -92,10 +92,14 @@ function endTryout(): void {
   opts.startQuest = 0;
   history.replaceState(null, '', location.pathname + withoutQuest(location.search));
 }
-/** The saved scene `?scene=` plays as the island, if there is one by that name. */
-const SCENE_TRY = opts.scene ? savedScene(opts.scene) : null;
+/** The saved scene `?scene=` names, if there is one by that name. */
+const SCENE_NAMED = opts.scene ? savedScene(opts.scene) : null;
+/** Whether it is one of the story's own, played with all that stands in it: the island itself, or a cave of it to start in. */
+const inStory = !!SCENE_NAMED && storyOf(opts.scene!) === bundle, startsIn = inStory && opts.scene !== SCENE_OF[bundle.id];
+/** Else it is played bare, as the island. */
+const SCENE_TRY = inStory ? null : SCENE_NAMED;
 /** Whether this game is the real, saved one: not a tryout, a look into the cave or a saved scene. */
-const saves = () => !opts.tryout && !opts.cave && !SCENE_TRY;
+const saves = () => !opts.tryout && !opts.cave && !SCENE_NAMED;
 if (saves()) playing(bundle.id);
 /** How near the survivor must come to pick something up, in metres. */
 const REACH = 0.7;
@@ -119,13 +123,15 @@ island.pieceKinds = PIECE_KINDS;
 island.fixed = islandScene.items;
 // A scene tried on its own that is a cave (`?scene=`) needs its rock walls.
 if (islandScene.cave) setUpCave(island);
-/** A cave in the island, a world of its own with nothing beyond its rock: walked into at the mouth, out at the daylight. */
-const cave = rocky && (() => {
-  const c = caveScene();
+/** The caves in the island with their mouths, worlds of their own with nothing beyond their rock: walked into at the mouth, out at the daylight. */
+const mouths = (rocky?.mouths ?? []).map((m) => {
+  const c = caveScene(m.cave);
   const w = new World(c.scene);
   setUpCave(w);
-  return { ...c, world: w };
-})();
+  return { ...m, ...c, world: w, open: () => !m.flag || game.flags.includes(m.flag) };
+});
+/** The first of them, which the CAVE cheat and `?cave` lead into. */
+const cave = mouths.at(0);
 /** The scene and world the survivor is in: the island, or the cave. */
 let scene = islandScene;
 let world = island;
@@ -209,7 +215,7 @@ function newGame(who = firstWho(), seed = SEED): Game {
     day: 1, hunger: 0.5, energy: 1, bag: [], items: [], chests: {}, doors: {}, struck: null, fires: [], lying: [], felled: [],
     builds: [], at, hat, who, quest, story: bundle.id, weather: kindFor(bundle.quests, opts.startQuest, 1), seed, flags: [],
   };
-  if (opts.cave) g.bag.push('lantern');
+  if (opts.cave || startsIn) g.bag.push('lantern');
   // The island starts with two coconuts lying about.
   for (let n = 0; n < 2; n++) dropCoconuts(isle, g);
   washWood(isle, g);
@@ -352,7 +358,7 @@ function goTo(at: { i: number; j: number } | { i: number; j: number }[], run: bo
   if (target) actor.rouse(performance.now());
 }
 
-const view = new Viewport({ zoom: 4, min: 2, max: 6, press: (p, start) => press(p, start) });
+const view = new Viewport({ zoom: 4, min: 2, max: 6, press: (p, start, shift) => press(p, start, shift) });
 app.append(view.el);
 
 const status = hud({ hunger: t('hunger'), energy: t('energy') });
@@ -781,11 +787,21 @@ const WAKE_MS = 1400;
  */
 let sleeping: { start: number; fainted: boolean; woken: boolean; wakes: boolean; intro?: State; night?: boolean } | null = null;
 
-/** Whether the press under way began on the survivor: then moving it walks nowhere. */
+/** Whether the press under way began on the survivor, or set them down: then moving it walks nowhere. */
 let onSelf = false;
-function press(p: { x: number; y: number }, start: boolean): void {
+/** With `?cheats`, a Shift+click sets the survivor down on the tile clicked, if anyone could stand there. */
+function teleport(p: { x: number; y: number }): void {
+  onSelf = true;
+  const tile = world.tileAt(p.x, p.y), at = tile && { i: tile.i + 0.5, j: tile.j + 0.5 };
+  if (!at || actor.onLadder || !world.canWalk(at, at)) return;
+  target = null;
+  Object.assign(actor, at);
+  actor.rouse(performance.now());
+}
+function press(p: { x: number; y: number }, start: boolean, shift = false): void {
   if (paused || sleeping || ended || travel.warping()) return;
   if (start) {
+    if (opts.cheats && shift) return teleport(p);
     // The survivor themself: they sit down, or get up again if they are already sitting.
     const foot = world.screenOf(actor.i, actor.j);
     onSelf = onBody(p);
@@ -829,8 +845,9 @@ function press(p: { x: number; y: number }, start: boolean): void {
       const chest = world.scene.items.find((it) => openFrames(it.item) && near(p, it, 10, 6));
       return chest ? goTo(nearSide(chest), false, { chest }) : walkTo(p);
     }
-    // The cave mouth: walked into.
-    if (rocky && !spot && near(p, rocky.face, 9, 8)) return goTo(rocky.mouth, false);
+    // A cave mouth: walked into.
+    const mouth = mouths.find((m) => m.open() && near(p, m.face, 9, 8) && (!spot || spot.at.def.at === m.marker));
+    if (mouth) return goTo(mouth.mouth, false);
     // A crab: grabbed or speared if near enough, else walked up to, stopping just near enough.
     const crab = crabAt(world, crabs, p, 7);
     if (crab) {
@@ -1021,6 +1038,8 @@ function spotThings(ms: number): Thing[] {
     const rise = look === 'boat' ? swell(ms) : 0, key = `${s.def.id}|${rise}`;
     let t = spotPictures.get(key);
     if (!t) spotPictures.set(key, (t = spotThing(look, s, world, rise)));
+    // The dog's eyes catch the light even in the dark, and blink.
+    if (look === 'cage') return ms % 3300 < 170 ? [t] : [t, flameThing('cage-eyes', t.spot, ms)];
     // One that burns has its flame as an image of its own (`kitchen-4-flame`).
     const flame = `${look}-flame`;
     return ITEMS.images[flame] ? [t, flameThing(flame, t.spot, ms)] : [t];
@@ -1086,7 +1105,7 @@ function gulls(dt: number, ms: number): void {
   if (dog.chasing()) dogChased = ms;
 }
 const travel = travelOf(shared, {
-  islandName: SCENE_TRY ? opts.scene! : SCENE_OF[bundle.id], rocky, cave, walkTo,
+  islandName: SCENE_TRY ? opts.scene! : SCENE_OF[bundle.id], mouths, walkTo,
   finds: (door) => {
     const d = door.id ? bundle.extra.doors?.[door.id] : undefined;
     return d ? { found: !!holdsNow(d.when, game, bundle.quests), think: d.think } : null;
@@ -1340,10 +1359,10 @@ function fadeAt(ms: number): number {
  * The cave's lights, tile by tile (see `World.lightField`): its own (the daylight at its open side, its crystals,
  * mushrooms and torches), and the torch or lantern in hand, which flickers a little. Reaches are in tiles.
  */
-function caveLamps(me: Thing | null, ms: number): TileLamp[] {
+function caveLamps(me: Thing | null, ms: number, night: number): TileLamp[] {
   // The halo of what is in hand (its particle system's), in tiles.
   const held = me?.fx ? tileHalo(particleSystem(me.fx.system), actor, ms) : null;
-  return [...caveOwnLamps(world, ms), ...(held ? [held] : [])];
+  return [...caveOwnLamps(world, ms, night), ...(held ? [held] : [])];
 }
 
 /** Hints said once a game (and again after a reload): how to eat, how to tie things together and how to drop them. */
@@ -1605,9 +1624,9 @@ function sceneThings(ms: number, striking: boolean): { things: Thing[]; me: Thin
   // The island's own things lie on the island: none of them show in the cave or in another scene a way led to.
   const pet = freed() ? dog.thing(ms) : null;
   const scenery = [...plants, ...world.itemThings(), ...world.propThings(windFrame), ...spotThings(ms), ...(pet ? [pet] : [])];
-  const things: Thing[] = inCave() ? [...scenery, ...caveThings(world, actor, ms), ...world.decorThings(ms), ...scene.people.map((p) => propThing(p, ms))]
+  const things: Thing[] = inCave() ? [...scenery, ...caveThings(world), ...world.decorThings(ms), ...scene.people.map((p) => propThing(p, ms))]
     : !onIsland() ? [...scenery, ...world.decorThings(ms), ...scene.people.map((p) => propThing(p, ms))] : [
-    ...(rocky ? [still(rocky.face, mouthThing)] : []),
+    ...(cave ? [still(cave.face, mouthThing)] : []),
     ...scenery,
     still(BLANKET, blanketThing), ...game.lying.map((l) => still(l, LYING[l.item])), ...(game.hat ? [still(game.hat, hatThing(game.who))] : []),
     ...thrown.map((t) => thrownThing(t, ms)), ...game.builds.filter((b) => b.kind === 'raft').map((b) => raftThing(b.stage, groundSpot(b))),
@@ -1627,7 +1646,7 @@ function draw(ms: number, dt: number, begun: number, things: Thing[], me: Thing 
   const { weather, night, flashNow, striking } = sky;
   const rect = view.rect();
   const dark = inDark();
-  const lamps = dark ? caveLamps(me, ms) : things.flatMap((t) => (t.fx && tileHalo(particleSystem(t.fx.system), t.spot, ms)) ?? []);
+  const lamps = dark ? caveLamps(me, ms, night) : things.flatMap((t) => (t.fx && tileHalo(particleSystem(t.fx.system), t.spot, ms)) ?? []);
   const field = dark || lamps.length ? world.lightField(lamps) : null;
   const tint = tintAt(time);
   // A flash lights the world as bright as day for a moment, at night too, then shows it stark.
@@ -1639,8 +1658,11 @@ function draw(ms: number, dt: number, begun: number, things: Thing[], me: Thing 
   // The particle systems of what is drawn (fires, wall torches, what is in hand): their sparks, and their halos in the dark.
   const emitters = emittersOf(things, world.ground);
   particles.emit(emitters, ms, paused ? 0 : dt);
-  if (dark) lightByTile(image, caveTint(scene), fade, world.spots!, field!);
-  else {
+  if (dark) {
+    lightByTile(image, caveTint(scene), fade, world.spots!, field!);
+    drawBeams(image, rect, world, ms, night, fade);
+    drawDrips(image, rect, world, ms, fade);
+  } else {
     light(image, weatherLight(weather, night));
     light(image, { ...tint, amount: tint.amount * (1 - flash) }, fade, halos(emitters, rect, ms));
     lightning(image, flash);
@@ -1685,11 +1707,12 @@ function showPage(ms: number, fade: number, weather: Weather): void {
 }
 requestAnimationFrame(frame);
 
-// `?cave`: a default survivor, straight into the cave with the lantern in hand, playing at once.
-if (opts.cave && cave && !back) {
+// `?cave`, or `?scene=` with a cave of the story: a default survivor, straight into it with the lantern in hand, playing at once.
+const into = opts.cave ? cave?.world : startsIn ? travel.worldOf(opts.scene!) : null;
+if (into && !back) {
   startNew(firstWho());
   hold('lantern');
-  travel.goInto(cave.world, cave.entry);
+  travel.goInto(into, into.scene.spawn);
   started = true;
   setPaused(false);
 }

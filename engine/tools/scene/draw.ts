@@ -155,14 +155,13 @@ export function frame(ms: number): void {
     const cave = world.scene.cave;
     const all: Thing[] = [
       ...world.plantThings(wind), ...world.decorThings(ms), ...world.animalThings(ms, herd ?? undefined), ...world.itemThings(), ...world.propThings(wind), ...world.scene.people.map((p) => personThing(p, ms)),
-      // In Play the rock in front of the character dissolves as they walk; while editing, all rock that hides floor is down to its stub.
-      ...(cave ? (prefs.mode === 'play' && actor ? caveThings(world, actor, ms) : caveThings(world)) : []),
+      ...(cave ? caveThings(world) : []),
       // The scene's walls: in Play those in front of the character dissolve as they walk.
       ...(prefs.mode === 'play' && actor ? world.wallThings(actor, ms) : world.wallThings()),
     ];
+    all.push(...storyThings(ms).map((s) => s.thing));
     if (prefs.mode === 'play' && actor) all.push({ ...actor.thing(world, ms), silhouette: true }, ...actor.dropThings());
     else {
-      all.push(...storyThings(ms).map((s) => s.thing));
       if (markersShown()) all.push(flagOf(world), ...(world.scene.markers ?? []).map(markerThing));
       for (const e of cave?.exits ?? []) {
         const v = world.toView(e);

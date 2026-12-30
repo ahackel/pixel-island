@@ -49,6 +49,8 @@ export function spotThing(look: string, at: { i: number; j: number }, world: Wor
   }
   const thing = thingOf(look)({ i: at.i, j: at.j, level });
   if (look === 'boat' && level === world.water) return afloat(thing, rise);
+  // Long, so what stands round it goes in front or behind by its footprint.
+  if (look === 'bed') return { ...thing, box: { x0: at.i - 0.95, x1: at.i + 0.95, y0: at.j - 0.48, y1: at.j + 0.48, key: at.i + at.j } };
   return FLAT.includes(look) ? { ...thing, shadow: [] } : thing;
 }
 

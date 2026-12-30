@@ -1,18 +1,17 @@
 // A door on a cell edge (ways.ts `SceneDoor`): two posts and a lintel as tall as the wall it stands in, and a leaf of
-// planks between them that swings back, away from the camera, as it opens (`open`, 0 to 1). Locked, the leaf shows two
-// iron bands and a lock. A low one (in a fence) is a gate: posts and a leaf, no lintel. It dissolves down to a stub with
+// boards between them on two iron straps, with a ring to pull, that swings back, away from the camera, as it opens (`open`,
+// 0 to 1). Locked, it shows a brass lock instead of the ring. A low one (in a fence) is a gate: posts and a leaf, no lintel. It dissolves down to a stub with
 // the run of wall it stands in (`fade`). A hidden door is not drawn by this: it takes the look of the wall beside it.
-import { mix, rgbOf, WOOD, type Rgb } from '../../faces.ts';
-import { texture } from '../../textures.ts';
-import { toScreen } from '../../terrain.ts';
+import { h01, mix, rgbOf, WOOD, type Rgb } from '../../faces.ts';
+import { LEVEL_PX, toScreen } from '../../terrain.ts';
 import { dissolved, STUB_PX, TONE, wallEnds, type EdgeKind } from '../building.ts';
 import { boxOf, sheet } from './built-wall.ts';
 
-const IRON: Rgb[] = ['#464e5e', '#6c7486', '#464e5e', '#21243d'].map(rgbOf), RIVET = rgbOf('#9ca5b8'), BRASS = rgbOf('#e4cb93');
+const IRON: Rgb[] = ['#464e5e', '#6c7486', '#464e5e', '#21243d'].map(rgbOf), RIVET = rgbOf('#9ca5b8'), BRASS = rgbOf('#eac057'), GLEAM = rgbOf('#f6e4b4'), SLIT = rgbOf('#261c1c');
 /** How far a door's leaf swings at its widest, in radians: not quite a right angle. */
 const SWING = 1.45;
-/** A leaf's boards: the `planks` wall texture, laid over the whole leaf. */
-const PLANKS = texture('planks');
+/** How wide each post is, of the edge, and how many boards a leaf has. */
+const POST = 0.14, BOARDS = 4;
 /** Up to this height a door is a gate, in levels. */
 const GATE = 3;
 
@@ -61,26 +60,37 @@ export function door(): EdgeKind {
         }
       };
       // The leaf first: swung back, it lies behind the frame.
-      const angle = open * SWING, hinge = at(0.1), len = 0.8;
+      const angle = open * SWING, hinge = at(POST), len = 1 - 2 * POST;
       const end: [number, number] = [hinge[0] + len * (dir[0] * Math.cos(angle) + back[0] * Math.sin(angle)), hinge[1] + len * (dir[1] * Math.cos(angle) + back[1] * Math.sin(angle))];
       const turned = e.axis === 'H' ? TONE['+i'] : TONE['+j'];
       const leafTone = edgeTone + (turned - edgeTone) * Math.sin(angle);
       const seed = (e.i * 31 + e.j * 17 + (e.axis === 'H' ? 7 : 0)) >>> 0;
       quad(hinge, end, fl, leafTop, leafTone, (s, r) => {
-        // Two iron bands, lit along the top and riveted, and the lock with its keyhole.
-        for (const band of locked ? [0.22, 0.72] : []) {
-          const down = Math.floor((band + 0.05 - r) * 40);
-          if (down >= 0 && down < 4) return (down === 1 || down === 2) && Math.abs(((s * 3) % 1) - 0.5) < 0.12 ? RIVET : IRON[down];
+        const up = r * (leafTop - fl) * LEVEL_PX;
+        // The leaf stands in the dark of its frame.
+        if (r > 0.97) return SLIT;
+        // The lock with its keyhole, or the ring.
+        const across = Math.abs(s - 0.76), high = Math.abs(r - 0.48);
+        if (locked && across < 0.17 && high < 0.09) return across < 0.06 && high < 0.045 ? SLIT : high > 0.065 && r > 0.48 ? GLEAM : BRASS;
+        if (!locked && across < 0.1 && high < 0.06) return high < 0.025 && across < 0.05 ? SLIT : RIVET;
+        // Two straps from the hinges, lit along the top and riveted.
+        for (const strap of [0.2, 0.76]) {
+          const down = Math.floor((strap + 0.05) * (leafTop - fl) * LEVEL_PX - up);
+          if (down >= 0 && down < 4 && s < 0.9) return down === 1 && Math.floor(s * 12) % 4 === 1 ? RIVET : IRON[down];
         }
-        if (locked && Math.abs(s - 0.8) < 0.09 && Math.abs(r - 0.45) < 0.07) return Math.abs(s - 0.8) < 0.04 && r < 0.47 && r > 0.41 ? WOOD.dark : BRASS;
-        // The planks texture over the whole leaf, a different variant on every door.
-        return PLANKS.at(s * 16 + seed * 16, r * 40)!;
+        // The boards, each its own shade of brown, lit on one edge with a dark gap at the other.
+        const board = Math.min(BOARDS - 1, Math.floor(s * BOARDS)), within = s * BOARDS - board;
+        if (within > 0.72 && board < BOARDS - 1) return WOOD.dark;
+        const wood = mix(WOOD.wood, h01(seed, board) < 0.5 ? WOOD.light : WOOD.dark, 0.25 * h01(seed, board, 1));
+        // Grain: short streaks up the board; worn dark at the foot.
+        const streak = h01(seed + board, Math.floor(up / 5), Math.floor(within * 3));
+        return mix(within < 0.3 ? mix(wood, WOOD.light, 0.55) : streak < 0.25 ? mix(wood, WOOD.dark, 0.3) : wood, WOOD.dark, Math.max(0, 0.45 - r * 4));
       });
       // The frame: a post at each end, the lintel over the leaf.
-      const post = (s: number, r: number) => (r > 0.985 || s < 0.3 ? WOOD.light : WOOD.dark);
-      quad(at(0), at(0.1), fl, top, edgeTone, post);
-      quad(at(0.9), at(1), fl, top, edgeTone, post);
-      if (!gate) quad(at(0.1), at(0.9), leafTop, top, edgeTone, (_, r) => (r > 0.8 ? WOOD.light : r < 0.25 ? mix(WOOD.dark, [0, 0, 0], 0.3) : WOOD.wood));
+      const post = (s: number, r: number) => (r > 0.97 || s < 0.4 ? WOOD.light : s < 0.75 ? WOOD.wood : WOOD.dark);
+      quad(at(0), at(POST), fl, top, edgeTone, post);
+      quad(at(1 - POST), at(1), fl, top, edgeTone, post);
+      if (!gate) quad(at(0), at(1), leafTop, top, edgeTone, (_, r) => (r > 0.75 ? WOOD.light : r < 0.3 ? WOOD.dark : WOOD.wood));
       // Its shadow, as a wall's: a sheet the door's height (the leaf's swing does not show in it).
       const shadow = sheet(site, e, [fl, fl], height * (1 - fade) + fade);
       return { x: x0, y: y0, w, h, rgba, base, ci: e.i, cj: e.j, box: boxOf(e, 0.06), key: e.i + e.j + 0.5, edge: e, shadow };

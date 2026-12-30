@@ -70,7 +70,8 @@
  { "on": "spot", "who": "heap", "do": [{ "think": "i2.heap" }] },
  { "on": "spot", "who": "nest", "do": [{ "room": true }, { "flag": "day.$" }, { "give": "egg" }, { "think": "i2.egg" }] },
  { "on": "spot", "who": "nestEmpty", "do": [{ "think": "i2.nestEmpty" }] },
- { "on": "spot", "who": "boards", "do": [{ "think": "i2.boards" }] },
+ { "on": "spot", "who": "slide", "do": [{ "think": "i2.slide" }] },
+ { "on": "spot", "who": "smugglerCave", "do": [{ "think": "i2.smugglerCave" }] },
  { "on": "spot", "who": "cairn", "hand": "map", "when": "quest:lookout", "do": [{ "tell": "i2.seen" }, { "reach": "lookout" }] },
  { "on": "spot", "who": "cairn", "when": "quest:lookout", "do": [{ "think": "i2.cairnMap" }] },
  { "on": "spot", "who": "cairn", "do": [{ "think": "i2.cairn" }] },
@@ -96,5 +97,8 @@
  { "on": "spot", "who": "keyGap", "hand": "dog", "unless": "flag:keyOut", "do": [{ "room": true }, { "flag": "keyOut" }, { "give": "key" }, { "think": "i2.keyOut" }] },
  { "on": "spot", "who": "keyGap", "hand": "dog", "do": [{ "think": "i2.gapEmpty" }] },
  { "on": "spot", "who": "keyGap", "when": "flag:keyOut", "do": [{ "think": "i2.gapEmpty" }] },
- { "on": "spot", "who": "keyGap", "do": [{ "think": "i2.keyGap" }] }
+ { "on": "spot", "who": "keyGap", "do": [{ "think": "i2.keyGap" }] },
+
+ { "on": "near", "who": "smugglerRoom", "unless": "flag:backDoor", "do": [{ "flag": "backDoor" }, { "think": "i2.backDoor" }] },
+ { "on": "spot", "who": "bed", "do": [{ "think": "i2.bed" }] }
 ]

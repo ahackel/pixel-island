@@ -2,7 +2,8 @@
 // hand-drawn art, centred on where it was placed. They are drawn on the ground, under everything
 // standing, so walkers step over them and nothing sorts or blocks. A few stand up instead (crystals,
 // mushrooms, a wall torch): those are drawn as things, foot on the spot, and some glow and light
-// the cells round them. The wall torch is the torch (flame.ts `TORCH`), its light and sparks its particle system's.
+// the cells round them. A roof gap is what fell in under a hole in a cave's roof, with the daylight that falls in after it (cave.ts).
+// The wall torch is the torch (flame.ts `TORCH`), its light and sparks its particle system's.
 import { FLAME_COLORS, FLAME_GLOW, FLAMES, TORCH } from './flame.ts';
 import type { Attach } from './island.ts';
 
@@ -20,6 +21,10 @@ export interface DecorKind {
    * flame. It glows too: kept as drawn in the dark (`Picture.glow`).
    */
   glow?: { color: string; r: number; amount: number; flicker?: boolean };
+  /** Its light is the daylight falling in through the roof over it: a beam, and as bright as the day outside (cave.ts). */
+  beam?: boolean;
+  /** Water drips onto it from the roof over it, from time to time (cave.ts). */
+  drip?: boolean;
   /** A particle system attached at a point of its rows (world/particles.ts): the torch's sparks and halo. */
   fx?: Attach;
   /** A flame burns at its `fx` point (flame.ts `flameOn`), a glowing picture of its own over the unlit rows. */
@@ -46,6 +51,15 @@ export const DECOR: DecorKind[] = [
     rows: ['....bb.....b..', '.b..ccd..b.cd.', 'cd.b....bbc...', '..ccd.b.ccdd.b', '......cd....cd'],
   },
   {
+    id: 'roof-gap', glow: { color: '#fff0c8', r: 4, amount: 1 }, beam: true, colors: { a: '#6cae4e', b: '#9fc452', c: '#808080', d: '#5b5c61' },
+    rows: ['.....a......b....', '..cc...b.....cc..', '.cdd.a....a..dd.a', '....b..cc......b.', 'a......dd..a.....', '...a.......b..cc.', '.....b..a.....d..'],
+  },
+  {
+    // The wet patch the drops have left on the stone.
+    id: 'drip', drip: true, colors: { a: '#3a4358', b: '#6c7486' },
+    rows: ['...aaaaa...', '.aaaabbaaa.', 'aaaaaaabaaa', '..aaaaaaa..'],
+  },
+  {
     id: 'crystal', stands: true, glow: { color: '#5fe6ff', r: 2.4, amount: 0.55 },
     rows: [
       '...............', '.......wc......', '.......ac......', '....ac.acc.....', '....awaaccac...',
@@ -56,10 +70,12 @@ export const DECOR: DecorKind[] = [
   },
   {
     id: 'mushrooms', stands: true, glow: { color: '#8cf06a', r: 1.6, amount: 0.4 },
+    // A clump, not a row: the tall ones stand further back, the small ones round them nearer.
     rows: [
-      '......www.........', '....wwabaa........', '...waabaaac.......', '...aaaaabac.......', '...cbaaaaac..ww...',
-      '....ccsscc..wabac.', '......ls....aaaac.', '..ww..ls.....csc..', '.wabc.ls.wa...s...', '.aaac.ls.aac.ls...',
-      '..ls..ls..s..ls...', '..ls.kls..s.kls...', '..kk.kkk.kk.kk....',
+      '.........www........', '.......wwabaa.......', '......waabaaac......', '......aaaaabac......', '..ww..cbaaaaac......',
+      '.wabac.ccsscc.......', '.aaaac...ls.........', '..csc....ls...ww....', '...s.....ls..wabac..', '..ls.....ls..aaaac..',
+      '..ls....kls...csc...', '..kk....kkk...ls....', '.....ww.......ls....', '....wabc......kk....', '....aaac............', '.....ls...w.........',
+      '.....ls..aac........', '.....kk...s.........', '..........k.........',
     ],
     colors: { w: '#f0ffd0', a: '#8cf06a', b: '#c4ff9a', c: '#3f9a52', l: '#cfc6b0', s: '#8a8070', k: '#2c5e40' },
   },

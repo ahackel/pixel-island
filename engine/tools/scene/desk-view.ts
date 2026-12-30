@@ -16,6 +16,7 @@ import { closeScene, type Lying, lyingOf, moveOnDesk, openScenes, switchTo } fro
 import { handlePin, linkDragLine, linkLines, stubPin, stubs, TAB_S, waysOnDesk } from './links.ts';
 import { prefs } from './prefs.ts';
 import { personThing } from './people.ts';
+import { storyThings } from './story.ts';
 import { t } from './i18n.ts';
 import { crowds, deskOf, nearestFree, offsetOf, outline as deskOutline, placeFor, seenAt, tilesOf } from './desk.ts';
 import { Overlay, type Pin } from './overlay.ts';
@@ -53,6 +54,7 @@ function drawLying(l: Lying): void {
     ...w.scene.people.map((p) => personThing(p, 0, w)),
     ...(w.scene.cave ? caveThings(w) : []),
     ...w.wallThings(),
+    ...storyThings(0, w).map((s) => s.thing),
     flagOf(w),
   ];
   const view = { x: -PAD.x, y: -PAD.y, w: g.w + 2 * PAD.x, h: g.h + PAD.y + PAD.x };

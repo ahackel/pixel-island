@@ -24,7 +24,7 @@ test('every saved scene is read back whole, as the game reads it', async () => {
 test('every way between scenes leads somewhere and back, and can be walked to', async () => {
   const vite = await viteServer();
   try {
-    const { savedScene, caveScene } = await vite.ssrLoadModule('/src/island.ts');
+    const { savedScene, caveScene, rockyIsland } = await vite.ssrLoadModule('/src/island.ts');
     const { World } = await vite.ssrLoadModule('@pixel/engine/world/world.ts');
     const { setUpCave } = await vite.ssrLoadModule('@pixel/engine/world/cave.ts');
     const { findPath } = await vite.ssrLoadModule('@pixel/engine/world/path.ts');
@@ -46,10 +46,12 @@ test('every way between scenes leads somewhere and back, and can be walked to', 
       if ('i' in way) assert.ok(reached(savedScene(name), way), `${name}: ${way.id} cannot be walked to`);
     }
     // The cave walked into at its mouth: without an exit, or one at its entry, the survivor is put straight out again.
-    const { scene, entry, exit } = caveScene();
-    assert.ok(scene.cave.exits.length, 'the cave has no exit');
-    assert.ok(Math.hypot(exit.i - entry.i, exit.j - entry.j) > 1.5, 'the cave is left where it is entered');
-    assert.ok(reached(scene, exit), 'the exit of the cave cannot be walked to');
+    for (const { cave } of rockyIsland().mouths) {
+      const { scene, entry, exit } = caveScene(cave);
+      assert.ok(scene.cave.exits.length, `${cave} has no exit`);
+      assert.ok(Math.hypot(exit.i - entry.i, exit.j - entry.j) > 1.5, `${cave} is left where it is entered`);
+      assert.ok(reached(scene, exit), `the exit of ${cave} cannot be walked to`);
+    }
   } finally {
     await vite.close();
   }
@@ -80,6 +82,9 @@ test('of several places a way goes to one that can be reached, and a hopeless se
   }
 });
 
+/** The markers up on the plateau. */
+const ON_TOP = ['nest1', 'nest2', 'nest3', 'cairn', 'lookout'];
+
 test('a rock blocks as wide as it is drawn, and every spot of the story can still be walked up to', async () => {
   const vite = await viteServer();
   try {
@@ -94,12 +99,22 @@ test('a rock blocks as wide as it is drawn, and every spot of the story can stil
     for (const name of new Set(spots.map((s) => s.scene ?? 'rocky-island'))) {
       const scene = savedScene(name), w = new World(scene);
       if (scene.cave) setUpCave(w);
+      const at = (o: { at: string }) => scene.markers.find((m: { name: string }) => m.name === o.at);
+      const from = (o: { at: string }) => (name === 'rocky-island' && ON_TOP.includes(o.at) ? scene.items.find((t: { id?: string }) => t.id === 'hole1') : null);
       for (const s of spots.filter((o) => (o.scene ?? 'rocky-island') === name)) {
         const m = scene.markers.find((o: { name: string }) => o.name === s.at), far = s.stand ?? (s.r ?? 0) + 0.5;
         w.obstacles = s.r ? [{ i: m.i, j: m.j, r: s.r }] : [];
         const sides = Array.from({ length: 12 }, (_, k) => ({ i: m.i + far * Math.cos((k * Math.PI) / 6), j: m.j + far * Math.sin((k * Math.PI) / 6) }));
-        assert.ok(findPath(w, scene.spawn, sides).length, `${name}: ${s.id} cannot be walked up to`);
+        // The plateau is come up to by the ladder from the cave; nobody stands on its hole, but beside it.
+        const top = from(s), start = top ? { i: top.i, j: top.j + 1.2 } : scene.spawn;
+        assert.ok(findPath(w, start, sides).length, `${name}: ${s.id} cannot be walked up to`);
       }
+      // The slide shuts the plateau for good, and the rockfall in the cave the ladder up to it.
+      const shut = spots.filter((o) => (o.scene ?? 'rocky-island') === name && /^(slide|heap)/.test(o.id));
+      const behind = scene.items.find((t: { id?: string }) => t.id === 'hole1' || (name === 'dog-cave' && t.id === 'ladder1'));
+      if (!shut.length) continue;
+      w.obstacles = shut.map((o) => ({ ...at(o), r: o.r! }));
+      assert.deepEqual(findPath(w, scene.spawn, [[0, 1.2], [1.2, 0], [0, -1.2], [-1.2, 0]].map(([i, j]) => ({ i: behind.i + i, j: behind.j + j }))), [], `${name}: there is a way past ${shut[0].id}`);
     }
   } finally {
     await vite.close();
@@ -145,6 +160,35 @@ test('a cloth on the ground takes the shadows cast on it, and lies under whateve
     assert.equal(alone.green, 360);
     assert.equal(under.red, 24, 'the post stands on the cloth');
     assert.ok(under.green < 360 - 10, `the post's shadow darkens the cloth: ${under.green} of 360 left bright`);
+  } finally {
+    await vite.close();
+  }
+});
+
+test('a gap in the roof lets the day into a cave, and little of the night, and water drips now and then', async () => {
+  const vite = await viteServer();
+  try {
+    const { savedScene } = await vite.ssrLoadModule('/src/island.ts');
+    const { World } = await vite.ssrLoadModule('@pixel/engine/world/world.ts');
+    const { caveLamps, drawBeams, drawDrips } = await vite.ssrLoadModule('@pixel/engine/world/cave.ts');
+    const scene = savedScene('dog-cave'), gap = scene.decor.find((d: { decor: string }) => d.decor === 'roof-gap');
+    const w = new World({ ...scene, decor: [gap] });
+    const day = caveLamps(w, 0), night = caveLamps(w, 0, 1);
+    assert.equal(day.length, 2, 'the gap and the exit');
+    day.forEach((l: { amount: number }, k: number) => assert.ok(night[k].amount > 0 && night[k].amount < l.amount / 2));
+    const at = w.screenOf(gap.i, gap.j), lit = (n: number) => {
+      const image = { data: new Uint8ClampedArray(64 * 64 * 4), width: 64, height: 64 };
+      drawBeams(image, { x: at.x - 32, y: at.y - 50 }, w, 0, n);
+      return image.data.reduce((a, b) => a + b, 0);
+    };
+    assert.ok(lit(0) > lit(1) && lit(1) > 0);
+    const wet = new World({ ...scene, decor: scene.decor.filter((d: { decor: string }) => d.decor === 'drip').slice(0, 1) }), under = wet.screenOf(wet.scene.decor[0].i, wet.scene.decor[0].j);
+    const falling = Array.from({ length: 80 }, (_, n) => {
+      const image = { data: new Uint8ClampedArray(64 * 64 * 4), width: 64, height: 64 };
+      drawDrips(image, { x: under.x - 32, y: under.y - 40 }, wet, n * 100);
+      return image.data.some((c) => c > 0);
+    });
+    assert.ok(falling.includes(true) && falling.filter((x) => x).length < 50, 'a drop, then a pause');
   } finally {
     await vite.close();
   }

@@ -77,11 +77,11 @@ async function walkTo(to, what, near = 1.5) {
   const s = await S();
   await fail(`${what}: ended at ${s.at.i},${s.at.j}, not at ${to.i},${to.j}; thought: ${await thought()}`);
 }
-/** The daylight at the dog cave's open side. */
-const EXIT = { i: 8.5, j: 13.5 };
+/** The daylight at each cave's open side. */
+const EXIT = { 'dog-cave': { i: 9, j: 19.4 }, 'smuggler-cave': { i: 34.4, j: 10.5 } };
 /** Through a way (a cave's mouth or exit, a ladder, a hole) by tapping it. */
 async function through(way, scene, up = 0) {
-  const to = way === 'exit' ? EXIT : await T('marker', way);
+  const to = way === 'exit' ? EXIT[(await S()).scene] : await T('marker', way);
   if (!to) await fail(`no way "${way}" in ${(await S()).scene}`);
   for (let n = 0; n < 3 && (await S()).scene !== scene; n++) {
     await T('hold', null);
@@ -292,12 +292,16 @@ await step('quest 12, treasure: sniffed out by the dog, dug up', async () => {
   await until('the treasure quest done', (s) => s.quest.done && s.quest.id === 'treasure');
 });
 
-await step('quest 13, omelette: the heap dug away, an egg from the cliffs', async () => {
+await step('quest 13, omelette: the rockfall in the cave dug away, up the ladder, an egg from the plateau', async () => {
   await night('the fifth night', 'omelette');
   await tidy(KEEP);
   await talkTo('smugglerCove');
+  await through('caveMouth', 'dog-cave', 6);
   await use('heap', 'shovel', 'the heap', flag('heapDug')); await settle();
+  await through('ladder1', 'rocky-island', 4);
   await use('nest1', null, 'an egg', has('egg')); await settle();
+  await through('hole1', 'dog-cave');
+  await through('exit', 'rocky-island');
   await use('kitchen4', 'egg', 'the omelette', has('omelette')); await settle();
   await talkTo('smugglerCove', 'omelette');
   await next('mushroomStew');
@@ -323,15 +327,17 @@ await step('quest 15, stash: the hidden door, the web, the spider, the key, the 
   // The door in the middle of its wall edge: tapped once to be found, again to be gone through.
   const throughDoor = async () => {
     for (let n = 0; n < 4 && (await S()).scene !== 'smuggler-cave'; n++) {
-      await T('hold', null); await T('tap', 6.95, 6, 10);
+      await T('hold', null); await tapAt({ i: 3, j: 9.5 }, 14);
       await until('the walk to the hidden door', (s) => !s.walking && !s.warping);
       await wait(900); await settle();
     }
     if ((await S()).scene !== 'smuggler-cave') await fail(`the hidden door did not lead to the stash; thought: ${await thought()}`);
   };
   await throughDoor();
-  // Up the ladder and in again: the door, open by now, still leads there.
-  await through('ladder2', 'dog-cave', 4);
+  // Back through it and in again: the door, open by now, still leads there.
+  await T('hold', null); await tapAt({ i: 2, j: 7.5 }, 14);
+  await until('the way back through the door', (s) => s.scene === 'dog-cave' && !s.warping, 20000);
+  await settle();
   await throughDoor();
   await until('the dog there too', (s) => s.dog?.here, 5000);
   await T('hold', 'lantern');
@@ -342,22 +348,33 @@ await step('quest 15, stash: the hidden door, the web, the spider, the key, the 
   for (let n = 0; n < 5 && !(await S()).bag.includes('map'); n++) {
     const s = await S();
     await T('hold', s.bag.includes('key') ? 'key' : null);
-    if (s.at.i > 5) await T('tap', 5, 12.5, 8); else await tapAt({ i: 2.5, j: 11.5 }, 4);
+    if (s.at.j > 5) await tapAt({ i: 18.5, j: 5 }, 14); else await tapAt({ i: 19.6, j: 1.7 }, 4);
     await idle('the locked door and the chest');
   }
   await until('the map', has('map'));
   await next('lookout');
 });
 
-await step('quest 16, lookout: out by the ladder, up to the cairn with the map', async () => {
+await step('quest 16, lookout: out by the smuggler\'s own cave, up through the mountain to the cairn with the map', async () => {
   await fill();
-  if ((await S()).scene === 'smuggler-cave') await through('ladder1', 'rocky-island', 4);
+  if ((await S()).scene === 'smuggler-cave') {
+    await walkTo(await T('marker', 'bed'), "the smuggler's bed", 2);
+    await until('the back way known', flag('backDoor')); await settle();
+    await through('exit', 'rocky-island');
+    // Known from inside, his cave can be gone into from the camp too.
+    await through('smugglerCave', 'smuggler-cave', 6);
+    await through('exit', 'rocky-island');
+  }
+  await through('caveMouth', 'dog-cave', 6);
+  await through('ladder1', 'rocky-island', 4);
   await use('cairn', 'map', 'looking out with the map', (s) => s.quest.id === 'sail' || s.quest.done);
   await settle();
   await next('sail');
 });
 
 await step('quest 17, sail: off with the smuggler and the dog', async () => {
+  await through('hole1', 'dog-cave');
+  await through('exit', 'rocky-island');
   await talkTo('smugglerCove', null, [1]);
   if ((await S()).ended) await fail('"later" set sail all the same');
   await talkTo('smugglerCove', null, [0]);

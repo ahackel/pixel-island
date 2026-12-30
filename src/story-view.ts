@@ -35,6 +35,9 @@ const sceneOf = (b: Bundle, s: SpotDef) => s.scene ?? SCENE_OF[b.id];
 /** What stands at the markers of a scene as quest `n` starts: the spots there then. */
 export const spotsAt = (b: Bundle, scene: string, n: number): SpotDef[] => spotsNow(b.spots, stateAt(b.quests, n), b.quests).filter((s) => sceneOf(b, s) === scene);
 
+/** What stands in a scene through the whole story, so as good as part of it. */
+export const alwaysAt = (b: Bundle, scene: string): SpotDef[] => b.spots.filter((s) => sceneOf(b, s) === scene && !s.when && !s.unless);
+
 /** What quest `n` lays at markers of the island as it starts: the first thing of each, which lies on the marker itself. */
 export const laidAt = (b: Bundle, scene: string, n: number): { at: string; item: string }[] =>
   SCENE_OF[b.id] !== scene ? [] : (b.quests[n]?.start ?? []).flatMap((e) => {
@@ -52,10 +55,10 @@ function markerIn(e: Effect): string | undefined {
 /** Something that names a marker: which kind of thing it is, and which one, in words. */
 export interface Use { group: string; words: string }
 
-/** The markers the code itself looks for on an island: the hut's place, the cave's mouth, and where the morning's gifts lie (shore.ts). */
+/** The markers the code itself looks for on an island: the hut's place, the caves' mouths, and where the morning's gifts lie (shore.ts). */
 const IN_CODE: [RegExp, () => string][] = [
   [/^hut$/, () => L('where the hut is built', 'wo die Hütte gebaut wird')],
-  [/^caveMouth$/, () => L('the way into the cave', 'der Eingang der Höhle')],
+  [/^(caveMouth|smugglerCave)$/, () => L('the way into the cave', 'der Eingang der Höhle')],
   [/^(wood|drift|coconut|stone)\d+$/, () => L("where a morning's gift lies", 'wo morgens etwas angespült liegt')],
 ];
 

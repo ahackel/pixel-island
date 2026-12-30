@@ -2,7 +2,7 @@
 // the slider to choose it, and what of the game uses a marker.
 import { confirmDialog, pixelButton, section, slider } from '../../ui/components.ts';
 import type { Marker } from '../../engine/world/scene.ts';
-import type { Thing } from '../../engine/world/world.ts';
+import type { Thing, World } from '../../engine/world/world.ts';
 import { h } from '../../shared/shell.ts';
 import { redraw, sceneNow, slug, world } from './store.ts';
 import { prefs, savePrefs } from './prefs.ts';
@@ -16,10 +16,10 @@ export const storyHere = () => game?.story(slug(sceneNow().name)) ?? null;
 type Story = NonNullable<ReturnType<typeof storyHere>>;
 const stepOf = (s: Story) => Math.min(prefs.storyStep[s.id] ?? 0, s.steps.length - 1);
 
-/** What the story has standing at the markers now, each with its marker; nothing in Play or while it is switched off. */
-export function storyThings(ms: number): { marker: Marker; thing: Thing }[] {
-  const s = prefs.mode === 'edit' && prefs.story ? storyHere() : null;
-  return s ? game!.things(world, slug(sceneNow().name), stepOf(s), ms) : [];
+/** What the story has standing at the markers now, each with its marker; in Play, while it is switched off and in a scene lying on the desk only what always stands there. */
+export function storyThings(ms: number, w: World = world): { marker: Marker; thing: Thing }[] {
+  const s = w === world && prefs.mode === 'edit' && prefs.story ? storyHere() : null;
+  return game?.things(w, slug(w.scene.name), s && stepOf(s), ms) ?? [];
 }
 
 /** The quest shown, floating at the top of the view: a slider over the story's quests, a button to each side, and its name. */
