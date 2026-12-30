@@ -2,10 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BLANKET, burning, burnPalm, byFire, canSail, fireNear, FIRE_FEAR, onBlanket, sheltered, sleepRefused, stormWakes, TORCH_FEAR } from './camp.ts';
 import { BUILDS, HUT_AT, placeHut, type Build } from './crafts.ts';
-import { TUTORIAL } from './islands.ts';
 import { startProgress } from './quests.ts';
 
-const QUESTS = TUTORIAL.quests;
 import type { Shore } from './shore.ts';
 import type { Game } from './save.ts';
 
@@ -17,7 +15,6 @@ const hut = (stage: number = BUILDS.hut.stages.length): Build => ({ kind: 'hut',
 const raft = (stage: number = BUILDS.raft.stages.length): Build => ({ kind: 'raft', i: 3, j: 3, stage });
 const DRY = { rain: 0 };
 const RAIN = { rain: 0.8 };
-const campfireQuest = QUESTS.findIndex((q) => q.goal === 'campfire');
 
 test('the blanket is slept on from its middle only', () => {
   assert.ok(onBlanket(BLANKET));
@@ -37,15 +34,6 @@ test('in the rain the survivor sleeps only under the finished hut', () => {
   assert.equal(sleepRefused(game(), BLANKET, RAIN), 'think.rainSleep');
   assert.equal(sleepRefused(game({ builds: [hut()] }), BLANKET, RAIN), null);
   assert.equal(sleepRefused(game(), BLANKET, DRY), null);
-});
-
-test('during the fire quest, sleep waits for a campfire by the hut, not one far off', () => {
-  assert.ok(campfireQuest >= 0, 'there is a campfire quest');
-  const quest = { quest: campfireQuest, count: 0, done: false };
-  assert.equal(sleepRefused(game({ quest }), BLANKET, DRY), 'think.needFire');
-  assert.equal(sleepRefused(game({ quest, fires: [{ i: HUT_AT.i + 10, j: HUT_AT.j }] }), BLANKET, DRY), 'think.needFire');
-  assert.equal(sleepRefused(game({ quest, fires: [{ i: HUT_AT.i + 2, j: HUT_AT.j }] }), BLANKET, DRY), null);
-  assert.equal(sleepRefused(game({ quest: { ...quest, done: true } }), BLANKET, DRY), null);
 });
 
 test('a storm wakes the survivor unless they sleep under the hut or by a fire', () => {

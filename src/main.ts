@@ -1,9 +1,9 @@
 // Pixel Island: days on the island, quest by quest. Tap to walk, pick up coconuts and eat them,
-// watch the sun set, get tired, sleep, wake to what the sea brought: sticks and driftwood. Tie a stone
+// watch the sun set, get tired, sleep, wake to what the sea brought: wood. Tie a stone
 // to a stick for a spear, and spear the fish that swim near. On windy days crabs come out on the
-// beach: speared, or grabbed by hand if lucky. A crate smashed gives rope and driftwood; a hut of
-// driftwood keeps the rain and the storm off. Once lightning has burnt a palm, hold a stick to its fire
-// for a torch, and with the torch light driftwood: a campfire. A vine makes an axe, which fells palms;
+// beach: speared, or grabbed by hand if lucky. A crate smashed gives rope and wood; a hut of
+// wood keeps the rain and the storm off. Once lightning has burnt a palm, hold wood to its fire
+// for a torch, and with the torch light wood: a campfire. A vine makes an axe, which fells palms;
 // logs, rope and the cloth make a raft, and setting sail ends the island. On the rocky island the survivor cooks for a
 // smuggler, frees a dog and finds the map to the next one; each island is a page of its own (voyage.ts), on a sea chart.
 import './style.css';
@@ -37,7 +37,7 @@ import { spawnFish, swim, swimmable } from '@pixel/engine/world/fish.ts';
 import { crabAt, crabThing, scare, scuttle, spawnCrab, type Crab } from '@pixel/engine/world/crab.ts';
 import { cruise, finShows, finThing, sharkNear, spawnSharks } from './shark.ts';
 import { chanceAt, newSeed, setChance, startOf, stateOf, stream } from './chance.ts';
-import { DAY_S, drain, DUSK_S, faints, LOW, phaseAt, speedOf, SUNSET_S, wake } from './clock.ts';
+import { DARK_AT, DAY_S, drain, faints, LOW, MORNING_AT, phaseAt, rested, restsAt, speedOf, SUNSET_S, wake, wakesAt, type Rest } from './clock.ts';
 import { C, caps, hud, pixelButton, S, slot } from '@pixel/shared/game-ui.ts';
 import { label, panel, pixelCanvas } from '@pixel/shared/pixel-ui.ts';
 import { wrap } from '@pixel/shared/pixel-font.ts';
@@ -58,12 +58,12 @@ import { finishIsland, islandAt, islandOf, lastPlayed, pathTo, playing, savedDay
 import { ITEMS } from './rows.ts';
 import { cheatDrawer, statsOverlay } from '@pixel/shared/cheats.ts';
 import { frameDone, part } from '@pixel/shared/stats.ts';
-import { FOOD, hasRoom, kindsIn, BUILD_KINDS, HUT_AT, placeHut, recipeFor, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
-import { blanketThing, hatThing, hutBuilding, mouthThing, PIECE_KINDS, raftThing, shade, spotThing, swell } from './things.ts';
-import { dropCoconuts, headSide, lay, layStones, morningGifts, topUpStones, washedUp, washUp, washWood, type Around, type Shore } from './shore.ts';
+import { FOOD, hasRoom, kindsIn, BUILD_KINDS, HUT_AT, lacking, placeHut, recipeFor, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
+import { blanketThing, hatThing, hutBuilding, hutSiteThing, mouthThing, PIECE_KINDS, raftThing, shade, spotThing, swell } from './things.ts';
+import { dropCoconuts, headSide, hutLacks, lay, layStones, morningGifts, topUpStones, washedUp, washUp, washWood, type Around, type Shore } from './shore.ts';
 import { eyesIn } from './wild.ts';
 import { reactions, type Reaction } from './react.ts';
-import { BLANKET, burning, burnPalm, canSail, fireNear, isTall, onBlanket, sheltered, sleepRefused, stormWakes } from './camp.ts';
+import { BLANKET, burning, burnPalm, canSail, fireNear, isTall, onBlanket, sheltered, sleepRefused, stormWakes, wantsFire } from './camp.ts';
 import { passable as canPass } from './places.ts';
 import { bagView } from './bag-ui.ts';
 import { menuView, wordButton } from './menu.ts';
@@ -111,7 +111,7 @@ const FISH_COUNT = 14;
 /** How many sharks cruise the deep water, and how near one has to pass for the survivor in the water to see it. */
 const SHARK_COUNT = 4;
 const SHARK_SEEN = 5;
-/** How many crabs come out on a windy day. */
+/** How many crabs come out on a windy day, and as many again in the night. */
 const CRAB_NIGHT = 5;
 
 // ------------------------------------------------------------------ the world
@@ -252,8 +252,8 @@ const isle: Shore = {
 let game = saved ?? newGame();
 // Saves from before doors kept them have none opened.
 game.doors ??= {};
-/** Game seconds since the morning. Every load starts in the morning, since the game is saved on waking; one back from the editor when it was left. */
-let time = back?.time ?? 0;
+/** Game seconds since the morning. A load starts when the game was saved: on waking, or as a quest was done; one back from the editor when it was left. */
+let time = back?.time ?? saved?.time ?? 0;
 world.loose = game.items;
 keepStanding();
 const actor = new Actor(lookOf(game.who), game.at);
@@ -326,6 +326,8 @@ function groundSpot(p: { i: number; j: number }): Thing['spot'] {
   if (!s) groundSpots.set(p, (s = { i: p.i, j: p.j, level: standingHeight(island.map, p.i, p.j) }));
   return s;
 }
+/** The hut's marked place, drawn where the blanket lies, under it. */
+const SITE_AT = { ...HUT_AT };
 /** A thing lying still on the island's ground (a coconut, the blanket, the hat), made once for each spot object, not every frame. */
 const stillThings = new WeakMap<object, Thing>();
 function still(p: { i: number; j: number }, make: (spot: Thing['spot']) => Thing): Thing {
@@ -383,8 +385,8 @@ portrait.addEventListener('click', (e) => {
 hudBox.append(portrait, status.canvas, questButton);
 
 const buttons = el('div', 'buttons');
-const sleepButton = pixelButton(t('sleep'), { icon: 'moon', words: t('sleep'), dark: true }, () => sleep(false));
-const buildButtons = Object.fromEntries(BUILD_KINDS.map((k) => [k, wordButton(`build.${k}`, () => acts.build(k))])) as Record<BuildKind, HTMLButtonElement>;
+const sleepButton = pixelButton(t('sleep'), { icon: 'moon', words: t('sleep'), dark: true }, () => askRest());
+const buildButtons = Object.fromEntries(BUILD_KINDS.map((k) => [k, wordButton(`build.${k}`, () => build(k))])) as Record<BuildKind, HTMLButtonElement>;
 const sailButton = wordButton('setSail', () => setSail());
 // The view's buttons top right; what the survivor can do now (sleep, build, set sail) above the bag, where long words
 // have room and never run into the day and bars.
@@ -475,7 +477,7 @@ function make(recipe: ReturnType<typeof recipeFor> & {}): void {
   reach(`made:${recipe.makes}`);
 }
 
-const { bubble, dialog, think, thinking, tell, talk, pending, goOn, told, telling, forget, follow } = talkView(app, actor, () => paused);
+const { bubble, dialog, think, thinking, tell, talk, ask, pending, goOn, told, telling, forget, follow } = talkView(app, actor, () => paused);
 
 const veil = el('div', 'veil');
 /** The day whose title the veil shows, 0 for none: the title comes up once the screen is black. */
@@ -508,12 +510,14 @@ function reach(goal: Goal): void {
   game.quest = advance(game.quest, goal, bundle.quests);
   if (game.quest === before) return;
   const after = next(game.quest, false, bundle.quests);
-  if (after !== game.quest) tell(startQuest(after));
+  if (after !== game.quest) (sleeping ? tellAfterFade : tell)(startQuest(after));
+  saveSoon = true;
   showQuest();
 }
 /** Starts a quest: its start effects are done (its weather sets in, what it brings is on the beach, its lightning waits to strike). Its thought, to tell. */
 function startQuest(p: Progress): string {
   game.quest = p;
+  stormSat = 0;
   // A fair day's weather, unless a `weather` effect of the quest says otherwise.
   game.weather = kindFor(bundle.quests, p.quest, game.day);
   run(questNow().start ?? [], acts.doer());
@@ -550,7 +554,9 @@ function startNew(who: State): void {
   centerOn(actor);
   time = 0;
   stormWoken = false;
-  strikeNow = false;
+  strikeNow = strikeDue();
+  saveSoon = false;
+  keeping = !opts.fresh;
   glimpse = null;
   weatherCheat = undefined;
   taught.clear();
@@ -669,7 +675,7 @@ function washAshore(state: State): void {
   setPaused(false);
   forget();
   started = true;
-  sleeping = { start: performance.now(), fainted: false, woken: false, wakes: false, intro: who };
+  sleeping = { start: performance.now(), fainted: false, woken: false, wakes: false, rest: 'morning', intro: who };
 }
 /** Starts over as who plays, asking first if that costs a saved game. */
 async function startOver(): Promise<void> {
@@ -731,13 +737,13 @@ if (opts.cheats) {
     }),
     {
       words: 'GIVE',
-      more: (['wood', 'stone', 'spear', 'leaf', 'vine', 'axe', 'rope', 'cloth', 'log', 'fire', 'hammer', 'drift', 'lantern', 'key', 'pot', 'flint', 'fishSoup', 'fish', 'crab', 'crabStew', 'egg', 'mushroom', 'shovel', 'compass', 'silk', 'map', 'skull'] as const).map((it) => cheat(it.toUpperCase(), () => {
+      more: (['wood', 'stone', 'spear', 'leaf', 'vine', 'axe', 'rope', 'cloth', 'log', 'fire', 'hammer', 'lantern', 'key', 'pot', 'flint', 'fishSoup', 'fish', 'crab', 'crabStew', 'egg', 'mushroom', 'shovel', 'compass', 'silk', 'map', 'skull'] as const).map((it) => cheat(it.toUpperCase(), () => {
         if (hasRoom(game.bag, it)) game.bag.push(it);
         showBag();
       })),
     },
     cheat('SUNSET', () => (time = DAY_S - SUNSET_S)),
-    cheat('NIGHT', () => (time = DAY_S + DUSK_S)),
+    cheat('NIGHT', () => (time = DARK_AT)),
     cheat('MORNING', () => sleep(false, true)),
     ...(cave ? [cheat('CAVE', () => (world === cave.world ? travel.leaveCave() : travel.goInto(cave.world, cave.entry)))] : []),
     // The current quest done, as if its goal had happened as often as it needs.
@@ -789,10 +795,10 @@ const LIE_MS = 1100;
 const WAKE_MS = 1400;
 /**
  * The sleep (or faint) under way: when the fade began, and whether it was a faint. `intro`: not a night but the
- * start, with the survivor made in the editor washed up on the beach. `night`: woken in the night by the next quest
- * starting (the storm), which says so.
+ * start, with the survivor made in the editor washed up on the beach. `wakes`: they wake the same day or night, by thunder,
+ * by a quest that starts in the night (the storm), or as `rest` said.
  */
-let sleeping: { start: number; fainted: boolean; woken: boolean; wakes: boolean; intro?: State; night?: boolean } | null = null;
+let sleeping: { start: number; fainted: boolean; woken: boolean; wakes: boolean; rest: Rest; intro?: State } | null = null;
 
 /** Whether the press under way began on the survivor, or set them down: then moving it walks nowhere. */
 let onSelf = false;
@@ -899,7 +905,9 @@ function press(p: { x: number; y: number }, start: boolean, shift = false): void
     });
     const pick = picks.sort((a, b) => a.gap - b.gap)[0];
     if (pick) return pick.go();
-    if (near(p, BLANKET, 15, 0)) return goTo(BLANKET, false, { blanket: true });
+    // While the hut is to be built, all of its marked place is a way there.
+    const tile = buildingHut() ? world.tileAt(p.x, p.y) : null;
+    if (near(p, BLANKET, 15, 0) || (tile && Math.abs(tile.i + 0.5 - HUT_AT.i) < 1 && Math.abs(tile.j + 0.5 - HUT_AT.j) < 1)) return goTo(BLANKET, false, { blanket: true });
   }
   if (target?.pick || onSelf) return;
   walkTo(p);
@@ -1142,6 +1150,8 @@ const acts = actionsOf(shared, {
   hatOn: () => { looks.clear(); mood = null; feel(); },
   burst: (b) => void bursts.push(b),
   strikeSoon: () => { strikeNow = true; },
+  // Not while the hut goes up there: then the survivor has come to build.
+  lieDown: () => { if (!buildingHut()) askRest(); },
   talk: (id) => talkTo(id),
   flee, finish,
 });
@@ -1247,19 +1257,44 @@ function eat(item: BagItem): void {
   reach('eat');
 }
 
+/** The hut is the quest, and not finished. */
+const buildingHut = () => questNow().goal === 'hut' && !game.quest.done;
+/** What a build still lacks here, said where the hut goes; else it is built, or built further. */
+function build(kind: BuildKind): void {
+  if (acts.buildable(kind)) return acts.build(kind);
+  const lacks = kind === 'hut' ? hutLacks(game, actor) : null;
+  if (lacks?.length) think(`lack.${lacks.includes('hammer') ? 'hammer' : lacks[0]}`);
+}
+
 /** Whether the storm has woken the survivor tonight; then only a fire lets them sleep again. */
 let stormWoken = false;
-function sleep(fainted: boolean, anywhere = false): void {
+/** How long the survivor has been under the hut's roof in the storm quest's storm, and how long it lasts then, in game seconds. */
+let stormSat = 0;
+const STORM_S = 15;
+/** Why the survivor will not rest on the blanket now, if they will not. */
+function noRest(): string | null {
+  if (!dry(actor)) return 'think.wet';
+  return sleepRefused(game, actor, weatherAt(kindNow(), kindTomorrow(), time)) ?? (stormWoken && stormWakes(game, actor, kindNow()) ? 'think.scared' : null);
+}
+/** On the blanket the survivor wonders how long to rest; the player picks. */
+function askRest(): void {
+  if (paused || sleeping || ended || telling()) return;
+  const refused = noRest();
+  if (refused) return think(refused);
+  ask(nightfall(time) >= 1 ? 'rest.night' : 'rest.day', [
+    ...restsAt(time).map((rest) => ({ text: `rest.${rest}`, pick: () => sleep(false, false, rest) })),
+    { text: 'rest.no', pick: () => {} },
+  ]);
+}
+function sleep(fainted: boolean, anywhere = false, rest: Rest = 'morning'): void {
   if (sleeping || ended) return;
   // The night is the island's: a faint in the cave (or a scene a way led to) wakes the survivor back on the island.
   if (world !== island) travel.leaveCave();
   const chosen = !fainted && !anywhere;
-  if (chosen && !dry(actor)) return think('think.wet');
-  const refused = chosen && sleepRefused(game, actor, weatherAt(kindNow(), kindTomorrow(), time));
+  const refused = chosen && noRest();
   if (refused) return think(refused);
   // In a storm, sleep out of the hut and away from a fire is broken by thunder, and then does not come back.
   const wakes = chosen && stormWakes(game, actor, kindNow());
-  if (wakes && stormWoken) return think('think.scared');
   target = null;
   forget();
   // Chosen, sleep is on the blanket (the button only shows there): settled onto its middle.
@@ -1268,42 +1303,69 @@ function sleep(fainted: boolean, anywhere = false): void {
   faceToLie();
   actor.lieDown(performance.now(), true, SLEEPS);
   clearVeil();
-  // A done quest whose next one starts in the night (the storm) wakes the survivor in it, the new quest begun.
-  const night = !!waiting(game.quest, bundle.quests)?.night;
-  sleeping = { start: performance.now() + LIE_MS, fainted, woken: false, wakes: wakes || night, night };
+  sleeping = { start: performance.now() + LIE_MS, fainted, woken: false, wakes, rest };
 }
 
-/** The night is over: a new morning, rested, with what the palms dropped and the sea brought, and maybe a new quest. Saved. */
-function morning(fainted: boolean): void {
-  // A night slept through, not fainted: the sleep quest's goal, and in a storm the storm quest's.
-  if (!fainted) {
-    if (kindNow() === 'storm') reach('stormSleep');
-    reach('sleep');
+/** The screen is black: the time slept goes by, until the morning or a waking before it. */
+function sleepOver(s: NonNullable<typeof sleeping>): void {
+  // Thunder: awake again in the same night.
+  if (s.wakes) {
+    stormWoken = true;
+    return tellAfterFade('think.thunder');
   }
-  Object.assign(game, wake(game, fainted));
+  if (s.fainted) return morning('fainted');
+  const from = time, quest = game.quest.quest;
+  // The storm slept out under the roof: what comes after it wakes the survivor.
+  if (kindNow() === 'storm') reach('stormOver');
+  const woken = game.quest.quest !== quest, night = !!waiting(game.quest, bundle.quests)?.night;
+  const at = woken || night ? Math.max(time, DARK_AT + 60) : wakesAt(time, s.rest);
+  if (at === null) return morning('slept');
+  s.wakes = true;
+  time = at;
+  Object.assign(game, rested(game, time - from));
+  if (night) tellAfterFade(startNight());
+  else if (!woken) {
+    reach('sleep');
+    tellAfterFade(s.rest === 'dark' ? 'think.dark' : 'think.napped');
+  }
+  store();
+}
+/** The next quest, one that starts in the night, begins; its thought, to tell. */
+const startNight = () => startQuest(next(game.quest, true, bundle.quests));
+
+/**
+ * The night is over: a new morning, with what the palms dropped and the sea brought, and maybe a new quest. Saved. `awake`:
+ * the survivor saw it come, wherever they are, as tired as they were.
+ */
+function morning(night: 'slept' | 'fainted' | 'awake'): void {
+  const awake = night === 'awake';
+  if (night === 'slept') reach('sleep');
+  if (!awake) Object.assign(game, wake(game, night === 'fainted'));
   game.flags = overnight(game.flags);
   stormWoken = false;
   game.day++;
   time = 0;
   warned.clear();
-  // Every night ends on the blanket: one who fainted somewhere crawled back to it in the dark.
-  Object.assign(actor, BLANKET);
-  game.at = { i: actor.i, j: actor.j };
-  dog.heel();
+  // A night slept ends on the blanket: one who fainted somewhere crawled back to it in the dark.
+  if (!awake) {
+    Object.assign(actor, BLANKET);
+    dog.heel();
+    crabs.length = 0;
+    flock?.fresh();
+  }
   // A palm only drops a new coconut once the last one has been eaten.
   morningGifts(isle, game);
   island.fish.push(...spawnFish(island.floor, FISH_COUNT - island.fish.length, fishRandom));
-  crabs.length = 0;
   crabsOut = 0;
   gullDay();
-  flock?.fresh();
   // A done quest gives way to the next, which brings what it needs; else the morning's own thought.
   const after = next(game.quest, true, bundle.quests);
-  const thought = after !== game.quest ? startQuest(after) : morningThought();
+  const thought = after !== game.quest ? startQuest(after) : awake ? null : morningThought();
   topUpStones(isle, game);
   showQuest();
   store();
-  tellAfterFade(thought);
+  if (!thought) think('think.dawn');
+  else (awake ? tell : tellAfterFade)(thought);
 }
 
 /** A morning with no new quest: what the weather is like, or on a fine day what the quest still wants. */
@@ -1312,11 +1374,24 @@ function morningThought(): string {
   return kind === 'sunny' ? questThought() : `think.${kind}`;
 }
 
-/** The fire quest's lightning, waiting until the survivor is up, its thought read and the hut left behind. */
-let strikeNow = false;
+/** The fire quest's lightning is still to come (it is not in the save: a game loaded waits for it again). */
+const strikeDue = () => wantsFire(game) && game.struck === null;
+/** It waits until the survivor is up and its thought read. */
+let strikeNow = strikeDue();
+/** A quest was done: the game is saved as soon as nothing is under way. */
+let saveSoon = false;
+/** Whether this game is kept: one begun with `?new` only from its first sleep. */
+let keeping = !opts.fresh;
 
 /** Saves the game, if this one is saved; says so when the browser refuses. */
 function store(): void {
+  keeping = true;
+  saveSoon = false;
+  // What is in the air has landed by the time anyone is back.
+  land(Infinity);
+  game.time = time;
+  // Back from a cave, or out of the water, they are on the blanket.
+  game.at = onIsland() && dry(actor) && !actor.onLadder ? { i: actor.i, j: actor.j } : { ...BLANKET };
   game.chance = stateOf(chance);
   if (saves() && !saveGame(game, ISLAND_ID)) tellAfterFade('think.notSaved');
 }
@@ -1344,19 +1419,7 @@ function fadeAt(ms: number): number {
       faceToLie();
       actor.lieDown(ms, true, SLEEPS);
     }
-    // The next quest wakes the survivor, deep in the night.
-    else if (sleeping.night) {
-      const thought = startQuest(next(game.quest, true, bundle.quests));
-      time = Math.max(time, DAY_S + DUSK_S + 60);
-      // Half a night's sleep.
-      game.energy = Math.max(game.energy, 0.6);
-      tellAfterFade(thought);
-    }
-    // Thunder: awake again in the same night.
-    else if (sleeping.wakes) {
-      stormWoken = true;
-      tellAfterFade('think.thunder');
-    } else morning(sleeping.fainted);
+    else sleepOver(sleeping);
   }
   if (e < FADE.out + FADE.hold) return 1;
   if (e < FADE.out + FADE.hold + FADE.in) return 1 - (e - FADE.out - FADE.hold) / FADE.in;
@@ -1488,6 +1551,9 @@ function step(ms: number): void {
   showPage(ms, fade, sky.weather);
 }
 
+/** How far a build has got: its stages done. */
+const stageOf = (kind: BuildKind) => game.builds.find((b) => b.kind === kind)?.stage ?? 0;
+
 /** The clock and the survivor's needs run while they are up and about (fainting when one runs out); their face shows how they feel. */
 function live(dt: number): void {
   if (!paused && !sleeping && !ended && !telling()) {
@@ -1499,6 +1565,18 @@ function live(dt: number): void {
     teach('think.canEat', () => game.bag.some((item) => FOOD[item]));
     teach('think.canTie', canTie);
     teach('think.canDrop', acts.bagFull);
+    // All there is to do is go where it is built.
+    teach('think.toSite', () => buildingHut() && onIsland() && !lacking('hut', stageOf('hut'), game.bag).length && !hutLacks(game, actor));
+    teach('think.toBeach', () => questNow().goal === 'sail' && onIsland() && !stageOf('raft') && !lacking('raft', 0, game.bag).length && !acts.buildable('raft'));
+    if (saveSoon && keeping && !thrown.length && !travel.warping()) store();
+    // The storm passes while the survivor waits under the roof.
+    if (questNow().goal === 'stormOver' && kindNow() === 'storm' && onIsland() && sheltered(game, actor) && (stormSat += dt * opts.speed * fast) >= STORM_S) reach('stormOver');
+    // The night goes by without being slept too: what starts in it starts once it is dark, and after it comes the morning.
+    if (time >= DARK_AT && waiting(game.quest, bundle.quests)?.night) {
+      tell(startNight());
+      saveSoon = true;
+    }
+    if (time >= MORNING_AT && !travel.warping()) morning('awake');
     // Not on the way to another scene: they would wake up there.
     if (faints(game) && !travel.warping()) {
       think('think.faint');
@@ -1580,8 +1658,9 @@ function stir(dt: number, ms: number): void {
     if (Math.hypot(s.i - actor.i, s.j - actor.j) < 3) a.lookAt(actor.i - s.i, actor.j - s.j);
     a.update(world, paused ? 0 : dt, 0, 0, false, ms);
   }
-  // On a windy day the crabs walk up out of the sea from the morning on, one every so often; only the wind drives them up the beach.
-  if (!paused && !sleeping && !telling() && kindNow() === 'windy' && crabsOut < CRAB_NIGHT && fishRandom() < dt / 8) {
+  // In the dark the crabs walk up out of the sea, one every so often, and a wind drives them up the beach by day too.
+  const dark = nightfall(time) >= 1;
+  if (!paused && !sleeping && !telling() && (dark || kindNow() === 'windy') && crabs.length < CRAB_NIGHT && crabsOut < CRAB_NIGHT * (dark ? 2 : 1) && fishRandom() < dt / 8) {
     const c = spawnCrab(island, fishRandom);
     if (c) crabs.push(c);
     crabsOut++;
@@ -1657,8 +1736,7 @@ function skyNow(ms: number, dt: number): { weather: Weather; night: number; flas
   const flashNow = glimpsed(ms) ? flashOf((ms - glimpse!) / 1000) : flashAt(ms, weather);
   // The fire quest's lightning, once the survivor is up and the morning's thought read: a bolt into the palm, its crown bursting.
   if (game.struck !== null) strikeNow = false;
-  // The bolt comes as the survivor steps out of the hut, so they see it strike.
-  const striking = strikeNow && present && !paused && !sleeping && !telling() && !sheltered(game, actor) && onIsland();
+  const striking = strikeNow && present && !paused && !sleeping && !telling() && onIsland();
   if (striking) {
     strikeNow = false;
     strike();
@@ -1700,6 +1778,7 @@ function sceneThings(ms: number, striking: boolean): { things: Thing[]; me: Thin
     : !onIsland() ? [...scenery, ...world.decorThings(ms), ...scene.people.map((p) => propThing(p, ms))] : [
     ...(cave ? [still(cave.face, mouthThing)] : []),
     ...scenery,
+    ...(buildingHut() && stageOf('hut') < 4 ? [still(SITE_AT, hutSiteThing)] : []),
     still(BLANKET, blanketThing), ...game.lying.map((l) => still(l, LYING[l.item])), ...(game.hat ? [still(game.hat, hatThing(game.who))] : []),
     ...thrown.map((t) => thrownThing(t, ms)), ...game.builds.filter((b) => b.kind === 'raft').map((b) => raftThing(b.stage, groundSpot(b))),
     ...campfires, ...crabs.map((c) => crabThing(world, c, ms)), ...sharks.map((s) => finThing(s, ms, island.water)),
@@ -1761,7 +1840,12 @@ function showPage(ms: number, fade: number, weather: Weather): void {
   setHidden(sleepButton, away || !onBlanket(actor));
   // Looks disabled while sleep is refused, but still takes a press, which says why not.
   setAttr(sleepButton, 'aria-disabled', String(!!sleepRefused(game, actor, weather)));
-  for (const k of BUILD_KINDS) setHidden(buildButtons[k], away || !acts.buildable(k));
+  // At the hut's place its button shows as soon as it is the task, looking disabled while something is missing: a press says what.
+  for (const k of BUILD_KINDS) {
+    const can = !away && !!acts.buildable(k);
+    setHidden(buildButtons[k], !can && (away || k !== 'hut' || !buildingHut() || !hutLacks(game, actor)));
+    setAttr(buildButtons[k], 'aria-disabled', String(!can));
+  }
   setHidden(dogButtons.go, !dogAsked);
   setHidden(dogButtons.stay, !dogAsked || dog.staying());
   setHidden(dogButtons.come, !dogAsked || !dog.staying());
@@ -1848,7 +1932,11 @@ if (import.meta.env.DEV) {
     eat: (n: number) => { const s = world.screenOf(actor.i, actor.j); putDown(game.bag[n], { x: s.x, y: s.y - 16 }); },
     /** Drags the bag's thing number `n` out onto the map spot `i`, `j`. */
     drop: (n: number, i: number, j: number) => { const s = world.screenOf(i, j); putDown(game.bag[n], { x: s.x, y: s.y }); },
-    sleep: () => sleep(false),
+    sleep: (rest?: Rest) => sleep(false, false, rest),
+    /** The sleep button on the blanket: asks how long. */
+    ask: () => askRest(),
+    /** Sets the clock, in game seconds since the morning. */
+    clock: (t: number) => { time = t; },
     build: (kind: BuildKind) => acts.build(kind),
     sail: () => setSail(),
     /** Stands the survivor somewhere (to reach a fish or a crab that will not wait), and stops their walk. */

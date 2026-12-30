@@ -4,8 +4,8 @@
   "de": "Das Floß ist an den Felsen zerbrochen… In der Bucht ist etwas vom Wrack angespült worden."
  },
  "i2.meal": {
-  "en": "A pot! With a fire under it and a fish in it, that’s a proper meal. A stick and a flint make a torch, a torch on driftwood makes a fire…",
-  "de": "Ein Topf! Mit einem Feuer darunter und einem Fisch darin wird das ein richtiges Essen. Stock und Feuerstein geben eine Fackel, eine Fackel an Treibholz ein Feuer…"
+  "en": "A pot! With a fire under it and a fish in it, that’s a proper meal. Wood and a flint make a torch, and a torch lights wood on the ground…",
+  "de": "Ein Topf! Mit einem Feuer darunter und einem Fisch darin wird das ein richtiges Essen. Holz und Feuerstein geben eine Fackel, und die Fackel zündet Holz am Boden an…"
  },
  "i2.smell": {
   "en": "Something moved on the rocks… Hello?",
@@ -44,12 +44,12 @@
   "de": "Eine Schale Fischsuppe für den Fremden. Er lässt den Topf nicht aus den Augen."
  },
  "i2.shelter": {
-  "en": "A hammer and boards from the wreck! I’m staying a while, so I’ll build a hut round my blanket: four boards, four palm leaves.",
-  "de": "Ein Hammer und Bretter vom Wrack! Ich bleibe eine Weile, also baue ich eine Hütte um meine Decke: vier Bretter, vier Palmblätter."
+  "en": "A hammer and wood from the wreck! I’m staying a while, so I’ll build a hut where I marked the ground, round my blanket: four pieces of wood, four palm leaves.",
+  "de": "Ein Hammer und Holz vom Wrack! Ich bleibe eine Weile, also baue ich eine Hütte, wo ich den Boden markiert habe, um meine Decke: viermal Holz, vier Palmblätter."
  },
  "i2.kitchen": {
-  "en": "A roof! Now a kitchen beside it: a ring of stone, driftwood, a flame, and the pot on top. I’ve marked the place.",
-  "de": "Ein Dach! Jetzt eine Küche daneben: ein Ring aus Stein, Treibholz, eine Flamme und der Topf darauf. Die Stelle habe ich markiert."
+  "en": "A roof! Now a kitchen beside it: a ring of stone, wood, a flame, and the pot on top. I’ve marked the place.",
+  "de": "Ein Dach! Jetzt eine Küche daneben: ein Ring aus Stein, Holz, eine Flamme und der Topf darauf. Die Stelle habe ich markiert."
  },
  "i2.spiders": {
   "en": "A scream from the other side of the island! That was the stranger… and the way to his cove is open.",
@@ -57,7 +57,7 @@
  },
  "i2.crabStew": {
   "en": "Wind! The crabs are out. The stranger wants crab stew the way his mum made it: a crab and a coconut in the pot.",
-  "de": "Wind! Die Krebse sind unterwegs. Der Fremde will Krebseintopf wie bei seiner Mama: ein Krebs und eine Kokosnuss in den Topf."
+  "de": "Wind! Die Krabben sind unterwegs. Der Fremde will Krabbeneintopf wie bei seiner Mama: eine Krabbe und eine Kokosnuss in den Topf."
  },
  "i2.cave": {
   "en": "Something whines at night in the cave in the west cliff. The stranger won’t go near it. I’ll burn the web away and look — with a light.",
@@ -96,8 +96,8 @@
   "de": "Eine Insel am Horizont, genau wo die Karte es sagt! Der Schmuggler hat ein Boot. Zeit, mit ihm zu reden."
  },
  "i2.torch": {
-  "en": "The stick catches: a torch.",
-  "de": "Der Stock fängt Feuer: eine Fackel."
+  "en": "The wood catches: a torch.",
+  "de": "Das Holz fängt Feuer: eine Fackel."
  },
  "i2.potInHand": {
   "en": "Not straight into the flames. With the pot in my hand I could cook it.",
@@ -116,8 +116,8 @@
   "de": "Hier kommt die Küche hin. Zuerst ein Stein in die Hand, für den Ring."
  },
  "i2.kitchen1": {
-  "en": "A ring of stone. Now driftwood on it.",
-  "de": "Ein Ring aus Stein. Jetzt Treibholz darauf."
+  "en": "A ring of stone. Now wood on it.",
+  "de": "Ein Ring aus Stein. Jetzt Holz darauf."
  },
  "i2.kitchen2": {
   "en": "The wood is laid. Now a torch to light it.",
@@ -137,15 +137,15 @@
  },
  "i2.needCoconut": {
   "en": "A crab alone is no stew. A coconut would go well with it.",
-  "de": "Ein Krebs allein ist kein Eintopf. Eine Kokosnuss würde gut passen."
+  "de": "Eine Krabbe allein ist kein Eintopf. Eine Kokosnuss würde gut passen."
  },
  "i2.needCrab": {
   "en": "Warm coconut… It needs a crab in it.",
-  "de": "Warme Kokosnuss… Da gehört ein Krebs hinein."
+  "de": "Warme Kokosnuss… Da gehört eine Krabbe hinein."
  },
  "i2.crabCooked": {
   "en": "Crab stew with coconut! It smells of holidays.",
-  "de": "Krebseintopf mit Kokosnuss! Das riecht nach Urlaub."
+  "de": "Krabbeneintopf mit Kokosnuss! Das riecht nach Urlaub."
  },
  "i2.omeletteCooked": {
   "en": "A golden omelette!",
@@ -193,7 +193,7 @@
  },
  "i2.netFull": {
   "en": "A crab in the net! No pinched fingers.",
-  "de": "Ein Krebs im Netz! Ganz ohne gezwickte Finger."
+  "de": "Eine Krabbe im Netz! Ganz ohne gezwickte Finger."
  },
  "i2.heap": {
   "en": "Earth and rocks have come down here, and behind them there is daylight! My hands won’t do. A shovel would.",
@@ -360,16 +360,16 @@
   "de": "Sie hassen Feuer. Eine Fackel oder die Laterne an jedes Netz, und pfft. Alle drei, bitte. Ich bewache solange diesen Felsen."
  },
  "smuggler.spidersGone": {
-  "en": "All gone? Truly? I would have done it myself, of course, but my back… Here, I saved some of their silk. Tied to a stick it makes a fine net.",
-  "de": "Alle weg? Wirklich? Ich hätte es natürlich selbst gemacht, aber mein Rücken… Hier, etwas von ihrer Seide. An einem Stock wird ein feines Netz daraus."
+  "en": "All gone? Truly? I would have done it myself, of course, but my back… Here, I saved some of their silk. Tied to a piece of wood it makes a fine net.",
+  "de": "Alle weg? Wirklich? Ich hätte es natürlich selbst gemacht, aber mein Rücken… Hier, etwas von ihrer Seide. An einem Stück Holz wird ein feines Netz daraus."
  },
  "smuggler.gossip1": {
   "en": "Funny thing about your ship, by the way. The night it went down, somebody was waving a light from these cliffs. Not me! Good night.",
   "de": "Komische Sache übrigens, mit deinem Schiff. In der Nacht, als es sank, hat jemand von den Klippen hier mit einem Licht gewinkt. Ich nicht! Gute Nacht."
  },
  "smuggler.crabAsk": {
-  "en": "Crab stew, the way Mum made it! One crab, one coconut, into the pot over a proper fire. The crabs come out in the wind. They pinch. I’ll wait here.",
-  "de": "Krebseintopf, wie Mama ihn gemacht hat! Ein Krebs, eine Kokosnuss, in den Topf über einem richtigen Feuer. Die Krebse kommen bei Wind. Sie zwicken. Ich warte hier."
+  "en": "Crab stew, the way Mum made it! One crab, one coconut, into the pot over a proper fire. The crabs come out in the wind and after dark. They pinch. I’ll wait here.",
+  "de": "Krabbeneintopf, wie Mama ihn gemacht hat! Eine Krabbe, eine Kokosnuss, in den Topf über einem richtigen Feuer. Die Krabben kommen bei Wind und im Dunkeln. Sie zwicken. Ich warte hier."
  },
  "smuggler.crabEaten": {
   "en": "*sob* … Just like Mum’s. No, it’s the steam. The STEAM.",

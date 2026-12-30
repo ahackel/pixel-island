@@ -4,10 +4,10 @@ import { along, mixTint, TINTS, type Tint } from '@pixel/engine/world/daylight.t
 import { overcast, type Weather } from '@pixel/engine/world/weather.ts';
 import { phaseAt } from './clock.ts';
 
-/** How far into the night it is: 0 by day and at sunset, growing through dusk, 1 once it is dark. */
+/** How far into the night it is: 0 by day and at sunset, growing through dusk, 1 once it is dark, and less again through dawn. */
 export function nightfall(t: number): number {
   const { phase, k } = phaseAt(t);
-  return phase === 'dusk' ? k : phase === 'night' ? 1 : 0;
+  return phase === 'dusk' ? k : phase === 'night' ? 1 : phase === 'dawn' ? 1 - k : 0;
 }
 /**
  * The weather the world is shown: by day as it is, but at night without its cloud, since the moon throws shadows
@@ -31,5 +31,6 @@ export function tintAt(time: number): Tint {
   if (phase === 'day') return TINTS.day;
   if (phase === 'sunset') return mixTint(TINTS.day, TINTS.sunset, k);
   if (phase === 'dusk') return along([TINTS.sunset, TINTS.dusk, TINTS.night], k);
+  if (phase === 'dawn') return along([TINTS.night, TINTS.dusk, TINTS.day], k);
   return TINTS.night;
 }

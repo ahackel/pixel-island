@@ -59,7 +59,7 @@ export interface Use { group: string; words: string }
 const IN_CODE: [RegExp, () => string][] = [
   [/^hut$/, () => L('where the hut is built', 'wo die Hütte gebaut wird')],
   [/^(caveMouth|smugglerCave)$/, () => L('the way into the cave', 'der Eingang der Höhle')],
-  [/^(wood|drift|coconut|stone)\d+$/, () => L("where a morning's gift lies", 'wo morgens etwas angespült liegt')],
+  [/^(wood|coconut|stone)\d+$/, () => L("where a morning's gift lies", 'wo morgens etwas angespült liegt')],
   [/^watcher$/, () => L('who the first lightning shows', 'wen der erste Blitz zeigt')],
 ];
 

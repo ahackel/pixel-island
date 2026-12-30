@@ -20,7 +20,7 @@
 // A few things are done by hand instead of by walking, because they will not wait: a fish and a crab are reached by
 // standing next to them (`place`), and hunger and energy are topped up now and then (`fill`), as the FULL cheat does.
 // Everything else is a tap, a bag action, sleeping or building, as the player does it.
-import { T, S, wait, fail, until, settle, idle, lying, dist, count, tapAt, pickUp, clearAround, tidy, slotOf, tie, toBlanket, sleepThrough, step, questIs, page, log, begin, finish } from './playing.mjs';
+import { T, S, wait, fail, until, settle, idle, lying, dist, count, tapAt, pickUp, clearAround, tidy, slotOf, tie, toBlanket, rest, step, questIs, page, log, begin, finish } from './playing.mjs';
 
 await begin('playthrough', 'tutorial');
 
@@ -28,38 +28,37 @@ await step('quest 1, eat: a coconut from the ground', async () => {
   await questIs('eat')('start');
   await pickUp('coconut');
   await T('eat', await slotOf('coconut'));
-  await until('the eat quest done and the sleep quest started at once', (s) => s.quest.id === 'sleep');
+  await until('the eat quest done and the fish quest started at once', (s) => s.quest.id === 'fish');
   await settle();
 });
 
-await step('quest 2, sleep: a night on the blanket', async () => {
-  await sleepThrough('the first night');
-  await until('the fish quest', (s) => s.quest.id === 'fish');
-});
-
-await step('quest 3, fish: a spear from a stick and a stone, a fish speared', async () => {
+await step('quest 2, fish: a spear from wood and a stone, a fish speared', async () => {
   await pickUp('wood'); await pickUp('stone');
   await tie('wood', 'stone', 'spear');
   await T('hold', 'spear');
   for (let n = 0; n < 12; n++) {
     const s = await S();
-    if (s.quest.done) break;
+    if (s.quest.id !== 'fish') break;
     const f = [...s.fish].sort((a, b) => dist(a, s.at) - dist(b, s.at))[0];
     if (!f) { await wait(500); continue; }
     await T('place', f.i + 0.6, f.j); await tapAt(f, 0, 0.8); await wait(700); await settle();
   }
-  await until('a fish in the bag and the quest done', (s) => s.quest.done && s.quest.id === 'fish');
+  await until('a fish in the bag and the crab quest started', (s) => s.quest.id === 'crab');
+  await settle();
 });
 
-await step('quest 4, crab: a windy day, a crab caught with the spear', async () => {
-  await sleepThrough('the second night');
-  await questIs('crab')('after the night');
+await step('quest 3, crab: a rest until dark, a crab caught with the spear by night', async () => {
+  // By day, with no wind, none come.
+  if ((await S()).crabs.length) await fail('crabs by day without a wind');
+  await rest('dark', 'the rest until dark');
+  const dark = await questIs('crab')('after the rest');
+  if (dark.day !== 1 || dark.time < 630 || dark.time > 700) await fail(`rested until dark, but it is day ${dark.day}, ${dark.time}`);
   await T('hold', 'spear');
   const tries = [];
   const missed = {};
   for (let n = 0; n < 60; n++) {
     const s = await S();
-    if (s.quest.done) break;
+    if (s.quest.id !== 'crab') break;
     // A crab that will not be caught after a few tries (hiding, say) is left for another.
     const key = (x) => `${x.i},${x.j}`;
     const c = s.crabs.find((x) => (missed[key(x)] ?? 0) < 3);
@@ -69,21 +68,27 @@ await step('quest 4, crab: a windy day, a crab caught with the spear', async () 
     const after = await S();
     tries.push(`crab at ${c.i},${c.j}: survivor ${after.at.i},${after.at.j}, bag ${after.bag.join(',')}, crabs ${after.crabs.map((x) => `${x.i},${x.j}`).join(' ')}`);
   }
-  if (!(await S()).quest.done) log(`   crab tries:\n     ${tries.slice(-8).join('\n     ')}`);
-  await until('the crab quest done', (s) => s.quest.done && s.quest.id === 'crab');
+  if ((await S()).quest.id === 'crab') log(`   crab tries:\n     ${tries.slice(-8).join('\n     ')}`);
+  await until('the crab quest done and the sleep quest started', (s) => s.quest.id === 'sleep');
+  await settle();
+});
+
+await step('quest 4, sleep: a night on the blanket', async () => {
+  await rest('morning', 'the first night');
+  const s = await until('the crate quest', (x) => x.quest.id === 'crate');
+  if (s.day !== 2 || s.time > 60) await fail(`slept until the morning, but it is day ${s.day}, ${s.time}`);
 });
 
 await step('quest 5, crate: smashed with a stone', async () => {
-  await sleepThrough('the third night');
   await tidy();
-  const s0 = await questIs('crate')('after the night');
+  const s0 = await questIs('crate')('on the second day');
   if (!s0.crates.some((c) => c.item === 'crate')) await fail('no crate washed up');
   await pickUp('stone'); await T('hold', 'stone');
   // A thing lying beside the crate takes the tap (loose things come first): put such things out of the way, then tap it higher up.
   await clearAround((await S()).crates.find((c) => c.item === 'crate'));
   for (const up of [8, 13, 16, 10, 15]) {
     const s = await S();
-    if (s.quest.done) break;
+    if (s.quest.id !== 'crate') break;
     const crate = s.crates.find((c) => c.item === 'crate');
     if (!crate) break;
     await T('hold', 'stone');
@@ -92,15 +97,15 @@ await step('quest 5, crate: smashed with a stone', async () => {
     const after = await S();
     log(`   crate tap up ${up}: survivor ${s.at.i},${s.at.j} -> ${after.at.i},${after.at.j}, bag ${after.bag.join(',')}, hand ${after.hand}, crates ${after.crates.length}, thought: ${await page.$eval('.bubble', (b) => (b.hidden ? '' : b.getAttribute('aria-label'))).catch(() => '')}`);
   }
-  await until('the crate smashed and the quest done', (s) => s.quest.done && s.quest.id === 'crate', 8000);
+  await until('the crate smashed and the hut quest started', (s) => s.quest.id === 'hut', 8000);
+  await settle();
 });
 
-await step('quest 6, hut: four driftwood, the hammer, four palm leaves, built round the blanket', async () => {
-  await sleepThrough('the fourth night');
-  await questIs('hut')('after the night');
+await step('quest 6, hut: four wood, the hammer, four palm leaves, built round the blanket', async () => {
+  await questIs('hut')('the same day');
   await tidy();
   await pickUp('hammer');
-  for (let n = 0; n < 4; n++) await pickUp('drift');
+  for (let n = 0; n < 4; n++) await pickUp('wood');
   await toBlanket('walking to the hut');
   for (let n = 0; n < 4; n++) { await T('build', 'hut'); await wait(300); }
   if ((await S()).builds.find((b) => b.kind === 'hut')?.stage !== 4) await fail('the four walls were not built');
@@ -118,35 +123,30 @@ await step('quest 6, hut: four driftwood, the hammer, four palm leaves, built ro
   await until('the hut finished and the quest done', (s) => s.quest.done && s.quest.id === 'hut');
 });
 
-await step('quest 7, storm: woken by it in the night, a storm night slept in the hut', async () => {
+await step('quest 7, storm: it breaks once it is dark, and is waited out under the roof', async () => {
   await T('fill');
-  // To the blanket first, as each night: sleep is only to be had on it.
-  await toBlanket('walking to the blanket in the hut');
-  await T('sleep');
-  await until('the first sleep', (s) => s.sleeping, 6000);
-  await until('the storm waking the survivor', (s) => !s.sleeping, 40000);
+  // Awake: nobody has to sleep for it.
+  await toBlanket('walking into the hut');
+  await T('clock', 628);
+  await until('the storm at nightfall', (s) => s.quest.id === 'storm', 6000);
   await settle();
-  await questIs('storm')('woken in the night');
-  await sleepThrough('the storm night');
-  await until('the storm quest done, or the next one started', (s) => s.quest.id !== 'storm' || s.quest.done);
+  await until('the storm over and the fire quest begun the same night', (s) => s.quest.id === 'fire' && s.day === 2, 30000);
 });
 
 await step('quest 8, fire: lightning on a palm, a torch from the stump, a campfire by the hut', async () => {
-  let s = await S();
-  if (s.quest.id !== 'fire') { await sleepThrough('the night after the storm'); }
-  await questIs('fire')('after the storm');
-  await tidy();
-  // Out of the hut, to pick up a stick: the bolt comes as the survivor steps out.
-  await pickUp('wood');
+  let s = await questIs('fire')('after the storm');
+  await settle();
   await until('the lightning to strike a palm', (x) => x.struck !== null, 30000);
   await settle();
-  await pickUp('drift');
-  // The driftwood goes down just outside the hut's east wall (inside it, walls are in the way), near enough to count as the hut's.
+  await tidy();
+  await pickUp('wood');
+  await pickUp('wood');
+  // One piece goes down just outside the hut's east wall (inside it, walls are in the way), near enough to count as the hut's.
   s = await S();
   await T('place', s.hut.i + 1.9, s.hut.j + 0.2);
-  await T('drop', s.bag.indexOf('drift'), s.hut.i + 2.5, s.hut.j + 0.3);
-  const byTheHut = (x) => lying(x, 'drift').filter((l) => dist(l, x.hut) <= 2.9 && l.i - x.hut.i > 1.3);
-  await until('the driftwood to land by the hut', (x) => byTheHut(x).length > 0, 8000);
+  await T('drop', s.bag.indexOf('wood'), s.hut.i + 2.5, s.hut.j + 0.3);
+  const byTheHut = (x) => lying(x, 'wood').filter((l) => dist(l, x.hut) <= 2.9 && l.i - x.hut.i > 1.3);
+  await until('the wood to land by the hut', (x) => byTheHut(x).length > 0, 8000);
   s = await S();
   const stump = s.palms.find((p) => p.struck);
   await T('hold', 'wood');
@@ -159,28 +159,37 @@ await step('quest 8, fire: lightning on a palm, a torch from the stump, a campfi
   await until('the campfire lit and the quest done', (x) => x.fires.length > 0 && x.quest.done, 8000);
 });
 
-await step('quest 9, axe: a stick, a stone and a vine tied together, four logs cut', async () => {
-  await sleepThrough('the night after the fire');
-  await questIs('axe')('after the night');
+await step('quest 9, axe: a night awake, then wood, a stone and a vine tied together, four logs cut', async () => {
+  // Awake through the night: the morning comes all the same, and leaves the survivor where they are.
+  await T('fill');
+  const before = await S();
+  await T('clock', 897);
+  const s0 = await until('the dawn', (x) => x.day === 3, 8000);
+  if (dist(before.at, s0.at) > 0.1) await fail('the dawn moved the survivor');
+  await settle();
+  await questIs('axe')('after a night awake');
   await tidy();
   await pickUp('wood'); await pickUp('stone'); await pickUp('vine');
   await tie('vine', 'stone', 'axe');
   await T('hold', 'axe');
   for (let n = 0; n < 6; n++) {
     const s = await S();
-    if (s.quest.done) break;
+    if (s.quest.id !== 'axe') break;
     const palm = s.palms.filter((p) => p.tall && !p.felled && !p.struck).sort((a, b) => dist(a, s.at) - dist(b, s.at))[0];
     if (!palm) await fail('no tall palm left to cut for the logs');
     await tapAt(palm, 26); await idle('cutting a palm');
     const after = await S();
     log(`   cut try ${n + 1}: palm ${palm.k} at ${palm.i},${palm.j}; survivor ${s.at.i},${s.at.j} -> ${after.at.i},${after.at.j}; bag ${after.bag.join(',')}; logs lying ${lying(after, 'log').length}; felled ${after.felled.join(',')}; thought: ${await page.$eval('.bubble', (b) => (b.hidden ? '' : b.getAttribute('aria-label'))).catch(() => '')}`);
   }
-  await until('four logs cut and the quest done', (s) => s.quest.done && s.quest.id === 'axe');
+  await until('four logs cut and the raft quest started', (s) => s.quest.id === 'raft');
+  await settle();
+  // A quest done is saved, with the time of day.
+  const kept = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('pixel-island-save')).map((k) => JSON.parse(localStorage.getItem(k))).find((g) => g?.story === 'tutorial'));
+  if (kept?.quest.quest !== 9 || !(kept.time > 0)) await fail(`the game was not saved at the raft quest: ${JSON.stringify(kept?.quest)}, ${kept?.time}`);
 });
 
-await step('quest 10, raft: four logs, rope, a stick and the sailcloth lashed on the beach, and set sail', async () => {
-  await sleepThrough('the night before the raft');
-  await questIs('raft')('after the night');
+await step('quest 10, raft: four logs, rope, wood and the sailcloth lashed on the beach, and set sail', async () => {
+  await questIs('raft')('the same day');
   await tidy();
   await T('hold', null);
   for (let n = 0; n < 4; n++) await pickUp('log');

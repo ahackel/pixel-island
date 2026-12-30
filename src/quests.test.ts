@@ -60,15 +60,14 @@ test('what a task needs only comes with its own quest', () => {
   assert.equal(stonesOut(of('fish') - 1, QUESTS), false);
   assert.equal(stonesOut(of('fish'), QUESTS), true);
   assert.equal(QUESTS.findIndex((q) => q.start?.some((e) => 'strike' in e)), of('fire'));
-  // Crabs come out only on windy days: the crab quest's, and none before it.
-  assert.equal(QUESTS.findIndex((q) => weatherOf(q) === 'windy'), of('crab'));
-  // The storm comes in the night the hut is done, and the fire from the storm the morning after.
+  // Each night the story goes on in is one the survivor may sleep through or not: the crabs by dark, the storm, the fire.
   assert.equal(QUESTS[of('storm') - 1].id, 'hut');
   assert.equal(QUESTS[of('storm')].night, true);
   assert.equal(weatherOf(QUESTS[of('storm')]), 'storm');
   assert.equal(QUESTS[of('fire') - 1].id, 'storm');
-  // The fire quest brings no weather of its own: the storm has blown over by its morning.
-  assert.equal(weatherOf(QUESTS[of('fire')]), undefined);
+  assert.equal(QUESTS[of('fire')].now, true);
+  // Only two mornings are waited for: the crate's and the axe's.
+  assert.deepEqual(QUESTS.slice(1).filter((q) => !q.now && !q.night).map((q) => q.id), ['crate', 'axe']);
 });
 
 test('every quest that needs its own weather says so, and no quest asks for rain out of turn', () => {

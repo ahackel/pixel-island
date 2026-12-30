@@ -12,9 +12,8 @@
  { "on": "stump", "hand": "wood", "do": [{ "call": "lightTorch" }, { "think": "think.gotFire" }] },
  { "on": "stump", "do": [{ "think": "think.needStick" }] },
 
- { "on": "drift", "hand": "fire", "when": "byHut", "do": [{ "call": "lightFire" }, { "think": "think.campfire" }, { "reach": "campfire" }] },
- { "on": "drift", "hand": "fire", "when": "wantsFire", "unless": "byHut", "do": [{ "call": "lightFire" }, { "think": "think.fireFar" }] },
- { "on": "drift", "hand": "fire", "do": [{ "call": "lightFire" }, { "think": "think.campfire" }] },
+ { "on": "wood", "hand": "fire", "when": "byHut", "do": [{ "call": "lightFire" }, { "think": "think.campfire" }, { "reach": "campfire" }] },
+ { "on": "wood", "hand": "fire", "unless": "wantsFire", "do": [{ "call": "lightFire" }, { "think": "think.campfire" }] },
 
  { "on": "campfire", "hand": "pot", "when": "has:fish", "do": [{ "take": "fish" }, { "give": "fishSoup" }, { "think": "think.soupCooked" }, { "reach": "made:fishSoup" }] },
  { "on": "campfire", "hand": "pot", "do": [{ "think": "think.potEmpty" }] }

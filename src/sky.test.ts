@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asSeen, FOG_NIGHT, nightfall, tintAt, weatherLight } from './sky.ts';
-import { DAY_S, DUSK_S, SUNSET_S } from './clock.ts';
+import { DAWN_S, DAY_S, DUSK_S, MORNING_AT, SUNSET_S } from './clock.ts';
 import { TINTS } from '@pixel/engine/world/daylight.ts';
 import { drift, weatherAt } from './weather.ts';
 import { CLEAR, overcast } from '@pixel/engine/world/weather.ts';
@@ -15,6 +15,7 @@ test('the night falls through dusk: none by day and at sunset, all of it once da
   assert.equal(nightfall(DAY_S - 1), 0);
   assert.equal(nightfall(MID_DUSK), 0.5);
   assert.equal(nightfall(NIGHT), 1);
+  assert.equal(nightfall(MORNING_AT - DAWN_S / 2), 0.5);
 });
 
 test('the daylight tints day, sunset, dusk and night, joining up between them', () => {
@@ -22,6 +23,7 @@ test('the daylight tints day, sunset, dusk and night, joining up between them', 
   assert.ok(Math.abs(tintAt(DAY_S - 0.0001).amount - TINTS.sunset.amount) < 1e-3);
   assert.deepEqual(tintAt(DAY_S), TINTS.sunset);
   assert.deepEqual(tintAt(NIGHT), TINTS.night);
+  assert.deepEqual(tintAt(MORNING_AT), TINTS.day, 'the dawn ends in the day');
   assert.ok(Math.abs(tintAt(DAY_S + DUSK_S - 0.0001).amount - TINTS.night.amount) < 1e-3);
 });
 

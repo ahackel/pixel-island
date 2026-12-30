@@ -19,7 +19,7 @@ export const hasRoom = (bag: readonly BagItem[], item?: BagItem): boolean => (!!
 export interface Food { fills: number; yum: string }
 /** One item in content/items.json. */
 export interface ItemDef {
-  /** It washes up, and lies on the ground as a small thing to pick up (wash-ups, driftwood, what the crate held, logs). */
+  /** It washes up, and lies on the ground as a small thing to pick up (wash-ups, wood, what the crate held, logs). */
   loose?: boolean;
   /** A kind it belongs to (the fish that can be caught are the `fish` group, in the order fish.ts `kind` counts them). */
   group?: string;
@@ -126,11 +126,11 @@ export const partsOf = (bag: readonly BagItem[], hand: BagItem, tapped: BagItem)
 /** A structure built in stages, each taking what it needs from the bag. */
 export const BUILDS = {
   /**
-   * A 2×2 hut of driftwood (not sticks) round the blanket, one side at a time (HUT_PLAN), roofed with palm leaves,
+   * A 2×2 hut of wood round the blanket, one side at a time (HUT_PLAN), roofed with palm leaves,
    * each a course of thatch from the eaves up: sleeping in it is dry. Nailed together: the hammer must be in the bag, and stays there.
    */
-  hut: { stages: [['drift'], ['drift'], ['drift'], ['drift'], ['leaf'], ['leaf'], ['leaf'], ['leaf']], on: 'land', tools: ['hammer'] },
-  /** Logs lashed with rope, a stick for a mast and the cloth for a sail: on the beach, to sail away. */
+  hut: { stages: [['wood'], ['wood'], ['wood'], ['wood'], ['leaf'], ['leaf'], ['leaf'], ['leaf']], on: 'land', tools: ['hammer'] },
+  /** Logs lashed with rope, wood for a mast and the cloth for a sail: on the beach, to sail away. */
   raft: { stages: [['log', 'log'], ['log', 'log', 'rope'], ['wood', 'cloth']], on: 'beach' },
 } as const satisfies Record<string, { stages: readonly (readonly BagItem[])[]; on: 'land' | 'beach'; tools?: readonly BagItem[] }>;
 export type BuildKind = keyof typeof BUILDS;

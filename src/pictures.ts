@@ -6,7 +6,6 @@ import type { Item } from '@pixel/engine/core/puppet.ts';
 import { BAG_ITEMS, type BagItem } from './crafts.ts';
 import { EXTRA_ICONS, type QuestIcon } from './quests.ts';
 import { item, ITEMS, rowsOf, thingOf, type Rows } from './rows.ts';
-import { driftThing } from './things.ts';
 
 /** The image of the items sheet that is each bag thing's picture, where its name is not the bag thing's. */
 const IMAGE: Partial<Record<BagItem, string>> = { fire: 'torch', fishSoup: 'fish-soup', crabStew: 'crab-stew', mushroomStew: 'mushroom-stew' };
@@ -28,8 +27,8 @@ export function heldThing(k: BagItem): Item {
 const EXTRA_PICTURES: Record<(typeof EXTRA_ICONS)[number], Rows> = { moon: { rows: ICONS.moon, colors: PAINT }, storm: { rows: ICONS.storm, colors: PAINT }, raft: rowsOf('raft-icon'), talk: rowsOf('talk-icon'), dog: rowsOf('dog-icon') };
 /** A quest's picture in the corner: a bag item's own, or one of the extras. */
 export const questPicture = (icon: QuestIcon): Rows => (icon in EXTRA_PICTURES ? EXTRA_PICTURES[icon as keyof typeof EXTRA_PICTURES] : BAG_PICTURES[icon as BagItem]);
-/** Bag things on the ground: their pictures standing at their feet, but for driftwood, which lies larger than in the bag. */
-export const LYING = { ...Object.fromEntries(BAG_ITEMS.map((k) => [k, thingOf(imageOf(k), 0, false)])), drift: driftThing } as Record<BagItem, ReturnType<typeof thingOf>>;
+/** Bag things on the ground: their pictures standing at their feet. */
+export const LYING = Object.fromEntries(BAG_ITEMS.map((k) => [k, thingOf(imageOf(k), 0, false)])) as Record<BagItem, ReturnType<typeof thingOf>>;
 /** How near a tap must be to a thing on the ground to pick it, in pixels, round a point `up` pixels over its foot (an image's `pick`). */
 export const PICK_NEAR: Partial<Record<BagItem, [r: number, up: number]>> = Object.fromEntries(
   BAG_ITEMS.flatMap((k) => { const p = item(imageOf(k)).data.pick; return Array.isArray(p) ? [[k, p as [number, number]]] : []; }));

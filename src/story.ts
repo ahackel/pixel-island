@@ -15,12 +15,12 @@ import type { Bundle } from './islands.ts';
 import { weatherOf, type Quest } from './quests.ts';
 import { DOG_FREE, holdsNow, named, type SpotDef } from './spots.ts';
 
-/** What every island always has: coconuts fall from the palms, the sea leaves sticks and driftwood each morning. */
-export const NATURAL: readonly BagItem[] = ['coconut', 'wood', 'drift'];
+/** What every island always has: coconuts fall from the palms, the sea leaves wood each morning. */
+export const NATURAL: readonly BagItem[] = ['coconut', 'wood'];
 
 /** What the game's handlers put on the ground or in the bag (actions.ts): one entry for each, so a new handler must say. */
 export const HANDLER_YIELDS: Record<Handler, readonly BagItem[]> = {
-  smashCrate: ['rope', 'drift'],
+  smashCrate: ['rope', 'wood'],
   priseCrate: ['rope'],
   removeItem: [],
   fell: ['log'],
@@ -31,14 +31,12 @@ export const HANDLER_YIELDS: Record<Handler, readonly BagItem[]> = {
 /** What is to be had, and what stands in the world, at some point of the story. */
 interface World {
   items: Set<BagItem>;
-  /** A campfire can burn (a torch can be lit on driftwood). */
+  /** A campfire can burn (a torch can be put to wood). */
   lit: boolean;
   /** A crate has washed up. */
   crate: boolean;
   /** Lightning has struck a palm, which burns as a stump. */
   stump: boolean;
-  /** Crabs have come out on a windy day. */
-  windy: boolean;
   /** Goals that some rule that can be done reaches. */
   reached: Set<string>;
   /** Flags some rule that can be done sets. */
@@ -67,7 +65,7 @@ const spotsFor = (r: Rule, w: World, spots: readonly SpotDef[] = []) =>
 /** Why a rule cannot be done with what is to be had, or null if it can. */
 function blocked(r: Rule, w: World, at?: string): string | null {
   if ((r.on === 'spot' || r.on === 'near') && at === undefined) return `no ${r.who} to be found`;
-  const target = { spot: true, near: true, crate: w.crate, palm: true, stump: w.stump, drift: w.items.has('drift'), campfire: w.lit }[r.on];
+  const target = { spot: true, near: true, crate: w.crate, palm: true, stump: w.stump, wood: w.items.has('wood'), campfire: w.lit }[r.on];
   if (!target) return `no ${r.on === 'campfire' ? 'lit campfire' : r.on === 'stump' ? 'burning stump (no lightning)' : r.on === 'crate' ? 'crate' : r.on}`;
   const hands = list(r.hand).filter((h) => h !== 'empty');
   if (r.hand !== undefined && !list(r.hand).includes('empty') && !hands.some((h) => (HELD.includes(h) ? w.items.has(h as BagItem) : w.flags.has(DOG_FREE)))) return `nothing to hold of ${hands.join(', ')}`;
@@ -87,7 +85,8 @@ function settle(w: World, rules: readonly Rule[], places: Places): void {
     NATURAL.forEach(add);
     for (const r of RECIPES) if (r.needs.every((n) => w.items.has(n))) add(r.makes);
     if (w.items.has('spear')) FISH_ITEMS.forEach(add);
-    if (w.windy) add('crab');
+    // Every night, and on windy days.
+    add('crab');
     for (const f of places.extra?.finds ?? []) if (!lacks(w, f.needs).length) f.gives.forEach(add);
     for (const r of rules) for (const at of r.who ? spotsFor(r, w, places.spots).map((s) => s.at) : [undefined]) {
       if (blocked(r, w, at)) continue;
@@ -120,10 +119,10 @@ function codeGoal(q: Quest, w: World, earlier: ReadonlySet<string>): string | nu
     case 'eat': return (Object.keys(FOOD) as BagItem[]).some((f) => w.items.has(f)) ? null : 'no food';
     case 'sleep': return null;
     case 'fish': return lacking(['spear']);
-    case 'crab': return weatherOf(q) === 'windy' ? null : 'crabs come out only on a windy day, and this quest brings none';
+    case 'crab': return null;
     case 'log': return lacking(['axe']);
     case 'hut': return lacking(buildItems('hut'));
-    case 'stormSleep': return !earlier.has('hut') ? 'no hut built before it' : weatherOf(q) === 'storm' ? null : 'there is no storm: the quest brings none';
+    case 'stormOver': return !earlier.has('hut') ? 'no hut built before it' : weatherOf(q) === 'storm' ? null : 'there is no storm: the quest brings none';
     case 'sail': return lacking(buildItems('raft'));
     default: return undefined;
   }
@@ -154,7 +153,7 @@ function unreachable(q: Quest, rules: readonly Rule[], w: World, earlier: Readon
  */
 export function checkStory(quests: readonly Quest[], rules: readonly Rule[], places: Places = {}): string[] {
   const out: string[] = [];
-  const w: World = { items: new Set(), lit: false, crate: false, stump: false, windy: false, reached: new Set(), flags: new Set(), quest: 0, quests };
+  const w: World = { items: new Set(), lit: false, crate: false, stump: false, reached: new Set(), flags: new Set(), quest: 0, quests };
   const earlier = new Set<string>();
   quests.forEach((q, k) => {
     w.quest = k;
@@ -167,7 +166,6 @@ export function checkStory(quests: readonly Quest[], rules: readonly Rule[], pla
       else if ('strike' in e) w.stump = true;
       else if ('flag' in e) w.flags.add(e.flag);
     }
-    if (weatherOf(q) === 'windy') w.windy = true;
     settle(w, rules, places);
     const why = unreachable(q, rules, w, earlier, places);
     if (why) out.push(`quest ${k + 1} "${q.id}": the goal "${q.goal}" cannot be reached: ${why}`);

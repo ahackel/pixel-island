@@ -48,6 +48,8 @@ export interface Talk {
   tell(key: string): void;
   /** Talk with `other`, the dialogue called `id`, after any story thought still waiting; `act` does what its nodes do, `wear` puts a mood on their face (their own without one). `from`: another node than its first. */
   talk(id: string, d: Dialogue, other: Actor, act: (effects: readonly Effect[]) => void, wear: (mood?: Mood) => void, from?: string): void;
+  /** The survivor asks themselves something, with two or three choices; the one picked is done. */
+  ask(key: string, choices: readonly { text: string; pick: () => void }[]): void;
   /** What is told now and what waits, to tell again in a game gone back to. */
   pending(): Pending[];
   /** Goes on in the box, picking reply `n` where there are replies. */
@@ -68,8 +70,9 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
   /** When the passing thought goes away by itself, and when it came. */
   let bubbleUntil = 0;
   let bubbleShown = 0;
-  /** Half the bubble's width, and the page's, in screen pixels: read when they change, not every frame. */
+  /** Half the bubble's width, its height, and the page's width, in screen pixels: read when they change, not every frame. */
   let bubbleHalf = 0;
+  let bubbleHigh = 0;
   let appWidth = app.clientWidth;
   addEventListener('resize', () => (appWidth = app.clientWidth));
   /** The bubble's transform, set only when it changes. */
@@ -82,6 +85,7 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
     bubble.hidden = false;
     // Measured once, as it is shown: it only changes with the words.
     bubbleHalf = bubble.offsetWidth / 2;
+    bubbleHigh = bubble.offsetHeight;
     bubbleShown = performance.now();
     bubbleUntil = bubbleShown + readMs(words);
     who.talkUntil = bubbleShown + Math.min(readMs(words), 4000);
@@ -97,7 +101,7 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
 
   const dialog = Object.assign(document.createElement('div'), { className: 'dialog', hidden: true });
   /** One thing told: who says it, what may be replied, and what comes of it: more of the same talk, or null; `begin` and `done` put on its expression and take it off. */
-  interface Told { key: string; by: Actor; replies?: Reply[]; next?: (go?: string) => Told | null; again?: Pending; begin?: () => void; done?: () => void }
+  interface Told { key: string; by: Actor; replies?: Reply[]; asked?: true; next?: (go?: string) => Told | null; again?: Pending; begin?: () => void; done?: () => void }
   const waiting: Told[] = [];
   let now: Told | null = null;
   let toldShown = 0;
@@ -109,6 +113,7 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
     if (!now) show(waiting.shift()!);
   };
   const tell = (key: string): void => add({ key, by: who });
+  const ask: Talk['ask'] = (key, choices) => add({ key, by: who, asked: true, replies: choices.map(({ text }, n) => ({ text, go: `${n}` })), next: (go) => { choices[Number(go)]?.pick(); return null; } });
   function talk(id: string, d: Dialogue, other: Actor, act: (effects: readonly Effect[]) => void, wear: (mood?: Mood) => void, from = d.start): void {
     const at = (node: string): Told => {
       const n = d.nodes[node];
@@ -166,10 +171,10 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
     if (now && head !== headShown) dialog.firstElementChild!.replaceWith(storyBox(caps(t(now.key)), now.by, (headShown = head)));
     if (!bubble.hidden && ms > bubbleUntil) unthink();
     if (bubble.hidden) return;
-    // Centred over the survivor, but kept on the screen when they stand near its edge.
-    const transform = `translate(${Math.min(appWidth - 8 - bubbleHalf, Math.max(8 + bubbleHalf, x))}px, ${y}px) translate(-50%, -100%)`;
+    // Centred over the survivor, but kept on the screen when they stand near its edge, or on a low screen with long words.
+    const transform = `translate(${Math.min(appWidth - 8 - bubbleHalf, Math.max(8 + bubbleHalf, x))}px, ${Math.max(8 + bubbleHigh, y)}px) translate(-50%, -100%)`;
     if (transform !== placed) bubble.style.transform = placed = transform;
   }
 
-  return { bubble, dialog, think, unthink, thinking: () => !bubble.hidden, tell, talk, goOn, pending: () => [...(now ? [now] : []), ...waiting].map((x) => x.again ?? { key: x.key }), told: () => (now ? { key: now.key, replies: now.replies?.length ?? 0 } : null), telling, forget, follow };
+  return { bubble, dialog, think, unthink, thinking: () => !bubble.hidden, tell, talk, ask, goOn, pending: () => [...(now ? [now] : []), ...waiting].filter((x) => !x.asked).map((x) => x.again ?? { key: x.key }), told: () => (now ? { key: now.key, replies: now.replies?.length ?? 0 } : null), telling, forget, follow };
 }

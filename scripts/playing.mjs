@@ -220,6 +220,21 @@ export async function sleepThrough(what) {
   await until(`${what}: waking`, (x) => !x.sleeping, 40000);
   await settle();
 }
+/** Lies down on the blanket and picks how long to rest in the box, as the player does: `dark`, `bit` or `morning`; until the survivor is up again. */
+export async function rest(how, what) {
+  const s = await S();
+  // From the water's edge, back onto the sand first.
+  await T('place', s.blanket.i + 1.2, s.blanket.j);
+  await toBlanket(`${what}: walking to the blanket`);
+  await T('ask');
+  const { told } = await until(`${what}: the question how long`, (x) => x.told?.key.startsWith('rest.'), 3000);
+  await wait(800);
+  const n = { dark: 0, bit: 0, morning: told.replies - 2 }[how];
+  await T('goOn', n);
+  await until(`${what}: falling asleep`, (x) => x.sleeping, 6000);
+  await until(`${what}: waking`, (x) => !x.sleeping, 40000);
+  await settle();
+}
 /** A short hash of the game's state, to compare two runs step by step (FNV-1a over its JSON). */
 export function fingerprint(s) {
   let h = 2166136261;

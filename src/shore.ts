@@ -1,4 +1,4 @@
-// What the island gives and where things go on it: coconuts under the palms, sticks, driftwood and stones on the
+// What the island gives and where things go on it: coconuts under the palms, wood and stones on the
 // beach, what a quest brings, and where the hut or raft can be built. Plain rules over the save: the island's ground
 // comes in as a few questions (`Shore`), so the tests can use it without a page or the engine.
 import type { Game } from './save.ts';
@@ -24,15 +24,15 @@ export interface Shore {
   surface(p: Spot): string;
   random(): number;
   /**
-   * The island scene's markers. Those named for a morning's gift (`wood1`, `wood2`, …, and likewise `drift`, `coconut`
+   * The island scene's markers. Those named for a morning's gift (`wood1`, `wood2`, …, and likewise `coconut`
    * and `stone`) are where the sea leaves it, the same every game; an island with none of a kind has it left anywhere.
    */
   markers?: readonly (Spot & { name: string })[];
 }
 
-/** How many sticks, and pieces of driftwood, the sea leaves lying on the beach at most. */
-export const WOOD_LYING = 4;
-export const DRIFT_LYING = 3;
+/** How many pieces of wood the sea leaves lying on the beach at most, and how many each morning brings. */
+export const WOOD_LYING = 7;
+export const WOOD_WASHED = 3;
 /** How many stones there should always be on the island, once a quest has brought them. */
 export const STONES_OUT = 2;
 /** How far from a palm's middle the sea leaves things, in metres: its trunk stands in the way of anyone walking up to them. */
@@ -156,11 +156,10 @@ export function washUp(s: Shore, g: Game, items: readonly string[], around?: Aro
 /** Where the sea leaves a morning's thing of `kind`: at its markers, if the island has them, else anywhere on the beach. */
 const giftAt = (s: Shore, g: Game, kind: string): Spot => giftSpot(s, g, kind) ?? onBeach(s);
 
-/** Each morning the sea leaves a stick or two and a piece of driftwood, dry by the time they are found. */
+/** Each morning the sea leaves some wood, dry by the time it is found. */
 export function washWood(s: Shore, g: Game): void {
   if (!s.beach.length) return;
-  for (let n = 0; n < 2 && lyingCount(g, 'wood') < WOOD_LYING; n++) lay(g, 'wood', giftAt(s, g, 'wood'));
-  if (lyingCount(g, 'drift') < DRIFT_LYING) lay(g, 'drift', giftAt(s, g, 'drift'));
+  for (let n = 0; n < WOOD_WASHED && lyingCount(g, 'wood') < WOOD_LYING; n++) lay(g, 'wood', giftAt(s, g, 'wood'));
 }
 
 /** A quest's `stones` effect: stones laid on the beach (from then on `topUpStones` keeps some to find). */
@@ -180,6 +179,12 @@ export function morningGifts(s: Shore, g: Game): void {
 export function topUpStones(s: Shore, g: Game): void {
   if (!stonesOut(g.quest.quest, questsOf(g)) || !s.beach.length) return;
   for (let n = lyingCount(g, 'stone') + g.bag.filter((it) => it === 'stone').length; n < STONES_OUT; n++) lay(g, 'stone', giftAt(s, g, 'stone'));
+}
+
+/** What the hut's next stage still lacks for someone at its place, `at`; null when they are not there, or it is finished. */
+export function hutLacks(g: Pick<Game, 'builds' | 'bag'>, at: Spot): BagItem[] | null {
+  const b = g.builds.find((o) => o.kind === 'hut');
+  return finished(b) || Math.hypot(HUT_AT.i - at.i, HUT_AT.j - at.j) > HUT_REACH ? null : lacking('hut', b?.stage ?? 0, g.bag);
 }
 
 /** The hut (at its fixed place) or raft that could be built, or built further, standing at `at` with what is in the bag. */

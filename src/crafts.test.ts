@@ -18,9 +18,9 @@ test('stick and stone make a spear, with a vine in hand an axe', () => {
 
 test('a build stage takes exactly what it needs', () => {
   const bag: BagItem[] = ['leaf', 'leaf', 'axe'];
-  assert.deepEqual(lacking('hut', 0, bag), ['drift', 'hammer']);
+  assert.deepEqual(lacking('hut', 0, bag), ['wood', 'hammer']);
   bag.push('hammer');
-  assert.deepEqual(lacking('hut', 0, bag), ['drift']);
+  assert.deepEqual(lacking('hut', 0, bag), ['wood']);
   // The roof goes on a leaf at a time.
   assert.deepEqual(lacking('hut', 4, bag), []);
   takeFrom(bag, BUILDS.hut.stages[4]);
@@ -65,8 +65,8 @@ test('the shipped items and recipes are valid', () => {
 
 // What the lists were while they were written in code: the data must give the same.
 test('the items as data give the bag, the loose things, the fish and the food the game had, and the Island 2 additions', () => {
-  assert.deepEqual(BAG_ITEMS, ['coconut', 'wood', 'fire', 'stone', 'spear', 'fish', 'wrasse', 'snapper', 'crab', 'leaf', 'vine', 'axe', 'rope', 'cloth', 'log', 'hammer', 'crate', 'drift', 'lantern', 'key', 'pot', 'flint', 'fishSoup', 'crabStew', 'omelette', 'mushroomStew', 'egg', 'mushroom', 'shovel', 'map', 'compass', 'silk', 'net', 'coin', 'skull']);
-  assert.deepEqual(LOOSE, ['vine', 'rope', 'cloth', 'log', 'hammer', 'drift', 'pot', 'flint']);
+  assert.deepEqual(BAG_ITEMS, ['coconut', 'wood', 'fire', 'stone', 'spear', 'fish', 'wrasse', 'snapper', 'crab', 'leaf', 'vine', 'axe', 'rope', 'cloth', 'log', 'hammer', 'crate', 'lantern', 'key', 'pot', 'flint', 'fishSoup', 'crabStew', 'omelette', 'mushroomStew', 'egg', 'mushroom', 'shovel', 'map', 'compass', 'silk', 'net', 'coin', 'skull']);
+  assert.deepEqual(LOOSE, ['wood', 'vine', 'rope', 'cloth', 'log', 'hammer', 'pot', 'flint']);
   assert.deepEqual(FISH_ITEMS, ['fish', 'wrasse', 'snapper']);
   assert.deepEqual(FOOD, {
     coconut: { fills: 0.35, yum: 'think.yum' },

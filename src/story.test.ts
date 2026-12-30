@@ -35,7 +35,7 @@ test('what an island lacks to be finished is caught: a spot, a favour paid, the 
 
 test('every handler says what it yields, and what is always to be had is only what grows or washes up by itself', () => {
   assert.deepEqual(Object.keys(HANDLER_YIELDS).sort(), [...HANDLERS].sort());
-  assert.deepEqual([...NATURAL], ['coconut', 'wood', 'drift']);
+  assert.deepEqual([...NATURAL], ['coconut', 'wood']);
 });
 
 test('a quest whose task needs what no quest brings is caught, and says what is missing', () => {
@@ -55,11 +55,10 @@ test('a quest whose task needs what no quest brings is caught, and says what is 
   assert.ok(about(story(first('raft', noStart)), 'raft')[0].includes('nothing gives cloth'));
 });
 
-test('a fire from lightning needs the lightning, and the storm and the crabs need their weather', () => {
+test('a fire from lightning needs the lightning, and the storm its weather', () => {
   const noStrike = about(story(first('fire', without('strike'))), 'fire');
   assert.equal(noStrike.length, 1);
   assert.ok(noStrike[0].includes('fire'), noStrike[0]);
-  assert.ok(about(story(first('crab', without('weather'))), 'crab')[0].includes('windy'));
   assert.ok(about(story(first('storm', without('weather'))), 'storm')[0].includes('no storm'));
   // Sleeping out a storm needs the hut built before.
   assert.ok(about(story(TUTORIAL.quests.filter((q) => q.id !== 'hut')), 'storm')[0].includes('no hut'));

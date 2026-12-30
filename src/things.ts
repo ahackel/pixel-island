@@ -1,5 +1,5 @@
 // The week's new things as the game uses them (their pictures are the items sheet's, src/content/images/items.png):
-// driftwood, the blanket, the survivor's hat on the sand, the raft at each stage of building, the cave
+// the blanket, the marked place of the hut, the survivor's hat on the sand, the raft at each stage of building, the cave
 // mouth; and the hut, laid from the engine's building pieces.
 import { CAST, hexOf, PALETTE, SHADOW } from '@pixel/engine/core/palette.ts';
 import { lookOf, type State } from '@pixel/engine/character/character.ts';
@@ -8,7 +8,7 @@ import { ocean } from '@pixel/engine/world/ocean.ts';
 import type { Picture } from '@pixel/engine/world/island.ts';
 import { lockedPicture } from '@pixel/engine/world/prop.ts';
 import type { Thing, World } from '@pixel/engine/world/world.ts';
-import { LEVEL_PX, standingHeight } from '@pixel/engine/world/terrain.ts';
+import { LEVEL_PX, standingHeight, TILE_H, TILE_W } from '@pixel/engine/world/terrain.ts';
 import { HUT_AT, HUT_PLAN } from './crafts.ts';
 import { cellKey, edgeKey, emptyBuilding, type Building, type PieceKind } from '@pixel/engine/world/building/building.ts';
 import { plankWall } from '@pixel/engine/world/building/pieces/plank-wall.ts';
@@ -59,8 +59,6 @@ export const shade = (thing: Thing): Thing => ({
   ...thing, picture: { get: (x, y) => { const c = thing.picture.get(x, y); return c && c !== SHADOW ? '#1a1d2b' : c; } },
 });
 
-/** Driftwood lying on the ground, one of its painted ways round by where it lies. */
-export const driftThing = (spot: Thing['spot']): Thing => thingOf('drift-lying', Math.floor(spot.i * 7 + spot.j * 13) % item('drift-lying').frames)(spot);
 /**
  * The blanket the survivor sleeps on, lying flat at `spot`, long across the screen as the survivor lies. Its picture is
  * centred under a sleeper, a little up the screen from the spot. Shadows fall on it as on the ground; it casts none.
@@ -92,7 +90,7 @@ export function hatThing(who: State): (spot: Thing['spot']) => Thing {
 
 // ------------------------------------------------------------------ the hut
 
-/** How the hut's pieces look: driftwood planks and a hipped roof of palm thatch, knocked together from what there was. */
+/** How the hut's pieces look: planks and a hipped roof of palm thatch, knocked together from what there was. */
 export const PIECE_KINDS: Record<string, PieceKind> = {
   // The planks as frozen and painted over in the wall editor, when they are locked there.
   plank: wallKind('plank', plankWall({ overhang: 3, top: 'slope', seed: 1, rough: true })),
@@ -132,6 +130,34 @@ function layHut(stage: number, low: boolean): Building {
   }
   return b;
 }
+
+/** Half the hut's outline on the screen, in pixels: two cells each way. */
+const SITE = { x: TILE_W, y: TILE_H };
+/**
+ * The hut's place marked out before its walls stand: a peg at each corner and either side of the doorway, a white string
+ * from peg to peg, and its line on the sand below.
+ */
+const site = (() => {
+  const { x, y } = SITE, peg = 9, string = 6, w = 2 * x + 6, h = 2 * y + peg + 5;
+  const cells = new Map<string, string>();
+  const set = (px: number, py: number, c: string) => cells.set(`${Math.round(px)},${Math.round(py)}`, c);
+  const at = (i: number, j: number): [number, number] => [x + 2 + ((i - j) * x) / 2, peg + 2 + ((i + j) * y) / 2];
+  const strings: [[number, number], [number, number]][] = [[[0, 0], [2, 0]], [[0, 0], [0, 2]], [[2, 0], [2, 2]], [[0, 2], [0.5, 2]], [[1.5, 2], [2, 2]]];
+  const along = (draw: (px: number, py: number) => void) => {
+    for (const [from, to] of strings) for (let k = 0; k <= 2 * x; k++) {
+      const [px, py] = at(from[0] + ((to[0] - from[0]) * k) / (2 * x), from[1] + ((to[1] - from[1]) * k) / (2 * x));
+      draw(px, py);
+    }
+  };
+  along((px, py) => { set(px, py, PALETTE.wood.shade); });
+  along((px, py) => { set(px, py - string, PALETTE.white.base); set(px, py - string + 1, PALETTE.white.shade); });
+  for (const [i, j] of [[0, 0], [2, 0], [0, 2], [2, 2], [0.5, 2], [1.5, 2]]) {
+    const [px, py] = at(i, j);
+    for (let k = 0; k <= peg; k++) for (const [dx, tone] of [[0, 'light'], [1, 'base'], [2, 'shade']] as const) set(px - 1 + dx, py + 1 - k, PALETTE.wood[tone]);
+  }
+  return { picture: { get: (px: number, py: number) => cells.get(`${px},${py}`) ?? null } as Picture, w, h, foot: { x: x + 2, y: peg + 2 + y } };
+})();
+export const hutSiteThing = (spot: Thing['spot']): Thing => ({ spot, ...site, shadow: [], cloth: true });
 
 // ------------------------------------------------------------------ the raft
 

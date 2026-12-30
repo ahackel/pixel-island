@@ -100,13 +100,13 @@ test('the burning stump: a stick catches, a torch has it already, anything else 
   assert.deepEqual(on('stump', 'stone'), ['think think.needStick']);
 });
 
-test('driftwood with a torch: a campfire, which counts only by the hut and says so when the quest wants one by the hut', () => {
-  assert.deepEqual(on('drift', 'fire', ['byHut', 'wantsFire']), ['call lightFire', 'think think.campfire', 'reach campfire']);
-  assert.deepEqual(on('drift', 'fire', ['wantsFire']), ['call lightFire', 'think think.fireFar']);
-  assert.deepEqual(on('drift', 'fire'), ['call lightFire', 'think think.campfire']);
+test('wood with a torch: a campfire, but only by the hut while the quest wants one there', () => {
+  assert.deepEqual(on('wood', 'fire', ['byHut', 'wantsFire']), ['call lightFire', 'think think.campfire', 'reach campfire']);
+  assert.equal(on('wood', 'fire', ['wantsFire']), null, 'picked up, to be put by the hut');
+  assert.deepEqual(on('wood', 'fire'), ['call lightFire', 'think think.campfire']);
   // Without a torch it is picked up like any loose thing: no rule.
-  assert.equal(on('drift', null), null);
-  assert.equal(on('drift', 'wood'), null);
+  assert.equal(on('wood', null), null);
+  assert.equal(on('wood', 'wood'), null);
 });
 
 test('cooking: the pot on a lit campfire makes fish soup from a fish, else says what is missing', () => {

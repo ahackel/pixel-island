@@ -109,10 +109,10 @@ Decided per tool: the generic editors live in pixel-engine and load and save JSO
 ## Day cycle
 
 - The day lasts 10 minutes of play time and ends in a sunset transition, then night begins.
-- Night never ends on its own. After 5 minutes of night the survivor gets tired and moves slowly.
-- The player tells the survivor to sleep. The screen fades to black, a new morning starts, and the survivor is rested.
+- The night lasts 5 minutes; its last half minute is the dawn, and then it is morning, slept or not. Who stays up is tired the next day, and faints if they never rest.
+- **Sleep is the player's choice.** No quest forces a night: lying down on the blanket asks how long. By day until dark or until morning, by night a little while or until morning, or stay up after all. The screen fades to black while the time goes by. A rest gives back energy for as long as it lasts.
 - The clock only runs while playing. It stops when the app is hidden, and there is a pause button. While paused the whole island stands still, sea and animals too.
-- Night is darker, so seeing needs light (fire or torch). Some things happen only at night: crabs, turtles laying eggs, better fishing, stars.
+- Night is darker, so seeing needs light (fire or torch). Some things happen mostly at night: crabs, turtles laying eggs, better fishing, stars.
 - Weather is a system, and it lasts: a quest sets the weather when it starts (its own, or a fair one), and every day after that is the same until the next quest begins, so a day never dawns different for no reason. Storms can cause events, for example lightning setting a tree on fire, which is the first fire.
 
 ## Survival (light)
@@ -121,7 +121,7 @@ Decided per tool: the generic editors live in pixel-engine and load and save JSO
 - **Energy:** drains with time and work, and sleep refills it.
 - Low needs make the survivor slower. At zero they faint and wake the next morning, losing the rest of the day.
 - At first, anywhere on the island that is not water is a safe place to sleep. The hut gives a better rest later.
-- Saving is automatic when the survivor sleeps. Reloading resumes that morning. Each player has one save per island, on this device: no slots and no cloud.
+- Saving is automatic when the survivor sleeps, at dawn and when a quest is done. Reloading resumes there, at that time of day. Each player has one save per island, on this device: no slots and no cloud.
 
 ## Interaction
 
@@ -137,47 +137,48 @@ Decided per tool: the generic editors live in pixel-engine and load and save JSO
 
 ## Progression
 
-- **Mornings:** key items wash up with the quest that needs them, which guarantees a path to the boat. Random driftwood comes on top.
-- **The tutorial is laid out, not rolled:** what its quests bring (the stones, the crate, the hammer, the vine, the sailcloth) lies at named markers of the island's scene, set in the scene editor, the same every game. What is left to chance (the morning's sticks and driftwood, coconuts, fish, crabs) comes from one seed, which `?seed=` fixes; the playthrough plays a fixed seed, so it is the same game every run.
+- **Mornings:** key items wash up with the quest that needs them, which guarantees a path to the boat. Random wood comes on top.
+- **The tutorial is laid out, not rolled:** what its quests bring (the stones, the crate, the hammer, the vine, the sailcloth) lies at named markers of the island's scene, set in the scene editor, the same every game. What is left to chance (the morning's wood, coconuts, fish, crabs) comes from one seed, which `?seed=` fixes; the playthrough plays a fixed seed, so it is the same game every run.
 - **Learning** happens three ways:
   - finding an item that unlocks something (flint → fire, hook → fishing);
-  - combining items (stick + stone → axe);
+  - combining items (wood + stone + vine → axe);
   - events (lightning → burning tree → fire).
 - **Building:** structures come first (hut, fire pit, rack, boat). Growing the island itself may come later.
-- **Arc of the demo:** food → sleep → fishing with a spear → crabs → the crate → shelter → the storm → fire → the axe and logs → the raft and departure (see **First week**).
+- **Arc of the demo:** day 1: food → fishing with a spear → crabs by night → sleep; day 2: the crate → shelter → the storm → fire; day 3: the axe and logs → the raft and departure (see **First week**).
 
 ## First week
 
-The demo is a chain of quests (`src/content/islands/tutorial/quests.json`), one at a time, each teaching one thing; the survivor's thought says what to do, and a picture by the bars keeps it in mind (no on-screen tutorial). A quest counts only what happens while it is the current one and brings what its task needs, so nothing can be done ahead of it. A finished quest gives way to the next the following morning (the storm comes in the night already).
+The demo is a chain of quests (`src/content/islands/tutorial/quests.json`), one at a time, each teaching one thing; the survivor's thought says what to do, and a picture by the bars keeps it in mind (no on-screen tutorial). A quest counts only what happens while it is the current one and brings what its task needs, so nothing can be done ahead of it. The story takes three days. Most quests start as soon as the one before is done; only the crate and the vine wait for a morning, and the storm for the dark. None of them needs the survivor to sleep, except the one that teaches it.
 
 | # | Quest | Weather | What it brings | Done when |
 |---|-------|---------|----------------|-----------|
-| 1 | Eat something | sunny | 2 coconuts, driftwood | something is eaten |
-| 2 | Sleep on the blanket (starts at once) | sunny | — | a night slept, not fainted |
-| 3 | Make a spear, catch a fish | fair | 3 stones (the first) | a fish is speared |
-| 4 | Catch a crab | windy (crabs all day) | — | a crab is speared or grabbed |
-| 5 | Open the crate | fair | the crate | it is smashed with a stone or the hammer: rope and two pieces of driftwood |
-| 6 | Build the hut | rain | the hammer | the hut's roof is on |
-| 7 | Sit out the storm (wakes the survivor the night the hut is done) | storm | — | a storm night slept, in the hut |
-| 8 | Light a campfire | fair | lightning burns a palm as the survivor steps out of the hut | driftwood is lit by the hut with a torch from it |
-| 9 | Make an axe, cut 4 logs | fair | the vine | four logs are cut |
-| 10 | Build the raft, sail away | fair | the cloth for the sail | the raft sets sail: the end |
+| 1 | Eat something | sunny | coconuts, wood | something is eaten |
+| 2 | Make a spear, catch a fish (day 1) | sunny | 3 stones (the first) | a fish is speared |
+| 3 | Catch a crab after dark (day 1) | sunny | — | a crab is speared or grabbed |
+| 4 | Sleep on the blanket (the first night) | sunny | — | a rest of any length, not a faint |
+| 5 | Open the crate (day 2) | fair | the crate | it is smashed with a stone or the hammer: rope and two pieces of wood |
+| 6 | Build the hut (day 2) | rain | the hammer | the hut's roof is on |
+| 7 | Sit out the storm (breaks once it is dark, and wakes a sleeper) | storm | — | a little while under the hut's roof, awake or asleep |
+| 8 | Light a campfire (the same night) | fair | lightning burns a palm | wood is lit by the hut with a torch from it |
+| 9 | Make an axe, cut 4 logs (day 3) | fair | the vine | four logs are cut |
+| 10 | Build the raft, sail away (day 3) | windy | the cloth for the sail | the raft sets sail: the end |
 
 Rules this sets:
 
-- Crabs come out only on windy days, from the morning on.
+- Crabs come out every night, and on windy days from the morning on.
 - Sharks cruise the deep water; only the fin shows. They are why there is no swimming away.
 - No animal stays by a fire: crabs run off sideways and fish turn and swim away from a campfire or the burning palm, and from a torch in hand, though a carried flame frightens them only half as far. The sharks, out in the deep, are not troubled by it.
 - The island sits in the middle of a larger map, and the sea bed round it is laid by the distance to the nearest land: it falls away gently and has reached the deep before the map ends. The water's colours follow the depth, so a bed still shelving at the map's edge would show a seam against the open sea beyond it; and the shallows are where the crabs walk, so the wider they are, the further out a crab can wade, sinking and washing out with the water as it goes.
 - At night the moon throws shadows as hard as the sun's: no weather softens them, or things seem to float. Fog veils them with everything else, and at night it lies as a dark blue bank rather than a pale grey one.
 - The survivor says how to tie things (drag one onto the other in the bag) the first time two things in the bag go together, and how to drop things (drag them out onto the sand) the first time the bag is full.
-- Each morning the sea leaves sticks and a piece of driftwood (the engine's driftwood flora). Sticks are for tools, the torch and the mast; driftwood builds the hut's walls and is what a campfire is lit on.
+- There is one kind of wood, with one picture: for tools, the torch, the hut's walls, the mast and the campfire. Players took sticks and driftwood for the same thing. Each morning the sea leaves three pieces, up to seven lying about.
+- The hut's place is marked out with pegs and a white string from the moment it is the task until its walls stand. A tap anywhere in it walks there, and there the build button shows even while something is missing; a press then says what.
 - Whatever is taken out of the bag shows in the survivor's hand. Fires light the dark around them.
 - Standing behind the hut, its walls come down to knee height and its roof off, so the survivor is seen.
 - The hut's roof goes on a palm leaf at a time, from the eaves up: the first brings the poles and the lowest course of thatch, each further one a course more, the fourth closing it at the top. It looks improvised: crooked planks patched with boards, a sagging roof of uneven leaves, the poles sticking out.
 - Rain and storms come only with their quests; other days are fair, and the weather holds from day to day until a quest changes it.
 - Once the sea has brought stones, there are always two to be found: fewer than two on the island (lying about or in the bag) and the next morning brings them back up to two.
-- After the storm night the survivor lies awake until a campfire burns by the hut, so the fire quest ends where they sleep.
+- While the campfire by the hut is the task, a torch lights no wood elsewhere: it is picked up instead, so none is wasted.
 - In the rain the survivor sleeps only under the hut's roof. A storm night out of the hut wakes them with thunder.
 - A palm tapped gives a leaf; with the axe in hand it is cut down for two logs (the sapling is too small). A stone or the hammer smashes the crate, the axe prises it open.
 - Things are tied by dragging one onto another in the bag (`src/crafts.ts`). The hut and raft are built in stages with a button that shows when the bag holds the next stage and the survivor stands in the right place (hut round the blanket, raft on the beach).
@@ -295,7 +296,7 @@ The whole story can be played, in 17 quests (`src/content/islands/rocky/`), with
 | smuggler, soup | the smell brings the smuggler out; his bowl of soup pays the lantern |
 | shelter, kitchen | the hut, then a kitchen beside it in four steps: stones, wood, fire, pot |
 | spiders | the way to the cove opens; the three webs in his camp burnt, for spider silk and gossip |
-| crab stew | a net of a stick and silk, set overnight, holds a crab; cooked with a coconut |
+| crab stew | a net of wood and silk, set overnight, holds a crab; cooked with a coconut |
 | cave, dog | the web before the cave burnt; the dog's cage broken open, the dog fed |
 | compass, treasure | the dog fetches the compass out of a gap, for the shovel; it smells out what is buried, two of three finds dug up |
 | omelette, mushroom stew | the rockfall in the dog's cave dug away opens the ladder to the plateau with its nests; mushrooms from the cave |

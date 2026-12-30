@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSpot, markerSpots, headSide, HALF_BODY, layStones, lyingCount, washUp, sideways, washedUp, morningGifts, topUpStones, washWood, DRIFT_LYING, STONES_OUT, WOOD_LYING, type Shore } from './shore.ts';
+import { buildSpot, hutLacks, markerSpots, headSide, HALF_BODY, layStones, lyingCount, washUp, sideways, washedUp, morningGifts, topUpStones, washWood, STONES_OUT, WOOD_LYING, type Shore } from './shore.ts';
 import { HUT_AT } from './crafts.ts';
 import { TUTORIAL } from './islands.ts';
 import { startProgress } from './quests.ts';
@@ -26,7 +26,6 @@ test('the sea never leaves more wood than its limits, however many mornings', ()
   const g = game();
   for (let n = 0; n < 10; n++) washWood(shore, g);
   assert.equal(lyingCount(g, 'wood'), WOOD_LYING);
-  assert.equal(lyingCount(g, 'drift'), DRIFT_LYING);
 });
 
 test('the sea leaves nothing inside a rock', () => {
@@ -70,9 +69,9 @@ test('stones are topped up only once a quest has brought them, counting those in
 
 test('the hut is built only near its place, with the hammer; the raft only on the beach, clear of palms', () => {
   const near = { i: HUT_AT.i + 1, j: HUT_AT.j };
-  assert.equal(buildSpot(shore, game({ bag: ['drift'] }), 'hut', near), null);
-  assert.equal(buildSpot(shore, game({ bag: ['drift', 'hammer'] }), 'hut', near), 'new');
-  assert.equal(buildSpot(shore, game({ bag: ['drift', 'hammer'] }), 'hut', { i: HUT_AT.i + 3, j: HUT_AT.j }), null);
+  assert.equal(buildSpot(shore, game({ bag: ['wood'] }), 'hut', near), null);
+  assert.equal(buildSpot(shore, game({ bag: ['wood', 'hammer'] }), 'hut', near), 'new');
+  assert.equal(buildSpot(shore, game({ bag: ['wood', 'hammer'] }), 'hut', { i: HUT_AT.i + 3, j: HUT_AT.j }), null);
   const logs = game({ bag: ['log', 'log'] });
   assert.equal(buildSpot(shore, logs, 'raft', { i: 4.5, j: 10 }), 'new');
   assert.equal(buildSpot(shore, logs, 'raft', { i: 10, j: 10 }), null);
@@ -162,7 +161,7 @@ test('things laid at a marker go on it and close round it, the same every time, 
 test('on an island with markers for them, the morning\'s gifts go on the first free ones, the same every game', () => {
   const markers = [
     { name: 'wood2', i: 6, j: 5 }, { name: 'wood1', i: 5, j: 5 }, { name: 'wood3', i: 7, j: 5 }, { name: 'wood4', i: 8, j: 5 }, { name: 'woodpile', i: 14, j: 14 },
-    { name: 'drift1', i: 5, j: 14 }, { name: 'stone1', i: 12, j: 5 }, { name: 'stone2', i: 13, j: 5 },
+    { name: 'stone1', i: 12, j: 5 }, { name: 'stone2', i: 13, j: 5 },
     { name: 'coconut1', i: 8.9, j: 8 }, { name: 'coconut2', i: 12, j: 12.9 },
   ];
   const palms = [{ plant: 'plant-palms-0', i: 8, j: 8 }, { plant: 'plant-palms-0', i: 12, j: 12 }];
@@ -170,13 +169,14 @@ test('on an island with markers for them, the morning\'s gifts go on the first f
   const g = game();
   washWood(s, g);
   // By number, not by the order they were set in; `woodpile` is no wood marker.
-  assert.deepEqual(g.lying.map((l) => [l.item, l.i, l.j]), [['wood', 5, 5], ['wood', 6, 5], ['drift', 5, 14]]);
+  assert.deepEqual(g.lying.map((l) => [l.item, l.i, l.j]), [['wood', 5, 5], ['wood', 6, 5], ['wood', 7, 5]]);
   g.lying.splice(0, 1);
   washWood(s, g);
-  assert.deepEqual(g.lying.filter((l) => l.item === 'wood').map((l) => [l.i, l.j]), [[6, 5], [5, 5], [7, 5]]);
-  // With every drift marker taken, the next lies close round the first.
-  const second = g.lying.filter((l) => l.item === 'drift')[1];
-  assert.ok(Math.hypot(second.i - 5, second.j - 14) > 0.5 && Math.hypot(second.i - 5, second.j - 14) < 1.5);
+  const wood = g.lying.filter((l) => l.item === 'wood');
+  assert.deepEqual(wood.slice(0, 4).map((l) => [l.i, l.j]), [[6, 5], [7, 5], [5, 5], [8, 5]]);
+  // With every wood marker taken, the next lies close round the first.
+  const second = wood[4];
+  assert.ok(Math.hypot(second.i - 5, second.j - 5) > 0.5 && Math.hypot(second.i - 5, second.j - 5) < 1.5);
 
   const c = game({ felled: [0] });
   morningGifts(s, c);
@@ -189,4 +189,12 @@ test('on an island with markers for them, the morning\'s gifts go on the first f
   const stones = game({ quest: { quest: QUESTS.findIndex((q) => q.id === 'crate'), count: 0, done: false } });
   topUpStones(s, stones);
   assert.deepEqual(stones.lying.map((l) => [l.item, l.i, l.j]), [['stone', 12, 5], ['stone', 13, 5]]);
+});
+
+test("at the hut's place it is known what its next stage lacks; elsewhere, and once it stands, nothing is asked for", () => {
+  assert.deepEqual(hutLacks(game(), HUT_AT), ['wood', 'hammer']);
+  assert.deepEqual(hutLacks(game({ bag: ['hammer', 'wood'] }), HUT_AT), []);
+  assert.deepEqual(hutLacks(game({ bag: ['hammer'], builds: [{ kind: 'hut', ...HUT_AT, stage: 4 }] }), HUT_AT), ['leaf']);
+  assert.equal(hutLacks(game(), { i: HUT_AT.i + 3, j: HUT_AT.j }), null);
+  assert.equal(hutLacks(game({ builds: [{ kind: 'hut', ...HUT_AT, stage: 8 }] }), HUT_AT), null);
 });

@@ -44,8 +44,8 @@
   "de": "Spieler"
  },
  "players.loses": {
-  "en": "Changing restarts the day",
-  "de": "Ein Wechsel beginnt den Tag neu"
+  "en": "Goes back to the last save",
+  "de": "Beginnt beim letzten Speichern"
  },
  "continue": {
   "en": "Continue",
@@ -76,8 +76,8 @@
   "de": "Ich habe Hunger…"
  },
  "think.tired": {
-  "en": "I’m so tired… I should sleep.",
-  "de": "Ich bin so müde… Ich sollte schlafen."
+  "en": "I’m so tired… I should lie down on my blanket.",
+  "de": "Ich bin so müde… Ich sollte mich auf meine Decke legen."
  },
  "think.wet": {
   "en": "I can’t sleep in the water.",
@@ -112,48 +112,40 @@
   "de": "Überall Nebel. Ich sehe kaum das Meer."
  },
  "wood": {
-  "en": "Stick",
-  "de": "Stock"
+  "en": "Wood",
+  "de": "Holz"
  },
  "fire": {
   "en": "Fire",
   "de": "Feuer"
  },
  "think.wood": {
-  "en": "A dry stick. Handy for a tool.",
-  "de": "Ein trockener Stock. Praktisch für ein Werkzeug."
+  "en": "Dry wood. Good for tools, for building and for a fire.",
+  "de": "Trockenes Holz. Gut für Werkzeug, zum Bauen und für ein Feuer."
  },
  "think.woodFire": {
-  "en": "A dry stick. I could light it at the burning palm.",
-  "de": "Ein trockener Stock. Den könnte ich an der brennenden Palme anzünden."
+  "en": "Dry wood. With it in my hand I could take fire from the burning palm.",
+  "de": "Trockenes Holz. Damit in der Hand könnte ich Feuer von der brennenden Palme holen."
  },
  "think.struck": {
-  "en": "Lightning hit the palm! It’s burning! With a stick I could carry the fire and light driftwood by the hut.",
-  "de": "Der Blitz hat die Palme getroffen! Sie brennt! Mit einem Stock könnte ich das Feuer holen und Treibholz neben der Hütte anzünden."
+  "en": "Lightning hit the palm! It’s burning! With wood in my hand I could take some of that fire.",
+  "de": "Der Blitz hat die Palme getroffen! Sie brennt! Mit Holz in der Hand könnte ich etwas von dem Feuer holen."
  },
  "think.gotFire": {
-  "en": "A torch! Now to light some driftwood by the hut…",
-  "de": "Eine Fackel! Jetzt noch Treibholz neben der Hütte anzünden…"
+  "en": "A torch! Now I light some wood beside the hut.",
+  "de": "Eine Fackel! Damit zünde ich Holz neben der Hütte an."
  },
  "think.haveFire": {
   "en": "My torch is already burning.",
   "de": "Meine Fackel brennt schon."
  },
  "think.needStick": {
-  "en": "I need a stick in my hand to take the fire.",
-  "de": "Ich brauche einen Stock in der Hand, um das Feuer zu nehmen."
+  "en": "I need wood in my hand to take the fire.",
+  "de": "Ich brauche Holz in der Hand, um das Feuer zu nehmen."
  },
  "think.campfire": {
   "en": "A campfire! Warm and bright.",
   "de": "Ein Lagerfeuer! Warm und hell."
- },
- "think.fireFar": {
-  "en": "It burns! But out here it is no use to me — I want a fire by the hut.",
-  "de": "Es brennt! Aber hier draußen nützt es mir nichts — ich will ein Feuer neben der Hütte."
- },
- "think.needFire": {
-  "en": "I need a campfire.",
-  "de": "Ich brauche ein Lagerfeuer."
  },
  "stone": {
   "en": "Stone",
@@ -180,8 +172,8 @@
   "de": "Mein Hut! Gut, dass er nicht weggetrieben ist."
  },
  "think.stone": {
-  "en": "A sharp stone. With a stick it would make a spear.",
-  "de": "Ein spitzer Stein. Mit einem Stock wird daraus ein Speer."
+  "en": "A sharp stone. With wood it would make a spear.",
+  "de": "Ein spitzer Stein. Mit Holz wird daraus ein Speer."
  },
  "think.spear": {
   "en": "A spear! Now I can catch fish.",
@@ -268,8 +260,8 @@
   "de": "Ein großes Palmblatt. Gut für ein Dach."
  },
  "think.vine": {
-  "en": "A tough vine. Tied tight, a stick and a stone would make an axe.",
-  "de": "Eine zähe Ranke. Fest gebunden gäben Stock und Stein eine Axt."
+  "en": "A tough vine. With wood and a stone it would make an axe.",
+  "de": "Eine zähe Ranke. Mit Holz und Stein gäbe das eine Axt."
  },
  "think.axe": {
   "en": "A stone axe! Now for the palms.",
@@ -300,8 +292,8 @@
   "de": "Ein schwerer Stamm. Der schwimmt bestimmt."
  },
  "think.hammer": {
-  "en": "A hammer! With this I could build a hut, round my blanket.",
-  "de": "Ein Hammer! Damit könnte ich eine Hütte bauen, um meine Decke herum."
+  "en": "A hammer! Now I can build. I’ve marked the place, round my blanket.",
+  "de": "Ein Hammer! Jetzt kann ich bauen. Die Stelle habe ich markiert, um meine Decke herum."
  },
  "think.hut1": {
   "en": "The back wall stands. Now the sides.",
@@ -380,8 +372,8 @@
   "de": "Zurück"
  },
  "settings.langLoses": {
-  "en": "Restarts the day",
-  "de": "Beginnt den Tag neu"
+  "en": "Goes back to the last save",
+  "de": "Beginnt beim letzten Speichern"
  },
  "hammer": {
   "en": "Hammer",
@@ -396,64 +388,56 @@
   "de": "Schwer… Mit einem Stein bekäme ich sie auf."
  },
  "think.smashed": {
-  "en": "Smashed it! A rope, and boards to build with.",
-  "de": "Zerschlagen! Ein Seil und Bretter zum Bauen."
+  "en": "Smashed it! A rope, and wood to build with.",
+  "de": "Zerschlagen! Ein Seil und Holz zum Bauen."
  },
  "quest.eat": {
   "en": "I’m starving… There are coconuts under the palms.",
   "de": "Ich habe solchen Hunger… Unter den Palmen liegen Kokosnüsse."
  },
  "quest.sleep": {
-  "en": "That’s better. But I’m worn out… I’ll lie down on my blanket.",
-  "de": "Schon besser. Aber ich bin erschöpft… Ich lege mich auf meine Decke."
+  "en": "What a day. My blanket looks inviting. I’ll lie down and sleep.",
+  "de": "Was für ein Tag. Meine Decke sieht einladend aus. Ich lege mich hin und schlafe."
  },
  "quest.fish": {
-  "en": "The sea left stones on the beach. Tied to a stick, a sharp one makes a spear — and fish swim right by the shore.",
-  "de": "Das Meer hat Steine an den Strand gespült. Ein spitzer an einem Stock gibt einen Speer — und Fische schwimmen direkt am Ufer."
+  "en": "The sea left stones on the beach. A stone and wood make a spear, and fish swim close to the shore.",
+  "de": "Das Meer hat Steine an den Strand gespült. Stein und Holz ergeben einen Speer, und Fische schwimmen nah am Ufer."
  },
  "quest.crate": {
-  "en": "A crate from the ship washed up! It’s shut tight… a stone in my hand might smash it.",
-  "de": "Eine Kiste vom Schiff ist angespült! Fest verschlossen… vielleicht kann ich sie mit einem Stein zerschlagen."
+  "en": "A crate from the ship washed up! It’s shut tight. A stone in my hand might smash it.",
+  "de": "Eine Kiste vom Schiff ist angespült! Fest verschlossen. Mit einem Stein in der Hand könnte ich sie zerschlagen."
  },
  "quest.hut": {
-  "en": "Rain… and a hammer washed up! Driftwood for walls, palm leaves for a roof: a hut round my blanket.",
-  "de": "Regen… und ein Hammer ist angespült! Treibholz für Wände, Palmblätter fürs Dach: eine Hütte um meine Decke."
+  "en": "Rain… and a hammer washed up! I’ll build a hut round my blanket, where I marked the sand: four pieces of wood for the walls, four palm leaves for the roof.",
+  "de": "Regen… und ein Hammer ist angespült! Ich baue eine Hütte um meine Decke, wo ich den Sand markiert habe: viermal Holz für die Wände, vier Palmblätter fürs Dach."
  },
  "quest.storm": {
-  "en": "Thunder! A storm broke in the night. Good thing I have the hut — I’ll sleep it out under the roof.",
-  "de": "Donner! In der Nacht ist ein Sturm losgebrochen. Gut, dass ich die Hütte habe — ich schlafe ihn unterm Dach aus."
+  "en": "Thunder! A storm! Quick, under the roof of my hut until it passes.",
+  "de": "Donner! Ein Sturm! Schnell unter das Dach meiner Hütte, bis er vorbei ist."
  },
  "quest.fire": {
-  "en": "The storm is moving off… I should look outside. After a night like that I won’t sleep again without a fire by the hut.",
-  "de": "Der Sturm zieht ab… Ich schaue mal nach draußen. Nach so einer Nacht schlafe ich nicht wieder ohne ein Feuer neben der Hütte."
+  "en": "The storm is moving off… What a night. A fire beside the hut would be good now.",
+  "de": "Der Sturm zieht ab… Was für eine Nacht. Ein Feuer neben der Hütte wäre jetzt gut."
  },
  "quest.axe": {
-  "en": "The storm left a vine on the beach. Stick, stone and vine make an axe — and with an axe I could cut logs.",
-  "de": "Der Sturm hat eine Ranke an den Strand gespült. Stock, Stein und Ranke ergeben eine Axt — und mit einer Axt könnte ich Stämme schlagen."
+  "en": "The storm left a vine on the beach. Wood, stone and vine make an axe, and an axe cuts palms into logs. I need four.",
+  "de": "Der Sturm hat eine Ranke an den Strand gespült. Holz, Stein und Ranke ergeben eine Axt, und die macht Palmen zu Stämmen. Ich brauche vier."
  },
  "quest.raft": {
-  "en": "Sailcloth washed up! Logs, rope and a sail: time to build a raft and leave.",
-  "de": "Segeltuch ist angespült! Stämme, Seil und ein Segel: Zeit, ein Floß zu bauen und loszusegeln."
+  "en": "Sailcloth washed up, and the wind is right! Four logs, rope, wood for a mast and the sail: I’ll build a raft on the beach.",
+  "de": "Segeltuch ist angespült, und der Wind steht gut! Vier Stämme, Seil, Holz für den Mast und das Segel: Ich baue ein Floß am Strand."
  },
  "quest.rest": {
-  "en": "Done for today. I’ll sleep on it — who knows what the sea brings tomorrow.",
-  "de": "Für heute geschafft. Ich schlafe drüber — wer weiß, was das Meer morgen bringt."
+  "en": "Done for now. I could sleep until morning, or stay up and see what the night brings.",
+  "de": "Fürs Erste geschafft. Ich könnte bis zum Morgen schlafen oder wach bleiben und sehen, was die Nacht bringt."
  },
  "lantern": {
   "en": "Lantern",
   "de": "Laterne"
  },
- "drift": {
-  "en": "Driftwood",
-  "de": "Treibholz"
- },
- "think.drift": {
-  "en": "Bleached driftwood. Good for building — or for a fire.",
-  "de": "Ausgeblichenes Treibholz. Gut zum Bauen — oder für ein Feuer."
- },
  "quest.crab": {
-  "en": "Listen to that wind… On windy days crabs come up the beach. With my spear I could catch one.",
-  "de": "Hör dir den Wind an… An windigen Tagen kommen Krebse den Strand herauf. Mit dem Speer könnte ich einen fangen."
+  "en": "Crabs come ashore after dark. I could rest on my blanket until then. With my spear I’ll catch one.",
+  "de": "Krabben kommen im Dunkeln an Land. Bis dahin könnte ich mich auf meiner Decke ausruhen. Mit dem Speer fange ich eine."
  },
  "think.canEat": {
   "en": "I can eat this. I’ll drag it out of my bag, onto me.",
@@ -540,12 +524,12 @@
   "de": "Ein leerer Topf ist kein Essen. Ich brauche einen Fisch."
  },
  "think.flintTorch": {
-  "en": "Sparks! The stick catches: a torch.",
-  "de": "Funken! Der Stock fängt Feuer: eine Fackel."
+  "en": "Sparks! The wood catches: a torch.",
+  "de": "Funken! Das Holz fängt Feuer: eine Fackel."
  },
  "crabStew": {
   "en": "Crab stew",
-  "de": "Krebseintopf"
+  "de": "Krabbeneintopf"
  },
  "omelette": {
   "en": "Omelette",
@@ -672,8 +656,8 @@
   "de": "Du bist hier"
  },
  "map.loses": {
-  "en": "Leaving goes back to this morning.",
-  "de": "Wer ablegt, beginnt hier wieder am Morgen."
+  "en": "Leaving goes back to the last save: when I last slept or finished a task.",
+  "de": "Wer ablegt, beginnt hier beim letzten Speichern: nach dem Schlafen oder einer Aufgabe."
  },
  "island.tutorial": {
   "en": "First Island",
@@ -682,5 +666,65 @@
  "island.rocky": {
   "en": "Rocky Island",
   "de": "Felseninsel"
+ },
+ "rest.day": {
+  "en": "How long shall I rest?",
+  "de": "Wie lange soll ich mich ausruhen?"
+ },
+ "rest.night": {
+  "en": "It’s dark. How long shall I sleep?",
+  "de": "Es ist dunkel. Wie lange soll ich schlafen?"
+ },
+ "rest.dark": {
+  "en": "Until dark",
+  "de": "Bis es dunkel ist"
+ },
+ "rest.bit": {
+  "en": "A little while",
+  "de": "Ein Weilchen"
+ },
+ "rest.morning": {
+  "en": "Until morning",
+  "de": "Bis zum Morgen"
+ },
+ "rest.no": {
+  "en": "Stay up",
+  "de": "Wach bleiben"
+ },
+ "think.dark": {
+  "en": "It’s dark. The island looks different by moonlight.",
+  "de": "Es ist dunkel. Im Mondlicht sieht die Insel anders aus."
+ },
+ "think.napped": {
+  "en": "That did me good. It’s still night.",
+  "de": "Das hat gutgetan. Es ist noch Nacht."
+ },
+ "think.dawn": {
+  "en": "The sun is coming up. I was awake all night!",
+  "de": "Die Sonne geht auf. Ich war die ganze Nacht wach!"
+ },
+ "think.woodByHut": {
+  "en": "This goes beside the hut: I’ll drag it out of my bag there and light it with the torch.",
+  "de": "Das kommt neben die Hütte: Dort ziehe ich es aus dem Beutel und zünde es mit der Fackel an."
+ },
+ "think.toSite": {
+  "en": "I have what I need. Now to the marked place round my blanket, to build.",
+  "de": "Ich habe, was ich brauche. Jetzt zur markierten Stelle um meine Decke, zum Bauen."
+ },
+ "think.toBeach": {
+  "en": "I have what I need. On an open bit of beach I can build the raft.",
+  "de": "Ich habe, was ich brauche. An einer freien Stelle am Strand kann ich das Floß bauen."
+ },
+ "lack.hammer": {
+  "en": "Without the hammer I can’t build here. It washed up on the beach.",
+  "de": "Ohne den Hammer kann ich hier nicht bauen. Er liegt am Strand."
+ },
+ "lack.wood": {
+  "en": "For the next wall I need wood. It lies on the beach.",
+  "de": "Für die nächste Wand brauche ich Holz. Es liegt am Strand."
+ },
+ "lack.leaf": {
+  "en": "The roof needs palm leaves. I get them from the palms.",
+  "de": "Das Dach braucht Palmblätter. Die bekomme ich von den Palmen."
  }
 }

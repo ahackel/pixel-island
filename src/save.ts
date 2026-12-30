@@ -1,4 +1,4 @@
-// The saved game: written when the survivor falls asleep, read back on load. Storage may hold
+// The saved game: written when the survivor has slept and when a quest is done, read back on load. Storage may hold
 // anything, so everything read is checked and a bad save starts a new game.
 import { readLocal, writeLocal } from '@pixel/shared/files.ts';
 import { hashOf } from '@pixel/shared/random.ts';
@@ -13,9 +13,12 @@ import { anyKept, FIRST, keepPlayers, playAs, player } from './players.ts';
 import { ISLANDS, lastPlayed, saveKey } from './voyage.ts';
 import { KINDS, type Kind, type Progress } from './quests.ts';
 import { kindFor } from './weather.ts';
+import { MORNING_AT } from './clock.ts';
 
 export interface Game {
   day: number;
+  /** Game seconds into the day it was saved at; none in the morning. */
+  time?: number;
   hunger: number;
   energy: number;
   bag: BagItem[];
@@ -58,9 +61,18 @@ export interface Lying { item: BagItem; i: number; j: number }
 
 /**
  * 4: more sea round the island, so every place on it has moved; older saves start a new game. 5: the roof is laid a
- * leaf at a time. 6: coconuts, sticks and stones lie with everything else in `lying`.
+ * leaf at a time. 6: coconuts, sticks and stones lie with everything else in `lying`. 7: sticks and
+ * driftwood are one, `wood`; the tutorial's sleep quest comes after the fish and the crab.
  */
-const VERSION = 6;
+const VERSION = 7;
+/** Things as version 7 calls them. */
+const unified = (it: unknown) => (it === 'drift' ? 'wood' : it);
+/** The tutorial's quests before version 7, by index: where each is now. The night's sleep over food became the end of the first quest. */
+const QUESTS_FROM_6 = [0, 0, 1, 2, 4, 5, 6, 7, 8, 9];
+function questFrom6(q: any): any {
+  if (!q || !int(q.quest, 0, QUESTS_FROM_6.length - 1)) return q;
+  return q.quest === 1 ? { quest: 0, count: 1, done: true } : { ...q, quest: QUESTS_FROM_6[q.quest] };
+}
 /** In a version 4 save the hut's roof was one stage, its fifth: done then means done now. */
 const hutStageFrom4 = (stage: number) => (stage >= 5 ? BUILDS.hut.stages.length : stage);
 
@@ -94,22 +106,23 @@ export function adoptGames(name: string): void {
 export const leftGame = (g: unknown, size: number, palms: number, played: string): Game | null => readGame({ ...(g as object), v: VERSION }, size, palms, played);
 
 function readGame(g: any, size: number, palms: number, played: string): Game | null {
-  if (![4, 5, VERSION].includes(g.v) || !num(g.day, 1, 1e6) || !num(g.hunger, 0, 1) || !num(g.energy, 0, 1) || !spot(g.at, size)) return null;
+  if (![4, 5, 6, VERSION].includes(g.v) || !num(g.day, 1, 1e6) || !num(g.hunger, 0, 1) || !num(g.energy, 0, 1) || !spot(g.at, size)) return null;
   if (!Array.isArray(g.bag) || !Array.isArray(g.items)) return null;
   const story = isStory(g.story) ? g.story : 'tutorial';
   if (story !== played) return null;
   const quests = bundleOf(story).quests;
-  const q = g.quest;
+  const q = g.v < 7 && story === 'tutorial' ? questFrom6(g.quest) : g.quest;
   if (!q || !int(q.quest, 0, quests.length - 1) || !int(q.count, 0, 99) || typeof q.done !== 'boolean') return null;
   return {
     day: Math.floor(g.day),
+    ...(num(g.time, 0, MORNING_AT) && g.time > 0 ? { time: g.time } : {}),
     hunger: g.hunger,
     energy: g.energy,
-    bag: g.bag.filter(isBagItem).filter((it: BagItem, _: number, all: BagItem[]) => kindsIn(all).indexOf(it) < BAG_SLOTS),
+    bag: g.bag.map(unified).filter(isBagItem).filter((it: BagItem, _: number, all: BagItem[]) => kindsIn(all).indexOf(it) < BAG_SLOTS),
     struck: int(g.struck, 0, palms - 1) ? g.struck : null,
     fires: spots(g.fires, size),
     lying: [
-      ...(Array.isArray(g.lying) ? g.lying.filter((it: any) => spot(it, size) && isBagItem(it.item) && it.item !== 'fire').map((it: any) => ({ item: it.item, i: it.i, j: it.j })) : []),
+      ...(Array.isArray(g.lying) ? g.lying.filter((it: any) => spot(it, size) && isBagItem(unified(it.item)) && it.item !== 'fire').map((it: any) => ({ item: unified(it.item), i: it.i, j: it.j })) : []),
       // Before version 6 these lay apart.
       ...([['coconut', 'coconuts'], ['wood', 'wood'], ['stone', 'stones']] as const).flatMap(([item, key]) => spots(g[key], size).map((s) => ({ item, ...s }))),
     ],
@@ -130,7 +143,7 @@ function readGame(g: any, size: number, palms: number, played: string): Game | n
     weather: KINDS.includes(g.weather) ? g.weather : kindFor(quests, q.quest, g.day),
     chests: Object.fromEntries(Object.entries(g.chests && typeof g.chests === 'object' ? g.chests : {})
       .filter(([k, v]) => /^[\d.]+,[\d.]+$/.test(k) && Array.isArray(v))
-      .map(([k, v]) => [k, (v as unknown[]).filter(isBagItem)])),
+      .map(([k, v]) => [k, (v as unknown[]).map(unified).filter(isBagItem)])),
     doors: Object.fromEntries(Object.entries(g.doors && typeof g.doors === 'object' ? g.doors : {})
       .filter(([k, v]) => /^[\w-]{1,60}\|[HV]-?\d+,-?\d+$/.test(k) && (DOOR_STATES as readonly unknown[]).includes(v))) as Record<string, DoorState>,
     flags: Array.isArray(g.flags) ? [...new Set<string>(g.flags.filter((f: unknown) => typeof f === 'string' && f.length < 60 && FLAG.test(f)))] : [],

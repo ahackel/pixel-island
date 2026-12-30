@@ -1,7 +1,7 @@
 // The story as a chain of quests (content/islands/<island>/quests.json, see islands.ts), one at a time. Each quest counts only what happens while it
 // is the current one, and brings with it what its task needs (stones, the hammer, the vine, ...), so no task can be
-// done before its quest. A finished quest hands over to the next one the following morning, or at once if the next
-// says `now`, or in the night before if it says `night`. Plain data and rules, no page or engine code, so the tests can use it.
+// done before its quest. A finished quest hands over to the next one the following morning (slept or not), or at once if
+// the next says `now`, or once it is dark if it says `night`. Plain data and rules, no page or engine code, so the tests can use it.
 import { BAG_ITEMS, FOOD, isBagItem, RECIPES, type BagItem } from './crafts.ts';
 import { effectsIn, type Dialogues } from './dialogue.ts';
 import { isCondition, type Condition } from './interactions.ts';
@@ -12,7 +12,7 @@ export { KINDS, type Kind };
 /** What a quest waits for: any name that something reports as it happens (see `CODE_GOALS`, and `reach` in interactions.json). */
 export type Goal = string;
 /** The goals the game's own code reports (main.ts); the others are reached by interaction rules. */
-export const CODE_GOALS = ['eat', 'sleep', 'fish', 'crab', 'hut', 'stormSleep', 'log', 'sail'] as const;
+export const CODE_GOALS = ['eat', 'sleep', 'fish', 'crab', 'hut', 'stormOver', 'log', 'sail'] as const;
 
 /** The pictures a quest can show in the corner (see pictures.ts): any bag item's, and these. */
 export const EXTRA_ICONS = ['moon', 'storm', 'raft', 'talk', 'dog'] as const;
@@ -26,7 +26,7 @@ export interface Quest {
   count?: number;
   /** Starts as soon as the quest before is done, not the next morning. */
   now?: boolean;
-  /** Starts in the night after the quest before is done: the survivor is woken by it (the storm). */
+  /** Starts in the night after the quest before is done, as soon as it is dark: a survivor asleep is woken by it (the storm). */
   night?: boolean;
   /**
    * What happens as it starts, as effects (effects.ts): its weather (on every day it runs; else a fair one), what the sea

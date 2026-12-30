@@ -430,7 +430,7 @@
    "torch-held": { "fps": 0, "data": { "hold": "raised", "fx": "torch" } },
    "vine": { "fps": 0, "data": {} },
    "web": { "fps": 0, "data": {} },
-   "wood": { "fps": 0, "data": { "pick": [5, 1] } },
+   "wood": { "fps": 0, "data": { "pick": [9, 3] } },
    "wood-held": { "fps": 0, "data": { "hold": "raised" } },
    "wrasse": { "fps": 0, "data": {} }
   }

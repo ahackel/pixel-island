@@ -32,7 +32,7 @@
 
  { "on": "spot", "who": "kitchen0", "hand": "stone", "do": [{ "take": "stone" }, { "flag": "kitchen1" }, { "think": "i2.kitchen1" }] },
  { "on": "spot", "who": "kitchen0", "do": [{ "think": "i2.kitchenStone" }] },
- { "on": "spot", "who": "kitchen1", "hand": "drift", "do": [{ "take": "drift" }, { "flag": "kitchen2" }, { "think": "i2.kitchen2" }] },
+ { "on": "spot", "who": "kitchen1", "hand": "wood", "do": [{ "take": "wood" }, { "flag": "kitchen2" }, { "think": "i2.kitchen2" }] },
  { "on": "spot", "who": "kitchen1", "do": [{ "think": "i2.kitchen1" }] },
  { "on": "spot", "who": "kitchen2", "hand": "fire", "do": [{ "take": "fire" }, { "flag": "kitchen3" }, { "think": "i2.kitchen3" }] },
  { "on": "spot", "who": "kitchen2", "do": [{ "think": "i2.kitchen2" }] },

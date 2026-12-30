@@ -10,7 +10,7 @@ import { bundle, BUNDLES, bundleOf, TUTORIAL, isStory, questsOf, ROCKY, SCENE_OF
 import { checkRules, RULES, type Rule } from './interactions.ts';
 import { checkContent, knownGoals, reportedGoals } from './quests.ts';
 import { LOOSE } from './crafts.ts';
-import { DRIFT_LYING, STONES_OUT, WOOD_LYING } from './shore.ts';
+import { STONES_OUT, WOOD_LYING } from './shore.ts';
 
 /** Every text a bundle's content may name: the game's, and its own. */
 const textsOf = (b: (typeof BUNDLES)[number]) => ({ ...loca, ...b.loca });
@@ -105,7 +105,7 @@ test('every island\'s scene has markers for the morning\'s gifts, as many as can
   const count = (names: string[], kind: string) => names.filter((n) => new RegExp(`^${kind}\\d+$`).test(n)).length;
   for (const b of BUNDLES) {
     const names = markersOf(b.id);
-    assert.ok(count(names, 'wood') >= WOOD_LYING && count(names, 'drift') >= DRIFT_LYING && count(names, 'stone') >= STONES_OUT && count(names, 'coconut') >= 2, b.id);
+    assert.ok(count(names, 'wood') >= WOOD_LYING && count(names, 'stone') >= STONES_OUT && count(names, 'coconut') >= 2, b.id);
   }
 });
 

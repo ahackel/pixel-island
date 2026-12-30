@@ -10,7 +10,7 @@ import { checkEffects, FLAG, type Effect, type Known } from './effects.ts';
  * The things in the world a hand can act on. `spot` is one of the island's spots (spots.ts: a person, a web, a nest), `who` says
  * which; `near` is the same spot when the survivor only comes near it: its rule runs by itself.
  */
-export const TARGETS = ['crate', 'palm', 'stump', 'drift', 'campfire', 'spot', 'near'] as const;
+export const TARGETS = ['crate', 'palm', 'stump', 'wood', 'campfire', 'spot', 'near'] as const;
 export type Target = (typeof TARGETS)[number];
 
 /** What a rule may ask about the thing acted on or the game (answered by actions.ts). */

@@ -1,6 +1,6 @@
 {
  "coconut": { "food": { "fills": 0.35, "yum": "think.yum" } },
- "wood": {},
+ "wood": { "loose": true },
  "fire": {},
  "stone": {},
  "spear": {},
@@ -16,7 +16,6 @@
  "log": { "loose": true },
  "hammer": { "loose": true },
  "crate": {},
- "drift": { "loose": true },
  "lantern": {},
  "key": {},
  "pot": { "loose": true },

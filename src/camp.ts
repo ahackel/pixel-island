@@ -28,17 +28,12 @@ export const byFire = (g: Pick<Game, 'fires'>, at: Spot) => g.fires.some((f) => 
 /** How near the hut a campfire counts as its own, in metres. */
 export const HUT_FIRE = 3;
 export const byHut = (at: Spot) => dist(at, HUT_AT) <= HUT_FIRE;
-export const fireByHut = (g: Pick<Game, 'fires'>) => g.fires.some(byHut);
-/** The fire quest is under way: after that storm the survivor does not sleep again until a campfire burns by the hut. */
+/** The fire quest is under way: the torch is for a campfire by the hut, and lights none elsewhere. */
 export const wantsFire = (g: Pick<Game, 'quest' | 'story'>) => questsOf(g)[g.quest.quest].goal === 'campfire' && !g.quest.done;
 
-/**
- * Why the survivor will not lie down on the blanket now, if they will not: in the rain they sleep only under the hut's
- * roof, and after the storm night they lie awake until a campfire burns by the hut.
- */
-export function sleepRefused(g: Pick<Game, 'builds' | 'fires' | 'quest' | 'story'>, at: Spot, weather: { rain: number }): Key | null {
+/** Why the survivor will not lie down on the blanket now, if they will not: in the rain they sleep only under the hut's roof. */
+export function sleepRefused(g: Pick<Game, 'builds'>, at: Spot, weather: { rain: number }): Key | null {
   if (weather.rain > 0.4 && !sheltered(g, at)) return 'think.rainSleep';
-  if (wantsFire(g) && !fireByHut(g)) return 'think.needFire';
   return null;
 }
 /** In a storm, sleep out of the hut and away from a fire is broken by thunder. */

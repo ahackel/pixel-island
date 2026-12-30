@@ -140,9 +140,9 @@ await step('quest 2, meal: a fire struck with flint, a fish, a soup', async () =
   await tie('wood', 'flint', 'fire');
   await T('hold', 'fire');
   const s = await S();
-  // The nearest driftwood, lit where it lies.
-  const wood = s.lying.filter((l) => l.item === 'drift').sort((a, b) => dist(a, s.at) - dist(b, s.at))[0];
-  if (!wood) await fail('no driftwood to light');
+  // The nearest wood, lit where it lies.
+  const wood = s.lying.filter((l) => l.item === 'wood').sort((a, b) => dist(a, s.at) - dist(b, s.at))[0];
+  if (!wood) await fail('no wood to light');
   await tapAt(wood, 2); await idle('lighting the fire');
   await until('a campfire', (x) => x.fires.length > 0, 8000);
   await tidy(['pot']);
@@ -171,7 +171,7 @@ await step('quest 5, shelter: the hut', async () => {
   await pickUp('hammer');
   // Pot, lantern and hammer leave three places in the bag: the wood comes in two loads.
   for (let load = 0; load < 2; load++) {
-    for (let n = 0; n < 2; n++) await pickUp('drift');
+    for (let n = 0; n < 2; n++) await pickUp('wood');
     await toBlanket('walking to the hut');
     for (let n = 0; n < 2; n++) { await T('build', 'hut'); await wait(300); }
   }
@@ -194,8 +194,8 @@ await step('quest 6, kitchen: stones, wood, a fire and the pot', async () => {
   await talkTo('smugglerBeach');
   await pickUp('stone');
   await use('kitchen0', 'stone', 'the ring of stones', flag('kitchen1'));
-  await settle(); await pickUp('drift');
-  await use('kitchen1', 'drift', 'the wood', flag('kitchen2'));
+  await settle(); await pickUp('wood');
+  await use('kitchen1', 'wood', 'the wood', flag('kitchen2'));
   await settle(); await tidy(['pot', 'lantern', 'hammer']); await pickUp('wood');
   // A light: the second flint, or the campfire from the first day while it burns.
   if ((await S()).lying.some((l) => l.item === 'flint')) { await pickUp('flint'); await tie('wood', 'flint', 'fire'); } else {

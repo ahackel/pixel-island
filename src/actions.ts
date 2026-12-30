@@ -31,7 +31,7 @@ const LID_MS = 150;
 export type Pick = { crab: Crab } | { item: PlacedItem } | { stump: true } | { loose: Lying } | { palm: number } | { hat: true } | { blanket: true } | { campfire: Game['fires'][number] } | { torch: PlacedDecor } | { chest: PlacedItem } | { way: PlacedItem } | { door: SceneDoor } | { spot: Placed };
 /** A spot (spots.ts) where it stands in its scene. */
 export interface Placed extends Spot { def: SpotDef }
-/** What a rule may act on: a crate, a palm's index, driftwood on the ground, a spot, or nothing (the stump). */
+/** What a rule may act on: a crate, a palm's index, wood on the ground, a spot, or nothing (the stump). */
 type Subject = Placed | PlacedItem | number | Lying | Game['fires'][number] | null;
 
 /** What the actions need of the game besides what all its parts share. */
@@ -59,6 +59,8 @@ export interface ActionHooks {
   talk: (id: string) => void;
   /** The survivor runs back the way they came. */
   flee: () => void;
+  /** On the blanket: asks how long to rest. */
+  lieDown: () => void;
   /** The island's story is over. */
   finish: () => void;
 }
@@ -117,12 +119,12 @@ export function actionsOf(p: Play, o: ActionHooks) {
     priseCrate: (s) => breakCrate(s as PlacedItem, false),
     removeItem: (s) => void p.game.items.splice(p.game.items.indexOf(s as PlacedItem), 1),
     fell: (s) => fell(s as number),
-    // A stick in hand held to the burning stump catches: a torch.
+    // Wood in hand held to the burning stump catches: a torch.
     lightTorch: () => {
       p.game.bag[p.game.bag.indexOf('wood')] = 'fire';
       hold('fire');
     },
-    // The torch in hand lights driftwood where it lies: a campfire.
+    // The torch in hand lights wood where it lies: a campfire.
     lightFire: (s) => {
       const at = s as Lying;
       p.game.lying = p.game.lying.filter((l) => l !== at);
@@ -201,8 +203,7 @@ export function actionsOf(p: Play, o: ActionHooks) {
       if (interact('spot', pick.spot) && !pick.spot.def.person) actor.emote('use', performance.now());
       return;
     }
-    // Once on the blanket, the sleep button shows, by day too: sleep then lasts till the next morning.
-    if ('blanket' in pick) return;
+    if ('blanket' in pick) return o.lieDown();
     // The hat goes straight on the head, not into the bag.
     if ('hat' in pick) {
       p.game.hat = null;
@@ -210,18 +211,18 @@ export function actionsOf(p: Play, o: ActionHooks) {
       o.hatOn();
       return think('think.hat');
     }
-    // What a hand does to a crate, a palm, the burning stump or driftwood is in content/interactions.json.
+    // What a hand does to a crate, a palm, the burning stump or wood is in content/interactions.json.
     if ('item' in pick) return void interact('crate', pick.item);
     if ('palm' in pick) return void interact('palm', pick.palm);
     if ('campfire' in pick) return void interact('campfire', pick.campfire);
     if ('stump' in pick) return void interact('stump', null);
-    if ('loose' in pick && pick.loose.item === 'drift' && interact('drift', pick.loose)) return;
+    if ('loose' in pick && pick.loose.item === 'wood' && interact('wood', pick.loose)) return;
     const { item } = pick.loose;
     if (bagFull(item)) return think('think.full');
     p.game.lying = p.game.lying.filter((l) => l !== pick.loose);
     pocket(item);
-    // Only a stick, a stone and what the sea or the crate brought are worth a thought.
-    if (item === 'wood') think(p.game.struck === null ? 'think.wood' : 'think.woodFire');
+    // Only wood, a stone and what the sea or the crate brought are worth a thought.
+    if (item === 'wood') think(!wantsFire(p.game) || p.game.struck === null ? 'think.wood' : p.game.bag.includes('fire') ? 'think.woodByHut' : 'think.woodFire');
     else if (item === 'stone') think('think.stone');
     else if (isLoose(item)) think(`think.${item}`);
   }
@@ -267,8 +268,8 @@ export function actionsOf(p: Play, o: ActionHooks) {
     p.game.items.splice(p.game.items.indexOf(crate), 1);
     const beside = () => spotNear(isle, crate, 0.4, 0.5) ?? { i: crate.i, j: crate.j };
     lay(p.game, 'rope', beside());
-    // Smashed, its boards are driftwood to build with, and splinters fly.
-    if (smashed) for (let n = 0; n < 2; n++) lay(p.game, 'drift', beside());
+    // Smashed, its boards are wood to build with, and splinters fly.
+    if (smashed) for (let n = 0; n < 2; n++) lay(p.game, 'wood', beside());
     const foot = p.world.screenOf(crate.i, crate.j);
     if (smashed) o.burst(new Burst({ x: foot.x, y: foot.y - 6 }, foot.y, performance.now(), [PALETTE.wood.base, PALETTE.wood.shade, PALETTE.bark.shade, PALETTE.wood.light]));
   }
