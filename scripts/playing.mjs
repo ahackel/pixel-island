@@ -262,6 +262,17 @@ process.on('uncaughtException', (e) => fail(String(e?.message ?? e)));
 // those would let the game run on real time, a few frames more or less each run.
 export const press = (label) => within(page.evaluate((l) => { const b = document.querySelector(`button[aria-label="${l}"]`); if (!b) throw new Error(`no ${l} button`); b.click(); }, label), 15000, label);
 
+/** Taps the bag's slot of the thing called `name` (its English name). */
+export const tapSlot = (name) => within(page.evaluate((n) => { const b = [...document.querySelectorAll('.bag button')].find((x) => x.title === n || x.title.startsWith(`${n} ×`)); if (!b) throw new Error(`no ${n} in the bag`); b.click(); }, name), 15000, name);
+/** Presses a button the player can see, waiting a moment for it to show. */
+export async function pressSeen(label) {
+  await wait(200);
+  if (!await page.evaluate((l) => !!document.querySelector(`button[aria-label="${l}"]`)?.checkVisibility(), label)) await fail(`the ${label} button does not show`);
+  await press(label);
+}
+/** What the survivor's passing thought says, or ''. */
+export const thought = () => page.evaluate(() => { const b = document.querySelector('.bubble'); return b.hidden ? '' : b.getAttribute('aria-label'); });
+
 /** Opens the game at `address` (a slug, a query, or both) and makes a player: until the survivor wakes on the beach. `name`: the npm script. */
 export async function begin(name, address = '') {
   script = name;

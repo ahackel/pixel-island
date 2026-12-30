@@ -40,7 +40,7 @@ import { chanceAt, newSeed, setChance, startOf, stateOf, stream } from './chance
 import { DARK_AT, DAY_S, drain, faints, LOW, MORNING_AT, phaseAt, rested, restsAt, speedOf, SUNSET_S, wake, wakesAt, type Rest } from './clock.ts';
 import { C, caps, hud, pixelButton, S, slot } from '@pixel/shared/game-ui.ts';
 import { label, panel, pixelCanvas } from '@pixel/shared/pixel-ui.ts';
-import { wrap } from '@pixel/shared/pixel-font.ts';
+import { text, textWidth, wrap } from '@pixel/shared/pixel-font.ts';
 import { caveScene, tutorialIsland, rockyIsland, savedScene } from './island.ts';
 import { adoptGames, islandId, leftGame, loadGame, saveGame, saveLooks, type Game } from './save.ts';
 import { t, type Key } from './i18n.ts';
@@ -63,6 +63,8 @@ import { blanketThing, hatThing, hutBuilding, hutSiteThing, mouthThing, PIECE_KI
 import { dropCoconuts, headSide, hutLacks, lay, layStones, morningGifts, topUpStones, washedUp, washUp, washWood, type Around, type Shore } from './shore.ts';
 import { eyesIn } from './wild.ts';
 import { reactions, type Reaction } from './react.ts';
+import { hintNow, stepsOf } from './hints.ts';
+import { prefs } from './prefs.ts';
 import { BLANKET, burning, burnPalm, canSail, fireNear, isTall, onBlanket, sheltered, sleepRefused, stormWakes, wantsFire } from './camp.ts';
 import { passable as canPass } from './places.ts';
 import { bagView } from './bag-ui.ts';
@@ -180,6 +182,9 @@ const keepStanding = () => (islandScene.plants = [...palms.filter((_, k) => !gam
 /** The crabs out today, and how many have come out so far; all gone by the next morning. */
 const crabs: Crab[] = [];
 let crabsOut = 0;
+/** Seconds until the next one comes: never so long that the shore seems empty. */
+let crabIn = 0;
+const CRAB_EVERY = [4, 12] as const;
 /** When the survivor set sail, which ends the game. */
 let ended: number | null = null;
 
@@ -372,10 +377,17 @@ app.append(view.el);
 const status = hud({ hunger: t('hunger'), energy: t('energy') });
 const hudBox = el('div', 'hud');
 /** The current quest's picture beside the bars; a tap says it again. */
+/** When the quest's picture was last pressed, and how long a second press after it asks for a hint. */
+let questAsked = -Infinity;
+const HINT_AGAIN_MS = 20_000;
 const questButton = el('button', 'pbtn quest');
 questButton.addEventListener('click', (e) => {
   e.stopPropagation();
-  if (!paused && !sleeping) think(questThought());
+  if (paused || sleeping) return;
+  // What it is about; a second press soon after, what to do next.
+  const hint = performance.now() - questAsked < HINT_AGAIN_MS ? hintNow(game, bundle.quests, nightfall(time) >= 1) : null;
+  questAsked = hint ? -Infinity : performance.now();
+  think(hint ?? questThought());
 });
 portrait.title = portrait.ariaLabel = t('dress');
 portrait.addEventListener('click', (e) => {
@@ -395,6 +407,12 @@ buttons.append(
 );
 const actions = el('div', 'actions');
 actions.append(...Object.values(buildButtons), sailButton, sleepButton);
+// What the thing in hand is for, by a tap instead of a drag: over the bag at the right, out of the survivor's way.
+const eatButton = wordButton('act.eat', () => { if (hand && !paused && !sleeping) eat(hand); });
+const tieButton = wordButton('act.tie', () => tieHand());
+const putButton = wordButton('act.putDown', () => putAhead());
+const handActs = el('div', 'handacts');
+handActs.append(eatButton, tieButton, putButton);
 
 function hold(item: BagItem | null): void {
   hand = item;
@@ -467,7 +485,23 @@ function thrownThing(t: Thrown, ms: number): Thing {
   return LYING[t.item]({ i, j, level: standingHeight(world.map, i, j) + up });
 }
 
-/** Things tied together, one dragged onto another in the bag: a stick and a stone a spear, with a vine an axe. */
+/** What a thing ties into with what else is in the bag. */
+const tiesOf = (item: BagItem) => new Set(kindsIn(game.bag).flatMap((k) => recipeFor(item, k, game.bag) ?? []));
+/** Ties the thing in hand: at once if it goes into one thing only, else the player taps what to tie it to. */
+function tieHand(): void {
+  if (!hand || paused || sleeping) return;
+  const ties = [...tiesOf(hand)];
+  if (ties.length === 1) return make(ties[0]);
+  bagUi.choose();
+  if (bagUi.choosing()) think('think.tieWith');
+}
+/** Puts the thing in hand down a step in front of the survivor. */
+function putAhead(): void {
+  if (!hand || paused || sleeping) return;
+  const { x, y } = world.screenOf(actor.i, actor.j);
+  putDown(hand, { x, y: y + 14 });
+}
+/** Things tied together, by a tap on Tie or one dragged onto another in the bag: wood and a stone a spear, with a vine an axe. */
 function make(recipe: ReturnType<typeof recipeFor> & {}): void {
   takeFrom(game.bag, recipe.needs);
   game.bag.push(recipe.makes);
@@ -494,13 +528,21 @@ const questNow = () => bundle.quests[game.quest.quest];
 const resting = () => !!waiting(game.quest, bundle.quests);
 const questThought = () => (resting() ? 'quest.rest' : questNow().thought);
 let questShown = '';
+/** How far the quest is, `2/4`, on a small panel under its picture. */
+function stepsLabel(steps: string): HTMLCanvasElement {
+  const w = textWidth(steps) + 4, { canvas, ctx } = pixelCanvas(Math.max(13, w), 10, S);
+  panel(ctx, 0, 0, canvas.width, 9, C.paper, C.shadow);
+  text(ctx, steps, Math.floor((canvas.width - w) / 2) + 2, 2, C.ink);
+  return canvas;
+}
 /** The quest's picture beside the bars, or the moon once it is done and the next waits for the morning. */
 function showQuest(): void {
   const icon: QuestIcon = resting() ? 'moon' : questNow().icon;
-  const words = t(questThought());
+  const steps = stepsOf(game, bundle.quests)?.join('/') ?? '';
+  const words = t(questThought()) + (steps && ` ${steps}`);
   if (questShown === icon + words) return;
   questShown = icon + words;
-  questButton.replaceChildren(slot(questPicture(icon)));
+  questButton.replaceChildren(slot(questPicture(icon)), ...(steps ? [stepsLabel(steps)] : []));
   questButton.setAttribute('aria-label', words);
   questButton.title = words;
 }
@@ -691,7 +733,7 @@ function showMenu(): void {
   menu.show();
 }
 
-app.append(hudBox, buttons, actions, bag, bubble, dialog, veil, menuBox, chart.el);
+app.append(hudBox, buttons, actions, handActs, bag, bubble, dialog, veil, menuBox, chart.el);
 showBag();
 showQuest();
 
@@ -1451,6 +1493,20 @@ function teach(key: Key, when: () => boolean): void {
     think(key);
   }
 }
+/** How long the player has been at the same step, in real seconds, and when they get its hint: the first quest's sooner, and again after as long twice over. */
+let stuck = 0;
+let stuckAt = '';
+const HINT_S = 50, FIRST_HINT_S = 20;
+function hintIfStuck(dt: number): void {
+  const hint = resting() ? null : hintNow(game, bundle.quests, nightfall(time) >= 1);
+  // Any headway counts: the next step is another, or one of several more is done.
+  const step = `${game.quest.quest} ${hint} ${stepsOf(game, bundle.quests)}`;
+  if (step !== stuckAt) [stuckAt, stuck] = [step, 0];
+  stuck += dt;
+  if (!hint || thinking() || stuck < (game.quest.quest === 0 ? FIRST_HINT_S : HINT_S)) return;
+  stuck = -HINT_S;
+  think(hint);
+}
 /** Whether two things in the bag tie into something. */
 const canTie = () => game.bag.some((a, n) => game.bag.some((b, m) => m > n && recipeFor(a, b, game.bag)));
 
@@ -1531,7 +1587,7 @@ function step(ms: number): void {
   view.update(dt);
   keepInView();
   // Before the first survivor, while making one and in the wardrobe, only the menu or editor, and the menu button.
-  for (const b of [hudBox, actions, bag]) setHidden(b, !present || !!editor);
+  for (const b of [hudBox, actions, handActs, bag]) setHidden(b, !present || !!editor);
   // Sleep fades out and back in; setting sail fades out for good.
   const fade = ended ? Math.min(1, (ms - ended) / END_FADE) : fadeAt(ms);
 
@@ -1568,6 +1624,7 @@ function live(dt: number): void {
     // All there is to do is go where it is built.
     teach('think.toSite', () => buildingHut() && onIsland() && !lacking('hut', stageOf('hut'), game.bag).length && !hutLacks(game, actor));
     teach('think.toBeach', () => questNow().goal === 'sail' && onIsland() && !stageOf('raft') && !lacking('raft', 0, game.bag).length && !acts.buildable('raft'));
+    hintIfStuck(dt);
     if (saveSoon && keeping && !thrown.length && !travel.warping()) store();
     // The storm passes while the survivor waits under the roof.
     if (questNow().goal === 'stormOver' && kindNow() === 'storm' && onIsland() && sheltered(game, actor) && (stormSat += dt * opts.speed * fast) >= STORM_S) reach('stormOver');
@@ -1660,10 +1717,13 @@ function stir(dt: number, ms: number): void {
   }
   // In the dark the crabs walk up out of the sea, one every so often, and a wind drives them up the beach by day too.
   const dark = nightfall(time) >= 1;
-  if (!paused && !sleeping && !telling() && (dark || kindNow() === 'windy') && crabs.length < CRAB_NIGHT && crabsOut < CRAB_NIGHT * (dark ? 2 : 1) && fishRandom() < dt / 8) {
+  if (!paused && !sleeping && !telling() && (dark || kindNow() === 'windy') && crabs.length < CRAB_NIGHT && crabsOut < CRAB_NIGHT * (dark ? 2 : 1) && (crabIn -= dt) <= 0) {
+    crabIn = CRAB_EVERY[0] + fishRandom() * (CRAB_EVERY[1] - CRAB_EVERY[0]);
     const c = spawnCrab(island, fishRandom);
-    if (c) crabs.push(c);
-    crabsOut++;
+    if (c) {
+      crabs.push(c);
+      crabsOut++;
+    }
   }
   scuttle(crabs, island, paused ? 0 : dt, fishRandom, sleeping || !onIsland() ? null : actor);
 }
@@ -1794,6 +1854,9 @@ function sceneThings(ms: number, striking: boolean): { things: Thing[]; me: Thin
   return { things, me };
 }
 
+/** How much of a flash is left with soft lightning set. */
+const SOFT_FLASH = 0.15;
+
 /** Composes the scene, lights it (the cave's lamps, or daylight, weather and lightning) and shows it, with sparks and bursts. */
 function draw(ms: number, dt: number, begun: number, things: Thing[], me: Thing | null, fade: number, sky: ReturnType<typeof skyNow>): void {
   const { weather, night, flashNow, striking } = sky;
@@ -1803,7 +1866,7 @@ function draw(ms: number, dt: number, begun: number, things: Thing[], me: Thing 
   const field = dark || lamps.length ? world.lightField(lamps) : null;
   const tint = tintAt(time);
   // A flash lights the world as bright as day for a moment, at night too, then shows it stark.
-  const flash = (striking ? 1 : flashNow) * (1 - fade);
+  const flash = (striking ? 1 : flashNow) * (1 - fade) * (prefs.softFlashes ? SOFT_FLASH : 1);
   aimRims(things, field, dark ? null : { dark: tint.amount / TINTS.night.amount, flash });
   let t0 = part('things', begun);
   const image = world.compose(rect, things, undefined, false, ms);
@@ -1846,6 +1909,10 @@ function showPage(ms: number, fade: number, weather: Weather): void {
     setHidden(buildButtons[k], !can && (away || k !== 'hut' || !buildingHut() || !hutLacks(game, actor)));
     setAttr(buildButtons[k], 'aria-disabled', String(!can));
   }
+  showQuest();
+  setHidden(eatButton, !hand || !FOOD[hand]);
+  setHidden(tieButton, !hand || !tiesOf(hand).size);
+  setHidden(putButton, !hand || hand === 'fire' || !onIsland());
   setHidden(dogButtons.go, !dogAsked);
   setHidden(dogButtons.stay, !dogAsked || dog.staying());
   setHidden(dogButtons.come, !dogAsked || !dog.staying());

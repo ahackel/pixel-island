@@ -52,6 +52,10 @@ function effects(where: Where, { texts, goals, markers, dialogues }: Names): Sch
   return list(object(Object.fromEntries(ALLOWED[where].map((key) => [key, values[key]])), [], { minProperties: 1, maxProperties: 1 }));
 }
 
+const hint = (names: Names): Record<string, Schema> => {
+  const one = conditions(names, ['dark']), some = { anyOf: [one, list(one)] };
+  return { when: { ...some, description: 'What must hold.' }, unless: { ...some, description: 'What must not hold.' }, say: oneOf(names.texts, 'The id of a text.') };
+};
 const quests = (names: Names): Schema => list(object({
   id: { type: 'string', description: 'A name of its own in this story.' },
   goal: oneOf(names.goals, 'What the quest waits for: something the game or an interaction reports.'),
@@ -64,6 +68,7 @@ const quests = (names: Names): Schema => list(object({
   icon: oneOf([...BAG_ITEMS, ...EXTRA_ICONS], 'The picture in the corner.'),
   sees: oneOf(names.spots ?? [], 'The spots it is about, by `who` or id: the survivor glances at one near by when nothing happens for a while.'),
   thought: oneOf(names.texts, 'Said when it starts, and again at a tap on its icon: the id of a text.'),
+  hints: { ...list(object(hint(names), ['say'])), description: 'What to do next, said to a player who is stuck: the first that fits, so the furthest step comes first.' },
 }, ['id', 'goal', 'icon', 'thought']));
 
 /** A condition: one of the names there are, or a flag's. */

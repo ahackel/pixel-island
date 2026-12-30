@@ -19,6 +19,10 @@ export const EXTRA_ICONS = ['moon', 'storm', 'raft', 'talk', 'dog'] as const;
 export type QuestIcon = BagItem | (typeof EXTRA_ICONS)[number];
 export const isQuestIcon = (x: unknown): x is QuestIcon => isBagItem(x) || EXTRA_ICONS.includes(x as (typeof EXTRA_ICONS)[number]);
 
+/** A step of a quest, said when the player is stuck: the first whose conditions hold (hints.ts). `dark`: it is night. */
+export type HintCondition = Condition | 'dark';
+export interface Hint { when?: HintCondition | HintCondition[]; unless?: HintCondition | HintCondition[]; say: string }
+
 export interface Quest {
   id: string;
   goal: Goal;
@@ -45,6 +49,8 @@ export interface Quest {
   sees?: string;
   /** Said when it starts, and again at a tap on its icon: a loca id. */
   thought: string;
+  /** What to do next, from the furthest step to the first; the hut's and the raft's are worked out from what is missing (hints.ts). */
+  hints?: Hint[];
 }
 
 /** Where the story stands: the quest under way, how often its goal has happened, and whether it is done. */
@@ -123,6 +129,13 @@ export function checkContent(quests: unknown, loca: unknown, items: readonly str
     if (q.start !== undefined) out.push(...checkEffects(q.start, 'start', w, { loca: loca as object, goals: reported, items, markers }));
     if (q.skip !== undefined) out.push(...checkEffects(q.skip, 'start', `${w}, skip`, { loca: loca as object, goals: reported, items, markers }));
     if (q.already !== undefined && !isCondition(q.already)) out.push(`${w}: unknown condition "${q.already}" in already`);
+    if (q.hints !== undefined && !Array.isArray(q.hints)) out.push(`${w}: hints is not a list`);
+    else (q.hints ?? []).forEach((h: any, m: number) => {
+      if (!h || !(h.say in (loca as object))) out.push(`${w}, hint ${m + 1}: unknown text "${h?.say}"`);
+      // One without conditions hides all after it.
+      if (h && !h.when && !h.unless && m < q.hints.length - 1) out.push(`${w}, hint ${m + 1}: always fits, so those after it are never said`);
+      for (const c of [h?.when ?? [], h?.unless ?? []].flat()) if (c !== 'dark' && !(isCondition(c) && c.includes(':'))) out.push(`${w}, hint ${m + 1}: unknown condition "${c}"`);
+    });
     if (!isQuestIcon(q.icon)) out.push(`${w}: unknown icon "${q.icon}"`);
     if (typeof q.thought !== 'string' || !(q.thought in (loca as object))) out.push(`${w}: unknown text "${q.thought}"`);
   });

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { textWidth } from '@pixel/shared/pixel-font.ts';
 import loca from './content/loca.json' with { type: 'json' };
 import sheet from './content/images/items.json' with { type: 'json' };
 import people from './content/people.json' with { type: 'json' };
@@ -111,4 +112,10 @@ test('every island\'s scene has markers for the morning\'s gifts, as many as can
 
 test("an island whose story builds the hut has a hut marker in its scene, where it stands", () => {
   for (const b of BUNDLES) if (b.quests.some((q) => q.goal === 'hut')) assert.ok(markersOf(b.id).includes('hut'), b.id);
+});
+
+test('no word of a text is too long for the story box on a phone held upright', () => {
+  // 390 pixels wide, less the edges, at 4 to a letter pixel, less the face and the edges of the box (talk.ts).
+  const room = Math.floor((390 - 24) / 4) - 39;
+  for (const b of BUNDLES) for (const [id, e] of Object.entries(textsOf(b))) for (const words of Object.values(e)) for (const w of words.split(/\s+/)) assert.ok(textWidth(w.toUpperCase()) <= room, `${id}: "${w}"`);
 });

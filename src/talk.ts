@@ -6,10 +6,12 @@ import type { Mood } from '@pixel/engine/character/base.ts';
 import type { Actor } from '@pixel/engine/world/actor.ts';
 import { SHADOW } from '@pixel/engine/core/palette.ts';
 import { C, caps, dialog as storyDialog, pixelButton, S } from '@pixel/shared/game-ui.ts';
+import { textWidth } from '@pixel/shared/pixel-font.ts';
 import { speechBubble } from '@pixel/shared/pixel-ui.ts';
 import type { Dialogue, Reply } from './dialogue.ts';
 import type { Effect } from './effects.ts';
 import { t } from './i18n.ts';
+import { prefs } from './prefs.ts';
 import type { Pending } from './moment.ts';
 
 /** How long a thought takes to read: a moment, and more for each letter. */
@@ -34,6 +36,28 @@ export const drawFace = (by: Actor, head?: [number, number]) => (ctx: CanvasRend
     ctx.fillRect(x + fx, y + fy, 1, 1);
   }
 };
+
+/** The sizes words are tried in, the largest that fits the screen first: a pixel of the interface in screen pixels. */
+const SIZES = () => (prefs.largeText ? [S * 1.5, S * 1.25, S] : [S]);
+/** A picture shown `size` screen pixels to each of its own. */
+function sized(c: HTMLCanvasElement, size: number): HTMLCanvasElement {
+  c.style.width = `${c.width * size}px`;
+  c.style.height = `${c.height * size}px`;
+  return c;
+}
+/**
+ * `words` as `make` draws them, no more than `room(size)` letter pixels to a line, at the first of the sizes at which no word is
+ * too long for a line and the whole is no higher than `high` screen pixels; else at the smallest.
+ */
+function fitting(words: string, high: number, room: (size: number) => number, make: (size: number, room: number) => HTMLCanvasElement): HTMLCanvasElement {
+  const longest = Math.max(...words.split(/\s+/).map((w) => textWidth(w))), sizes = SIZES();
+  let c!: HTMLCanvasElement;
+  for (const size of sizes) {
+    if (longest > room(size) && size !== sizes[sizes.length - 1]) continue;
+    if ((c = sized(make(size, room(size)), size)).height * size <= high) break;
+  }
+  return c;
+}
 
 export interface Talk {
   /** The bubble and the box, for the page. */
@@ -80,7 +104,8 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
 
   function think(key: string): void {
     const words = t(key);
-    bubble.replaceChildren(speechBubble(caps(words), C, S));
+    // A bubble leaves the survivor and the ground before them to be seen.
+    bubble.replaceChildren(fitting(caps(words), innerHeight * 0.4, (size) => Math.min(90, Math.floor((appWidth - 16) / size) - 8), (size, room) => speechBubble(caps(words), C, size, room)));
     bubble.setAttribute('aria-label', words);
     bubble.hidden = false;
     // Measured once, as it is shown: it only changes with the words.
@@ -142,6 +167,7 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
     if (x.by !== who) x.by.talkUntil = performance.now() + Math.min(readMs(words), 4000);
     const replies = Object.assign(document.createElement('div'), { className: 'replies' });
     replies.append(...(x.replies ?? []).map((r, n) => pixelButton(t(r.text), { words: t(r.text) }, () => goOn(n))));
+    for (const c of replies.querySelectorAll('canvas')) sized(c, SIZES().find((size) => c.width * size <= innerWidth - 24) ?? S);
     dialog.replaceChildren(storyBox(caps(words), x.by), ...(x.replies ? [replies] : []));
     dialog.setAttribute('aria-label', words);
     toldShown = performance.now();
@@ -164,7 +190,13 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
   }
 
   /** The box: the face in a frame on the left, the words beside it; as wide as the screen allows. */
-  const storyBox = (words: string, by: Actor, head?: [number, number]) => storyDialog(words, drawFace(by, head), Math.min(200, Math.floor((window.innerWidth - 24) / S)), FACE);
+  const storyBox = (words: string, by: Actor, head?: [number, number]) => {
+    // Room for the replies under it.
+    const under = (now?.replies?.length ?? 0) * (14 * SIZES()[0] + 8);
+    // What the face and the edges take of the box's width.
+    const beside = FACE + 17;
+    return fitting(words, innerHeight - 24 - under, (size) => Math.min(200, Math.floor((innerWidth - 24) / size)) - beside, (_, room) => storyDialog(words, drawFace(by, head), room + beside, FACE));
+  };
 
   function follow(ms: number, x: number, y: number): void {
     const head = now?.by.headAt(ms);

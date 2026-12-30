@@ -68,8 +68,8 @@
   "de": "Dieser Browser behält mein Spiel nicht. Wird die Seite geschlossen, sind meine Tage hier verloren."
  },
  "think.full": {
-  "en": "My bag is full. I could drag something out of it onto the sand.",
-  "de": "Mein Beutel ist voll. Ich könnte etwas herausziehen und in den Sand legen."
+  "en": "My bag is full. I could take something in my hand and put it down.",
+  "de": "Mein Beutel ist voll. Ich könnte etwas in die Hand nehmen und hinlegen."
  },
  "think.hungry": {
   "en": "I’m hungry…",
@@ -361,7 +361,7 @@
  },
  "think.howHere": {
   "en": "How did I get here?",
-  "de": "Wie bin ich hierhergekommen?"
+  "de": "Wie bin ich hier gelandet?"
  },
  "settings": {
   "en": "Settings",
@@ -440,20 +440,20 @@
   "de": "Krabben kommen im Dunkeln an Land. Bis dahin könnte ich mich auf meiner Decke ausruhen. Mit dem Speer fange ich eine."
  },
  "think.canEat": {
-  "en": "I can eat this. I’ll drag it out of my bag, onto me.",
-  "de": "Das kann ich essen. Ich ziehe es aus dem Beutel auf mich."
+  "en": "I can eat this. I’ll tap it in my bag, then “Eat”.",
+  "de": "Das kann ich essen. Ich tippe es im Beutel an, dann „Essen“."
  },
  "think.canTie": {
-  "en": "These could go together… I’ll drag one onto the other in my bag.",
-  "de": "Die könnten zusammenpassen… Ich ziehe im Beutel das eine aufs andere."
+  "en": "These could go together… I’ll tap one in my bag, then “Tie”.",
+  "de": "Die passen vielleicht zusammen… Ich tippe eins im Beutel an, dann „Verbinden“."
  },
  "think.gull": {
   "en": "A thieving gull! Food is only safe with me or by a fire.",
   "de": "Eine diebische Möwe! Essen ist nur bei mir oder am Feuer sicher."
  },
  "think.canDrop": {
-  "en": "My bag is full. To make room, I can drag a thing out of it and drop it on the sand.",
-  "de": "Mein Beutel ist voll. Um Platz zu machen, kann ich etwas herausziehen und in den Sand fallen lassen."
+  "en": "My bag is full. To make room, I’ll tap a thing in it, then “Put down”.",
+  "de": "Mein Beutel ist voll. Um Platz zu machen, tippe ich etwas an, dann „Hinlegen“."
  },
  "think.noWay": {
   "en": "It leads nowhere. Not yet.",
@@ -465,7 +465,7 @@
  },
  "think.chestLoot": {
   "en": "A treasure chest! I took what was inside.",
-  "de": "Eine Schatztruhe! Ich habe alles herausgenommen."
+  "de": "Eine Schatztruhe! Ich habe alles eingesteckt."
  },
  "think.chestEmpty": {
   "en": "The chest is empty.",
@@ -704,8 +704,8 @@
   "de": "Die Sonne geht auf. Ich war die ganze Nacht wach!"
  },
  "think.woodByHut": {
-  "en": "This goes beside the hut: I’ll drag it out of my bag there and light it with the torch.",
-  "de": "Das kommt neben die Hütte: Dort ziehe ich es aus dem Beutel und zünde es mit der Fackel an."
+  "en": "This goes beside the hut: there I’ll tap it in my bag, then “Put down”, and light it with the torch.",
+  "de": "Das kommt neben die Hütte: Dort tippe ich es im Beutel an, dann „Hinlegen“, und zünde es mit der Fackel an."
  },
  "think.toSite": {
   "en": "I have what I need. Now to the marked place round my blanket, to build.",
@@ -726,5 +726,133 @@
  "lack.leaf": {
   "en": "The roof needs palm leaves. I get them from the palms.",
   "de": "Das Dach braucht Palmblätter. Die bekomme ich von den Palmen."
+ },
+ "act.eat": {
+  "en": "Eat",
+  "de": "Essen"
+ },
+ "act.tie": {
+  "en": "Tie",
+  "de": "Verbinden"
+ },
+ "act.putDown": {
+  "en": "Put down",
+  "de": "Hinlegen"
+ },
+ "think.tieWith": {
+  "en": "What shall I tie it to? I’ll tap one of the raised things in my bag.",
+  "de": "Womit verbinde ich es? Ich tippe eins der angehobenen Dinge im Beutel an."
+ },
+ "hint.coconut": {
+  "en": "I tap the sand to walk there, and a coconut to pick it up. They lie under the palms.",
+  "de": "Ich tippe auf den Sand, um dorthin zu gehen, und auf eine Kokosnuss, um sie aufzuheben. Sie liegen unter den Palmen."
+ },
+ "hint.eat": {
+  "en": "I have a coconut. I tap it in my bag, then “Eat”.",
+  "de": "Ich habe eine Kokosnuss. Ich tippe sie im Beutel an, dann „Essen“."
+ },
+ "hint.wood": {
+  "en": "I need some wood. It lies on the beach; a tap picks it up.",
+  "de": "Ich brauche Holz. Es liegt am Strand; ein Tippen hebt es auf."
+ },
+ "hint.stone": {
+  "en": "Now a stone. They lie on the beach too.",
+  "de": "Jetzt noch einen Stein. Die liegen auch am Strand."
+ },
+ "hint.spear": {
+  "en": "Wood and a stone: I tap the wood in my bag, then “Tie”.",
+  "de": "Holz und Stein: Ich tippe das Holz im Beutel an, dann „Verbinden“."
+ },
+ "hint.fish": {
+  "en": "I tap the spear in my bag to hold it. Then I tap a fish close to the shore.",
+  "de": "Ich tippe den Speer im Beutel an, um ihn zu halten. Dann tippe ich auf einen Fisch nah am Ufer."
+ },
+ "hint.crabDay": {
+  "en": "The crabs come after dark. On my blanket I can rest until then.",
+  "de": "Die Krabben kommen im Dunkeln. Auf meiner Decke kann ich bis dahin ausruhen."
+ },
+ "hint.crab": {
+  "en": "Crabs come up the beach now. With the spear in my hand, I tap one.",
+  "de": "Jetzt kommen Krabben an den Strand. Mit dem Speer in der Hand tippe ich eine an."
+ },
+ "hint.crabHand": {
+  "en": "Crabs come up the beach now. I tap one to grab it. A spear of wood and stone would be better.",
+  "de": "Jetzt kommen Krabben an den Strand. Ich tippe eine an, um sie zu greifen. Ein Speer aus Holz und Stein wäre besser."
+ },
+ "hint.sleep": {
+  "en": "I tap my blanket, the one with the stripes, and lie down.",
+  "de": "Ich tippe auf meine Decke, die gestreifte, und lege mich hin."
+ },
+ "hint.crateStone": {
+  "en": "For the crate I need a stone. There are some on the beach.",
+  "de": "Für die Kiste brauche ich einen Stein. Am Strand liegen welche."
+ },
+ "hint.crate": {
+  "en": "I tap a stone in my bag to hold it, then the crate.",
+  "de": "Ich tippe einen Stein im Beutel an, um ihn zu halten, dann die Kiste."
+ },
+ "hint.storm": {
+  "en": "I tap my blanket in the hut. Under the roof I wait until the storm is over.",
+  "de": "Ich tippe auf meine Decke in der Hütte. Unter dem Dach warte ich, bis der Sturm vorbei ist."
+ },
+ "hint.torch": {
+  "en": "I tap the wood in my bag to hold it, then the burning palm: that makes a torch.",
+  "de": "Ich tippe das Holz im Beutel an, um es zu halten, dann die brennende Palme: Das gibt eine Fackel."
+ },
+ "hint.fireWood": {
+  "en": "I have a torch. Now some wood for the fire. If it lies beside the hut, I hold the torch and tap it.",
+  "de": "Ich habe eine Fackel. Jetzt Holz für das Feuer. Liegt es neben der Hütte, halte ich die Fackel und tippe es an."
+ },
+ "hint.fireLay": {
+  "en": "Beside the hut I tap the wood in my bag, then “Put down”. Then I hold the torch and tap the wood.",
+  "de": "Neben der Hütte tippe ich das Holz im Beutel an, dann „Hinlegen“. Dann halte ich die Fackel und tippe das Holz an."
+ },
+ "hint.vine": {
+  "en": "Now the vine. The storm left it on the beach.",
+  "de": "Jetzt die Ranke. Der Sturm hat sie an den Strand gespült."
+ },
+ "hint.axeTie": {
+  "en": "Wood, stone and vine: I tap the vine in my bag, then “Tie”.",
+  "de": "Holz, Stein und Ranke: Ich tippe die Ranke im Beutel an, dann „Verbinden“."
+ },
+ "hint.axe": {
+  "en": "I tap the axe in my bag to hold it, then a tall palm.",
+  "de": "Ich tippe die Axt im Beutel an, um sie zu halten, dann eine hohe Palme."
+ },
+ "hint.sail": {
+  "en": "The raft is ready! I walk up to it and tap “Set sail”.",
+  "de": "Das Floß ist fertig! Ich gehe hin und tippe „Lossegeln“."
+ },
+ "lack.raft.log": {
+  "en": "For the raft I need logs. My axe makes them from tall palms.",
+  "de": "Für das Floß brauche ich Stämme. Meine Axt macht sie aus hohen Palmen."
+ },
+ "lack.raft.rope": {
+  "en": "I need the rope to lash the logs together. It was in the crate.",
+  "de": "Ich brauche das Seil, um die Stämme fest zu verbinden. Es war in der Kiste."
+ },
+ "lack.raft.wood": {
+  "en": "For the mast I need wood. It lies on the beach.",
+  "de": "Für den Mast brauche ich Holz. Es liegt am Strand."
+ },
+ "lack.raft.cloth": {
+  "en": "For the sail I need the cloth. It washed up on the beach.",
+  "de": "Für das Segel brauche ich das Tuch. Es ist am Strand angespült."
+ },
+ "settings.text": {
+  "en": "Text: normal",
+  "de": "Schrift: normal"
+ },
+ "settings.textLarge": {
+  "en": "Text: large",
+  "de": "Schrift: groß"
+ },
+ "settings.flash": {
+  "en": "Lightning: bright",
+  "de": "Blitze: hell"
+ },
+ "settings.flashSoft": {
+  "en": "Lightning: soft",
+  "de": "Blitze: sanft"
  }
 }

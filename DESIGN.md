@@ -57,7 +57,7 @@ For every new picture, ask: what question does it raise, and what can go before 
 
 ## Crafting and animals
 
-- Recipes are found by experimenting: drag one thing onto another in the bag, as now. The survivor's thoughts hint at what might fit. There is no recipe book.
+- Recipes are found by experimenting: tie one thing to another in the bag, as now. The survivor's thoughts hint at what might fit. There is no recipe book.
 - Animals give materials (shells, feathers, hides) as well as food.
 - **Pets:** different islands offer different pets, each with its own ability. A pet follows the survivor and finds things, digging up or pointing to hidden items and clues. It also reaches places the survivor can't: a parrot flies, a monkey climbs.
 - Some animals are threats, like sharks, boars or snakes. Because failure is gentle, a threat costs time or items, never the survivor's life.
@@ -129,7 +129,9 @@ Decided per tool: the generic editors live in pixel-engine and load and save JSO
 - Tap an object to use it with the empty hand or the current item.
 - Where things overlap on the screen (a stick beside a crate, a rope by the burning stump, a palm's crown over what lies at its foot), a tap is for the one whose picture is closest to the finger, not for the first in reach.
 - To use a tool: **select an item in the inventory, then tap the target** (axe + palm = chop). Food too: a tap only selects it, to give or cook.
-- To eat, drag food out of the bag onto the survivor. The survivor says so the first time there is food in the bag.
+- **Everything works by taps.** A thing tapped in the bag is in hand, and buttons over the bag say what it is for: eat, tie, put down. Dragging does the same (onto the survivor, onto another thing, out onto the sand) but is never needed. The survivor says how the first time it is of use.
+- **Who is stuck is helped:** after 50 seconds at the same step (20 in the first quest) the survivor says the next small step, and again if it does not help. Pressing the quest's picture says what it is about; pressing again says the next step. A quest that takes several of the same shows how far it is (2/4).
+- **Settings:** larger text for all that is said, and soft lightning that does not flash (on by itself where the device asks for less motion).
 - Carrying: one item in the hand (drawn on the character, as with the wardrobe's held item) and a bag of a few slots. A crate gives more storage later.
 - The survivor's thoughts appear as short speech bubbles and emotes and serve as hints ("I could split this with a sharp stone…").
 - **Talking to people** is a classic adventure dialogue: tap a character, and they talk in bubbles. The player taps one of 2–3 replies, and some replies are just for fun.
@@ -170,7 +172,7 @@ Rules this sets:
 - No animal stays by a fire: crabs run off sideways and fish turn and swim away from a campfire or the burning palm, and from a torch in hand, though a carried flame frightens them only half as far. The sharks, out in the deep, are not troubled by it.
 - The island sits in the middle of a larger map, and the sea bed round it is laid by the distance to the nearest land: it falls away gently and has reached the deep before the map ends. The water's colours follow the depth, so a bed still shelving at the map's edge would show a seam against the open sea beyond it; and the shallows are where the crabs walk, so the wider they are, the further out a crab can wade, sinking and washing out with the water as it goes.
 - At night the moon throws shadows as hard as the sun's: no weather softens them, or things seem to float. Fog veils them with everything else, and at night it lies as a dark blue bank rather than a pale grey one.
-- The survivor says how to tie things (drag one onto the other in the bag) the first time two things in the bag go together, and how to drop things (drag them out onto the sand) the first time the bag is full.
+- The survivor says how to tie things the first time two things in the bag go together, and how to put things down the first time the bag is full.
 - There is one kind of wood, with one picture: for tools, the torch, the hut's walls, the mast and the campfire. Players took sticks and driftwood for the same thing. Each morning the sea leaves three pieces, up to seven lying about.
 - The hut's place is marked out with pegs and a white string from the moment it is the task until its walls stand. A tap anywhere in it walks there, and there the build button shows even while something is missing; a press then says what.
 - Whatever is taken out of the bag shows in the survivor's hand. Fires light the dark around them.
@@ -181,7 +183,7 @@ Rules this sets:
 - While the campfire by the hut is the task, a torch lights no wood elsewhere: it is picked up instead, so none is wasted.
 - In the rain the survivor sleeps only under the hut's roof. A storm night out of the hut wakes them with thunder.
 - A palm tapped gives a leaf; with the axe in hand it is cut down for two logs (the sapling is too small). A stone or the hammer smashes the crate, the axe prises it open.
-- Things are tied by dragging one onto another in the bag (`src/crafts.ts`). The hut and raft are built in stages with a button that shows when the bag holds the next stage and the survivor stands in the right place (hut round the blanket, raft on the beach).
+- Things are tied in the bag, by the Tie button or by dragging one onto another (`src/crafts.ts`). Tie does it at once when what is in hand goes into one thing only; else the things it goes with rise and one is tapped. The hut and raft are built in stages with a button that shows when the bag holds the next stage and the survivor stands in the right place (hut round the blanket, raft on the beach).
 
 Open:
 

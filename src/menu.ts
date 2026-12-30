@@ -1,9 +1,10 @@
 // The menu, which is also the pause: the game's name, play on or start over (before the first survivor: make one),
-// and the settings with the language. What the buttons do comes in through `MenuHooks`.
+// and the settings: large text, soft lightning, the language. What the buttons do comes in through `MenuHooks`.
 import { C, caps, pixelButton, S } from '@pixel/shared/game-ui.ts';
 import { label } from '@pixel/shared/pixel-ui.ts';
 import { currentLang, LANGS, setLang } from '@pixel/shared/lang.ts';
 import { t } from './i18n.ts';
+import { prefs, setPref, type Prefs } from './prefs.ts';
 
 /** A pixel button that says its text (a text id). */
 export const wordButton = (key: string, on: () => void) => pixelButton(t(key), { words: t(key) }, on);
@@ -26,10 +27,15 @@ export interface MenuHooks {
 export function menuView(h: MenuHooks): { el: HTMLElement; show(): void } {
   const box = Object.assign(document.createElement('div'), { className: 'menu' });
 
+  /** Buttons beside each other, as far as there is room. */
+  function row(...of: HTMLElement[]): HTMLElement {
+    const el = Object.assign(document.createElement('div'), { className: 'langs' });
+    el.append(...of);
+    return el;
+  }
   /** A flag for each language, the one in use bright. */
   function flags(): HTMLElement {
-    const row = Object.assign(document.createElement('div'), { className: 'langs' });
-    row.append(...LANGS.map((l) => {
+    return row(...LANGS.map((l) => {
       const b = pixelButton(l.name, { icon: l.id }, () => {
         if (l.id === currentLang()) return;
         setLang(l.id);
@@ -38,7 +44,6 @@ export function menuView(h: MenuHooks): { el: HTMLElement; show(): void } {
       if (l.id !== currentLang()) b.classList.add('off');
       return b;
     }));
-    return row;
   }
   /** The game's name, large; its shadow (style.css) falls as far as the buttons', not a large pixel. */
   function titleLabel(words: string): HTMLCanvasElement {
@@ -61,10 +66,13 @@ export function menuView(h: MenuHooks): { el: HTMLElement; show(): void } {
       wordButton('settings', showSettings),
     );
   }
-  /** Settings, in place of the menu: the language for now. */
+  /** A setting that is on or off: its button says which, and a press turns it round. */
+  const toggle = (key: keyof Prefs, off: string, on: string) => wordButton(prefs[key] ? on : off, () => { setPref(key, !prefs[key]); showSettings(); });
+  /** Settings, in place of the menu: the text's size, the lightning, the language. */
   function showSettings(): void {
     box.replaceChildren(
       label(caps(t('settings')), C.paper, S * 2),
+      row(toggle('largeText', 'settings.text', 'settings.textLarge'), toggle('softFlashes', 'settings.flash', 'settings.flashSoft')),
       flags(),
       // The page is built in one language, so a change reloads it, back to the last save: the morning.
       ...(h.state().started ? [label(caps(t('settings.langLoses')), C.paper, S)] : []),

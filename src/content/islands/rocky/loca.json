@@ -197,7 +197,7 @@
  },
  "i2.heap": {
   "en": "Earth and rocks have come down here, and behind them there is daylight! My hands won’t do. A shovel would.",
-  "de": "Hier sind Erde und Steine heruntergekommen, und dahinter ist Tageslicht! Mit den Händen geht das nicht. Mit einer Schaufel schon."
+  "de": "Hier sind Erde und Steine abgerutscht, und dahinter ist Tageslicht! Mit den Händen geht das nicht. Mit einer Schaufel schon."
  },
  "i2.heapDug": {
   "en": "Phew! The way is clear. Fresh air, and a ladder up into the light!",
@@ -205,7 +205,7 @@
  },
  "i2.slide": {
   "en": "Half the slope has come down here. No shovel in the world will clear that. There must be another way up.",
-  "de": "Hier ist der halbe Hang heruntergekommen. Das räumt keine Schaufel der Welt weg. Es muss einen anderen Weg nach oben geben."
+  "de": "Hier ist der halbe Hang abgerutscht. Das räumt keine Schaufel der Welt weg. Es muss einen anderen Weg nach oben geben."
  },
  "i2.smugglerCave": {
   "en": "A bed, a few crates. He is watching me. I’d better not just walk in.",
@@ -469,7 +469,7 @@
  },
  "smuggler.skull": {
   "en": "AAAAAH! … Oh. Ha. Ha ha. That’s only Bernd. We used to work together. Put him somewhere nice. FAR AWAY.",
-  "de": "AAAAAH! … Oh. Ha. Haha. Das ist nur Bernd. Wir haben früher zusammengearbeitet. Leg ihn irgendwo hin, wo es schön ist. WEIT WEG."
+  "de": "AAAAAH! … Oh. Ha. Haha. Das ist nur Bernd. Wir waren früher Kollegen. Leg ihn irgendwo hin, wo es schön ist. WEIT WEG."
  },
  "smuggler.idle": {
   "en": "Lovely weather for sitting. I’m keeping watch. With my eyes shut, so nobody notices.",
