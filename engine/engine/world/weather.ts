@@ -97,20 +97,23 @@ function hash(a: number, b: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/**
- * How bright a lightning flash is now, 0 to 1. Each second may hold one, more often the stormier:
- * a bright flash, a flicker, a second flash, then fading.
- */
-export function flashAt(ms: number, w: Weather): number {
-  if (w.storm <= 0) return 0;
-  const slot = Math.floor(ms / 1000);
-  if (hash(slot, 1) > 0.1 * w.storm) return 0;
-  const t = (ms % 1000) / 1000 - hash(slot, 2) * 0.5;
+/** How long a lightning flash lasts, in seconds. */
+export const FLASH_S = 0.45;
+/** How bright a lightning flash is `t` seconds in, 0 to 1: a bright flash, a flicker, a second flash, then fading. */
+export function flashOf(t: number): number {
   if (t < 0) return 0;
   if (t < 0.05) return 1;
   if (t < 0.1) return 0.3;
   if (t < 0.15) return 0.8;
-  return Math.max(0, 0.8 * (1 - (t - 0.15) / 0.3));
+  return Math.max(0, 0.8 * (1 - (t - 0.15) / (FLASH_S - 0.15)));
+}
+
+/** How bright a lightning flash is now, 0 to 1. Each second may hold one, more often the stormier. */
+export function flashAt(ms: number, w: Weather): number {
+  if (w.storm <= 0) return 0;
+  const slot = Math.floor(ms / 1000);
+  if (hash(slot, 1) > 0.1 * w.storm) return 0;
+  return flashOf((ms % 1000) / 1000 - hash(slot, 2) * 0.5);
 }
 
 /** What the overlays need to know of the ground under a view pixel: water depth there (Infinity off the map), or 0 on land. */

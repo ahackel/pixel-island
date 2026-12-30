@@ -17,6 +17,8 @@
  { "id": "web3", "who": "web", "at": "web3", "look": "web", "unless": "flag:burnt.$", "r": 0.4, "stand": 0.8 },
  { "id": "caveWeb", "at": "caveWeb", "look": "web", "unless": "flag:burnt.$", "r": 0.5, "stand": 0.9 },
 
+ { "id": "bowl", "at": "bowl", "look": "bowl", "when": "from:shelter", "unless": "from:spiders" },
+
  { "id": "netPlace", "at": "net", "look": "kitchen-0", "when": "has:net", "unless": "flag:netSet" },
  { "id": "netEmpty", "at": "net", "look": "net-set", "when": ["flag:netSet", "flag:day.net"] },
  { "id": "netFull", "at": "net", "look": "net-full", "when": "flag:netSet", "unless": "flag:day.net" },

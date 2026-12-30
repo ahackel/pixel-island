@@ -6,6 +6,7 @@ import loca from './content/loca.json' with { type: 'json' };
 import { BAG_ITEMS, GROUPS, LOOSE } from './crafts.ts';
 import people from './content/people.json' with { type: 'json' };
 import sheet from './content/images/items.json' with { type: 'json' };
+import { FACES, GESTURES } from './dialogue.ts';
 import { ALLOWED, FLAG, HANDLERS, KINDS, LOCA_ID, MAX_NEAR, type Where } from './effects.ts';
 import { CONDITIONS, FLAGGED, FROM, HAS, HELD, PAWS, QUEST, RULES, TARGETS } from './interactions.ts';
 import { BUNDLES, SCENE_OF, type Bundle } from './islands.ts';
@@ -61,6 +62,7 @@ const quests = (names: Names): Schema => list(object({
   skip: { ...effects('start', names), description: 'What the survivor has once it is over, for a game that begins later (?quest=N).' },
   already: { ...conditions(names, []), description: 'What makes it done already, however it came about: a quest whose goal was missed is not stuck.' },
   icon: oneOf([...BAG_ITEMS, ...EXTRA_ICONS], 'The picture in the corner.'),
+  sees: oneOf(names.spots ?? [], 'The spots it is about, by `who` or id: the survivor glances at one near by when nothing happens for a while.'),
   thought: oneOf(names.texts, 'Said when it starts, and again at a tap on its icon: the id of a text.'),
 }, ['id', 'goal', 'icon', 'thought']));
 
@@ -106,6 +108,8 @@ const dialogues = (names: Names): Schema => ({
       additionalProperties: object({
         say: oneOf(names.texts, 'What is said: the id of a text.'),
         me: { type: 'boolean', description: 'The survivor says it.' },
+        face: oneOf(FACES, 'The mood on the face of the one talked with while this is said.'),
+        gesture: oneOf(GESTURES, 'What their head does as they say it.'),
         replies: { ...list(object({ text: oneOf(names.texts), go: { type: 'string', description: 'The node it goes to.' } }, ['text', 'go']), 2), description: 'Two or three answers to pick from. A node has replies, go or end.' },
         go: { type: 'string', description: 'The node that comes next.' },
         end: { const: true, description: 'The talk is over.' },

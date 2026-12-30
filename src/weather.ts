@@ -29,6 +29,12 @@ export function fairOf(day: number): Kind {
 /** The weather quest number `quest` of `quests` brings when it starts on `day`: its own, else the fair one that day rolls. */
 export const kindFor = (quests: readonly Quest[], quest: number, day: number): Kind => weatherOf(quests[quest]) ?? fairOf(day);
 
+/** The weather shown, `dt` seconds on from `shown` toward what it should be: one that changes during the day does so over some ten seconds. */
+export function drift(shown: Weather, to: Weather, dt: number): Weather {
+  const next = mixWeather(shown, to, 1 - Math.exp(-dt / 3));
+  return (Object.keys(to) as (keyof Weather)[]).every((k) => Math.abs(next[k] - to[k]) < 0.01) ? to : next;
+}
+
 /** The weather `t` game seconds into a day of `today`'s kind, turning toward `tomorrow`'s through the afternoon. */
 export function weatherAt(today: Kind, tomorrow: Kind, t: number): Weather {
   if (today === 'fog' || tomorrow === 'fog') return { ...LOOKS[today] };

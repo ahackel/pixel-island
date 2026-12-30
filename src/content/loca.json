@@ -196,11 +196,11 @@
   "de": "Zu weit weg. Ich muss näher ran."
  },
  "think.shark": {
-  "en": "A fin! Sharks out there… I’ll never swim away from this island.",
-  "de": "Eine Flosse! Da draußen sind Haie… Von dieser Insel schwimme ich niemals weg."
+  "en": "A fin… I won’t be swimming away from here.",
+  "de": "Eine Flosse… Von hier schwimme ich nicht weg."
  },
  "think.sharks": {
-  "en": "There are sharks. I better don't swim.",
+  "en": "There are sharks. I’d better not swim.",
   "de": "Hier gibt es Haie. Ich schwimme besser nicht."
  },
  "think.yumFish": {
@@ -504,8 +504,8 @@
   "de": "Die Wand klingt hier hohl… Mit etwas Schwerem käme ich vielleicht durch."
  },
  "think.doorFound": {
-  "en": "A hidden door! It was behind the wall all along.",
-  "de": "Eine versteckte Tür! Sie war die ganze Zeit hinter der Wand."
+  "en": "A hidden door!",
+  "de": "Eine versteckte Tür!"
  },
  "pot": {
   "en": "Pot",

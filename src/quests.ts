@@ -41,6 +41,8 @@ export interface Quest {
   /** What makes it done already, however it came about (`flag:dogFree`): a quest whose moment was missed is not stuck. */
   already?: Condition;
   icon: QuestIcon;
+  /** The spots it is about (their `who` or id): the survivor glances at one that is near when nothing happens for a while. */
+  sees?: string;
   /** Said when it starts, and again at a tap on its icon: a loca id. */
   thought: string;
 }

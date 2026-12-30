@@ -16,7 +16,7 @@ export const EYE_SHAPES = ['round', 'small', 'sleepy'] as const;
  * Mood is a value of the character, like its condition. It decides the mouth, the slant of the
  * brows and how open the eyes are; the features above and below stay the character's own.
  */
-export const MOODS = ['neutral', 'smile', 'happy', 'laughing', 'sad', 'angry', 'surprised'] as const;
+export const MOODS = ['neutral', 'smile', 'happy', 'laughing', 'sad', 'angry', 'surprised', 'smirk', 'grin', 'gritted', 'shifty', 'closed'] as const;
 export type Mood = (typeof MOODS)[number];
 export const BROWS = ['none', 'thin', 'thick'] as const;
 export const NOSES = ['small', 'long', 'thick'] as const;
@@ -81,10 +81,12 @@ export interface FaceShapes {
   /** Each glasses pixel's colour name as painted (`glassesCell` tints it). */
   glassesNames: Record<FaceView, Record<string, (string | null)[][]>>;
 }
-/** Brows change with three moods; every other mood shows them plain. A face with no brows still frowns, grieves and lifts them in surprise. */
+/** Whose eyes and brows a mood borrows, with a mouth of its own: an evil grin scowls, gritted teeth stare. */
+const LIKE: Partial<Record<Mood, Mood>> = { grin: 'angry', gritted: 'surprised' };
+/** Brows change with three moods and those like them; every other mood shows them plain. A face with no brows still frowns, grieves and lifts them in surprise. */
 export const BROW_STATES = ['plain', 'surprised', 'angry', 'sad'] as const;
 export type BrowState = (typeof BROW_STATES)[number];
-export const browState = (mood: Mood): BrowState => (mood === 'surprised' || mood === 'angry' || mood === 'sad' ? mood : 'plain');
+export const browState = (as: Mood, mood = LIKE[as] ?? as): BrowState => (mood === 'surprised' || mood === 'angry' || mood === 'sad' ? mood : 'plain');
 /** The face roles' letters by their names in the `faces` sheet. */
 const ROLE_LETTER: Record<string, string> = { 'face.ink': 'I', 'face.eye': 'C', 'face.white': 'T', 'face.mouth': 'M', 'face.skin-': '%', 'face.brow': 'e', 'face.glasses': 'G' };
 /**
@@ -149,11 +151,12 @@ export const FACE_REGIONS: Record<FaceKind, Record<FaceView, [number, number, nu
 };
 
 /** Which eye stamp a mood shows. A laugh squeezes the eyes shut even mid-blink; dark moods keep their lids looking aside. */
-export function eyeState(mood: Mood, blink: boolean, aside: boolean): EyeState {
+export function eyeState(as: Mood, blink: boolean, aside: boolean): EyeState {
+  const mood = LIKE[as] ?? as;
   if (mood === 'laughing') return 'laughing';
-  if (blink) return 'blink';
+  if (blink || mood === 'closed') return 'blink';
   if (mood === 'surprised' || mood === 'angry' || mood === 'sad') return aside ? `${mood}-aside` : mood;
-  return aside ? 'aside' : 'open';
+  return aside || mood === 'shifty' ? 'aside' : 'open';
 }
 
 /** The face features of one view as rows on the head grid: eye, lash, freckle, brow, glasses and mouth stamps. */

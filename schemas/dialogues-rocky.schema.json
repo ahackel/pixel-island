@@ -308,6 +308,27 @@
        "description": "What is said: the id of a text."
       },
       "me": { "type": "boolean", "description": "The survivor says it." },
+      "face": {
+       "enum": [
+        "angry",
+        "closed",
+        "grin",
+        "gritted",
+        "happy",
+        "laughing",
+        "neutral",
+        "sad",
+        "shifty",
+        "smile",
+        "smirk",
+        "surprised"
+       ],
+       "description": "The mood on the face of the one talked with while this is said."
+      },
+      "gesture": {
+       "enum": ["chuckle", "droop", "nod", "shake", "startle", "tremble"],
+       "description": "What their head does as they say it."
+      },
       "replies": {
        "type": "array",
        "items": {

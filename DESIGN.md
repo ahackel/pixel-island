@@ -23,6 +23,27 @@ A shipwreck survivor stranded on a tiny sand island with a few palms. Quest by q
 - Isometric view. Characters face 8 directions.
 - Real-time shadows from the sun and the moon: darker towards where a thing touches the ground. On water they fade out with the depth, gone well before the deep.
 
+### Leaving things out
+
+The look is retro so that players use their imagination. **The task is always clear; the world never fully is.** These rules are for new work; pictures already painted stay as they are.
+
+- **The unknown has no detail** (to be tried first on the next island on the horizon): what the survivor has not met yet is a flat, dark shape in one or two colours. It gains colour and detail once met.
+- **Detail goes where the story is.** A few things in a scene get the colours and contrast; the rest stays calm.
+- **Hint at texture, don't fill it in:** a few blades at the edge of the grass, three cracks in a cliff.
+- **Shape first.** A thing is recognisable, or ambiguous on purpose, when filled in black.
+- **Dark means empty.** No faint detail in the darkness: light decides what exists.
+- **Show the effect, not the cause:** ripples without the fish, a swaying bush without the animal.
+- **Skip the middle.** Show before and after; dust, a turned back or a short black hides the action between.
+- **The world goes on past the edge.** Wrecks and ruins are cut off by sand, water or the map's edge, never shown whole.
+- **Writing is never readable:** scribbled, torn or worn away. The game's own interface is not meant.
+- **Big feelings from behind.** At solemn moments a character turns away or lowers their head.
+- **One thing moves at a time** in a still scene, and empty space is allowed.
+- **A mystery happens once, without comment:** no thought, icon or quest points at it, and who misses it loses nothing. One or two a quest at most.
+
+Never left out: what can be tapped, where one can walk, what is in hand, why something failed, and faces in conversation. The survivor, the dog and the people met keep their detail.
+
+For every new picture, ask: what question does it raise, and what can go before that question is lost? If it raises none, it is scenery: keep it simple.
+
 ## Story and world
 
 - **Structure:** a chain of islands. Each island ends with a way to reach the next one, as the raft does in the demo.
@@ -291,6 +312,12 @@ The whole story can be played, in 17 quests (`src/content/islands/rocky/`), with
 - The dog fetches, sniffs, stays and is petted; it chases gulls that come down near it, a thief before others, unless told to stay; it pulls no levers and fears nothing.
 - The net trap has one place and holds only a crab.
 - The end is the end card: the next island is told of, not seen.
+
+**Seen, never explained** (see **Leaving things out**):
+- The survivor wakes in the storm that broke the raft. One flash of lightning shows a dark figure close by (the `watcher` marker); at the next there is nobody. It is the smuggler, but nothing says so. The storm clears once the pot is found.
+- At night a pair of eyes blinks out of the undergrowth here and there, and is gone when somebody comes near. What they belong to is never shown.
+- The survivor, standing about, looks at what matters and starts, scowls or smiles at what happens (thunder, a drip, a shark, a thieving gull, the dog): seldom, and only one thing at a time.
+- The morning after the smuggler's soup, the bowl stands empty by the blanket: somebody was there in the night. It is gone when he goes back to his cove.
 
 Open for this island: how much of the above is worth building, and the look of the scenes (all three can be changed in the scene editor; the story hangs on their markers).
 

@@ -193,6 +193,8 @@ export interface DrawOptions {
    * position, and the tool turns with the forearm.
    */
   swing?: boolean;
+  /** The head moved this many pixels aside and down on the body (a nod, a shake). */
+  head?: [number, number];
   /** How a lying pose lies; by default on the back, in the three-quarter front view. */
   lying?: Lying;
 }

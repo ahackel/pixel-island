@@ -69,6 +69,11 @@ const en = {
   'mood.sad': 'Sad',
   'mood.angry': 'Angry',
   'mood.surprised': 'Surprised',
+  'mood.smirk': 'Smirking',
+  'mood.grin': 'Evil grin',
+  'mood.gritted': 'Clenched teeth',
+  'mood.shifty': 'Shifty',
+  'mood.closed': 'Eyes closed',
 
   'tab.body': 'Body',
   'tab.face': 'Face',
@@ -201,6 +206,11 @@ const de: Record<Key, string> = {
   'mood.sad': 'Traurig',
   'mood.angry': 'Wütend',
   'mood.surprised': 'Überrascht',
+  'mood.smirk': 'Schmunzelnd',
+  'mood.grin': 'Fieses Grinsen',
+  'mood.gritted': 'Zähne zusammengebissen',
+  'mood.shifty': 'Verstohlen',
+  'mood.closed': 'Augen zu',
 
   'tab.body': 'Körper',
   'tab.face': 'Gesicht',

@@ -1,7 +1,7 @@
 // The week's new things as the game uses them (their pictures are the items sheet's, src/content/images/items.png):
 // driftwood, the blanket, the survivor's hat on the sand, the raft at each stage of building, the cave
 // mouth; and the hut, laid from the engine's building pieces.
-import { CAST, hexOf, PALETTE } from '@pixel/engine/core/palette.ts';
+import { CAST, hexOf, PALETTE, SHADOW } from '@pixel/engine/core/palette.ts';
 import { lookOf, type State } from '@pixel/engine/character/character.ts';
 import { hatStamp } from '@pixel/engine/character/body-sprites.ts';
 import { ocean } from '@pixel/engine/world/ocean.ts';
@@ -53,6 +53,11 @@ export function spotThing(look: string, at: { i: number; j: number }, world: Wor
   if (look === 'bed') return { ...thing, box: { x0: at.i - 0.95, x1: at.i + 0.95, y0: at.j - 0.48, y1: at.j + 0.48, key: at.i + at.j } };
   return FLAT.includes(look) ? { ...thing, shadow: [] } : thing;
 }
+
+/** Someone too far off or too briefly seen to be known: all their pixels one dark colour, only the shape left. */
+export const shade = (thing: Thing): Thing => ({
+  ...thing, picture: { get: (x, y) => { const c = thing.picture.get(x, y); return c && c !== SHADOW ? '#1a1d2b' : c; } },
+});
 
 /** Driftwood lying on the ground, one of its painted ways round by where it lies. */
 export const driftThing = (spot: Thing['spot']): Thing => thingOf('drift-lying', Math.floor(spot.i * 7 + spot.j * 13) % item('drift-lying').frames)(spot);

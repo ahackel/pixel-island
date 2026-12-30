@@ -358,6 +358,14 @@ const glint = (image: { data: Uint8ClampedArray; width: number; height: number }
 };
 /** Water dripping from the roof: how high up a drop shows, in pixels, how long it falls and its splash lasts, and the time between two drops, at least and at most, in ms. */
 const DRIP = { high: 100, fall: 520, splash: 1100, pause: [2600, 7000], tint: [190, 222, 240] } as const;
+/** A dripping spot's own chance numbers, and how far it is into its drop, in ms. */
+function dropOf(d: { i: number; j: number }, ms: number): { r: (k: number) => number; t: number } {
+  const r = (k: number) => h01(Math.round(d.i * 10), Math.round(d.j * 10), k), every = DRIP.pause[0] + (DRIP.pause[1] - DRIP.pause[0]) * r(1);
+  return { r, t: (ms + every * r(2)) % every };
+}
+/** Whether a drop came down within `near` metres of `at` in the `dt` seconds up to `ms`. */
+export const dripsOn = (world: World, at: { i: number; j: number }, ms: number, dt: number, near = 0.5): boolean =>
+  world.scene.decor.some((d) => decorById(d.decor)?.drip && Math.hypot(d.i - at.i, d.j - at.j) < near && ((t) => t >= DRIP.fall && t < DRIP.fall + dt * 1000)(dropOf(d, ms).t));
 /**
  * The water dripping from a cave's roof onto the decorations that say so (`DecorKind.drip`), over the lit picture of the
  * part of the ground image at `rect`: now and then a drop, each spot in its own time, that rings on water and spatters on stone.
@@ -365,8 +373,7 @@ const DRIP = { high: 100, fall: 520, splash: 1100, pause: [2600, 7000], tint: [1
 export function drawDrips(image: { data: Uint8ClampedArray; width: number; height: number }, rect: { x: number; y: number }, world: World, ms: number, fade = 0): void {
   for (const d of world.viewDecor()) {
     if (!decorById(d.decor)?.drip) continue;
-    const r = (k: number) => h01(Math.round(d.i * 10), Math.round(d.j * 10), k), every = DRIP.pause[0] + (DRIP.pause[1] - DRIP.pause[0]) * r(1);
-    const t = (ms + every * r(2)) % every;
+    const { r, t } = dropOf(d, ms);
     if (t > DRIP.fall + DRIP.splash) continue;
     const ground = standingHeight(world.map, d.vi, d.vj), wet = world.water > ground;
     const foot = footOf(world.ground, { i: d.vi, j: d.vj, level: Math.max(ground, world.water) }), x0 = foot.x - Math.round(rect.x), y0 = foot.y - Math.round(rect.y);

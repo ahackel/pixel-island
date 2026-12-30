@@ -426,7 +426,8 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   const baked = bakedAt(t, view, clip, n) ?? standOf(t, view), out = new Sprite();
   if (!baked) return out;
   // With the rig the torso stands straighter than the pose leans, so the head and arms come with it.
-  const frame = rig && held ? held.frame : rig ? upright(baked, pose, view) : baked;
+  const stood = rig && held ? held.frame : rig ? upright(baked, pose, view) : baked;
+  const frame = options.head ? { ...stood, h: [stood.h[0] + options.head[0], stood.h[1] + options.head[1]] as typeof stood.h } : stood;
   // A clip without limb sprites of its own borrows another's (the run the walk's), moved with the pelvis frame by frame.
   const borrowed = LIMBS_OF[clip] && !GROUPS.some((g) => !g.anchor && hasGroup(find, g, t, view, clip)) ? LIMBS_OF[clip] : clip;
   // With the rig, a limb group is drawn from its rig pieces where the view has them.

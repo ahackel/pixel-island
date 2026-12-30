@@ -1,7 +1,13 @@
 // Talk with someone, as data (content/islands/<island>/dialogues.json): a graph of nodes, each saying one text, then offering two
 // or three replies, going on to another node, or ending; a node's `do` is effects (effects.ts), done as the talk goes on
 // from it. Plain rules, no page or engine code; the box it is shown in is talk.ts's.
+import type { Mood } from '@pixel/engine/character/base.ts';
+import type { Gesture } from '@pixel/engine/world/actor.ts';
 import { checkEffects, type Effect, type Known } from './effects.ts';
+
+/** The faces and gestures a node may ask for, named here again as only types come from the engine (schemas.ts runs without it). */
+export const FACES = ['neutral', 'smile', 'happy', 'laughing', 'sad', 'angry', 'surprised', 'smirk', 'grin', 'gritted', 'shifty', 'closed'] as const satisfies readonly Mood[];
+export const GESTURES = ['nod', 'shake', 'tremble', 'startle', 'chuckle', 'droop'] as const satisfies readonly Gesture[];
 
 export interface Reply { text: string; go: string }
 export interface DialogueNode {
@@ -9,6 +15,10 @@ export interface DialogueNode {
   say: string;
   /** The survivor says it, not the one talked with. */
   me?: boolean;
+  /** The mood on the face of the one talked with while this is said; their own without. */
+  face?: Mood;
+  /** What their head does as they say it. */
+  gesture?: Gesture;
   /** One of these three. */
   replies?: Reply[];
   go?: string;

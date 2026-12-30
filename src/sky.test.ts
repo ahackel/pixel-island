@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { asSeen, FOG_NIGHT, nightfall, tintAt, weatherLight } from './sky.ts';
 import { DAY_S, DUSK_S, SUNSET_S } from './clock.ts';
 import { TINTS } from '@pixel/engine/world/daylight.ts';
+import { drift, weatherAt } from './weather.ts';
 import { CLEAR, overcast } from '@pixel/engine/world/weather.ts';
 
 const NOON = (DAY_S - SUNSET_S) / 2;
@@ -40,4 +41,13 @@ test('fog by night lights the world dark blue, by day the overcast grey', () => 
   assert.deepEqual(weatherLight(fog, 1), FOG_NIGHT);
   const rain = { ...CLEAR, cloud: 0.5, rain: 1 };
   assert.deepEqual(weatherLight(rain, 1), overcast(rain));
+});
+
+test('a weather that changes during the day does so little by little, and gets there', () => {
+  const storm = weatherAt('storm', 'storm', 0), fair = weatherAt('cloudy', 'cloudy', 0);
+  let w = drift(storm, fair, 0.1);
+  assert.ok(w.rain > 0.9 && w.rain < 1, 'a tenth of a second on it still rains');
+  assert.deepEqual(drift(storm, fair, 0), storm, 'with the game paused it stays');
+  for (let t = 0; t < 20; t += 0.1) w = drift(w, fair, 0.1);
+  assert.deepEqual(w, fair);
 });

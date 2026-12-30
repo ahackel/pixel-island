@@ -952,6 +952,10 @@
     ],
     "description": "The picture in the corner."
    },
+   "sees": {
+    "enum": [],
+    "description": "The spots it is about, by `who` or id: the survivor glances at one near by when nothing happens for a while."
+   },
    "thought": {
     "enum": [
      "axe",

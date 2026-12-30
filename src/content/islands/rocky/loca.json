@@ -8,8 +8,8 @@
   "de": "Ein Topf! Mit einem Feuer darunter und einem Fisch darin wird das ein richtiges Essen. Stock und Feuerstein geben eine Fackel, eine Fackel an Treibholz ein Feuer…"
  },
  "i2.smell": {
-  "en": "Something moved on the rocks… someone is watching me. The smell of the soup must have drawn them.",
-  "de": "Auf den Felsen hat sich etwas bewegt… jemand beobachtet mich. Der Duft der Suppe hat ihn wohl angelockt."
+  "en": "Something moved on the rocks… Hello?",
+  "de": "Auf den Felsen hat sich etwas bewegt… Hallo?"
  },
  "smuggler.hello": {
   "en": "Ahem! Don’t be alarmed. I was just… passing by. Is that fish soup?",
@@ -40,8 +40,8 @@
   "de": "Nun, wenn du darauf bestehst! Und dafür… könnte ich dir ein, zwei Gefallen tun. Ich kenne diese Insel."
  },
  "i2.soup": {
-  "en": "A bowl of fish soup for the stranger. He seems hungry, and he knows this island.",
-  "de": "Eine Schale Fischsuppe für den Fremden. Er wirkt hungrig, und er kennt diese Insel."
+  "en": "A bowl of fish soup for the stranger. He can’t take his eyes off the pot.",
+  "de": "Eine Schale Fischsuppe für den Fremden. Er lässt den Topf nicht aus den Augen."
  },
  "i2.shelter": {
   "en": "A hammer and boards from the wreck! I’m staying a while, so I’ll build a hut round my blanket: four boards, four palm leaves.",
@@ -52,32 +52,32 @@
   "de": "Ein Dach! Jetzt eine Küche daneben: ein Ring aus Stein, Treibholz, eine Flamme und der Topf darauf. Die Stelle habe ich markiert."
  },
  "i2.spiders": {
-  "en": "A scream from the other side of the island! The smuggler has cleared the way to his cove. He sounds… terrified.",
-  "de": "Ein Schrei von der anderen Seite der Insel! Der Schmuggler hat den Weg zu seiner Bucht freigeräumt. Er klingt… entsetzt."
+  "en": "A scream from the other side of the island! That was the stranger… and the way to his cove is open.",
+  "de": "Ein Schrei von der anderen Seite der Insel! Das war der Fremde… und der Weg zu seiner Bucht ist frei."
  },
  "i2.crabStew": {
-  "en": "Wind! The crabs are out. The smuggler wants crab stew the way his mum made it: a crab and a coconut in the pot.",
-  "de": "Wind! Die Krebse sind unterwegs. Der Schmuggler will Krebseintopf wie bei seiner Mama: ein Krebs und eine Kokosnuss in den Topf."
+  "en": "Wind! The crabs are out. The stranger wants crab stew the way his mum made it: a crab and a coconut in the pot.",
+  "de": "Wind! Die Krebse sind unterwegs. Der Fremde will Krebseintopf wie bei seiner Mama: ein Krebs und eine Kokosnuss in den Topf."
  },
  "i2.cave": {
-  "en": "The smuggler hears whining from the cave in the west cliff at night. He won’t go near it. I’ll burn the web away and look — with a light.",
-  "de": "Der Schmuggler hört nachts ein Winseln aus der Höhle in der Westklippe. Er traut sich nicht hin. Ich brenne das Netz weg und sehe nach — mit einem Licht."
+  "en": "Something whines at night in the cave in the west cliff. The stranger won’t go near it. I’ll burn the web away and look — with a light.",
+  "de": "Nachts winselt etwas in der Höhle in der Westklippe. Der Fremde traut sich nicht hin. Ich brenne das Netz weg und sehe nach — mit einem Licht."
  },
  "i2.dog": {
   "en": "A dog, shut in a cage! Something hard could break the lock. And the poor thing must be starving: a cooked meal would do it good.",
   "de": "Ein Hund, in einen Käfig gesperrt! Mit etwas Hartem ließe sich das Schloss aufbrechen. Und der Arme muss hungrig sein: Etwas Gekochtes täte ihm gut."
  },
  "i2.compass": {
-  "en": "The smuggler lost his compass down a gap in the cave wall. Too small for me… but not for the dog. I tap the dog, then Go.",
-  "de": "Der Schmuggler hat seinen Kompass in einem Spalt in der Höhlenwand verloren. Zu eng für mich… aber nicht für den Hund. Ich tippe den Hund an, dann Los."
+  "en": "The stranger lost his compass down a gap in the cave wall. Too small for me… but not for the dog. I tap the dog, then Go.",
+  "de": "Der Fremde hat seinen Kompass in einem Spalt in der Höhlenwand verloren. Zu eng für mich… aber nicht für den Hund. Ich tippe den Hund an, dann Los."
  },
  "i2.treasure": {
   "en": "A shovel! They say there is treasure buried here. The dog can sniff it out: on the beach, near the camp… two finds would be a start.",
   "de": "Eine Schaufel! Hier soll ein Schatz vergraben sein. Der Hund kann ihn erschnüffeln: am Strand, beim Lager… zwei Funde wären ein Anfang."
  },
  "i2.omelette": {
-  "en": "Birds nest up on the plateau. In the dog’s cave, daylight falls in behind a rockfall: there must be a way up. And now I have a shovel. An egg in the pot makes an omelette.",
-  "de": "Oben auf dem Plateau nisten Vögel. In der Höhle des Hundes fällt hinter einem Steinschlag Tageslicht herein: Da muss es hinaufgehen. Und jetzt habe ich eine Schaufel. Ein Ei in den Topf gibt ein Omelett."
+  "en": "Birds nest up on the plateau. In the dog’s cave, daylight falls in behind a rockfall… and now I have a shovel. An egg in the pot makes an omelette.",
+  "de": "Oben auf dem Plateau nisten Vögel. In der Höhle des Hundes fällt hinter einem Steinschlag Tageslicht herein… und jetzt habe ich eine Schaufel. Ein Ei in den Topf gibt ein Omelett."
  },
  "i2.mushroomStew": {
   "en": "One last dish: mushroom stew. The mushrooms grow in the dog’s cave.",
@@ -104,12 +104,12 @@
   "de": "Nicht direkt in die Flammen. Mit dem Topf in der Hand könnte ich ihn kochen."
  },
  "i2.coveGate": {
-  "en": "Rocks, piled up on purpose. Someone wants to be left alone back there.",
-  "de": "Felsen, absichtlich aufgetürmt. Da hinten will jemand seine Ruhe haben."
+  "en": "Rocks, piled up high. The sea didn’t do that.",
+  "de": "Hoch aufgetürmte Felsen. Das war nicht das Meer."
  },
  "i2.boat": {
-  "en": "A real boat! The stranger’s, I suppose. I can’t just take it.",
-  "de": "Ein richtiges Boot! Wohl das des Fremden. Ich kann es nicht einfach nehmen."
+  "en": "A real boat! I can’t just take it.",
+  "de": "Ein richtiges Boot! Ich kann es nicht einfach nehmen."
  },
  "i2.kitchenStone": {
   "en": "Here goes the kitchen. First a stone in my hand, for the ring.",
@@ -160,8 +160,8 @@
   "de": "Ein dickes Spinnennetz. Meine Hände bleiben nur kleben. Feuer käme da durch."
  },
  "i2.webBurnt": {
-  "en": "Whoosh! The web is gone, and its spiders with it.",
-  "de": "Wusch! Das Netz ist weg, und die Spinnen sind es auch."
+  "en": "Whoosh! The web is gone. Something scuttles off.",
+  "de": "Wusch! Das Netz ist weg. Etwas huscht davon."
  },
  "i2.caveOpen": {
   "en": "The web burns away. It’s pitch dark in there… I’ll keep a light in my hand.",
@@ -172,8 +172,8 @@
   "de": "Eine Höhle, von einem dicken Netz verschlossen. Da habe ich nichts verloren. Noch nicht."
  },
  "i2.spider": {
-  "en": "AAH! A spider as big as a cat!",
-  "de": "AAH! Eine Spinne, so groß wie eine Katze!"
+  "en": "AAH! There in the dark… too many legs!",
+  "de": "AAH! Da im Dunkeln… zu viele Beine!"
  },
  "i2.spiderGone": {
   "en": "The light! It scuttles off into a crack. Shoo!",
@@ -208,16 +208,16 @@
   "de": "Hier ist der halbe Hang heruntergekommen. Das räumt keine Schaufel der Welt weg. Es muss einen anderen Weg nach oben geben."
  },
  "i2.smugglerCave": {
-  "en": "The smuggler’s cave. A bed, a few crates. He is watching me. I’d better not just walk in.",
-  "de": "Die Höhle des Schmugglers. Ein Bett, ein paar Kisten. Er beobachtet mich. Einfach hineingehen sollte ich lieber nicht."
+  "en": "A bed, a few crates. He is watching me. I’d better not just walk in.",
+  "de": "Ein Bett, ein paar Kisten. Er beobachtet mich. Einfach hineingehen sollte ich lieber nicht."
  },
  "i2.backDoor": {
-  "en": "A bed, crates… I know this place. I’m standing in the smuggler’s cave! So he had a back way in all along.",
-  "de": "Ein Bett, Kisten… Das kenne ich doch. Ich stehe in der Höhle des Schmugglers! Er hatte also die ganze Zeit einen Hintereingang."
+  "en": "A bed, a few crates… I know this place.",
+  "de": "Ein Bett, ein paar Kisten… Das kenne ich doch."
  },
  "i2.bed": {
-  "en": "The smuggler’s bed. It smells of fish and bad conscience.",
-  "de": "Das Bett des Schmugglers. Es riecht nach Fisch und schlechtem Gewissen."
+  "en": "Someone sleeps badly here.",
+  "de": "Hier schläft jemand schlecht."
  },
  "i2.egg": {
   "en": "An egg! I only take one, the bird will forgive me.",

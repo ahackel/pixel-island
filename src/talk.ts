@@ -2,6 +2,7 @@
 // A story thought (the morning's, the day plan's, waking to thunder) is a box at the bottom with their face: the island
 // dims and stands still until a tap, and thoughts that come meanwhile wait their turn. Talk with someone (dialogue.ts)
 // is told in the same box, with the speaker's face, and with the replies to pick under it.
+import type { Mood } from '@pixel/engine/character/base.ts';
 import type { Actor } from '@pixel/engine/world/actor.ts';
 import { SHADOW } from '@pixel/engine/core/palette.ts';
 import { C, caps, dialog as storyDialog, pixelButton, S } from '@pixel/shared/game-ui.ts';
@@ -17,17 +18,17 @@ const readMs = (words: string) => Math.min(12_000, Math.max(3000, 1500 + 70 * wo
 const TAP_AFTER = 700;
 /** The face in the box: the survivor's head in the same three-quarter view always, cut from their picture. */
 export const FACE = 22;
-/** Paints someone's face, `FACE` square, at x, y. */
-export const drawFace = (by: Actor) => (ctx: CanvasRenderingContext2D, x: number, y: number): void => {
-  const me = by.portrait();
-  const ink = (px: number, py: number) => { const c = me.picture.get(px, py); return c && c !== SHADOW ? c : null; };
+/** Paints someone's face, `FACE` square, at x, y; its head moved by `head` in the frame. */
+export const drawFace = (by: Actor, head?: [number, number]) => (ctx: CanvasRenderingContext2D, x: number, y: number): void => {
+  const me = by.portrait(), moved = by.portrait(head);
+  const ink = (px: number, py: number, { picture } = me) => { const c = picture.get(px, py); return c && c !== SHADOW ? c : null; };
   // From the top of the hat or hair down, centred on what is drawn in those rows.
   let top = 0;
   while (top < me.h && ![...Array(me.w).keys()].some((px) => ink(px, top))) top++;
   const xs = [...Array(me.w).keys()].filter((px) => [...Array(FACE).keys()].some((fy) => ink(px, top + fy)));
   const x0 = Math.round((xs[0] + xs[xs.length - 1] + 1) / 2 - FACE / 2);
   for (let fy = 0; fy < FACE; fy++) for (let fx = 0; fx < FACE; fx++) {
-    const c = ink(x0 + fx, top + fy - 1);
+    const c = ink(x0 + fx, top + fy - 1, moved);
     if (!c) continue;
     ctx.fillStyle = c;
     ctx.fillRect(x + fx, y + fy, 1, 1);
@@ -45,8 +46,8 @@ export interface Talk {
   thinking(): boolean;
   /** A story thought, by its text id, after any still waiting. */
   tell(key: string): void;
-  /** Talk with `other`, the dialogue called `id`, after any story thought still waiting; `act` does what its nodes do. `from`: another node than its first. */
-  talk(id: string, d: Dialogue, other: Actor, act: (effects: readonly Effect[]) => void, from?: string): void;
+  /** Talk with `other`, the dialogue called `id`, after any story thought still waiting; `act` does what its nodes do, `wear` puts a mood on their face (their own without one). `from`: another node than its first. */
+  talk(id: string, d: Dialogue, other: Actor, act: (effects: readonly Effect[]) => void, wear: (mood?: Mood) => void, from?: string): void;
   /** What is told now and what waits, to tell again in a game gone back to. */
   pending(): Pending[];
   /** Goes on in the box, picking reply `n` where there are replies. */
@@ -57,7 +58,7 @@ export interface Talk {
   telling(): boolean;
   /** Puts away the story thought shown and those waiting, and the passing one: the night (or the end) begins. */
   forget(): void;
-  /** Each frame: the bubble goes once read, else follows the survivor's head at screen point `x`, `y`. */
+  /** Each frame: the head in the box moves with its gesture, and the bubble goes once read, else follows the survivor's head at screen point `x`, `y`. */
   follow(ms: number, x: number, y: number): void;
 }
 
@@ -95,22 +96,26 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
   }, { capture: true });
 
   const dialog = Object.assign(document.createElement('div'), { className: 'dialog', hidden: true });
-  /** One thing told: who says it, what may be replied, and what comes of it: more of the same talk, or null. */
-  interface Told { key: string; by: Actor; replies?: Reply[]; next?: (go?: string) => Told | null; again?: Pending }
+  /** One thing told: who says it, what may be replied, and what comes of it: more of the same talk, or null; `begin` and `done` put on its expression and take it off. */
+  interface Told { key: string; by: Actor; replies?: Reply[]; next?: (go?: string) => Told | null; again?: Pending; begin?: () => void; done?: () => void }
   const waiting: Told[] = [];
   let now: Told | null = null;
   let toldShown = 0;
+  /** How the head in the box is moved by a gesture. */
+  let headShown: [number, number] | undefined;
   const telling = () => !!now;
   const add = (x: Told): void => {
     waiting.push(x);
     if (!now) show(waiting.shift()!);
   };
   const tell = (key: string): void => add({ key, by: who });
-  function talk(id: string, d: Dialogue, other: Actor, act: (effects: readonly Effect[]) => void, from = d.start): void {
+  function talk(id: string, d: Dialogue, other: Actor, act: (effects: readonly Effect[]) => void, wear: (mood?: Mood) => void, from = d.start): void {
     const at = (node: string): Told => {
       const n = d.nodes[node];
       return {
         key: n.say, by: n.me ? who : other, replies: n.replies, again: { talk: id, node },
+        begin: () => { wear(n.face); other.gesture(n.gesture, performance.now()); },
+        done: () => { wear(); other.gesture(undefined, 0); },
         next: (go) => {
           if (n.do) act(n.do);
           const to = go ?? n.go;
@@ -121,10 +126,13 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
     add(at(from));
   }
   function show(x: Told | null): void {
+    now?.done?.();
     now = x;
+    headShown = undefined;
     dialog.hidden = !x;
     if (!x) return;
     unthink();
+    x.begin?.();
     const words = t(x.key);
     if (x.by !== who) x.by.talkUntil = performance.now() + Math.min(readMs(words), 4000);
     const replies = Object.assign(document.createElement('div'), { className: 'replies' });
@@ -151,9 +159,11 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
   }
 
   /** The box: the face in a frame on the left, the words beside it; as wide as the screen allows. */
-  const storyBox = (words: string, by: Actor) => storyDialog(words, drawFace(by), Math.min(200, Math.floor((window.innerWidth - 24) / S)), FACE);
+  const storyBox = (words: string, by: Actor, head?: [number, number]) => storyDialog(words, drawFace(by, head), Math.min(200, Math.floor((window.innerWidth - 24) / S)), FACE);
 
   function follow(ms: number, x: number, y: number): void {
+    const head = now?.by.headAt(ms);
+    if (now && head !== headShown) dialog.firstElementChild!.replaceWith(storyBox(caps(t(now.key)), now.by, (headShown = head)));
     if (!bubble.hidden && ms > bubbleUntil) unthink();
     if (bubble.hidden) return;
     // Centred over the survivor, but kept on the screen when they stand near its edge.

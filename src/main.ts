@@ -21,14 +21,14 @@ import { markerOf, settingsOf, type PlacedPerson } from '@pixel/engine/world/sce
 import { turnFacing } from '@pixel/engine/core/puppet.ts';
 import { light, lightByTile, TINTS } from '@pixel/engine/world/daylight.ts';
 import { flameOn } from '@pixel/engine/world/flame.ts';
-import { CLEAR, flashAt, lightning, type Weather } from '@pixel/engine/world/weather.ts';
-import { kindFor, weatherAt } from './weather.ts';
+import { CLEAR, FLASH_S, flashAt, flashOf, lightning, type Weather } from '@pixel/engine/world/weather.ts';
+import { drift, kindFor, weatherAt } from './weather.ts';
 import { footOf } from '@pixel/engine/world/island.ts';
 import { aimRims } from '@pixel/engine/world/rim.ts';
 import { emittersOf, halos, particleSystem, Particles, tileHalo } from '@pixel/engine/world/particles.ts';
 import { heightAt, inside, isLand, standingHeight, surfaceAt, TILE_H, TILE_W } from '@pixel/engine/world/terrain.ts';
 import { plantBlock, World, type Thing, type TileLamp } from '@pixel/engine/world/world.ts';
-import { caveLamps as caveOwnLamps, caveThings, caveTint, drawBeams, drawDrips, setUpCave } from '@pixel/engine/world/cave.ts';
+import { caveLamps as caveOwnLamps, caveThings, caveTint, dripsOn, drawBeams, drawDrips, setUpCave } from '@pixel/engine/world/cave.ts';
 import { openFrames } from '@pixel/engine/world/props.ts';
 import { Viewport } from '@pixel/shared/viewport.ts';
 import { findPath, type Waypoint } from '@pixel/engine/world/path.ts';
@@ -59,8 +59,10 @@ import { ITEMS } from './rows.ts';
 import { cheatDrawer, statsOverlay } from '@pixel/shared/cheats.ts';
 import { frameDone, part } from '@pixel/shared/stats.ts';
 import { FOOD, hasRoom, kindsIn, BUILD_KINDS, HUT_AT, placeHut, recipeFor, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
-import { blanketThing, hatThing, hutBuilding, mouthThing, PIECE_KINDS, raftThing, spotThing, swell } from './things.ts';
+import { blanketThing, hatThing, hutBuilding, mouthThing, PIECE_KINDS, raftThing, shade, spotThing, swell } from './things.ts';
 import { dropCoconuts, headSide, lay, layStones, morningGifts, topUpStones, washedUp, washUp, washWood, type Around, type Shore } from './shore.ts';
+import { eyesIn } from './wild.ts';
+import { reactions, type Reaction } from './react.ts';
 import { BLANKET, burning, burnPalm, canSail, fireNear, isTall, onBlanket, sheltered, sleepRefused, stormWakes } from './camp.ts';
 import { passable as canPass } from './places.ts';
 import { bagView } from './bag-ui.ts';
@@ -147,6 +149,8 @@ if (hutMarker) placeHut(hutMarker);
 /** Every palm, by the index the save uses; the scene keeps only the ones still standing, and the other plants, which only stand there. */
 const palms = islandScene.plants.filter((q) => q.plant.startsWith('plant-palms-'));
 const greens = islandScene.plants.filter((q) => !palms.includes(q));
+/** Those thick enough for something to hide in. */
+const thickets = greens.filter((q) => /^plant-(jungle-|grass-[14])/.test(q.plant));
 /** The island's fingerprint, kept in the save, so a save of another island (one edited since) is not loaded onto this one. */
 const ISLAND_ID = islandId(islandScene.levels, palms);
 /** The moment the game was left at for the editor, when F2 there came back to it (moment.ts). */
@@ -270,6 +274,8 @@ let present = !!saved;
 const happiness = () => game.hunger * game.energy;
 const moodOf = (h: number): Mood => (h >= 0.75 ? 'happy' : h >= 0.5 ? 'smile' : h >= 0.25 ? 'neutral' : 'sad');
 let mood: Mood | null = null;
+/** What the survivor reacts to right now (react.ts), where it is, when they turn to it and when it is over. */
+let reacting: { what: Reaction; at: { i: number; j: number } | null; turn: number; until: number } | null = null;
 /** What the survivor holds in their hand, out of the bag: a stick, a torch, a stone or the spear. */
 let hand: BagItem | null = null;
 /** Draws the survivor with the face their happiness gives, when it changes. */
@@ -284,7 +290,7 @@ let held: Item | null = null;
 /** The survivor's look: their face, and in hand whatever they took out of the bag (`heldThing`). */
 function dress(): void {
   held = hand && heldThing(hand);
-  const m = mood ?? 'happy';
+  const m = reacting?.what.face ?? mood ?? 'happy';
   // Kept per face and held thing, so a look the actor has drawn already is taken again.
   let byMood = looks.get(held);
   if (!byMood) looks.set(held, (byMood = new Map()));
@@ -545,6 +551,7 @@ function startNew(who: State): void {
   time = 0;
   stormWoken = false;
   strikeNow = false;
+  glimpse = null;
   weatherCheat = undefined;
   taught.clear();
   ended = null;
@@ -1022,10 +1029,16 @@ function sniff(): void {
 
 /** The people at spots, each a character of their own standing there. */
 const folk = new Map<string, Actor>();
+/** Someone's look with a mood on their face, their own without one; kept, so one drawn already is taken again. */
+const personLooks = new Map<string, Look>();
+function personLook(id: string, mood: Mood = PEOPLE[id].mood): Look {
+  const key = `${id}|${mood}`;
+  return personLooks.get(key) ?? personLooks.set(key, lookOf({ ...PEOPLE[id], mood })).get(key)!;
+}
 function personAt(s: Placed): Actor {
   const id = s.def.person!;
   let a = folk.get(s.def.id);
-  if (!a) folk.set(s.def.id, (a = new Actor(lookOf(PEOPLE[id]), s)));
+  if (!a) folk.set(s.def.id, (a = new Actor(personLook(id), s)));
   return a;
 }
 const spotPictures = new Map<string, Thing>();
@@ -1094,6 +1107,7 @@ function gulls(dt: number, ms: number): void {
   });
   if (stolen) {
     game.lying = game.lying.filter((l) => l !== stolen);
+    robbed = stolen;
     // On the way to it, the survivor stops: it is gone.
     if (target?.pick && 'loose' in target.pick && target.pick.loose === stolen) target = null;
     teach('think.gull', () => true);
@@ -1136,7 +1150,8 @@ const acts = actionsOf(shared, {
 function talkTo(id: string, from?: string): void {
   const d = bundle.dialogues[id];
   const other = spots.find((s) => s.def.person === d.with);
-  talk(id, d, other ? personAt(other) : new Actor(lookOf(PEOPLE[d.with]), actor), (effects) => run(effects, acts.doer()), from);
+  const them = other ? personAt(other) : new Actor(personLook(d.with), actor);
+  talk(id, d, them, (effects) => run(effects, acts.doer()), (mood) => them.setLook(personLook(d.with, mood)), from);
 }
 
 /** Where a thing's picture starts on the ground image. */
@@ -1465,7 +1480,8 @@ function step(ms: number): void {
   live(by);
   walk(by, now);
   stir(by, now);
-  const sky = skyNow(now);
+  const sky = skyNow(now, by);
+  react(now, by, sky);
   if (!drawing) return;
   const { things, me } = sceneThings(now, sky.striking);
   draw(now, by, begun, things, me, fade, sky);
@@ -1573,16 +1589,72 @@ function stir(dt: number, ms: number): void {
   scuttle(crabs, island, paused ? 0 : dt, fishRandom, sleeping || !onIsland() ? null : actor);
 }
 
+const reactTo = reactions();
+/** Since when the survivor stands with nothing to do; whether the dog has been away; and what a gull just took. */
+let stillSince = 0, dogAway = false, robbed: { i: number; j: number } | null = null;
+/** How near things must be to be looked at, in metres. */
+const SIGHT = 6;
+/** What the quest is about, near the survivor: its spots, or the thing on its icon lying about. */
+function sightNear(): { i: number; j: number } | null {
+  const { sees, icon } = questNow();
+  const all = [...spots.filter((s) => sees && (s.def.who ?? s.def.id) === sees), ...(onIsland() ? game.lying.filter((l) => l.item === icon) : [])];
+  const far = (s: { i: number; j: number }) => Math.hypot(s.i - actor.i, s.j - actor.j);
+  return all.filter((s) => far(s) < SIGHT).sort((a, b) => far(a) - far(b))[0] ?? null;
+}
+/** The survivor, standing about, reacts to what goes on: the eyes go to it first, then they turn. Any order given ends it. */
+function react(ms: number, dt: number, sky: { flashNow: number; striking: boolean }): void {
+  const free = present && !paused && !editing && !sleeping && !ended && !telling() && !travel.warping() && !target && actor.standing;
+  if (!free) stillSince = ms;
+  if (reacting && (!free || ms >= reacting.until)) {
+    reacting = null;
+    dress();
+  }
+  if (reacting?.at && ms >= reacting.turn) {
+    actor.lookAt(reacting.at.i - actor.i, reacting.at.j - actor.j);
+    actor.attend(ms, reacting.until - ms);
+    reacting.at = null;
+  }
+  const taken = robbed, pet = freed() && dog.here() ? dog.at() : null, away = pet ? Math.hypot(pet.i - actor.i, pet.j - actor.j) : Infinity, back = dogAway && away < 2.5;
+  robbed = null;
+  dogAway = freed() && (away > SIGHT || (dogAway && !back));
+  if (!free) return;
+  const shark = onIsland() ? sharkNear(sharks, actor, SHARK_SEEN) : null, thief = onIsland() ? flock?.thief() : null;
+  const next = reactTo({
+    theft: taken, drip: inCave() && dripsOn(world, actor, ms, dt), thunder: !inCave() && (sky.striking || sky.flashNow > 0.5),
+    shark: shark && finShows(shark, ms) && shark, thief: thief && Math.hypot(thief.i - actor.i, thief.j - actor.j) < SIGHT && thief, dog: back && pet, sight: sightNear(),
+  }, ms, ms - stillSince);
+  if (!next) return;
+  const { what, at } = next, ahead = actor.ahead(1);
+  // The eyes can only go aside: not for what is in front already.
+  const aside = at && (ahead.i - actor.i) * (at.i - actor.i) + (ahead.j - actor.j) * (at.j - actor.j) < 0.7 * Math.hypot(at.i - actor.i, at.j - actor.j);
+  reacting = { what, at, turn: ms + (aside ? 400 : 0), until: ms + what.lasts };
+  dress();
+  actor.attend(ms, what.lasts, aside ? 'aside' : undefined);
+  actor.gesture(what.gesture, ms);
+}
+
+/** The weather as it is shown, which follows the game's a little behind; none yet before the first frame. */
+let shownWeather: Weather | null = null;
+/** Who stands in the storm of the first day (at the scene's `watcher` marker), an arm raised, seen for one flash of lightning only. */
+const watcherAt = markerOf(islandScene, 'watcher');
+const watcher = watcherAt && Object.assign(new Actor(lookOf(PEOPLE.smuggler), watcherAt), { frozen: { clip: 'wave', frame: 2 }, facing: 4 as const });
+/** When that flash comes: a second after the survivor opens their eyes, still lying there and before their first thought. */
+let glimpse: number | null = null;
+const glimpsed = (ms: number) => glimpse !== null && ms >= glimpse && ms < glimpse + FLASH_S * 1000;
+
 /** The weather now and how dark the night is, set on the worlds; and the fire quest's lightning, when it is due. */
-function skyNow(ms: number): { weather: Weather; night: number; flashNow: number; striking: boolean } {
+function skyNow(ms: number, dt: number): { weather: Weather; night: number; flashNow: number; striking: boolean } {
   // Before the survivor is on the island (the menu, the editor, the fade in), a sunny sea, not the last game's weather.
-  const weather = !present || editing || sleeping?.intro ? weatherAt('sunny', 'sunny', 0) : weatherAt(kindNow(), kindTomorrow(), time);
+  const away = !present || editing || (sleeping?.intro && !sleeping.woken);
+  const due = away ? weatherAt('sunny', 'sunny', 0) : weatherAt(kindNow(), kindTomorrow(), time);
+  const weather = (shownWeather = away || sleeping || !shownWeather ? due : drift(shownWeather, due, dt));
   const night = nightfall(time);
   island.setWeather(asSeen(weather, night));
   // No weather in the cave; another scene a way led to has the island's.
   if (inCave()) world.setWeather(CLEAR);
   else if (world !== island) world.setWeather(asSeen(weather, night));
-  const flashNow = flashAt(ms, weather);
+  if (watcher && glimpse === null && game.day === 1 && kindNow() === 'storm' && present && !paused && !sleeping && !telling() && onIsland()) glimpse = ms + 1000;
+  const flashNow = glimpsed(ms) ? flashOf((ms - glimpse!) / 1000) : flashAt(ms, weather);
   // The fire quest's lightning, once the survivor is up and the morning's thought read: a bolt into the palm, its crown bursting.
   if (game.struck !== null) strikeNow = false;
   // The bolt comes as the survivor steps out of the hut, so they see it strike.
@@ -1633,6 +1705,8 @@ function sceneThings(ms: number, striking: boolean): { things: Thing[]; me: Thin
     ...campfires, ...crabs.map((c) => crabThing(world, c, ms)), ...sharks.map((s) => finThing(s, ms, island.water)),
     ...(flock && kindNow() !== 'storm' ? gullThings(flock, world, ms, LYING) : []),
   ];
+  if (nightfall(time) > 0.7 && onIsland()) things.push(...eyesIn(thickets, game.day, ms, [actor, ...(pet ? [dog.at()] : []), ...burning(game, palms, null)]).map((p) => flameThing('eyes', groundSpot(p), ms)));
+  if (watcher && glimpsed(ms) && onIsland()) things.push(shade(watcher.thing(world, ms)));
   // The scene's own walls, those in front of the survivor dissolving as they walk.
   things.push(...world.wallThings(actor, ms));
   things.push(...hutParts, ...(me ? [me, ...actor.dropThings()] : []));

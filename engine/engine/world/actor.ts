@@ -22,6 +22,18 @@ const SPEED = { walk: 1.7, run: 3.6 };
 const CLIMB_SPEED = 2.6;
 /** How many times an emote plays before the character goes back to standing: a wave goes on a little, a use is one go. */
 const EMOTE_LOOPS: Record<Emote, number> = { wave: 2, use: 1 };
+/** What the head does on whatever the body is doing, sitting too: its steps in pixels aside and down, over and over. */
+const HEAD_STEPS = {
+  nod: { steps: [[0, 1], [0, 2], [0, 1], [0, 0]], loops: 2 },
+  shake: { steps: [[1, 0], [0, 0], [-1, 0], [0, 0]], loops: 3 },
+  tremble: { steps: [[1, 0], [0, 0]], loops: 8 },
+  startle: { steps: [[0, -1], [0, -1], [0, -1], [0, -1]], loops: 1 },
+  chuckle: { steps: [[0, -1], [0, 0]], loops: 5 },
+  // Hangs until the next gesture, or none, is asked for.
+  droop: { steps: [[0, 2]], loops: Infinity },
+} satisfies Record<string, { steps: [number, number][]; loops: number }>;
+export type Gesture = keyof typeof HEAD_STEPS;
+const HEAD_STEP_MS = 90;
 /** Wading is slower than walking on land. */
 const WADING = 0.6;
 /**
@@ -147,6 +159,8 @@ export class Actor {
   private fidget: Fidget | null = null;
   /** Until when (page time, ms) the character is talking: its mouth moves. */
   talkUntil = 0;
+  /** The gesture of the head last begun, and when (page time, ms). */
+  private gesturing: { gesture: Gesture; from: number } | null = null;
   /** Milliseconds of standing still, hands empty and on dry ground, before the character sits down; the game sets it. */
   sitAfter = Infinity;
   /** Lying down (or going to): sitting down ends on the back instead of sitting. */
@@ -176,6 +190,18 @@ export class Actor {
   emote(emote: Emote, ms: number): void {
     // Hands full: no waving.
     if (!this.carrying) this.play(emote, ms);
+  }
+
+  /** Begins a gesture of the head; nothing given stops it. */
+  gesture(gesture: Gesture | undefined, ms: number): void {
+    this.gesturing = gesture ? { gesture, from: ms } : null;
+  }
+
+  /** How far the head is moved by a gesture now, if it is. */
+  headAt(ms: number): [number, number] | undefined {
+    if (!this.gesturing) return undefined;
+    const { steps, loops } = HEAD_STEPS[this.gesturing.gesture], n = Math.floor(Math.max(0, ms - this.gesturing.from) / HEAD_STEP_MS);
+    return n < steps.length * loops ? steps[n % steps.length] : undefined;
   }
 
   /** Turns, standing, toward a direction on the map, as toward something looked at. */
@@ -244,6 +270,16 @@ export class Actor {
     this.carrying = what;
     this.held = new WeakMap();
     if (this.clip === 'sit' || this.clip === 'sitDown' || this.clip === 'lieDown' || this.clip === 'lie' || this.clip === 'sitUp' || this.clip === 'standUp' || (EMOTES as readonly string[]).includes(this.clip)) this.clip = 'idle';
+  }
+
+  /** Whether it stands with empty hands, doing nothing. */
+  get standing(): boolean {
+    return this.clip === 'idle';
+  }
+
+  /** No fidgets for `lasts` ms, standing: only `face`, if given. */
+  attend(ms: number, lasts: number, face?: string): void {
+    this.fidget = { face, until: ms + lasts };
   }
 
   /** A spot on the map about `far` metres in front of the character. */
@@ -417,9 +453,9 @@ export class Actor {
     }));
   }
 
-  /** The character standing in a three-quarter front view, whatever it is doing: for a portrait. */
-  portrait(): { picture: Picture; w: number; h: number } {
-    const body = cached('character', `${idOf(this.look)}|portrait`, () => drawBody(this.look, STAND, 0), () => slots(SPRITE_W, SPRITE_H, 1));
+  /** The character standing in a three-quarter front view, whatever it is doing, its head moved by `head`: for a portrait. */
+  portrait(head?: [number, number]): { picture: Picture; w: number; h: number } {
+    const body = cached('character', `${idOf(this.look)}|portrait|${head}`, () => drawBody(this.look, STAND, 0, { head }), () => slots(SPRITE_W, SPRITE_H, 1));
     return { picture: body, w: SPRITE_W, h: SPRITE_H };
   }
 
@@ -433,13 +469,14 @@ export class Actor {
     // Blinking goes on through a fidget.
     const face = this.frozen ? clip.faces?.[i] === 'blink' ? undefined : clip.faces?.[i] : this.asleep ? 'blink' : ms < this.talkUntil ? talkFace(ms) : clip.faces?.[i] === 'blink' ? 'blink' : (fidget?.face ?? clip.faces?.[i]);
     const look = fidget?.look ?? 0;
+    const head = this.headAt(ms);
     const facing = fidget?.glance ? turnFacing(this.facing, fidget.glance) : this.facing;
-    const key = `${this.frozen?.clip ?? this.clip}|${n}|${facing}|${face}|${look}|${!!this.carrying}|${!!this.lies.back}|${!!this.lies.down}`;
+    const key = `${this.frozen?.clip ?? this.clip}|${n}|${facing}|${face}|${look}|${!!this.carrying}|${!!this.lies.back}|${!!this.lies.down}|${head}`;
     const pose = look ? { ...STAND, look } : poseAt(clip, n);
     const body = cached('character', `${idOf(this.look)}|${key}`, () => {
       // Hands full, the tool is put away.
       const worn = this.carrying ? { ...this.look, items: this.look.items.filter((it) => it.slot !== 'tool') } : this.look;
-      return drawBody(worn, pose, facing, { face, swing: clip.swing, lying: this.lies }, look ? 'idle' : this.frozen?.clip ?? this.clip, look ? 0 : n);
+      return drawBody(worn, pose, facing, { face, swing: clip.swing, lying: this.lies, head }, look ? 'idle' : this.frozen?.clip ?? this.clip, look ? 0 : n);
     }, () => slots(SPRITE_W, SPRITE_H, 1));
     let sprite: Picture = body;
     if (this.carrying) {
