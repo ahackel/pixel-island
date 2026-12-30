@@ -208,5 +208,5 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
     if (transform !== placed) bubble.style.transform = placed = transform;
   }
 
-  return { bubble, dialog, think, unthink, thinking: () => !bubble.hidden, tell, talk, ask, goOn, pending: () => [...(now ? [now] : []), ...waiting].filter((x) => !x.asked).map((x) => x.again ?? { key: x.key }), told: () => (now ? { key: now.key, replies: now.replies?.length ?? 0 } : null), telling, forget, follow };
+  return { bubble, dialog, think, unthink, thinking: () => !bubble.hidden && performance.now() <= bubbleUntil, tell, talk, ask, goOn, pending: () => [...(now ? [now] : []), ...waiting].filter((x) => !x.asked).map((x) => x.again ?? { key: x.key }), told: () => (now ? { key: now.key, replies: now.replies?.length ?? 0 } : null), telling, forget, follow };
 }

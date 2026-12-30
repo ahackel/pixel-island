@@ -1,6 +1,6 @@
 [
  { "on": "campfire", "hand": "wood", "do": [{ "call": "lightTorch" }, { "think": "i2.torch" }] },
- { "on": "campfire", "hand": ["fish", "wrasse", "snapper"], "do": [{ "think": "i2.potInHand" }] },
+ { "on": "campfire", "hand": ["fish", "wrasse", "snapper"], "when": "has:pot", "do": [{ "think": "i2.potInHand" }] },
 
  { "on": "spot", "who": "smuggler", "hand": "skull", "do": [{ "take": "skull" }, { "talk": "smuggler.skull" }] },
  { "on": "spot", "who": "smuggler", "when": "quest:smuggler", "do": [{ "talk": "smuggler.intro" }] },
@@ -86,7 +86,7 @@
  { "on": "near", "who": "cage", "when": "quest:cave", "do": [{ "reach": "found:dog" }] },
  { "on": "spot", "who": "cage", "hand": ["hammer", "stone", "axe"], "do": [{ "flag": "cageOpen" }, { "think": "i2.cageOpen" }] },
  { "on": "spot", "who": "cage", "do": [{ "think": "i2.cage" }] },
- { "on": "spot", "who": "stray", "hand": ["fishSoup", "crabStew", "omelette", "mushroomStew"], "do": [{ "take": "dish" }, { "flag": "dogFree" }, { "think": "i2.dogFed" }, { "reach": "freed:dog" }] },
+ { "on": "spot", "who": "stray", "hand": ["fishSoup", "crabStew", "omelette", "mushroomStew", "grilledFish", "grilledCrab"], "do": [{ "take": "dish" }, { "flag": "dogFree" }, { "think": "i2.dogFed" }, { "reach": "freed:dog" }] },
  { "on": "spot", "who": "stray", "do": [{ "think": "i2.stray" }] },
  { "on": "spot", "who": "mushroom", "do": [{ "room": true }, { "flag": "day.$" }, { "give": "mushroom" }, { "think": "i2.mushroom" }] },
  { "on": "spot", "who": "skull", "do": [{ "room": true }, { "flag": "skullTaken" }, { "give": "skull" }, { "think": "i2.skull" }] },

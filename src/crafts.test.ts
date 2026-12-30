@@ -65,7 +65,7 @@ test('the shipped items and recipes are valid', () => {
 
 // What the lists were while they were written in code: the data must give the same.
 test('the items as data give the bag, the loose things, the fish and the food the game had, and the Island 2 additions', () => {
-  assert.deepEqual(BAG_ITEMS, ['coconut', 'wood', 'fire', 'stone', 'spear', 'fish', 'wrasse', 'snapper', 'crab', 'leaf', 'vine', 'axe', 'rope', 'cloth', 'log', 'hammer', 'crate', 'lantern', 'key', 'pot', 'flint', 'fishSoup', 'crabStew', 'omelette', 'mushroomStew', 'egg', 'mushroom', 'shovel', 'map', 'compass', 'silk', 'net', 'coin', 'skull']);
+  assert.deepEqual(BAG_ITEMS, ['coconut', 'wood', 'fire', 'stone', 'spear', 'fish', 'wrasse', 'snapper', 'crab', 'leaf', 'vine', 'axe', 'rope', 'cloth', 'log', 'hammer', 'crate', 'lantern', 'key', 'pot', 'flint', 'fishSoup', 'crabStew', 'omelette', 'mushroomStew', 'grilledFish', 'grilledCrab', 'egg', 'mushroom', 'shovel', 'map', 'compass', 'silk', 'net', 'coin', 'skull']);
   assert.deepEqual(LOOSE, ['wood', 'vine', 'rope', 'cloth', 'log', 'hammer', 'pot', 'flint']);
   assert.deepEqual(FISH_ITEMS, ['fish', 'wrasse', 'snapper']);
   assert.deepEqual(FOOD, {
@@ -78,6 +78,8 @@ test('the items as data give the bag, the loose things, the fish and the food th
     crabStew: { fills: 0.9, yum: 'think.yumStew' },
     omelette: { fills: 0.7, yum: 'think.yumOmelette' },
     mushroomStew: { fills: 0.8, yum: 'think.yumStew' },
+    grilledFish: { fills: 0.7, yum: 'think.yumGrilled' },
+    grilledCrab: { fills: 0.7, yum: 'think.yumGrilled' },
   });
   assert.deepEqual(RECIPES.map((r) => [r.needs, r.makes]), [[['wood', 'stone'], 'spear'], [['wood', 'stone', 'vine'], 'axe'], [['wood', 'flint'], 'fire'], [['wood', 'silk'], 'net']]);
 });

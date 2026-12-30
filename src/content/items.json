@@ -24,6 +24,8 @@
  "crabStew": { "group": "dish", "food": { "fills": 0.9, "yum": "think.yumStew" }, "bait": true },
  "omelette": { "group": "dish", "food": { "fills": 0.7, "yum": "think.yumOmelette" }, "bait": true },
  "mushroomStew": { "group": "dish", "food": { "fills": 0.8, "yum": "think.yumStew" }, "bait": true },
+ "grilledFish": { "group": "dish", "food": { "fills": 0.7, "yum": "think.yumGrilled" }, "bait": true },
+ "grilledCrab": { "group": "dish", "food": { "fills": 0.7, "yum": "think.yumGrilled" }, "bait": true },
  "egg": { "bait": true },
  "mushroom": { "bait": true },
  "shovel": {},

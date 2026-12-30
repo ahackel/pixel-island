@@ -61,6 +61,8 @@ export interface ActionHooks {
   flee: () => void;
   /** On the blanket: asks how long to rest. */
   lieDown: () => void;
+  /** At a campfire with nothing to do to it: sits down there. */
+  sitDown: () => void;
   /** The island's story is over. */
   finish: () => void;
 }
@@ -214,7 +216,10 @@ export function actionsOf(p: Play, o: ActionHooks) {
     // What a hand does to a crate, a palm, the burning stump or wood is in content/interactions.json.
     if ('item' in pick) return void interact('crate', pick.item);
     if ('palm' in pick) return void interact('palm', pick.palm);
-    if ('campfire' in pick) return void interact('campfire', pick.campfire);
+    if ('campfire' in pick) {
+      actor.lookAt(pick.campfire.i - actor.i, pick.campfire.j - actor.j);
+      return interact('campfire', pick.campfire) ? undefined : o.sitDown();
+    }
     if ('stump' in pick) return void interact('stump', null);
     if ('loose' in pick && pick.loose.item === 'wood' && interact('wood', pick.loose)) return;
     const { item } = pick.loose;

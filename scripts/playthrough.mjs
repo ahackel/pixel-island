@@ -175,6 +175,27 @@ await step('quest 8, fire: lightning on a palm, a torch from the stump, a campfi
 });
 
 await step('quest 9, axe: a night awake, then wood, a stone and a vine tied together, four logs cut', async () => {
+  // The night's own things: a fish, half asleep, grilled over the fire; and a memory by the fire.
+  await T('fill');
+  if (!(await S()).bag.includes('spear')) await pickUp('spear');
+  await T('hold', 'spear');
+  const caught = (x) => ['fish', 'wrasse', 'snapper'].find((f) => x.bag.includes(f));
+  for (let n = 0; n < 12 && !caught(await S()); n++) {
+    const s = await S();
+    const f = [...s.fish].sort((a, b) => dist(a, s.at) - dist(b, s.at))[0];
+    await T('place', f.i + 0.6, f.j); await tapAt(f, 0, 0.8); await wait(700);
+  }
+  let night = await S();
+  if (!caught(night)) await fail('no fish to be had at night');
+  const fire = night.fires[0];
+  await T('place', fire.i + 1.2, fire.j + 0.6);
+  await T('hold', caught(night));
+  await tapAt(fire, 5); await idle('grilling the fish');
+  await until('a grilled fish', (x) => x.bag.includes('grilledFish'), 5000);
+  await T('hold', null);
+  await tapAt(fire, 5); await idle('sitting down by the fire');
+  for (let n = 0; n < 40 && !(await thought()).startsWith('We sat on deck'); n++) await wait(1000);
+  if (!(await thought()).startsWith('We sat on deck')) await fail(`no memory by the fire, but "${await thought()}"`);
   // Awake through the night: the morning comes all the same, and leaves the survivor where they are.
   await T('fill');
   const before = await S();

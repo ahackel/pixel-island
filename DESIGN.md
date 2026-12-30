@@ -113,6 +113,11 @@ Decided per tool: the generic editors live in pixel-engine and load and save JSO
 - **Sleep is the player's choice.** No quest forces a night: lying down on the blanket asks how long. By day until dark or until morning, by night a little while or until morning, or stay up after all. The screen fades to black while the time goes by. A rest gives back energy for as long as it lasts.
 - The clock only runs while playing. It stops when the app is hidden, and there is a pause button. While paused the whole island stands still, sea and animals too.
 - Night is darker, so seeing needs light (fire or torch). Some things happen mostly at night: crabs, turtles laying eggs, better fishing, stars.
+- **The night is worth staying up for:**
+  - Fish are half asleep: they swim at about a third of their pace and are easier to spear.
+  - Fish or crab in hand, tapped on a campfire, is grilled and fills more than raw (0.7 instead of 0.5). With a pot in the bag, a fish is for the soup instead.
+  - A tap on a campfire with nothing to cook sits the survivor down by it. Sitting there restores energy up to 60%, which is no bed but enough to stay up. Once a night a memory comes to them, four in all, in order (`fireside.*`).
+  - In the first night a light swings to and fro far out at sea for not quite a minute. Nothing says so. It is the smuggler's, who tells on the second island of a light waved the night the ship went down.
 - Weather is a system, and it lasts: a quest sets the weather when it starts (its own, or a fair one), and every day after that is the same until the next quest begins, so a day never dawns different for no reason. Storms can cause events, for example lightning setting a tree on fire, which is the first fire.
 
 ## Survival (light)

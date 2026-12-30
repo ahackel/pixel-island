@@ -58,11 +58,12 @@ import { finishIsland, islandAt, islandOf, lastPlayed, pathTo, playing, savedDay
 import { ITEMS } from './rows.ts';
 import { cheatDrawer, statsOverlay } from '@pixel/shared/cheats.ts';
 import { frameDone, part } from '@pixel/shared/stats.ts';
-import { FOOD, hasRoom, kindsIn, BUILD_KINDS, HUT_AT, lacking, placeHut, recipeFor, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
+import { FOOD, hasRoom, holds, kindsIn, BUILD_KINDS, HUT_AT, lacking, placeHut, recipeFor, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
 import { blanketThing, hatThing, hutBuilding, hutSiteThing, mouthThing, PIECE_KINDS, raftThing, shade, spotThing, swell } from './things.ts';
 import { dropCoconuts, headSide, hutLacks, lay, layStones, morningGifts, topUpStones, washedUp, washUp, washWood, type Around, type Shore } from './shore.ts';
 import { eyesIn } from './wild.ts';
 import { reactions, type Reaction } from './react.ts';
+import { drawFarLight, farLight } from './far-light.ts';
 import { hintNow, stepsOf } from './hints.ts';
 import { prefs } from './prefs.ts';
 import { BLANKET, burning, burnPalm, canSail, fireNear, isTall, onBlanket, sheltered, sleepRefused, stormWakes, wantsFire } from './camp.ts';
@@ -112,6 +113,8 @@ const FADE = { out: 1200, hold: 1000, in: 1200 };
 const FISH_COUNT = 14;
 /** How many sharks cruise the deep water, and how near one has to pass for the survivor in the water to see it. */
 const SHARK_COUNT = 4;
+/** How much slower fish swim at night. */
+const FISH_DOZE = 0.65;
 const SHARK_SEEN = 5;
 /** How many crabs come out on a windy day, and as many again in the night. */
 const CRAB_NIGHT = 5;
@@ -855,6 +858,7 @@ function teleport(p: { x: number; y: number }): void {
 }
 function press(p: { x: number; y: number }, start: boolean, shift = false): void {
   if (paused || sleeping || ended || travel.warping()) return;
+  sitSoon = false;
   if (start) {
     if (opts.cheats && shift) return teleport(p);
     // The survivor themself: they sit down, or get up again if they are already sitting.
@@ -938,6 +942,8 @@ function press(p: { x: number; y: number }, start: boolean, shift = false): void
     if (game.hat && near(p, game.hat, 6, 2)) { const hat = game.hat; picks.push({ gap: gap(p, hat, 2) / 6, go: () => goTo(hat, false, { hat: true }) }); }
     // A crate blocks the way, so the goal is the near side of it.
     for (const it of game.items) if (near(p, it, 9, 7)) picks.push({ gap: gap(p, it, 7) / 9, go: () => goTo(nearSide(it), false, { item: it }) });
+    // A campfire: they sit down by it.
+    for (const f of game.fires) if (near(p, f, 8, 5)) picks.push({ gap: gap(p, f, 5) / 8, go: () => goTo(nearSide(f), false, { campfire: f }) });
     // A palm's trunk or crown: walked up to, for its leaves or, with the axe, to cut it down. So a tap on the crown is
     // for the palm, not for a stick lying at its foot.
     palms.forEach((q, k) => {
@@ -1194,6 +1200,7 @@ const acts = actionsOf(shared, {
   strikeSoon: () => { strikeNow = true; },
   // Not while the hut goes up there: then the survivor has come to build.
   lieDown: () => { if (!buildingHut()) askRest(); },
+  sitDown: () => { sitSoon = true; },
   talk: (id) => talkTo(id),
   flee, finish,
 });
@@ -1501,11 +1508,36 @@ function hintIfStuck(dt: number): void {
   const hint = resting() ? null : hintNow(game, bundle.quests, nightfall(time) >= 1);
   // Any headway counts: the next step is another, or one of several more is done.
   const step = `${game.quest.quest} ${hint} ${stepsOf(game, bundle.quests)}`;
-  if (step !== stuckAt) [stuckAt, stuck] = [step, 0];
+  // Nor is someone stuck who sits by the fire.
+  if (step !== stuckAt || actor.sitting) [stuckAt, stuck] = [step, 0];
   stuck += dt;
   if (!hint || thinking() || stuck < (game.quest.quest === 0 ? FIRST_HINT_S : HINT_S)) return;
   stuck = -HINT_S;
   think(hint);
+}
+/** Asked to sit down by the fire: as soon as the survivor has come to a stand. */
+let sitSoon = false;
+/** How long they have sat by a fire, in seconds; how near one has to be; when a memory comes; how many there are. */
+let satFor = 0;
+const BY_FIRE = 2.2, MEMORY_S = 5, MEMORIES = 4;
+/** Sitting by a fire does the survivor good, up to this much energy: no bed, but enough to stay up. */
+const FIRE_REST = { upTo: 0.6, perS: 1 / 300 };
+/** By the fire: they rest, and once a night something comes back to them, each memory once a game, in their order. */
+function byTheFire(dt: number): void {
+  if (sitSoon && actor.standing) {
+    sitSoon = false;
+    // Hands free to warm them.
+    hold(null);
+    actor.sit(performance.now());
+  }
+  if (!actor.sitting || !onIsland() || !game.fires.some((f) => Math.hypot(f.i - actor.i, f.j - actor.j) < BY_FIRE)) return void (satFor = 0);
+  satFor += dt;
+  if (game.energy < FIRE_REST.upTo) game.energy = Math.min(FIRE_REST.upTo, game.energy + dt * opts.speed * fast * FIRE_REST.perS);
+  if (satFor < MEMORY_S || nightfall(time) < 1 || thinking() || game.flags.includes('day.fireside')) return;
+  const n = Array.from({ length: MEMORIES }, (_, k) => k + 1).find((k) => !game.flags.includes(`fireside.${k}`));
+  if (!n) return;
+  game.flags.push('day.fireside', `fireside.${n}`);
+  think(`fireside.${n}`);
 }
 /** Whether two things in the bag tie into something. */
 const canTie = () => game.bag.some((a, n) => game.bag.some((b, m) => m > n && recipeFor(a, b, game.bag)));
@@ -1624,6 +1656,10 @@ function live(dt: number): void {
     // All there is to do is go where it is built.
     teach('think.toSite', () => buildingHut() && onIsland() && !lacking('hut', stageOf('hut'), game.bag).length && !hutLacks(game, actor));
     teach('think.toBeach', () => questNow().goal === 'sail' && onIsland() && !stageOf('raft') && !lacking('raft', 0, game.bag).length && !acts.buildable('raft'));
+    // With a pot at hand the fish is for the soup.
+    teach('think.canGrill', () => onIsland() && !game.bag.includes('pot') && (holds(game.bag, 'fish') || game.bag.includes('crab')) && game.fires.some((f) => Math.hypot(f.i - actor.i, f.j - actor.j) < 4));
+    teach('think.nightFish', () => nightfall(time) >= 1 && onIsland() && game.bag.includes('spear') && island.fish.some((f) => Math.hypot(f.i - actor.i, f.j - actor.j) < 3));
+    byTheFire(dt);
     hintIfStuck(dt);
     if (saveSoon && keeping && !thrown.length && !travel.warping()) store();
     // The storm passes while the survivor waits under the roof.
@@ -1704,7 +1740,8 @@ function walk(dt: number, ms: number): void {
 /** The island's life: animals fleeing fires, fish and sharks swimming, thrown things landing, crabs coming out on a windy day. */
 function stir(dt: number, ms: number): void {
   if (!paused && !sleeping && !telling() && onIsland()) fleeFire(dt);
-  swim(island.fish, island.floor, dt, fishRandom);
+  // At night the fish are half asleep, and easier to spear.
+  swim(island.fish, island.floor, dt * (1 - FISH_DOZE * nightfall(time)), fishRandom);
   cruise(sharks, island.floor, paused || sleeping ? 0 : dt, fishRandom);
   land(ms);
   gulls(dt, ms);
@@ -1854,6 +1891,8 @@ function sceneThings(ms: number, striking: boolean): { things: Thing[]; me: Thin
   return { things, me };
 }
 
+/** Where the light out at sea is, from the hut, in metres: out in the deep, up the screen. */
+const FAR_LIGHT = { i: -4.7, j: -5.5 };
 /** How much of a flash is left with soft lightning set. */
 const SOFT_FLASH = 0.15;
 
@@ -1885,6 +1924,8 @@ function draw(ms: number, dt: number, begun: number, things: Thing[], me: Thing 
   }
   t0 = part('light', t0);
   particles.draw(image, rect, ms);
+  const far = bundle.id === 'tutorial' && present && onIsland() ? farLight(game.day, time) * (1 - fade) : 0;
+  if (far > 0) drawFarLight(image, rect, world.screenOf(HUT_AT.i + FAR_LIGHT.i, HUT_AT.j + FAR_LIGHT.j), far, ms);
   strikeFx?.draw(image, rect, ms);
   if (strikeFx?.done(ms)) strikeFx = null;
   for (const b of bursts) b.draw(image, rect, ms);

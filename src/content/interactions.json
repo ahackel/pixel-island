@@ -15,6 +15,10 @@
  { "on": "wood", "hand": "fire", "when": "byHut", "do": [{ "call": "lightFire" }, { "think": "think.campfire" }, { "reach": "campfire" }] },
  { "on": "wood", "hand": "fire", "unless": "wantsFire", "do": [{ "call": "lightFire" }, { "think": "think.campfire" }] },
 
+ { "on": "campfire", "hand": "wrasse", "do": [{ "take": "wrasse" }, { "give": "grilledFish" }, { "think": "think.grilled" }, { "reach": "made:grilledFish" }] },
+ { "on": "campfire", "hand": "snapper", "do": [{ "take": "snapper" }, { "give": "grilledFish" }, { "think": "think.grilled" }, { "reach": "made:grilledFish" }] },
+ { "on": "campfire", "hand": "fish", "do": [{ "take": "fish" }, { "give": "grilledFish" }, { "think": "think.grilled" }, { "reach": "made:grilledFish" }] },
+ { "on": "campfire", "hand": "crab", "do": [{ "take": "crab" }, { "give": "grilledCrab" }, { "think": "think.grilled" }, { "reach": "made:grilledCrab" }] },
  { "on": "campfire", "hand": "pot", "when": "has:fish", "do": [{ "take": "fish" }, { "give": "fishSoup" }, { "think": "think.soupCooked" }, { "reach": "made:fishSoup" }] },
  { "on": "campfire", "hand": "pot", "do": [{ "think": "think.potEmpty" }] }
 ]

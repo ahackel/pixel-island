@@ -854,5 +854,45 @@
  "settings.flashSoft": {
   "en": "Lightning: soft",
   "de": "Blitze: sanft"
+ },
+ "grilledFish": {
+  "en": "Grilled fish",
+  "de": "Gegrillter Fisch"
+ },
+ "grilledCrab": {
+  "en": "Grilled crab",
+  "de": "Gegrillte Krabbe"
+ },
+ "think.grilled": {
+  "en": "Crisp outside, soft inside. That smells wonderful!",
+  "de": "Außen knusprig, innen zart. Das duftet herrlich!"
+ },
+ "think.yumGrilled": {
+  "en": "Mmm! So much better than raw.",
+  "de": "Mmm! So viel besser als roh."
+ },
+ "think.canGrill": {
+  "en": "I could grill this. I’ll tap it in my bag to hold it, then the campfire.",
+  "de": "Das könnte ich grillen. Ich tippe es im Beutel an, um es zu halten, dann das Lagerfeuer."
+ },
+ "think.nightFish": {
+  "en": "The fish are half asleep at night. Now they’re easy to catch with a spear.",
+  "de": "Nachts schlafen die Fische halb. Jetzt sind sie mit dem Speer leicht zu fangen."
+ },
+ "fireside.1": {
+  "en": "We sat on deck like this in the evenings. Somebody always sang too loudly. I even miss that.",
+  "de": "Abends saßen wir so an Deck. Einer sang immer zu laut. Sogar das fehlt mir."
+ },
+ "fireside.2": {
+  "en": "Before the ship went down, I saw a light. It swung to and fro… I thought it was a harbour.",
+  "de": "Bevor das Schiff sank, sah ich ein Licht. Es schwang hin und her… Ich dachte, es wäre ein Hafen."
+ },
+ "fireside.3": {
+  "en": "So many stars. At home the street lamps swallowed them all.",
+  "de": "So viele Sterne. Zu Hause haben die Laternen sie alle geschluckt."
+ },
+ "fireside.4": {
+  "en": "My hands have learned a lot here. Nobody on the ship would have believed it.",
+  "de": "Meine Hände haben hier viel gelernt. Auf dem Schiff hätte mir das keiner geglaubt."
  }
 }

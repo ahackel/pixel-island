@@ -112,14 +112,18 @@ test('wood with a torch: a campfire, but only by the hut while the quest wants o
 test('cooking: the pot on a lit campfire makes fish soup from a fish, else says what is missing', () => {
   assert.deepEqual(on('campfire', 'pot', ['has:fish']), ['take fish', 'give fishSoup', 'think think.soupCooked', 'reach made:fishSoup']);
   assert.deepEqual(on('campfire', 'pot'), ['think think.potEmpty']);
-  // No other hand does anything to a campfire, so a tap on one is only a walk (see hasRule).
-  for (const hand of ['fish', 'wood', 'fire', 'stone', null] as const) assert.equal(on('campfire', hand, ['has:fish']), null);
+  // Fish and crab are grilled as they are.
+  for (const hand of ['fish', 'wrasse', 'snapper'] as const) assert.deepEqual(on('campfire', hand), [`take ${hand}`, 'give grilledFish', 'think think.grilled', 'reach made:grilledFish']);
+  assert.deepEqual(on('campfire', 'crab')?.slice(0, 2), ['take crab', 'give grilledCrab']);
+  // No other hand does anything to a campfire: a tap on one is to sit down by it (see hasRule).
+  for (const hand of ['wood', 'fire', 'stone', null] as const) assert.equal(on('campfire', hand, ['has:fish']), null);
 });
 
 test('hasRule: a hand has a rule for a target whatever its conditions say, so the game knows a tap is for it', () => {
   assert.equal(hasRule('campfire', 'pot'), true);
   assert.equal(hasRule('campfire', null), false);
-  assert.equal(hasRule('campfire', 'fish'), false);
+  assert.equal(hasRule('campfire', 'fish'), true);
+  assert.equal(hasRule('campfire', 'stone'), false);
   assert.equal(hasRule('crate', null), true);
   const rules: Rule[] = [{ on: 'campfire', do: [{ think: 'think.crate' }] }];
   assert.equal(hasRule('campfire', null, rules), true);

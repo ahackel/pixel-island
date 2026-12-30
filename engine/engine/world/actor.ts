@@ -273,6 +273,10 @@ export class Actor {
   }
 
   /** Whether it stands with empty hands, doing nothing. */
+  get sitting(): boolean {
+    return this.clip === 'sit';
+  }
+
   get standing(): boolean {
     return this.clip === 'idle';
   }

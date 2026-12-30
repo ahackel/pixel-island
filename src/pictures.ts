@@ -8,7 +8,7 @@ import { EXTRA_ICONS, type QuestIcon } from './quests.ts';
 import { item, ITEMS, rowsOf, thingOf, type Rows } from './rows.ts';
 
 /** The image of the items sheet that is each bag thing's picture, where its name is not the bag thing's. */
-const IMAGE: Partial<Record<BagItem, string>> = { fire: 'torch', fishSoup: 'fish-soup', crabStew: 'crab-stew', mushroomStew: 'mushroom-stew' };
+const IMAGE: Partial<Record<BagItem, string>> = { fire: 'torch', fishSoup: 'fish-soup', crabStew: 'crab-stew', mushroomStew: 'mushroom-stew', grilledFish: 'grilled-fish', grilledCrab: 'grilled-crab' };
 const imageOf = (k: BagItem) => IMAGE[k] ?? k;
 
 /** Each bag thing's picture in its slot. */
