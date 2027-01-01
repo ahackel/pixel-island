@@ -42,8 +42,7 @@ test('the spots shown are those of the scene at that quest', () => {
 });
 
 test('a quest lays its first thing at the marker, on its island only', () => {
-  assert.deepEqual(laidAt(ROCKY, 'rocky-island', nth('wreck')), [{ at: 'wreck', item: 'pot' }]);
-  assert.deepEqual(laidAt(ROCKY, 'rocky-island', nth('meal')), [{ at: 'stones', item: 'stone' }]);
+  assert.deepEqual(laidAt(ROCKY, 'rocky-island', nth('wreck')), [{ at: 'wreck', item: 'pot' }, { at: 'stones', item: 'stone' }]);
   assert.deepEqual(laidAt(ROCKY, 'dog-cave', nth('wreck')), []);
 });
 

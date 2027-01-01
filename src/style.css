@@ -75,6 +75,8 @@ canvas { image-rendering: pixelated; }
 }
 
 .bubble { position: absolute; left: 0; top: 0; cursor: pointer; }
+/* Someone else's words to themselves: never in the way of a tap. */
+.mutter { position: absolute; left: 0; top: 0; pointer-events: none; }
 /* Once the bag has slid away. */
 .bubble.late { animation: late 0.3s; }
 @keyframes late { 0%, 99% { visibility: hidden; } }

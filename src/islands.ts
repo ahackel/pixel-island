@@ -38,6 +38,8 @@ export interface Extra {
   finds?: { needs: BagItem[]; gives: BagItem[] }[];
   /** The survivor knows how they got there: no wondering as it starts. */
   arrives?: boolean;
+  /** What whoever stands at a spot says to themselves now and then: a joke's start and its end (text ids). */
+  jokes?: [start: string, end: string][];
 }
 
 /** A bundle of `id` with its own `quests`, `rules` and `loca`; the shared rules follow its own. */
@@ -52,6 +54,7 @@ export const ROCKY = bundle('rocky', rockyQuests as Quest[], rockyRules as Rule[
   dialogues: rockyDialogues as Dialogues,
   extra: {
     end: ['i2.end', 'i2.end.more'],
+    jokes: [['smuggler.joke1a', 'smuggler.joke1b'], ['smuggler.joke2a', 'smuggler.joke2b'], ['smuggler.joke3a', 'smuggler.joke3b'], ['smuggler.joke4a', 'smuggler.joke4b'], ['smuggler.joke5a', 'smuggler.joke5b'], ['smuggler.joke6a', 'smuggler.joke6b'], ['smuggler.joke7a', 'smuggler.joke7b'], ['smuggler.joke8a', 'smuggler.joke8b'], ['smuggler.joke9a', 'smuggler.joke9b']],
     doors: { stashDoor: { when: 'from:stash', think: 'i2.hollow' } },
     finds: [{ needs: ['key'], gives: ['map', 'coin'] }],
     arrives: true,

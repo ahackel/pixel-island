@@ -53,6 +53,7 @@ test('nothing written for an island is left over: every text is named, every spo
   for (const b of BUNDLES) {
     const used = JSON.stringify([b.quests, b.quests.map((q) => `title.${q.id}`), b.rules, b.dialogues, b.extra]);
     assert.deepEqual(Object.keys(b.loca).filter((id) => !used.includes(`"${id}"`)), [], b.id);
+    assert.deepEqual((b.extra.jokes ?? []).flat().filter((id) => !b.loca[id]), [], b.id);
     const whos = new Set(b.rules.map((r) => r.who));
     assert.deepEqual(b.spots.filter((s) => !whos.has(s.id) && !whos.has(s.who)).map((s) => s.id), [], b.id);
     const set = b.rules.flatMap((r) => r.do.flatMap((e) => ('flag' in e ? [e.flag] : [])));

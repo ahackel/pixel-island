@@ -116,6 +116,7 @@ export function actionsOf(p: Play, o: ActionHooks) {
     tall: (s) => isTall(o.palms[s as number]),
     byHut: (s) => byHut(s as Lying),
     wantsFire: () => wantsFire(p.game),
+    potOn: (s) => !!(s as Game['fires'][number]).pot,
   };
 
   /** What only the game can do, for the rules' `call` effects (see interactions.ts). */
@@ -138,7 +139,16 @@ export function actionsOf(p: Play, o: ActionHooks) {
       hold(null);
     },
     craft: (s) => o.craft('stump', s as Placed),
-    cook: (s) => o.craft('pot', s as Spot),
+    // Over a campfire the pot comes out of the bag, and stays there until it is taken off.
+    cook: (s) => {
+      const fire = p.game.fires.find((f) => f === s);
+      if (fire && !fire.pot) {
+        takeOne(p.game.bag, 'pot');
+        fire.pot = true;
+        if (p.hand === 'pot') hold(null);
+      }
+      o.craft('pot', s as Spot);
+    },
   };
 
   const markerOf = (s: Subject) => (s && typeof s === 'object' && 'def' in s ? s.def.at : undefined);
@@ -253,6 +263,16 @@ export function actionsOf(p: Play, o: ActionHooks) {
     reach('fish');
   }
 
+  /** The campfire beside the survivor that the pot hangs over. */
+  const potFire = () => p.game.fires.find((f) => f.pot && Math.hypot(f.i - actor.i, f.j - actor.j) < 2);
+  function takePot(): void {
+    const fire = potFire();
+    if (!fire) return;
+    if (bagFull('pot')) return think('think.full');
+    delete fire.pot;
+    pocket('pot');
+  }
+
   const crabReach = () => (p.hand === 'spear' ? SPEAR_REACH : GRAB_REACH);
 
   /** A crab near enough: speared, or grabbed by hand, which mostly ends in a pinch and the crab running off. */
@@ -314,5 +334,5 @@ export function actionsOf(p: Play, o: ActionHooks) {
     if (kind === 'hut' && hutOf(p.game)) reach('hut');
   }
 
-  return { arrive, bagFull, build, buildable, catchCrab, crabReach, doer, interact, spear, standOpen, swingLids };
+  return { arrive, bagFull, build, buildable, catchCrab, crabReach, doer, interact, potFire, spear, standOpen, swingLids, takePot };
 }

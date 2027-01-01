@@ -759,6 +759,10 @@
   "en": "Eat",
   "de": "Essen"
  },
+ "act.takePot": {
+  "en": "Take the pot",
+  "de": "Topf nehmen"
+ },
  "act.craft": {
   "en": "Craft",
   "de": "Basteln"

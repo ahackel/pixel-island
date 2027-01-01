@@ -231,7 +231,7 @@ function skipped(g: Game, q: Quest): void {
   passed(g, q, (it) => lay(g, it, g.at));
   if (q.goal === 'open') for (let k = g.items.length; k--;) if (g.items[k].item === 'crate') g.items.splice(k, 1);
   if (q.goal === 'hut') g.builds = [...g.builds.filter((b) => b.kind !== 'hut'), { kind: 'hut', ...HUT_AT, stage: BUILDS.hut.stages.length }];
-  if (q.goal === 'campfire' && !g.fires.length) g.fires.push(...spotsNear(isle, HUT_AT, 1, 2, 0.8));
+  if (['campfire', 'made:fishSoup'].includes(q.goal) && !g.fires.length) g.fires.push(...spotsNear(isle, HUT_AT, 1, 2, 0.8));
 }
 
 function newGame(who = firstWho(), seed = SEED): Game {
@@ -431,7 +431,8 @@ buttons.append(
   pixelButton(t('menu'), { icon: 'menu' }, () => setPaused(true)),
 );
 const actions = el('div', 'actions');
-actions.append(...Object.values(buildButtons), sailButton, sleepButton);
+const potButton = wordButton('act.takePot', () => { if (!paused && !sleeping) acts.takePot(); });
+actions.append(...Object.values(buildButtons), sailButton, sleepButton, potButton);
 // What the thing in hand is for, by a tap instead of a drag: with them, right over the bag it was picked in.
 const eatButton = wordButton('act.eat', () => { if (hand && !paused && !sleeping) eat(hand); });
 const putButton = wordButton('act.putDown', () => putAhead());
@@ -463,6 +464,8 @@ function craft(place: Place, at: { i: number; j: number }): void {
   bagUi.open(true);
   craftUi.open(place);
   if (hand && isPart(hand, place)) craftUi.put(hand);
+  // What was laid down is in the tray, no longer in hand.
+  if (hand && craftUi.laid().includes(hand)) hold(null);
 }
 const bagUi = bagView({
   name: t('bag'),
@@ -585,7 +588,7 @@ function make(recipe: Recipe, parts: readonly BagItem[]): void {
   reach(`made:${recipe.makes}`);
 }
 
-const { bubble, dialog, think, thinking, tell, talk, ask, pending, goOn, told, telling, forget, step: stepTalk, follow } = talkView(app, actor, () => paused, () => !!target || !!actor.onLadder || !!actor.rising || travel.warping(), () => {
+const { bubble, aside, mutter, dialog, think, thinking, tell, talk, ask, pending, goOn, told, telling, forget, step: stepTalk, follow } = talkView(app, actor, () => paused, () => !!target || !!actor.onLadder || !!actor.rising || travel.warping(), () => {
   const open = !bag.classList.contains('shut');
   if (open) bagUi.open(false);
   return open;
@@ -825,7 +828,7 @@ function showMenu(): void {
   menu.show();
 }
 
-app.append(hudBox, buttons, actions, craftUi.book, bag, ...craftUi.els, bagUi.button, bubble, dialog, veil, menuBox, chart.el, story.el);
+app.append(aside, hudBox, buttons, actions, craftUi.book, bag, ...craftUi.els, bagUi.button, bubble, dialog, veil, menuBox, chart.el, story.el);
 showBag();
 showQuest();
 
@@ -1039,8 +1042,8 @@ function press(p: { x: number; y: number }, start: boolean, shift = false): void
       think('think.missed');
     }
     // A lit campfire, if what is in hand can be done to it (cooking): walked up to.
-    const fire = ruleFor('campfire', hand, (c) => !!holdsNow(c, game, bundle.quests), bundle.rules) ? game.fires.find((f) => near(p, f, 8, 5)) : undefined;
-    if (fire) return goTo(nearSide(fire), false, { campfire: fire });
+    const fire = game.fires.find((f) => near(p, f, 8, 5));
+    if (fire && ruleFor('campfire', hand, (c) => (c === 'potOn' ? !!fire.pot : !!holdsNow(c, game, bundle.quests)), bundle.rules)) return goTo(nearSide(fire), false, { campfire: fire });
     // The stump, a loose thing, the hat, a crate or a palm: the one whose picture is closest to the tap, so a stick lying behind a crate does
     // not take a tap on the crate (the first in reach did, and the playthrough found it so). A crate comes before the
     // blanket: one that washed up beside the blanket lies wholly inside the blanket's reach.
@@ -1212,6 +1215,40 @@ function personAt(s: Placed): Actor {
   let a = folk.get(s.def.id);
   if (!a) folk.set(s.def.id, (a = new Actor(personLook(id), s)));
   return a;
+}
+/** The way people who keep to the campfire still have to go, and the fire it leads to. */
+const strolls = new Map<Placed, { fire: Game['fires'][number] | undefined; way: { i: number; j: number }[] }>();
+/** Where there is room to stand beside a fire: off the survivor, the hut's place and everything that stands at a marker. */
+function besideFire(f: { i: number; j: number }): { i: number; j: number }[] {
+  const off = (p: { i: number; j: number }, q: { i: number; j: number }, r: number) => Math.hypot(p.i - q.i, p.j - q.j) >= r;
+  const stood = bundle.spots.filter((s) => !s.scene).flatMap((s) => markerOf(islandScene, s.at) ?? []);
+  return Array.from({ length: 12 }, (_, k) => ({ i: f.i + 1.3 * Math.cos((k * Math.PI) / 6), j: f.j + 1.3 * Math.sin((k * Math.PI) / 6) }))
+    .filter((p) => isle.dry(p) && off(p, actor, 0.9) && off(p, HUT_AT, 2) && stood.every((q) => off(p, q, 1)));
+}
+/** Walks someone to the last campfire lit, on through what shuts the survivor out (the rocks are their own). Whether they are on their way. */
+function stroll(s: Placed, a: Actor, dt: number, ms: number): boolean {
+  const fire = game.fires.at(-1), blocks = world.obstacles;
+  world.obstacles = [];
+  let on = strolls.get(s);
+  if (on?.fire !== fire || !on) {
+    const home = markerOf(islandScene, s.def.at)!, { comes } = s.def, beside = fire ? besideFire(fire) : [], goals = beside.length ? beside : [home];
+    const from = !on && comes && holdsNow(comes.when, game, bundle.quests) ? markerOf(islandScene, comes.from)! : on ? a : null;
+    const way = from ? findPath(world, from, goals) : [];
+    // Here from the start, or with no way there: they stand there already.
+    const { i, j } = way.length ? from! : findPath(world, home, goals).at(-1) ?? home;
+    Object.assign(a, { i, j });
+    strolls.set(s, (on = { fire, way }));
+  }
+  // Walked up to, they wait.
+  const waits = target?.pick && 'spot' in target.pick && target.pick.spot === s;
+  const to = waits ? undefined : on.way[0], was = { i: a.i, j: a.j };
+  a.update(world, dt, to ? to.i - a.i : 0, to ? to.j - a.j : 0, false, ms);
+  // On at each turn, and past one that something stands on.
+  if (to && (Math.hypot(to.i - a.i, to.j - a.j) < 0.05 || (dt && was.i === a.i && was.j === a.j && !a.rising))) on.way.shift();
+  world.obstacles = blocks;
+  s.i = a.i;
+  s.j = a.j;
+  return !!to;
 }
 const spotPictures = new Map<string, Thing>();
 function spotThings(ms: number): Thing[] {
@@ -1843,7 +1880,7 @@ function live(dt: number): void {
     teach('think.toSite', () => buildingHut() && onIsland() && !lacking('hut', stageOf('hut'), game.bag).length && !lacksAt(isle, game, 'hut', actor));
     teach('think.toBeach', () => questNow().goal === 'sail' && onIsland() && !stageOf('raft') && !lacking('raft', 0, game.bag).length && !acts.buildable('raft'));
     // With a pot at hand the fish is for the soup.
-    teach('hint.canGrill', () => onIsland() && !game.bag.includes('pot') && (holds(game.bag, 'fish') || game.bag.includes('crab')) && game.fires.some((f) => Math.hypot(f.i - actor.i, f.j - actor.j) < 4));
+    teach('hint.canGrill', () => onIsland() && !game.bag.includes('pot') && (holds(game.bag, 'fish') || game.bag.includes('crab')) && game.fires.some((f) => !f.pot && Math.hypot(f.i - actor.i, f.j - actor.j) < 4));
     teach('think.nightFish', () => nightfall(time) >= 1 && onIsland() && game.bag.includes('spear') && island.fish.some((f) => Math.hypot(f.i - actor.i, f.j - actor.j) < 3));
     byTheFire(dt);
     hintIfStuck(dt);
@@ -1924,6 +1961,10 @@ function walk(dt: number, ms: number): void {
   if (doneAlready(game, bundle.quests)) reach(questNow().goal);
 }
 
+/** Who talks to themselves now, and what they say. */
+let muttering: { at: Placed; key: string } | null = null;
+/** One joke in so many spells of `SPELL` ms; its end comes after `END` ms, the laugh at it from `LAUGH` to `OVER`. */
+const SPELL = 11_000, JOKE_EVERY = 4, END = 4200, LAUGH = 5400, OVER = 8800;
 /** The island's life: animals fleeing fires, fish and sharks swimming, thrown things landing, crabs coming out on a windy day. */
 function stir(dt: number, ms: number): void {
   if (!paused && !sleeping && !telling() && onIsland()) fleeFire(dt);
@@ -1934,20 +1975,26 @@ function stir(dt: number, ms: number): void {
   gulls(dt, ms);
   const still = paused || telling() || !!ended;
   if (freed()) dog.update(still && !sleeping ? 0 : dt, ms);
+  muttering = null;
+  if (onIsland()) for (const s of strolls.keys()) if (!spots.includes(s)) strolls.delete(s);
   for (const s of spots) if (s.def.person) {
-    const a = personAt(s);
+    const a = personAt(s), walks = !!s.def.byFire && stroll(s, a, still ? 0 : dt, ms);
     // The eyes and head follow whoever comes near; the body turns only to talk (talkTo), and back once they have gone.
     const close = Math.hypot(s.i - actor.i, s.j - actor.j) < 3;
     a.watch(close ? { i: actor.i - s.i, j: actor.j - s.j } : null);
+    if (walks) continue;
     if (!telling()) {
-      if (!close) a.lookAt(1, 0);
-      // Now and then a grin, and every third time a joke mumbled to themselves and laughed at; in a talk its words say which face.
-      const t = ms % 11000, joke = Math.floor(ms / 11000) % 3 === 2, laughs = joke && t >= 2000 && t < 4400;
-      if (joke && t < 2000) a.talkUntil = ms + 50;
-      if (laughs) a.gesture('chuckle', ms - ((t - 2000) % 1200));
+      const fire = s.def.byFire && game.fires.at(-1);
+      if (!close) a.lookAt(fire ? fire.i - s.i : 1, fire ? fire.j - s.j : 0);
+      // Now and then a grin, and sometimes a joke told to themselves and laughed at; in a talk its words say which face.
+      const t = ms % SPELL, spell = Math.floor(ms / SPELL), jokes = bundle.extra.jokes ?? [], joke = spell % JOKE_EVERY === JOKE_EVERY - 1 && jokes[Math.floor(spell / JOKE_EVERY) % jokes.length];
+      const laughs = joke && t >= LAUGH && t < OVER;
+      if (joke && t < OVER) muttering = { at: s, key: joke[t < END ? 0 : 1] };
+      if (joke && (t < 2000 || (t >= END && t < LAUGH))) a.talkUntil = ms + 50;
+      if (laughs) a.gesture('chuckle', ms - ((t - LAUGH) % 1200));
       a.setLook(personLook(s.def.person, laughs ? 'laughing' : !joke && t < 2500 ? 'grin' : undefined));
     }
-    a.update(world, paused ? 0 : dt, 0, 0, false, ms);
+    if (!s.def.byFire) a.update(world, paused ? 0 : dt, 0, 0, false, ms);
   }
   // In the dark the crabs walk up out of the sea, one every so often, and a wind drives them up the beach by day too.
   const dark = nightfall(time) >= 1;
@@ -2077,7 +2124,7 @@ function sceneThings(ms: number, striking: boolean): { things: Thing[]; me: Thin
     strikeFx = new Strike({ x: foot.x + b.dx, y: foot.y + b.dy }, foot.y, ms);
   }
   if (struckAt >= 0) plants.splice(struckAt, 1, ...stumpThings(plants[struckAt], ms));
-  const campfires = onIsland() ? game.fires.flatMap((f) => [...campfireThings(groundSpot(f), ms), ...(craftUi.at() === 'pot' && workAt === f ? [spotThing('pot-hung', f, world)] : [])]) : [];
+  const campfires = onIsland() ? game.fires.flatMap((f) => [...campfireThings(groundSpot(f), ms), ...(f.pot ? [spotThing('pot-hung', f, world)] : [])]) : [];
   const hutBuild = game.builds.find((b) => b.kind === 'hut'), hut = hutBuild && hutBuilding(hutBuild.stage);
   // A cave tried on its own as the island keeps its rock walls.
   if (!islandScene.cave) island.buildings = hut ? [hut] : [];
@@ -2161,6 +2208,7 @@ function showPage(ms: number, fade: number, weather: Weather): void {
   const { phase } = phaseAt(time);
   status.draw(t('day', { n: game.day }), phase === 'day' ? 'sun' : phase === 'night' ? 'moon' : 'dusk', game.hunger, game.energy, LOW);
   const away = !!ended || !onIsland();
+  setHidden(potButton, away || !acts.potFire());
   setHidden(sleepButton, away || !onBlanket(actor));
   // Looks disabled while sleep is refused, but still takes a press, which says why not.
   setAttr(sleepButton, 'aria-disabled', String(!!sleepRefused(game, actor, weather)));
@@ -2189,6 +2237,10 @@ function showPage(ms: number, fade: number, weather: Weather): void {
   const foot = world.screenOf(actor.i, actor.j);
   const head = view.toScreen(foot.x, foot.y);
   follow(ms, head.x, head.y - 46 * view.zoom);
+  // What someone else says to themselves; not over the survivor's own words.
+  const by = muttering && !paused && !editing && !sleeping && !ended && !telling() && !thinking() && onIsland() ? muttering : null;
+  const at = world.screenOf((by?.at ?? actor).i, (by?.at ?? actor).j), over = view.toScreen(at.x, at.y);
+  mutter(by && by.key, over.x, over.y - 40 * view.zoom);
 }
 requestAnimationFrame(frame);
 
@@ -2251,7 +2303,7 @@ if (import.meta.env.DEV) {
       quest: { n: game.quest.quest, id: questNow().id, goal: questNow().goal, count: game.quest.count, done: game.quest.done },
       at: at(actor), walking: !!target, sleeping: !!sleeping, warping: travel.warping(), telling: telling(), thinking: thinking(), ended: ended !== null && ended < Infinity, paused, present,
       lying: game.lying.map((l) => ({ item: l.item, ...at(l) })), crates: game.items.map((it) => ({ item: it.item, ...at(it) })),
-      fires: game.fires.map(at), struck: game.struck, felled: [...game.felled],
+      fires: game.fires.map((f) => ({ ...at(f), pot: !!f.pot })), struck: game.struck, felled: [...game.felled],
       time, palms: palms.map((p, k) => ({ k, ...at(p), tall: isTall(p), felled: game.felled.includes(k), struck: game.struck === k })),
       builds: game.builds.map((b) => ({ kind: b.kind, stage: b.stage, ...at(b) })),
       fish: island.fish.map(at), crabs: crabs.map(at), beach: beach.map(at),

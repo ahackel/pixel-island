@@ -151,10 +151,22 @@ await step('quest 2, meal: a fire struck with flint, a fish, a soup', async () =
   await hunt('fish', 'fish', FISH);
   await back();
   await craft([await aFish()], 'fishSoup', (await S()).fires[0]);
+  // The pot stays over the fire: taken off again, for the kitchen.
+  const [fire] = (await S()).fires;
+  if (!fire.pot || (await S()).bag.includes('pot')) await fail('the pot does not hang over the fire');
+  await T('place', fire.i, fire.j + 1); await wait(200);
+  await page.click('.actions [aria-label="Take the pot"]');
+  await until('the pot back in the bag', (x) => x.bag.includes('pot') && !x.fires[0].pot);
   await next('smuggler');
 });
 
 await step('quests 3 and 4, smuggler and soup: the smuggler behind the rocks, and his bowl of soup', async () => {
+  // From his cave he walks to the fire.
+  const fire = (await S()).fires.at(-1), far = (s) => dist(s.spots.find((x) => x.id === 'smugglerBeach'), fire);
+  if (far(await S()) < 5) await fail('the smuggler was at the fire at once');
+  // (He stands still while something is told.)
+  for (let n = 0; n < 20 && far(await S()) >= 1.6; n++) { await settle(); await wait(1000); }
+  await until('the smuggler at the fire', (s) => far(s) < 1.6, 1000);
   await talkTo('smugglerBeach', null, [1]);
   await next('soup');
   await talkTo('smugglerBeach');

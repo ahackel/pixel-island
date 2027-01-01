@@ -109,6 +109,11 @@ test('a rock blocks as wide as it is drawn, and every spot of the story can stil
         const top = from(s), start = top ? { i: top.i, j: top.j + 1.2 } : scene.spawn;
         assert.ok(findPath(w, start, sides).length, `${name}: ${s.id} cannot be walked up to`);
       }
+      // Until the spiders come, the boulders in the cliff's gap shut off the smuggler's cove.
+      if (name === 'rocky-island') {
+        w.obstacles = spots.filter((o) => /^gate/.test(o.id)).map((o) => ({ ...at(o), r: o.r! }));
+        assert.deepEqual(findPath(w, scene.spawn, at({ at: 'smugglerCove' })), [], 'there is a way past the gate to the cove');
+      }
       // The slide shuts the plateau for good, and the rockfall in the cave the ladder up to it.
       const shut = spots.filter((o) => (o.scene ?? 'rocky-island') === name && /^(slide|heap)/.test(o.id));
       const behind = scene.items.find((t: { id?: string }) => t.id === 'hole1' || (name === 'dog-cave' && t.id === 'ladder1'));

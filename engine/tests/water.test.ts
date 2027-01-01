@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DRY, heightAt, isLand, OPAQUE, seaFloor, SEA_LEVEL, standingHeight, surfaceAt, underwater, waterOf, type HeightMap } from '../engine/world/terrain.ts';
-import { noiseAt, seaAt } from '../engine/world/ocean.ts';
+import { noiseAt, ocean, seaAt } from '../engine/world/ocean.ts';
 import { endHeights } from '../engine/world/building/building.ts';
 
 /** A map of rows of digits (levels), with a water line. */
@@ -70,6 +70,7 @@ test('the waves go on from where they are as the weather turns: never back out, 
   let ms = 3_600_000;
   weatherSea(CLEAR);
   seaAt(ms);
+  const calm = { ...ocean };
   for (const to of [storm, CLEAR, fog, storm, fog, CLEAR]) {
     weatherSea(to);
     for (let k = 0; k < 600; k++) {
@@ -79,6 +80,8 @@ test('the waves go on from where they are as the weather turns: never back out, 
       // A crest just risen, where the reach counts most: on its way in.
       assert.ok(now.reach * (1 - passed) < was.reach, 'a crest ran back out');
       assert.ok(now.drifted > was.drifted);
+      // No weather makes the sea faster than a calm day's.
+      assert.ok(passed * now.reach <= (calm.waveReach / calm.wavePeriod / 60) * 1.001 && now.drifted - was.drifted <= (calm.drift / 60) * 1.001);
     }
   }
   weatherSea(CLEAR);

@@ -57,11 +57,8 @@ test('a quest\'s stones are laid on the beach, as many as it says, and none wher
   assert.equal(lyingCount(none, 'stone'), 0);
 });
 
-test('stones are topped up only once a quest has brought them, counting those in the bag', () => {
-  // The rocky island's first quest brings none.
-  const before = game({ story: 'rocky' });
-  topUpStones(shore, before);
-  assert.equal(lyingCount(before, 'stone'), 0);
+// (That they wait for a quest to bring them: `stonesOut`, quests.test.ts.)
+test('stones are topped up, counting those in the bag', () => {
   const fish = QUESTS.findIndex((q) => q.id === 'fish');
   const g = game({ quest: { quest: fish, count: 0, done: false }, bag: ['stone'] });
   topUpStones(shore, g);

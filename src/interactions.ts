@@ -14,7 +14,7 @@ export const TARGETS = ['crate', 'palm', 'stump', 'wood', 'campfire', 'spot', 'n
 export type Target = (typeof TARGETS)[number];
 
 /** What a rule may ask about the thing acted on or the game (answered by actions.ts). */
-export const CONDITIONS = ['tall', 'byHut', 'wantsFire'] as const;
+export const CONDITIONS = ['tall', 'byHut', 'wantsFire', 'potOn'] as const;
 export type StaticCondition = (typeof CONDITIONS)[number];
 /**
  * Or one that names something: `has:<thing>`: the bag holds that item, or any item of that group (`has:fish`); `flag:<name>`:

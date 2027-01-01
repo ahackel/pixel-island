@@ -115,7 +115,7 @@ Decided per tool: the generic editors live in pixel-engine and load and save JSO
 - Night is darker, so seeing needs light (fire or torch). Some things happen mostly at night: crabs, turtles laying eggs, better fishing, stars.
 - **The night is worth staying up for:**
   - Fish are half asleep: they swim at about a third of their pace and are easier to spear.
-  - Fish or crab in hand, tapped on a campfire, is grilled and fills more than raw (0.7 instead of 0.5). With a pot in the bag, a tap on the fire hangs it over the flames to cook in instead.
+  - Fish or crab in hand, tapped on a campfire, is grilled and fills more than raw (0.7 instead of 0.5). With a pot in the bag, a tap on the fire hangs it over the flames to cook in instead. It stays there, out of the bag, until **Take the pot** beside the fire.
   - A tap on a campfire with nothing to cook and no pot sits the survivor down by it. Sitting there restores energy up to 60%, which is no bed but enough to stay up. Once a night a memory comes to them, four in all, in order (`fireside.*`).
   - In the first night a light swings to and fro far out at sea for not quite a minute. Nothing says so. It is the smuggler's, who tells on the second island of a light waved the night the ship went down.
 - Weather is a system, and it lasts: a quest sets the weather when it starts (its own, or a fair one), and every day after that is the same until the next quest begins, so a day never dawns different for no reason. Storms can cause events, for example lightning setting a tree on fire, which is the first fire.
@@ -236,8 +236,9 @@ The raft from the first island lands here and breaks apart on the rocks, so the 
 
 **The smuggler:**
 - A cowardly braggart who is scared of the dark, the caves and spiders, so he needs the survivor. He is the comic relief.
+- A bit mad from being alone: he tells himself bad jokes and laughs at them, and talks to Bernd, who never answers (the skull the survivor can bring him). He grows serious only once, when he owns up about the light.
 - There is a hint that he knows more about the wreck than he says. This is the first hook into the mystery.
-- **Cooking brings him out:** he can't cook, and the smell of the survivor's first meal draws him from his cove.
+- **Cooking brings him out:** he can't cook, and the smell of the survivor's first meal draws him from his cove. He comes walking from his cave, out between the rocks he piled up, and keeps to the campfire (the last one lit) until he goes back.
 - He trades in **favours**, not goods: the survivor does tasks, and he pays with the **lantern** (for the first dish), the **shovel** (for a cave fetch), **recipe hints** (dishes "his mum" made) and **wreck gossip** (a line of story each time, building the mystery hook). Which favour pays what:
   - fish soup → the lantern;
   - clearing the spiders from his camp → gossip;
@@ -316,7 +317,7 @@ The whole story can be played, in 17 quests (`src/content/islands/rocky/`), with
 
 **Simpler than designed, for now:**
 - The camp is the hut plan of the first island and a kitchen in fixed stages: no free building on the grid.
-- Dishes are recipes like those of the stump (`src/content/recipes.json`), made in the same way: a tap on the pot opens the bag with a grey tray, and Cook makes something of what lies in it. It works in the kitchen, and at any campfire with the pot in the bag. A dish the smuggler asks for goes into the notebook as he tells of it (the effect `note`).
+- Dishes are recipes like those of the stump (`src/content/recipes.json`), made in the same way: a tap on the pot opens the bag with a grey tray, and Cook makes something of what lies in it. It works in the kitchen, and at any campfire with the pot over it or in the bag. A dish the smuggler asks for goes into the notebook as he tells of it (the effect `note`).
 - Digging works only where the dog has found something: no blind digging, no junk.
 - Five gulls circle over the plateau and the beach by day, come down to walk and peck or to swim on the sea (belly in the water, with a splash as they land and take off), and sleep by the nests at night. They are gone in a storm.
 - A gull steals food left lying out (fish, crab, egg, mushroom, dishes; never coconuts, the bag or what is in hand), one at a time: it is noticed after about 6 seconds, circled over for 4, then taken. Food within 2 metres of the survivor or the dog, or near a fire, is safe, and so is all of it at night, while the survivor sleeps or reads, and while they are in a cave. What was stolen is gone, but all of it can be had again, so no quest is lost to a gull.

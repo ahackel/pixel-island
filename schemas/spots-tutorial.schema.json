@@ -415,6 +415,109 @@
      }
     ]
    },
+   "comes": {
+    "type": "object",
+    "properties": {
+     "from": {
+      "enum": [
+       "cloth",
+       "coconut1",
+       "coconut2",
+       "coconut3",
+       "crate",
+       "hammer",
+       "hut",
+       "raft",
+       "stone1",
+       "stone2",
+       "stones",
+       "treeStump",
+       "vine",
+       "wood1",
+       "wood2",
+       "wood3",
+       "wood4",
+       "wood5",
+       "wood6",
+       "wood7"
+      ],
+      "description": "The marker they start at."
+     },
+     "when": {
+      "anyOf": [
+       {
+        "enum": [
+         "from:axe",
+         "from:crab",
+         "from:crate",
+         "from:eat",
+         "from:fire",
+         "from:fish",
+         "from:hut",
+         "from:raft",
+         "from:sleep",
+         "from:storm",
+         "has:axe",
+         "has:cloth",
+         "has:coconut",
+         "has:coin",
+         "has:compass",
+         "has:crab",
+         "has:crabStew",
+         "has:crate",
+         "has:dish",
+         "has:egg",
+         "has:fire",
+         "has:fish",
+         "has:fishSoup",
+         "has:flint",
+         "has:grilledCrab",
+         "has:grilledFish",
+         "has:hammer",
+         "has:key",
+         "has:lantern",
+         "has:leaf",
+         "has:log",
+         "has:map",
+         "has:mushroom",
+         "has:mushroomStew",
+         "has:net",
+         "has:omelette",
+         "has:pot",
+         "has:rope",
+         "has:shovel",
+         "has:silk",
+         "has:skull",
+         "has:snapper",
+         "has:spear",
+         "has:stone",
+         "has:vine",
+         "has:wood",
+         "has:wrasse",
+         "quest:axe",
+         "quest:crab",
+         "quest:crate",
+         "quest:eat",
+         "quest:fire",
+         "quest:fish",
+         "quest:hut",
+         "quest:raft",
+         "quest:sleep",
+         "quest:storm"
+        ]
+       },
+       { "type": "string", "pattern": "^flag:[a-z][A-Za-z0-9]*(\\.[A-Za-z0-9$]+)*$" }
+      ]
+     }
+    },
+    "required": ["from", "when"],
+    "additionalProperties": false,
+    "description": "Someone who comes walking from another marker while this holds."
+   },
+   "byFire": {
+    "type": "boolean",
+    "description": "Someone who keeps to the last campfire lit, and stands at the marker only without one."
+   },
    "r": {
     "type": "number",
     "exclusiveMinimum": 0,

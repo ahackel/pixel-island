@@ -15,6 +15,7 @@
  { "on": "wood", "hand": "fire", "when": "byHut", "do": [{ "call": "lightFire" }, { "think": "think.campfire" }, { "reach": "campfire" }] },
  { "on": "wood", "hand": "fire", "unless": "wantsFire", "do": [{ "call": "lightFire" }, { "think": "think.campfire" }] },
 
+ { "on": "campfire", "when": "potOn", "do": [{ "call": "cook" }] },
  { "on": "campfire", "hand": ["fish", "wrasse", "snapper", "crab", "coconut", "egg", "mushroom", "pot"], "when": "has:pot", "do": [{ "call": "cook" }] },
  { "on": "campfire", "when": "has:pot", "do": [{ "call": "cook" }] },
  { "on": "campfire", "hand": "wrasse", "do": [{ "take": "wrasse" }, { "give": "grilledFish" }, { "think": "think.grilled" }, { "reach": "made:grilledFish" }] },

@@ -1,9 +1,12 @@
 [
  { "id": "treeStump", "at": "treeStump", "look": "stump", "r": 0.35, "stand": 0.8 },
 
- { "id": "smugglerBeach", "who": "smuggler", "at": "smugglerBeach", "person": "smuggler", "when": "from:smuggler", "unless": "from:spiders", "r": 0.35, "stand": 0.9 },
+ { "id": "smugglerBeach", "who": "smuggler", "at": "smugglerBeach", "person": "smuggler", "when": "from:smuggler", "unless": "from:spiders", "comes": { "from": "smugglerCave", "when": "quest:smuggler" }, "byFire": true, "r": 0.35, "stand": 0.9 },
  { "id": "smugglerCove", "who": "smuggler", "at": "smugglerCove", "person": "smuggler", "when": "from:spiders", "r": 0.35, "stand": 0.9 },
- { "id": "coveGate", "at": "coveGate", "look": "rocks", "unless": "from:spiders", "r": 1.05, "stand": 1.4 },
+ { "id": "gate1", "who": "coveGate", "at": "gate1", "look": "plant-rocks-0", "unless": "from:spiders", "r": 1.1, "stand": 1.45 },
+ { "id": "gate2", "who": "coveGate", "at": "gate2", "look": "plant-rocks-0", "unless": "from:spiders", "r": 1.1, "stand": 1.45 },
+ { "id": "gate3", "who": "coveGate", "at": "gate3", "look": "plant-rocks-0", "unless": "from:spiders", "r": 1.1, "stand": 1.45 },
+ { "id": "gate4", "who": "coveGate", "at": "gate4", "look": "plant-rocks-4", "unless": "from:spiders", "r": 0.8, "stand": 1.15 },
  { "id": "boat", "at": "boat", "look": "boat", "r": 1, "stand": 2 },
  { "id": "smugglerCave", "at": "smugglerCave", "look": "smuggler-cave" },
  { "id": "smugglerFire", "at": "smugglerFire", "look": "kitchen-3", "r": 0.45, "stand": 0.8 },

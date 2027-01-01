@@ -27,17 +27,17 @@ const CALM = { ...ocean };
 const airOf = (w: Weather) => w.wind * (1 - w.fog);
 
 /**
- * Sets the sea's waves and wavelets for a weather: wind brings more wavelets, faster drift and
- * bigger, quicker waves; fog lays the sea almost flat.
+ * Sets the sea's waves and wavelets for a weather: wind brings more and whiter wavelets, but no
+ * faster waves, not even in a storm; fog lays the sea almost flat and slows it.
  */
 export function weatherSea(w: Weather): void {
   const air = airOf(w);
   const still = 1 - 0.6 * w.fog;
   ocean.ripples = Math.min(0.8, (CALM.ripples + 0.4 * air) * still);
   ocean.rippleOpacity = Math.min(0.9, CALM.rippleOpacity + 0.25 * air);
-  ocean.drift = CALM.drift * (1 + 2 * air) * still;
-  ocean.wavePeriod = CALM.wavePeriod / (1 + 0.7 * air) / still;
-  ocean.waveReach = CALM.waveReach * (1 + 0.3 * air) * still;
+  ocean.drift = CALM.drift * still;
+  ocean.wavePeriod = CALM.wavePeriod / still;
+  ocean.waveReach = CALM.waveReach * still;
   ocean.glints = CALM.glints * (1 - w.cloud) * (1 - w.fog);
 }
 

@@ -27,6 +27,7 @@
        "act.craft",
        "act.eat",
        "act.putDown",
+       "act.takePot",
        "axe",
        "back",
        "bag",

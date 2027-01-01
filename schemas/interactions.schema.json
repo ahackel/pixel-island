@@ -149,6 +149,7 @@
          "has:vine",
          "has:wood",
          "has:wrasse",
+         "potOn",
          "tall",
          "wantsFire"
         ]
@@ -200,6 +201,7 @@
           "has:vine",
           "has:wood",
           "has:wrasse",
+          "potOn",
           "tall",
           "wantsFire"
          ]
@@ -256,6 +258,7 @@
          "has:vine",
          "has:wood",
          "has:wrasse",
+         "potOn",
          "tall",
          "wantsFire"
         ]
@@ -307,6 +310,7 @@
           "has:vine",
           "has:wood",
           "has:wrasse",
+          "potOn",
           "tall",
           "wantsFire"
          ]
@@ -329,6 +333,7 @@
         "act.craft",
         "act.eat",
         "act.putDown",
+        "act.takePot",
         "axe",
         "back",
         "bag",
@@ -781,6 +786,7 @@
         "act.craft",
         "act.eat",
         "act.putDown",
+        "act.takePot",
         "axe",
         "back",
         "bag",

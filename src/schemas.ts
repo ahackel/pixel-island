@@ -102,6 +102,8 @@ const spots = (names: Names, markers: string[]): Schema => list(object({
   animal: { type: 'string', description: "An animal of the engine's presets." },
   when: some(conditions(names, []), 'It is there while these hold.'),
   unless: some(conditions(names, []), 'It is not there while one of these holds.'),
+  comes: { ...object({ from: oneOf(markers, 'The marker they start at.'), when: conditions(names, []) }, ['from', 'when']), description: 'Someone who comes walking from another marker while this holds.' },
+  byFire: { type: 'boolean', description: 'Someone who keeps to the last campfire lit, and stands at the marker only without one.' },
   r: { type: 'number', exclusiveMinimum: 0, maximum: 3, description: 'How far round it nobody can walk, in metres.' },
   stand: { type: 'number', exclusiveMinimum: 0, maximum: 4, description: 'How far from it the survivor stops to act on it.' },
   inside: { type: 'boolean', description: 'The dog is out of sight while it is there.' },

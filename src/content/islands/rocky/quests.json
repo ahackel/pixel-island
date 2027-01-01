@@ -1,6 +1,6 @@
 [
- { "id": "wreck", "goal": "got:pot", "icon": "pot", "thought": "i2.wreck", "start": [{ "weather": "storm" }, { "washUp": { "items": ["pot", "flint", "flint"], "at": "wreck" } }], "skip": [{ "give": "pot" }] },
- { "id": "meal", "goal": "made:fishSoup", "now": true, "icon": "fishSoup", "thought": "i2.meal", "start": [{ "tell": "i2.noFire" }, { "stones": { "n": 2, "at": "stones" } }] },
+ { "id": "wreck", "goal": "got:pot", "icon": "pot", "thought": "i2.wreck", "start": [{ "weather": "storm" }, { "washUp": { "items": ["pot", "flint", "flint"], "at": "wreck" } }, { "stones": { "n": 2, "at": "stones" } }], "skip": [{ "give": "pot" }] },
+ { "id": "meal", "goal": "made:fishSoup", "now": true, "icon": "fishSoup", "thought": "i2.meal", "start": [{ "tell": "i2.noFire" }] },
  { "id": "smuggler", "goal": "talked:smuggler", "now": true, "icon": "talk", "sees": "smuggler", "thought": "i2.smell" },
  { "id": "soup", "goal": "favour:soup", "now": true, "icon": "fishSoup", "sees": "smuggler", "thought": "i2.soup", "skip": [{ "give": "lantern" }] },
  { "id": "shelter", "goal": "hut", "icon": "hammer", "thought": "i2.shelter", "start": [{ "weather": "cloudy" }, { "washUp": { "items": ["hammer", "wood", "wood", "wood", "wood"], "at": "supplies" } }], "skip": [{ "give": "hammer" }] },

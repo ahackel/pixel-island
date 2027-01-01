@@ -40,7 +40,7 @@
  "smuggler.omeletteAsk": { "with": "smuggler", "start": "a", "nodes": {
   "a": {"say": "smuggler.omeletteAsk", "do": [{"note": "omelette"}], "end": true} } },
  "smuggler.omeletteEaten": { "with": "smuggler", "start": "a", "nodes": {
-  "a": {"say": "smuggler.omeletteEaten", "face": "closed", "gesture": "chuckle", "go": "b"},
+  "a": {"say": "smuggler.omeletteEaten", "face": "laughing", "gesture": "chuckle", "go": "b"},
   "b": {"say": "smuggler.gossip3", "face": "shifty", "gesture": "nod", "do": [{"reach": "favour:omelette"}], "end": true} } },
  "smuggler.mushroomAsk": { "with": "smuggler", "start": "a", "nodes": {
   "a": {"say": "smuggler.mushroomAsk", "face": "grin", "do": [{"note": "mushroomStew"}], "end": true} } },

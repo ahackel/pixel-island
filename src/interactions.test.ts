@@ -111,6 +111,8 @@ test('wood with a torch: a campfire, but only by the hut while the quest wants o
 
 test('cooking: the pot on a lit campfire makes fish soup from a fish, else says what is missing', () => {
   for (const hand of ['pot', 'fish', null] as const) assert.deepEqual(on('campfire', hand, ['has:pot']), ['call cook']);
+  // It stays over the fire: no pot in the bag is needed then.
+  for (const hand of ['fish', null] as const) assert.deepEqual(on('campfire', hand, ['potOn']), ['call cook']);
   // Fish and crab are grilled as they are.
   for (const hand of ['fish', 'wrasse', 'snapper'] as const) assert.deepEqual(on('campfire', hand), [`take ${hand}`, 'give grilledFish', 'think think.grilled', 'reach made:grilledFish']);
   assert.deepEqual(on('campfire', 'crab')?.slice(0, 2), ['take crab', 'give grilledCrab']);

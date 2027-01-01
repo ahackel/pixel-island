@@ -28,8 +28,8 @@ export interface Game {
   items: PlacedItem[];
   /** The palm (index in the scene's plants) lightning burnt down to a stump, or null before the first storm. */
   struck: number | null;
-  /** Campfires burning, in scene metres. */
-  fires: { i: number; j: number }[];
+  /** Campfires burning, in scene metres; `pot`: it hangs over this one. */
+  fires: { i: number; j: number; pot?: true }[];
   /** Bag items lying on the ground, in scene metres: coconuts, sticks, stones, wash-ups, what the crate held, logs, and whatever was put down. */
   lying: Lying[];
   /** Palms cut down (indices in the scene's plants). */
@@ -124,7 +124,7 @@ function readGame(g: any, size: number, palms: number, played: string): Game | n
     bag,
     ...(Array.isArray(g.cells) ? { cells: cellsOf(bag, g.cells) } : {}),
     struck: int(g.struck, 0, palms - 1) ? g.struck : null,
-    fires: spots(g.fires, size),
+    fires: Array.isArray(g.fires) ? g.fires.filter((f: any) => spot(f, size)).map((f: any) => ({ i: f.i, j: f.j, ...(f.pot === true ? { pot: true as const } : {}) })) : [],
     lying: [
       ...(Array.isArray(g.lying) ? g.lying.filter((it: any) => spot(it, size) && isBagItem(unified(it.item)) && it.item !== 'fire').map((it: any) => ({ item: unified(it.item), i: it.i, j: it.j })) : []),
       // Before version 6 these lay apart.

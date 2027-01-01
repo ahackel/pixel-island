@@ -30,9 +30,9 @@ test('spots at one marker take turns by their conditions, and what was of the da
 });
 
 test('bad spots are caught', () => {
-  const lines = checkSpots([{ id: 'a', at: 'gone' }, { id: 'a', at: 'n', look: 'dragon' }, { id: 'b', at: 'n', scene: 'moon' }, { id: 'c', at: 'n', person: 'nobody', animal: 'dog' }, { id: 'd', at: 'n', when: 'tall' }, { id: 'e', at: 'n', r: 1, stand: 0.5 }, 5],
+  const lines = checkSpots([{ id: 'a', at: 'gone' }, { id: 'a', at: 'n', look: 'dragon' }, { id: 'b', at: 'n', scene: 'moon' }, { id: 'c', at: 'n', person: 'nobody', animal: 'dog' }, { id: 'd', at: 'n', when: 'tall' }, { id: 'e', at: 'n', r: 1, stand: 0.5 }, { id: 'f', at: 'n', comes: { from: 'nowhere', when: 'flag:a' } }, 5],
     'home', (s) => (s === 'home' ? ['n'] : null), ['a'], { images: ['web'], people: ['smuggler'], animals: ['dog'] });
-  for (const part of ['no marker "gone"', 'the id is taken', 'no image "dragon"', 'no scene "moon"', 'no person "nobody"', 'one of look', 'unknown condition "tall"', 'stands nearer', 'needs an id']) assert.ok(lines.some((l) => l.includes(part)), part);
+  for (const part of ['no marker "gone"', 'no marker "nowhere" to come from', 'the id is taken', 'no image "dragon"', 'no scene "moon"', 'no person "nobody"', 'one of look', 'unknown condition "tall"', 'stands nearer', 'needs an id']) assert.ok(lines.some((l) => l.includes(part)), part);
 });
 
 test('a malformed dialogue is caught', () => {

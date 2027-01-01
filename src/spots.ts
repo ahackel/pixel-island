@@ -24,6 +24,10 @@ export interface SpotDef {
   /** It is there while these hold / do not hold. */
   when?: Condition | Condition[];
   unless?: Condition | Condition[];
+  /** Someone who comes walking from another marker while this holds (else they are there already). */
+  comes?: { from: string; when: Condition };
+  /** Someone who keeps to the last campfire lit, and stands at the marker only without one. */
+  byFire?: boolean;
   /** How far round it nobody can walk, in metres; none if left out. */
   r?: number;
   /** How far from it the survivor stops to act on it, in metres (just outside `r`, or half a metre). */
@@ -88,7 +92,8 @@ export function checkSpots(spots: unknown, home: string, markers: (scene: string
     if (s.look !== undefined && !looks.images.includes(s.look)) out.push(`${w}: no image "${s.look}"`);
     if (s.person !== undefined && !looks.people.includes(s.person)) out.push(`${w}: no person "${s.person}"`);
     if (s.animal !== undefined && !looks.animals.includes(s.animal)) out.push(`${w}: no animal "${s.animal}"`);
-    for (const c of [...list<unknown>(s.when), ...list<unknown>(s.unless)]) if (!isCondition(c, quests) || holdsNow(c, { bag: [], flags: [], quest: { quest: 0, count: 0, done: false } }, []) === undefined) out.push(`${w}: unknown condition "${c}"`);
+    if (s.comes !== undefined && !there?.includes(s.comes.from)) out.push(`${w}: no marker "${s.comes.from}" to come from`);
+    for (const c of [...list<unknown>(s.when), ...list<unknown>(s.unless), ...list<unknown>(s.comes?.when)]) if (!isCondition(c, quests) || holdsNow(c, { bag: [], flags: [], quest: { quest: 0, count: 0, done: false } }, []) === undefined) out.push(`${w}: unknown condition "${c}"`);
     if (s.r !== undefined && s.stand !== undefined && s.stand <= s.r) out.push(`${w}: stands nearer than it lets anyone`);
   }
   return out;

@@ -65,8 +65,9 @@ function fitting(words: string, high: number, room: (size: number) => number, ma
 }
 
 export interface Talk {
-  /** The bubble and the box, for the page. */
+  /** The bubble and the box, for the page, and the bubble of someone else talking to themselves. */
   bubble: HTMLElement;
+  aside: HTMLElement;
   dialog: HTMLElement;
   /** A passing thought, by its text id; a hint is the narrator's, in the box. */
   think(key: string): void;
@@ -93,6 +94,8 @@ export interface Talk {
   step(): void;
   /** Each frame: the head in the box moves with its gesture, and the bubble follows the survivor's head at screen point `x`, `y`. */
   follow(ms: number, x: number, y: number): void;
+  /** Each frame: what someone else says to themselves, by its text id, over their head at screen point `x`, `y`; null for nothing. */
+  mutter(key: string | null, x?: number, y?: number): void;
 }
 
 /** The survivor's talk, on `app`, with `who`'s face; a tap while `paused` leaves a thought up, and there is none while `moving`; `shutBag` shuts the bag and tells whether it was open. */
@@ -251,5 +254,15 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean, mo
     if (transform !== placed) bubble.style.transform = placed = transform;
   }
 
-  return { bubble, dialog, think, unthink, thinking: () => !!later || (!bubble.hidden && performance.now() <= bubbleUntil), tell, talk, ask, goOn, pending: () => [...(now ? [now] : []), ...waiting].filter((x) => !x.asked).map((x) => x.again ?? { key: x.key }), told: () => (now ? { key: now.key, replies: now.replies?.length ?? 0 } : null), telling, forget, step, follow };
+  const aside = Object.assign(document.createElement('div'), { className: 'mutter', hidden: true });
+  let muttered: string | null = null;
+  function mutter(key: string | null, x = 0, y = 0): void {
+    if (key !== muttered) {
+      aside.hidden = !(muttered = key);
+      if (key) aside.replaceChildren(sized(speechBubble(caps(t(key)), C, SIZES()[0]), SIZES()[0]));
+    }
+    if (key) aside.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+  }
+
+  return { bubble, aside, mutter, dialog, think, unthink, thinking: () => !!later || (!bubble.hidden && performance.now() <= bubbleUntil), tell, talk, ask, goOn, pending: () => [...(now ? [now] : []), ...waiting].filter((x) => !x.asked).map((x) => x.again ?? { key: x.key }), told: () => (now ? { key: now.key, replies: now.replies?.length ?? 0 } : null), telling, forget, step, follow };
 }
