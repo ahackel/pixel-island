@@ -176,6 +176,8 @@ export interface Look {
   frame?: 'm' | 'f';
   /** Face expressions, laid on the head sprite. 'neutral' is the default. */
   faces: Faces;
+  /** Those of the views drawn mirrored, where they are not the same ones (an eye patch). */
+  mirroredFaces?: Faces;
   items: Item[];
   /** A skeleton: drawn from its own sprites, without a face. */
   skeleton?: boolean;

@@ -70,7 +70,7 @@ Ambient and sparse: mostly waves, wind and birds, with a gentle melody now and t
 
 - **Demo:** one small island, the first week (done; see **First week**).
 - **Island 2:** the rocky island, playable from start to finish as a prototype (see **Island 2: the prototype**).
-- **Sea chart:** opened from the menu, it shows every island and sails to any of them; all are open from the start.
+- **Sea chart:** opened from the menu, and by itself once the raft has left the tutorial island behind: a sheet of old paper with open sea left for islands to come. It shows every island and sails to any of them; all are open from the start.
 - **Next:** more islands, and new features (to be decided). Ideas so far:
   - **Caves:**
     - They are pitch dark, so a torch or lamp is needed; this builds on the fire and light systems.
@@ -200,7 +200,6 @@ Open:
 - How many palms the island can lose (fewer palms, fewer coconuts). The raft takes 4 logs, which is two palms.
 - Whether the hut also shelters the campfire from rain.
 - Whether a shark ever does more than show its fin.
-- Setting sail only fades to the end card; the raft does not drift off yet.
 - What the night crabs give besides food.
 
 ## Island 2: the rocky island
@@ -327,7 +326,7 @@ The whole story can be played, in 17 quests (`src/content/islands/rocky/`), with
 - The end is the end card: the next island is told of, not seen.
 
 **Seen, never explained** (see **Leaving things out**):
-- The survivor wakes in the storm that broke the raft. One flash of lightning shows a dark figure close by (the `watcher` marker); at the next there is nobody. It is the smuggler, but nothing says so. The storm clears once the pot is found.
+- The survivor wakes in the storm that broke the raft. The storm clears once the pot is found.
 - At night a pair of eyes blinks out of the undergrowth here and there, and is gone when somebody comes near. What they belong to is never shown.
 - The survivor, standing about, looks at what matters and starts, scowls or smiles at what happens (thunder, a drip, a shark, a thieving gull, the dog): seldom, and only one thing at a time. When the weather changes while they are awake, they stop and look up, surprised, before they say anything about it. When the lightning strikes the palm they jump, tremble and shout before they find words.
 - The morning after the smuggler's soup, the bowl stands empty by the blanket: somebody was there in the night. It is gone when he goes back to his cove.

@@ -2,7 +2,7 @@
 // sprite for the current frame. Movement slides along whatever blocks it.
 import { AUTHORED, poseAt, STAND, type Clip } from '../core/poses.ts';
 import { drawBody } from '../character/body-sprites.ts';
-import { CHARACTER_ORIGIN as FEET, FACING_RING, handsOn, SKY_RIM, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Look, type Lying, type Sprite } from '../core/puppet.ts';
+import { CHARACTER_ORIGIN as FEET, FACING_RING, FACING_VIEWS, handsOn, SKY_RIM, SPRITE_H, SPRITE_W, turnFacing, type Facing, type Look, type Lying, type Sprite } from '../core/puppet.ts';
 import { SHADOW } from '../core/palette.ts';
 import type { Picture } from './island.ts';
 import { heightAt, LEVEL_PX, SEA_LEVEL, standingHeight, underwater, waterAt, waterOf } from './terrain.ts';
@@ -46,13 +46,11 @@ const SPLASH = { every: 0.08, per: 2, up: [4, 8], out: 0.7, gravity: 40 };
  * What a standing character does now and then so it does not look frozen: glance aside, turn its
  * head, smile, laugh or look surprised, for a moment, then rest again. Weights add up to 1.
  */
-// A glance turns the whole body an eighth of a turn, into a straight view, for a moment.
 // `look` turns the head an eighth, left or right at random.
-const FIDGETS: { weight: number; look?: 1; glance?: boolean; face?: string; seconds: [number, number] }[] = [
+const FIDGETS: { weight: number; look?: 1; face?: string; seconds: [number, number] }[] = [
   { weight: 0.18, face: 'aside', seconds: [0.8, 1.8] },
-  { weight: 0.28, look: 1, seconds: [0.8, 2.4] },
+  { weight: 0.36, look: 1, seconds: [0.8, 2.4] },
   { weight: 0.06, look: 1, face: 'smile', seconds: [1, 2] },
-  { weight: 0.08, glance: true, seconds: [0.8, 1.8] },
   { weight: 0.07, look: 1, face: 'aside', seconds: [0.8, 1.6] },
   { weight: 0.07, look: 1, face: 'smile', seconds: [1.2, 2.4] },
   { weight: 0.15, face: 'smile', seconds: [1.5, 3.5] },
@@ -77,7 +75,7 @@ function talkFace(ms: number): string {
 const REST: [number, number] = [1.5, 4.5];
 const between = ([a, b]: [number, number]) => (a + Math.random() * (b - a)) * 1000;
 
-interface Fidget { look?: number; glance?: 1 | -1; face?: string; until: number }
+interface Fidget { look?: number; face?: string; until: number }
 
 /**
  * Something in the character's arms: its picture for the facing and time (kept pictures, so the
@@ -132,6 +130,25 @@ export function turnToward(from: Facing, to: Facing): Facing {
   return d === 0 ? from : turnFacing(from, d <= 4 ? 1 : -1);
 }
 
+/** How far the eyes alone follow, in eighths of a turn: to the side they can look aside to, and to the other. */
+const EYES = { aside: 1.25, other: 0.75 };
+/** Further round than this, in eighths, is behind: not followed. */
+const BEHIND = 3;
+/**
+ * How a character facing `facing` looks toward `angle` on the map with its body still: with the eyes, and where that is too far
+ * for them the head turned too (`look`, as in a pose). `now`: the head's turn as it still is, for where the eyes go meanwhile.
+ */
+export function gaze(facing: Facing, angle: number, now?: number): { look: number; aside: boolean } {
+  const off = angle / (Math.PI / 4) - FACING_RING.indexOf(facing), s = off - 8 * Math.round(off / 8);
+  if (Math.abs(s) > BEHIND) return { look: 0, aside: false };
+  // The eyes are painted looking aside one way only: toward the viewer.
+  const side = FACING_VIEWS[facing].mirror ? -1 : 1, head = s * side > EYES.aside || s * side < -EYES.other ? Math.sign(s) : 0;
+  return { look: head ? -head : 0, aside: (s + (now ?? -head)) * side > 0.5 };
+}
+
+/** A head turns an eighth at a time: this long after the eyes, no sooner than `rest` after its last turn, blinking `blink` as it goes, in ms. */
+const HEAD_TURN = { lag: 280, rest: 600, blink: 130 };
+
 export class Actor {
   i: number;
   j: number;
@@ -145,6 +162,8 @@ export class Actor {
   private started = 0;
   /** Held in one frame of a clip, as a prop: no fidgets, no blinks, no moving on. */
   frozen: { clip: string; frame: number } | null = null;
+  /** The height, in levels, of what the character is carried on (a raft), dry over any water; null standing on the ground. */
+  deck: number | null = null;
   private look: Look;
   /** Wading pictures of each drawn picture, by rows under water. */
   private wet = new WeakMap<Picture, Map<number, Picture>>();
@@ -159,6 +178,10 @@ export class Actor {
   private fidget: Fidget | null = null;
   /** Until when (page time, ms) the character is talking: its mouth moves. */
   talkUntil = 0;
+  /** What the eyes and head follow, as an angle on the map. */
+  private watched: number | null = null;
+  /** The head's turn as shown (`look`, as in a pose) and when it last changed; where it is to go, and since when. */
+  private head = { look: 0, turned: -Infinity, to: 0, since: 0 };
   /** The gesture of the head last begun, and when (page time, ms). */
   private gesturing: { gesture: Gesture; from: number } | null = null;
   /** Milliseconds of standing still, hands empty and on dry ground, before the character sits down; the game sets it. */
@@ -204,9 +227,22 @@ export class Actor {
     return n < steps.length * loops ? steps[n % steps.length] : undefined;
   }
 
-  /** Turns, standing, toward a direction on the map, as toward something looked at. */
+  /** Turns the whole body, standing, toward a direction on the map, as to talk or to do something there; `watch` only looks. */
   lookAt(di: number, dj: number): void {
     this.heading = Math.atan2(dj, di);
+  }
+
+  /** Follows something in a direction on the map with the eyes and head, the body still, until told `null`. */
+  watch(to: { i: number; j: number } | null): void {
+    this.watched = to && Math.atan2(to.j, to.i);
+  }
+
+  /** Turns the head toward `to` in its own time, and says how far it is turned now. */
+  private headTurn(to: number, ms: number): number {
+    const h = this.head;
+    if (to !== h.to) Object.assign(h, { to, since: ms });
+    if (h.look !== to && ms - h.since >= HEAD_TURN.lag && ms - h.turned >= HEAD_TURN.rest) Object.assign(h, { look: h.look + Math.sign(to - h.look), turned: ms });
+    return h.look;
   }
 
   /** Gets a sitting or lying character up (not one asleep), and starts the wait before sitting again over. */
@@ -311,7 +347,7 @@ export class Actor {
       let roll = Math.random();
       const pick = FIDGETS.find((f) => (roll -= f.weight) < 0) ?? FIDGETS[0];
       const side = Math.random() < 0.5 ? 1 : -1;
-      this.fidget = { look: pick.look && pick.look * side, glance: pick.glance ? side : undefined, face: pick.face, until: ms + between(pick.seconds) };
+      this.fidget = { look: pick.look && pick.look * side, face: pick.face, until: ms + between(pick.seconds) };
     }
     return this.fidget;
   }
@@ -470,17 +506,20 @@ export class Actor {
     const n = this.frozen ? this.frozen.frame : (Math.floor((Math.max(0, ms - this.started) / 1000) * clip.rate * 2) / 2) % clip.frames.length;
     const i = Math.floor(n);
     const fidget = this.frozen ? null : this.fidgetAt(ms);
+    const watches = this.watched !== null && !this.frozen && !this.asleep && ['idle', 'hold', 'sit'].includes(this.clip) ? this.watched : null;
+    const upright = !this.frozen && !this.asleep && !this.climbing && !clip.frames[0].lie;
+    const look = upright ? this.headTurn(watches !== null ? gaze(this.facing, watches).look : fidget?.look ?? 0, ms) : 0;
+    const follows = watches !== null ? gaze(this.facing, watches, look) : null;
     // Blinking goes on through a fidget, but for a look up, which is all eyes.
-    const face = this.frozen ? clip.faces?.[i] === 'blink' ? undefined : clip.faces?.[i] : this.asleep ? 'blink' : ms < this.talkUntil ? talkFace(ms) : clip.faces?.[i] === 'blink' && fidget?.face !== 'up' ? 'blink' : (fidget?.face ?? clip.faces?.[i]);
-    const look = fidget?.look ?? 0;
+    const face = this.frozen ? clip.faces?.[i] === 'blink' ? undefined : clip.faces?.[i] : this.asleep ? 'blink' : ms < this.talkUntil ? talkFace(ms) : (clip.faces?.[i] === 'blink' || (upright && ms - this.head.turned < HEAD_TURN.blink)) && fidget?.face !== 'up' ? 'blink' : follows?.aside ? 'aside' : follows && fidget?.face === 'aside' ? undefined : (fidget?.face ?? clip.faces?.[i]);
     const head = this.headAt(ms);
-    const facing = fidget?.glance ? turnFacing(this.facing, fidget.glance) : this.facing;
+    const facing = this.facing;
     const key = `${this.frozen?.clip ?? this.clip}|${n}|${facing}|${face}|${look}|${!!this.carrying}|${!!this.lies.back}|${!!this.lies.down}|${head}`;
-    const pose = look ? { ...STAND, look } : poseAt(clip, n);
+    const pose = look ? { ...poseAt(clip, n), look } : poseAt(clip, n);
     const body = cached('character', `${idOf(this.look)}|${key}`, () => {
       // Hands full, the tool is put away.
       const worn = this.carrying ? { ...this.look, items: this.look.items.filter((it) => it.slot !== 'tool') } : this.look;
-      return drawBody(worn, pose, facing, { face, swing: clip.swing, lying: this.lies, head }, look ? 'idle' : this.frozen?.clip ?? this.clip, look ? 0 : n);
+      return drawBody(worn, pose, facing, { face, swing: clip.swing, lying: this.lies, head }, this.frozen?.clip ?? this.clip, n);
     }, () => slots(SPRITE_W, SPRITE_H, 1));
     let sprite: Picture = body;
     if (this.carrying) {
@@ -493,7 +532,8 @@ export class Actor {
     }
     // A carried thing puts the tool away, so only the body's own tool brings its particle system.
     const fx = this.carrying ? undefined : body.fx ?? undefined;
-    if (this.climbing) return { spot: { i: this.i, j: this.j, level: this.climbing.level }, picture: sprite, w: SPRITE_W, h: SPRITE_H, foot: FEET, rim: [SKY_RIM], fx };
+    const aloft = this.climbing?.level ?? this.deck;
+    if (aloft !== null) return { spot: { i: this.i, j: this.j, level: aloft }, picture: sprite, w: SPRITE_W, h: SPRITE_H, foot: FEET, rim: [SKY_RIM], fx };
     const depth = this.depth(world);
     if (depth <= 0) return { spot: { i: this.i, j: this.j, level: standingHeight(world.map, this.i, this.j) }, picture: sprite, w: SPRITE_W, h: SPRITE_H, foot: FEET, rim: [SKY_RIM], flat: pose.lie, fx };
     // In the shallows the feet stand on the sea floor, under the surface.

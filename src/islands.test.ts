@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { textWidth } from '@pixel/shared/pixel-font.ts';
 import loca from './content/loca.json' with { type: 'json' };
 import sheet from './content/images/items.json' with { type: 'json' };
-import people from './content/people.json' with { type: 'json' };
+import characters from './content/characters.json' with { type: 'json' };
 import { existsSync, readFileSync } from 'node:fs';
 import { checkDialogue } from './dialogue.ts';
 import { BOULDERS, checkSpots } from './spots.ts';
@@ -13,6 +13,8 @@ import { checkContent, knownGoals, reportedGoals } from './quests.ts';
 import { LOOSE } from './crafts.ts';
 import { STONES_OUT, WOOD_LYING } from './shore.ts';
 
+/** The people of the story, by the names spots and dialogues use (people.ts). */
+const PEOPLE_IDS = characters.filter((c) => 'story' in c).map((c) => c.id);
 /** Every text a bundle's content may name: the game's, and its own. */
 const textsOf = (b: (typeof BUNDLES)[number]) => ({ ...loca, ...b.loca });
 const ALL_QUESTS = BUNDLES.flatMap((b) => b.quests);
@@ -22,7 +24,7 @@ const sceneMarkers = (scene: string): string[] | null => {
   return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')).scene.markers ?? []).map((m: { name: string }) => m.name) : null;
 };
 const markersOf = (id: string): string[] => sceneMarkers(SCENE_OF[id])!;
-const looks = { images: [...Object.keys(sheet.meta.images), ...BOULDERS], people: Object.keys(people), animals: ['dog'] };
+const looks = { images: [...Object.keys(sheet.meta.images), ...BOULDERS], people: PEOPLE_IDS, animals: ['dog'] };
 /** What an island's rules may name. */
 const named = (b: (typeof BUNDLES)[number]) => ({ spots: b.spots.flatMap((s) => [s.id, ...(s.who ? [s.who] : [])]), dialogues: Object.keys(b.dialogues), quests: b.quests.map((q) => q.id) });
 

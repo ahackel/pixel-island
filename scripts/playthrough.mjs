@@ -238,14 +238,11 @@ await step('quest 10, raft: four logs, rope, wood and the sailcloth lashed on th
   await T('hold', null);
   for (let n = 0; n < 4; n++) await pickUp('log');
   await pickUp('rope');
-  // The first stage, on a beach spot clear of the palms (the game says which, by building or not).
+  // At the place marked for it by the water.
   let s = await S();
-  let built = false;
-  for (const b of [...s.beach].sort((a, c) => dist(c, s.hut) - dist(a, s.hut))) {
-    await T('place', b.i, b.j);
-    if ((await S()).canBuild.raft) { await T('build', 'raft'); built = true; break; }
-  }
-  if (!built) await fail('no beach spot to lay the raft on');
+  await T('place', s.raftAt.i + 0.3, s.raftAt.j + 0.3);
+  if (!(await S()).canBuild.raft) await fail('the raft cannot be built at its marked place');
+  await T('build', 'raft');
   await T('build', 'raft');
   await pickUp('wood'); await pickUp('cloth');
   const r = (await S()).builds.find((x) => x.kind === 'raft');
@@ -255,7 +252,7 @@ await step('quest 10, raft: four logs, rope, wood and the sailcloth lashed on th
   if (s.builds.find((x) => x.kind === 'raft')?.stage !== 3) await fail('the raft was not finished');
   await until('the raft ready to sail', (x) => x.canSail, 6000);
   await T('sail');
-  await until('the end of the demo', (x) => x.ended, 8000);
+  await until('the island out of view and the end', (x) => x.ended, 40000);
 });
 
 await finish(10, 'The whole tutorial was played: from the first coconut to setting sail, no errors.');

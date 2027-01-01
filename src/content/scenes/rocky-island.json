@@ -596,7 +596,6 @@
    { "name": "nest3", "i": 27.5, "j": 27.5 },
    { "name": "lookout", "i": 26.5, "j": 19.5 },
    { "name": "bowl", "i": 33.6, "j": 33.7 },
-   { "name": "watcher", "i": 34.8, "j": 38.5 },
    { "name": "treeStump", "i": 35.3, "j": 35, "color": "#8a5a2b" }
   ],
   "desk": { "i": 46, "j": -112 },

@@ -2,7 +2,7 @@
 // choices a player makes, how they are checked when read back, how they turn into a look the
 // puppet draws, and the list of characters saved in the project (characters.json).
 import {
-  BROWS, DEFAULT_FACE, EYE_COLORS, EYE_SHAPES, facesFor, GLASSES_COLORS, GLASSES_STYLES, MOODS, NOSES,
+  BROWS, DEFAULT_FACE, EYE_COLORS, EYE_SHAPES, facesFor, forMirror, GLASSES_COLORS, GLASSES_STYLES, MOODS, NOSES,
   type FaceOptions, type Mood,
 } from './base.ts';
 import { CATALOG, entryById, OLD_BEARDS, recolor, type Entry } from './catalog.ts';
@@ -124,7 +124,7 @@ export function cleanState(input: unknown): State {
       if (EYE_COLORS.includes(face.eyeColor)) state.face.eyeColor = face.eyeColor;
       if ((BROWS as readonly string[]).includes(face.brows)) state.face.brows = face.brows;
       if ((NOSES as readonly string[]).includes(face.nose ?? '')) state.face.nose = face.nose;
-      for (const key of ['freckles', 'glasses', 'lashes'] as const) if (key in face) state.face[key] = !!face[key];
+      for (const key of ['freckles', 'glasses', 'lashes', 'gap'] as const) if (key in face) state.face[key] = !!face[key];
       if (face.glassesColor && GLASSES_COLORS.includes(face.glassesColor)) state.face.glassesColor = face.glassesColor;
       if (GLASSES_STYLES.includes(face.glassesStyle ?? '')) state.face.glassesStyle = face.glassesStyle;
     }
@@ -193,6 +193,7 @@ export function outfitLook(skin: PaletteKey, hairColor: PaletteKey, mood: Mood, 
 
 export function lookOf(source: State): Look {
   const skin = source.skeleton ? BONE : source.skin;
+  const other = forMirror(source.face);
   const hair = source.hair ? paintedHair(source.hair, source.hairColor) : undefined;
   return {
     skeleton: !!source.skeleton,
@@ -202,6 +203,7 @@ export function lookOf(source: State): Look {
     build: OFFERED_BUILDS.includes(source.build) ? source.build : 'slim',
     frame: source.frame,
     faces: facesFor(skin, source.face, source.hairColor, source.mood),
+    ...(other !== source.face && { mirroredFaces: facesFor(skin, other, source.hairColor, source.mood) }),
     ...(source.underwear && { underwear: source.underwear }),
     items: [hair, ...WORN_SLOTS.map((slot) => wornItem(source, slot))].filter((i) => !!i),
   };
@@ -209,7 +211,8 @@ export function lookOf(source: State): Look {
 
 // ------------------------------------------------------------------ saved characters
 
-export interface Saved { id: string; name: string; state: State }
+/** `story`: one the game knows by its id, so it can be changed but not deleted, and players are not offered it. */
+export interface Saved { id: string; name: string; state: State; story?: true }
 
 /** The saved characters: the project's characters.json. */
 export const ROSTER_KEY = 'characters.json';
@@ -243,7 +246,7 @@ export function cleanRoster(list: unknown): Saved[] {
   if (!Array.isArray(list)) return [];
   return list
     .filter((c) => c && typeof c.name === 'string' && typeof c.id === 'string')
-    .map((c) => ({ id: c.id, name: c.name.slice(0, 40), state: cleanState(c.state) }));
+    .map((c) => ({ id: c.id, name: c.name.slice(0, 40), state: cleanState(c.state), ...(c.story === true && { story: true as const }) }));
 }
 
 /** Changes the saved characters (in memory; its page saves them). */

@@ -30,7 +30,7 @@ export interface Bundle {
   extra: Extra;
 }
 export interface Extra {
-  /** The end card's title and line (text ids), if not the game's own. */
+  /** The end card's title and line (text ids); without one the sea chart opens, to sail on. */
   end?: [title: string, more: string];
   /** Hidden doors found once the story has told of them, by the door's id; until then a tap thinks `think`. */
   doors?: Record<string, { when: Condition; think: string }>;

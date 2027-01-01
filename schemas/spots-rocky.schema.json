@@ -58,7 +58,6 @@
      "stones",
      "supplies",
      "treeStump",
-     "watcher",
      "web1",
      "web2",
      "web3",
@@ -168,7 +167,10 @@
     ],
     "description": "Its picture, an image of the items sheet or a boulder. Without look, person or animal it does not show: only the dog smells it."
    },
-   "person": { "enum": ["smuggler"], "description": "Someone of people.json standing there." },
+   "person": {
+    "enum": ["skeleton", "smuggler", "survivor"],
+    "description": "Someone of the story (characters.json) standing there."
+   },
    "animal": { "type": "string", "description": "An animal of the engine's presets." },
    "when": {
     "description": "It is there while these hold.",

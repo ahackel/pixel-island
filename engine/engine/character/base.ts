@@ -28,6 +28,8 @@ export interface FaceOptions {
   eyeColor: PaletteKey | null;
   brows: (typeof BROWS)[number];
   freckles: boolean;
+  /** A tooth missing, where a mouth shows its teeth. */
+  gap?: boolean;
   glasses: boolean;
   /** Which glasses: a style painted in the faces sheet (`GLASSES_STYLES`). Missing in older saves, which means the first. */
   glassesStyle?: string;
@@ -171,7 +173,9 @@ export function faceRows(o: FaceOptions, mood: Mood, blink: boolean, aside: bool
   if (o.freckles) place(freckles[view], FACE_REGIONS.freckles[view]);
   place(brows[view][o.brows][browState(mood)], FACE_REGIONS.brows[view]);
   if (o.glasses) place(glasses[view][glassesStyle(o, view)], FACE_REGIONS.glasses[view]);
-  place(talk ? talking[view][talk] : mouths[view][mood], FACE_REGIONS.mouths[view]);
+  // The second tooth of the upper row is out.
+  const mouth = talk ? talking[view][talk] : mouths[view][mood], teeth = o.gap ? mouth.findIndex((row) => row.includes('TT')) : -1;
+  place(mouth.map((row, n) => (n === teeth ? row.replace('TT', 'TI') : row)), FACE_REGIONS.mouths[view]);
   return grid.map((row) => row.join(''));
 }
 
@@ -182,6 +186,12 @@ export function faceRows(o: FaceOptions, mood: Mood, blink: boolean, aside: bool
 export const glassesCell = (name: string, color: PaletteKey): Cell => cellOfName(swapped(name, { 'face.glasses': color, neutral: color })) ?? { key: color, shade: false };
 /** The glasses style a face wears in a view: its own where painted, else the first. */
 const glassesStyle = (o: FaceOptions, view: FaceView): string => (FACE_SHAPES.glasses[view][o.glassesStyle ?? ''] ? o.glassesStyle! : GLASSES_STYLES[0]);
+
+/** The face for the views drawn mirrored: glasses painted for one side only (`eyepatch-left`) change over to the other side's, so they stay on the same eye. */
+export function forMirror(o: FaceOptions): FaceOptions {
+  const other = o.glassesStyle?.replace(/-(left|right)$/, (_, side) => (side === 'left' ? '-right' : '-left'));
+  return o.glasses && GLASSES_STYLES.includes(other ?? '') && other !== o.glassesStyle ? { ...o, glassesStyle: other } : o;
+}
 
 /** Places rows written on the face grid into the larger head frame. */
 const pad = (rows: string[]): string[] => {

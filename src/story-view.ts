@@ -76,12 +76,12 @@ function markerIn(e: Effect): string | undefined {
 /** Something that names a marker: which kind of thing it is, and which one, in words. */
 export interface Use { group: string; words: string }
 
-/** The markers the code itself looks for on an island: the hut's place, the caves' mouths, and where the morning's gifts lie (shore.ts). */
+/** The markers the code itself looks for on an island: the hut's and the raft's places, the caves' mouths, and where the morning's gifts lie (shore.ts). */
 const IN_CODE: [RegExp, () => string][] = [
   [/^hut$/, () => L('where the hut is built', 'wo die Hütte gebaut wird')],
+  [/^raft$/, () => L('where the raft is built', 'wo das Floß gebaut wird')],
   [/^(caveMouth|smugglerCave)$/, () => L('the way into the cave', 'der Eingang der Höhle')],
   [/^(wood|coconut|stone)\d+$/, () => L("where a morning's gift lies", 'wo morgens etwas angespült liegt')],
-  [/^watcher$/, () => L('who the first lightning shows', 'wen der erste Blitz zeigt')],
 ];
 
 const list = <T>(x: T | T[] | undefined): T[] => (x === undefined ? [] : Array.isArray(x) ? x : [x]);

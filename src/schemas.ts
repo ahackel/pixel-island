@@ -4,7 +4,7 @@
 // scripts/schemas.ts writes them to schemas/; .vscode/settings.json says which file each is for.
 import loca from './content/loca.json' with { type: 'json' };
 import { RECIPES, BAG_ITEMS, GROUPS, LOOSE } from './crafts.ts';
-import people from './content/people.json' with { type: 'json' };
+import characters from './content/characters.json' with { type: 'json' };
 import sheet from './content/images/items.json' with { type: 'json' };
 import { FACES, GESTURES } from './dialogue.ts';
 import { ALLOWED, FLAG, HANDLERS, KINDS, LOCA_ID, MAX_NEAR, type Where } from './effects.ts';
@@ -12,6 +12,9 @@ import { CONDITIONS, FLAGGED, FROM, HAS, HELD, PAWS, QUEST, RULES, TARGETS } fro
 import { BUNDLES, SCENE_OF, type Bundle } from './islands.ts';
 import { BOULDERS } from './spots.ts';
 import { EXTRA_ICONS, knownGoals, reportedGoals } from './quests.ts';
+
+/** The people of the story, by the names spots and dialogues use (people.ts). */
+const PEOPLE_IDS = characters.filter((c) => 'story' in c).map((c) => c.id);
 
 type Schema = Record<string, unknown>;
 
@@ -95,7 +98,7 @@ const spots = (names: Names, markers: string[]): Schema => list(object({
   scene: { type: 'string', description: "The scene it is in; the island's own if left out." },
   at: oneOf(markers, 'The marker it stands at.'),
   look: oneOf([...Object.keys(sheet.meta.images), ...BOULDERS], 'Its picture, an image of the items sheet or a boulder. Without look, person or animal it does not show: only the dog smells it.'),
-  person: oneOf(Object.keys(people), 'Someone of people.json standing there.'),
+  person: oneOf(PEOPLE_IDS, 'Someone of the story (characters.json) standing there.'),
   animal: { type: 'string', description: "An animal of the engine's presets." },
   when: some(conditions(names, []), 'It is there while these hold.'),
   unless: some(conditions(names, []), 'It is not there while one of these holds.'),
@@ -107,7 +110,7 @@ const spots = (names: Names, markers: string[]): Schema => list(object({
 const dialogues = (names: Names): Schema => ({
   type: 'object',
   additionalProperties: object({
-    with: oneOf(Object.keys(people), 'Who is talked with (people.json).'),
+    with: oneOf(PEOPLE_IDS, 'Who is talked with (characters.json).'),
     start: { type: 'string', description: 'The node it begins at.' },
     nodes: {
       type: 'object',
@@ -129,7 +132,9 @@ const ISLANDS: Schema = list(object({
   id: { type: 'string', description: "Its story's id (src/islands.ts)." },
   slug: { type: 'string', description: 'Its name in the address, and the file name of its scene.' },
   name: { type: 'string', description: 'Its name on the chart: the id of a text.' },
-}, ['id', 'slug', 'name']));
+  x: { type: 'number', description: 'Where its middle lies on the sea chart, in the sheet\'s pixels from the left.' },
+  y: { type: 'number', description: 'The same from the top.' },
+}, ['id', 'slug', 'name', 'x', 'y']));
 
 function items(texts: string[]): Schema {
   return {

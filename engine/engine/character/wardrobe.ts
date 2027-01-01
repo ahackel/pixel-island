@@ -50,7 +50,7 @@ export type Wardrobe = HTMLElement & {
 };
 
 /** `born`: a stranger's first look; `gone`: let go, but undo can bring them back. */
-interface Person { id: string; name: string; state: State; born?: State; kept: boolean; gone: boolean; facing: Facing; el: HTMLElement; tag: HTMLElement; canvas: HTMLCanvasElement; tryOn: State | null; smile: number; late: number; shown: string; casts: Map<string, ReturnType<typeof withSunShadow>> }
+interface Person { id: string; name: string; state: State; story?: true; born?: State; kept: boolean; gone: boolean; facing: Facing; el: HTMLElement; tag: HTMLElement; canvas: HTMLCanvasElement; tryOn: State | null; smile: number; late: number; shown: string; casts: Map<string, ReturnType<typeof withSunShadow>> }
 type Held = { thing: Thing } | { paint: Paint; key: PaletteKey };
 /** `off`: it was taken off them. */
 interface Drag { held: Held; picture: HTMLCanvasElement; ghost: HTMLCanvasElement; off: boolean; over: boolean; x: number; speed: number; swing: number }
@@ -91,10 +91,10 @@ export function characterWardrobe(options: WardrobeOptions): Wardrobe {
   const nameTag = (p: Person) => {
     if (options.player?.(p.id)) p.tag.replaceChildren(Object.assign(label(p.name.toUpperCase(), C.ink, S), { role: 'img', ariaLabel: p.name }));
   };
-  const person = ({ id, name, state }: Saved, stranger = false): Person => {
+  const person = ({ id, name, state, story }: Saved, stranger = false): Person => {
     const { canvas } = pixelCanvas(FIGURE.w + SHADOW_W, FIGURE.h, BIG), tag = el('div', 'wardrobe__name'), place = el('div', 'wardrobe__person', canvas, tag), s = structuredClone(state);
     if (!OFFERED_BUILDS.includes(s.build)) s.build = OFFERED_BUILDS[0];
-    const p: Person = { id, name, state: s, ...(stranger && { born: structuredClone(s) }), kept: !stranger, gone: false, facing: 0, el: place, tag, canvas, tryOn: null, smile: 0, late: Math.random() * 9000, shown: '', casts: new Map() };
+    const p: Person = { id, name, state: s, ...(story && { story }), ...(stranger && { born: structuredClone(s) }), kept: !stranger, gone: false, facing: 0, el: place, tag, canvas, tryOn: null, smile: 0, late: Math.random() * 9000, shown: '', casts: new Map() };
     nameTag(p);
     // Seen close they turn, and the row they stand in keeps still.
     place.addEventListener('pointerdown', (e) => { if (close) { e.stopPropagation(); press(e); } });
@@ -131,7 +131,7 @@ export function characterWardrobe(options: WardrobeOptions): Wardrobe {
 
   // ------------------------------------------------------------------ what is kept, and undo
 
-  const saved = ({ id, name, state }: Person): Saved => ({ id, name, state });
+  const saved = ({ id, name, state, story }: Person): Saved => ({ id, name, state, ...(story && { story }) });
   const kept = () => structuredClone(people.filter((p) => p.kept && !p.gone).map(saved));
   const show = (list: Saved[], id: string | null) => {
     const at = line().indexOf(chosen);

@@ -7,7 +7,7 @@
 // logs, rope and the cloth make a raft, and setting sail ends the island. On the rocky island the survivor cooks for a
 // smuggler, frees a dog and finds the map to the next one; each island is a page of its own (voyage.ts), on a sea chart.
 import './style.css';
-import { defaultState, lookOf, type State } from '@pixel/engine/character/character.ts';
+import { lookOf, type State } from '@pixel/engine/character/character.ts';
 import { characterWardrobe } from '@pixel/engine/character/wardrobe.ts';
 import { characters } from './characters.ts';
 import { clearGames, dressPlayer, notebook, player, playAs, writeDown } from './players.ts';
@@ -18,10 +18,10 @@ import type { Item, Look } from '@pixel/engine/core/puppet.ts';
 import { FRAMES } from '@pixel/engine/flora/flora.ts';
 import { Actor } from '@pixel/engine/world/actor.ts';
 import { markerOf, settingsOf, type PlacedPerson } from '@pixel/engine/world/scene.ts';
-import { turnFacing } from '@pixel/engine/core/puppet.ts';
+import { FACING_VIEWS, turnFacing } from '@pixel/engine/core/puppet.ts';
 import { light, lightByTile, TINTS } from '@pixel/engine/world/daylight.ts';
 import { flameOn } from '@pixel/engine/world/flame.ts';
-import { CLEAR, FLASH_S, flashAt, flashOf, lightning, type Weather } from '@pixel/engine/world/weather.ts';
+import { CLEAR, flashAt, lightning, type Weather } from '@pixel/engine/world/weather.ts';
 import { drift, kindFor, weatherAt } from './weather.ts';
 import { aimRims } from '@pixel/engine/world/rim.ts';
 import { emittersOf, halos, particleSystem, Particles, tileHalo } from '@pixel/engine/world/particles.ts';
@@ -59,10 +59,11 @@ import { ITEMS } from './rows.ts';
 import { cheatDrawer, statsOverlay } from '@pixel/shared/cheats.ts';
 import { frameDone, part } from '@pixel/shared/stats.ts';
 import { BUILDS, canMake, cellsOf, FOOD, hasRoom, holds, isPart, BUILD_KINDS, HUT_AT, lacking, placeHut, takeFrom, takeOne, type BagItem, type BuildKind, type Place, type Recipe } from './crafts.ts';
-import { blanketThing, hatThing, hutBuilding, hutSiteThing, mouthThing, PIECE_KINDS, raftThing, shade, spotThing, swell } from './things.ts';
-import { dropCoconuts, headSide, hutLacks, lay, layStones, morningGifts, spotsNear, topUpStones, washedUp, washUp, washWood, type Around, type Shore } from './shore.ts';
+import { blanketThing, hatThing, hutBuilding, hutSiteThing, mouthThing, PIECE_KINDS, raftAfloat, raftSiteThing, raftThing, spotThing, swell } from './things.ts';
+import { dropCoconuts, headSide, lacksAt, lay, layStones, morningGifts, placeOf, spotsNear, topUpStones, washedUp, washUp, washWood, type Around, type Shore } from './shore.ts';
 import { eyesIn } from './wild.ts';
 import { reactions, type Reaction } from './react.ts';
+import { SetSail } from './sail.ts';
 import { drawFarLight, farLight } from './far-light.ts';
 import { hintNow, stepsOf } from './hints.ts';
 import { prefs } from './prefs.ts';
@@ -191,12 +192,14 @@ let crabsOut = 0;
 /** Seconds until the next one comes: never so long that the shore seems empty. */
 let crabIn = 0;
 const CRAB_EVERY = [4, 12] as const;
-/** When the survivor set sail, which ends the game. */
+/** When the island was left behind, which ends the game: the fade starts then. Infinity while the raft is still on its way out. */
 let ended: number | null = null;
+/** The raft's way out, once under way. */
+let sailing: SetSail | null = null;
 
-/** The survivor as the wardrobe first shows them: the default, with no spear, which they must make. */
+/** The survivor as the wardrobe first shows them: the project's, with no spear, which they must make. */
 const firstWho = (): State => {
-  const who = defaultState();
+  const who = structuredClone(PEOPLE.survivor);
   who.worn.tool = null;
   return who;
 };
@@ -271,6 +274,8 @@ const isle: Shore = {
   random: shoreRandom,
 };
 let game = saved ?? newGame();
+// A raft begun before it had a place of its own is moved there.
+for (const b of game.builds) if (b.kind === 'raft') Object.assign(b, { i: placeOf(isle, 'raft')?.i ?? b.i, j: placeOf(isle, 'raft')?.j ?? b.j });
 // Saves from before doors kept them have none opened.
 game.doors ??= {};
 /** Game seconds since the morning. A load starts when the game was saved: on waking, or as a quest was done; one back from the editor when it was left. */
@@ -295,7 +300,7 @@ const happiness = () => game.hunger * game.energy;
 const moodOf = (h: number): Mood => (h >= 0.75 ? 'happy' : h >= 0.5 ? 'smile' : h >= 0.25 ? 'neutral' : 'sad');
 let mood: Mood | null = null;
 /** What the survivor reacts to right now (react.ts), where it is, when they turn to it and when it is over. */
-let reacting: { what: Reaction; at: { i: number; j: number } | null; turn: number; until: number } | null = null;
+let reacting: { what: Reaction; at: { i: number; j: number } | null; until: number } | null = null;
 /** What the survivor holds in their hand, out of the bag: a stick, a torch, a stone or the spear. */
 let hand: BagItem | null = null;
 /** A thing dragged out of the bag and held over the survivor: they try it in their hand. */
@@ -351,6 +356,8 @@ function groundSpot(p: { i: number; j: number }): Thing['spot'] {
 }
 /** The hut's marked place, drawn where the blanket lies, under it. */
 const SITE_AT = { ...HUT_AT };
+/** And the raft's, by the water. */
+const RAFT_SITE = placeOf(isle, 'raft');
 /** A thing lying still on the island's ground (a coconut, the blanket, the hat), made once for each spot object, not every frame. */
 const stillThings = new WeakMap<object, Thing>();
 function still(p: { i: number; j: number }, make: (spot: Thing['spot']) => Thing): Thing {
@@ -682,10 +689,10 @@ function startNew(who: State): void {
   strikeNow = strikeDue();
   saveSoon = false;
   keeping = !opts.fresh;
-  glimpse = null;
   weatherCheat = undefined;
   taught.clear();
-  ended = null;
+  ended = sailing = null;
+  actor.frozen = actor.deck = null;
   questShown = '';
   showQuest();
   // The new game replaces the old save at once, but with `?new` only from its first sleep.
@@ -704,7 +711,7 @@ const menu = menuView({
   chart: () => chart.show(),
 });
 const chart = chartView({
-  here: SCENE_TRY ? null : bundle.id,
+  get here() { return SCENE_TRY || ended ? null : bundle.id; },
   loses: () => started && present && !ended,
   stay: () => { if (present && !ended && !editor) play(); },
   back: () => {},
@@ -1323,6 +1330,10 @@ function talkTo(id: string, from?: string): void {
   const d = bundle.dialogues[id];
   const other = spots.find((s) => s.def.person === d.with);
   const them = other ? personAt(other) : new Actor(personLook(d.with), actor);
+  if (other) {
+    them.lookAt(actor.i - other.i, actor.j - other.j);
+    actor.lookAt(other.i - actor.i, other.j - actor.j);
+  }
   talk(id, d, them, (effects) => run(effects, acts.doer()), (mood) => them.setLook(personLook(d.with, mood)), from);
 }
 
@@ -1382,18 +1393,33 @@ const END_FADE = 2500;
 function setSail(): void {
   if (!canSail(game, actor, kindNow()) || paused || sleeping || ended) return;
   reach('sail');
-  finish();
+  target = null;
+  forget();
+  bagUi.open(false);
+  hold(null);
+  ended = Infinity;
+  sailing = new SetSail(world, actor, game.builds.find((b) => b.kind === 'raft')!, performance.now());
 }
-/** The island's story is over: the end card, and then the menu, from where the chart leads on. */
+/** How far right the island reaches, in ground pixels, its palms' crowns with it. */
+const ISLAND_END = Math.max(...beach.map((b) => island.screenOf(b.i, b.j).x)) + 40;
+/** The raft sails on; once the island is out of view, the screen fades. */
+function sailOn(dt: number, ms: number): void {
+  sailing!.step(dt, ms, swell(ms));
+  if (ended === Infinity && view.rect().x > ISLAND_END) finish();
+}
+/** The island's story is over: the sea chart, to sail on, or the end card the island has; under it the menu. */
 function finish(): void {
   target = null;
   forget();
   if (saves()) finishIsland(bundle.id);
-  const [title, more] = bundle.extra.end ?? ['end', 'end.more'];
   ended = performance.now();
-  veil.replaceChildren(label(caps(t(title)), C.moon, S * 2), ...wrap(t(more), 100).map((line) => label(line, C.paper, S)));
+  const end = bundle.extra.end;
+  veil.replaceChildren(...(end ? [label(caps(t(end[0])), C.moon, S * 2), ...wrap(t(end[1]), 100).map((line) => label(line, C.paper, S))] : []));
   veilDay = -1;
-  setTimeout(() => setPaused(true), END_FADE + 3500);
+  setTimeout(() => {
+    setPaused(true);
+    if (!end) chart.show();
+  }, END_FADE + (end ? 3500 : 0));
 }
 
 /** The storm's lightning burns down the tall palm nearest the survivor, so they see it. */
@@ -1427,13 +1453,14 @@ function eat(item: BagItem): void {
   reach('eat');
 }
 
-/** The hut is the quest, the survivor has said so, and it is not finished. */
-const buildingHut = () => questNow().goal === 'hut' && !game.quest.done && !onceRaining && told()?.key !== questThought();
-/** What a build still lacks here, said where the hut goes; else it is built, or built further. */
+/** The hut, or the raft, is the quest, the survivor has said so, and it is not finished. */
+const building = (kind: BuildKind) => questNow().goal === (kind === 'hut' ? 'hut' : 'sail') && !game.quest.done && !onceRaining && told()?.key !== questThought();
+const buildingHut = () => building('hut');
+/** What a build still lacks here, said at its place; else it is built, or built further. */
 function build(kind: BuildKind): void {
   if (acts.buildable(kind)) return acts.build(kind);
-  const lacks = kind === 'hut' ? hutLacks(game, actor) : null;
-  if (lacks?.length) think(`lack.${lacks.includes('hammer') ? 'hammer' : lacks[0]}`);
+  const lacks = lacksAt(isle, game, kind, actor);
+  if (lacks?.length) think(`lack.${kind === 'raft' ? 'raft.' : ''}${lacks.includes('hammer') ? 'hammer' : lacks[0]}`);
 }
 
 /** Whether the storm has woken the survivor tonight; then only a fire lets them sleep again. */
@@ -1692,6 +1719,13 @@ function keepInView(dt: number): void {
     view.cam.y = p.y - SEA_AWAY;
     return;
   }
+  if (sailing) {
+    // The raft comes to the middle of the view and stays there.
+    const r = world.screenOf(sailing.raft.i, sailing.raft.j), k = Math.min(1, dt * 1.5);
+    view.cam.x += (r.x - view.cam.x) * k;
+    view.cam.y += (r.y - 20 - view.cam.y) * k;
+    return;
+  }
   const p = world.screenOf(actor.i, actor.j);
   const work = craftUi.at() && atWork();
   if (work) {
@@ -1755,14 +1789,14 @@ function step(ms: number): void {
   view.update(dt);
   keepInView(dt);
   // Before the first survivor, while making one and in the wardrobe, only the menu or editor, and the menu button.
-  for (const b of [bag, bagUi.button, craftUi.tray]) setHidden(b, !present || !!editor);
+  for (const b of [bag, bagUi.button, craftUi.tray]) setHidden(b, !present || !!editor || !!sailing);
   // Taken away from there, asleep say, it is over.
   if (craftUi.at() && (sleeping || !atWork())) bagUi.open(false);
   if (!paused) craftUi.step();
-  for (const b of [hudBox, actions]) setHidden(b, !present || !!editor || !!craftUi.at());
+  for (const b of [hudBox, actions]) setHidden(b, !present || !!editor || !!sailing || !!craftUi.at());
   for (const b of [craftUi.back, craftUi.book]) setHidden(b, !craftUi.at());
   // Sleep fades out and back in; setting sail fades out for good.
-  const fade = ended ? Math.min(1, (ms - ended) / END_FADE) : fadeAt(ms);
+  const fade = ended ? Math.max(0, Math.min(1, (ms - ended) / END_FADE)) : fadeAt(ms);
 
   placeSpots();
   // Behind the pause menu the whole island stands still, sea and all: drawn on, as the view may change, but at the moment it was
@@ -1806,7 +1840,7 @@ function live(dt: number): void {
     teach('hint.canCook', () => onIsland() && !craftUi.at() && game.bag.includes('pot') && game.fires.some((f) => Math.hypot(f.i - actor.i, f.j - actor.j) < 4));
     teach('hint.canDrop', acts.bagFull);
     // All there is to do is go where it is built.
-    teach('think.toSite', () => buildingHut() && onIsland() && !lacking('hut', stageOf('hut'), game.bag).length && !hutLacks(game, actor));
+    teach('think.toSite', () => buildingHut() && onIsland() && !lacking('hut', stageOf('hut'), game.bag).length && !lacksAt(isle, game, 'hut', actor));
     teach('think.toBeach', () => questNow().goal === 'sail' && onIsland() && !stageOf('raft') && !lacking('raft', 0, game.bag).length && !acts.buildable('raft'));
     // With a pot at hand the fish is for the soup.
     teach('hint.canGrill', () => onIsland() && !game.bag.includes('pot') && (holds(game.bag, 'fish') || game.bag.includes('crab')) && game.fires.some((f) => Math.hypot(f.i - actor.i, f.j - actor.j) < 4));
@@ -1833,6 +1867,7 @@ function live(dt: number): void {
 
 /** The survivor walks the way planned: ladders climbed, doors opened on the way, what was tapped picked up at the end. */
 function walk(dt: number, ms: number): void {
+  if (sailing) return sailOn(dt, ms);
   let di = 0;
   let dj = 0;
   let run = false;
@@ -1901,7 +1936,17 @@ function stir(dt: number, ms: number): void {
   if (freed()) dog.update(still && !sleeping ? 0 : dt, ms);
   for (const s of spots) if (s.def.person) {
     const a = personAt(s);
-    if (Math.hypot(s.i - actor.i, s.j - actor.j) < 3) a.lookAt(actor.i - s.i, actor.j - s.j);
+    // The eyes and head follow whoever comes near; the body turns only to talk (talkTo), and back once they have gone.
+    const close = Math.hypot(s.i - actor.i, s.j - actor.j) < 3;
+    a.watch(close ? { i: actor.i - s.i, j: actor.j - s.j } : null);
+    if (!telling()) {
+      if (!close) a.lookAt(1, 0);
+      // Now and then a grin, and every third time a joke mumbled to themselves and laughed at; in a talk its words say which face.
+      const t = ms % 11000, joke = Math.floor(ms / 11000) % 3 === 2, laughs = joke && t >= 2000 && t < 4400;
+      if (joke && t < 2000) a.talkUntil = ms + 50;
+      if (laughs) a.gesture('chuckle', ms - ((t - 2000) % 1200));
+      a.setLook(personLook(s.def.person, laughs ? 'laughing' : !joke && t < 2500 ? 'grin' : undefined));
+    }
     a.update(world, paused ? 0 : dt, 0, 0, false, ms);
   }
   // In the dark the crabs walk up out of the sea, one every so often, and a wind drives them up the beach by day too.
@@ -1945,27 +1990,25 @@ function noticeWeather(ms: number): void {
 /** They look up, all eyes, whatever they were doing. */
 function startle(what: Reaction, ms: number): void {
   lookingUp = ms + what.lasts;
-  reacting = { what, at: null, turn: ms, until: lookingUp };
+  reacting = { what, at: null, until: lookingUp };
   dress();
-  // Toward the viewer, so their face is seen.
-  actor.lookAt(1, 1);
+  actor.watch(null);
+  // Seen from behind they turn round, so their face is seen.
+  if (FACING_VIEWS[actor.facing].back) actor.lookAt(1, 1);
   actor.attend(ms, what.lasts, 'up');
   actor.gesture(what.gesture, ms);
 }
 
-/** The survivor, standing about, reacts to what goes on: the eyes go to it first, then they turn. Any order given ends it. */
+/** The survivor, standing about, reacts to what goes on: the eyes follow it, and the head where it is too far round for them. Any order given ends it. */
 function react(ms: number, dt: number, sky: { flashNow: number; striking: boolean }): void {
   const free = present && !paused && !editing && !sleeping && !ended && !telling() && !travel.warping() && !target && actor.standing;
   if (!free) stillSince = ms;
   if (reacting && ((!free && ms >= lookingUp) || ms >= reacting.until)) {
     reacting = null;
+    actor.watch(null);
     dress();
   }
-  if (reacting?.at && ms >= reacting.turn) {
-    actor.lookAt(reacting.at.i - actor.i, reacting.at.j - actor.j);
-    actor.attend(ms, reacting.until - ms);
-    reacting.at = null;
-  }
+  if (reacting?.at) actor.watch({ i: reacting.at.i - actor.i, j: reacting.at.j - actor.j });
   const taken = robbed, pet = freed() && dog.here() ? dog.at() : null, away = pet ? Math.hypot(pet.i - actor.i, pet.j - actor.j) : Infinity, back = dogAway && away < 2.5;
   robbed = null;
   dogAway = freed() && (away > SIGHT || (dogAway && !back));
@@ -1976,23 +2019,15 @@ function react(ms: number, dt: number, sky: { flashNow: number; striking: boolea
     shark: shark && finShows(shark, ms) && shark, thief: thief && Math.hypot(thief.i - actor.i, thief.j - actor.j) < SIGHT && thief, dog: back && pet, sight: sightNear(),
   }, ms, ms - stillSince);
   if (!next) return;
-  const { what, at } = next, ahead = actor.ahead(1);
-  // The eyes can only go aside: not for what is in front already.
-  const aside = at && (ahead.i - actor.i) * (at.i - actor.i) + (ahead.j - actor.j) * (at.j - actor.j) < 0.7 * Math.hypot(at.i - actor.i, at.j - actor.j);
-  reacting = { what, at, turn: ms + (aside ? 400 : 0), until: ms + what.lasts };
+  const { what, at } = next;
+  reacting = { what, at, until: ms + what.lasts };
   dress();
-  actor.attend(ms, what.lasts, aside ? 'aside' : undefined);
+  actor.attend(ms, what.lasts);
   actor.gesture(what.gesture, ms);
 }
 
 /** The weather as it is shown, which follows the game's a little behind; none yet before the first frame. */
 let shownWeather: Weather | null = null;
-/** Who stands in the storm of the first day (at the scene's `watcher` marker), an arm raised, seen for one flash of lightning only. */
-const watcherAt = markerOf(islandScene, 'watcher');
-const watcher = watcherAt && Object.assign(new Actor(lookOf(PEOPLE.smuggler), watcherAt), { frozen: { clip: 'wave', frame: 2 }, facing: 4 as const });
-/** When that flash comes: a second after the survivor opens their eyes, still lying there and before their first thought. */
-let glimpse: number | null = null;
-const glimpsed = (ms: number) => glimpse !== null && ms >= glimpse && ms < glimpse + FLASH_S * 1000;
 
 /** The weather now and how dark the night is, set on the worlds; and the fire quest's lightning, when it is due. */
 function skyNow(ms: number, dt: number): { weather: Weather; night: number; flashNow: number; striking: boolean } {
@@ -2006,8 +2041,7 @@ function skyNow(ms: number, dt: number): { weather: Weather; night: number; flas
   // No weather in the cave; another scene a way led to has the island's.
   if (inCave()) world.setWeather(CLEAR);
   else if (world !== island) world.setWeather(asSeen(weather, night));
-  if (watcher && glimpse === null && game.day === 1 && kindNow() === 'storm' && present && !paused && !sleeping && !telling() && onIsland()) glimpse = ms + 1000;
-  const flashNow = glimpsed(ms) ? flashOf((ms - glimpse!) / 1000) : flashAt(ms, weather);
+  const flashNow = flashAt(ms, weather);
   // The storm's lightning, once the survivor is awake and its thought read: a bolt into the palm, its crown bursting.
   if (game.struck !== null) strikeNow = false;
   const striking = strikeNow && present && !paused && !sleeping && !telling() && !soon.length && !onceRaining && onIsland();
@@ -2060,13 +2094,13 @@ function sceneThings(ms: number, striking: boolean): { things: Thing[]; me: Thin
     ...(cave ? [still(cave.face, mouthThing)] : []),
     ...scenery,
     ...(buildingHut() && stageOf('hut') < 4 ? [still(SITE_AT, hutSiteThing)] : []),
+    ...(RAFT_SITE && building('raft') && !stageOf('raft') ? [still(RAFT_SITE, raftSiteThing)] : []),
     still(BLANKET, blanketThing), ...game.lying.filter((l) => !underFall(l)).map((l) => still(l, lyingAt(l.item, l))), ...(game.hat ? [still(game.hat, hatThing(game.who))] : []),
-    ...thrown.map((t) => thrownThing(t, ms)), ...game.builds.filter((b) => b.kind === 'raft').map((b) => raftThing(b.stage, groundSpot(b))),
+    ...thrown.map((t) => thrownThing(t, ms)), ...(sailing ? [raftAfloat(sailing.raft, world, swell(ms))] : game.builds.filter((b) => b.kind === 'raft').map((b) => raftThing(b.stage, groundSpot(b)))),
     ...campfires, ...crabs.map((c) => crabThing(world, c, ms)), ...sharks.map((s) => finThing(s, ms, island.water)),
     ...(flock && kindNow() !== 'storm' ? gullThings(flock, world, ms, LYING) : []),
   ];
   if (nightfall(time) > 0.7 && onIsland()) things.push(...eyesIn(thickets, game.day, ms, [actor, ...(pet ? [dog.at()] : []), ...burning(game, palms, null)]).map((p) => flameThing('eyes', groundSpot(p), ms)));
-  if (watcher && glimpsed(ms) && onIsland()) things.push(shade(watcher.thing(world, ms)));
   // The scene's own walls, those in front of the survivor dissolving as they walk.
   things.push(...world.wallThings(actor, ms));
   things.push(...hutParts, ...(me ? [me, ...actor.dropThings()] : []));
@@ -2130,10 +2164,10 @@ function showPage(ms: number, fade: number, weather: Weather): void {
   setHidden(sleepButton, away || !onBlanket(actor));
   // Looks disabled while sleep is refused, but still takes a press, which says why not.
   setAttr(sleepButton, 'aria-disabled', String(!!sleepRefused(game, actor, weather)));
-  // At the hut's place its button shows as soon as it is the task, looking disabled while something is missing: a press says what.
+  // At the place of the hut or the raft its button shows as soon as it is the task, looking disabled while something is missing: a press says what.
   for (const k of BUILD_KINDS) {
     const can = !away && !!acts.buildable(k);
-    setHidden(buildButtons[k], !can && (away || k !== 'hut' || !buildingHut() || !hutLacks(game, actor)));
+    setHidden(buildButtons[k], !can && (away || !building(k) || !lacksAt(isle, game, k, actor)));
     setAttr(buildButtons[k], 'aria-disabled', String(!can));
   }
   showQuest();
@@ -2215,14 +2249,14 @@ if (import.meta.env.DEV) {
       story: bundle.id, day: game.day, hunger: game.hunger, energy: game.energy, weather: game.weather,
       bag: [...game.bag], hand,
       quest: { n: game.quest.quest, id: questNow().id, goal: questNow().goal, count: game.quest.count, done: game.quest.done },
-      at: at(actor), walking: !!target, sleeping: !!sleeping, warping: travel.warping(), telling: telling(), thinking: thinking(), ended: ended !== null, paused, present,
+      at: at(actor), walking: !!target, sleeping: !!sleeping, warping: travel.warping(), telling: telling(), thinking: thinking(), ended: ended !== null && ended < Infinity, paused, present,
       lying: game.lying.map((l) => ({ item: l.item, ...at(l) })), crates: game.items.map((it) => ({ item: it.item, ...at(it) })),
       fires: game.fires.map(at), struck: game.struck, felled: [...game.felled],
       time, palms: palms.map((p, k) => ({ k, ...at(p), tall: isTall(p), felled: game.felled.includes(k), struck: game.struck === k })),
       builds: game.builds.map((b) => ({ kind: b.kind, stage: b.stage, ...at(b) })),
       fish: island.fish.map(at), crabs: crabs.map(at), beach: beach.map(at),
       gulls: flock?.gulls.map((g) => ({ ...at(g), up: Math.round(g.level * 10) / 10, mode: g.mode, clip: g.clip, carries: g.carries, thief: g === flock.thief() })) ?? [], chasing: dog.chasing(),
-      blanket: at(BLANKET), hut: at(HUT_AT), canBuild: { hut: !!acts.buildable('hut'), raft: !!acts.buildable('raft') }, canSail: canSail(game, actor, kindNow()),
+      blanket: at(BLANKET), hut: at(HUT_AT), raftAt: RAFT_SITE && at(RAFT_SITE), canBuild: { hut: !!acts.buildable('hut'), raft: !!acts.buildable('raft') }, canSail: canSail(game, actor, kindNow()),
       scene: travel.nameOf(world), flags: [...game.flags], spots: spots.map((s) => ({ id: s.def.id, who: s.def.who ?? s.def.id, up: upOf(s), stand: s.def.stand ?? (s.def.r ?? 0) + 0.5, ...at(s) })),
       dog: freed() ? { ...at(dog.at()), busy: dog.busy(), here: dog.here() } : null, told: told(),
     }),

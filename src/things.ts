@@ -1,7 +1,7 @@
 // The week's new things as the game uses them (their pictures are the items sheet's, src/content/images/items.png):
 // the blanket, the marked place of the hut, the survivor's hat on the sand, the raft at each stage of building, the cave
 // mouth; and the hut, laid from the engine's building pieces.
-import { CAST, hexOf, PALETTE, SHADOW } from '@pixel/engine/core/palette.ts';
+import { CAST, hexOf, PALETTE } from '@pixel/engine/core/palette.ts';
 import { lookOf, type State } from '@pixel/engine/character/character.ts';
 import { hatStamp } from '@pixel/engine/character/body-sprites.ts';
 import { ocean } from '@pixel/engine/world/ocean.ts';
@@ -23,8 +23,8 @@ const FLAT = ['dig-mark', 'dig-hole', 'kitchen-0', 'web', 'smuggler-cave'];
 /** Rows of the boat's picture, from its lowest up, that lie under water amidships. */
 const DRAUGHT = 8;
 /** A thing afloat: a line of foam round its hull, bowed as it is seen from above, and what lies under it see-through and gone by its lowest row. It stands `rise` pixels higher out of the water than at rest. */
-function afloat(thing: Thing, rise: number): Thing {
-  const { picture, w, h, spot } = thing, middle = h - DRAUGHT + rise;
+function afloat(thing: Thing, rise: number, draught = DRAUGHT): Thing {
+  const { picture, w, h, spot } = thing, middle = h - draught + rise;
   const line = (x: number) => middle - Math.round(3 * ((2 * x) / (w - 1) - 1) ** 2);
   const see = (k: number) => Math.round(255 * k).toString(16).padStart(2, '0');
   return {
@@ -33,7 +33,7 @@ function afloat(thing: Thing, rise: number): Thing {
       get(x, y) {
         const c = picture.get(x, y), down = y - line(x);
         if (!c || down < 0) return c;
-        return down === 0 ? ocean.wave + see(0.7) : c.slice(0, 7) + see(0.55 * (1 - down / (DRAUGHT + 3)));
+        return down === 0 ? ocean.wave + see(0.7) : c.slice(0, 7) + see(0.55 * (1 - down / (draught + 3)));
       },
     },
   };
@@ -54,11 +54,6 @@ export function spotThing(look: string, at: { i: number; j: number }, world: Wor
   if (look === 'bed') return { ...thing, box: { x0: at.i - 0.95, x1: at.i + 0.95, y0: at.j - 0.48, y1: at.j + 0.48, key: at.i + at.j } };
   return FLAT.includes(look) ? { ...thing, shadow: [] } : thing;
 }
-
-/** Someone too far off or too briefly seen to be known: all their pixels one dark colour, only the shape left. */
-export const shade = (thing: Thing): Thing => ({
-  ...thing, picture: { get: (x, y) => { const c = thing.picture.get(x, y); return c && c !== SHADOW ? '#1a1d2b' : c; } },
-});
 
 /**
  * The blanket the survivor sleeps on, lying flat at `spot`, long across the screen as the survivor lies. Its picture is
@@ -126,19 +121,24 @@ function layHut(stage: number): Building {
   return b;
 }
 
-/** Half the hut's outline on the screen, in pixels: two cells each way. */
-const SITE = { x: TILE_W, y: TILE_H };
-/** The hut's place marked out before its walls stand: lines scratched in the sand, open at the doorway. */
-const site = (() => {
-  const { x, y } = SITE, cells = new Map<string, string>();
-  const strokes: [[number, number], [number, number]][] = [[[0, 0], [2, 0]], [[0, 0], [0, 2]], [[2, 0], [2, 2]], [[0, 2], [0.5, 2]], [[1.5, 2], [2, 2]]];
-  for (const [from, to] of strokes) for (let k = 0; k <= 2 * x; k++) {
-    const i = from[0] + ((to[0] - from[0]) * k) / (2 * x), j = from[1] + ((to[1] - from[1]) * k) / (2 * x);
-    cells.set(`${Math.round(x + ((i - j) * x) / 2)},${Math.round(((i + j) * y) / 2)}`, PALETTE.sandstone.shade);
+/** A place marked out by lines scratched in the sand, between points in pixels from the left of its top. */
+function scratched(w: number, h: number, foot: { x: number; y: number }, lines: [number, number, number, number][]) {
+  const cells = new Set<string>();
+  for (const [x0, y0, x1, y1] of lines) {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let k = 0; k <= n; k++) cells.add(`${Math.round(x0 + ((x1 - x0) * k) / n)},${Math.round(y0 + ((y1 - y0) * k) / n)}`);
   }
-  return { picture: { get: (px: number, py: number) => cells.get(`${px},${py}`) ?? null } as Picture, w: 2 * x + 1, h: 2 * y + 1, foot: { x, y } };
-})();
+  return { picture: { get: (x: number, y: number) => (cells.has(`${x},${y}`) ? PALETTE.sandstone.shade : null) } as Picture, w, h, foot };
+}
+/** The hut's place before its walls stand: its two cells each way, open at the doorway. */
+const site = scratched(2 * TILE_W + 1, 2 * TILE_H + 1, { x: TILE_W, y: TILE_H }, [
+  [TILE_W, 0, 2 * TILE_W, TILE_H], [TILE_W, 0, 0, TILE_H], [2 * TILE_W, TILE_H, TILE_W, 2 * TILE_H],
+  [0, TILE_H, TILE_W / 4, TILE_H * 1.25], [TILE_W * 0.75, TILE_H * 1.75, TILE_W, 2 * TILE_H],
+]);
 export const hutSiteThing = (spot: Thing['spot']): Thing => ({ spot, ...site, shadow: [], cloth: true });
+/** The raft's place before its first logs lie there: their outline, and a cross for the mast. */
+const raftSite = scratched(33, 14, { x: 16, y: 13 }, [[6, 0, 32, 0], [32, 0, 26, 13], [26, 13, 0, 13], [0, 13, 6, 0], [13, 4, 19, 9], [19, 4, 13, 9]]);
+export const raftSiteThing = (spot: Thing['spot']): Thing => ({ spot, ...raftSite, shadow: [], cloth: true });
 
 // ------------------------------------------------------------------ the raft
 
@@ -147,6 +147,11 @@ const RAFT = [1, 2, 3].map((s) => thingOf(`raft-${s}`));
 
 /** The raft as built so far (at least one stage). */
 export const raftThing = (stage: number, spot: Thing['spot']): Thing => RAFT[Math.min(RAFT.length, stage) - 1](spot);
+/** The finished raft on its way out: on the sand, then on the water, `rise` pixels up on a swell. */
+export function raftAfloat(at: { i: number; j: number }, world: World, rise: number): Thing {
+  const level = standingHeight(world.map, at.i, at.j), thing = raftThing(RAFT.length, { ...at, level });
+  return level > world.water ? thing : afloat(thing, rise, 3);
+}
 
 /**
  * A cave mouth in a cliff face that looks down the screen to the left (the side toward +j): an arch sheared down half a

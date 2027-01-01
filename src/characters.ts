@@ -1,5 +1,5 @@
 // The line in the wardrobe (engine/character/wardrobe.ts): the players first (players.ts), then who else was made here, then the
-// project's own (characters.json). One of the project's that was changed is kept here under its id and takes its place.
+// project's own (characters.json, but for the story's). One of the project's that was changed is kept here under its id and takes its place.
 import { cleanRoster, cleanState, loadRoster, newId, type Saved, type State } from '@pixel/engine/character/character.ts';
 import { readLocal, writeLocal } from '@pixel/shared/files.ts';
 import { keepPlayers, playAs, players } from './players.ts';
@@ -11,7 +11,7 @@ export function characters() {
   const named = players(), isPlayer = (id: string) => named.some((p) => p.id === id);
   // Who became a player from before there were any is not there twice.
   let mine = cleanRoster(readLocal(KEY, null)).filter((c) => !named.some((p) => same(p.state, c.state)));
-  const project = loadRoster(), ofProject = (id: string) => project.some((p) => p.id === id);
+  const project = loadRoster().filter((c) => !c.story), ofProject = (id: string) => project.some((p) => p.id === id);
   return {
     all: (): Saved[] => [...named, ...mine.filter((c) => !ofProject(c.id)), ...project.map((p) => mine.find((c) => c.id === p.id) ?? p)],
     isPlayer,

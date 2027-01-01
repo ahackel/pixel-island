@@ -27,7 +27,24 @@ export function campfireThings(spot: Thing['spot'], ms: number): Thing[] {
 /** Charcoal by how bright the burnt pixel was. */
 const CHAR = ['#141110', '#241e1a', '#3a302a'];
 /** How much of a palm is left standing, in pixels above its root: burnt, and cut with the axe. */
-const STUMP_PX = { burnt: 14, cut: 7 };
+const STUMP_PX = { burnt: 14, cut: 5 };
+
+/**
+ * The cut face of a stump `w` pixels wide, at x, y from its left edge at the cut: an oval of pale wood in a darker rim, as
+ * the craft stump's. Null beside it, undefined where the trunk goes on below.
+ */
+function cutFace(x: number, y: number, w: number): string | null | undefined {
+  const row = y + 2, inset = [1, 0, 0, 1][row];
+  if (inset === undefined) return undefined;
+  const to = w - 1 - inset;
+  if (x < inset || x > to) return row < 3 ? null : undefined;
+  // The near rim darker, or it would be lost against a trunk as pale.
+  if (row === 3) return PALETTE.wood.base;
+  if (row === 0 || x === inset) return PALETTE.tan.base;
+  if (x === to) return PALETTE.wood.shade;
+  // The grain: a dot off the middle.
+  return row === 2 && x === w >> 1 ? PALETTE.tan.base : PALETTE.tan.light;
+}
 
 /**
  * What is left of a palm, from its standing thing: struck by lightning charred black with embers at the break, cut down
@@ -49,9 +66,11 @@ function stumpOf(palm: Thing, left: keyof typeof STUMP_PX): Stump {
     };
     const pixels = Array.from({ length: palm.w * palm.h }, (_, p) => {
       const x = p % palm.w, y = Math.floor(p / palm.w);
+      const face = left === 'cut' && xs.length ? cutFace(x - xs[0], y - cut, xs[xs.length - 1] - xs[0] + 1) : undefined;
+      if (face !== undefined) return face;
       const c = y < cut ? null : palm.picture.get(x, y);
       if (!c || c === SHADOW) return c;
-      if (left === 'cut') return y < cut + 2 ? PALETTE.wood.light : c;
+      if (left === 'cut') return c;
       return y < cut + 2 ? (x % 2 === y % 2 ? FLAME_COLORS.r : FLAME_COLORS.o) : char(c);
     });
     // Size and foot are this wind frame's, as the pixels are: each frame has its own, and the stump would jump about with them.

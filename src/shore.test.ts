@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSpot, hutLacks, markerSpots, headSide, HALF_BODY, layStones, lyingCount, washUp, sideways, washedUp, morningGifts, topUpStones, washWood, STONES_OUT, WOOD_LYING, type Shore } from './shore.ts';
+import { buildSpot, lacksAt, markerSpots, headSide, HALF_BODY, layStones, lyingCount, washUp, sideways, washedUp, morningGifts, topUpStones, washWood, STONES_OUT, WOOD_LYING, type Shore } from './shore.ts';
 import { HUT_AT } from './crafts.ts';
 import { TUTORIAL } from './islands.ts';
 import { startProgress } from './quests.ts';
@@ -68,18 +68,18 @@ test('stones are topped up only once a quest has brought them, counting those in
   assert.equal(lyingCount(g, 'stone') + 1, STONES_OUT);
 });
 
-test('the hut is built only near its place, with the hammer; the raft only on the beach, clear of palms', () => {
+test('the hut and the raft are built only at their places, with what they take', () => {
   const near = { i: HUT_AT.i + 1, j: HUT_AT.j };
   assert.equal(buildSpot(shore, game({ bag: ['wood'] }), 'hut', near), null);
   assert.equal(buildSpot(shore, game({ bag: ['wood', 'hammer'] }), 'hut', near), 'new');
   assert.equal(buildSpot(shore, game({ bag: ['wood', 'hammer'] }), 'hut', { i: HUT_AT.i + 3, j: HUT_AT.j }), null);
-  const logs = game({ bag: ['log', 'log'] });
-  assert.equal(buildSpot(shore, logs, 'raft', { i: 4.5, j: 10 }), 'new');
-  assert.equal(buildSpot(shore, logs, 'raft', { i: 10, j: 10 }), null);
-  // A raft begun is built further only beside it.
+  const marked = { markers: [{ name: 'raft', i: 4.5, j: 10 }] }, logs = game({ bag: ['log', 'log'] });
+  assert.equal(buildSpot(marked, logs, 'raft', { i: 4.5, j: 11 }), 'new');
+  assert.equal(buildSpot(marked, logs, 'raft', { i: 4.5, j: 14 }), null);
+  assert.equal(buildSpot(shore, logs, 'raft', { i: 4.5, j: 10 }), null, 'no place marked');
+  assert.deepEqual(lacksAt(marked, game(), 'raft', { i: 4.5, j: 11 }), ['log', 'log']);
   const begun = game({ bag: ['log', 'log', 'rope'], builds: [{ kind: 'raft', i: 4.5, j: 10, stage: 1 }] });
-  assert.equal(buildSpot(shore, begun, 'raft', { i: 4.5, j: 10.5 }), begun.builds[0]);
-  assert.equal(buildSpot(shore, begun, 'raft', { i: 4.5, j: 14 }), null);
+  assert.equal(buildSpot(marked, begun, 'raft', { i: 4.5, j: 10.5 }), begun.builds[0]);
 });
 
 // The square's edge row all round, as beach.
@@ -193,9 +193,9 @@ test('on an island with markers for them, the morning\'s gifts go on the first f
 });
 
 test("at the hut's place it is known what its next stage lacks; elsewhere, and once it stands, nothing is asked for", () => {
-  assert.deepEqual(hutLacks(game(), HUT_AT), ['wood', 'hammer']);
-  assert.deepEqual(hutLacks(game({ bag: ['hammer', 'wood'] }), HUT_AT), []);
-  assert.deepEqual(hutLacks(game({ bag: ['hammer'], builds: [{ kind: 'hut', ...HUT_AT, stage: 4 }] }), HUT_AT), ['leaf']);
-  assert.equal(hutLacks(game(), { i: HUT_AT.i + 3, j: HUT_AT.j }), null);
-  assert.equal(hutLacks(game({ builds: [{ kind: 'hut', ...HUT_AT, stage: 8 }] }), HUT_AT), null);
+  assert.deepEqual(lacksAt(shore, game(), 'hut', HUT_AT), ['wood', 'hammer']);
+  assert.deepEqual(lacksAt(shore, game({ bag: ['hammer', 'wood'] }), 'hut', HUT_AT), []);
+  assert.deepEqual(lacksAt(shore, game({ bag: ['hammer'], builds: [{ kind: 'hut', ...HUT_AT, stage: 4 }] }), 'hut', HUT_AT), ['leaf']);
+  assert.equal(lacksAt(shore, game(), 'hut', { i: HUT_AT.i + 3, j: HUT_AT.j }), null);
+  assert.equal(lacksAt(shore, game({ builds: [{ kind: 'hut', ...HUT_AT, stage: 8 }] }), 'hut', HUT_AT), null);
 });

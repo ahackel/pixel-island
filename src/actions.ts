@@ -7,7 +7,7 @@ import { openFrames, type PlacedItem } from '@pixel/engine/world/props.ts';
 import type { SceneDoor } from '@pixel/engine/world/ways.ts';
 import type { World } from '@pixel/engine/world/world.ts';
 import { byHut, hutOf, isTall, wantsFire } from './camp.ts';
-import { BUILDS, FISH_ITEMS, hasRoom, HUT_AT, isLoose, takeFrom, takeOne, type BagItem, type BuildKind, type Place } from './crafts.ts';
+import { BUILDS, FISH_ITEMS, hasRoom, isLoose, takeFrom, takeOne, type BagItem, type BuildKind, type Place } from './crafts.ts';
 import { writeDown } from './players.ts';
 import { run, type Doer, type Handler } from './effects.ts';
 import { Burst } from './fire.ts';
@@ -15,7 +15,7 @@ import { ruleFor, type Paw, type Rule, type StaticCondition, type Target } from 
 import { chestKey, takeFromChest } from './places.ts';
 import type { Play, Spot } from './play.ts';
 import type { Game, Lying } from './save.ts';
-import { buildSpot, lay, layStones, spotNear, spotsNear, washUp, type Around, type Shore } from './shore.ts';
+import { buildSpot, lay, layStones, placeOf, spotNear, spotsNear, washUp, type Around, type Shore } from './shore.ts';
 import type { Quest } from './quests.ts';
 import { holdsNow, named, type SpotDef } from './spots.ts';
 import type { Travel } from './travel.ts';
@@ -304,8 +304,7 @@ export function actionsOf(p: Play, o: ActionHooks) {
     if (!b || !o.canAct()) return;
     const stage = b === 'new' ? 0 : b.stage;
     takeFrom(p.game.bag, BUILDS[kind].stages[stage]);
-    // The raft is set just behind the survivor, so they stand in front of it.
-    if (b === 'new') p.game.builds.push({ kind, ...(kind === 'hut' ? HUT_AT : { i: actor.i - 0.35, j: actor.j - 0.35 }), stage: 1 });
+    if (b === 'new') p.game.builds.push({ kind, i: placeOf(isle, kind)!.i, j: placeOf(isle, kind)!.j, stage: 1 });
     else b.stage++;
     p.stop();
     actor.emote('use', performance.now());

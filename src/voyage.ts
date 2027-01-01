@@ -12,6 +12,9 @@ export interface IslandEntry {
   slug: string;
   /** Its name: a text id. */
   name: string;
+  /** Where its middle lies on the sea chart, in the sheet's pixels (chart-map.ts `SHEET`). */
+  x: number;
+  y: number;
 }
 export const ISLANDS: readonly IslandEntry[] = list;
 export const islandOf = (id: string): IslandEntry | undefined => ISLANDS.find((i) => i.id === id);

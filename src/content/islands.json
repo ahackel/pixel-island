@@ -1,4 +1,4 @@
 [
- { "id": "tutorial", "slug": "tutorial", "name": "island.tutorial" },
- { "id": "rocky", "slug": "rocky-island", "name": "island.rocky" }
+ { "id": "tutorial", "slug": "tutorial", "name": "island.tutorial", "x": 46, "y": 94 },
+ { "id": "rocky", "slug": "rocky-island", "name": "island.rocky", "x": 132, "y": 52 }
 ]

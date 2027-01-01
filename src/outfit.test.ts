@@ -165,3 +165,17 @@ test('every hairstyle has an id of its own, and a cloth set no list names is a g
     { id: 'top-shirt2', label: 'Shirt2', colors: ['white'], length: 1 },
   ]);
 });
+
+test('a missing tooth and an eye patch are kept, and the patch stays on its eye in the mirrored views', async () => {
+  const { facesFor, GLASSES_STYLES } = await load('character/base.ts') as typeof import('@pixel/engine/character/base.ts');
+  const { lookOf } = await load('character/character.ts') as typeof import('@pixel/engine/character/character.ts');
+  const s = defaultState();
+  const plain = JSON.stringify(lookOf(s).faces[4].happy);
+  assert.equal(lookOf(s).mirroredFaces, undefined);
+  s.face.gap = true;
+  assert.notEqual(JSON.stringify(lookOf(s).faces[4].happy), plain, 'a gap in a laugh');
+  assert.ok(GLASSES_STYLES.includes('eyepatch-left') && GLASSES_STYLES.includes('eyepatch-right'));
+  Object.assign(s.face, { glasses: true, glassesStyle: 'eyepatch-right' });
+  assert.deepEqual(cleanState(JSON.parse(JSON.stringify(s))).face, s.face);
+  assert.deepEqual(lookOf(s).mirroredFaces, facesFor(s.skin, { ...s.face, glassesStyle: 'eyepatch-left' }, s.hairColor, s.mood));
+});

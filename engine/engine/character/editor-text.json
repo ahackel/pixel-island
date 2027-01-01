@@ -35,6 +35,18 @@
   "en": "Skeleton",
   "de": "Skelett"
  },
+ "char.gap": {
+  "en": "Missing tooth",
+  "de": "Zahnlücke"
+ },
+ "char.eyepatch-left": {
+  "en": "Eye patch, left",
+  "de": "Augenklappe links"
+ },
+ "char.eyepatch-right": {
+  "en": "Eye patch, right",
+  "de": "Augenklappe rechts"
+ },
  "char.glasses": {
   "en": "Glasses",
   "de": "Brille"

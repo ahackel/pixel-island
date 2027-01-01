@@ -2,7 +2,7 @@
 // beach, what a quest brings, and where the hut or raft can be built. Plain rules over the save: the island's ground
 // comes in as a few questions (`Shore`), so the tests can use it without a page or the engine.
 import type { Game } from './save.ts';
-import { BUILDS, finished, HUT_AT, isLoose, lacking, type BagItem, type Build, type BuildKind } from './crafts.ts';
+import { finished, HUT_AT, isLoose, lacking, type BagItem, type Build, type BuildKind } from './crafts.ts';
 import { questsOf } from './islands.ts';
 import { stonesOut } from './quests.ts';
 
@@ -41,7 +41,7 @@ const TRUNK_CLEAR = 0.8;
 const clear = (s: Shore, p: Spot, trunk: number) =>
   !s.palms.some((q) => Math.hypot(q.i - p.i, q.j - p.j) < trunk) && !s.rocks?.some((q) => Math.hypot(q.i - p.i, q.j - p.j) < q.r);
 /** How near the hut's middle the survivor builds it, in metres: inside it or just outside its walls. */
-const HUT_REACH = 2.2;
+const BUILD_REACH = { hut: 2.2, raft: 1.5 };
 
 /** How many of a thing lie on the ground. */
 export const lyingCount = (g: Game, item: BagItem) => g.lying.filter((l) => l.item === item).length;
@@ -181,22 +181,18 @@ export function topUpStones(s: Shore, g: Game): void {
   for (let n = lyingCount(g, 'stone') + g.bag.filter((it) => it === 'stone').length; n < STONES_OUT; n++) lay(g, 'stone', giftAt(s, g, 'stone'));
 }
 
-/** What the hut's next stage still lacks for someone at its place, `at`; null when they are not there, or it is finished. */
-export function hutLacks(g: Pick<Game, 'builds' | 'bag'>, at: Spot): BagItem[] | null {
-  const b = g.builds.find((o) => o.kind === 'hut');
-  return finished(b) || Math.hypot(HUT_AT.i - at.i, HUT_AT.j - at.j) > HUT_REACH ? null : lacking('hut', b?.stage ?? 0, g.bag);
+/** Where a build goes: the hut round the blanket, the raft at the scene's `raft` marker (nowhere on an island without one). */
+export const placeOf = (s: Pick<Shore, 'markers'>, kind: BuildKind): Spot | undefined => (kind === 'hut' ? HUT_AT : s.markers?.find((m) => m.name === 'raft'));
+
+/** What a build's next stage still lacks for someone at its place, `at`; null when they are not there, or it is finished. */
+export function lacksAt(s: Pick<Shore, 'markers'>, g: Pick<Game, 'builds' | 'bag'>, kind: BuildKind, at: Spot): BagItem[] | null {
+  const b = g.builds.find((o) => o.kind === kind), place = placeOf(s, kind);
+  return !place || finished(b) || Math.hypot(place.i - at.i, place.j - at.j) > BUILD_REACH[kind] ? null : lacking(kind, b?.stage ?? 0, g.bag);
 }
 
-/** The hut (at its fixed place) or raft that could be built, or built further, standing at `at` with what is in the bag. */
-export function buildSpot(s: Shore, g: Game, kind: BuildKind, at: Spot): Build | 'new' | null {
-  const b = g.builds.find((o) => o.kind === kind);
-  if (finished(b) || lacking(kind, b?.stage ?? 0, g.bag).length) return null;
-  if (kind === 'hut') return Math.hypot(HUT_AT.i - at.i, HUT_AT.j - at.j) <= HUT_REACH ? b ?? 'new' : null;
-  if (b) return Math.hypot(b.i - at.i, b.j - at.j) <= 1.5 ? b : null;
-  const surface = s.surface(at);
-  const fits = BUILDS[kind].on === 'beach' ? surface === 'beach' : s.dry(at) && surface !== 'beach';
-  const clear = !s.palms.some((q) => Math.hypot(q.i - at.i, q.j - at.j) < 1.2) && !g.builds.some((o) => Math.hypot(o.i - at.i, o.j - at.j) < 2);
-  return fits && clear ? 'new' : null;
+/** The hut or raft that could be built, or built further, standing at `at` with what is in the bag. */
+export function buildSpot(s: Pick<Shore, 'markers'>, g: Game, kind: BuildKind, at: Spot): Build | 'new' | null {
+  return lacksAt(s, g, kind, at)?.length === 0 ? g.builds.find((o) => o.kind === kind) ?? 'new' : null;
 }
 
 /**

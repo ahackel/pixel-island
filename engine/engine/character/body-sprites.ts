@@ -5,7 +5,7 @@ import bodySheet from './images/body-parts.png?sheet';
 import bodyRig from './body-rig.json' with { type: 'json' };
 import { cellOfName, names, picture, shadowed, sheet, unshadowed, type Img } from '../core/images.ts';
 import { readContent, writeContent } from '../core/content.ts';
-import { BODY_WINDOW as B, coversCrown, mixed, FACING_VIEWS, lying, gripped, holdArm, mirroredPose, project, swungSteps, tucked, viewOf, HEAD_FRAME, SLOTS, SPRITE_H, SPRITE_W, Sprite, type DrawOptions, type Facing, type Item, type Look, type Pose, type Stamp } from '../core/puppet.ts';
+import { BODY_WINDOW as B, coversCrown, mixed, FACING_VIEWS, turnFacing, lying, gripped, holdArm, mirroredPose, project, swungSteps, tucked, viewOf, HEAD_FRAME, SLOTS, SPRITE_H, SPRITE_W, Sprite, type DrawOptions, type Facing, type Item, type Look, type Pose, type Stamp } from '../core/puppet.ts';
 import { AUTHORED, STAND } from '../core/poses.ts';
 import { facesFor, type NOSES } from './base.ts';
 import { BLACK, CAST, darker, hexOf, PALETTE, ramp, TRIPLE_KEYS, type Cell, type PaletteKey, type Tone } from '../core/palette.ts';
@@ -339,9 +339,9 @@ export function layFace(out: BodyPicture, face: Stamp | undefined, [nx, ny]: [nu
   }));
 }
 
-/** The face `mood` of `look` seen from `facing`, as a stamp for the head; none from behind. */
-export function faceStamp(look: Look, mood: string, facing: Facing): Stamp | undefined {
-  const faces = look.faces[FACING_VIEWS[facing].drawn as 0 | 4 | 7];
+/** The face `mood` of `look` seen from `facing`, as a stamp for the head; none from behind. `mirror`: the head is turned over afterwards. */
+export function faceStamp(look: Look, mood: string, facing: Facing, mirror = FACING_VIEWS[facing].mirror): Stamp | undefined {
+  const faces = ((mirror && look.mirroredFaces) || look.faces)[FACING_VIEWS[facing].drawn as 0 | 4 | 7];
   return mood ? faces?.[mood] ?? faces?.neutral : undefined;
 }
 
@@ -419,6 +419,9 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   if (pose.lie) return lying(look, pose, facing, options, (l, p, f) => drawBody(l, p, f, options, 'idle', 0, { find, findCloth, rig, limp: true }));
   const t = typeOfLook(look);
   const { drawn: view, mirror } = FACING_VIEWS[facing];
+  // The head turned on the body (pose.look) is the next view's. Front and back serve both sides; another view only as it is
+  // mirrored with the body.
+  const faced = FACING_VIEWS[turnFacing(facing, -(pose.look ?? 0))], headView = faced.mirror === mirror || facingOn(faced.drawn) ? faced.drawn : view;
   // The rig where the build has rig pieces in this view; elsewhere the limb sprites per frame.
   rig = rig && RIG_PIECES.some((r) => find(rigPieceName(r.id, t.build, view)));
   // Only the rig draws in-betweens; limb sprites are painted for whole frames, so the whole frame's pose goes with them.
@@ -428,12 +431,17 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   // With the rig the torso stands straighter than the pose leans, so the head and arms come with it.
   const stood = rig && held ? held.frame : rig ? upright(baked, pose, view) : baked;
   const frame = options.head ? { ...stood, h: [stood.h[0] + options.head[0], stood.h[1] + options.head[1]] as typeof stood.h } : stood;
+  // The head's frame: where its own view has it on the neck, the neck where the body's view has it.
+  const headFrame = headView === view ? frame : (() => {
+    const [own, body] = [headView, view].map((v) => standOf(t, v)), [from, to] = [headView, view].map((v) => project(STAND.neck, viewOf(v)));
+    return own && body ? { ...frame, h: [own.h[0] + frame.h[0] - body.h[0] + Math.round(to.x - from.x), own.h[1] + frame.h[1] - body.h[1] + Math.round(to.y - from.y)] as typeof frame.h } : frame;
+  })();
   // A clip without limb sprites of its own borrows another's (the run the walk's), moved with the pelvis frame by frame.
   const borrowed = LIMBS_OF[clip] && !GROUPS.some((g) => !g.anchor && hasGroup(find, g, t, view, clip)) ? LIMBS_OF[clip] : clip;
   // With the rig, a limb group is drawn from its rig pieces where the view has them.
   const rigged = (g: Group) => shows(g, view) && RIG_PIECES.some((r) => r.kind === g.id && find(rigPieceName(r.id, t.build, view)));
   // A skeleton has no nose, even where another type's stands in (the image editor's preview).
-  const have = GROUPS.filter((g) => !(g.id === 'nose' && t.build === SKELETON) && (rig && !g.anchor ? rigged(g) : hasGroup(find, g, t, view, borrowed)));
+  const have = GROUPS.filter((g) => !(g.id === 'nose' && t.build === SKELETON) && (rig && !g.anchor ? rigged(g) : hasGroup(find, g, t, g.anchor === 'head' ? headView : view, borrowed)));
   const groups = new Set(have.map((g) => g.id));
   // Clothes: pasted onto the body pieces' images before they are laid (garments.ts dressedImg).
   const parted = rig ? look.items.filter((i) => i.parts && i.slot !== 'hat').sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot)) : [];
@@ -461,12 +469,12 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   // `ahead`: what pieces after the head lay, which stays in front of it and of what is worn on it.
   let ahead: Uint8Array = new Uint8Array(N);
   // Beard, hair and hat, from their own stamps: what hangs behind goes under the body, the rest over everything but `ahead`.
-  const onHead = groups.has('head') ? headLayers(look, view, findCloth) : [], [hx, hy] = headAnchor(t, view, frame);
-  const face = t.build === SKELETON ? undefined : faceStamp(look, options.face ?? 'neutral', view);
+  const onHead = groups.has('head') ? headLayers(look, headView, findCloth) : [], [hx, hy] = headAnchor(t, headView, headFrame);
+  const face = t.build === SKELETON ? undefined : faceStamp(look, options.face ?? 'neutral', headView, mirror);
   if (onHead.length) top = blank();
   for (const { slot, head, behind } of onHead) {
     if (behind) layStamp(behindHair ?? pic, behind, hx, hy);
-    layStamp(top!, slot === 'beard' && face ? offFeatures(head, face, Math.floor(frame.h[0]) - hx, Math.round(frame.h[1]) + 1 - hy) : head, hx, hy);
+    layStamp(top!, slot === 'beard' && face ? offFeatures(head, face, Math.floor(headFrame.h[0]) - hx, Math.round(headFrame.h[1]) + 1 - hy) : head, hx, hy);
   }
   // Pieces after the head in the order (an arm in front) cover the hair too.
   let headDone = false, torsoDone = false;
@@ -586,6 +594,11 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
   const fore = order.findIndex((p) => p.id === `forearm${holder}`);
   const inFront = view === 4 || fore > order.findIndex((p) => p.id === 'torso');
   if (heldUp && fore >= 0 && inFront) order.push(...order.splice(fore, 1));
+  // On a body seen from behind the nose comes before the head; on a head turned to show it, after.
+  if (headView !== view) {
+    const nose = order.findIndex((p) => p.id === 'nose'), [taken] = nose >= 0 ? order.splice(nose, 1) : [];
+    if (taken) order.splice(order.findIndex((p) => p.id === 'head') + 1, 0, taken);
+  }
   /** The middle of a hand as drawn. */
   const handAt = (side: 'L' | 'R') => {
     const px = limbOf('arm', side).body.get('hand')?.filter((q) => q.hex !== CAST);
@@ -677,9 +690,9 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
       continue;
     }
     if (rig && p.side) continue;
-    const img = groups.has(p.group) ? (p.id === 'torso' ? dressedFind : find)(spriteName(p, t, view, borrowed)) : undefined;
+    const img = groups.has(p.group) ? (p.id === 'torso' ? dressedFind : find)(spriteName(p, t, p.anchor === 'head' ? headView : view, borrowed)) : undefined;
     if (!img) continue;
-    const at = spriteTopLeft(p, img, t, clip, n, view, frame);
+    const at = p.anchor === 'head' ? spriteTopLeft(p, img, t, clip, n, headView, headFrame) : spriteTopLeft(p, img, t, clip, n, view, frame);
     if (!p.anchor && borrowed !== clip) {
       const own = bakedAt(t, view, borrowed, n);
       if (own) { at.x += Math.round(frame.p[0] - own.p[0]); at.y += Math.round(frame.p[1] - own.p[1]); }
@@ -707,12 +720,12 @@ export function drawBody(look: Look, pose: Pose, facing: Facing, options: DrawOp
     if (k === underSkirt) laySkirts();
   }
   // A skull's face is painted on the head sprite: it never changes.
-  if (groups.has('head')) layFace(hp ?? pic, face, [frame.h[0], frame.h[1]], headCasts || casts);
+  if (groups.has('head')) layFace(hp ?? pic, face, [headFrame.h[0], headFrame.h[1]], headCasts || casts);
   if (hp) {
     const lay = (from: BodyPicture, to: BodyPicture, where: (i: number) => boolean) => {
       for (let i = 0; i < N; i++) if (from.tone[i] && where(i)) { to.tone[i] = from.tone[i]; to.part[i] = from.part[i]; to.face![i] = from.face![i]; }
     };
-    const on = (q: BodyPicture) => turnedPicture(q, frame.h, headTurn);
+    const on = (q: BodyPicture) => turnedPicture(q, headFrame.h, headTurn);
     lay(on(behindHair!), pic, (i) => !pic.tone[i]);
     const turned = on(hp), turnedCasts = on(headCasts!);
     lay(turned, pic, (i) => !ahead[i]);

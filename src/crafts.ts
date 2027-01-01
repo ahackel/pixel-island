@@ -146,10 +146,10 @@ export const BUILDS = {
    * A 2×2 hut of wood round the blanket, one side at a time (HUT_PLAN), roofed with palm leaves,
    * each a course of thatch from the eaves up: sleeping in it is dry. Nailed together: the hammer must be in the bag, and stays there.
    */
-  hut: { stages: [['wood'], ['wood'], ['wood'], ['wood'], ['leaf'], ['leaf'], ['leaf'], ['leaf']], on: 'land', tools: ['hammer'] },
+  hut: { stages: [['wood'], ['wood'], ['wood'], ['wood'], ['leaf'], ['leaf'], ['leaf'], ['leaf']], tools: ['hammer'] },
   /** Logs lashed with rope, wood for a mast and the cloth for a sail: on the beach, to sail away. */
-  raft: { stages: [['log', 'log'], ['log', 'log', 'rope'], ['wood', 'cloth']], on: 'beach' },
-} as const satisfies Record<string, { stages: readonly (readonly BagItem[])[]; on: 'land' | 'beach'; tools?: readonly BagItem[] }>;
+  raft: { stages: [['log', 'log'], ['log', 'log', 'rope'], ['wood', 'cloth']] },
+} as const satisfies Record<string, { stages: readonly (readonly BagItem[])[]; tools?: readonly BagItem[] }>;
 export type BuildKind = keyof typeof BUILDS;
 export const BUILD_KINDS = Object.keys(BUILDS) as BuildKind[];
 

@@ -79,7 +79,7 @@ function renameThing(name: string): void {
 }
 async function deleteThing(): Promise<void> {
   const saved = current();
-  if (!saved || !(await confirmDialog(t('saved.confirmDelete', { name: saved.name })))) return;
+  if (!saved || saved.story || !(await confirmDialog(t('saved.confirmDelete', { name: saved.name })))) return;
   const at = roster.indexOf(saved);
   roster = roster.filter((c) => c !== saved);
   store((roster[at] ?? roster[at - 1])?.id ?? null);
@@ -120,7 +120,7 @@ function bar(): BarParts {
       { label: saved ? t('saved.copy') : t('saved.keep'), icon: 'copy', run: () => { if (saved) add(t('saved.copyOf', { name: saved.name }), saved.state); else if (shown) renameThing(shown.name); }, disabled: !shown },
       { label: t('saved.export'), icon: 'download', run: () => { if (shown) download(`${shown.name}.json`, characterFile(shown)); }, disabled: !shown },
       { label: t('saved.import'), icon: 'upload', run: () => void importThing() },
-      { label: t('saved.delete'), icon: 'trash', run: deleteThing, danger: true, disabled: !saved },
+      { label: t('saved.delete'), icon: 'trash', run: deleteThing, danger: true, disabled: !saved || saved.story },
     ],
     message,
     // The eyes, mouths and brows are painted in the image editor, on its faces sheet.

@@ -11,8 +11,14 @@ const { clearGames, dressPlayer, FIRST, keepPlayers, notebook, player, playAs, p
 const { characters } = await import('./characters.ts');
 const { adoptGames, loadGame } = await import('./save.ts');
 const { finishedIslands, finishIsland, savedDay, saveKey } = await import('./voyage.ts');
+const { PEOPLE } = await import('./people.ts');
 
 const old = { v: 6, hunger: 0.5, energy: 0.4, bag: [], items: [], at: { i: 9, j: 8 }, quest: { quest: 2, count: 0, done: false }, hat: { i: 1, j: 1 }, who: { ...defaultState(), skin: 'skin3' } };
+
+test('the story\'s own characters are not offered to players', () => {
+  const ids = characters().all().map((c) => c.id);
+  for (const id of ['survivor', 'smuggler', 'skeleton']) assert.ok(id in PEOPLE && !ids.includes(id), id);
+});
 
 test('games from before there were players go to a first one, once', () => {
   adoptGames('Castaway');

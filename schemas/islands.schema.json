@@ -7,9 +7,14 @@
   "properties": {
    "id": { "type": "string", "description": "Its story's id (src/islands.ts)." },
    "slug": { "type": "string", "description": "Its name in the address, and the file name of its scene." },
-   "name": { "type": "string", "description": "Its name on the chart: the id of a text." }
+   "name": { "type": "string", "description": "Its name on the chart: the id of a text." },
+   "x": {
+    "type": "number",
+    "description": "Where its middle lies on the sea chart, in the sheet's pixels from the left."
+   },
+   "y": { "type": "number", "description": "The same from the top." }
   },
-  "required": ["id", "slug", "name"],
+  "required": ["id", "slug", "name", "x", "y"],
   "additionalProperties": false
  },
  "minItems": 1

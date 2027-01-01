@@ -103,6 +103,7 @@
   "people": [
    {
     "name": "Skeleton",
+    "ref": "skeleton",
     "state": {
      "skin": "skinB",
      "build": "slim",

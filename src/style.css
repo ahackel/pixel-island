@@ -55,7 +55,8 @@ canvas { image-rendering: pixelated; }
 .tray .places { display: flex; gap: 4px; }
 .tray .place, .notes .place { --d: linear-gradient(#261c1c50, #261c1c50); }
 .tray.over .place { filter: brightness(1.15); }
-.tray .place button { cursor: pointer; animation: laid 0.15s ease-out; }
+.tray .place button { cursor: pointer; }
+.tray .place .laid { animation: laid 0.15s ease-out; }
 @keyframes laid { from { transform: translateY(-16px); } }
 .tray .pbtn[aria-disabled='true'] { opacity: 0.45; }
 .leave { position: absolute; top: max(var(--gap), env(safe-area-inset-top)); left: var(--gap); }
@@ -104,14 +105,14 @@ canvas { image-rendering: pixelated; }
 /* Talk with someone: the replies under the box, each on a line of its own. */
 .dialog { flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; }
 .dialog .replies { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-/* The sea chart, over everything: the islands side by side, or one under the other on a phone. */
-.chart { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; overflow-y: auto; padding: max(24px, env(safe-area-inset-top)) var(--gap) max(24px, env(safe-area-inset-bottom)); }
+/* The sea chart, over everything: a sheet with the islands on it, scrolled sideways where the screen is too small for it. */
+.chart { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; overflow-y: auto; padding: max(16px, env(safe-area-inset-top)) var(--gap) max(16px, env(safe-area-inset-bottom)); }
 .chart > :first-child { margin-top: auto; }
 .chart > :last-child { margin-bottom: auto; }
-.chart .islands { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 24px 40px; }
-.chart .island { display: grid; justify-items: center; gap: 8px; padding: 8px; color: inherit; text-decoration: none; cursor: pointer; }
-.chart .island canvas { max-width: calc(100vw - 48px); }
-.chart .island:hover, .chart .island:focus-visible { background: #ffffff1c; outline: none; }
+.chart .islands { position: relative; max-width: 100%; flex: none; overflow-x: auto; }
+.chart .island { position: absolute; transform: translateX(-50%); display: grid; justify-items: center; gap: 4px; color: inherit; text-decoration: none; cursor: pointer; }
+.chart .island:hover, .chart .island:focus-visible { filter: brightness(1.1); }
+.chart .island:focus-visible { outline: 2px dashed #5a3b28; outline-offset: 4px; }
 /* The story chart (cheats), over everything: the islands one under the other, each story scrolling sideways. */
 .storychart { outline: none; position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: safe center; gap: 40px; overflow-y: auto; padding: max(24px, env(safe-area-inset-top)) 0 max(24px, env(safe-area-inset-bottom)); }
 .storychart .close { position: fixed; z-index: 1; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }

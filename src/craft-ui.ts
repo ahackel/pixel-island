@@ -96,12 +96,19 @@ export function craftView(h: CraftHooks) {
     return b;
   }
 
+  /** What the tray showed last: only what is new in it drops in. */
+  let shown: BagItem[] = [];
   function show(): void {
+    const before = [...shown];
+    shown = [...tray];
     places.replaceChildren(...Array.from({ length: PLACES }, (_, n) => {
       const item = tray[n], place = el('div', 'place');
       if (!item) return place;
       const b = Object.assign(document.createElement('button'), { title: h.name(item) });
       b.setAttribute('aria-label', h.name(item));
+      const was = before.indexOf(item);
+      if (was >= 0) before.splice(was, 1);
+      else b.className = 'laid';
       b.append(picture(h.picture(item)));
       b.addEventListener('click', () => {
         if (doneAt) return;

@@ -2,7 +2,7 @@
 // The island is shaped in a square of its own and set in the middle of a larger map, with the sea bed
 // round it laid by hand (see `seaBed`), so there is open water on every side. Driftwood is the game's
 // own, to pick up (see fire.ts), so it is not among the decorations.
-import { createScene, markerOf, readSceneFile, type PlacedPlant, type Scene } from '@pixel/engine/world/scene.ts';
+import { createScene, markerOf, readSceneFile, refreshLinks, type PlacedPlant, type Scene } from '@pixel/engine/world/scene.ts';
 import type { PlacedDecor } from '@pixel/engine/world/decor.ts';
 import { createHeightMap, generateIsland, levelAt, MIN_LEVEL, SEA_LEVEL, setLevel, surfaceAt, type HeightMap } from '@pixel/engine/world/terrain.ts';
 import { grows } from '@pixel/engine/world/world.ts';
@@ -52,6 +52,8 @@ export const savedScene = (slug: string): Scene | null => {
   if (!file) return null;
   const scene = readSceneFile(JSON.stringify(file));
   if (!scene) throw new Error(`src/content/scenes/${slug}.json is not a valid scene`);
+  // Who was dressed anew in the wardrobe since the scene was saved shows it.
+  refreshLinks(scene);
   return scene;
 };
 

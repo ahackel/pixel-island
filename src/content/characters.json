@@ -1,5 +1,85 @@
 [
  {
+  "id": "survivor",
+  "name": "Survivor",
+  "state": {
+   "skin": "skinB",
+   "build": "slim",
+   "frame": "m",
+   "mood": "happy",
+   "face": { "eyes": "round", "eyeColor": null, "brows": "none", "freckles": false, "glasses": false, "lashes": false },
+   "hair": "short",
+   "hairColor": "hairBrown",
+   "beardColor": null,
+   "worn": {
+    "top": "top-plain",
+    "bottom": "bottom-trousers",
+    "shoes": null,
+    "hat": "hat-floppy",
+    "beard": null,
+    "tool": null
+   },
+   "colors": {},
+   "ground": "sand"
+  },
+  "story": true
+ },
+ {
+  "id": "smuggler",
+  "name": "Smuggler",
+  "state": {
+   "skin": "skinBronze",
+   "build": "slim",
+   "frame": "m",
+   "mood": "neutral",
+   "face": {
+    "eyes": "small",
+    "eyeColor": null,
+    "brows": "thin",
+    "freckles": false,
+    "glasses": true,
+    "lashes": false,
+    "gap": true,
+    "glassesColor": "black",
+    "glassesStyle": "eyepatch-right"
+   },
+   "hair": null,
+   "hairColor": "hairSilver",
+   "beardColor": null,
+   "worn": {
+    "top": "top-uniform",
+    "bottom": "bottom-trousers",
+    "shoes": "shoes-boots",
+    "hat": null,
+    "beard": "beard-long",
+    "tool": null
+   },
+   "colors": { "top": { "yellow": "yellow" }, "bottom": { "blue": "tan" } },
+   "ground": "sand",
+   "cut": { "top": { "length": 1 }, "bottom": { "length": 0.7 } }
+  },
+  "story": true
+ },
+ {
+  "id": "skeleton",
+  "name": "Skeleton",
+  "state": {
+   "skin": "skinB",
+   "build": "slim",
+   "frame": "m",
+   "mood": "happy",
+   "face": { "eyes": "round", "eyeColor": null, "brows": "none", "freckles": false, "glasses": false, "lashes": false },
+   "hair": null,
+   "hairColor": "hairBrown",
+   "beardColor": null,
+   "worn": { "top": null, "bottom": null, "shoes": null, "hat": null, "beard": null, "tool": null },
+   "colors": {},
+   "ground": "sand",
+   "skeleton": true
+  },
+  "story": true
+ },
+ {
   "id": "c3enftlh",
   "name": "Johannes",
   "state": {

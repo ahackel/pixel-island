@@ -259,14 +259,6 @@
   "en": "Set sail",
   "de": "Lossegeln"
  },
- "end": {
-  "en": "The end?",
-  "de": "Ende?"
- },
- "end.more": {
-  "en": "The next island is out there…",
-  "de": "Die nächste Insel wartet…"
- },
  "think.leaf": {
   "en": "A big palm leaf. Good for a roof.",
   "de": "Ein großes Palmblatt. Gut für ein Dach."
@@ -440,8 +432,8 @@
   "de": "Für ein Floß brauche ich vier Stämme, und eine Axt, um sie aus den Palmen zu schlagen. Holz, Stein und die Ranke, die der Sturm angespült hat, ergeben eine."
  },
  "quest.raft": {
-  "en": "Sailcloth washed up, and the wind is right! Four logs, rope, wood for a mast and the sail: I’ll build a raft on the beach.",
-  "de": "Segeltuch ist angespült, und der Wind steht gut! Vier Stämme, Seil, Holz für den Mast und das Segel: Ich baue ein Floß am Strand."
+  "en": "Sailcloth washed up, and the wind is right! Four logs, rope, wood for a mast and the sail: I’ll build a raft where I marked the sand, by the water.",
+  "de": "Segeltuch ist angespült, und der Wind steht gut! Vier Stämme, Seil, Holz für den Mast und das Segel: Ich baue ein Floß, dort am Wasser, wo ich den Sand markiert habe."
  },
  "quest.rest": {
   "en": "Done for now. I could sleep until morning, or stay up and see what the night brings.",
@@ -693,7 +685,7 @@
  },
  "map.loses": {
   "en": "Leaving goes back to the last save: when I last slept or finished a task.",
-  "de": "Wer ablegt, beginnt hier beim letzten Speichern: nach dem Schlafen oder einer Aufgabe."
+  "de": "Wer ablegt, beginnt hier beim letzten Speichern: nach Schlaf oder Aufgabe."
  },
  "island.tutorial": {
   "en": "First Island",
@@ -748,8 +740,8 @@
   "de": "Ich habe, was ich brauche. Jetzt zur markierten Stelle um meine Decke, zum Bauen."
  },
  "think.toBeach": {
-  "en": "I have what I need. On an open bit of beach I can build the raft.",
-  "de": "Ich habe, was ich brauche. An einer freien Stelle am Strand kann ich das Floß bauen."
+  "en": "I have what I need. Now to the marked place by the water, to build the raft.",
+  "de": "Ich habe, was ich brauche. Jetzt zur markierten Stelle am Wasser, um das Floß zu bauen."
  },
  "lack.hammer": {
   "en": "Without the hammer I can’t build here. It washed up on the beach.",

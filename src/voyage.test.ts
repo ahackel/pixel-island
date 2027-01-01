@@ -10,6 +10,13 @@ test('every story is an island on the chart, with a name, and its address is its
   for (const i of ISLANDS) assert.ok(i.name in loca && SCENE_OF[i.id] === i.slug && /^[a-z][a-z-]*$/.test(i.slug), i.id);
 });
 
+test('the islands lie apart on the chart, inside its frame', () => {
+  for (const [k, a] of ISLANDS.entries()) {
+    assert.ok(a.x > 35 && a.x < 237 && a.y > 20 && a.y < 110, a.id);
+    for (const b of ISLANDS.slice(k + 1)) assert.ok(Math.abs(a.x - b.x) > 70 || Math.abs(a.y - b.y) > 50, `${a.id} and ${b.id}`);
+  }
+});
+
 test('the address names an island by its last part, wherever the game is served', () => {
   for (const path of ['/rocky-island', '/rocky-island/', '/pixel-island/rocky-island/', '/pixel-island/rocky-island/index.html']) assert.equal(islandAt(path)?.id, 'rocky', path);
   assert.equal(islandAt('/tutorial')?.id, 'tutorial');

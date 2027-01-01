@@ -101,6 +101,7 @@ export function partsOf(extras?: Extras): Part[] {
       groups: () => [
         feature('eyes', 'char.eyes', EYE_SHAPES), feature('brows', 'char.brows', BROWS), feature('nose', 'char.nose', NOSES, 'small'),
         either('freckles', say('char.freckles'), (s) => s.face.freckles, (s, on) => { s.face.freckles = on; }),
+        either('gap', say('char.gap'), (s) => !!s.face.gap, (s, on) => { if (on) s.face.gap = true; else delete s.face.gap; }),
         near(either('lashes', say('char.lashes'), (s) => s.face.lashes, (s, on) => { s.face.lashes = on; })),
       ],
       paints: (s) => {
@@ -114,7 +115,7 @@ export function partsOf(extras?: Extras): Part[] {
       id: 'glasses', name: say('char.glasses'), crop: CROPS.face,
       groups: () => [photos(say('char.glasses'), [
         ['none', say('char.none'), (s) => { s.face.glasses = false; }, (s) => !s.face.glasses],
-        ...GLASSES_STYLES.map((v, n): [string, string, (s: State) => void, (s: State) => boolean] => [v, `${say('char.glasses')} ${n + 1}`,
+        ...GLASSES_STYLES.map((v, n): [string, string, (s: State) => void, (s: State) => boolean] => [v, v.startsWith('eyepatch-') ? say(`char.${v}`) : `${say('char.glasses')} ${n + 1}`,
           (s) => { s.face.glasses = true; s.face.glassesStyle = v; }, (s) => s.face.glasses && (s.face.glassesStyle ?? GLASSES_STYLES[0]) === v]),
       ])],
       paints: (s) => (s.face.glasses ? [{ name: say('char.color'), all: GLASSES_COLORS, get: (x) => x.face.glassesColor ?? ('black' as PaletteKey), set: (x, k) => { x.face.glassesColor = k; } }] : []),
