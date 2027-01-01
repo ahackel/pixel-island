@@ -15,3 +15,14 @@ test('particles that curl follow one another in one thread', () => {
   for (const xs of at) assert.ok(xs[xs.length - 1] - xs[0] <= 4, `torn: ${xs}`);
   assert.ok(at.some((xs) => xs[0] < 10) && at.some((xs) => xs[xs.length - 1] > 10));
 });
+
+test('only particles of a system with a halo shine: the others are drawn apart, before the light', () => {
+  const drawn = (halo: object | null, shining: boolean) => {
+    const system = cleanSystem({ id: 'x', rate: 60, life: { min: 3000, max: 3000 }, colors: [{ key: 'white', tone: 'base' }], halo })!;
+    const particles = new Particles(), image = { data: new Uint8ClampedArray(36), width: 3, height: 3 };
+    particles.emit([{ system, x: 1, y: 1, salt: 0 }], 0, 0.1);
+    particles.draw(image, { x: 0, y: 0 }, 100, shining);
+    return image.data.some((v) => v > 0);
+  };
+  assert.deepEqual([drawn(null, false), drawn(null, true), drawn({ r: 40 }, false), drawn({ r: 40 }, true)], [true, false, false, true]);
+});

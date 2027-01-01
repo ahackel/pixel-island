@@ -2084,6 +2084,8 @@ function draw(ms: number, dt: number, begun: number, things: Thing[], me: Thing 
   // The particle systems of what is drawn (fires, wall torches, what is in hand): their sparks, and their halos in the dark.
   const emitters = emittersOf(things, world.ground);
   particles.emit(emitters, ms, paused ? 0 : dt);
+  // Smoke is darker at night than the light alone makes it, or it stands out pale against the dark sea.
+  particles.draw(image, rect, ms, false, 1 - 0.4 * night);
   if (dark) {
     lightByTile(image, caveTint(scene), fade, world.spots!, field!);
     drawBeams(image, rect, world, ms, night, fade);
@@ -2094,7 +2096,7 @@ function draw(ms: number, dt: number, begun: number, things: Thing[], me: Thing 
     lightning(image, flash);
   }
   t0 = part('light', t0);
-  particles.draw(image, rect, ms);
+  particles.draw(image, rect, ms, true);
   const far = bundle.id === 'tutorial' && present && onIsland() ? farLight(game.day, time) * (1 - fade) : 0;
   if (far > 0) drawFarLight(image, rect, world.screenOf(HUT_AT.i + FAR_LIGHT.i, HUT_AT.j + FAR_LIGHT.j), far, ms);
   strikeFx?.draw(image, rect, ms);

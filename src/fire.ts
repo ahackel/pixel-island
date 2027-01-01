@@ -71,7 +71,8 @@ export function stumpThings(palm: Thing, ms: number): Thing[] {
   const { top, ...still } = stumpOf(palm), stump: Thing = { ...palm, ...still };
   // The flame's bottom row on the break.
   const flame = flameOn(stump, { x: top.x, y: top.y - 1 }, ms);
-  return [stump, { ...flame, fx: STUMP_FX }];
+  // The flame has its sparks, so the smoke above it hangs on the stump.
+  return [{ ...stump, fx: { x: top.x, y: top.y - 7, system: 'smoke' } }, { ...flame, fx: STUMP_FX }];
 }
 
 // ------------------------------------------------------------------ the strike

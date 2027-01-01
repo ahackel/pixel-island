@@ -2,7 +2,8 @@
 // round that point. A system is plain data, edited in tools/particles and kept in the `pixel-particles` store (with a
 // game's `src/content/particles.json` behind it); an asset attaches one at a point of its picture
 // (`Thing.fx`, a tool item's `fx`). Particles live in ground pixels and are worked out from their age, so nothing is
-// stepped, and they are drawn over the finished, lit picture, so they shine in the dark.
+// stepped. Those of a system with a halo are drawn over the finished, lit picture, so they shine in the dark; the
+// others (smoke) before it is lit, so they darken with it.
 import { PALETTE, PALETTE_KEYS, type PaletteKey, type Tone } from '../core/palette.ts';
 import { readContent, writeContent } from '../core/content.ts';
 import { GLOW_ALPHA, light, TINTS, type Lamp } from './daylight.ts';
@@ -158,7 +159,7 @@ export function tileHalo(system: ParticleSystem | null, at: { i: number; j: numb
 
 const paintHex = (p: Paint) => PALETTE[p.key][p.tone];
 
-interface Particle { x: number; y: number; vx: number; vy: number; g: number; sway: number; swaySpeed: number; curl: boolean; phase: number; born: number; life: number; c: number[] }
+interface Particle { x: number; y: number; vx: number; vy: number; g: number; sway: number; swaySpeed: number; curl: boolean; phase: number; born: number; life: number; c: number[]; shines: boolean }
 type Image = { data: Uint8ClampedArray; width: number; height: number };
 
 /** The particles thrown so far, in ground pixels. */
@@ -179,25 +180,26 @@ export class Particles {
           x: x + s.offset.x + spread(s.spread.x), y: y + s.offset.y + spread(s.spread.y),
           vx: s.speed.x + spread(s.jitter.x), vy: s.speed.y + spread(s.jitter.y), g: s.gravity,
           sway: s.sway.amount, swaySpeed: s.sway.curl ? 0 : s.sway.speed, curl: !!s.sway.curl, phase: s.sway.curl ? (ms / 1000) * s.sway.speed : Math.random() * Math.PI * 2,
-          born: ms, life: s.life.min + Math.random() * (s.life.max - s.life.min), c: rgb(paintHex(c)),
+          born: ms, life: s.life.min + Math.random() * (s.life.max - s.life.min), c: rgb(paintHex(c)), shines: !!s.halo,
         });
       }
     }
   }
 
-  /** Draws them over a finished picture of the view, fading as they age, and lets go of those burnt out. */
-  draw(image: Image, view: { x: number; y: number }, ms: number): void {
+  /** Draws them over a picture of the view, fading as they age, and lets go of those burnt out: only those that shine (once it is lit) or only the others (before), if `shining` is given; their colours `dim` times as bright. */
+  draw(image: Image, view: { x: number; y: number }, ms: number, shining?: boolean, dim = 1): void {
     let kept = 0;
     for (const p of this.live) {
       const age = ms - p.born;
       if (age >= p.life) continue;
       this.live[kept++] = p;
+      if (shining !== undefined && p.shines !== shining) continue;
       const t = age / 1000;
       const x = Math.round(p.x + p.vx * t + Math.sin(t * p.swaySpeed + p.phase) * p.sway * (p.curl ? age / p.life : 1) - view.x);
       const y = Math.round(p.y + p.vy * t + 0.5 * p.g * t * t - view.y);
       if (x < 0 || y < 0 || x >= image.width || y >= image.height) continue;
       const o = (y * image.width + x) * 4, k = 1 - age / p.life;
-      for (let n = 0; n < 3; n++) image.data[o + n] += (p.c[n] - image.data[o + n]) * k;
+      for (let n = 0; n < 3; n++) image.data[o + n] += (p.c[n] * dim - image.data[o + n]) * k;
     }
     this.live.length = kept;
   }
@@ -241,9 +243,10 @@ export class ParticlePreview {
     if (o.on === 'torch') paint(TORCH.rows, TORCH.colors, 255);
     if (o.on !== 'none') paint(flameFrame(FLAMES, ms), FLAME_COLORS, GLOW_ALPHA);
     const emitter: Emitter = { system, ...at, salt: 0 };
-    if (o.night) light(image, TINTS.night, 0, halos([emitter], { x: 0, y: 0 }, ms));
     this.particles.emit([emitter], ms, dt);
-    this.particles.draw(image, { x: 0, y: 0 }, ms);
+    this.particles.draw(image, { x: 0, y: 0 }, ms, false);
+    if (o.night) light(image, TINTS.night, 0, halos([emitter], { x: 0, y: 0 }, ms));
+    this.particles.draw(image, { x: 0, y: 0 }, ms, true);
     return image;
   }
 }

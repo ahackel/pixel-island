@@ -142,6 +142,8 @@ await step('quest 7, storm: it breaks once it is dark, and is waited out under t
   await toBlanket('walking into the hut');
   await T('clock', 628);
   await until('the storm at nightfall', (s) => s.quest.id === 'storm', 6000);
+  // They speak of it once the rain is falling and they have looked up at it.
+  await until('the storm to be spoken of', (s) => s.telling, 15000);
   await settle();
   await until('the lightning to strike a palm', (s) => s.struck !== null && s.quest.id === 'storm', 5000);
   await until('the storm over and the fire quest begun the same night', (s) => s.quest.id === 'fire' && s.day === 2, 30000);
