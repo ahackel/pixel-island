@@ -50,9 +50,8 @@ export function builtWall(opt: BuiltWallOptions): EdgeKind {
   const strip = Math.max(1, Math.round(opt.thick * HALF_H * 2));
   return {
     on: 'edge',
-    draw(site, e, height, { cut, cap, fade = 0 }) {
+    draw(site, e, tall, { cap, fade = 0 }) {
       const { foot: low, high } = wallEnds(site.map, e);
-      const tall = cut ? height / 2 : height;
       const pad = 1;
       const L = layout(site, e, pad);
       const lvl = (u: number, ends: [number, number]) => ends[0] + (ends[1] - ends[0]) * L.tOf(u);

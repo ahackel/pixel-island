@@ -3,7 +3,7 @@
 // against, so they cannot disagree with it; what a schema cannot say (an order, a rule never reached) stays with `npm test`.
 // scripts/schemas.ts writes them to schemas/; .vscode/settings.json says which file each is for.
 import loca from './content/loca.json' with { type: 'json' };
-import { BAG_ITEMS, GROUPS, LOOSE } from './crafts.ts';
+import { RECIPES, BAG_ITEMS, GROUPS, LOOSE } from './crafts.ts';
 import people from './content/people.json' with { type: 'json' };
 import sheet from './content/images/items.json' with { type: 'json' };
 import { FACES, GESTURES } from './dialogue.ts';
@@ -45,7 +45,8 @@ function effects(where: Where, { texts, goals, markers, dialogues }: Names): Sch
     strike: { const: true, description: 'Lightning waits to strike a palm.' },
     flag: { type: 'string', description: 'Something that is so from now on, by a name of your choice, for "flag:" conditions. "day.…" is forgotten in the morning; $ is the marker of the spot acted on.' },
     talk: oneOf(dialogues ?? [], "A dialogue of the island's dialogues.json."),
-    tell: oneOf(texts, 'A story thought in the box: the id of a text.'),
+    tell: oneOf(texts, 'A story thought, which holds the game still: the id of a text.'),
+    note: oneOf(RECIPES.map((r) => r.makes), 'How it is made goes into the notebook.'),
     scare: { const: true, description: 'The survivor lets go of what is in hand and runs back a few steps.' },
     end: { const: true, description: "The island's story is over." },
   };
@@ -147,7 +148,8 @@ function items(texts: string[]): Schema {
 }
 
 const recipes = (texts: string[]): Schema => list(object({
-  needs: { ...list(oneOf(BAG_ITEMS), 2), description: 'What it takes from the bag.' },
+  at: { const: 'pot', description: 'Cooked in the pot over a fire; else it is made at the tree stump.' },
+  needs: { ...list(oneOf(BAG_ITEMS), 1), description: 'What it takes from the bag: two things or more, for the pot one is enough. "fish" is any fish.' },
   makes: oneOf(BAG_ITEMS),
   thought: oneOf(texts, 'Said when it is made: the id of a text.'),
 }, ['needs', 'makes', 'thought']));
@@ -165,7 +167,7 @@ export function schemas(markers: (scene: string) => string[]): Record<string, Sc
   const story = (b: Bundle): Names => ({ texts: [...texts, ...Object.keys(b.loca)], goals: reportedGoals(b.rules, b.dialogues), markers: markers(SCENE_OF[b.id]), quests: b.quests.map((q) => q.id), spots: b.spots.flatMap((s) => [s.id, ...(s.who ? [s.who] : [])]), dialogues: Object.keys(b.dialogues) });
   return {
     'items.schema.json': file('What can be in the bag', items(texts)),
-    'recipes.schema.json': file('What ties together in the bag', recipes(texts)),
+    'recipes.schema.json': file('What is made at the tree stump and in the pot', recipes(texts)),
     'interactions.schema.json': file('What a hand does to a thing', interactions({ ...all, goals: [...all.goals, ...reportedGoals(RULES)] })),
     'texts.schema.json': file('Texts in both languages', TEXTS),
     'islands.schema.json': file('The islands on the sea chart', ISLANDS),

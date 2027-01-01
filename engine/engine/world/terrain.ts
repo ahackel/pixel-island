@@ -445,11 +445,11 @@ const LIGHT = (() => {
 export const LEVEL_M = 0.354;
 /** Shadows: things and ground shade what lies this way of them, in tiles per metre of height. */
 export const SHADOW_RUN = [-LIGHT[0] / LIGHT[2], -LIGHT[1] / LIGHT[2]] as const;
-/** The tint of a shadow, the same as the ground shadows plants and characters cast. */
-export const SHADE = '#2a1c3a';
-export const SHADE_ALPHA = 0x38 / 255;
+/** The tint of a shadow: what it falls on is multiplied by it, so grass stays green and sand sandy, only darker and cooler. */
+export const SHADE = '#1e244d';
+export const SHADE_ALPHA = 0.49;
 /** A thing's shadow is as dark as `SHADE_ALPHA`, and darker towards where it touches the ground: this dark there, from this many metres up. */
-export const CONTACT_ALPHA = 0.6;
+export const CONTACT_ALPHA = 0.72;
 export const CONTACT_M = 1;
 /** The steps it darkens in, 1 the plain shadow; a shaded pixel is kept as `pixel * SHADOW_STEPS + step`. A power of two. */
 export const SHADOW_STEPS = 16;
@@ -533,6 +533,8 @@ const rgbOf = (hex: string) => {
   if (!rgb) rgbCache.set(hex, (rgb = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16))));
   return rgb;
 };
+/** How much of each channel a full shadow takes; one as dark as `a` leaves `1 - a * SHADE_TAKES[c]` of it. */
+export const SHADE_TAKES = rgbOf(SHADE).map((v) => 1 - v / 255);
 
 /**
  * The sea floor as drawn: it drops at most a level per tile away from the shore, and is then
@@ -965,7 +967,7 @@ export function renderTerrain(shape: HeightMap, size?: { w: number; h: number; o
         const step = (shade[p] = tops[p] ? shadowStep(cutOff(ground, i, j, level)) : 1);
         const key = color + step;
         let dark = shaded.get(key);
-        if (!dark) shaded.set(key, (dark = mixHex(color, SHADE, shadowAlpha(step))));
+        if (!dark) shaded.set(key, (dark = shadedHex(color, step)));
         color = dark;
       }
     }
@@ -997,6 +999,9 @@ function smooth(a: Float32Array, w: number, h: number, r: number): void {
 }
 
 const mixCache = new Map<string, string>();
+function shadedHex(color: string, step: number): string {
+  return '#' + rgbOf(color).map((v, k) => Math.round(v * (1 - shadowAlpha(step) * SHADE_TAKES[k])).toString(16).padStart(2, '0')).join('');
+}
 function mixHex(a: string, b: string, t: number): string {
   const key = `${a}${b}${t}`;
   let mixed = mixCache.get(key);

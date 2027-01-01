@@ -3,6 +3,8 @@
 // spot, no page, so the tests can use them (camp.test.ts).
 import type { Game } from './save.ts';
 import { finished, HUT_AT } from './crafts.ts';
+import { edgeKey, type Edge } from '@pixel/engine/world/building/building.ts';
+import { LEVEL_PX, TILE_H, TILE_W } from '@pixel/engine/world/terrain.ts';
 import type { Key } from './i18n.ts';
 import { questsOf } from './islands.ts';
 import type { Kind } from './quests.ts';
@@ -23,6 +25,33 @@ export const hutOf = (g: Pick<Game, 'builds'>) => {
 /** Under the finished hut's roof: on one of its 2×2 cells. */
 export const sheltered = (g: Pick<Game, 'builds'>, at: Spot) =>
   !!hutOf(g) && Math.abs(Math.floor(at.i) + 0.5 - HUT_AT.i) < 1 && Math.abs(Math.floor(at.j) + 0.5 - HUT_AT.j) < 1;
+/** The hut's wall height, in levels: about the survivor's height. */
+export const HUT_HEIGHT = 4;
+/** How far to the side of the survivor, from their middle to a wall's, a wall before them still hides them or what is close by, in pixels. */
+const HUT_SIDE = 28;
+/** What is out of the way stays so until the survivor is this much farther off, in pixels, so nothing flips back and forth at the limit. */
+const HUT_SLACK = 6;
+/** What of the hut is out of the way of the survivor: the walls shrunk to a stub (`edgeKey`), and whether the roof is off. */
+export interface HutOpen { down: Set<string>; roof: boolean }
+/**
+ * The walls that stand before the survivor and hide them, each for itself, wherever they are, in the hut or behind it; and the
+ * roof, off with any wall, and over or before the survivor. `feet` is where they stand on screen, in pixels from the hut's middle;
+ * `was` is how it is now.
+ */
+export function hutOpen(walls: readonly Edge[], at: Spot, feet: { x: number; y: number }, was: HutOpen): HutOpen {
+  const high = HUT_HEIGHT * LEVEL_PX;
+  const down = new Set(walls.filter((e) => {
+    const slack = was.down.has(edgeKey(e)) ? HUT_SLACK : 0;
+    const i = e.i - HUT_AT.i + (e.axis === 'H' ? 0.5 : 0), j = e.j - HUT_AT.j + (e.axis === 'V' ? 0.5 : 0);
+    const aside = Math.abs(((i - j) * TILE_W) / 2 - feet.x), below = ((i + j) * TILE_H) / 2 - feet.y;
+    const past = e.axis === 'H' ? at.j - e.j : at.i - e.i;
+    return past < slack / TILE_W && aside < HUT_SIDE + slack && below > -slack && below < high + slack;
+  }).map(edgeKey));
+  // The roof on the screen: its eaves at the walls' tops, rising to its top over the hut's middle.
+  const slack = was.roof ? HUT_SLACK : 0, aside = Math.abs(feet.x) / (TILE_W + 8 + slack);
+  const under = Math.abs(at.i - HUT_AT.i) < 1 && Math.abs(at.j - HUT_AT.j) < 1;
+  return { down, roof: under || down.size > 0 || (feet.y < 0 && aside < 1 && -feet.y < high + 24 * (1 - aside) + slack) };
+}
 /** By a burning campfire (the stump is too wild a fire to sleep by). */
 export const byFire = (g: Pick<Game, 'fires'>, at: Spot) => g.fires.some((f) => dist(f, at) <= 2.5);
 /** How near the hut a campfire counts as its own, in metres. */

@@ -39,7 +39,7 @@ export interface Quest {
   start?: Effect[];
   /**
    * What the survivor has or has done once it is over that no quest's start brings, for a game that begins later in the story
-   * (`?quest=N`): what the smuggler paid, the web burnt.
+   * (`?quest=`, the story chart; more than one of a thing is written as often): what the smuggler paid, the web burnt.
    */
   skip?: Effect[];
   /** What makes it done already, however it came about (`flag:dogFree`): a quest whose moment was missed is not stuck. */
@@ -81,6 +81,11 @@ export function waiting(p: Progress, quests: readonly Quest[]): Quest | null {
   const after = quests[p.quest + 1];
   return p.done && after && !after.now ? after : null;
 }
+
+/** The day a quest starts on at the earliest: each one that waits for the morning takes another. */
+export const dayOf = (quests: readonly Quest[], n: number): number => 1 + quests.slice(1, n + 1).filter((q) => !q.now && !q.night).length;
+/** Whether it is night when a quest starts: it starts in the night, or right after one that did; and nobody goes to bed by day. */
+export const atNight = (quests: readonly Quest[], n: number): boolean => !!quests[n].night || quests[n].goal === 'sleep' || (n > 0 && !!quests[n].now && atNight(quests, n - 1));
 
 /** The weather a quest brings when it starts, if it brings its own. */
 export const weatherOf = (q: Quest | undefined): Kind | undefined => q?.start?.flatMap((e) => ('weather' in e ? [e.weather] : []))[0];

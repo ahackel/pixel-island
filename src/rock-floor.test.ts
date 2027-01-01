@@ -25,7 +25,7 @@ test('the rock floor lies on flat ground pixel for pixel', async () => {
 
 test('cliffs are painted with the rock texture as seen on the screen, round their corners too', async () => {
   const img = sheet('textures', engineTextures, textures).images.rock;
-  const { PAINTS, renderTerrain, SHADE, shadowAlpha } = await import('@pixel/engine/world/terrain.ts');
+  const { PAINTS, renderTerrain, SHADE_TAKES, shadowAlpha } = await import('@pixel/engine/world/terrain.ts');
   const rgb = (hex: string) => [1, 3, 5].map((q) => parseInt(hex.slice(q, q + 2), 16));
   const n = 9, high = 8, levels = new Int8Array(n * n);
   for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) levels[j * n + i] = high;
@@ -39,7 +39,7 @@ test('cliffs are painted with the rock texture as seen on the screen, round thei
       const p = ((out.origin.y + y) * out.w + out.origin.x + x) * 4;
       const c = img.px[(((y - 1) % img.h) + img.h) % img.h * img.w + ((x % img.w) + img.w) % img.w];
       const dark = out.shade[p / 4] ? shadowAlpha(out.shade[p / 4]) : 0;
-      if (near([...out.rgba.slice(p, p + 3)], rgb(hexOfColor(img.palette, img.colors[c])).map((v, q) => v * light * (1 - dark) + rgb(SHADE)[q] * dark))) same++;
+      if (near([...out.rgba.slice(p, p + 3)], rgb(hexOfColor(img.palette, img.colors[c])).map((v, q) => v * light * (1 - dark * SHADE_TAKES[q])))) same++;
       all++;
     }
     assert.ok(same > all * 0.8, `side ${side}: ${same} of ${all} pixels as painted`);

@@ -2,9 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BAG_ITEMS, BAG_SLOTS, type BagItem } from './crafts.ts';
-import { ROCKY, SCENE_OF, TUTORIAL } from './islands.ts';
-import { alwaysAt, laidAt, passed, spotsAt, stateAt, storyOf, usesOf } from './story-view.ts';
-import type { Quest } from './quests.ts';
+import { BUNDLES, ROCKY, SCENE_OF, TUTORIAL } from './islands.ts';
+import { alwaysAt, chartOf, laidAt, passed, spotsAt, stateAt, storyOf, usesOf } from './story-view.ts';
+import { atNight, dayOf, type Loca, type Quest } from './quests.ts';
+
+const shared: Loca = JSON.parse(readFileSync(new URL('./content/loca.json', import.meta.url), 'utf8'));
 
 const nth = (id: string) => ROCKY.quests.findIndex((q) => q.id === id);
 const there = (scene: string, quest: string) => spotsAt(ROCKY, scene, nth(quest)).map((s) => s.id);
@@ -75,4 +77,29 @@ test('what stands in a scene through the whole story', () => {
   const always = (scene: string) => alwaysAt(ROCKY, scene).map((s) => s.id);
   assert.ok(always('smuggler-cave').includes('bed') && !always('smuggler-cave').includes('spider'));
   assert.ok(always('rocky-island').includes('smugglerCave') && !always('rocky-island').includes('web1'));
+});
+
+test('what is left more than once is there as often, and no more', () => {
+  const g = { bag: ['log'] as BagItem[], flags: [] };
+  passed(g, TUTORIAL.quests.find((q) => q.id === 'axe')!);
+  assert.deepEqual(g.bag, ['log', 'axe', 'log', 'log', 'log']);
+});
+
+test('the story chart: one line, and one that parts, runs side by side and meets again', () => {
+  assert.deepEqual(chartOf([[], [0], [1]]).map((p) => [p.col, p.row]), [[0, 0], [1, 0], [2, 0]]);
+  assert.deepEqual(chartOf([[], [0], [0], [2], [1, 3]]).map((p) => [p.col, p.row]), [[0, 0], [1, 0], [1, 1], [2, 1], [3, 0]]);
+});
+
+test('every quest has a title, in both languages, under a name of its own', () => {
+  for (const b of BUNDLES) for (const q of b.quests) {
+    const title = { ...shared, ...b.loca }[`title.${q.id}`];
+    assert.ok(title?.en && title.de, `title.${q.id}`);
+  }
+  const ids = BUNDLES.flatMap((b) => b.quests.map((q) => q.id));
+  assert.equal(new Set(ids).size, ids.length);
+});
+
+test('a quest starts on its day, by day or by night', () => {
+  const when = (id: string) => { const n = TUTORIAL.quests.findIndex((q) => q.id === id); return [dayOf(TUTORIAL.quests, n), atNight(TUTORIAL.quests, n)]; };
+  assert.deepEqual(['eat', 'crab', 'sleep', 'crate', 'hut', 'storm', 'fire', 'axe', 'raft'].map(when), [[1, false], [1, false], [1, true], [2, false], [2, false], [2, true], [2, true], [3, false], [3, false]]);
 });

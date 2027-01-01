@@ -470,8 +470,8 @@ export class Actor {
     const n = this.frozen ? this.frozen.frame : (Math.floor((Math.max(0, ms - this.started) / 1000) * clip.rate * 2) / 2) % clip.frames.length;
     const i = Math.floor(n);
     const fidget = this.frozen ? null : this.fidgetAt(ms);
-    // Blinking goes on through a fidget.
-    const face = this.frozen ? clip.faces?.[i] === 'blink' ? undefined : clip.faces?.[i] : this.asleep ? 'blink' : ms < this.talkUntil ? talkFace(ms) : clip.faces?.[i] === 'blink' ? 'blink' : (fidget?.face ?? clip.faces?.[i]);
+    // Blinking goes on through a fidget, but for a look up, which is all eyes.
+    const face = this.frozen ? clip.faces?.[i] === 'blink' ? undefined : clip.faces?.[i] : this.asleep ? 'blink' : ms < this.talkUntil ? talkFace(ms) : clip.faces?.[i] === 'blink' && fidget?.face !== 'up' ? 'blink' : (fidget?.face ?? clip.faces?.[i]);
     const look = fidget?.look ?? 0;
     const head = this.headAt(ms);
     const facing = fidget?.glance ? turnFacing(this.facing, fidget.glance) : this.facing;

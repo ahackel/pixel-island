@@ -9,7 +9,7 @@ import { SHADOW } from '../core/palette.ts';
 import { drew, part } from '../../shared/stats.ts';
 import { cached, has } from '../core/cache.ts';
 import {
-  BRICK, BY_HEIGHT, GROUNDS, heightAt, frontOf, groundOf, hiddenByGround, inside, isLand, isRock, LEVEL_M, LEVEL_PX, levelAt, renderTerrain, ROCK_LEVEL, SEA_LEVEL, seaFloor, setWater, setLevel, SHADE, SHADOW_RUN, SHADOW_STEPS, shadowAlpha, MINE, standingHeight, surfaceAt, underwater, waterOf, waterTones,
+  BRICK, BY_HEIGHT, GROUNDS, heightAt, frontOf, groundOf, hiddenByGround, inside, isLand, isRock, LEVEL_M, LEVEL_PX, levelAt, renderTerrain, ROCK_LEVEL, SEA_LEVEL, seaFloor, setWater, setLevel, SHADOW_RUN, SHADOW_STEPS, shadowAlpha, SHADE_TAKES, MINE, standingHeight, surfaceAt, underwater, waterOf, waterTones,
   TILE_H, TILE_W, MAX_LEVEL, MIN_LEVEL, toScreen, type HeightMap, type TerrainImage,
 } from './terrain.ts';
 import { CUT, defaultShape, edgeWalkable, HOLE, shapeAt, standable, turnShape } from './ground.ts';
@@ -85,11 +85,12 @@ const SILHOUETTE = (() => {
   return (0xff000000 | (b << 16) | (g << 8) | r) >>> 0;
 })();
 const GRID_SHADE = 0.2; // how much darker grid lines are than the ground
-const SHADE_RGB = rgb(SHADE);
 /** How deep, in levels, a shadow still shows on the water; it fades out toward there. */
 const SHADOW_DEPTH = 1.5;
 /** The darkest any shadow gets, in a cave or a lightning flash. */
 const MAX_SHADOW = 0.85;
+/** How much stronger shadows are at full night: on a dark picture the day's would hardly show. */
+const NIGHT_SHADOW = 0.45;
 const shadowFade = (depth: number) => Math.max(0, 1 - depth / SHADOW_DEPTH);
 /** How long a footprint takes to vanish. */
 const PRINT_MS = 60_000;
@@ -460,6 +461,8 @@ export class World {
   fixed: PlacedItem[] = [];
   /** The weather now; set it with `setWeather`. */
   weather: Weather = CLEAR;
+  /** How far it is night, 0 to 1: shadows are stronger then. */
+  night = 0;
   /** Changes the weather: the sea, the plants' sway, shadows and the overlays follow it. */
   setWeather(w: Weather): void {
     this.weather = w;
@@ -536,8 +539,6 @@ export class World {
   alone = false;
   /** The map the ground is drawn from: `map`, but a lone cell of rock is drawn as floor, for what stands there (a cave's stalagmite) to stand on. */
   private shown!: HeightMap & { paint: Uint8Array; shape: Uint8Array };
-  /** How much darker than outside shadows fall: more in a cave, where little else lights the ground. */
-  shadowDepth = 1;
   /** Fish under the water, in view coordinates on `floor`; the game moves them (see fish.ts). */
   fish: Fish[] = [];
   /**
@@ -549,20 +550,17 @@ export class World {
   pieceKinds: Record<string, PieceKind> = {};
   private builtWith: { view: BuildingView; ground: TerrainImage; kinds: Record<string, PieceKind> } | null = null;
 
-  /**
-   * The buildings' pieces as things. `at` is where the player stands: under a roof, that roof is
-   * not drawn (it still shades) and the walls on its front are cut to half height.
-   */
-  buildingThings(at?: { i: number; j: number }): Thing[] {
+  /** The buildings' pieces as things. */
+  buildingThings(): Thing[] {
     const b = this.builtWith;
     if (!b || b.ground !== this.ground || b.kinds !== this.pieceKinds) {
       this.builtWith = { view: new BuildingView(this.pieceKinds, { map: this.floor, ground: this.ground }), ground: this.ground, kinds: this.pieceKinds };
     }
-    return this.partThings(this.builtWith!.view, this.buildings, at);
+    return this.partThings(this.builtWith!.view, this.buildings);
   }
 
-  private partThings(view: BuildingView, buildings: Building[], at?: { i: number; j: number }): Thing[] {
-    return buildings.flatMap((building) => view.parts(building, at && { x: at.i, y: at.j })).map((part) => this.thingOfPart(part));
+  private partThings(view: BuildingView, buildings: Building[]): Thing[] {
+    return buildings.flatMap((building) => view.parts(building)).map((part) => this.thingOfPart(part));
   }
   private thingOfPart(part: Part): Thing {
     // Any spot will do to place the picture; the middle of its footprint, which also decides what ground lies in front of it.
@@ -1553,7 +1551,7 @@ export class World {
     // A lightning flash throws hard shadows, darker than the sun's.
     const flash = flashAt(ms, this.weather);
     // As dark under clouds as in the sun, or things seem to float.
-    const strength = this.shadowDepth * Math.max(1, 3 * flash);
+    const strength = Math.max(1 + NIGHT_SHADOW * this.night, 3 * flash);
     const gather = (shadow: ArrayLike<number>) => {
       for (let k = 0; k < shadow.length; k++) {
         const step = shadow[k] & (SHADOW_STEPS - 1), p = (shadow[k] / SHADOW_STEPS) | 0;
@@ -1572,18 +1570,17 @@ export class World {
     }
     for (const q of clothed) mask[q] = Math.max(mask[q], g.shade[(Math.floor(q / w) + view.y) * g.w + (q % w) + view.x] ?? 0);
     const alphas = Float64Array.from({ length: SHADOW_STEPS }, (_, step) => (step ? Math.min(MAX_SHADOW, strength * shadowAlpha(step)) : 0));
-    const [sr, sg, sb] = SHADE_RGB;
     for (let y = 0, q = 0; y < h; y++) for (let x = 0, p = (y + view.y) * g.w + view.x; x < w; x++, q++, p++) {
-      const step = mask[q];
+      // What the ground was painted in shadow is as dark as by day: it is darkened too when shadows are stronger.
+      const painted = clothed.has(q) ? 0 : g.shade[p], step = Math.max(mask[q], painted);
       if (!step) continue;
       let a = alphas[step];
       if (g.depth[p] > 0) a *= shadowFade(g.depth[p]);
-      const under = clothed.has(q) ? 0 : alphas[g.shade[p]]; // 0 in the light
-      if (under) a = Math.max(0, (a - under) / (1 - under));
+      // What the ground painted in shadow has already lost; 0 in the light.
+      const under = painted ? shadowAlpha(painted) : 0;
+      if (a <= under) continue;
       const o = q * 4;
-      d[o] += (sr - d[o]) * a;
-      d[o + 1] += (sg - d[o + 1]) * a;
-      d[o + 2] += (sb - d[o + 2]) * a;
+      for (let c = 0; c < 3; c++) d[o + c] *= (1 - a * SHADE_TAKES[c]) / (1 - under * SHADE_TAKES[c]);
     }
     t0 = part('shadows', t0);
     const spots = settingsOf(this.scene).light === 'dark' ? this.spotsOf(view, g) : null;

@@ -22,7 +22,7 @@
   "a": {"say": "smuggler.spidersGone", "face": "smile", "do": [{"give": "silk"}], "go": "b"},
   "b": {"say": "smuggler.gossip1", "face": "shifty", "gesture": "shake", "do": [{"reach": "favour:spiders"}], "end": true} } },
  "smuggler.crabAsk": { "with": "smuggler", "start": "a", "nodes": {
-  "a": {"say": "smuggler.crabAsk", "end": true} } },
+  "a": {"say": "smuggler.crabAsk", "do": [{"note": "crabStew"}], "end": true} } },
  "smuggler.crabEaten": { "with": "smuggler", "start": "a", "nodes": {
   "a": {"say": "smuggler.crabEaten", "face": "sad", "gesture": "droop", "go": "b"},
   "b": {"say": "smuggler.gossip2", "face": "smirk", "do": [{"reach": "favour:crabStew"}], "end": true} } },
@@ -38,12 +38,12 @@
  "smuggler.treasure": { "with": "smuggler", "start": "a", "nodes": {
   "a": {"say": "smuggler.treasure", "face": "smirk", "end": true} } },
  "smuggler.omeletteAsk": { "with": "smuggler", "start": "a", "nodes": {
-  "a": {"say": "smuggler.omeletteAsk", "end": true} } },
+  "a": {"say": "smuggler.omeletteAsk", "do": [{"note": "omelette"}], "end": true} } },
  "smuggler.omeletteEaten": { "with": "smuggler", "start": "a", "nodes": {
   "a": {"say": "smuggler.omeletteEaten", "face": "closed", "gesture": "chuckle", "go": "b"},
   "b": {"say": "smuggler.gossip3", "face": "shifty", "gesture": "nod", "do": [{"reach": "favour:omelette"}], "end": true} } },
  "smuggler.mushroomAsk": { "with": "smuggler", "start": "a", "nodes": {
-  "a": {"say": "smuggler.mushroomAsk", "face": "smirk", "end": true} } },
+  "a": {"say": "smuggler.mushroomAsk", "face": "smirk", "do": [{"note": "mushroomStew"}], "end": true} } },
  "smuggler.mushroomEaten": { "with": "smuggler", "start": "a", "nodes": {
   "a": {"say": "smuggler.mushroomEaten", "face": "sad", "gesture": "droop", "replies": [{"text": "smuggler.r.knew", "go": "b"}, {"text": "smuggler.r.light", "go": "light"}]},
   "light": {"say": "smuggler.light", "face": "sad", "gesture": "droop", "go": "b"},

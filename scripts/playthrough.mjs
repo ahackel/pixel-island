@@ -20,7 +20,7 @@
 // A few things are done by hand instead of by walking, because they will not wait: a fish and a crab are reached by
 // standing next to them (`place`), and hunger and energy are topped up now and then (`fill`), as the FULL cheat does.
 // Everything else is a tap, a bag action, sleeping or building, as the player does it.
-import { T, S, wait, fail, until, settle, idle, lying, dist, count, tapAt, pickUp, clearAround, tidy, tapSlot, pressSeen, thought, toBlanket, rest, step, questIs, page, log, begin, finish } from './playing.mjs';
+import { T, S, wait, fail, until, settle, idle, lying, dist, count, tapAt, pickUp, clearAround, tidy, tapSlot, craft, pressSeen, thought, toBlanket, rest, step, questIs, page, log, begin, finish } from './playing.mjs';
 
 await begin('playthrough', 'tutorial');
 
@@ -28,11 +28,14 @@ await step('quest 1, eat: a coconut from the ground', async () => {
   await questIs('eat')('start');
   // Doing nothing, the player is told how to begin; and again at a second press on the quest's picture.
   await wait(21000);
-  if (!(await thought()).startsWith('I tap the sand')) await fail(`no hint for a player who does nothing: "${await thought()}"`);
+  const hinted = async () => (await S()).told?.key === 'hint.coconut';
+  if (!(await hinted())) await fail('no hint for a player who does nothing');
+  await settle();
   await page.evaluate(() => document.querySelector('.quest').click());
-  const about = await thought();
+  if (!(await thought())) await fail('nothing said at a press on the quest');
   await page.evaluate(() => document.querySelector('.quest').click());
-  if (about === await thought() || !(await thought()).startsWith('I tap the sand')) await fail('no hint at a second press on the quest');
+  if (!(await hinted())) await fail('no hint at a second press on the quest');
+  await settle();
   await pickUp('coconut');
   // By taps alone: in hand, then eaten.
   await T('hold', null);
@@ -44,10 +47,7 @@ await step('quest 1, eat: a coconut from the ground', async () => {
 
 await step('quest 2, fish: a spear from wood and a stone, a fish speared', async () => {
   await pickUp('wood'); await pickUp('stone');
-  await T('hold', null);
-  await tapSlot('Wood');
-  await pressSeen('Tie');
-  await until('the spear in the bag', (s) => s.bag.includes('spear'));
+  await craft(['wood', 'stone'], 'spear');
   await T('hold', 'spear');
   for (let n = 0; n < 12; n++) {
     const s = await S();
@@ -143,13 +143,12 @@ await step('quest 7, storm: it breaks once it is dark, and is waited out under t
   await T('clock', 628);
   await until('the storm at nightfall', (s) => s.quest.id === 'storm', 6000);
   await settle();
+  await until('the lightning to strike a palm', (s) => s.struck !== null && s.quest.id === 'storm', 5000);
   await until('the storm over and the fire quest begun the same night', (s) => s.quest.id === 'fire' && s.day === 2, 30000);
 });
 
-await step('quest 8, fire: lightning on a palm, a torch from the stump, a campfire by the hut', async () => {
+await step('quest 8, fire: a torch from the burning stump, a campfire by the hut', async () => {
   let s = await questIs('fire')('after the storm');
-  await settle();
-  await until('the lightning to strike a palm', (x) => x.struck !== null, 30000);
   await settle();
   await tidy();
   await pickUp('wood');
@@ -158,8 +157,11 @@ await step('quest 8, fire: lightning on a palm, a torch from the stump, a campfi
   s = await S();
   await T('place', s.hut.i + 1.9, s.hut.j + 0.2);
   await T('hold', null);
+  // The button is there only with the bag open.
+  await pressSeen('Bag');
   await tapSlot('Wood');
   await pressSeen('Put down');
+  await pressSeen('Bag');
   const byTheHut = (x) => lying(x, 'wood').filter((l) => dist(l, x.hut) <= 2.9 && l.i - x.hut.i > 1.3);
   await until('the wood to land by the hut', (x) => byTheHut(x).length > 0, 8000);
   s = await S();
@@ -174,7 +176,7 @@ await step('quest 8, fire: lightning on a palm, a torch from the stump, a campfi
   await until('the campfire lit and the quest done', (x) => x.fires.length > 0 && x.quest.done, 8000);
 });
 
-await step('quest 9, axe: a night awake, then wood, a stone and a vine tied together, four logs cut', async () => {
+await step('quest 9, axe: a night awake, then wood, a stone and a vine made into an axe at the stump, four logs cut', async () => {
   // The night's own things: a fish, half asleep, grilled over the fire; and a memory by the fire.
   await T('fill');
   if (!(await S()).bag.includes('spear')) await pickUp('spear');
@@ -206,12 +208,7 @@ await step('quest 9, axe: a night awake, then wood, a stone and a vine tied toge
   await questIs('axe')('after a night awake');
   await tidy();
   await pickUp('wood'); await pickUp('stone'); await pickUp('vine');
-  // Wood goes into two things here (with the stone a spear), so Tie asks what to.
-  await T('hold', null);
-  await tapSlot('Wood');
-  await pressSeen('Tie');
-  await tapSlot('Vine');
-  await until('the axe in the bag', (x) => x.bag.includes('axe'));
+  await craft(['wood', 'stone', 'vine'], 'axe');
   await T('hold', 'axe');
   for (let n = 0; n < 6; n++) {
     const s = await S();

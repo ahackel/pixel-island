@@ -6,7 +6,7 @@ import { ISLANDS } from './voyage.ts';
 export interface Options {
   /** `?speed=20`: the game clock 20 times faster (0.1 at least). */
   speed: number;
-  /** `?quest=5`: a new game from the fifth quest, with what the ones before brought; never saved, so the real save is kept. */
+  /** `?quest=storm`, or `?quest=5` for the fifth: a new game begun at that quest at once, with what the ones before brought; never saved, so the real save is kept. */
   tryout: boolean;
   /** The quest a new game starts at, by index: 0, or the tryout's. */
   startQuest: number;
@@ -31,13 +31,15 @@ export interface Options {
 /** The island `?island=` names, by its story's id. */
 const islandNamed = (x: string | null): string | null => (ISLANDS[Number(x) - 1] ?? ISLANDS.find((i) => i.slug === x || i.id === x))?.id ?? null;
 
-export function optionsOf(search: string, quests: number): Options {
+/** The debug options in the address; `quests`: the ids of the story's quests, in order. */
+export function optionsOf(search: string, quests: readonly string[]): Options {
   const params = new URLSearchParams(search);
   const cave = params.has('cave');
+  const named = quests.indexOf(params.get('quest') ?? '');
   return {
     speed: Math.max(0.1, Number(params.get('speed')) || 1),
     tryout: params.has('quest'),
-    startQuest: Math.min(quests, Math.max(1, Math.floor(Number(params.get('quest'))) || 1)) - 1,
+    startQuest: named >= 0 ? named : Math.max(0, Math.min(quests.length, Math.floor(Number(params.get('quest'))) || 1) - 1),
     cave,
     island: cave ? 'rocky' : islandNamed(params.get('island')),
     scene: params.get('scene') || null,

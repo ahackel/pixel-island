@@ -34,8 +34,9 @@ const STUMP_PX = 14;
  * at the break and a flame burning on it. Made once per palm (a stump does not sway), its pixels
  * kept, so its shadow is worked out once too.
  */
-const stumps = new Map<string, { stump: Picture; top: { x: number; y: number } }>();
-function stumpOf(palm: Thing): { stump: Picture; top: { x: number; y: number } } {
+type Stump = Pick<Thing, 'picture' | 'w' | 'h' | 'foot'> & { top: { x: number; y: number } };
+const stumps = new Map<string, Stump>();
+function stumpOf(palm: Thing): Stump {
   const key = `${palm.spot.i},${palm.spot.j}`;
   let s = stumps.get(key);
   if (!s) {
@@ -53,24 +54,24 @@ function stumpOf(palm: Thing): { stump: Picture; top: { x: number; y: number } }
       if (!c || c === SHADOW) return c;
       return y < cut + 2 ? (x % 2 === y % 2 ? FLAME_COLORS.r : FLAME_COLORS.o) : char(c);
     });
-    // Only the size is kept, not the palm: the stump outlives the palm's wind-frame picture.
-    const { w, h } = palm;
-    const stump: Picture = { get: (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? null : pixels[y * w + x]) };
-    stumps.set(key, (s = { stump, top }));
+    // Size and foot are this wind frame's, as the pixels are: each frame has its own, and the stump would jump about with them.
+    const { w, h, foot } = palm;
+    const picture: Picture = { get: (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? null : pixels[y * w + x]) };
+    stumps.set(key, (s = { picture, w, h, foot, top }));
   }
   return s;
 }
 /** Where a palm breaks, in ground pixels from its foot: where lightning strikes and the stump burns. */
 export function breakOf(palm: Thing): { dx: number; dy: number } {
-  const { top } = stumpOf(palm);
-  return { dx: top.x - palm.foot.x, dy: top.y - palm.foot.y };
+  const { top, foot } = stumpOf(palm);
+  return { dx: top.x - foot.x, dy: top.y - foot.y };
 }
 const STUMP_FX: Attach = { ...FLAME_GLOW, system: 'stump-fire' };
 export function stumpThings(palm: Thing, ms: number): Thing[] {
-  const s = stumpOf(palm);
+  const { top, ...still } = stumpOf(palm), stump: Thing = { ...palm, ...still };
   // The flame's bottom row on the break.
-  const flame = flameOn(palm, { x: s.top.x, y: s.top.y - 1 }, ms);
-  return [{ ...palm, picture: s.stump }, { ...flame, fx: STUMP_FX }];
+  const flame = flameOn(stump, { x: top.x, y: top.y - 1 }, ms);
+  return [stump, { ...flame, fx: STUMP_FX }];
 }
 
 // ------------------------------------------------------------------ the strike
@@ -101,7 +102,10 @@ interface Bit { x: number; y: number; vx: number; vy: number; floor: number; lif
 export class Strike {
   private bolt: { x: number; y: number }[][] = [];
   private bits: Bit[] = [];
-  constructor(hit: { x: number; y: number }, ground: number, private start: number) {
+  private start: number;
+  // Plain fields, not parameter properties, so the tests can load this file.
+  constructor(hit: { x: number; y: number }, ground: number, start: number) {
+    this.start = start;
     // The main stroke from far above, zigzagging, and two short forks off it.
     const main = [{ ...hit }];
     let { x, y } = hit;
@@ -159,7 +163,9 @@ export class Strike {
  */
 export class Burst {
   private bits: (Bit & { c: number[] })[] = [];
-  constructor(at: { x: number; y: number }, ground: number, private start: number, colors: string[], n = 24) {
+  private start: number;
+  constructor(at: { x: number; y: number }, ground: number, start: number, colors: string[], n = 24) {
+    this.start = start;
     for (let k = 0; k < n; k++) {
       const a = Math.random() * Math.PI * 2;
       const v = 20 + Math.random() * 45;

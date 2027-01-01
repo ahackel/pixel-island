@@ -2,6 +2,8 @@
 // (content/interactions.json), its spots and dialogues, and the texts it brings. A game says which island's story it is on (`Game.story`), and
 // everything that reads the quests asks the bundle. Plain data, so the tests can use it.
 import tutorialQuests from './content/islands/tutorial/quests.json' with { type: 'json' };
+import tutorialRules from './content/islands/tutorial/interactions.json' with { type: 'json' };
+import tutorialSpots from './content/islands/tutorial/spots.json' with { type: 'json' };
 import rockyQuests from './content/islands/rocky/quests.json' with { type: 'json' };
 import rockyLoca from './content/islands/rocky/loca.json' with { type: 'json' };
 import rockyRules from './content/islands/rocky/interactions.json' with { type: 'json' };
@@ -43,7 +45,7 @@ export const bundle = (id: string, quests: readonly Quest[], own: readonly Rule[
   ({ id, quests, rules: [...own, ...RULES], loca, spots: more.spots ?? [], dialogues: more.dialogues ?? {}, extra: more.extra ?? {} });
 
 /** The tutorial, the first island: the demo's week. */
-export const TUTORIAL = bundle('tutorial', tutorialQuests as Quest[]);
+export const TUTORIAL = bundle('tutorial', tutorialQuests as Quest[], tutorialRules as Rule[], {}, { spots: tutorialSpots as SpotDef[] });
 /** The rocky island: the smuggler's favours, the dog, and the map in the stash. */
 export const ROCKY = bundle('rocky', rockyQuests as Quest[], rockyRules as Rule[], rockyLoca, {
   spots: rockySpots as SpotDef[],

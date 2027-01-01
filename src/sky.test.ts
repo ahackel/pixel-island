@@ -53,3 +53,12 @@ test('a weather that changes during the day does so little by little, and gets t
   for (let t = 0; t < 20; t += 0.1) w = drift(w, fair, 0.1);
   assert.deepEqual(w, fair);
 });
+
+test('the sky clouds over before the rain falls', () => {
+  const rain = weatherAt('rain', 'rain', 0);
+  let w = weatherAt('cloudy', 'cloudy', 0);
+  for (let t = 0; t < 3; t += 0.1) w = drift(w, rain, 0.1);
+  assert.ok(w.cloud > 0.75 && w.rain === 0, `${w.cloud} ${w.rain}`);
+  for (let t = 0; t < 30; t += 0.1) w = drift(w, rain, 0.1);
+  assert.deepEqual(w, rain);
+});

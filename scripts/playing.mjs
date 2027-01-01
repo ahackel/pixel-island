@@ -90,7 +90,12 @@ export async function settle() {
     if (s.telling) { quiet = 0; await T('dismiss'); await wait(100); } else { quiet++; await wait(250); }
   }
 }
-export const idle = async (what) => { await until(`${what}: the walk to end`, (s) => !s.walking && !s.sleeping); await settle(); return S(); };
+export const idle = async (what) => {
+  // What is told on the way holds the walk still: it is read first.
+  for (let s; (s = await until(`${what}: the walk to end`, (s) => s.telling || (!s.walking && !s.sleeping))).walking || s.sleeping; ) await settle();
+  await settle();
+  return S();
+};
 export const lying = (s, item) => s.lying.filter((l) => l.item === item);
 export const dist = (a, b) => Math.hypot(a.i - b.i, a.j - b.j);
 export const count = (s, item) => s.bag.filter((i) => i === item).length;
@@ -176,7 +181,7 @@ export async function clearAround(spot, r = 1.4, keep = null) {
     await dump(taken);
   }
 }
-/** Makes room in the bag as the player does: eats what is food (dragged onto the survivor), drags the rest out onto the sand (the bag holds ten kinds). */
+/** Makes room in the bag as the player does: eats what is food (dragged onto the survivor), drags the rest out onto the sand (so nothing in it is in the way of what comes). */
 export async function tidy(keep = []) {
   await T('hold', null);
   const food = ['coconut', 'fish', 'wrasse', 'snapper', 'crab', 'fishSoup'];
@@ -188,11 +193,23 @@ export async function tidy(keep = []) {
   await dump((await S()).bag.filter((it) => !keep.includes(it)));
 }
 export const slotOf = async (item) => (await S()).bag.indexOf(item);
-/** Ties the first `a` onto the first `b` in the bag, as a drag does. */
-export async function tie(a, b, makes) {
-  const ok = await T('tie', await slotOf(a), await slotOf(b));
-  if (!ok) await fail(`${a} and ${b} would not tie`);
-  await until(`the ${makes} in the bag`, (s) => s.bag.includes(makes));
+/** Makes something at the tree stump, or at `pot` (the kitchen or a campfire) of the kinds of things named, as the player does: a tap on it, each thing tapped in the bag, Craft or Cook, and out by the arrow; then back to where the survivor was. */
+export async function craft(things, makes, pot) {
+  const s = await S(), at = pot ?? s.spots.find((x) => x.id === 'treeStump');
+  if (!at) await fail('no tree stump here');
+  await T('hold', null);
+  await T('place', at.i + (pot ? 0 : 0.95), at.j + (pot ? 1 : 0));
+  await wait(200);
+  const click = async (at, what) => { if (!await page.evaluate((q) => { const b = document.querySelector(q), seen = !!b?.checkVisibility(); if (seen) b.click(); return seen; }, at)) await fail(`${what} does not show`); await wait(100); };
+  await tapAt(at, at.up ?? 4);
+  await idle('walking up to it');
+  for (const t of things) await click(`.bag [data-item="${t}"]`, `${t} in the bag`);
+  await click(`.tray [aria-label="${pot ? 'Cook' : 'Craft'}"]`, "the tray's button");
+  await until(`the ${makes} in the bag`, (x) => x.bag.includes(makes));
+  // A quest done by it has shut the bag, and with it the crafting.
+  if (await page.evaluate(() => !document.querySelector('.bag').classList.contains('shut'))) await click('.leave', 'the way out');
+  await settle();
+  await T('place', s.at.i, s.at.j);
 }
 /** Walks to the blanket (the hut's middle): a thing lying near it may take the tap, so such things are cleared away and it is tapped again. */
 export async function toBlanket(what) {
@@ -290,13 +307,20 @@ export async function begin(name, address = '') {
   const framesNow = async () => (await S()).frames;
   for (let f = await framesNow(), n = 0; n < 40 && (await framesNow()) === f; n++) await page.clock.runFor(1);
   await wait(1500);
+  // A game asked for at a quest has begun already.
+  if (address.includes('quest=')) await until('the quest asked for', (s) => s.present && s.telling);
+  else await newSurvivor();
+  await settle();
+}
+
+/** From the menu: a new game, with a survivor made for it. */
+export async function newSurvivor() {
   await press('New game');
   await wait(1200);
   await press('Start');
   await page.fill('input[aria-label="Name"]', 'Robin');
   await press('Yes');
   await until('the survivor to wake on the beach', (s) => s.present && !s.sleeping && s.telling, 30000);
-  await settle();
 }
 
 /** The end of a playthrough of `all` steps: fails on any error the game logged, else says `done` and exits. */

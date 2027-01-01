@@ -4,7 +4,7 @@
 //
 //   npm run playthrough:rocky
 //   FROM=9 npm run playthrough:rocky     from quest 9 on, as `?quest=9` opens the island (the quests before it are skipped)
-import { S, T, begin, clearAround, count, dist, fail, finish, idle, log, page, pickUp, questIs, settle, sleepThrough, step as play, tapAt, tidy, tie, toBlanket, until, wait } from './playing.mjs';
+import { S, T, begin, clearAround, count, dist, fail, finish, idle, log, page, pickUp, questIs, settle, sleepThrough, step as play, tapAt, tidy, craft, toBlanket, until, wait } from './playing.mjs';
 
 const FROM = Number(process.env.FROM) || 1;
 /** A step of the story, but for one before the quest to start from. */
@@ -111,8 +111,9 @@ async function hunt(what, list, items) {
 /** A spear in the bag, made if there is none. */
 async function spear() {
   if ((await S()).bag.includes('spear')) return;
-  await pickUp('wood'); await pickUp('stone'); await tie('wood', 'stone', 'spear');
+  await pickUp('wood'); await pickUp('stone'); await craft(['wood', 'stone'], 'spear');
 }
+const aFish = async () => (await S()).bag.find((b) => FISH.includes(b));
 const back = async () => { const s = await S(); await T('place', s.blanket.i + 1.2, s.blanket.j); };
 /** The dog, sent to a spot, until what it brings is in the bag. */
 async function fetch(id, item) {
@@ -137,7 +138,7 @@ await step('quest 1, wreck: the pot from the wreck', async () => {
 
 await step('quest 2, meal: a fire struck with flint, a fish, a soup', async () => {
   await pickUp('flint'); await pickUp('wood');
-  await tie('wood', 'flint', 'fire');
+  await craft(['wood', 'flint'], 'fire');
   await T('hold', 'fire');
   const s = await S();
   // The nearest wood, lit where it lies.
@@ -149,9 +150,7 @@ await step('quest 2, meal: a fire struck with flint, a fish, a soup', async () =
   await spear();
   await hunt('fish', 'fish', FISH);
   await back();
-  await T('hold', 'pot');
-  await tapAt((await S()).fires[0], 4); await idle('cooking');
-  await until('a fish soup', has('fishSoup'));
+  await craft([await aFish()], 'fishSoup', (await S()).fires[0]);
   await next('smuggler');
 });
 
@@ -169,7 +168,7 @@ await step('quest 5, shelter: the hut', async () => {
   await talkTo('smugglerBeach');
   await tidy(['pot', 'lantern']);
   await pickUp('hammer');
-  // Pot, lantern and hammer leave three places in the bag: the wood comes in two loads.
+  // The wood comes in two loads.
   for (let load = 0; load < 2; load++) {
     for (let n = 0; n < 2; n++) await pickUp('wood');
     await toBlanket('walking to the hut');
@@ -198,7 +197,7 @@ await step('quest 6, kitchen: stones, wood, a fire and the pot', async () => {
   await use('kitchen1', 'wood', 'the wood', flag('kitchen2'));
   await settle(); await tidy(['pot', 'lantern', 'hammer']); await pickUp('wood');
   // A light: the second flint, or the campfire from the first day while it burns.
-  if ((await S()).lying.some((l) => l.item === 'flint')) { await pickUp('flint'); await tie('wood', 'flint', 'fire'); } else {
+  if ((await S()).lying.some((l) => l.item === 'flint')) { await pickUp('flint'); await craft(['wood', 'flint'], 'fire'); } else {
     await T('hold', 'wood'); await tapAt((await S()).fires[0], 4); await idle('a torch from the campfire');
   }
   await use('kitchen2', 'fire', 'the kitchen fire', flag('kitchen3'));
@@ -223,7 +222,7 @@ await step('quest 8, crab stew: a net, a crab, a coconut', async () => {
   await tidy(KEEP);
   await talkTo('smugglerCove');
   await pickUp('wood');
-  await tie('wood', 'silk', 'net');
+  await craft(['wood', 'silk'], 'net');
   await use('netPlace', 'net', 'setting the net', flag('netSet'));
   await settle();
   // The net is full in the morning; this story sleeps on it.
@@ -231,7 +230,7 @@ await step('quest 8, crab stew: a net, a crab, a coconut', async () => {
   await use('netFull', null, 'the crab in the net', has('crab'));
   await settle();
   await pickUp('coconut');
-  await use('kitchen4', 'crab', 'cooking the crab', has('crabStew'));
+  await craft(['crab', 'coconut'], 'crabStew', await spotOf('kitchen4'));
   await settle();
   await talkTo('smugglerCove', 'crabStew');
   await until('the crab stew quest done', (s) => s.quest.done && s.quest.id === 'crabStew');
@@ -242,7 +241,7 @@ await step('quests 9 and 10, cave and dog: the web before the cave, the cage, a 
   await tidy(KEEP);
   // Something for the dog to eat: a fish soup from the kitchen.
   await spear(); await hunt('fish', 'fish', FISH); await back();
-  await use('kitchen4', (await S()).bag.find((b) => FISH.includes(b)), 'cooking for the dog', has('fishSoup'));
+  await craft([await aFish()], 'fishSoup', await spotOf('kitchen4'));
   await settle(); await tidy([...KEEP, 'fishSoup']);
   if (!(await S()).bag.includes('hammer')) await pickUp('stone');
   await use('caveWeb', 'lantern', 'the web before the cave', flag('burnt.caveWeb'));
@@ -302,7 +301,7 @@ await step('quest 13, omelette: the rockfall in the cave dug away, up the ladder
   await use('nest1', null, 'an egg', has('egg')); await settle();
   await through('hole1', 'dog-cave');
   await through('exit', 'rocky-island');
-  await use('kitchen4', 'egg', 'the omelette', has('omelette')); await settle();
+  await craft(['egg'], 'omelette', await spotOf('kitchen4')); await settle();
   await talkTo('smugglerCove', 'omelette');
   await next('mushroomStew');
 });
@@ -313,7 +312,7 @@ await step('quest 14, mushroom stew: mushrooms from the cave', async () => {
   await through('caveMouth', 'dog-cave', 6);
   await use('mush1', null, 'a mushroom', has('mushroom')); await settle();
   await through('exit', 'rocky-island');
-  await use('kitchen4', 'mushroom', 'the stew', has('mushroomStew')); await settle();
+  await craft(['mushroom'], 'mushroomStew', await spotOf('kitchen4')); await settle();
   await talkTo('smugglerCove', 'mushroomStew', [1]);
   await next('stash');
 });

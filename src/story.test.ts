@@ -49,14 +49,14 @@ test('a quest whose task needs what no quest brings is caught, and says what is 
   assert.ok(about(story(first('hut', (q) => ({ ...q, start: q.start!.filter((e) => !('washUp' in e)) }))), 'hut')[0].includes('nothing gives hammer'));
   // The crate has to wash up to be opened.
   assert.ok(about(story(first('crate', noStart)), 'crate')[0].includes('no crate'));
-  // The spear is a stick and a stone, and the stones come with the fish quest.
-  assert.ok(about(story(first('fish', noStart)), 'fish')[0].includes('nothing gives spear'));
+  // The spear is a stick and a stone, and the stones are there from the start.
+  assert.ok(about(story(first('eat', noStart)), 'fish')[0].includes('nothing gives spear'));
   // The raft needs the sailcloth.
   assert.ok(about(story(first('raft', noStart)), 'raft')[0].includes('nothing gives cloth'));
 });
 
 test('a fire from lightning needs the lightning, and the storm its weather', () => {
-  const noStrike = about(story(first('fire', without('strike'))), 'fire');
+  const noStrike = about(story(first('storm', without('strike'))), 'fire');
   assert.equal(noStrike.length, 1);
   assert.ok(noStrike[0].includes('fire'), noStrike[0]);
   assert.ok(about(story(first('storm', without('weather'))), 'storm')[0].includes('no storm'));
@@ -86,9 +86,9 @@ test('goals about items and meals are followed too: what nothing gives, nothing 
   // Cooking needs the pot, a fish (so a spear, so stones), and a fire (so flint and a stick).
   const soup = (start: Quest['start']) => story([quest('made:fishSoup', start)]);
   assert.deepEqual(soup([{ washUp: ['pot', 'flint'] }, { stones: 1 }]), []);
-  assert.ok(soup([{ washUp: ['flint'] }, { stones: 1 }])[0].includes('nothing to hold of pot'));
-  assert.ok(soup([{ washUp: ['pot'] }, { stones: 1 }])[0].includes('no lit campfire'));
-  assert.ok(soup([{ washUp: ['pot', 'flint'] }])[0].includes('no fish in the bag'));
+  assert.ok(soup([{ washUp: ['flint'] }, { stones: 1 }])[0].includes('pot missing'));
+  assert.ok(soup([{ washUp: ['pot'] }, { stones: 1 }])[0].includes('lit campfire missing'));
+  assert.ok(soup([{ washUp: ['pot', 'flint'] }])[0].includes('fish missing'));
 });
 
 test('an empty story needs nothing, and a quest can use what its own start brings', () => {

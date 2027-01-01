@@ -2,7 +2,7 @@
 // quest as it starts (quests.ts) are both short lists of these effects, done in the order written. What an effect does
 // to the game is actions.ts's (the `Doer`); what a list may say, and its checks, are here. Plain rules, no page or engine
 // code, so the tests can use them.
-import { BAG_ITEMS, isThing, type BagItem } from './crafts.ts';
+import { RECIPES, BAG_ITEMS, isThing, type BagItem } from './crafts.ts';
 
 /** The weather of a day. */
 export const KINDS = ['sunny', 'cloudy', 'windy', 'fog', 'rain', 'storm'] as const;
@@ -11,7 +11,7 @@ export type Kind = (typeof KINDS)[number];
 export const LOCA_ID = /^[A-Za-z][\w.-]*$/;
 
 /** What only the game can do, by name (actions.ts has one function for each). Everything else is an effect in the data. */
-export const HANDLERS = ['smashCrate', 'priseCrate', 'removeItem', 'fell', 'lightTorch', 'lightFire'] as const;
+export const HANDLERS = ['smashCrate', 'priseCrate', 'removeItem', 'fell', 'lightTorch', 'lightFire', 'craft', 'cook'] as const;
 export type Handler = (typeof HANDLERS)[number];
 
 /**
@@ -31,7 +31,8 @@ export type Handler = (typeof HANDLERS)[number];
  * - `flag`: something that is so from now on, by name (`Game.flags`), which conditions ask for (`flag:<name>`). One starting
  *   `day.` is forgotten in the morning (a nest emptied). `$` in it is the marker the spot acted on stands at.
  * - `talk`: a dialogue (dialogue.ts), by its id.
- * - `tell`: a story thought, in the box (a text id).
+ * - `tell`: a story thought, which holds the game still (a text id); at a quest's start, before the quest's own.
+ * - `note`: how something is made goes into the notebook, by what it makes.
  * - `scare`: the survivor starts, lets go of what is in hand and runs a few steps off.
  * - `end`: the island's story is over: the end card, and the menu.
  */
@@ -49,6 +50,7 @@ export type Effect =
   | { flag: string }
   | { talk: string }
   | { tell: string }
+  | { note: BagItem }
   | { scare: true }
   | { end: true };
 
@@ -69,6 +71,7 @@ export interface Doer {
   flag(name: string): void;
   talk(id: string): void;
   tell(id: string): void;
+  note(item: BagItem): void;
   scare(): void;
   end(): void;
 }
@@ -76,7 +79,7 @@ export interface Doer {
 /** A doer that does nothing: spread it and fill in what matters (`{ ...idle, stones }`). */
 export const idle: Doer = {
   think() {}, reach() {}, give() {}, take() {}, full: () => false, call() {}, weather() {}, washUp() {}, stones() {}, strike() {},
-  flag() {}, talk() {}, tell() {}, scare() {}, end() {},
+  flag() {}, talk() {}, tell() {}, note() {}, scare() {}, end() {},
 };
 
 /** Does effects in order. A `room` effect with no room in the bag for what the list gives says so and stops there. */
@@ -94,6 +97,7 @@ export function run(effects: readonly Effect[], d: Doer): void {
     else if ('flag' in e) d.flag(e.flag);
     else if ('talk' in e) d.talk(e.talk);
     else if ('tell' in e) d.tell(e.tell);
+    else if ('note' in e) d.note(e.note);
     else if ('scare' in e) d.scare();
     else if ('end' in e) d.end();
     else if (d.full(effects.find((g) => 'give' in g)?.give)) return d.think('think.full');
@@ -111,10 +115,10 @@ export const goalsOf = (effects: readonly Effect[]): string[] => effects.flatMap
 /** Where a list stands, which says what it may use: a hand on a thing (`rule`), or a quest as it starts (`start`). */
 export type Where = 'rule' | 'start';
 export const ALLOWED: Record<Where, readonly string[]> = {
-  rule: ['think', 'reach', 'give', 'take', 'call', 'room', 'flag', 'talk', 'tell', 'scare', 'end'],
-  start: ['think', 'give', 'take', 'call', 'weather', 'washUp', 'stones', 'strike', 'flag'],
+  rule: ['think', 'reach', 'give', 'take', 'call', 'room', 'flag', 'talk', 'tell', 'note', 'scare', 'end'],
+  start: ['think', 'tell', 'give', 'take', 'call', 'weather', 'washUp', 'stones', 'strike', 'flag'],
 };
-const ALL = ['think', 'reach', 'give', 'take', 'call', 'room', 'weather', 'washUp', 'stones', 'strike', 'flag', 'talk', 'tell', 'scare', 'end'];
+const ALL = ['think', 'reach', 'give', 'take', 'call', 'room', 'weather', 'washUp', 'stones', 'strike', 'flag', 'talk', 'tell', 'note', 'scare', 'end'];
 const NAMES: Record<Where, string> = { rule: 'an interaction', start: "a quest's start" };
 
 /** The farthest `near` may say, in metres. */
@@ -150,6 +154,7 @@ export function checkEffects(effects: unknown, where: Where, label: string, know
     if ((key === 'think' || key === 'tell') && !(typeof v === 'string' && LOCA_ID.test(v) && v in known.loca)) out.push(`${x}: unknown text "${v}"`);
     else if (key === 'reach' && !known.goals.includes(v)) out.push(`${x}: unknown goal "${v}"`);
     else if (key === 'give' && !BAG_ITEMS.includes(v)) out.push(`${x}: unknown item "${v}"`);
+    else if (key === 'note' && !RECIPES.some((r) => r.makes === v)) out.push(`${x}: no recipe makes "${v}"`);
     else if (key === 'take' && !isThing(v)) out.push(`${x}: unknown thing "${v}"`);
     else if (key === 'call' && !HANDLERS.includes(v)) out.push(`${x}: unknown handler "${v}"`);
     else if (key === 'room' && v !== true) out.push(`${x}: room is written as true`);

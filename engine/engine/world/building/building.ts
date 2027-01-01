@@ -2,7 +2,7 @@
 // CELLS (roofs). Nothing here knows what a hut is: a building is just the pieces laid so far, and
 // each kind of piece (pieces/*.ts) draws itself. This module turns them into pictures for the frame
 // with what is shared: where an edge stands on the terrain, which cells a roof covers, the shadows,
-// which edges block walking and how a building looks from inside.
+// and which edges block walking.
 //
 //  - an edge piece stores only its edge; its heights come from the terrain's corners, so it follows
 //    slopes and stands on top across a cliff;
@@ -34,6 +34,8 @@ export interface Building {
   height: number;
   edges: Map<string, EdgePiece>;
   cells: Map<string, CellPiece>;
+  /** Its roofs are not drawn, to see under them (they still shade), and the walls stand as high as without one. */
+  open?: boolean;
 }
 export const emptyBuilding = (height: number): Building => ({ height, edges: new Map(), cells: new Map() });
 
@@ -65,10 +67,10 @@ export interface Part {
 }
 
 /**
- * How an edge piece is drawn: `cut` sawn off at half height, `cap` the eaves level of a roof over it, `fade` dissolved
+ * How an edge piece is drawn: `cap` the eaves level of a roof over it, `fade` dissolved
  * down to a stub; for a door, `open` and `locked` as on its piece.
  */
-export interface EdgeKind { on: 'edge'; draw(site: Site, e: Edge, height: number, o: { cut: boolean; cap?: number; fade?: number; open?: number; locked?: boolean; floor?: Floor }): Part }
+export interface EdgeKind { on: 'edge'; draw(site: Site, e: Edge, height: number, o: { cap?: number; fade?: number; open?: number; locked?: boolean; floor?: Floor }): Part }
 /** How a patch of cell pieces is drawn; `floor` is the highest ground under it. A covering kind is a roof. */
 export interface CellKind { on: 'cell'; covers: boolean; draw(site: Site, p: Patch, floor: number, height: number): Part }
 export type PieceKind = EdgeKind | CellKind;
@@ -203,8 +205,6 @@ export function patchesOf(b: Building): Patch[] {
 
 /** Whether an edge lies on or inside a patch's rectangle. */
 const under = (e: Edge, p: Patch) => e.i >= p.i0 && e.j >= p.j0 && (e.axis === 'H' ? e.i <= p.i1 && e.j <= p.j1 + 1 : e.i <= p.i1 + 1 && e.j <= p.j1);
-/** Whether an edge is on a patch's front: its far-j or far-i side, facing the viewer. */
-const frontOf = (e: Edge, p: Patch) => (e.axis === 'H' ? e.j === p.j1 + 1 && e.i >= p.i0 && e.i <= p.i1 : e.i === p.i1 + 1 && e.j >= p.j0 && e.j <= p.j1);
 
 // ------------------------------------------------------------------ drawing
 
@@ -230,32 +230,26 @@ export class BuildingView {
     return part;
   }
 
-  /**
-   * The building's parts, unsorted. `at` is where someone stands on the map: under a roof, that roof
-   * is hidden (it still shades) and the walls on its front are cut to half height.
-   */
-  parts(b: Building, at?: { x: number; y: number }): Part[] {
+  /** The building's parts, unsorted. */
+  parts(b: Building): Part[] {
     const { map } = this.site;
     const patches = patchesOf(b);
     const roofs = patches.filter((p) => (this.kinds[p.kind] as CellKind | undefined)?.covers);
-    const here = at && cellKey(Math.floor(at.x), Math.floor(at.y));
-    const home = here === undefined ? undefined : roofs.find((p) => p.cells.includes(here));
     const out: Part[] = [];
     for (const piece of b.edges.values()) {
       const kind = this.kinds[piece.kind];
       if (kind?.on !== 'edge') continue;
       const e = piece.edge;
-      const cut = !!home && frontOf(e, home);
-      const over = roofs.find((p) => p !== home && under(e, p));
+      const over = b.open ? undefined : roofs.find((p) => under(e, p));
       const cap = over && floorOf(map, over) + b.height;
       const fade = piece.fade ?? 0, open = piece.open ?? 0, locked = !!piece.locked;
-      out.push(this.kept1(`${piece.kind}|${edgeKey(e)}|${cut}|${cap}|${b.height}|${fade}|${open}|${locked}|${piece.floor}`, () => kind.draw(this.site, e, b.height, { cut, cap, fade, open, locked, floor: piece.floor })));
+      out.push(this.kept1(`${piece.kind}|${edgeKey(e)}|${cap}|${b.height}|${fade}|${open}|${locked}|${piece.floor}`, () => kind.draw(this.site, e, b.height, { cap, fade, open, locked, floor: piece.floor })));
     }
     for (const p of patches) {
       const kind = this.kinds[p.kind];
       if (kind?.on !== 'cell') continue;
       const part = this.kept1(`${p.kind}|${p.i0},${p.i1},${p.j0},${p.j1}|${b.height}|${p.laid}`, () => kind.draw(this.site, p, floorOf(map, p), b.height));
-      out.push({ ...part, patch: p, hidden: p === home });
+      out.push({ ...part, patch: p, hidden: b.open && roofs.includes(p) });
     }
     return out;
   }

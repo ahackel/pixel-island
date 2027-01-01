@@ -39,7 +39,7 @@ export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
   const capMax = opt.cap ?? 0;
   return {
     on: 'edge',
-    draw(site, e, height, { cut, fade = 0 }) {
+    draw(site, e, height, { fade = 0 }) {
       const { map, ground } = site;
       const sd = map.seed ?? { i: 0, j: 0 };
       const [h0, h1] = endHeights(map, e);
@@ -49,7 +49,7 @@ export function rockWall(opt: Partial<RockWallOptions> = {}): EdgeKind {
       const xmin = o.x + (e.axis === 'H' ? e.i - e.j : e.i - e.j - 1) * HALF_W;
       const sy = o.y + (e.i + e.j) * HALF_H; // the row of the first end at level 0
       const pad = 1;
-      const tall = (cut ? height / 2 : height) * LEVEL_PX;
+      const tall = height * LEVEL_PX;
       // The ceiling, in pixels over level 0: `tall` over the highest floor.
       const ceiling = highestFloor(map) * LEVEL_PX + tall;
       // The cap: how many cells behind the wall are rock (or ground below its foot).

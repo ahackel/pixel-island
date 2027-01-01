@@ -57,9 +57,8 @@ test('what a task needs only comes with its own quest', () => {
   assert.equal(brings('vine'), of('axe'));
   assert.equal(brings('cloth'), of('raft'));
   assert.equal(brings('crate'), of('crate'));
-  assert.equal(stonesOut(of('fish') - 1, QUESTS), false);
-  assert.equal(stonesOut(of('fish'), QUESTS), true);
-  assert.equal(QUESTS.findIndex((q) => q.start?.some((e) => 'strike' in e)), of('fire'));
+  assert.equal(stonesOut(of('eat'), QUESTS), true);
+  assert.equal(QUESTS.findIndex((q) => q.start?.some((e) => 'strike' in e)), of('storm'));
   // Each night the story goes on in is one the survivor may sleep through or not: the crabs by dark, the storm, the fire.
   assert.equal(QUESTS[of('storm') - 1].id, 'hut');
   assert.equal(QUESTS[of('storm')].night, true);
@@ -105,9 +104,9 @@ test('the start effects are done in the order written, and weather and stones ar
 });
 
 test('the game reports what happens to items, and the checks know which goals those are', () => {
-  for (const goal of ['got:pot', 'got:fish', 'got:fishSoup', 'ate:coconut', 'ate:fishSoup', 'made:spear', 'made:axe']) assert.ok(ITEM_GOALS.includes(goal), goal);
+  for (const goal of ['got:pot', 'got:fish', 'got:fishSoup', 'ate:coconut', 'ate:fishSoup', 'made:spear', 'made:axe', 'made:fishSoup']) assert.ok(ITEM_GOALS.includes(goal), goal);
   // Only food is eaten, and only what a recipe makes is made by itself.
-  for (const goal of ['ate:stone', 'ate:pot', 'made:pot', 'made:fishSoup']) assert.ok(!ITEM_GOALS.includes(goal), goal);
+  for (const goal of ['ate:stone', 'ate:pot', 'made:pot', 'made:grilledFish']) assert.ok(!ITEM_GOALS.includes(goal), goal);
   // A rule may reach `made:` of any item (cooking does), and a quest may wait for what rules reach.
   assert.ok(knownGoals(QUESTS).includes('made:fishSoup'));
   assert.ok(reportedGoals(RULES).includes('made:fishSoup'));

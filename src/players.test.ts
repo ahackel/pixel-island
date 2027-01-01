@@ -7,7 +7,7 @@ const kept: any = Object.defineProperties({}, {
   getItem: { value: (k: string) => kept[k] ?? null }, setItem: { value: (k: string, v: string) => void (kept[k] = v) }, removeItem: { value: (k: string) => void delete kept[k] },
 });
 Object.defineProperty(globalThis, 'localStorage', { value: kept });
-const { clearGames, dressPlayer, FIRST, keepPlayers, player, playAs, players } = await import('./players.ts');
+const { clearGames, dressPlayer, FIRST, keepPlayers, notebook, player, playAs, players, writeDown } = await import('./players.ts');
 const { characters } = await import('./characters.ts');
 const { adoptGames, loadGame } = await import('./save.ts');
 const { finishedIslands, finishIsland, savedDay, saveKey } = await import('./voyage.ts');
@@ -47,7 +47,19 @@ test('the line has the players first, and keeps one another tab made meanwhile',
   assert.deepEqual(players().map((p) => p.name), ['Castaway', 'Tab']);
 });
 
+test('each player has a notebook of their own, and what is not a thing of the bag is not in it', () => {
+  assert.deepEqual(notebook(), []);
+  writeDown('axe');
+  writeDown('axe');
+  assert.deepEqual(notebook(), ['axe']);
+  playAs('tab');
+  assert.deepEqual(notebook(), []);
+  kept['pixel-island-notebook:tab'] = '["nothing","net"]';
+  assert.deepEqual(notebook(), ['net']);
+});
+
 test('the games of a player let go are cleared away, nobody else\'s', () => {
   clearGames();
   assert.deepEqual(Object.keys(kept).filter((k) => k.startsWith('pixel-island-save')), ['pixel-island-save']);
+  assert.ok('pixel-island-notebook' in kept);
 });

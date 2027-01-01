@@ -1,6 +1,7 @@
 [
+ { "on": "spot", "who": "treeStump", "do": [{ "call": "craft" }] },
+
  { "on": "campfire", "hand": "wood", "do": [{ "call": "lightTorch" }, { "think": "i2.torch" }] },
- { "on": "campfire", "hand": ["fish", "wrasse", "snapper"], "when": "has:pot", "do": [{ "think": "i2.potInHand" }] },
 
  { "on": "spot", "who": "smuggler", "hand": "skull", "do": [{ "take": "skull" }, { "talk": "smuggler.skull" }] },
  { "on": "spot", "who": "smuggler", "when": "quest:smuggler", "do": [{ "talk": "smuggler.intro" }] },
@@ -36,17 +37,12 @@
  { "on": "spot", "who": "kitchen1", "do": [{ "think": "i2.kitchen1" }] },
  { "on": "spot", "who": "kitchen2", "hand": "fire", "do": [{ "take": "fire" }, { "flag": "kitchen3" }, { "think": "i2.kitchen3" }] },
  { "on": "spot", "who": "kitchen2", "do": [{ "think": "i2.kitchen2" }] },
- { "on": "spot", "who": "kitchen3", "hand": "pot", "do": [{ "take": "pot" }, { "flag": "kitchen4" }, { "think": "i2.kitchen4" }, { "reach": "kitchen" }] },
+ { "on": "spot", "who": "kitchen3", "hand": "pot", "do": [{ "take": "pot" }, { "flag": "kitchen4" }, { "tell": "i2.kitchen4" }, { "tell": "hint.kitchen" }, { "reach": "kitchen" }] },
  { "on": "spot", "who": "kitchen3", "hand": "wood", "do": [{ "call": "lightTorch" }, { "think": "i2.torch" }] },
  { "on": "spot", "who": "kitchen3", "do": [{ "think": "i2.kitchen3" }] },
- { "on": "spot", "who": "kitchen4", "hand": ["crab", "coconut"], "when": ["has:crab", "has:coconut"], "do": [{ "take": "crab" }, { "take": "coconut" }, { "give": "crabStew" }, { "think": "i2.crabCooked" }, { "reach": "made:crabStew" }] },
- { "on": "spot", "who": "kitchen4", "hand": "crab", "do": [{ "think": "i2.needCoconut" }] },
- { "on": "spot", "who": "kitchen4", "hand": "coconut", "do": [{ "think": "i2.needCrab" }] },
- { "on": "spot", "who": "kitchen4", "hand": "egg", "do": [{ "take": "egg" }, { "give": "omelette" }, { "think": "i2.omeletteCooked" }, { "reach": "made:omelette" }] },
- { "on": "spot", "who": "kitchen4", "hand": "mushroom", "do": [{ "take": "mushroom" }, { "give": "mushroomStew" }, { "think": "i2.mushroomCooked" }, { "reach": "made:mushroomStew" }] },
- { "on": "spot", "who": "kitchen4", "hand": ["fish", "wrasse", "snapper"], "do": [{ "take": "fish" }, { "give": "fishSoup" }, { "think": "think.soupCooked" }, { "reach": "made:fishSoup" }] },
  { "on": "spot", "who": "kitchen4", "hand": "wood", "do": [{ "call": "lightTorch" }, { "think": "i2.torch" }] },
- { "on": "spot", "who": "kitchen4", "do": [{ "think": "i2.kitchenIdle" }] },
+ { "on": "spot", "who": "kitchen4", "hand": ["fish", "wrasse", "snapper", "crab", "coconut", "egg", "mushroom"], "do": [{ "call": "cook" }] },
+ { "on": "spot", "who": "kitchen4", "do": [{ "call": "cook" }] },
 
  { "on": "spot", "who": "web", "hand": ["fire", "lantern"], "do": [{ "flag": "burnt.$" }, { "think": "i2.webBurnt" }] },
  { "on": "spot", "who": "web", "do": [{ "think": "i2.web" }] },

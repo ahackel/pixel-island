@@ -2,18 +2,19 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import loca from './content/loca.json' with { type: 'json' };
 import items from './content/items.json' with { type: 'json' };
-import { BAG_ITEMS, BUILDS, checkItems, checkRecipes, FISH_ITEMS, FOOD, GROUPS, holds, HUT_PLAN, isA, isThing, lacking, LOOSE, takeOne, partsOf, RECIPES, recipeFor, hasRoom, kindsIn, BAG_SLOTS, takeFrom, type BagItem } from './crafts.ts';
+import { BAG_ITEMS, BUILDS, checkItems, checkRecipes, FISH_ITEMS, FOOD, GROUPS, holds, HUT_PLAN, isA, isThing, lacking, LOOSE, takeOne, almost, canMake, isPart, partsOf, RECIPES, recipeOf, cellsOf, hasRoom, kindsIn, BAG_SLOTS, takeFrom, type BagItem } from './crafts.ts';
 import { LOOT } from '@pixel/engine/world/loot.ts';
 
 test('every thing the scene editor can put in a chest is a bag item', () => {
   for (const l of LOOT) assert.ok(BAG_ITEMS.includes(l.id as BagItem), l.id);
 });
 
-test('stick and stone make a spear, with a vine in hand an axe', () => {
-  assert.equal(recipeFor('wood', 'stone', ['wood', 'stone', 'vine'])?.makes, 'spear');
-  assert.equal(recipeFor('vine', 'stone', ['wood', 'stone', 'vine'])?.makes, 'axe');
-  assert.equal(recipeFor('vine', 'stone', ['stone', 'vine']), null);
-  assert.equal(recipeFor('wood', 'wood', ['wood', 'wood']), null);
+test('stick and stone make a spear, with a vine an axe, in any order and with nothing over', () => {
+  assert.equal(recipeOf(['wood', 'stone'], 'stump')?.makes, 'spear');
+  assert.equal(recipeOf(['vine', 'stone', 'wood'], 'stump')?.makes, 'axe');
+  assert.equal(recipeOf(['wood', 'wood'], 'stump'), undefined);
+  assert.equal(recipeOf(['wood', 'stone', 'stone'], 'stump'), undefined);
+  assert.equal(recipeOf([], 'stump'), undefined);
 });
 
 test('a build stage takes exactly what it needs', () => {
@@ -38,13 +39,20 @@ test('the hut plan has a stage for every cost', () => {
   assert.deepEqual(HUT_PLAN.slice(-4).map((s) => 'roof' in s && s.roof), [0.25, 0.5, 0.75, 1]);
 });
 
-test('a thing dragged onto another ties with what fits, lighting the other parts it would use', () => {
-  const bag: BagItem[] = ['stone', 'stone', 'coconut', 'vine', 'wood'];
-  assert.equal(recipeFor('wood', 'stone', bag)?.makes, 'spear');
-  assert.equal(recipeFor('coconut', 'stone', bag), null);
-  assert.deepEqual(partsOf(bag, 'vine', 'stone'), ['wood'], 'the axe takes the stick too');
-  assert.deepEqual(partsOf(bag, 'wood', 'stone'), []);
-  assert.deepEqual(partsOf(bag, 'coconut', 'stone'), []);
+test('with something missing it is almost right, and only a bag with all of it is enough', () => {
+  assert.ok(almost(['vine', 'stone'], 'stump') && almost(['wood', 'stone'], 'stump') && almost(['wood'], 'stump'));
+  assert.ok(!almost(['wood', 'wood'], 'stump') && !almost(['coconut', 'stone'], 'stump') && !almost(['wood', 'stone', 'vine'], 'stump'));
+  assert.ok(canMake(['coconut', 'stone', 'wood'], 'stump') && !canMake(['stone', 'vine'], 'stump'));
+});
+
+test('the pot has recipes of its own, and any fish will do for the soup', () => {
+  for (const fish of ['fish', 'wrasse', 'snapper'] as const) assert.equal(recipeOf([fish], 'pot')?.makes, 'fishSoup');
+  assert.equal(recipeOf(['coconut', 'crab'], 'pot')?.makes, 'crabStew');
+  assert.ok(almost(['crab'], 'pot') && !almost(['fish'], 'pot') && !almost(['crab', 'fish'], 'pot'));
+  assert.equal(recipeOf(['wood', 'stone'], 'pot'), undefined);
+  assert.equal(recipeOf(['fish'], 'stump'), undefined);
+  assert.ok(isPart('snapper', 'pot') && !isPart('snapper', 'stump') && !isPart('wood', 'pot'));
+  assert.deepEqual(partsOf(['crab', 'fish'], ['wrasse', 'wood']), [null, 'wrasse']);
 });
 
 test('things of a kind share a slot, so a full bag still takes more of what is in it', () => {
@@ -54,6 +62,13 @@ test('things of a kind share a slot, so a full bag still takes more of what is i
   assert.ok(hasRoom(bag) && hasRoom(bag, next));
   bag.push(next);
   assert.ok(!hasRoom(bag) && !hasRoom(bag, last) && hasRoom(bag, next));
+});
+
+test('things stay where they were put in the bag, new ones take the first free place', () => {
+  const cells = cellsOf(['wood', 'stone', 'wood'], [null, null, 'stone', 'vine', 'stone']);
+  assert.equal(cells.length, BAG_SLOTS);
+  assert.deepEqual(cells.slice(0, 5), ['wood', null, 'stone', null, null]);
+  assert.deepEqual(cellsOf([], cells), Array(BAG_SLOTS).fill(null));
 });
 
 test('the shipped items and recipes are valid', () => {
@@ -81,7 +96,7 @@ test('the items as data give the bag, the loose things, the fish and the food th
     grilledFish: { fills: 0.7, yum: 'think.yumGrilled' },
     grilledCrab: { fills: 0.7, yum: 'think.yumGrilled' },
   });
-  assert.deepEqual(RECIPES.map((r) => [r.needs, r.makes]), [[['wood', 'stone'], 'spear'], [['wood', 'stone', 'vine'], 'axe'], [['wood', 'flint'], 'fire'], [['wood', 'silk'], 'net']]);
+  assert.deepEqual(RECIPES.map((r) => [r.needs, r.makes]), [[['wood', 'stone'], 'spear'], [['wood', 'stone', 'vine'], 'axe'], [['wood', 'flint'], 'fire'], [['wood', 'silk'], 'net'], [['fish'], 'fishSoup'], [['crab', 'coconut'], 'crabStew'], [['egg'], 'omelette'], [['mushroom'], 'mushroomStew']]);
 });
 
 test('bad items and recipes are caught', () => {
@@ -111,13 +126,10 @@ test('taking a thing out of the bag takes the first, by item or group, and says 
 });
 
 test('a stick and flint make a torch, the way to a fire on an island with no lightning', () => {
-  assert.equal(recipeFor('wood', 'flint', ['wood', 'flint'])?.makes, 'fire');
-  assert.equal(recipeFor('flint', 'wood', ['flint', 'wood'])?.makes, 'fire');
-  // A stone is not flint: a stick and a stone still make a spear.
-  assert.equal(recipeFor('wood', 'stone', ['wood', 'stone', 'flint'])?.makes, 'spear');
-  assert.equal(recipeFor('stone', 'flint', ['stone', 'flint']), null);
+  assert.equal(recipeOf(['flint', 'wood'], 'stump')?.makes, 'fire');
+  assert.equal(recipeOf(['stone', 'flint'], 'stump'), undefined);
   const bag: BagItem[] = ['wood', 'stone', 'flint'];
-  const r = recipeFor('wood', 'flint', bag)!;
+  const r = recipeOf(['wood', 'flint'], 'stump')!;
   takeFrom(bag, r.needs);
   assert.deepEqual(bag, ['stone']);
 });

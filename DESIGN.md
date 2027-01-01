@@ -57,7 +57,7 @@ For every new picture, ask: what question does it raise, and what can go before 
 
 ## Crafting and animals
 
-- Recipes are found by experimenting: tie one thing to another in the bag, as now. The survivor's thoughts hint at what might fit. There is no recipe book.
+- Recipes are found by experimenting at the tree stump. The survivor's thoughts hint at what might fit. What was found, or told of, goes into the notebook, one for each player, carried from island to island; it shows nothing that is still to be found.
 - Animals give materials (shells, feathers, hides) as well as food.
 - **Pets:** different islands offer different pets, each with its own ability. A pet follows the survivor and finds things, digging up or pointing to hidden items and clues. It also reaches places the survivor can't: a parrot flies, a monkey climbs.
 - Some animals are threats, like sharks, boars or snakes. Because failure is gentle, a threat costs time or items, never the survivor's life.
@@ -111,12 +111,12 @@ Decided per tool: the generic editors live in pixel-engine and load and save JSO
 - The day lasts 10 minutes of play time and ends in a sunset transition, then night begins.
 - The night lasts 5 minutes; its last half minute is the dawn, and then it is morning, slept or not. Who stays up is tired the next day, and faints if they never rest.
 - **Sleep is the player's choice.** No quest forces a night: lying down on the blanket asks how long. By day until dark or until morning, by night a little while or until morning, or stay up after all. The screen fades to black while the time goes by. A rest gives back energy for as long as it lasts.
-- The clock only runs while playing. It stops when the app is hidden, and there is a pause button. While paused the whole island stands still, sea and animals too.
+- The clock only runs while playing. It stops while the app is in the background or out of focus, without the menu, and goes on by itself on coming back; and there is a pause button. While paused the whole island stands still, sea and animals too.
 - Night is darker, so seeing needs light (fire or torch). Some things happen mostly at night: crabs, turtles laying eggs, better fishing, stars.
 - **The night is worth staying up for:**
   - Fish are half asleep: they swim at about a third of their pace and are easier to spear.
-  - Fish or crab in hand, tapped on a campfire, is grilled and fills more than raw (0.7 instead of 0.5). With a pot in the bag, a fish is for the soup instead.
-  - A tap on a campfire with nothing to cook sits the survivor down by it. Sitting there restores energy up to 60%, which is no bed but enough to stay up. Once a night a memory comes to them, four in all, in order (`fireside.*`).
+  - Fish or crab in hand, tapped on a campfire, is grilled and fills more than raw (0.7 instead of 0.5). With a pot in the bag, a tap on the fire hangs it over the flames to cook in instead.
+  - A tap on a campfire with nothing to cook and no pot sits the survivor down by it. Sitting there restores energy up to 60%, which is no bed but enough to stay up. Once a night a memory comes to them, four in all, in order (`fireside.*`).
   - In the first night a light swings to and fro far out at sea for not quite a minute. Nothing says so. It is the smuggler's, who tells on the second island of a light waved the night the ship went down.
 - Weather is a system, and it lasts: a quest sets the weather when it starts (its own, or a fair one), and every day after that is the same until the next quest begins, so a day never dawns different for no reason. Storms can cause events, for example lightning setting a tree on fire, which is the first fire.
 
@@ -134,10 +134,13 @@ Decided per tool: the generic editors live in pixel-engine and load and save JSO
 - Tap an object to use it with the empty hand or the current item.
 - Where things overlap on the screen (a stick beside a crate, a rope by the burning stump, a palm's crown over what lies at its foot), a tap is for the one whose picture is closest to the finger, not for the first in reach.
 - To use a tool: **select an item in the inventory, then tap the target** (axe + palm = chop). Food too: a tap only selects it, to give or cook.
-- **Everything works by taps.** A thing tapped in the bag is in hand, and buttons over the bag say what it is for: eat, tie, put down. Dragging does the same (onto the survivor, onto another thing, out onto the sand) but is never needed. The survivor says how the first time it is of use.
-- **Who is stuck is helped:** after 50 seconds at the same step (20 in the first quest) the survivor says the next small step, and again if it does not help. Pressing the quest's picture says what it is about; pressing again says the next step. A quest that takes several of the same shows how far it is (2/4).
+- **Everything works by taps.** A thing tapped in the bag is in hand, and buttons over the bag say what it is for: eat, put down. Dragging does the same but is never needed: food onto the survivor is eaten, a tool there is taken in hand, a thing let go on what it is for is used on it (axe on a palm), anywhere else on the ground it is put down, and let go on the bag's edge nothing happens. The survivor says how the first time it is of use.
+- **Who is stuck is helped:** after 50 seconds at the same step (20 in the first quest) the next small step is told, and again if it does not help. Pressing the quest's picture says what it is about; pressing again says the next step. A quest that takes several of the same shows how far it is (2/4).
 - **Settings:** larger text for all that is said, and soft lightning that does not flash (on by itself where the device asks for less motion).
-- Carrying: one item in the hand (drawn on the character, as with the wardrobe's held item) and a bag of a few slots. A crate gives more storage later.
+- Carrying: one item in the hand (drawn on the character, as with the wardrobe's held item) and a bag, shut until the backpack button at the bottom right (or the space key) opens it; a tap on the island shuts it again. A crate gives more storage later.
+- **The survivor knows of no game:** they never speak of tapping or buttons. How to play is told by the narrator, in a plain box at the bottom with no face, over the dimmed island; it waits until a walk is over (`hint.` texts). The narrator also asks what there is to choose, such as how long to sleep. The box has a face only in a talk with somebody.
+- **A bubble never walks along:** setting off closes it, and a thought that comes on the way is said on arriving. A story thought holds the walk until it is read; a shark's fin stops the survivor short. What a quest says closes the bag first.
+- **No tap is lost on a message:** a tap beside a bubble or the narrator's box closes it and does what it is for (walk, a button); one on the message only closes it. A talk or a question is answered first.
 - The survivor's thoughts appear as short speech bubbles and emotes and serve as hints ("I could split this with a sharp stone…").
 - **Talking to people** is a classic adventure dialogue: tap a character, and they talk in bubbles. The player taps one of 2–3 replies, and some replies are just for fun.
 - **Building on the grid** has its own build mode. A build button switches to a top-down grid overlay. The player picks a piece (wall, door, floor or roof) and taps to place it, and its cost comes out of the bag.
@@ -159,16 +162,18 @@ The demo is a chain of quests (`src/content/islands/tutorial/quests.json`), one 
 
 | # | Quest | Weather | What it brings | Done when |
 |---|-------|---------|----------------|-----------|
-| 1 | Eat something | sunny | coconuts, wood | something is eaten |
-| 2 | Make a spear, catch a fish (day 1) | sunny | 3 stones (the first) | a fish is speared |
+| 1 | Eat something | sunny | coconuts, wood, 3 stones | something is eaten |
+| 2 | Make a spear, catch a fish (day 1) | sunny | — | a fish is speared |
 | 3 | Catch a crab after dark (day 1) | sunny | — | a crab is speared or grabbed |
 | 4 | Sleep on the blanket (the first night) | sunny | — | a rest of any length, not a faint |
 | 5 | Open the crate (day 2) | fair | the crate | it is smashed with a stone or the hammer: rope and two pieces of wood |
 | 6 | Build the hut (day 2) | rain | the hammer | the hut's roof is on |
-| 7 | Sit out the storm (breaks once it is dark, and wakes a sleeper) | storm | — | a little while under the hut's roof, awake or asleep |
-| 8 | Light a campfire (the same night) | fair | lightning burns a palm | wood is lit by the hut with a torch from it |
-| 9 | Make an axe, cut 4 logs (day 3) | fair | the vine | four logs are cut |
+| 7 | Sit out the storm (breaks once it is dark, and wakes a sleeper) | storm | lightning burns a palm, once the survivor is awake | a little while under the hut's roof, awake or asleep |
+| 8 | Light a campfire (the same night) | fair | — | wood is lit by the hut with a torch from it |
+| 9 | Make an axe, cut 4 logs (day 3): the lightning made the island too dangerous to stay, so a raft is to be built | fair | the vine | four logs are cut |
 | 10 | Build the raft, sail away (day 3) | windy | the cloth for the sail | the raft sets sail: the end |
+
+Fire is found on this island (the lightning's, which the survivor cannot make again) and made on the rocky one (with flint).
 
 Rules this sets:
 
@@ -176,19 +181,19 @@ Rules this sets:
 - Sharks cruise the deep water; only the fin shows. They are why there is no swimming away.
 - No animal stays by a fire: crabs run off sideways and fish turn and swim away from a campfire or the burning palm, and from a torch in hand, though a carried flame frightens them only half as far. The sharks, out in the deep, are not troubled by it.
 - The island sits in the middle of a larger map, and the sea bed round it is laid by the distance to the nearest land: it falls away gently and has reached the deep before the map ends. The water's colours follow the depth, so a bed still shelving at the map's edge would show a seam against the open sea beyond it; and the shallows are where the crabs walk, so the wider they are, the further out a crab can wade, sinking and washing out with the water as it goes.
-- At night the moon throws shadows as hard as the sun's: no weather softens them, or things seem to float. Fog veils them with everything else, and at night it lies as a dark blue bank rather than a pale grey one.
-- The survivor says how to tie things the first time two things in the bag go together, and how to put things down the first time the bag is full.
+- At night the moon throws shadows as hard as the sun's, and stronger, since on a dark picture they would hardly show: no weather softens them, or things seem to float. Fog veils them with everything else, and at night it lies as a dark blue bank rather than a pale grey one.
+- The survivor points out the tree stump the first time the bag holds what something can be made of, and how to put things down the first time the bag is full.
 - There is one kind of wood, with one picture: for tools, the torch, the hut's walls, the mast and the campfire. Players took sticks and driftwood for the same thing. Each morning the sea leaves three pieces, up to seven lying about.
-- The hut's place is marked out with pegs and a white string from the moment it is the task until its walls stand. A tap anywhere in it walks there, and there the build button shows even while something is missing; a press then says what.
+- The hut's place is marked out with lines scratched in the sand, from when the survivor has said they will build it until its walls stand. A tap anywhere in it walks there, and there the build button shows even while something is missing; a press then says what.
 - Whatever is taken out of the bag shows in the survivor's hand. Fires light the dark around them.
-- Standing behind the hut, its walls come down to knee height and its roof off, so the survivor is seen.
+- A wall of the hut that stands before the survivor shrinks to a stub just above the ground, each wall for itself and by the same rule inside the hut and behind it; the roof is off meanwhile, so the survivor is always seen.
 - The hut's roof goes on a palm leaf at a time, from the eaves up: the first brings the poles and the lowest course of thatch, each further one a course more, the fourth closing it at the top. It looks improvised: crooked planks patched with boards, a sagging roof of uneven leaves, the poles sticking out.
-- Rain and storms come only with their quests; other days are fair, and the weather holds from day to day until a quest changes it.
+- Rain and storms come only with their quests; other days are fair, and the weather holds from day to day until a quest changes it. It changes little by little: the sky clouds over, then the rain falls, and only then does the survivor look up and speak of it.
 - Once the sea has brought stones, there are always two to be found: fewer than two on the island (lying about or in the bag) and the next morning brings them back up to two.
 - While the campfire by the hut is the task, a torch lights no wood elsewhere: it is picked up instead, so none is wasted.
 - In the rain the survivor sleeps only under the hut's roof. A storm night out of the hut wakes them with thunder.
 - A palm tapped gives a leaf; with the axe in hand it is cut down for two logs (the sapling is too small). A stone or the hammer smashes the crate, the axe prises it open.
-- Things are tied in the bag, by the Tie button or by dragging one onto another (`src/crafts.ts`). Tie does it at once when what is in hand goes into one thing only; else the things it goes with rise and one is tapped. The hut and raft are built in stages with a button that shows when the bag holds the next stage and the survivor stands in the right place (hut round the blanket, raft on the beach).
+- Things are made at the tree stump by the camp, there from the start on both islands (`src/craft-ui.ts`). A tap on it puts it in the middle of the view, opens the bag with a tray of three places over it, and hides the day and bars. Things are tapped or dragged into the tray, and Craft makes something of them: right, it is in hand and in the notebook; something missing, they stay; wrong, they go back into the bag. The arrow, the backpack or a tap on the ground leads out. In the notebook, a tap on a thing lays out what it takes. The hut and raft are built in stages with a button that shows when the bag holds the next stage and the survivor stands in the right place (hut round the blanket, raft on the beach).
 
 Open:
 
@@ -269,7 +274,7 @@ The raft from the first island lands here and breaks apart on the rocks, so the 
 - **Lantern:** a safe light that never goes out, and works in wind, rain and the caves. Unlike the torch, the caves need it.
 - **Digging:** the smuggler pays a favour with his old shovel. Told to sniff, the dog marks where treasure is buried. Digging without the dog is blind and turns up mostly junk.
 - **Treasure:** buried finds and hidden caches, with the map chest as the big one.
-- **Cooking:** a pot washes up from the wreck. A campfire plus the pot makes a cooking setup, and combining ingredients makes better meals, found by experimenting the same way as tying things in the bag.
+- **Cooking:** a pot washes up from the wreck. A campfire plus the pot makes a cooking setup, and combining ingredients makes better meals, found by experimenting the same way as making things at the tree stump.
 - **Grid building:** the first free building is a **camp with a kitchen**, a shelter with a cooking corner.
 - **Favours:** the smuggler's tasks, as the island's way of trading.
 - **Cave puzzles:**
@@ -312,7 +317,7 @@ The whole story can be played, in 17 quests (`src/content/islands/rocky/`), with
 
 **Simpler than designed, for now:**
 - The camp is the hut plan of the first island and a kitchen in fixed stages: no free building on the grid.
-- A dish is one or two things put on the kitchen, each with a rule of its own; nothing is found by experimenting.
+- Dishes are recipes like those of the stump (`src/content/recipes.json`), made in the same way: a tap on the pot opens the bag with a grey tray, and Cook makes something of what lies in it. It works in the kitchen, and at any campfire with the pot in the bag. A dish the smuggler asks for goes into the notebook as he tells of it (the effect `note`).
 - Digging works only where the dog has found something: no blind digging, no junk.
 - Five gulls circle over the plateau and the beach by day, come down to walk and peck or to swim on the sea (belly in the water, with a splash as they land and take off), and sleep by the nests at night. They are gone in a storm.
 - A gull steals food left lying out (fish, crab, egg, mushroom, dishes; never coconuts, the bag or what is in hand), one at a time: it is noticed after about 6 seconds, circled over for 4, then taken. Food within 2 metres of the survivor or the dog, or near a fire, is safe, and so is all of it at night, while the survivor sleeps or reads, and while they are in a cave. What was stolen is gone, but all of it can be had again, so no quest is lost to a gull.
@@ -324,7 +329,7 @@ The whole story can be played, in 17 quests (`src/content/islands/rocky/`), with
 **Seen, never explained** (see **Leaving things out**):
 - The survivor wakes in the storm that broke the raft. One flash of lightning shows a dark figure close by (the `watcher` marker); at the next there is nobody. It is the smuggler, but nothing says so. The storm clears once the pot is found.
 - At night a pair of eyes blinks out of the undergrowth here and there, and is gone when somebody comes near. What they belong to is never shown.
-- The survivor, standing about, looks at what matters and starts, scowls or smiles at what happens (thunder, a drip, a shark, a thieving gull, the dog): seldom, and only one thing at a time.
+- The survivor, standing about, looks at what matters and starts, scowls or smiles at what happens (thunder, a drip, a shark, a thieving gull, the dog): seldom, and only one thing at a time. When the weather changes while they are awake, they stop and look up, surprised, before they say anything about it. When the lightning strikes the palm they jump, tremble and shout before they find words.
 - The morning after the smuggler's soup, the bowl stands empty by the blanket: somebody was there in the night. It is gone when he goes back to his cove.
 
 Open for this island: how much of the above is worth building, and the look of the scenes (all three can be changed in the scene editor; the story hangs on their markers).
@@ -398,7 +403,6 @@ Written before the prototype, which covers most of it in a simple form. Based on
 **Game work (this repo):**
 - Islands as content: a second island's map, quests and texts, with the first island's ending leading on to it.
 - The smuggler: his dialogues, favours and reactions (to the skull, to spiders).
-- Cooking: the pot and recipes, as a cooking table beside `crafts.ts`.
 - The net trap's overnight catch, digging finds, the treasure chest and the map.
 - Zones that open by story, the hidden door, the locked gates and their key.
 - The dog's rules: when it barks and what it is scared of.
@@ -438,7 +442,7 @@ From `src/clock.ts`, `src/save.ts` and `src/content/items.json` (what each food 
 - Day: 10 minutes, the last minute of it sunset, then 30 s of dusk.
 - Hunger empties in 15 minutes, energy in 20. Below 25% the survivor walks at half speed; at 0 they faint.
 - A coconut gives 35% hunger, a fish 50%.
-- The bag has 10 slots. Things of a kind share one, however many, with their number on it.
+- The bag has 24 places. Things of a kind share one, however many, with their number on it, and stay where the player puts them.
 
 ## Open questions
 

@@ -217,7 +217,7 @@ export function sunShadow(picture: Picture, w: number, h: number, foot: { x: num
   return cast;
 }
 const sunShadows = new WeakMap<Picture, { key: string; xy: Int16Array }>();
-/** The see-through colour of a shadow's step, as `World` lays it. */
+/** A see-through colour for a shadow's step, for showing it off the map: close to how `World` darkens the ground. */
 export const shadowHex = (step: number) => SHADE + Math.round(255 * shadowAlpha(step)).toString(16).padStart(2, '0');
 
 /**

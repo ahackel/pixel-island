@@ -253,11 +253,10 @@ interface CaveView {
 const derived = new WeakMap<World, CaveView>();
 
 /**
- * Makes a world a cave: nothing beyond its rock, shadows deeper, and rock, walls and rubble that follow its ground.
+ * Makes a world a cave: nothing beyond its rock, and rock, walls and rubble that follow its ground.
  * Call again after the ground changed (or the view turned), so they follow; `caveThings` does when it has to.
  */
 export function setUpCave(world: World): void {
-  world.shadowDepth = 2.4;
   if (!world.pieceKinds.rock || !world.pieceKinds.mine) {
     world.pieceKinds = {
       ...world.pieceKinds, rock: rockWall({ swap: CAVE_STONE }), brick: rockWall({ swap: CAVE_STONE, material: 'brick' }), mine: rockWall({ swap: CAVE_STONE, material: 'mine' }),

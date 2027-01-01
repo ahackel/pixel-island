@@ -68,6 +68,10 @@ const fits = (r: Rule, on: Target, hand: BagItem | Paw | null, spot?: { id: stri
 export const hasRule = (on: Target, hand: BagItem | Paw | null, rules: readonly Rule[] = RULES, spot?: { id: string; who?: string }): boolean =>
   rules.some((r) => fits(r, on, hand, spot));
 
+/** Whether a rule for `on` names this item: then it is for that, not just for any hand. */
+export const isFor = (item: BagItem, on: Target, rules: readonly Rule[] = RULES, spot?: { id: string; who?: string }): boolean =>
+  rules.some((r) => r.hand !== undefined && fits(r, on, item, spot));
+
 /**
  * What is wrong with the rules, as lines; empty when they are fine. `loca` is the table of texts, `goals` every goal that exists (see quests.ts);
  * `more`: what the island has to name: its dialogues, its spots (their ids and `who`s) and its quests. Without spots no rule may be for one.

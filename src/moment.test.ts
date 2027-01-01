@@ -15,7 +15,7 @@ const moment = (): Moment => ({
     felled: [1], builds: [], at: { i: 10, j: 10 }, hat: null, who: {} as Game['who'], quest: { quest: 1, count: 0, done: false }, story: 'tutorial', weather: 'windy', chests: {}, doors: {}, flags: [], seed: 5, chance: [1, 2, 3],
   },
   time: 321, home: 'tutorial', scene: 'tutorial', at: { i: 11, j: 12 }, facing: 3, hand: 'spear', outside: null, crabs: [{ i: 4, j: 4, a: 1, walk: 0, until: 2, fleeing: false }], crabsOut: 2,
-  stormWoken: false, strikeNow: true, dogStays: false, taught: ['think.canTie'], warned: [], pending: [{ key: 'think.rain' }, { talk: 'smuggler.soupEaten', node: 'a' }], paused: false,
+  stormWoken: false, strikeNow: true, dogStays: false, taught: ['hint.canCraft'], warned: [], pending: [{ key: 'think.rain' }, { talk: 'smuggler.soupEaten', node: 'a' }], paused: false,
 });
 
 test('a moment comes back as it was left on an island not edited', () => {

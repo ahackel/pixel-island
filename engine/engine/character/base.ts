@@ -197,7 +197,7 @@ const cellsOf = (rows: string[], legend: Record<string, PaletteKey>, skin: Palet
 /**
  * Builds the faces a character can show, for each view a face is seen in: 'neutral' is the mood itself, 'blink' the same with the
  * eyes shut, 'happy' what a cheerful action such as waving puts on, which is a laugh unless
- * the mood is a dark one, and 'talkHalf' and 'talkOpen' the mood with its mouth open. Brows take the hair colour.
+ * the mood is a dark one, 'up' looks up in surprise, and 'talkHalf' and 'talkOpen' the mood with its mouth open. Brows take the hair colour.
  */
 export function facesFor(skin: PaletteKey, options: FaceOptions = DEFAULT_FACE, hair: PaletteKey = 'hairBrown', mood: Mood = 'happy'): Faces {
   return { 0: faceSet('diagonal', skin, options, hair, mood), 4: faceSet('front', skin, options, hair, mood), 7: faceSet('side', skin, options, hair, mood) };
@@ -229,11 +229,13 @@ function faceSet(view: FaceView, skin: PaletteKey, options: FaceOptions, hair: P
     }));
   };
   const cheerful = mood === 'neutral' || mood === 'smile' || mood === 'happy' || mood === 'laughing';
+  /** The head tipped back: the whole face a pixel higher on it. */
+  const tipped = (face: Stamp): Stamp => [...face.slice(1), face[0].map(() => null)];
   // 'aside' looks away from where the face points: left on screen when the face points right.
   // 'smile' and 'surprised' are passing expressions; a dark mood keeps its own mouth for a smile.
   return {
     neutral: make(mood, false), blink: make(mood, true), happy: make(cheerful ? 'laughing' : mood, false), aside: make(mood, false, true),
-    smile: make(cheerful ? 'smile' : mood, false), surprised: make('surprised', false),
+    smile: make(cheerful ? 'smile' : mood, false), surprised: make('surprised', false), up: tipped(make('surprised', false)),
     talkHalf: make(mood, false, false, 'half'), talkOpen: make(mood, false, false, 'open'),
   };
 }

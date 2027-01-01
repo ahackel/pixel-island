@@ -21,7 +21,7 @@ export function paintedWall(art: Art): EdgeKind {
   const tall = (art.oy - top) / LEVEL_PX;
   return {
     on: 'edge',
-    draw(site, e, height, { cut, cap, fade = 0, floor }) {
+    draw(site, e, _height, { cap, fade = 0, floor }) {
       const { map, ground } = site;
       const [h0, h1] = floor ? wallEnds(map, e, floor).high : endHeights(map, e);
       const o = ground.origin;
@@ -41,14 +41,13 @@ export function paintedWall(art: Art): EdgeKind {
         const t = tOf(e.axis, c - art.ox);
         const level = lvl(t);
         const foot = rowAt(t, level);
-        const cutTo = cut ? foot - Math.round((height * LEVEL_PX) / 2) : -Infinity;
         const capTo = cap === undefined ? -Infinity : rowAt(t, cap) + 1;
         const shadeTo = cap === undefined ? -Infinity : rowAt(t, cap) + Math.round(1.5 * LEVEL_PX);
         for (let r = 0; r < art.h; r++) {
           const rgb = rgbs[r][c];
           if (!rgb) continue;
           const y = foot - (art.oy - r);
-          if (y < cutTo || y < capTo || (y < foot - STUB_PX && dissolved(x0 + c, y, fade))) continue;
+          if (y < capTo || (y < foot - STUB_PX && dissolved(x0 + c, y, fade))) continue;
           const ly = y - y0;
           if (ly < 0 || ly >= h) continue;
           const px = mul(rgb, tone * (y < shadeTo ? 0.7 : 1));
@@ -61,7 +60,7 @@ export function paintedWall(art: Art): EdgeKind {
       const shadow: number[] = [];
       for (let s = 0; s <= 1; s += 1 / 48) {
         const g = h0 + (h1 - h0) * s;
-        const up = cut ? Math.min(tall, height / 2) : cap !== undefined ? Math.min(tall, cap - g) : tall;
+        const up = cap !== undefined ? Math.min(tall, cap - g) : tall;
         const [x, y] = e.axis === 'H' ? [e.i + s, e.j] : [e.i, e.j + s];
         for (let u = 0; u <= up; u += 1 / 10) shadowAt(site, shadow, x, y, g, u);
       }
@@ -80,7 +79,7 @@ export function freezeWall(kind: EdgeKind, height: number): Art {
   const map = createHeightMap(6, 6, 2);
   const ground = renderTerrain(map);
   const e = { axis: 'H' as const, i: 2, j: 3 };
-  const part = kind.draw({ map, ground }, e, height, { cut: false });
+  const part = kind.draw({ map, ground }, e, height, {});
   const o = ground.origin;
   const xmin = o.x + (e.i - e.j) * HALF_W;
   const sy = o.y + (e.i + e.j) * HALF_H;

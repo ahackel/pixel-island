@@ -94,7 +94,7 @@ const COMPONENTS: [string, (() => HTMLElement)[]][] = [
   ['label', [() => label('LABEL', C.paper, S * 2)]],
   ['speech bubble', [() => speechBubble('Hello', { ink: C.ink, paper: C.paper, shadow: C.shadow }, S)]],
   ['header', [() => header({ tools: toolLinks(), tool: 'ui', about: ['What this page is.'], more: [{ icon: 'download', label: 'Save', on: noop }, { icon: 'trash', label: 'Delete', on: noop, danger: true }], undo: noop, redo: noop, languages: { current: 'en', ids: ['en', 'de'], pick: noop } }).bar]],
-  ['dialog', [() => dialog('Hello there, this is a dialog.', portrait, 90)]],
+  ['dialog', [() => dialog('Hello there, this is a dialog.', portrait, 90), () => dialog('Words alone.', null, 90)]],
 ];
 
 for (const [name, variants] of COMPONENTS) {

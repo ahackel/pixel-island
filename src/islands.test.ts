@@ -49,7 +49,7 @@ test('every island\'s dialogues are well formed, with effects checked like any o
 
 test('nothing written for an island is left over: every text is named, every spot has a rule, every flag asked for is set', () => {
   for (const b of BUNDLES) {
-    const used = JSON.stringify([b.quests, b.rules, b.dialogues, b.extra]);
+    const used = JSON.stringify([b.quests, b.quests.map((q) => `title.${q.id}`), b.rules, b.dialogues, b.extra]);
     assert.deepEqual(Object.keys(b.loca).filter((id) => !used.includes(`"${id}"`)), [], b.id);
     const whos = new Set(b.rules.map((r) => r.who));
     assert.deepEqual(b.spots.filter((s) => !whos.has(s.id) && !whos.has(s.who)).map((s) => s.id), [], b.id);
@@ -77,7 +77,7 @@ test('an island\'s own rules come before the shared ones, so it can override, an
   const b = bundle('x', [], [own]);
   assert.equal(b.rules[0], own);
   assert.deepEqual(b.rules.slice(1), RULES);
-  assert.deepEqual(TUTORIAL.rules, RULES);
+  assert.deepEqual(TUTORIAL.rules.slice(-RULES.length), RULES);
 });
 
 test("a story id names its bundle, and one nobody knows is the tutorial's, as in a save from before there were bundles or from when it was called first", () => {

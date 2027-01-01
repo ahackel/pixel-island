@@ -12,13 +12,19 @@ import { L } from '@pixel/shared/lang.ts';
 
 /** What a quest leaves the survivor with, for a game that begins after it (`Quest.skip`); `over` is given what the bag has no room for. */
 export function passed(g: Pick<Game, 'bag' | 'flags'>, q: Quest, over: (item: BagItem) => void = () => {}): void {
+  const left: BagItem[] = [];
   run(q.skip ?? [], {
     ...idle, flag: (f) => void (g.flags.includes(f) || g.flags.push(f)), take: (name) => void takeOne(g.bag, name),
-    give: (it) => void (g.bag.includes(it) || (hasRoom(g.bag, it) ? g.bag.push(it) : over(it))),
+    // What is there already is not given twice.
+    give: (it) => {
+      left.push(it);
+      const count = (of: readonly BagItem[]) => of.filter((x) => x === it).length;
+      if (count(g.bag) < count(left)) hasRoom(g.bag, it) ? g.bag.push(it) : over(it);
+    },
   });
 }
 
-/** The bag, the flags and the quest as quest `n` starts, as a game begun there with `?quest=n` has them. */
+/** The bag, the flags and the quest as quest `n` starts, as a game begun there (`?quest=`) has them. */
 export function stateAt(quests: readonly Quest[], n: number): Pick<Game, 'bag' | 'flags' | 'quest'> {
   const g: Pick<Game, 'bag' | 'flags' | 'quest'> = { bag: [], flags: [], quest: { quest: n, count: 0, done: false } };
   for (let k = 0; k <= n && k < quests.length; k++) {
@@ -26,6 +32,21 @@ export function stateAt(quests: readonly Quest[], n: number): Pick<Game, 'bag' |
     if (k < n) passed(g, quests[k]);
   }
   return g;
+}
+
+/**
+ * Where the quests stand on the story chart: each a column after the furthest of those it comes `after` (their indexes), in
+ * the row of the first of them, or in the next free one below where the story parts.
+ */
+export function chartOf(after: readonly (readonly number[])[]): { col: number; row: number }[] {
+  const out: { col: number; row: number }[] = [];
+  for (const from of after) {
+    const col = from.length ? Math.max(...from.map((k) => out[k].col)) + 1 : 0;
+    let row = from.length ? Math.min(...from.map((k) => out[k].row)) : 0;
+    while (out.some((o) => o.col === col && o.row === row)) row++;
+    out.push({ col, row });
+  }
+  return out;
 }
 
 /** The island whose story a scene belongs to: its own scene, or one its spots are in (a cave); null for any other scene. */

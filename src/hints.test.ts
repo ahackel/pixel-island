@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BUILDS, HUT_AT, type BagItem } from './crafts.ts';
 import { hintNow, stepsOf } from './hints.ts';
-import { TUTORIAL } from './islands.ts';
+import { ROCKY, TUTORIAL } from './islands.ts';
+import type { Loca } from './quests.ts';
 import loca from './content/loca.json' with { type: 'json' };
 
 const QUESTS = TUTORIAL.quests;
@@ -31,4 +32,11 @@ test('a quest of several steps says how far it is', () => {
   assert.deepEqual(stepsOf(at('axe', [], { quest: { quest: QUESTS.findIndex((q) => q.id === 'axe'), count: 2, done: false } }), QUESTS), [2, 4]);
   assert.deepEqual(stepsOf(at('hut', [], { builds: [{ kind: 'hut', ...HUT_AT, stage: 3 }] }), QUESTS), [3, 8]);
   assert.equal(stepsOf(at('eat'), QUESTS), null);
+});
+
+test('the survivor knows of no game: only hints say what to tap, and they are nobody\'s thoughts', () => {
+  for (const [id, { en, de }] of Object.entries({ ...loca, ...ROCKY.loca } as Loca)) {
+    if (!id.startsWith('hint.')) assert.doesNotMatch(`${en} ${de}`, /\btap|\btipp/i, id);
+    else assert.doesNotMatch(`${en} ${de}`, /\b(I|I’m|I’ll|my|ich|mein\w*|mich|mir)\b/, id);
+  }
 });

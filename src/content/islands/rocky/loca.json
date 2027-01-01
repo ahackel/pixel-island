@@ -3,9 +3,13 @@
   "en": "The raft broke apart on the rocks… Something from the wreck washed up in the bay.",
   "de": "Das Floß ist an den Felsen zerbrochen… In der Bucht ist etwas vom Wrack angespült worden."
  },
+ "i2.noFire": {
+  "en": "A pot! But no fire, and no lightning to help me this time…",
+  "de": "Ein Topf! Aber kein Feuer, und diesmal hilft mir auch kein Blitz…"
+ },
  "i2.meal": {
-  "en": "A pot! With a fire under it and a fish in it, that’s a proper meal. Wood and a flint make a torch, and a torch lights wood on the ground…",
-  "de": "Ein Topf! Mit einem Feuer darunter und einem Fisch darin wird das ein richtiges Essen. Holz und Feuerstein geben eine Fackel, und die Fackel zündet Holz am Boden an…"
+  "en": "With a fire under the pot and a fish in it, I’d have a proper meal. Wood and a flint make a torch, and a torch lights wood on the ground.",
+  "de": "Mit einem Feuer unter dem Topf und einem Fisch darin gäbe es ein richtiges Essen. Holz und Feuerstein geben eine Fackel, und die zündet Holz am Boden an."
  },
  "i2.smell": {
   "en": "Something moved on the rocks… Hello?",
@@ -68,8 +72,8 @@
   "de": "Ein Hund, in einen Käfig gesperrt! Mit etwas Hartem ließe sich das Schloss aufbrechen. Und der Arme muss hungrig sein: Etwas Gekochtes täte ihm gut."
  },
  "i2.compass": {
-  "en": "The stranger lost his compass down a gap in the cave wall. Too small for me… but not for the dog. I tap the dog, then Go.",
-  "de": "Der Fremde hat seinen Kompass in einem Spalt in der Höhlenwand verloren. Zu eng für mich… aber nicht für den Hund. Ich tippe den Hund an, dann Los."
+  "en": "The stranger lost his compass down a gap in the cave wall. Too small for me… but not for the dog.",
+  "de": "Der Fremde hat seinen Kompass in einem Spalt in der Höhlenwand verloren. Zu eng für mich… aber nicht für den Hund."
  },
  "i2.treasure": {
   "en": "A shovel! They say there is treasure buried here. The dog can sniff it out: on the beach, near the camp… two finds would be a start.",
@@ -99,10 +103,6 @@
   "en": "The wood catches: a torch.",
   "de": "Das Holz fängt Feuer: eine Fackel."
  },
- "i2.potInHand": {
-  "en": "Not straight into the flames. With the pot in my hand I could cook it.",
-  "de": "Nicht direkt in die Flammen. Mit dem Topf in der Hand könnte ich ihn kochen."
- },
  "i2.coveGate": {
   "en": "Rocks, piled up high. The sea didn’t do that.",
   "de": "Hoch aufgetürmte Felsen. Das war nicht das Meer."
@@ -128,32 +128,8 @@
   "de": "Es brennt! Jetzt kommt der Topf darauf."
  },
  "i2.kitchen4": {
-  "en": "A kitchen! The pot hangs over the fire, and stays there. Whatever I hold to it gets cooked.",
-  "de": "Eine Küche! Der Topf hängt über dem Feuer und bleibt dort. Was ich daran halte, wird gekocht."
- },
- "i2.kitchenIdle": {
-  "en": "Smells of dinner already. I need something to cook in my hand.",
-  "de": "Es riecht schon nach Essen. Ich brauche etwas zum Kochen in der Hand."
- },
- "i2.needCoconut": {
-  "en": "A crab alone is no stew. A coconut would go well with it.",
-  "de": "Eine Krabbe allein ist kein Eintopf. Eine Kokosnuss würde gut passen."
- },
- "i2.needCrab": {
-  "en": "Warm coconut… It needs a crab in it.",
-  "de": "Warme Kokosnuss… Da gehört eine Krabbe hinein."
- },
- "i2.crabCooked": {
-  "en": "Crab stew with coconut! It smells of holidays.",
-  "de": "Krabbeneintopf mit Kokosnuss! Das riecht nach Urlaub."
- },
- "i2.omeletteCooked": {
-  "en": "A golden omelette!",
-  "de": "Ein goldgelbes Omelett!"
- },
- "i2.mushroomCooked": {
-  "en": "Mushroom stew. Dark, earthy, delicious.",
-  "de": "Pilzeintopf. Dunkel, erdig, köstlich."
+  "en": "A kitchen! The pot hangs over the fire, and stays there.",
+  "de": "Eine Küche! Der Topf hängt über dem Feuer und bleibt dort."
  },
  "i2.web": {
   "en": "A thick web. My hands just stick to it. Fire would go through.",
@@ -474,5 +450,85 @@
  "smuggler.idle": {
   "en": "Lovely weather for sitting. I’m keeping watch. With my eyes shut, so nobody notices.",
   "de": "Herrliches Wetter zum Sitzen. Ich halte Wache. Mit geschlossenen Augen, damit es keiner merkt."
+ },
+ "title.wreck": {
+  "en": "The wreck",
+  "de": "Das Wrack"
+ },
+ "title.meal": {
+  "en": "A proper meal",
+  "de": "Ein richtiges Essen"
+ },
+ "title.smuggler": {
+  "en": "The stranger",
+  "de": "Der Fremde"
+ },
+ "title.soup": {
+  "en": "A bowl of soup",
+  "de": "Eine Schale Suppe"
+ },
+ "title.shelter": {
+  "en": "Another hut",
+  "de": "Noch eine Hütte"
+ },
+ "title.kitchen": {
+  "en": "Build a kitchen",
+  "de": "Eine Küche bauen"
+ },
+ "title.spiders": {
+  "en": "Three webs",
+  "de": "Drei Netze"
+ },
+ "title.crabStew": {
+  "en": "Crab stew",
+  "de": "Krabbensuppe"
+ },
+ "title.cave": {
+  "en": "Into the cave",
+  "de": "In die Höhle"
+ },
+ "title.dog": {
+  "en": "Free the dog",
+  "de": "Den Hund befreien"
+ },
+ "title.compass": {
+  "en": "The lost compass",
+  "de": "Der verlorene Kompass"
+ },
+ "title.treasure": {
+  "en": "Dig for treasure",
+  "de": "Schätze suchen"
+ },
+ "title.omelette": {
+  "en": "Omelette",
+  "de": "Omelett"
+ },
+ "title.mushroomStew": {
+  "en": "Mushroom stew",
+  "de": "Pilzeintopf"
+ },
+ "title.stash": {
+  "en": "The hidden stash",
+  "de": "Das geheime Versteck"
+ },
+ "title.lookout": {
+  "en": "The lookout",
+  "de": "Der Ausguck"
+ },
+ "title.sail": {
+  "en": "Set sail",
+  "de": "Leinen los"
+ },
+ "hint.kitchen": {
+  "en": "Tap the pot to cook.",
+  "de": "Tippe den Topf an, um zu kochen."
+ },
+ "hint.dogGo": {
+  "en": "Tap the dog, then “Go”, then the gap in the cave wall.",
+  "de": "Tippe den Hund an, dann „Los“, dann den Spalt in der Höhlenwand."
+ },
+ "hint.compassBack": {
+  "en": "Tap the compass in the bag to hold it, then tap the stranger.",
+  "de": "Tippe den Kompass im Beutel an, um ihn zu halten, dann den Fremden."
  }
 }

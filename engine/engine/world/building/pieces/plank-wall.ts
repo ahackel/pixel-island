@@ -24,7 +24,7 @@ export interface PlankWallOptions {
 export function plankWall(opt: PlankWallOptions): EdgeKind {
   return {
     on: 'edge',
-    draw(site, e, height, { cut, cap, fade = 0, floor }) {
+    draw(site, e, height, { cap, fade = 0, floor }) {
       const { map, ground } = site;
       // Its height counts from the higher side; down a step it reaches to the lower.
       const { foot: low, high: [h0, h1] } = wallEnds(map, e, floor);
@@ -80,7 +80,7 @@ export function plankWall(opt: PlankWallOptions): EdgeKind {
           const stub = rowAt(t, level) - STUB_PX;
           const topLevel = opt.top === 'slope' ? level + height : opt.top === 'stepped' ? steppedTop : flatTop;
           const slantPx = slant && ce - cs > 1 ? Math.round((slant * (cc - cs)) / (ce - cs - 1)) : 0;
-          let top = cut ? bottom - Math.round((height * LEVEL_PX) / 2) : Math.min(bottom - 3, rowAt(t, topLevel) - jag + slantPx);
+          let top = Math.min(bottom - 3, rowAt(t, topLevel) - jag + slantPx);
           if (cap !== undefined) top = Math.max(top, rowAt(t, cap) + 1);
           const shadeTo = cap === undefined ? -Infinity : rowAt(t, cap) + Math.round(1.5 * LEVEL_PX); // the eaves' shadow on the wall
           const span = Math.max(1, bottom - top);
@@ -109,7 +109,6 @@ export function plankWall(opt: PlankWallOptions): EdgeKind {
       const board = (from: number, to: number, up0: number, up1: number, wood: number[]) => {
         for (let cc = from; cc < to; cc++) {
           const t = tOf(cc), foot = footOf(t), up = up0 + ((up1 - up0) * (cc - from)) / (to - from);
-          if (cut && up > 0.4) continue;
           const y = rowAt(t, foot + height * up);
           for (const [n, k] of [1.2, 0.95, 0.55].entries()) {
             if (y + n < rowAt(t, lvl(t)) - STUB_PX && dissolved(x0 + cc + pad, y + n, fade)) continue;
@@ -128,7 +127,7 @@ export function plankWall(opt: PlankWallOptions): EdgeKind {
       const shadow: number[] = [];
       for (let s = 0; s <= 1; s += 1 / 48) {
         const g = h0 + (h1 - h0) * s;
-        const tall = (cut ? height / 2 : cap !== undefined ? Math.min(height, cap - g) : height) * (1 - fade) + fade;
+        const tall = (cap !== undefined ? Math.min(height, cap - g) : height) * (1 - fade) + fade;
         const [x, y] = e.axis === 'H' ? [e.i + s, e.j] : [e.i, e.j + s];
         for (let up = 0; up <= tall; up += 1 / 10) shadowAt(site, shadow, x, y, g, up);
       }

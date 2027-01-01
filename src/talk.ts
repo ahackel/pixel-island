@@ -1,7 +1,9 @@
-// What the survivor says. A passing thought ("Got one!") is a bubble over their head that goes when read or at a tap.
-// A story thought (the morning's, the day plan's, waking to thunder) is a box at the bottom with their face: the island
-// dims and stands still until a tap, and thoughts that come meanwhile wait their turn. Talk with someone (dialogue.ts)
-// is told in the same box, with the speaker's face, and with the replies to pick under it.
+// What is said. The survivor speaks in bubbles over their head. A passing thought ("Got one!") goes when read or at a tap. A story
+// thought (the morning's, a quest's, waking to thunder) holds the game still until a tap, and those that come meanwhile wait
+// their turn. A bubble never walks along: setting off ends it, and a passing thought that comes on the way is said on arriving.
+// The box at the bottom, over the dimmed island, is the narrator's, who has no face: how to play (`hint.` texts, as the survivor
+// knows of no game) and what there is to choose. Talk with someone (dialogue.ts) is in the box too, with the speaker's face, and
+// with the replies to pick under it.
 import type { Mood } from '@pixel/engine/character/base.ts';
 import type { Actor } from '@pixel/engine/world/actor.ts';
 import { SHADOW } from '@pixel/engine/core/palette.ts';
@@ -13,6 +15,9 @@ import type { Effect } from './effects.ts';
 import { t } from './i18n.ts';
 import { prefs } from './prefs.ts';
 import type { Pending } from './moment.ts';
+
+/** Whether a text is the narrator's, not the survivor's thought. */
+export const isHint = (key: string): boolean => key.startsWith('hint.');
 
 /** How long a thought takes to read: a moment, and more for each letter. */
 const readMs = (words: string) => Math.min(12_000, Math.max(3000, 1500 + 70 * words.length));
@@ -63,16 +68,16 @@ export interface Talk {
   /** The bubble and the box, for the page. */
   bubble: HTMLElement;
   dialog: HTMLElement;
-  /** A passing thought, by its text id. */
+  /** A passing thought, by its text id; a hint is the narrator's, in the box. */
   think(key: string): void;
   unthink(): void;
   /** Whether a passing thought shows. */
   thinking(): boolean;
-  /** A story thought, by its text id, after any still waiting. */
+  /** A story thought, or a hint, by its text id, after any still waiting. */
   tell(key: string): void;
   /** Talk with `other`, the dialogue called `id`, after any story thought still waiting; `act` does what its nodes do, `wear` puts a mood on their face (their own without one). `from`: another node than its first. */
   talk(id: string, d: Dialogue, other: Actor, act: (effects: readonly Effect[]) => void, wear: (mood?: Mood) => void, from?: string): void;
-  /** The survivor asks themselves something, with two or three choices; the one picked is done. */
+  /** The narrator asks something, with two or three choices; the one picked is done. */
   ask(key: string, choices: readonly { text: string; pick: () => void }[]): void;
   /** What is told now and what waits, to tell again in a game gone back to. */
   pending(): Pending[];
@@ -84,13 +89,17 @@ export interface Talk {
   telling(): boolean;
   /** Puts away the story thought shown and those waiting, and the passing one: the night (or the end) begins. */
   forget(): void;
-  /** Each frame: the head in the box moves with its gesture, and the bubble goes once read, else follows the survivor's head at screen point `x`, `y`. */
+  /** Each step of the game: the bubble goes once read or when they set off, and a thought that waited for the walk to end is said. */
+  step(): void;
+  /** Each frame: the head in the box moves with its gesture, and the bubble follows the survivor's head at screen point `x`, `y`. */
   follow(ms: number, x: number, y: number): void;
 }
 
-/** The survivor's talk, on `app`, with `who`'s face; a tap while `paused` leaves a thought up. */
-export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): Talk {
+/** The survivor's talk, on `app`, with `who`'s face; a tap while `paused` leaves a thought up, and there is none while `moving`; `shutBag` shuts the bag and tells whether it was open. */
+export function talkView(app: HTMLElement, who: Actor, paused: () => boolean, moving: () => boolean, shutBag: () => boolean): Talk {
   const bubble = Object.assign(document.createElement('div'), { className: 'bubble', hidden: true });
+  /** The last passing thought that came on the way somewhere, for when they stand again. */
+  let later: string | null = null;
   /** When the passing thought goes away by itself, and when it came. */
   let bubbleUntil = 0;
   let bubbleShown = 0;
@@ -103,42 +112,61 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
   let placed = '';
 
   function think(key: string): void {
+    if (isHint(key)) return tell(key);
+    later = moving() ? key : null;
+    if (later) return;
+    say(key);
+    bubbleUntil = bubbleShown + readMs(t(key));
+  }
+  /** Shows the bubble, as wide as `wide` letter pixels at most, until it is put away. */
+  function say(key: string, wide = 90): void {
     const words = t(key);
     // A bubble leaves the survivor and the ground before them to be seen.
-    bubble.replaceChildren(fitting(caps(words), innerHeight * 0.4, (size) => Math.min(90, Math.floor((appWidth - 16) / size) - 8), (size, room) => speechBubble(caps(words), C, size, room)));
+    bubble.replaceChildren(fitting(caps(words), innerHeight * 0.4, (size) => Math.min(wide, Math.floor((appWidth - 16) / size) - 8), (size, room) => speechBubble(caps(words), C, size, room)));
     bubble.setAttribute('aria-label', words);
+    // What a quest says is for the whole view: the bag goes first, then the bubble comes.
+    bubble.classList.toggle('late', (!!now || key.startsWith('quest.')) && shutBag());
     bubble.hidden = false;
     // Measured once, as it is shown: it only changes with the words.
     bubbleHalf = bubble.offsetWidth / 2;
     bubbleHigh = bubble.offsetHeight;
     bubbleShown = performance.now();
-    bubbleUntil = bubbleShown + readMs(words);
+    bubbleUntil = Infinity;
     who.talkUntil = bubbleShown + Math.min(readMs(words), 4000);
   }
   function unthink(): void {
     bubble.hidden = true;
     bubbleUntil = 0;
+    later = null;
   }
-  // Any tap puts a passing thought away (and still walks, picks up, ...), once it has been there a moment.
-  app.addEventListener('pointerdown', () => {
-    if (!bubble.hidden && performance.now() - bubbleShown > TAP_AFTER && !paused()) unthink();
+  // Any tap puts a thought or a message away, once it has been there a moment, and still does what it is for (walk, press a
+  // button, ...); only one on the bubble or the box itself does no more. A talk takes every tap (see `step`).
+  app.addEventListener('pointerdown', (e) => {
+    const on = e.target as Node;
+    if (bubble.contains(on)) e.stopPropagation();
+    if (paused() || dialog.contains(on)) return;
+    if (now) {
+      if (performance.now() - toldShown > TAP_AFTER) goOn();
+    } else if (!bubble.hidden && performance.now() - bubbleShown > TAP_AFTER) unthink();
   }, { capture: true });
 
   const dialog = Object.assign(document.createElement('div'), { className: 'dialog', hidden: true });
-  /** One thing told: who says it, what may be replied, and what comes of it: more of the same talk, or null; `begin` and `done` put on its expression and take it off. */
-  interface Told { key: string; by: Actor; replies?: Reply[]; asked?: true; next?: (go?: string) => Told | null; again?: Pending; begin?: () => void; done?: () => void }
+  /** One thing told: who says it (null: the narrator), what may be replied, and what comes of it: more of the same talk, or null; `begin` and `done` put on its expression and take it off. */
+  interface Told { key: string; by: Actor | null; replies?: Reply[]; asked?: true; next?: (go?: string) => Told | null; again?: Pending; begin?: () => void; done?: () => void }
   const waiting: Told[] = [];
   let now: Told | null = null;
   let toldShown = 0;
   /** How the head in the box is moved by a gesture. */
   let headShown: [number, number] | undefined;
   const telling = () => !!now;
+  /** Whether it is the survivor's own thought, said in the bubble, and not a talk. */
+  const aloud = (x: Told) => x.by === who && !x.again;
   const add = (x: Told): void => {
     waiting.push(x);
     if (!now) show(waiting.shift()!);
   };
-  const tell = (key: string): void => add({ key, by: who });
-  const ask: Talk['ask'] = (key, choices) => add({ key, by: who, asked: true, replies: choices.map(({ text }, n) => ({ text, go: `${n}` })), next: (go) => { choices[Number(go)]?.pick(); return null; } });
+  const tell = (key: string): void => add({ key, by: isHint(key) ? null : who });
+  const ask: Talk['ask'] = (key, choices) => add({ key, by: null, asked: true, replies: choices.map(({ text }, n) => ({ text, go: `${n}` })), next: (go) => { choices[Number(go)]?.pick(); return null; } });
   function talk(id: string, d: Dialogue, other: Actor, act: (effects: readonly Effect[]) => void, wear: (mood?: Mood) => void, from = d.start): void {
     const at = (node: string): Told => {
       const n = d.nodes[node];
@@ -157,6 +185,8 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
   }
   function show(x: Told | null): void {
     now?.done?.();
+    // A story thought's bubble goes with it; a thought said at the end of a talk stays.
+    if (now && aloud(now)) unthink();
     now = x;
     headShown = undefined;
     dialog.hidden = !x;
@@ -164,7 +194,15 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
     unthink();
     x.begin?.();
     const words = t(x.key);
-    if (x.by !== who) x.by.talkUntil = performance.now() + Math.min(readMs(words), 4000);
+    dialog.classList.toggle('aloud', aloud(x));
+    if (aloud(x)) {
+      dialog.replaceChildren();
+      dialog.setAttribute('aria-label', words);
+      say(x.key, 130);
+      toldShown = performance.now();
+      return;
+    }
+    if (x.by && x.by !== who) x.by.talkUntil = performance.now() + Math.min(readMs(words), 4000);
     const replies = Object.assign(document.createElement('div'), { className: 'replies' });
     replies.append(...(x.replies ?? []).map((r, n) => pixelButton(t(r.text), { words: t(r.text) }, () => goOn(n))));
     for (const c of replies.querySelectorAll('canvas')) sized(c, SIZES().find((size) => c.width * size <= innerWidth - 24) ?? S);
@@ -190,23 +228,28 @@ export function talkView(app: HTMLElement, who: Actor, paused: () => boolean): T
   }
 
   /** The box: the face in a frame on the left, the words beside it; as wide as the screen allows. */
-  const storyBox = (words: string, by: Actor, head?: [number, number]) => {
+  const storyBox = (words: string, by: Actor | null, head?: [number, number]) => {
     // Room for the replies under it.
     const under = (now?.replies?.length ?? 0) * (14 * SIZES()[0] + 8);
     // What the face and the edges take of the box's width.
-    const beside = FACE + 17;
-    return fitting(words, innerHeight - 24 - under, (size) => Math.min(200, Math.floor((innerWidth - 24) / size)) - beside, (_, room) => storyDialog(words, drawFace(by, head), room + beside, FACE));
+    const beside = by ? FACE + 17 : 13;
+    return fitting(words, innerHeight - 24 - under, (size) => Math.min(200, Math.floor((innerWidth - 24) / size)) - beside, (_, room) => storyDialog(words, by && drawFace(by, head), room + beside, FACE));
   };
 
+  function step(): void {
+    // Taps beside it reach the island and the buttons, but for a talk or a question, and not in its first moment.
+    dialog.classList.toggle('through', !!now && !now.again && !now.replies && performance.now() - toldShown > TAP_AFTER);
+    if (!now && !moving() && later) think(later);
+    if (!bubble.hidden && (performance.now() > bubbleUntil || (!now && moving()))) unthink();
+  }
   function follow(ms: number, x: number, y: number): void {
-    const head = now?.by.headAt(ms);
-    if (now && head !== headShown) dialog.firstElementChild!.replaceWith(storyBox(caps(t(now.key)), now.by, (headShown = head)));
-    if (!bubble.hidden && ms > bubbleUntil) unthink();
+    const head = now?.by?.headAt(ms);
+    if (now && !aloud(now) && head !== headShown) dialog.firstElementChild!.replaceWith(storyBox(caps(t(now.key)), now.by, (headShown = head)));
     if (bubble.hidden) return;
     // Centred over the survivor, but kept on the screen when they stand near its edge, or on a low screen with long words.
     const transform = `translate(${Math.min(appWidth - 8 - bubbleHalf, Math.max(8 + bubbleHalf, x))}px, ${Math.max(8 + bubbleHigh, y)}px) translate(-50%, -100%)`;
     if (transform !== placed) bubble.style.transform = placed = transform;
   }
 
-  return { bubble, dialog, think, unthink, thinking: () => !bubble.hidden && performance.now() <= bubbleUntil, tell, talk, ask, goOn, pending: () => [...(now ? [now] : []), ...waiting].filter((x) => !x.asked).map((x) => x.again ?? { key: x.key }), told: () => (now ? { key: now.key, replies: now.replies?.length ?? 0 } : null), telling, forget, follow };
+  return { bubble, dialog, think, unthink, thinking: () => !!later || (!bubble.hidden && performance.now() <= bubbleUntil), tell, talk, ask, goOn, pending: () => [...(now ? [now] : []), ...waiting].filter((x) => !x.asked).map((x) => x.again ?? { key: x.key }), told: () => (now ? { key: now.key, replies: now.replies?.length ?? 0 } : null), telling, forget, step, follow };
 }

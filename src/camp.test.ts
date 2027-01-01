@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BLANKET, burning, burnPalm, byFire, canSail, fireNear, FIRE_FEAR, onBlanket, sheltered, sleepRefused, stormWakes, TORCH_FEAR } from './camp.ts';
-import { BUILDS, HUT_AT, placeHut, type Build } from './crafts.ts';
+import { BLANKET, burning, burnPalm, byFire, canSail, fireNear, FIRE_FEAR, hutOpen, onBlanket, type HutOpen, sheltered, sleepRefused, stormWakes, TORCH_FEAR } from './camp.ts';
+import { BUILDS, HUT_AT, HUT_PLAN, placeHut, type Build } from './crafts.ts';
 import { startProgress } from './quests.ts';
 
 import type { Shore } from './shore.ts';
@@ -95,4 +95,25 @@ test('the hut goes at a hut marker: its cell and the ones beside it toward +i an
   } finally {
     Object.assign(HUT_AT, was);
   }
+});
+
+test('each wall before the survivor shrinks for itself, by one rule inside the hut and behind it', () => {
+  const walls = HUT_PLAN.flatMap((s) => ('roof' in s ? [] : s)).map((w) => ({ axis: w.axis, i: HUT_AT.i - 1 + w.i, j: HUT_AT.j - 1 + w.j }));
+  const shut: HutOpen = { down: new Set(), roof: false };
+  const at = (i: number, j: number, was = shut) => hutOpen(walls, { i: HUT_AT.i + i, j: HUT_AT.j + j }, { x: (i - j) * 16, y: (i + j) * 8 }, was);
+  const names = (o: HutOpen) => walls.flatMap((w, k) => (o.down.has(`${w.axis}${w.i},${w.j}`) ? [k] : []));
+  // 0, 1 the back wall, 2, 3 the left one, 4, 5 the right one, 6 the front one beside the doorway.
+  assert.deepEqual(names(at(0, 0)), [4, 5, 6], 'on the blanket: those before it, none behind');
+  assert.deepEqual(names(at(-0.5, 0.5)), [5, 6], 'in the left corner the far one of the right side stays');
+  assert.deepEqual(names(at(-1.3, -1.3)), [0, 1, 2, 3, 4], 'right behind the hut: the back of it, not the front');
+  assert.deepEqual([names(at(1.5, 1.5)), at(1.5, 1.5).roof], [[], false], 'before the hut all of it stands');
+  assert.deepEqual([names(at(-4, -4)), at(-4, -4).roof], [[], false], 'far behind it too');
+  // A step back and forth at a limit does not bring a wall back.
+  let now = at(0, 0), flips = 0;
+  for (let n = 0; n < 40; n++) {
+    const next = at(-0.5 + (n % 2) * 0.1, 0.5 - (n % 2) * 0.1, now);
+    if (n > 1 && names(next).join() !== names(now).join()) flips++;
+    now = next;
+  }
+  assert.equal(flips, 0);
 });

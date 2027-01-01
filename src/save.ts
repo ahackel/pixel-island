@@ -6,7 +6,7 @@ import type { PlacedItem } from '@pixel/engine/world/props.ts';
 import { CARRIED } from '@pixel/engine/world/props.ts';
 import { DOOR_STATES, type DoorState } from '@pixel/engine/world/ways.ts';
 import { cleanState, type State } from '@pixel/engine/character/character.ts';
-import { BAG_SLOTS, BUILDS, BUILD_KINDS, HUT_AT, isBagItem, kindsIn, type BagItem, type Build } from './crafts.ts';
+import { BAG_SLOTS, BUILDS, BUILD_KINDS, cellsOf, HUT_AT, isBagItem, kindsIn, type BagItem, type Build } from './crafts.ts';
 import { FLAG } from './effects.ts';
 import { bundleOf, isStory } from './islands.ts';
 import { anyKept, FIRST, keepPlayers, playAs, player } from './players.ts';
@@ -22,6 +22,8 @@ export interface Game {
   hunger: number;
   energy: number;
   bag: BagItem[];
+  /** Where the player put each kind in the bag (crafts.ts `cellsOf`); older saves have none. */
+  cells?: (BagItem | null)[];
   /** Washed-up things, crates for now. */
   items: PlacedItem[];
   /** The palm (index in the scene's plants) lightning burnt down to a stump, or null before the first storm. */
@@ -113,12 +115,14 @@ function readGame(g: any, size: number, palms: number, played: string): Game | n
   const quests = bundleOf(story).quests;
   const q = g.v < 7 && story === 'tutorial' ? questFrom6(g.quest) : g.quest;
   if (!q || !int(q.quest, 0, quests.length - 1) || !int(q.count, 0, 99) || typeof q.done !== 'boolean') return null;
+  const bag: BagItem[] = g.bag.map(unified).filter(isBagItem).filter((it: BagItem, _: number, all: BagItem[]) => kindsIn(all).indexOf(it) < BAG_SLOTS);
   return {
     day: Math.floor(g.day),
     ...(num(g.time, 0, MORNING_AT) && g.time > 0 ? { time: g.time } : {}),
     hunger: g.hunger,
     energy: g.energy,
-    bag: g.bag.map(unified).filter(isBagItem).filter((it: BagItem, _: number, all: BagItem[]) => kindsIn(all).indexOf(it) < BAG_SLOTS),
+    bag,
+    ...(Array.isArray(g.cells) ? { cells: cellsOf(bag, g.cells) } : {}),
     struck: int(g.struck, 0, palms - 1) ? g.struck : null,
     fires: spots(g.fires, size),
     lying: [

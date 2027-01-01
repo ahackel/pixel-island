@@ -29,6 +29,10 @@ const EXTRA_PICTURES: Record<(typeof EXTRA_ICONS)[number], Rows> = { moon: { row
 export const questPicture = (icon: QuestIcon): Rows => (icon in EXTRA_PICTURES ? EXTRA_PICTURES[icon as keyof typeof EXTRA_PICTURES] : BAG_PICTURES[icon as BagItem]);
 /** Bag things on the ground: their pictures standing at their feet. */
 export const LYING = Object.fromEntries(BAG_ITEMS.map((k) => [k, thingOf(imageOf(k), 0, false)])) as Record<BagItem, ReturnType<typeof thingOf>>;
+/** What a piece of wood on the ground looks like: which of these goes by where it lies. */
+const WOOD = ['wood', 'wood-2', 'wood-3', 'wood-4'].map((name) => thingOf(name, 0, false));
+/** A bag thing's picture lying at a place on the ground. */
+export const lyingAt = (k: BagItem, { i, j }: { i: number; j: number }) => (k === 'wood' ? WOOD[Math.floor(i * 7 + j * 13) % WOOD.length] : LYING[k]);
 /** How near a tap must be to a thing on the ground to pick it, in pixels, round a point `up` pixels over its foot (an image's `pick`). */
 export const PICK_NEAR: Partial<Record<BagItem, [r: number, up: number]>> = Object.fromEntries(
   BAG_ITEMS.flatMap((k) => { const p = item(imageOf(k)).data.pick; return Array.isArray(p) ? [[k, p as [number, number]]] : []; }));

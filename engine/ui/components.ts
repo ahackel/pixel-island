@@ -195,15 +195,17 @@ export function slot(picture: { rows: readonly string[]; colors: Record<string, 
   return canvas;
 }
 
-/** Words in a panel, a framed picture on the left (`paint` draws it at x, y, `size` square) and the words beside it. */
-export function dialog(words: string, paint: (ctx: CanvasRenderingContext2D, x: number, y: number) => void, width = 200, size = 22): HTMLCanvasElement {
-  const textX = 4 + size + 2 + 6;
+/** Words in a panel, a framed picture on the left (`paint` draws it at x, y, `size` square) and the words beside it; without one (null), the words alone. */
+export function dialog(words: string, paint: ((ctx: CanvasRenderingContext2D, x: number, y: number) => void) | null, width = 200, size = 22): HTMLCanvasElement {
+  const textX = paint ? 4 + size + 2 + 6 : 8;
   const lines = wrap(words, width - textX - 5);
-  const h = Math.max(size + 2 + 8, (lines.length - 1) * LINE_STEP + LINE_H + 8);
+  const h = Math.max(paint ? size + 2 + 8 : 0, (lines.length - 1) * LINE_STEP + LINE_H + 8);
   const { canvas, ctx } = pixelCanvas(width, h + 1, S);
   panel(ctx, 0, 0, width, h, C.paper, C.shadow);
-  rounded(ctx, 4, 4, size + 2, size + 2, C.track);
-  paint(ctx, 5, 5);
+  if (paint) {
+    rounded(ctx, 4, 4, size + 2, size + 2, C.track);
+    paint(ctx, 5, 5);
+  }
   const top = Math.floor((h - ((lines.length - 1) * LINE_STEP + 5)) / 2);
   lines.forEach((line, n) => text(ctx, line, textX, top + n * LINE_STEP, C.ink));
   return canvas;

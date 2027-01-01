@@ -9,9 +9,16 @@ import recipes from './content/recipes.json' with { type: 'json' };
 export type BagItem = keyof typeof data;
 export const BAG_ITEMS = Object.keys(data) as BagItem[];
 /** The bag's slots. Things of a kind share one, however many. */
-export const BAG_SLOTS = 10;
+export const BAG_SLOTS = 24;
 /** The kinds in the bag, a slot each, in the order they came in. */
 export const kindsIn = (bag: readonly BagItem[]): BagItem[] => [...new Set(bag)];
+/** What lies in each of the bag's places: every kind still in it stays where it `was`, a new one takes the first free place. */
+export function cellsOf(bag: readonly BagItem[], was: readonly (BagItem | null)[] = []): (BagItem | null)[] {
+  const kinds = kindsIn(bag);
+  const cells = Array.from({ length: BAG_SLOTS }, (_, n) => { const k = was[n]; return k && kinds.includes(k) && was.indexOf(k) === n ? k : null; });
+  for (const k of kinds) if (!cells.includes(k) && cells.includes(null)) cells[cells.indexOf(null)] = k;
+  return cells;
+}
 /** Whether there is room for one more `item`: with its kind, or in a free slot. Without an item, whether a slot is free. */
 export const hasRoom = (bag: readonly BagItem[], item?: BagItem): boolean => (!!item && bag.includes(item)) || kindsIn(bag).length < BAG_SLOTS;
 
@@ -80,8 +87,10 @@ export function checkItems(items: unknown, loca: object): string[] {
   return out;
 }
 
-/** A thing tied from what is in the bag: one dragged onto another, the rest anywhere in the bag. */
-export interface Recipe { needs: BagItem[]; makes: BagItem; thought: string }
+/** Where things are made: at the tree stump, or in the pot over a fire. */
+export type Place = 'stump' | 'pot';
+/** A thing made of what is in the bag, at the stump if it does not say. `fish` in `needs` is any fish (see `isA`). */
+export interface Recipe { needs: BagItem[]; makes: BagItem; thought: string; at?: 'pot' }
 export const RECIPES = recipes as Recipe[];
 
 /** What is wrong with the recipes, as lines; empty when they are fine. */
@@ -91,7 +100,8 @@ export function checkRecipes(list: unknown, loca: object): string[] {
   list.forEach((r: any, n: number) => {
     const w = `recipe ${n + 1}`;
     if (!r || typeof r !== 'object') return void out.push(`${w}: not an object`);
-    if (!Array.isArray(r.needs) || r.needs.length < 2 || r.needs.some((i: unknown) => !isBagItem(i))) out.push(`${w}: needs two or more known items`);
+    if (!Array.isArray(r.needs) || r.needs.length < (r.at ? 1 : 2) || r.needs.some((i: unknown) => !isBagItem(i))) out.push(`${w}: needs two or more known items (one is enough for the pot)`);
+    if (r.at !== undefined && r.at !== 'pot') out.push(`${w}: unknown place "${r.at}"`);
     if (!isBagItem(r.makes)) out.push(`${w}: unknown item "${r.makes}"`);
     else if (Array.isArray(r.needs) && r.needs.includes(r.makes)) out.push(`${w}: makes what it needs`);
     if (typeof r.thought !== 'string' || !(r.thought in loca)) out.push(`${w}: unknown text "${r.thought}"`);
@@ -108,20 +118,27 @@ export function without<T>(from: readonly T[], remove: readonly T[]): T[] {
   }
   return out;
 }
-const has = (bag: readonly BagItem[], needs: readonly BagItem[]) => !without(needs, bag).length;
 /** Takes the needed items out of the bag, in place. */
 export function takeFrom(bag: BagItem[], needs: readonly BagItem[]): void {
   for (const n of needs) bag.splice(bag.indexOf(n), 1);
 }
 
-/** What `hand` (the thing dragged) and `tapped` (the one it is dropped on) tie into, given the whole bag (both are in it); the smallest recipe that fits. */
-export function recipeFor(hand: BagItem | null, tapped: BagItem, bag: readonly BagItem[]): Recipe | null {
-  if (!hand || hand === tapped) return null;
-  return RECIPES.filter((r) => r.needs.includes(hand) && r.needs.includes(tapped) && has(bag, r.needs)).sort((a, b) => a.needs.length - b.needs.length)[0] ?? null;
+/** The recipes of a place. */
+export const recipesAt = (at: Place) => RECIPES.filter((r) => (r.at ?? 'stump') === at);
+/** Which of `things` goes for each of `needs`, null where there is none. */
+export function partsOf(needs: readonly BagItem[], things: readonly BagItem[]): (BagItem | null)[] {
+  const left = [...things];
+  return needs.map((n) => takeOne(left, n));
 }
-
-/** The further things tying `hand` onto `tapped` would use, besides those two. */
-export const partsOf = (bag: readonly BagItem[], hand: BagItem, tapped: BagItem): BagItem[] => without(recipeFor(hand, tapped, bag)?.needs ?? [], [hand, tapped]);
+const enough = (r: Recipe, things: readonly BagItem[]) => !partsOf(r.needs, things).includes(null);
+/** What just these things make there, in any order. */
+export const recipeOf = (things: readonly BagItem[], at: Place): Recipe | undefined => recipesAt(at).find((r) => r.needs.length === things.length && enough(r, things));
+/** Whether these things would make something with more to them. */
+export const almost = (things: readonly BagItem[], at: Place) => recipesAt(at).some((r) => r.needs.length > things.length && partsOf(r.needs, things).filter(Boolean).length === things.length);
+/** What is in the bag is enough to make something there. */
+export const canMake = (bag: readonly BagItem[], at: Place) => recipesAt(at).some((r) => enough(r, bag));
+/** Whether anything is made of it there. */
+export const isPart = (item: BagItem, at: Place) => recipesAt(at).some((r) => r.needs.some((n) => isA(item, n)));
 
 /** A structure built in stages, each taking what it needs from the bag. */
 export const BUILDS = {

@@ -2,7 +2,7 @@
 // new game begun in the cave starts on the island, with the cave as it was made; `?scene=` starts in a cave of the story with what stands in it. Needs Playwright, like the playthroughs.
 //
 //   npm run check:restart
-import { S, T, begin, fail, finish, idle, page, press, settle, step, until, wait } from './playing.mjs';
+import { S, T, begin, fail, finish, idle, newSurvivor, page, press, settle, step, until, wait } from './playing.mjs';
 
 const intoCave = async () => {
   const mouth = await T('marker', 'caveMouth');
@@ -27,8 +27,7 @@ await step('2, a new game from the cave', async () => {
   await takeTorch('at first');
   await press('Menu');
   await wait(300);
-  await press('New game');
-  await until('the new survivor', (s) => s.present && !s.sleeping && s.telling, 30000);
+  await newSurvivor();
   await settle();
   const s = await S();
   if (s.scene !== 'rocky-island' || s.quest.id !== 'wreck') await fail(`the new game started in "${s.scene}" at "${s.quest.id}"`);

@@ -7,7 +7,8 @@ import { openFrames, type PlacedItem } from '@pixel/engine/world/props.ts';
 import type { SceneDoor } from '@pixel/engine/world/ways.ts';
 import type { World } from '@pixel/engine/world/world.ts';
 import { byHut, hutOf, isTall, wantsFire } from './camp.ts';
-import { BUILDS, FISH_ITEMS, hasRoom, HUT_AT, isLoose, takeFrom, takeOne, type BagItem, type BuildKind } from './crafts.ts';
+import { BUILDS, FISH_ITEMS, hasRoom, HUT_AT, isLoose, takeFrom, takeOne, type BagItem, type BuildKind, type Place } from './crafts.ts';
+import { writeDown } from './players.ts';
 import { run, type Doer, type Handler } from './effects.ts';
 import { Burst } from './fire.ts';
 import { ruleFor, type Paw, type Rule, type StaticCondition, type Target } from './interactions.ts';
@@ -53,7 +54,7 @@ export interface ActionHooks {
   /** The hat is on the head again. */
   hatOn: () => void;
   burst: (b: Burst) => void;
-  /** The fire quest's lightning strikes as soon as it may. */
+  /** The storm's lightning strikes as soon as it may. */
   strikeSoon: () => void;
   /** Opens a dialogue, by its id. */
   talk: (id: string) => void;
@@ -63,6 +64,8 @@ export interface ActionHooks {
   lieDown: () => void;
   /** At a campfire with nothing to do to it: sits down there. */
   sitDown: () => void;
+  /** At the tree stump, or a pot over a fire: things are made there. */
+  craft: (place: Place, at: Spot) => void;
   /** The island's story is over. */
   finish: () => void;
 }
@@ -134,6 +137,8 @@ export function actionsOf(p: Play, o: ActionHooks) {
       p.game.bag.splice(p.game.bag.indexOf('fire'), 1);
       hold(null);
     },
+    craft: (s) => o.craft('stump', s as Placed),
+    cook: (s) => o.craft('pot', s as Spot),
   };
 
   const markerOf = (s: Subject) => (s && typeof s === 'object' && 'def' in s ? s.def.at : undefined);
@@ -165,6 +170,7 @@ export function actionsOf(p: Play, o: ActionHooks) {
     },
     talk: o.talk,
     tell: p.tell,
+    note: (item) => { if (writeDown(item)) think('think.noted'); },
     // What was in hand drops back into the bag.
     scare: () => { hold(null); o.flee(); },
     end: o.finish,
@@ -227,7 +233,7 @@ export function actionsOf(p: Play, o: ActionHooks) {
     p.game.lying = p.game.lying.filter((l) => l !== pick.loose);
     pocket(item);
     // Only wood, a stone and what the sea or the crate brought are worth a thought.
-    if (item === 'wood') think(!wantsFire(p.game) || p.game.struck === null ? 'think.wood' : p.game.bag.includes('fire') ? 'think.woodByHut' : 'think.woodFire');
+    if (item === 'wood') think(!wantsFire(p.game) || p.game.struck === null ? 'think.wood' : p.game.bag.includes('fire') ? 'hint.woodByHut' : 'think.woodFire');
     else if (item === 'stone') think('think.stone');
     else if (isLoose(item)) think(`think.${item}`);
   }

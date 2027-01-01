@@ -14,7 +14,7 @@ const read = (save: object, island = ISLAND) => { kept.set(KEY, JSON.stringify(s
 
 test('a saved game comes back as it was, on its own island only', () => {
   const g = {
-    ...read({ v: 7, ...old })!, time: 640, seed: 5, chance: [1, 2, 3], struck: 1, felled: [0], hat: { i: 4, j: 5 }, flags: ['heapDug'], chests: { '2.5,11.5': ['map' as const] }, doors: { 'dog-cave|H3,4': 'open' as const },
+    ...read({ v: 7, ...old })!, time: 640, seed: 5, chance: [1, 2, 3], struck: 1, felled: [0], cells: [null, null, 'wood' as const, ...Array(21).fill(null)], hat: { i: 4, j: 5 }, flags: ['heapDug'], chests: { '2.5,11.5': ['map' as const] }, doors: { 'dog-cave|H3,4': 'open' as const },
     lying: [{ item: 'stone' as const, i: 3, j: 3 }], fires: [{ i: 6, j: 6 }], builds: [{ kind: 'raft' as const, i: 7, j: 7, stage: 2 }], items: [{ item: 'crate', i: 5, j: 5 }],
   };
   assert.ok(saveGame(g, ISLAND));

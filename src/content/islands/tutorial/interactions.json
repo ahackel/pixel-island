@@ -1,0 +1,4 @@
+[
+ { "on": "wood", "hand": "fire", "when": ["byHut", "wantsFire"], "do": [{ "call": "lightFire" }, { "think": "think.firstFire" }, { "reach": "campfire" }] },
+ { "on": "spot", "who": "treeStump", "do": [{ "call": "craft" }] }
+]

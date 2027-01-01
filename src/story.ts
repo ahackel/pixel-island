@@ -7,7 +7,7 @@
 // be had (NATURAL), what the game's own handlers yield (HANDLER_YIELDS) and what each goal the game's code reports takes
 // (`codeGoal`). It does not count (four logs, four leaves) and does not use things up: what an earlier quest brought is
 // taken to be still there. Plain data and rules, no page or engine code, so the tests can use it.
-import { BUILDS, FISH_ITEMS, FOOD, holds, RECIPES, type BagItem, type BuildKind } from './crafts.ts';
+import { BUILDS, FISH_ITEMS, FOOD, holds, RECIPES, type BagItem, type BuildKind, type Recipe } from './crafts.ts';
 import { effectsIn, type Dialogues } from './dialogue.ts';
 import type { Effect, Handler } from './effects.ts';
 import { HELD, type Condition, type Rule } from './interactions.ts';
@@ -26,6 +26,9 @@ export const HANDLER_YIELDS: Record<Handler, readonly BagItem[]> = {
   fell: ['log'],
   lightTorch: ['fire'],
   lightFire: [],
+  // What is made at the stump and in the pot comes from the recipes.
+  craft: [],
+  cook: [],
 };
 
 /** What is to be had, and what stands in the world, at some point of the story. */
@@ -83,7 +86,7 @@ function settle(w: World, rules: readonly Rule[], places: Places): void {
       if (!w.items.has(item)) { w.items.add(item); changed = true; }
     };
     NATURAL.forEach(add);
-    for (const r of RECIPES) if (r.needs.every((n) => w.items.has(n))) add(r.makes);
+    for (const r of RECIPES) if (!lacksFor(r, w).length) add(r.makes);
     if (w.items.has('spear')) FISH_ITEMS.forEach(add);
     // Every night, and on windy days.
     add('crab');
@@ -108,6 +111,8 @@ function settle(w: World, rules: readonly Rule[], places: Places): void {
 /** What a build takes: every item of its stages, and its tools. */
 const buildItems = (kind: BuildKind): BagItem[] => [...new Set([...BUILDS[kind].stages.flat(), ...(('tools' in BUILDS[kind] ? BUILDS[kind].tools : []) as readonly BagItem[])])];
 const lacks = (w: World, items: readonly BagItem[]) => items.filter((i) => !w.items.has(i));
+/** What is missing for a recipe: for one of the pot, that and a fire too. */
+const lacksFor = (r: Recipe, w: World): string[] => [...lacks(w, r.needs), ...(r.at === 'pot' ? [...lacks(w, ['pot']), ...(w.lit ? [] : ['lit campfire'])] : [])];
 
 /** What a goal the game's own code reports takes, as what is missing; null if it can be reached; undefined if it is not such a goal. */
 function codeGoal(q: Quest, w: World, earlier: ReadonlySet<string>): string | null | undefined {
@@ -138,8 +143,8 @@ function unreachable(q: Quest, rules: readonly Rule[], w: World, earlier: Readon
   if (kind === 'ate' && item) return w.items.has(item as BagItem) && FOOD[item as BagItem] ? null : `no ${item} to eat`;
   if (kind === 'made' && item) {
     const recipes = RECIPES.filter((r) => r.makes === item);
-    if (recipes.some((r) => !lacks(w, r.needs).length)) return null;
-    const missing = recipes.map((r) => `${r.needs.join(' + ')}: ${lacks(w, r.needs).join(', ')} missing`);
+    if (recipes.some((r) => !lacksFor(r, w).length)) return null;
+    const missing = recipes.map((r) => `${r.needs.join(' + ')}: ${lacksFor(r, w).join(', ')} missing`);
     const why = rules.filter((r) => effectsOf(r, places.dialogues).some((e) => 'reach' in e && e.reach === q.goal)).map((r) => blocked(r, w, spotsFor(r, w, places.spots)[0]?.at)).filter(Boolean);
     return [...missing, ...why].join('; ') || `no recipe or rule makes ${item}`;
   }
