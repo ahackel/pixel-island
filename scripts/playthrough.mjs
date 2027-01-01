@@ -198,7 +198,11 @@ await step('quest 9, axe: a night awake, then wood, a stone and a vine made into
   await until('a grilled fish', (x) => x.bag.includes('grilledFish'), 5000);
   await T('hold', null);
   await tapAt(fire, 5); await idle('sitting down by the fire');
-  for (let n = 0; n < 40 && !(await thought()).startsWith('We sat on deck'); n++) await wait(1000);
+  for (let n = 0; n < 40 && !(await thought()).startsWith('We sat on deck'); n++) {
+    // A hint on the way (what could be grilled) holds the game until it is read.
+    if ((await S()).telling) await T('dismiss');
+    await wait(1000);
+  }
   if (!(await thought()).startsWith('We sat on deck')) await fail(`no memory by the fire, but "${await thought()}"`);
   // Awake through the night: the morning comes all the same, and leaves the survivor where they are.
   await T('fill');

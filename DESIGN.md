@@ -192,7 +192,7 @@ Rules this sets:
 - Once the sea has brought stones, there are always two to be found: fewer than two on the island (lying about or in the bag) and the next morning brings them back up to two.
 - While the campfire by the hut is the task, a torch lights no wood elsewhere: it is picked up instead, so none is wasted.
 - In the rain the survivor sleeps only under the hut's roof. A storm night out of the hut wakes them with thunder.
-- A palm tapped gives a leaf; with the axe in hand it is cut down for two logs (the sapling is too small). A stone or the hammer smashes the crate, the axe prises it open.
+- A palm tapped gives a leaf; with the axe in hand it is cut down for two logs (the sapling is too small): splinters fly, it tips over away from the survivor, and its stump stays. A stone or the hammer smashes the crate, the axe prises it open.
 - Things are made at the tree stump by the camp, there from the start on both islands (`src/craft-ui.ts`). A tap on it puts it in the middle of the view, opens the bag with a tray of three places over it, and hides the day and bars. Things are tapped or dragged into the tray, and Craft makes something of them: right, it is in hand and in the notebook; something missing, they stay; wrong, they go back into the bag. The arrow, the backpack or a tap on the ground leads out. In the notebook, a tap on a thing lays out what it takes. The hut and raft are built in stages with a button that shows when the bag holds the next stage and the survivor stands in the right place (hut round the blanket, raft on the beach).
 
 Open:

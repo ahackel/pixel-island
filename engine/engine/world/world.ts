@@ -23,7 +23,7 @@ import { fishPixels, type Fish } from './fish.ts';
 import { CLEAR, drawWeather, flashAt, plantWind, weatherSea, type Weather } from './weather.ts';
 import { itemCovers, itemHalf, itemPicture, type PlacedItem } from './props.ts';
 import { blockRadius, lockedPicture, propKind, propPicture } from './prop.ts';
-import { mix, noiseAt, ocean, rgb, WATER_COLORS } from './ocean.ts';
+import { mix, noiseAt, ocean, rgb, WATER_COLORS, seaAt } from './ocean.ts';
 import { CAVE_FLOOR, CAVE_OPEN, mapOf, settingsOf, TURNS, type PlacedAnimal, type PlacedPlant, type Scene } from './scene.ts';
 import { blocked, BuildingView, cornerBlocked, crosses, edgeBetween, edgeEnds, edgeKey, emptyBuilding, wallEnds, type Building, type Edge, type EdgeKind, type Part, type PieceKind } from './building/building.ts';
 import { edgeKindOf, wallById, wallFades } from './building/walls.ts';
@@ -173,7 +173,7 @@ const DRY = 0.45;
  * along it is (0 rising, 1 breaking), and `floor(t) * ocean.waves + n` which pass of it this is. The time is bent
  * along x so crests are not rings. (No list of crests per pixel: this runs for every shore pixel of every water frame.)
  */
-const crestTime = (x: number, y: number, ms: number) => ms / (ocean.wavePeriod * 1000) + (0.1 * Math.sin(x * 0.07) + 0.06 * Math.sin(x * 0.019 + y * 0.041) + 0.02 * Math.sin(x * 0.31 + y * 0.23));
+const crestTime = (x: number, y: number, ms: number) => seaAt(ms).periods + (0.1 * Math.sin(x * 0.07) + 0.06 * Math.sin(x * 0.019 + y * 0.041) + 0.02 * Math.sin(x * 0.31 + y * 0.23));
 
 /** Whether pass `id` of a crest shows at pixel x, y, or falls in one of its gaps. */
 const shownAt = (x: number, y: number, id: number) => noiseAt(x / 14, y / 8, id) >= GAPS;
@@ -185,7 +185,7 @@ const shownAt = (x: number, y: number, id: number) => noiseAt(x / 14, y / 8, id)
  * shallows, run in and break on the shore; the time is bent along x so crests are not rings.
  */
 export function waveAt(depth: number, above: number, left: number, x: number, y: number, ms: number): number {
-  const reach = ocean.waveReach;
+  const reach = seaAt(ms).reach;
   if (depth <= 0 || depth >= reach + TRAIL) return 0;
   let foam = 0;
   const t0 = crestTime(x, y, ms);
@@ -260,7 +260,7 @@ const MARKS_FROM = 0.3;
  */
 function marksOf(x0: number, y: number, ms: number, out: Float64Array): void {
   out.fill(0);
-  const t = ms / 1000, row = Math.floor(y - t * ocean.drift), x1 = x0 + out.length;
+  const t = ms / 1000, row = Math.floor(y - seaAt(ms).drifted), x1 = x0 + out.length;
   // Rows without wavelets leave the water calm between them.
   if (mix(row, 0, 1) <= MARKS.rows) {
     const sway = Math.floor(t * (mix(row, 0, 2) - 0.5) * 2 * MARKS.sway);
@@ -1319,7 +1319,7 @@ export class World {
     this.waver(image, view, ms);
     const bends = ripplesAt(ms), marks = new Float64Array(w);
     const { alone, waterShown } = this, isVoid = this.void, { levels } = this.shown;
-    const { cell: cells, depth: depths } = g, gw = g.w, gh = g.h, far = ocean.waveReach + TRAIL;
+    const { cell: cells, depth: depths } = g, gw = g.w, gh = g.h, far = seaAt(ms).reach + TRAIL;
     // Lays a colour over the pixel at `o`.
     const lay = (o: number, c: number[], k: number) => {
       d[o] += (c[0] - d[o]) * k;

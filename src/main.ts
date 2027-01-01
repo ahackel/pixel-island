@@ -83,7 +83,7 @@ import type { Play } from './play.ts';
 import { BACK, keepMoment, momentText, readMoment, takeMoment } from './moment.ts';
 import { setReturn } from '@pixel/shared/return.ts';
 import { asSeen, nightfall, tintAt, weatherLight } from './sky.ts';
-import { breakOf, Burst, campfireThings, flameThing, Strike, stumpThings } from './fire.ts';
+import { breakOf, Burst, campfireThings, cutStump, Fall, flameThing, Strike, stumpThings } from './fire.ts';
 
 adoptGames(t('who.default'));
 clearGames();
@@ -154,7 +154,7 @@ const onIsland = () => world === island && !inCave();
 // The hut and its blanket stand at the island scene's `hut` marker (before the save is read: a hut in it stands there).
 const hutMarker = markerOf(islandScene, 'hut');
 if (hutMarker) placeHut(hutMarker);
-/** Every palm, by the index the save uses; the scene keeps only the ones still standing, and the other plants, which only stand there. */
+/** Every palm, by the index the save uses; one cut down stays as its stump; and the other plants, which only stand there. */
 const palms = islandScene.plants.filter((q) => q.plant.startsWith('plant-palms-'));
 const greens = islandScene.plants.filter((q) => !palms.includes(q));
 /** Those thick enough for something to hide in. */
@@ -183,8 +183,8 @@ const luck = chance.luck;
 island.fish = spawnFish(island.floor, FISH_COUNT, fishRandom);
 /** The sharks out in the deep water: never caught, never gone, the reason there is no swimming away. */
 const sharks = spawnSharks(island.floor, SHARK_COUNT, fishRandom);
-/** Shows (and lets block the way) only the palms not cut down. */
-const keepStanding = () => (islandScene.plants = [...palms.filter((_, k) => !game.felled.includes(k)), ...greens]);
+// The palms first, so a palm's number is its place among the plants drawn. One cut down leaves its stump, in the way as the trunk was.
+islandScene.plants = [...palms, ...greens];
 /** The crabs out today, and how many have come out so far; all gone by the next morning. */
 const crabs: Crab[] = [];
 let crabsOut = 0;
@@ -276,7 +276,6 @@ game.doors ??= {};
 /** Game seconds since the morning. A load starts when the game was saved: on waking, or as a quest was done; one back from the editor when it was left. */
 let time = back?.time ?? saved?.time ?? 0;
 world.loose = game.items;
-keepStanding();
 const actor = new Actor(lookOf(game.who), game.at);
 /** A character placed in a scene as a prop, held in one frame of a clip (a skeleton slumped in the cave). */
 const props = new WeakMap<object, Actor>();
@@ -676,7 +675,7 @@ function startNew(who: State): void {
   feel();
   world.loose = game.items;
   Object.assign(actor, game.at);
-  keepStanding();
+  falling = null;
   centerOn(actor);
   time = 0;
   stormWoken = false;
@@ -1305,10 +1304,11 @@ const travel = travelOf(shared, {
   },
 });
 const acts = actionsOf(shared, {
-  isle, palms, crabs, travel, luck, onIsland, around, keepStanding, rules: bundle.rules, quests: bundle.quests,
+  isle, palms, crabs, travel, luck, onIsland, around, rules: bundle.rules, quests: bundle.quests,
   canAct: () => !paused && !sleeping && !ended,
   hatOn: () => { looks.clear(); mood = null; feel(); },
   burst: (b) => void bursts.push(b),
+  falls: (k) => { falling = { k, fall: null }; },
   strikeSoon: () => { strikeNow = true; },
   // Not while the hut goes up there: then the survivor has come to build.
   lieDown: () => { if (!buildingHut()) askRest(); },
@@ -1719,6 +1719,8 @@ const SEA_AWAY = 400;
 let strikeFx: Strike | null = null;
 /** Splinters flying from the crate smashed. */
 let bursts: Burst[] = [];
+/** The palm just cut down, while it falls: its fall, once it is drawn. */
+let falling: { k: number; fall: Fall | null } | null = null;
 const particles = new Particles();
 /** The time of the last frame; none before the first, which then moves nothing on (how long the page took to load does not count). */
 let last: number | null = null;
@@ -2016,13 +2018,24 @@ function skyNow(ms: number, dt: number): { weather: Weather; night: number; flas
   return { weather, night, flashNow, striking };
 }
 
+/** The logs of a palm still falling are not seen yet. */
+const underFall = (l: { item: string; i: number; j: number }) => !!falling && l.item === 'log' && Math.hypot(l.i - palms[falling.k].i, l.j - palms[falling.k].j) < 1.5;
 /** Everything drawn in the scene the survivor is in, the survivor among it (`me`, null before there is one). */
 function sceneThings(ms: number, striking: boolean): { things: Thing[]; me: Thing | null } {
   /** The plants' and props' wind frame, six a second. */
   const windFrame = Math.floor((ms / 1000) * 6) % FRAMES;
   const plants = world.plantThings(windFrame);
-  // The scene draws only the standing palms, so the struck one's place among them.
-  const struckAt = game.struck === null || !onIsland() ? -1 : islandScene.plants.indexOf(palms[game.struck]);
+  const struckAt = onIsland() ? game.struck ?? -1 : -1, cut: Thing[] = [];
+  if (onIsland()) for (const k of game.felled) {
+    const palm = plants[k], foot = world.screenOf(palm.spot.i, palm.spot.j);
+    plants[k] = cutStump(palm);
+    if (falling?.k !== k) continue;
+    // Away from the survivor.
+    const fall = (falling.fall ??= new Fall(palm, foot.x < world.screenOf(actor.i, actor.j).x ? -1 : 1, ms));
+    bursts.push(...fall.bursts(foot, ms));
+    if (fall.done(ms)) falling = null;
+    else cut.push(fall.thing(ms));
+  }
   if (striking && struckAt >= 0) {
     const palm = plants[struckAt];
     const foot = world.screenOf(palm.spot.i, palm.spot.j);
@@ -2041,13 +2054,13 @@ function sceneThings(ms: number, striking: boolean): { things: Thing[]; me: Thin
   acts.swingLids(ms);
   // The island's own things lie on the island: none of them show in the cave or in another scene a way led to.
   const pet = freed() ? dog.thing(ms) : null;
-  const scenery = [...plants, ...world.itemThings(), ...world.propThings(windFrame), ...spotThings(ms), ...(pet ? [pet] : [])];
+  const scenery = [...plants, ...cut, ...world.itemThings(), ...world.propThings(windFrame), ...spotThings(ms), ...(pet ? [pet] : [])];
   const things: Thing[] = inCave() ? [...scenery, ...caveThings(world), ...world.decorThings(ms), ...scene.people.map((p) => propThing(p, ms))]
     : !onIsland() ? [...scenery, ...world.decorThings(ms), ...scene.people.map((p) => propThing(p, ms))] : [
     ...(cave ? [still(cave.face, mouthThing)] : []),
     ...scenery,
     ...(buildingHut() && stageOf('hut') < 4 ? [still(SITE_AT, hutSiteThing)] : []),
-    still(BLANKET, blanketThing), ...game.lying.map((l) => still(l, lyingAt(l.item, l))), ...(game.hat ? [still(game.hat, hatThing(game.who))] : []),
+    still(BLANKET, blanketThing), ...game.lying.filter((l) => !underFall(l)).map((l) => still(l, lyingAt(l.item, l))), ...(game.hat ? [still(game.hat, hatThing(game.who))] : []),
     ...thrown.map((t) => thrownThing(t, ms)), ...game.builds.filter((b) => b.kind === 'raft').map((b) => raftThing(b.stage, groundSpot(b))),
     ...campfires, ...crabs.map((c) => crabThing(world, c, ms)), ...sharks.map((s) => finThing(s, ms, island.water)),
     ...(flock && kindNow() !== 'storm' ? gullThings(flock, world, ms, LYING) : []),

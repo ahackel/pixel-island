@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DRY, heightAt, isLand, OPAQUE, seaFloor, SEA_LEVEL, standingHeight, surfaceAt, underwater, waterOf, type HeightMap } from '../engine/world/terrain.ts';
-import { noiseAt } from '../engine/world/ocean.ts';
+import { noiseAt, seaAt } from '../engine/world/ocean.ts';
 import { endHeights } from '../engine/world/building/building.ts';
 
 /** A map of rows of digits (levels), with a water line. */
@@ -61,4 +61,25 @@ test('noise with a period repeats without a seam, on either side of nought', () 
   for (const [x, y] of [[0, 0], [3.4, 7.8], [15.9, 31.9]]) for (const [dx, dy] of [[16, 0], [0, 32], [-16, -32]]) {
     assert.ok(Math.abs(noiseAt(x, y, 41, 15, 31) - noiseAt(x + dx, y + dy, 41, 15, 31)) < 1e-9);
   }
+});
+
+test('the waves go on from where they are as the weather turns: never back out, never racing', async () => {
+  const { CLEAR, weatherSea } = await import('../engine/world/weather.ts');
+  const fog = { ...CLEAR, fog: 1 }, storm = { ...CLEAR, wind: 1, rain: 1, storm: 1, cloud: 1 };
+  // Long into a game, as that is when a changed speed used to shift everything.
+  let ms = 3_600_000;
+  weatherSea(CLEAR);
+  seaAt(ms);
+  for (const to of [storm, CLEAR, fog, storm, fog, CLEAR]) {
+    weatherSea(to);
+    for (let k = 0; k < 600; k++) {
+      const was = { ...seaAt(ms) }, now = seaAt((ms += 1000 / 60));
+      const passed = now.periods - was.periods;
+      assert.ok(passed > 0 && passed < 0.01, `${passed}`);
+      // A crest just risen, where the reach counts most: on its way in.
+      assert.ok(now.reach * (1 - passed) < was.reach, 'a crest ran back out');
+      assert.ok(now.drifted > was.drifted);
+    }
+  }
+  weatherSea(CLEAR);
 });

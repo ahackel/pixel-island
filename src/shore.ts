@@ -195,7 +195,7 @@ export function buildSpot(s: Shore, g: Game, kind: BuildKind, at: Spot): Build |
   if (b) return Math.hypot(b.i - at.i, b.j - at.j) <= 1.5 ? b : null;
   const surface = s.surface(at);
   const fits = BUILDS[kind].on === 'beach' ? surface === 'beach' : s.dry(at) && surface !== 'beach';
-  const clear = !s.palms.some((q, k) => !g.felled.includes(k) && Math.hypot(q.i - at.i, q.j - at.j) < 1.2) && !g.builds.some((o) => Math.hypot(o.i - at.i, o.j - at.j) < 2);
+  const clear = !s.palms.some((q) => Math.hypot(q.i - at.i, q.j - at.j) < 1.2) && !g.builds.some((o) => Math.hypot(o.i - at.i, o.j - at.j) < 2);
   return fits && clear ? 'new' : null;
 }
 

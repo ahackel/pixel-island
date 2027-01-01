@@ -49,8 +49,8 @@ export interface ActionHooks {
   canAct: () => boolean;
   onIsland: () => boolean;
   around: (at: Spot, near?: number, mark?: string) => Around | undefined;
-  /** The palms not felled are the ones shown. */
-  keepStanding: () => void;
+  /** The palm is seen to fall. */
+  falls: (k: number) => void;
   /** The hat is on the head again. */
   hatOn: () => void;
   burst: (b: Burst) => void;
@@ -282,14 +282,14 @@ export function actionsOf(p: Play, o: ActionHooks) {
     // Smashed, its boards are wood to build with, and splinters fly.
     if (smashed) for (let n = 0; n < 2; n++) lay(p.game, 'wood', beside());
     const foot = p.world.screenOf(crate.i, crate.j);
-    if (smashed) o.burst(new Burst({ x: foot.x, y: foot.y - 6 }, foot.y, performance.now(), [PALETTE.wood.base, PALETTE.wood.shade, PALETTE.bark.shade, PALETTE.wood.light]));
+    if (smashed) o.burst(new Burst({ x: foot.x, y: foot.y - 6 }, foot.y, performance.now(), [PALETTE.wood.base, PALETTE.wood.shade, PALETTE.bark.shade, PALETTE.wood.light], 24, 4));
   }
 
   /** The axe cuts a palm down: two logs where it stood, no more coconuts from it. Hard work. */
   function fell(k: number): void {
     actor.emote('use', performance.now());
     p.game.felled.push(k);
-    o.keepStanding();
+    o.falls(k);
     for (const at of spotsNear(isle, o.palms[k], 2, 0.3, 0.8)) {
       lay(p.game, 'log', at);
       reach('log');

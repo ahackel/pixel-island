@@ -39,6 +39,23 @@ export const ocean: Ocean = {
   glints: 0.05,
 };
 
+/**
+ * How many wave periods have gone by and how far the wavelets have drifted, at `ms`: added up as time passes, so that waves changing speed with the weather go on from where they are.
+ * And the depth crests rise at, which follows `ocean.waveReach` no faster than half the speed they come in at, or they would be seen to run back out.
+ */
+const sea = { ms: 0, periods: 0, drifted: 0, reach: ocean.waveReach };
+export function seaAt(ms: number): typeof sea {
+  if (ms !== sea.ms) {
+    const s = (ms - sea.ms) / 1000;
+    sea.ms = ms;
+    sea.periods += s / ocean.wavePeriod;
+    sea.drifted += s * ocean.drift;
+    const most = (0.5 * Math.abs(s) * sea.reach) / ocean.wavePeriod;
+    sea.reach += Math.min(most, Math.max(-most, ocean.waveReach - sea.reach));
+  }
+  return sea;
+}
+
 export type OceanColor = { [K in keyof Ocean]: Ocean[K] extends string ? K : never }[keyof Ocean];
 /** The colours that are baked into the ground picture; changing one means redrawing it. */
 export const WATER_COLORS: OceanColor[] = ['shore', 'shallow', 'middle', 'open', 'deep'];
